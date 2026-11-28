@@ -131,6 +131,9 @@ const server = http.createServer(async (q, s) => {
       const m = u.pathname.match(/^\/s3put\/casi\/([^/]+)\/serie\.json$/); if (m) try { serie[m[1]] = JSON.parse(corpo); } catch {}
       const v = u.pathname.match(/^\/s3put\/casi\/([^/]+)\/(serie\/vetrino_[A-Za-z0-9]+\/(?:vetrino\.[a-z]+|vetrino\/[A-Za-z0-9_.-]+|vetrino_ets\/stack1\/frame_t\.ets))$/);
       if (v && q.method === 'PUT') { fs.mkdirSync(path.dirname(caricato(v[1], v[2])), { recursive: true }); fs.writeFileSync(caricato(v[1], v[2]), corpoB); }
+      // 28/11 Fase 2: anche i DICOM caricati dal pannello (cartella temporanea), così il controllo dell'anonimato li rilegge
+      const dc = !v && u.pathname.match(/^\/s3put\/casi\/([^/]+)\/(serie\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\.dcm)$/);
+      if (dc && q.method === 'PUT') { fs.mkdirSync(path.dirname(caricato(dc[1], dc[2])), { recursive: true }); fs.writeFileSync(caricato(dc[1], dc[2]), corpoB); }
       s.writeHead(200); return s.end(); }
     let file;
     if (u.pathname.startsWith('/casi/')) {

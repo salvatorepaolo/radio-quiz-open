@@ -1,0 +1,169 @@
+{
+ "id": "caso-tcia-182",
+ "visibile": true,
+ "aggiornato": "2026-11-28 21:30",
+ "titolo": "🧪 SIMULATO – TC encefalo senza mdc: caduta in casa in donna anziana in terapia anticoagulante",
+ "titolo_interno": "Caso simulato: ematoma subdurale acuto della convessità destra fronto-parieto-temporale, spessore massimo circa 10 mm, senza spostamento della linea mediana, in encefalo atrofico (TotalSegmentator s1417, immagini modificate)",
+ "distretto": "Encefalo",
+ "quesito": "trauma cranico minore in terapia anticoagulante",
+ "modalita": "TC",
+ "difficolta": "Intermedio",
+ "anamnesi": "CASO SIMULATO: la TC è vera (archivio pubblico, donna di 70 anni senza emorragia), l'ematoma è stato aggiunto al computer; storia clinica di fantasia. Donna di 70 anni in terapia con apixaban per fibrillazione atriale. Tre ore fa è caduta in casa battendo il lato destro della testa, senza perdita di coscienza. Ora cefalea e lieve confusione (GCS 14), nessun deficit di forza. TC dell'encefalo senza mezzo di contrasto dal Pronto soccorso.",
+ "domanda": "C'è sangue? Se sì, in quale compartimento, quanto è spesso e che cosa va fatto subito?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Raccolta extra-assiale iperdensa (circa 65-70 HU) a semiluna lungo la convessità destra, dalla regione frontale a quella parietale e temporale, spessore massimo circa 10 mm: ematoma subdurale acuto",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Immagini circa 23-75 (dall'alto), più spesso verso l'immagine 54. Concavo verso il cervello e non limitato dalle suture: subdurale, non epidurale. Con finestra 40/80 il sangue si confonde con l'osso: usare anche una finestra «subdurale» (centro 70-80, ampiezza 200-300)."
+  },
+  {
+   "testo": "Solchi della convessità destra meno evidenti rispetto alla sinistra (lieve effetto massa); linea mediana in asse, nessuna erniazione, ventricoli simmetrici",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0
+  },
+  {
+   "testo": "Allargamento dei solchi e dei ventricoli in rapporto all'età (atrofia), che lascia spazio alla raccolta",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0
+  },
+  {
+   "testo": "Raccolta biconvessa (a lente) limitata dalle suture, sotto una frattura della squama temporale",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0
+  },
+  {
+   "testo": "Raccolta a semiluna ipodensa come il liquor (ematoma cronico)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0
+  },
+  {
+   "testo": "Iperdensità lineari nei solchi e nelle cisterne della base (subaracnoidea)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0
+  },
+  {
+   "testo": "Focolaio iperdenso intraparenchimale frontale (contusione emorragica)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0
+  },
+  {
+   "testo": "Ematoma subdurale acuto destro di circa 10 mm senza spostamento della linea mediana, in paziente anticoagulata: comunicare subito al Pronto soccorso; antagonizzare l'anticoagulante, consulenza neurochirurgica urgente, controllo clinico e TC ravvicinato",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1
+  },
+  {
+   "testo": "Ematoma epidurale da lacerazione dell'arteria meningea media: craniotomia in urgenza senza altre valutazioni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1
+  },
+  {
+   "testo": "Igroma subdurale da atrofia, senza importanza: dimissione",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1
+  },
+  {
+   "testo": "TC negativa per lesioni traumatiche: proseguire l'anticoagulante e osservare 24 ore",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1
+  }
+ ],
+ "spiegazione": "Nell'anziano in terapia anticoagulante anche una caduta banale richiede la TC dell'encefalo: il rischio di emorragia è alto e i segni clinici possono essere sfumati. L'ematoma subdurale acuto sta tra dura e aracnoide, nasce di solito dalle vene a ponte (tese nell'encefalo atrofico), è iperdenso, ha forma a semiluna concava verso il cervello, attraversa le suture ma non la falce né il tentorio. L'epidurale invece è biconvesso, limitato dalle suture, spesso sotto una frattura. Con la finestra standard (40/80) una raccolta sottile si confonde con la teca: va guardata con una finestra più larga (centro 70-80, ampiezza 200-300) e nelle ricostruzioni coronali. Nel referto servono sede, estensione, spessore massimo perpendicolare alla teca, spostamento della linea mediana, erniazioni, cisterne. Le linee guida della Brain Trauma Foundation indicano l'evacuazione per spessore oltre 10 mm o spostamento oltre 5 mm, indipendentemente dal GCS; qui siamo al limite, con atrofia che compensa: la decisione è del neurochirurgo, intanto si antagonizza l'anticoagulante e si ripete la TC se la clinica cambia.",
+ "regola": "Trauma cranico in anticoagulato: cerca il sangue extra-assiale con una finestra larga oltre a quella standard; misura lo spessore massimo e lo spostamento della linea mediana (soglie 10 mm e 5 mm).",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Caso simulato: ematoma subdurale destro aggiunto al computer su una TC dell'encefalo senza emorragia (TotalSegmentator s1417, donna di 70 anni)."
+ },
+ "fonte": {
+  "archivio": "Zenodo (TotalSegmentator v2), non TCIA",
+  "collezione": "TotalSegmentator dataset v2.0.1",
+  "soggetto": "s1417 (immagini modificate)",
+  "doi": "10.5281/zenodo.10047292",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Wasserthal J. et al. (2023). TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 5(5):e230024. Dataset v2.0.1, Zenodo, https://doi.org/10.5281/zenodo.10047292. Immagini modificate per la didattica: ematoma subdurale aggiunto al computer (caso simulato).",
+  "url": "https://zenodo.org/records/10047292",
+  "nota": "Volume NIfTI della collezione (ricampionato a 1,5 mm) convertito in DICOM da radio-quiz.it: non è un DICOM originale."
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "checklist": "obbligatoria",
+ "vista": {
+  "serie": 0,
+  "idx": 54,
+  "wc": 75,
+  "ww": 215,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 20.5,
+    "y": 59
+   },
+   "b": {
+    "x": 27.5,
+    "y": 59
+   }
+  },
+  "nota": "Ematoma subdurale acuto della convessità destra, circa 10 mm in questa sezione"
+ },
+ "comunicazione": {
+  "livello": "immediata",
+  "accettabili": [
+   "urgente"
+  ],
+  "destinatari": [
+   "ps",
+   "richiedente"
+  ],
+  "parole": [
+   "subdurale",
+   "ematoma",
+   "anticoagulante",
+   "neurochirurg"
+  ],
+  "motivo": "Emorragia intracranica in una paziente anticoagulata: va detta subito a voce al medico del Pronto soccorso, perché bisogna antagonizzare l'anticoagulante e chiamare il neurochirurgo; poi va scritta nel referto."
+ },
+ "richiesta": {
+  "reparto": "Pronto soccorso",
+  "priorita": "PS",
+  "lab": [
+   [
+    "Emoglobina",
+    "12,1 g/dL (dato di fantasia)"
+   ],
+   [
+    "Piastrine",
+    "210.000/µL (dato di fantasia)"
+   ]
+  ],
+  "allergie": "",
+  "farmaci": "Apixaban 5 mg due volte al giorno (ultima dose stamattina), bisoprololo",
+  "dispositivi": "",
+  "gravidanza": ""
+ },
+ "nota_docente": "CASO SIMULATO creato da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1417 (Zenodo 10047292, CC BY 4.0; meta.csv: donna di 70 anni, «ct head», test set, nessuna patologia dichiarata; atrofia e lieve leucoaraiosi visibili), 114 fette a 1,5 mm, orientamento obliquo conservato dall'affine. Simulazione (strumenti_claude/sim/encefalo_basi/simula_sdh.py): spazio intracranico dal cervello dilatato fino alla teca; spessore come funzione liscia della direzione dal centro della testa (massimo verso destra, poco sopra il centro, più esteso in senso antero-posteriore), solo nell'emisfero destro a oltre 10 mm dalla linea mediana; sangue 68 HU ± 3 con il rumore originale; cervello sottostante compresso verso l'interno in una fascia di 40 mm (spostamento massimo 9,4 mm), linea mediana non spostata. Risultato: 50 mL, spessore massimo perpendicolare circa 9,5-10 mm (7 pixel sull'assiale all'immagine 54), estensione cranio-caudale 80 mm (immagini 23-75), antero-posteriore 137 mm. Limiti: niente sangue lungo falce e tentorio, niente spostamento della linea mediana (plausibile con l'atrofia), risoluzione 1,5 mm. NON ancora rivisto dal medico."
+}

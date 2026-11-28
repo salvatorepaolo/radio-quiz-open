@@ -9,6 +9,8 @@ export const NOMI_APP = ["$", "ADMIN", "AN", "AUTORE", "AZIENDA", "ELENCO", "ESA
 // ---------------------------------------------------------------- nuovo caso (docenti)
 // Il file originale viene letto e anonimizzato nel browser; si invia solo la copia anonima.
 let NC;   // valore in avvio()
+let modOcr = null;   // Fase 2: OCR nel browser (ocr.js + lib/ocr), scaricato solo quando serve
+const leggiOcr = async (img) => (await (modOcr ||= import('./ocr.js'))).leggi(img);
 function stato(html, tipo = '') { const el = A.$('#nc-stato'); el.hidden = false; el.className = 'stato ' + tipo; el.innerHTML = html; }
 async function apriNuovo({ aggiungi = null, proposta = false } = {}) {
   if (NC.occupato) return;
@@ -60,7 +62,7 @@ async function analizzaFile(files) {
   files = files.filter((f) => !/(^|\/)\.|DICOMDIR$/i.test(f.webkitRelativePath || f.name) && f.size < 200e6);
   if (!files.length) { stato('Nessun file utilizzabile nella selezione.', 'errore'); return; }
   NC.occupato = true; A.$('#nc-serie').hidden = true;
-  const perSerie = new Map(); const esclusi = {}; NC.vietate = new Set(); let fatti = 0;
+  const perSerie = new Map(); const esclusi = {}; NC.esclusi = esclusi; NC.vietate = new Set(); let fatti = 0;
   try {
     await A.aGruppi(files, 4, async (f) => {
       const buf = await f.arrayBuffer();
@@ -102,6 +104,7 @@ async function analizzaFile(files) {
     }
     const tot = NC.serie.reduce((n, s) => n + s.voci.length, 0);
     stato(`<b>${tot} immagini</b> in ${NC.serie.length} serie, pronte per l'anonimizzazione.`, 'ok');
+    const riepilogo = A.$('#nc-stato').innerHTML;
     A.$('#nc-esclusi').textContent = Object.keys(esclusi).length ? 'Esclusi: ' + Object.entries(esclusi).map(([m, n]) => `${n} file (${m})`).join(', ') : '';
     A.$('#nc-lista').innerHTML = NC.serie.map((s, i) => `<div class="serie-card" data-i="${i}">
       <canvas width="180" height="180"></canvas>
@@ -111,13 +114,13 @@ async function analizzaFile(files) {
       const agg = () => { s.incluso = cb.checked; card.classList.toggle('off', !cb.checked); };
       cb.onchange = agg; card.onclick = (e) => { if (e.target !== cb) { cb.checked = !cb.checked; agg(); } };
     });
-    A.$('#nc-serie').hidden = false; A.$('#nc-controllo').checked = false;
+    A.$('#nc-serie').hidden = false; A.qsAll('.nc-ck').forEach((x) => { x.checked = false; });
     // anteprime già anonimizzate e ricerca del testo impresso: tutte le immagini nelle serie corte (RX,
     // mammografia), la prima, la centrale e l'ultima nelle serie lunghe
     let sospette = 0;
     for (const [i, s] of NC.serie.entries()) {
       try {
-        s.zone = []; s.sceltaTesto = null;
+        s.zone = []; s.sceltaTesto = null; s.ocr = [];
         const quali = s.modalita === 'US' ? [Math.floor(s.voci.length / 2)]
           : s.voci.length <= 6 ? s.voci.map((_, k) => k) : [0, Math.floor(s.voci.length / 2), s.voci.length - 1];
         let mostra = null, maxZone = -1;
@@ -125,6 +128,14 @@ async function analizzaFile(files) {
           const out = await anonimizza(await s.voci[k].file.arrayBuffer(), { idCaso: A.$('#nc-id').value, sale: NC.sale });
           const img = A.decodificaDicom(out.buffer, { grezzo: true });
           const z = s.modalita === 'US' ? [] : A.testoImpresso(img);
+          // Fase 2: OCR (Tesseract.js nel browser): righe con nomi, date, codici o strutture → zone da coprire
+          if (s.modalita !== 'US' && !img.rgb && NC.ocrOk !== false) {
+            try {
+              stato(`Lettura del testo nelle immagini (OCR), serie ${i + 1} di ${NC.serie.length}${NC.ocrOk ? '' : ' — la prima volta si scaricano i modelli (circa 16 MB)'}…`, '');
+              const r = await leggiOcr(img); NC.ocrOk = true;
+              s.ocr.push(...r.righe.filter((x) => x.sospetto)); z.push(...r.zone);
+            } catch (e) { NC.ocrOk = false; console.warn('OCR non disponibile', e); }
+          }
           for (const b of z) {
             const u = s.zone.find((q) => b.x0 <= q.x1 && b.x1 >= q.x0 && b.y0 <= q.y1 && b.y1 >= q.y0);
             if (u) { u.x0 = Math.min(u.x0, b.x0); u.y0 = Math.min(u.y0, b.y0); u.x1 = Math.max(u.x1, b.x1); u.y1 = Math.max(u.y1, b.y1); } else s.zone.push({ ...b });
@@ -136,10 +147,12 @@ async function analizzaFile(files) {
         A.disegnaAnteprima(card.querySelector('canvas'), mostra, s.zone);
         if (s.zone.length) {
           sospette++; s.sceltaTesto = 'oscura'; card.classList.add('sospetta');
+          const nOcr = s.ocr.length;
           const box = document.createElement('div'); box.className = 'nc-testo';
           box.innerHTML = `<b>⚠ Possibile testo impresso</b> (${s.zone.length} ${s.zone.length === 1 ? 'zona' : 'zone'}, in rosso)
             <label><input type="radio" name="t-${i}" value="oscura" checked> Copri le zone in tutte le immagini della serie</label>
-            <label><input type="radio" name="t-${i}" value="ok"> Sono marcatori o misure, nessun dato personale</label>
+            ${nOcr ? `<span class="small ko">L'OCR ha letto ${nOcr} ${nOcr === 1 ? 'riga' : 'righe'} con forma di nome, data, codice o struttura (${s.ocr.slice(0, 4).map((x) => A.esc(x.forma)).join(' · ')}): la serie si copre o si esclude.</span>` : ''}
+            <label><input type="radio" name="t-${i}" value="ok"${nOcr ? ' disabled' : ''}> Sono marcatori o misure, nessun dato personale</label>
             <label><input type="radio" name="t-${i}" value="escludi"> Escludi la serie</label>`;
           box.onclick = (e) => e.stopPropagation();
           box.querySelectorAll('input').forEach((r) => r.onchange = () => {
@@ -153,7 +166,17 @@ async function analizzaFile(files) {
     }
     A.$('#nc-testo-avviso').hidden = !sospette;
     A.$('#nc-testo-avviso').innerHTML = sospette ? `In <b>${sospette} ${sospette === 1 ? 'serie' : 'serie'}</b> c'è del testo dentro l'immagine. Di serie viene coperto (pixel anneriti prima dell'invio); se sono solo marcatori di lato o misure puoi lasciarlo.` : '';
+    stato(riepilogo, 'ok');
+    if (NC.ocrOk === false) A.$('#nc-testo-avviso').insertAdjacentHTML('beforeend', '<p class="small">OCR non disponibile in questo browser: resta la ricerca automatica delle scritte; guarda con attenzione tutte le anteprime.</p>'), A.$('#nc-testo-avviso').hidden = false;
   } finally { NC.occupato = false; }
+}
+// Fase 2: riassunto del caricamento per il registro (solo conteggi e voci della checklist, mai valori delle intestazioni)
+function registroCaricamento(serie) {
+  return { checklist: [...A.qsAll('.nc-ck')].filter((x) => x.checked).map((x) => x.dataset.k),
+    file: serie.reduce((n, s) => n + s.voci.length, 0), serie: serie.length, esclusi: NC.esclusi || {},
+    coperte: serie.filter((s) => s.zone?.length && s.sceltaTesto === 'oscura').length,
+    lasciate: serie.filter((s) => s.zone?.length && s.sceltaTesto === 'ok').length,
+    ocr: serie.reduce((n, s) => n + (s.ocr?.length || 0), 0) };
 }
 async function caricaCaso({ id, titolo, serie }, conto) {
   const { analizza, anonimizza, verifica, paroleVietate, dividiSerie, controllaIntestazione } = await A.modAnon();
@@ -206,7 +229,7 @@ async function caricaCaso({ id, titolo, serie }, conto) {
   const testiFuori = [...elenco.map((e) => e.descrizione), titolo, ...(NC.proposta ? ['#nc-p-quesito', '#nc-p-anamnesi', '#nc-p-descrizione'].map((x) => A.$(x)?.value || '') : [])];
   for (const t of testiFuori) { const T = String(t || '').toUpperCase(); for (const p of NC.vietate) if (p && T.includes(p)) throw new Error(`nei testi del caso c'è «${p}», preso dai dati del paziente o della struttura: toglilo e riprova. Caricamento interrotto.`); }
   if (aggiunta) {   // il server aggiunge le serie a serie.json (e riallinea il caso)
-    await A.getJSON(`/api/casi/${encodeURIComponent(id)}/immagini`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aggiungi: elenco }) });
+    await A.getJSON(`/api/casi/${encodeURIComponent(id)}/immagini`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ aggiungi: elenco, registro: registroCaricamento(serie) }) });
     return;
   }
   await invia(urls['serie.json'], JSON.stringify(elenco, null, 1), 'application/json');
@@ -217,7 +240,7 @@ async function caricaCaso({ id, titolo, serie }, conto) {
     return;
   }
   await A.getJSON(`/api/casi/${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ titolo, visibile: false, opzioni: [],
+    body: JSON.stringify({ titolo, visibile: false, opzioni: [], registro: registroCaricamento(serie),
       domanda: 'Quali dei seguenti reperti sono presenti in questo esame? (seleziona tutte le risposte corrette)' }) });
 }
 const fp = (x) => (x == null ? '—' : Math.round(x * 100) + '%');
@@ -313,10 +336,11 @@ let RE_CONTROLLO;   // valore in avvio()
 async function apriRevisione() {
   A.$('#rv-lista').innerHTML = '<p class="muted">Carico…</p>';
   A.ELENCO = await A.getJSON('/api/casi');
-  const da = A.ELENCO.filter((c) => c.visibile === false || (c.controlli || []).some((x) => /nota/.test(x)));
+  const da = A.ELENCO.filter((c) => c.visibile === false || (c.controlli || []).some((x) => /nota|anonimato/.test(x)));
   const dett = await Promise.all(da.map((c) => A.getJSON(`/api/casi/${encodeURIComponent(c.id)}/completo`).catch(() => null)));
   const righe = da.map((c, i) => ({ c, d: dett[i] })).filter((x) => x.d && !/non pubblicarlo|unito nel caso/i.test(x.d.nota_docente || '') && x.d.proposta?.stato !== 'rifiutata');
-  const gruppo = (x) => (x.d.proposta?.stato === 'in attesa' ? 'Proposte degli iscritti' : /analisi IA/.test(x.d.nota_docente || '') ? 'Bozze dall\'analisi IA' : /importazione del/.test(x.d.nota_docente || '') ? 'Casi importati da confermare' : x.c.visibile === false ? 'Altre bozze' : 'Visibili con un dubbio aperto');
+  const anonDa = (d) => !d.proposta && d.anonimato && d.anonimato.stato !== 'ok';
+  const gruppo = (x) => (x.d.proposta?.stato === 'in attesa' ? 'Proposte degli iscritti' : anonDa(x.d) ? 'Immagini caricate: anonimato da controllare' : /analisi IA/.test(x.d.nota_docente || '') ? 'Bozze dall\'analisi IA' : /importazione del/.test(x.d.nota_docente || '') ? 'Casi importati da confermare' : x.c.visibile === false ? 'Altre bozze' : 'Visibili con un dubbio aperto');
   const gruppi = {}; for (const x of righe) (gruppi[gruppo(x)] ||= []).push(x);
   const testoControllo = (n) => { const m = (n || '').match(RE_CONTROLLO); if (m) return m.join('\n'); const r = (n || '').split('\n').filter((l) => /verific|controll|dubbi|bozza/i.test(l)); return r.join('\n') || (n || '').slice(-400); };
   A.$('#rv-lista').innerHTML = righe.length ? Object.entries(gruppi).map(([g, l]) => `<h2 class="pd-gruppo">${A.esc(g)} <small class="muted">${l.length}</small></h2>` + l.map(({ c, d }) => {
@@ -324,17 +348,20 @@ async function apriRevisione() {
     return `<section class="classe rv-caso" data-id="${A.esc(c.id)}"><div class="riga"><h2>${A.esc(c.id.replace('caso-', ''))} · ${A.esc(d.titolo_interno || d.titolo)}</h2>
       <small class="muted">${A.esc(A.metodicaDi(d))} · ${c.visibile === false ? 'bozza' : 'visibile'}${(c.controlli || []).length ? ' · ' + A.esc(c.controlli.join(', ')) : ''}</small><span class="spacer"></span>
       <a class="btn" href="#/caso/${A.esc(c.id)}">Apri con le immagini</a><a class="btn" href="#/editor/${A.esc(c.id)}">Correggo</a>
-      <button class="primary rv-ok" ${!pronta ? 'disabled title="Prima completa il caso (risposte, testi segnaposto)"' : d.proposta?.stato === 'in attesa' && d.proposta.controllo?.esito !== 'ok' ? 'disabled title="Prima controlla l\'anonimato delle immagini"' : ''}>${c.visibile === false ? 'Confermo e pubblico' : 'Confermo'}</button></div>
+      <button class="primary rv-ok" ${!pronta ? 'disabled title="Prima completa il caso (risposte, testi segnaposto)"' : (d.proposta?.stato === 'in attesa' && d.proposta.controllo?.esito !== 'ok') || anonDa(d) ? 'disabled title="Prima controlla l\'anonimato delle immagini"' : ''}>${c.visibile === false ? 'Confermo e pubblico' : 'Confermo'}</button></div>
       ${d.proposta?.stato === 'in attesa' ? `<p class="small">Proposto da <b>${A.esc(d.proposta.nome)}</b> il ${A.esc(d.proposta.data)}. Prima di pubblicare controlla <b>tutte le immagini</b> (anonimato, testo impresso) e scrivi reperti e domande con «Correggo».</p>
         <div class="rv-anon-box">${d.proposta.controllo?.esito === 'ok'
           ? `<p class="small ok">✓ Anonimato controllato da ${A.esc(d.proposta.controllo.docente || '')} il ${A.esc(d.proposta.controllo.data || '')}: ${d.proposta.controllo.file} file, ${d.proposta.controllo.immagini} immagini guardate.</p>`
           : '<p class="small">Prima della pubblicazione serve il <b>controllo dell\'anonimato</b>: intestazioni di tutti i file e testo impresso nelle immagini.</p>'}
           <button class="ghost rv-anon">🔍 Controlla l'anonimato</button><div class="rv-anon-esito"></div></div>
         <div class="riga rv-rifiuta"><input class="rv-motivo" maxlength="500" placeholder="Motivo per cui non lo pubblichi (lo vede chi l'ha proposto)"><button class="ghost rv-no">Non pubblicare</button></div>` : ''}
+      ${anonDa(d) ? `<p class="small">Caricato da <b>${A.esc((d.anonimato.registro || []).filter((v) => v.azione !== 'controllo').pop()?.nome || '')}</b> il ${A.esc((d.anonimato.registro || []).filter((v) => v.azione !== 'controllo').pop()?.data || '')}${d.anonimato.stato === 'problemi' ? ' · <b class="ko">l\'ultimo controllo ha trovato problemi</b>' : ''}. Prima di pubblicare serve il <b>controllo dell'anonimato</b>.</p>
+        <div class="rv-anon-box"><button class="ghost rv-anon">🔍 Controlla l'anonimato</button><div class="rv-anon-esito"></div></div>` : ''}
       <pre class="rv-nota">${A.esc(d.proposta?.stato === 'in attesa' ? d.proposta.descrizione || '' : testoControllo(d.nota_docente))}</pre>
       <details><summary class="small">Reperti attesi e conclusione</summary><ul class="small">${(d.opzioni || []).filter((o) => o.corretta).map((o) => `<li>${o.tipo === 'principale' ? '<b>' : ''}${A.esc(o.testo)}${o.tipo === 'principale' ? '</b>' : ''}</li>`).join('')}</ul></details>
       <p class="rv-msg small muted"></p></section>`; }).join('')).join('')
     : '<div class="vuoto">Nessuna bozza da rivedere. 🎉</div>';
+  disegnaRegistro();
   A.qsAll('.rv-anon-box button.rv-anon').forEach((b) => b.onclick = () => controllaAnonimatoProposta(b.closest('.rv-caso'), righe.find((x) => x.c.id === b.closest('.rv-caso').dataset.id)));
   A.qsAll('.rv-no').forEach((b) => b.onclick = async () => {
     const sec = b.closest('.rv-caso'), id = sec.dataset.id, msg = sec.querySelector('.rv-msg'), motivo = sec.querySelector('.rv-motivo').value.trim();
@@ -354,6 +381,26 @@ async function apriRevisione() {
       sec.classList.add('rv-fatto'); msg.textContent = `Confermato${d.visibile === false ? ' e pubblicato' : ''}. Online subito; nel Mac lo riporta «confronta_online.py --allinea».`;
     } catch (e) { b.disabled = false; msg.textContent = 'Non salvato: ' + e.message; }
   });
+}
+// Fase 2: registro dei caricamenti e dei controlli dell'anonimato (chi, quando, quanti file, esclusioni, testo impresso,
+// checklist), in fondo alla pagina della revisione. Solo conteggi: nessun dato letto dalle intestazioni.
+async function disegnaRegistro() {
+  const vecchio = A.qs1('#rv-lista .rv-registro'), aperto = !!vecchio?.open;
+  const box = document.createElement('details'); box.className = 'classe rv-registro'; box.open = aperto;
+  box.innerHTML = '<summary><b>Registro dei caricamenti</b> <small class="muted">caricamenti, immagini aggiunte e controlli dell\'anonimato</small></summary><p class="small muted">Carico…</p>';
+  if (vecchio) vecchio.replaceWith(box); else A.$('#rv-lista').append(box);
+  try {
+    const r = await A.getJSON('/api/registro-caricamenti');
+    const AZ = { caricamento: 'Caricamento', aggiunta: 'Immagini aggiunte', controllo: 'Controllo anonimato' };
+    const dett = (v) => [v.file != null ? `${v.file} file` : '', v.serie != null ? `${v.serie} serie` : '', v.immagini ? `${v.immagini} immagini guardate` : '',
+      v.coperte ? `testo coperto in ${v.coperte} serie` : '', v.lasciate ? `<b>testo lasciato in ${v.lasciate} serie</b>` : '',
+      v.esclusi ? 'esclusi: ' + Object.entries(v.esclusi).map(([m, n]) => `${n} ${A.esc(m)}`).join(', ') : '',
+      v.esito ? (v.esito === 'ok' ? '<span class="ok">esito ok</span>' : `<span class="ko">problemi${v.problemi ? ': ' + v.problemi.map(A.esc).join('; ') : ''}</span>`) : '',
+      v.checklist && v.azione !== 'controllo' ? `checklist ${v.checklist.length}/4` : ''].filter(Boolean).join(' · ');
+    box.innerHTML = box.querySelector('summary').outerHTML + (r.length ? `<table class="tab small"><thead><tr><th>Data</th><th>Caso</th><th>Chi</th><th>Azione</th><th>Dettagli</th></tr></thead><tbody>${r.map((v) =>
+      `<tr><td>${A.esc(v.data)}</td><td><a href="#/editor/${A.esc(v.caso)}">${A.esc(v.caso)}</a></td><td>${A.esc(v.nome)}</td><td>${AZ[v.azione] || A.esc(v.azione)}</td><td>${dett(v)}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="small muted">Nessun caricamento dal pannello.</p>');
+  } catch (e) { box.querySelector('p').textContent = 'Registro non disponibile: ' + e.message; }
 }
 // controllo dell'anonimato di un caso proposto: intestazioni di tutti i file (stessa lista bianca dell'anonimizzazione)
 // e testo impresso nelle immagini (stessa ricerca del caricamento), con le anteprime da guardare. Senza esito positivo
@@ -377,7 +424,7 @@ async function controllaAnonimatoProposta(sec, riga) {
       if (++fatti % 10 === 0 || fatti === file.length) st(`Intestazioni: ${fatti} / ${file.length} file`);
     });
     // testo impresso: tutte le immagini nelle serie corte, prima, centrale e ultima nelle lunghe
-    const schede = [], zoneTot = { n: 0 }; let guardate = 0;
+    const schede = [], zoneTot = { n: 0 }, ocrRighe = []; let guardate = 0, ocrOk = null;
     for (const [i, s] of serie.entries()) {
       const fs = s.files || [], quali = fs.length <= 12 ? fs : [fs[0], fs[Math.floor(fs.length / 2)], fs[fs.length - 1]];
       let mostra = null, zone = [], max = -1;
@@ -385,6 +432,9 @@ async function controllaAnonimatoProposta(sec, riga) {
         st(`Testo nelle immagini: serie ${i + 1} di ${serie.length}`);
         const img = A.decodificaDicom((await prendi(f, false)).buffer, { grezzo: true }); guardate++;
         const z = img.rgb ? [] : A.testoImpresso(img);
+        if (!img.rgb && ocrOk !== false) {   // Fase 2: OCR nel browser, solo forme mascherate
+          try { const r = await leggiOcr(img); ocrOk = true; const sos = r.righe.filter((x) => x.sospetto); ocrRighe.push(...sos); z.push(...r.zone); } catch (e) { ocrOk = false; console.warn('OCR', e); }
+        }
         if (z.length > max) { max = z.length; mostra = img; zone = z; }
         zoneTot.n += z.length;
       }
@@ -395,23 +445,30 @@ async function controllaAnonimatoProposta(sec, riga) {
       : `<div class="avviso small"><b>Intestazioni non anonime: non pubblicare.</b><ul>${[...problemi].map(([k, l]) => `<li>${A.esc(k)} — ${l.length} file</li>`).join('')}</ul>Elimina la proposta o ricarica le immagini con il caricamento guidato.</div>`}
       <p class="small">${zoneTot.n ? `<b>⚠ Possibile testo impresso</b> in ${schede.filter((x) => x.zone.length).length} serie (zone in rosso): guarda se sono nomi, date o strutture.` : 'Nessun testo impresso trovato in automatico.'}
         Guarda comunque tutte le anteprime (ecografie e immagini a colori non sono analizzate in automatico).</p>
+      ${ocrRighe.length ? `<div class="avviso small"><b>OCR: ${ocrRighe.length} ${ocrRighe.length === 1 ? 'riga' : 'righe'} con forma di nome, data, codice o struttura</b> (${ocrRighe.slice(0, 6).map((x) => A.esc(x.forma)).join(' · ')}). Apri il caso e controlla: se è un dato personale, non pubblicare e ricarica le immagini coprendo il testo.</div>`
+        : ocrOk === false ? '<p class="small muted">OCR non disponibile in questo browser.</p>' : ocrOk ? '<p class="small ok">OCR: nessuna riga sospetta.</p>' : ''}
       <div class="serie-griglia rv-anteprime">${schede.map((x) => `<div class="serie-card${x.zone.length ? ' sospetta' : ''}" title="Apri il caso con le immagini" data-i="${x.i}"><canvas width="260" height="260"></canvas><div class="tit"><span>${A.esc(x.s.descrizione || 'Serie ' + (x.i + 1))}<br><small>${(x.s.files || []).length} immagini${x.zone.length ? ` · ${x.zone.length} zone di testo` : ''}</small></span></div></div>`).join('')}</div>
       ${ok ? `<label class="spunta"><input type="checkbox" class="rv-anon-ok"> <span>Ho guardato tutte le anteprime e le serie del caso: nessun nome, data, codice, struttura o medico.</span></label>
         <button class="primary rv-anon-salva" disabled>Registra il controllo</button>` : ''}`;
     box.querySelectorAll('.rv-anteprime canvas').forEach((cv, k) => { try { A.disegnaAnteprima(cv, schede[k].mostra, schede[k].zone); } catch {} });
     box.querySelectorAll('.rv-anteprime .serie-card').forEach((c) => { c.style.cursor = 'pointer'; c.onclick = () => { location.hash = `#/caso/${encodeURIComponent(id)}`; }; });
-    const esito = { file: file.length, immagini: guardate, zone: zoneTot.n };
-    if (!ok) { await A.postJSON(`/api/proposte/${encodeURIComponent(id)}`, { azione: 'controllo', esito: 'problemi', ...esito, problemi: [...problemi.keys()] }).catch(() => {}); return; }
+    const esito = { file: file.length, immagini: guardate, zone: zoneTot.n, ocr: ocrRighe.length };
+    const proposta = !!riga?.d?.proposta;
+    const registra = (corpo) => (proposta ? A.postJSON(`/api/proposte/${encodeURIComponent(id)}`, { azione: 'controllo', ...corpo })
+      : A.postJSON(`/api/casi/${encodeURIComponent(id)}/anonimato`, { ...corpo, conferma: corpo.esito === 'ok' }));
+    if (!ok) { await registra({ esito: 'problemi', ...esito, problemi: [...problemi.keys()] }).catch(() => {}); return; }
     const cb = box.querySelector('.rv-anon-ok'), sv = box.querySelector('.rv-anon-salva');
     cb.onchange = () => { sv.disabled = !cb.checked; };
     sv.onclick = async () => {
       sv.disabled = true;
       try {
-        await A.postJSON(`/api/proposte/${encodeURIComponent(id)}`, { azione: 'controllo', esito: 'ok', ...esito });
+        await registra({ esito: 'ok', ...esito });
         box.insertAdjacentHTML('beforeend', '<p class="small ok">Controllo registrato: ora puoi pubblicare.</p>');
         const pub = sec.querySelector('.rv-ok'); const d = riga?.d;
         if (pub && d && (d.opzioni || []).length >= 2 && (d.opzioni || []).some((o) => o.corretta)) { pub.disabled = false; pub.title = ''; }
         if (riga?.d?.proposta) riga.d.proposta.controllo = { esito: 'ok' };
+        if (riga?.d?.anonimato) riga.d.anonimato.stato = 'ok';
+        disegnaRegistro();
       } catch (e) { sv.disabled = false; box.insertAdjacentHTML('beforeend', `<p class="small ko">Non registrato: ${A.esc(e.message)}</p>`); }
     };
   } catch (e) { box.innerHTML = `<p class="small ko">Controllo non riuscito: ${A.esc(e.message)}</p>`; }
@@ -960,7 +1017,8 @@ export function avvio() {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) { stato('Il codice del caso può contenere solo lettere, numeri, - e _.', 'errore'); return; }
     const serie = NC.serie.filter((s) => s.incluso);
     if (!serie.length) { stato('Seleziona almeno una serie.', 'errore'); return; }
-    if (!A.$('#nc-controllo').checked) { stato('Prima di caricare conferma di aver guardato le anteprime (casella in fondo alla pagina).', 'errore'); A.$('#nc-controllo').focus(); return; }
+    const manca = [...A.qsAll('.nc-ck')].find((x) => !x.checked);
+    if (manca) { stato('Prima di caricare completa la checklist di anonimato (in fondo alla pagina): tutte le voci.', 'errore'); manca.focus(); return; }
     // un caso per distretto (opzionale): il distretto più rappresentato tiene il codice scelto
     const titolo = A.$('#nc-titolo').value.trim();
     if (NC.proposta) {

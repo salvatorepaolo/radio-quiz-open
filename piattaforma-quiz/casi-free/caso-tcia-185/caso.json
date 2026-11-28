@@ -1,0 +1,145 @@
+{
+ "id": "caso-tcia-185",
+ "visibile": true,
+ "aggiornato": "2026-11-28 22:10",
+ "titolo": "TC encefalo senza mdc: uomo di 87 anni",
+ "titolo_interno": "Caso reale: esiti di craniotomia frontale destra con area ipodensa frontale destra (cavità o edema), componente iperdensa ematica (circa 60-70 HU, 3 mL) al margine mediale e piccola raccolta iperdensa sotto il lembo osseo; atrofia e leucoaraiosi; diagnosi e intervento non noti — TotalSegmentator s1409",
+ "distretto": "Encefalo",
+ "quesito": "controllo dopo intervento neurochirurgico",
+ "modalita": "TC",
+ "difficolta": "Avanzato",
+ "anamnesi": "CASO REALE da archivio pubblico. L'archivio fornisce solo età e sesso: uomo di 87 anni, TC dell'encefalo senza mezzo di contrasto. Nessuna storia clinica né diagnosi disponibili: il caso chiede di riconoscere che cosa è stato fatto prima di questo esame e di descrivere i reperti con l'ordine di una TC postoperatoria.",
+ "domanda": "Che cosa è stato fatto prima di questo esame? Descrivi i reperti come in una TC di controllo postoperatoria.",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Esiti di craniotomia frontale destra: lembo osseo riposizionato con le linee di taglio e un foro di trapano (finestra per l'osso)",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Le linee di taglio si vedono bene con finestra per l'osso (centro 600, ampiezza 2800), immagini circa 13-37 dall'alto."
+  },
+  {
+   "testo": "Area ipodensa frontale destra sotto la craniotomia (circa 10-20 HU: cavità chirurgica o edema/encefalomalacia)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0
+  },
+  {
+   "testo": "Componente iperdensa (circa 60-70 HU, circa 3 × 1,5 × 3 cm) al margine mediale dell'area ipodensa, parasagittale, vicino al corno frontale destro: sangue",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini circa 27-47, più evidente verso l'immagine 38."
+  },
+  {
+   "testo": "Sottile raccolta extra-assiale iperdensa sotto il lembo osseo e tumefazione dei tessuti molli del cuoio capelluto",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0
+  },
+  {
+   "testo": "Atrofia cerebrale e ipodensità della sostanza bianca periventricolare (malattia dei piccoli vasi) in rapporto all'età",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0
+  },
+  {
+   "testo": "Frattura scomposta della teca con avvallamento",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0
+  },
+  {
+   "testo": "Ematoma epidurale biconvesso di grandi dimensioni con erniazione",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0
+  },
+  {
+   "testo": "Quadro postoperativo dopo craniotomia frontale destra: area ipodensa frontale con componente ematica al margine mediale e piccola raccolta sotto il lembo; da confrontare con la TC preoperatoria e con la descrizione dell'intervento, e da comunicare al neurochirurgo per decidere se il sangue è atteso o richiede un controllo",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1
+  },
+  {
+   "testo": "Esame negativo per un paziente di 87 anni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1
+  },
+  {
+   "testo": "Frattura cranica traumatica con contusione: nessun intervento eseguito",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1
+  }
+ ],
+ "spiegazione": "Una TC postoperatoria si legge con un ordine fisso: (1) osso e accesso chirurgico (craniotomia, craniectomia, fori di trapano; con la finestra per l'osso le linee di taglio sono nette e regolari, diverse da una frattura); (2) tessuti molli e raccolte extra-assiali sotto il lembo (sangue epidurale o subdurale postoperatorio, aria); (3) letto chirurgico: cavità, sangue residuo o nuovo, edema; (4) effetto massa, linea mediana, ventricoli, cisterne; (5) il resto dell'encefalo. Un po' di sangue e di aria nel letto chirurgico nei primi giorni è atteso; ciò che conta è la quantità e il confronto con l'esame precedente. Senza la storia (che cosa è stato operato: ematoma, tumore, ascesso?) e senza la TC preoperatoria non si può dire se il sangue sia residuo, nuovo o in aumento: nel referto lo si scrive e si chiede il confronto. In un uomo di 87 anni atrofia e leucoaraiosi sono attese e vanno solo descritte.",
+ "regola": "TC postoperatoria: osso, raccolte sotto il lembo, letto chirurgico, effetto massa, resto dell'encefalo; e sempre il confronto con l'esame precedente.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Diagnosi e intervento non disponibili: la collezione pubblica non fornisce storia clinica né esami precedenti. I reperti sono una lettura di Claude, da confermare dal revisore."
+ },
+ "fonte": {
+  "archivio": "Zenodo (TotalSegmentator v2), non TCIA",
+  "collezione": "TotalSegmentator dataset v2.0.1",
+  "soggetto": "s1409",
+  "doi": "10.5281/zenodo.10047292",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Wasserthal J. et al. (2023). TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 5(5):e230024. Dataset v2.0.1, Zenodo, https://doi.org/10.5281/zenodo.10047292.",
+  "url": "https://zenodo.org/records/10047292",
+  "nota": "Volume NIfTI della collezione (ricampionato a 1,5 mm) convertito in DICOM da radio-quiz.it: non è un DICOM originale. Immagini non modificate. La collezione non fornisce storia clinica né diagnosi."
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "checklist": "obbligatoria",
+ "vista": {
+  "serie": 0,
+  "idx": 38,
+  "wc": 40,
+  "ww": 80,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 59,
+    "y": 41
+   },
+   "b": {
+    "x": 59,
+    "y": 58
+   }
+  },
+  "nota": "Componente iperdensa al margine mediale dell'area ipodensa frontale destra"
+ },
+ "comunicazione": {
+  "livello": "urgente",
+  "accettabili": [
+   "immediata"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "craniotomia",
+   "sangue",
+   "neurochirurg",
+   "confronto"
+  ],
+  "motivo": "Sangue nel letto chirurgico dopo craniotomia: il neurochirurgo deve saperlo in giornata per confrontarlo con il decorso atteso."
+ },
+ "nota_docente": "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1409 (Zenodo 10047292, CC BY 4.0; meta.csv: uomo di 87 anni, «ct head», Siemens Somatom Definition Edge, test set), 105 fette a 1,5 mm, orientamento obliquo conservato, immagini NON modificate. La collezione non dà storia, diagnosi né esami precedenti. Lettura di Claude (convenzione radiologica verificata): craniotomia frontale destra con linee di taglio e foro di trapano; area ipodensa frontale destra 10-20 HU (cavità o edema; la stima di 54 mL include probabilmente parte del ventricolo); componente iperdensa 61 HU in media (fino a 70), 3,3 mL, AP 33 mm, LL 15 mm, CC 30 mm, parasagittale accanto al corno frontale destro (k 58-78); raccolta iperdensa 68-75 HU sotto il lembo (circa 10 mm alla fetta k 76, immagine 28); senza mezzo di contrasto (seno sagittale circa 60-70 HU); atrofia, leucoaraiosi; falce in asse. Dubbi: se l'area ipodensa sia cavità o edema; se la raccolta sotto il lembo sia epidurale o subdurale; tempo dall'intervento ignoto. NON ancora rivisto dal medico."
+}

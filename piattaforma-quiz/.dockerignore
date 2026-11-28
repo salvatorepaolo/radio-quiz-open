@@ -1,0 +1,15 @@
+# Contesto di docker compose -f onprem/docker-compose.yml: tutto escluso, tranne ciò che serve all'immagine on premise
+*
+!cloud/api/*.mjs
+!cloud/lib/stack.mjs
+!cloud/web
+!onprem/package.json
+!onprem/package-lock.json
+!onprem/server.mjs
+!onprem/magazzino-pg.mjs
+!onprem/ad.mjs
+!onprem/prova-installazione.mjs
+cloud/web/**/*.bak*
+cloud/web/backup_vista
+cloud/web/esempi/vetrini
+cloud/api/*.bak*

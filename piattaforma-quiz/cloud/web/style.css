@@ -2964,3 +2964,12 @@ button.on small{color:inherit!important;opacity:.9}
 .atl-mod { display: block; border: 1px solid var(--bordo, #3a4656); border-radius: 8px; padding: 7px 9px; cursor: pointer; line-height: 1.35; }
 .atl-mod.on { border-color: var(--accento, #4a90e2); background: color-mix(in srgb, var(--accento, #4a90e2) 10%, transparent); }
 .atl-mod input { margin-right: 6px; }
+/* Fase 2 (28/11): checklist di anonimato del caricamento e registro dei caricamenti */
+.nc-checklist { border: 1px solid var(--bordo, #d0d7de); border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+.nc-checklist legend { font-weight: 600; padding: 0 4px; }
+.nc-checklist .spunta { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; }
+.rv-registro table { width: 100%; border-collapse: collapse; }
+.rv-registro td, .rv-registro th { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--bordo, #e5e7eb); vertical-align: top; }
+
+/* 28/11: scelta del modello dell'atlante del corpo (visualizzatore gratuito) */
+.crp-modelli{display:grid;gap:.4rem;margin:.4rem 0}.crp-modello{display:block;padding:.45rem .6rem;border:1px solid var(--bord);border-radius:10px;cursor:pointer}.crp-modello:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}

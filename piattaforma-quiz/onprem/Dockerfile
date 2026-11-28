@@ -1,0 +1,18 @@
+# Quiz Radiologia on premise. Si costruisce dalla cartella piattaforma-quiz:
+#   docker compose -f onprem/docker-compose.yml up -d --build
+FROM node:22-bookworm-slim
+WORKDIR /app
+COPY onprem/package.json onprem/package-lock.json ./onprem/
+RUN cd onprem && npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+COPY cloud/api ./cloud/api
+COPY cloud/lib/stack.mjs ./cloud/lib/stack.mjs
+COPY cloud/web ./cloud/web
+COPY onprem/server.mjs onprem/magazzino-pg.mjs onprem/ad.mjs onprem/prova-installazione.mjs ./onprem/
+# permessi dei file indipendenti da quelli della copia di lavoro (solo lettura per tutti, scrittura solo in /dati)
+RUN chmod -R a+rX,go-w /app && mkdir -p /dati/casi /dati/backup && chown -R node:node /dati
+ENV NODE_ENV=production PORTA=8080 CARTELLA_CASI=/dati/casi CARTELLA_BACKUP=/dati/backup
+USER node
+EXPOSE 8080
+VOLUME ["/dati"]
+HEALTHCHECK --interval=30s --timeout=5s CMD node -e "fetch('http://localhost:8080/salute').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "onprem/server.mjs"]

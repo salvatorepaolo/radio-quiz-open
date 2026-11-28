@@ -14,6 +14,9 @@
 #   api-google.test.mjs accesso con Google (Google finto nel simulatore): prima volta, account esistenti, attesa, errori
 #   api-sfide.test.mjs  sfide tra amici: anteprima pubblica, classifica facoltativa, punteggi dopo l'adesione, limiti, uscita
 #   api-proposte.test.mjs casi proposti dagli iscritti: senza controllo dell'anonimato positivo non si pubblicano
+#   api-anonimato.test.mjs Fase 2 (scuole/aziende): checklist, caso da controllare, registro dei caricamenti
+#   fase2-browser.test.mjs scuola: caricamento con checklist, controllo dell'anonimato, registro, pubblicazione (browser)
+#   ocr.test.mjs      OCR nel browser (Tesseract.js): nome e data inventati impressi trovati, solo forme mascherate
 #   vetrino-tiff.test.mjs vetrini dal pannello: pulizia nel browser, secondo controllo del server, solo autori
 #   proprieta.test.mjs regole della correzione su migliaia di casi e risposte a caso (fast-check; FC_GIRI, FC_SEME)
 #   api-fuzz.test.mjs     400 richieste a caso a tutte le rotte: mai errori del server, dettagli interni o dati altrui (API_GIRI)
@@ -26,6 +29,7 @@
 #   scale.test.mjs    scale e classificazioni: calcoli (unità) e fotografia di non regressione
 #   api.test.mjs      regole di sicurezza, correzione, percorsi, esami, funzioni del caso
 #   limiti.test.mjs   piattaforme dei clienti: utenti massimi, scadenza, sospensione
+#   ../../onprem/test  on premise: server con PostgreSQL, caricamenti firmati, guardia, riavvio, backup
 #   browser.test.mjs  pagine principali senza errori JavaScript, un caso risposto, MPR/3D, telefono (Playwright)
 cd "$(dirname "$0")" || exit 1
 if [ ! -d node_modules/playwright ] || [ ! -f .chromium-pronto ]; then
@@ -33,4 +37,11 @@ if [ ! -d node_modules/playwright ] || [ ! -f .chromium-pronto ]; then
   if npm install --no-audit --no-fund --silent >/dev/null 2>&1 && npx --yes playwright install chromium >/dev/null 2>&1; then touch .chromium-pronto
   else echo "  Playwright non installato: eseguo solo i test dell'API"; fi
 fi
-node --test --test-reporter=spec pagina.test.mjs scale.test.mjs anonimizza.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs casi.test.mjs traduzioni.test.mjs api.test.mjs api-iscrizione.test.mjs api-google.test.mjs api-sfide.test.mjs api-proposte.test.mjs vetrino-tiff.test.mjs api-fuzz.test.mjs date.test.mjs formati.test.mjs azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs browser.test.mjs
+node --test --test-reporter=spec pagina.test.mjs scale.test.mjs anonimizza.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs casi.test.mjs traduzioni.test.mjs api.test.mjs api-iscrizione.test.mjs api-google.test.mjs api-sfide.test.mjs api-proposte.test.mjs api-anonimato.test.mjs ocr.test.mjs fase2-browser.test.mjs vetrino-tiff.test.mjs api-fuzz.test.mjs date.test.mjs formati.test.mjs azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs browser.test.mjs
+ESITO=$?
+# on premise (piattaforma-quiz/onprem): server unico con un PostgreSQL vero (embedded-postgres, nessuna installazione di sistema)
+if [ -d ../../onprem/node_modules/embedded-postgres ]; then
+  # senza i segreti del sito (pubblica.command esporta HASH_ADMIN e SEGRETO): i test on premise usano i loro codici di prova
+  (cd ../../onprem && env -u HASH_ADMIN -u CODICE_ADMIN -u SEGRETO -u SEGRETO_ORIGINE -u DATABASE_URL -u PORTA node --test --test-reporter=spec test/) || ESITO=1
+else echo "  on premise: dipendenze non installate (cd piattaforma-quiz/onprem && npm install): test saltati"; fi
+exit $ESITO

@@ -1,0 +1,145 @@
+{
+ "id": "caso-tcia-184",
+ "visibile": true,
+ "aggiornato": "2026-11-28 22:10",
+ "titolo": "TC encefalo senza mdc: donna di 45 anni",
+ "titolo_interno": "Caso reale: lesione intra-assiale frontale destra profonda di circa 4 cm, iso-lievemente iperdensa, con edema vasogenico esteso ed effetto massa; diagnosi non nota (diagnosi differenziale: linfoma, metastasi, glioma di alto grado, ematoma subacuto) — TotalSegmentator s1150",
+ "distretto": "Encefalo",
+ "quesito": "lesione encefalica da caratterizzare",
+ "modalita": "TC",
+ "difficolta": "Avanzato",
+ "anamnesi": "CASO REALE da archivio pubblico. L'archivio fornisce solo età e sesso: donna di 45 anni, TC dell'encefalo senza mezzo di contrasto. Nessuna storia clinica né diagnosi disponibili: il caso chiede di descrivere bene i reperti e di ragionare come se fosse il primo esame.",
+ "domanda": "Descrivi la lesione: sede, densità, edema, effetto massa. Quali diagnosi consideri e quale esame chiedi dopo?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Lesione rotondeggiante intra-assiale frontale destra profonda, accanto al corno frontale e verso la linea mediana, di circa 4 cm, isodensa o lievemente iperdensa rispetto al parenchima (circa 35-40 HU contro 28 della sostanza bianca)",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Immagini circa 32-52 (dall'alto), più grande verso l'immagine 44. Misure di Claude, approssimative: circa 4 × 4 × 2,5-3 cm."
+  },
+  {
+   "testo": "Ampia ipodensità digitiforme della sostanza bianca frontale e parietale destra che risparmia la corteccia (edema vasogenico)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0
+  },
+  {
+   "testo": "Effetto massa: ventricolo laterale destro compresso, solchi destri cancellati, spostamento a sinistra delle strutture mediane anteriori",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Lo spostamento va misurato sul setto pellucido o sulla falce anteriore, perpendicolare alla linea che unisce le inserzioni anteriore e posteriore della falce."
+  },
+  {
+   "testo": "Ipodensità di corteccia e sostanza bianca in un territorio arterioso, con perdita della differenziazione grigio-bianca",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0
+  },
+  {
+   "testo": "Raccolta extra-assiale a base durale con osso iperostosico",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0
+  },
+  {
+   "testo": "Lesione cistica con parete sottile e contenuto liquido (densità acqua)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0
+  },
+  {
+   "testo": "Lesione intra-assiale frontale destra con edema vasogenico ed effetto massa: diagnosi differenziale fra linfoma (sede profonda vicino ai ventricoli, densità spontaneamente alta), metastasi, glioma di alto grado ed ematoma subacuto in fase isodensa; RM con gadolinio, valutazione neurochirurgica; se si sospetta un linfoma, evitare i cortisonici prima della biopsia se le condizioni lo permettono",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1
+  },
+  {
+   "testo": "Ictus ischemico acuto: trombolisi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1
+  },
+  {
+   "testo": "Meningioma: controllo fra un anno",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1
+  },
+  {
+   "testo": "Ascesso certo: solo terapia antibiotica, nessun altro esame",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1
+  }
+ ],
+ "spiegazione": "Davanti a una lesione con edema alla TC senza contrasto le domande sono: è dentro o fuori dal cervello? quanto è densa? che edema c'è? quanto spazio occupa? Qui la lesione è circondata da parenchima (intra-assiale), profonda, vicino al corno frontale; l'edema è digitiforme e risparmia la corteccia (vasogenico, tipico dei tumori e degli ascessi, diverso dall'edema citotossico dell'ischemia che coinvolge anche la corteccia). Una densità spontanea uguale o un po' superiore a quella della corteccia indica una lesione molto cellulata (linfoma, alcune metastasi, medulloblastoma nei bambini) oppure sangue in fase subacuta. La TC non basta: serve la RM con gadolinio (con diffusione e perfusione) per distinguere linfoma (restrizione della diffusione, impregnazione omogenea), glioblastoma (necrosi, impregnazione ad anello irregolare), metastasi (spesso multiple, alla giunzione grigio-bianca) ed ematoma. Nel sospetto di linfoma i cortisonici possono far ridurre la lesione e rendere la biopsia non diagnostica. L'effetto massa con spostamento della linea mediana va comunicato in modo urgente.",
+ "regola": "Lesione con edema in TC: intra o extra-assiale, densità spontanea, tipo di edema, effetto massa; la diagnosi si fa con la RM.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Diagnosi non disponibile: la collezione pubblica non fornisce storia clinica, istologia né controlli. I reperti sono una lettura di Claude, da confermare dal revisore."
+ },
+ "fonte": {
+  "archivio": "Zenodo (TotalSegmentator v2), non TCIA",
+  "collezione": "TotalSegmentator dataset v2.0.1",
+  "soggetto": "s1150",
+  "doi": "10.5281/zenodo.10047292",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Wasserthal J. et al. (2023). TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 5(5):e230024. Dataset v2.0.1, Zenodo, https://doi.org/10.5281/zenodo.10047292.",
+  "url": "https://zenodo.org/records/10047292",
+  "nota": "Volume NIfTI della collezione (ricampionato a 1,5 mm) convertito in DICOM da radio-quiz.it: non è un DICOM originale. Immagini non modificate. La collezione non fornisce storia clinica né diagnosi."
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "checklist": "obbligatoria",
+ "vista": {
+  "serie": 0,
+  "idx": 44,
+  "wc": 35,
+  "ww": 60,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 68,
+    "y": 71
+   },
+   "b": {
+    "x": 96,
+    "y": 71
+   }
+  },
+  "nota": "Lesione frontale destra profonda, circa 4 cm, con edema attorno"
+ },
+ "comunicazione": {
+  "livello": "urgente",
+  "accettabili": [
+   "immediata"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "lesione",
+   "edema",
+   "effetto massa",
+   "RM"
+  ],
+  "motivo": "Lesione espansiva con edema e spostamento della linea mediana: il medico che ha chiesto l'esame va avvisato in giornata per la RM e la valutazione neurochirurgica."
+ },
+ "nota_docente": "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1150 (Zenodo 10047292, CC BY 4.0; meta.csv: donna di 45 anni, «ct head», Philips Ingenuity Core 128, 100 kV, patologia «unclear»), 101 fette a 1,5 mm, immagini NON modificate. La collezione non dà storia, diagnosi né esami successivi. Lettura di Claude (convenzione radiologica verificata dall'orientamento del NIfTI): lesione destra frontale profonda centrata circa a colonna 80, riga 72, fetta k 56 (immagine 44 dall'alto), 35-40 HU (bianca controlaterale circa 28-31, edema 17-22); edema vasogenico frontale e parietale destro (circa 60 mL, stima grezza); ventricolo destro compresso, atrio sinistro relativamente ampio; falce posteriore in asse, spostamento anteriore non misurato con precisione (da misurare dal revisore). Dubbi: rapporto con il corpo calloso (la lesione arriva vicino alla linea mediana), possibilità che sia un ematoma subacuto isodenso. NON ancora rivisto dal medico."
+}

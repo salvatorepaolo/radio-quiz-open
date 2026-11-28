@@ -1,0 +1,178 @@
+/* Quiz Radiologia on premise — server unico per l'ospedale o la scuola (nessun servizio esterno).
+   Fa da CloudFront + Lambda + S3: pagina del sito, API (cloud/api/logica.mjs, la stessa del cloud), guardia delle
+   immagini (la funzione di cloud/lib/stack.mjs), caricamento dei casi con URL firmati verso il server stesso.
+   Dati: PostgreSQL (magazzino-pg.mjs) e cartella dei casi su disco. Variabili d'ambiente: vedi LEGGIMI.md e .env.esempio. */
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import pg from 'pg';
+import { creaMagazzino, preparaSchema } from './magazzino-pg.mjs';
+import { creaAD } from './ad.mjs';
+
+const QUI = path.dirname(fileURLToPath(import.meta.url));
+const E = process.env;
+const CLOUD = path.resolve(E.CLOUD || path.join(QUI, '../cloud'));
+const WEB = path.resolve(E.WEB || path.join(CLOUD, 'web'));
+const CASI = path.resolve(E.CARTELLA_CASI || path.join(QUI, 'dati/casi'));
+const BACKUP = path.resolve(E.CARTELLA_BACKUP || path.join(QUI, 'dati/backup'));
+const PORTA = Number(E.PORTA || 8080);
+const INDIRIZZO = (E.INDIRIZZO || `http://localhost:${PORTA}`).replace(/\/$/, '');
+const SICURO = E.SICURO ? E.SICURO !== '0' : INDIRIZZO.startsWith('https://');
+const MAX_FILE = Number(E.MAX_FILE_MB || 4096) * 1024 * 1024;      // vetrini fino a 4 GB, come nel cloud
+const MAX_API = 12 * 1024 * 1024;
+const { gestisci, impronta, promemoria } = await import(pathToFileURL(path.join(CLOUD, 'api/logica.mjs')).href);
+
+// ---- segreti: obbligatori (niente valori di prova in produzione)
+if (!E.SEGRETO || E.SEGRETO.length < 32) { console.error('SEGRETO mancante o troppo corto (almeno 32 caratteri casuali: openssl rand -hex 32)'); process.exit(1); }
+const HASH_ADMIN = E.HASH_ADMIN || (E.CODICE_ADMIN ? impronta(E.CODICE_ADMIN) : '');
+if (!HASH_ADMIN) { console.error('Serve CODICE_ADMIN (codice d\'accesso dell\'amministratore) oppure HASH_ADMIN'); process.exit(1); }
+
+// ---- database
+const pool = new pg.Pool({ connectionString: E.DATABASE_URL || undefined, max: Number(E.PG_CONNESSIONI || 10) });
+for (let t = 1; ; t++) {   // all'avvio con docker compose il database può arrivare qualche secondo dopo
+  try { await preparaSchema(pool); break; } catch (e) { if (t >= 30) { console.error('PostgreSQL non raggiungibile:', e.message); process.exit(1); } await new Promise((r) => setTimeout(r, 1000)); }
+}
+fs.mkdirSync(CASI, { recursive: true }); fs.mkdirSync(BACKUP, { recursive: true });
+const magazzino = creaMagazzino({ pool, casi: CASI });
+
+// ---- posta (facoltativa): SMTP dell'ospedale
+let inviaEmail = null;
+if (E.SMTP_HOST && E.MITTENTE) {
+  const nodemailer = (await import('nodemailer')).default;
+  const tr = nodemailer.createTransport({ host: E.SMTP_HOST, port: Number(E.SMTP_PORTA || 587), secure: E.SMTP_TLS === '1',
+    ...(E.SMTP_UTENTE ? { auth: { user: E.SMTP_UTENTE, pass: E.SMTP_PASSWORD || '' } } : {}) });
+  inviaEmail = (a, oggetto, { testo, html, rispondiA }) => tr.sendMail({ from: E.MITTENTE, to: a, subject: oggetto, text: testo, html, ...(rispondiA || E.RISPONDI_A ? { replyTo: rispondiA || E.RISPONDI_A } : {}) });
+}
+
+// ---- caricamenti: URL firmati verso questo server (1 ora), come gli URL firmati di S3
+const firma = (chiave, scad) => createHmac('sha256', E.SEGRETO).update(`carica\n${chiave}\n${scad}`).digest('hex');
+const firmaCaricamento = (chiave) => { const scad = Math.floor(Date.now() / 1000) + 3600; return `/carica/${chiave}?scad=${scad}&firma=${firma(chiave, scad)}`; };   // relativo: vale con qualsiasi nome del server
+const CHIAVE_OK = /^casi\/([A-Za-z0-9_-]{1,64})\/(serie\.json|serie\/[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+){0,3})$/;
+
+// ---- istanza: on premise è sempre la piattaforma di un'azienda o scuola (accesso solo su invito)
+const istanza = { modo: E.MODO || 'azienda', nome: E.NOME_ISTANZA || '', contatto: E.CONTATTO || '', utentiMax: E.UTENTI_MAX || '', scadenza: E.SCADENZA || '', sospesa: E.SOSPESA === '1', sponsor: false };
+// ---- Active Directory (facoltativo): accesso con le credenziali di dominio, ruoli dai gruppi
+let ldap = null;
+try { ldap = creaAD(E); } catch (e) { console.error('Active Directory:', e.message); process.exit(1); }
+const cfg = { ldap, hashAdmin: HASH_ADMIN, segreto: E.SEGRETO, magazzino, sicuro: SICURO, indirizzo: INDIRIZZO, inviaEmail, firmaCaricamento, istanza,
+  avvisiA: E.RISPONDI_A || '', google: null, linkedin: null, traffico: null, creazione: null };
+
+// ---- guardia delle immagini: la stessa funzione di CloudFront (cookie del caso, serie nascoste, alias)
+const src = fs.readFileSync(path.join(CLOUD, 'lib/stack.mjs'), 'utf8').match(/fromInline\(`([\s\S]*?)`\)/)[1]
+  .replace('${JSON.stringify(segreto)}', JSON.stringify(E.SEGRETO)).replace('${JSON.stringify(aliasImmagini)}', '{}');
+const fg = path.join(os.tmpdir(), `guardia-onprem-${process.pid}.mjs`); fs.writeFileSync(fg, src + '\nexport { handler };');
+const { handler: guardia } = await import(pathToFileURL(fg).href); fs.unlinkSync(fg);
+
+// ---- intestazioni (come la funzione «IntestazioniRisposta» dello stack); connect-src: solo il server stesso
+// (più gli eventuali indirizzi in CONNECT_EXTRA, per esempio il PACS DICOMweb dell'ospedale)
+const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+  `connect-src 'self'${E.CONNECT_EXTRA ? ' ' + E.CONNECT_EXTRA : ''}`, "worker-src 'self' blob:", "font-src 'self' data:", "object-src 'none'", "base-uri 'self'",
+  "form-action 'self'", "frame-ancestors 'none'", ...(SICURO ? ['upgrade-insecure-requests'] : [])].join('; ');
+const FISSE = { 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', 'content-security-policy': CSP,
+  'permissions-policy': 'camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()', 'cross-origin-opener-policy': 'same-origin-allow-popups',
+  ...(SICURO ? { 'strict-transport-security': 'max-age=31536000' } : {}) };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.dcm': 'application/dicom', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.webp': 'image/webp', '.ico': 'image/x-icon', '.wasm': 'application/wasm', '.onnx': 'application/octet-stream', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4', '.webmanifest': 'application/manifest+json' };
+
+function invia(s, stato, intest, corpo) { s.writeHead(stato, { ...FISSE, ...intest }); s.end(corpo); }
+function cookieDi(h) {
+  const c = {};
+  for (const kv of String(h || '').split(/;\s*/)) { const i = kv.indexOf('='); if (i <= 0) continue; const n = kv.slice(0, i), v = { value: kv.slice(i + 1) };
+    if (c[n]) (c[n].multiValue ||= [{ value: c[n].value }]).push(v); else c[n] = v; }
+  return c;
+}
+// file su disco con richieste parziali (Range), come S3
+function serviFile(q, s, file, intest = {}) {
+  let st; try { st = fs.statSync(file); } catch { return invia(s, 404, {}, 'non trovato'); }
+  if (!st.isFile()) return invia(s, 404, {}, 'non trovato');
+  const tipo = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', tot = st.size;
+  const rg = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || '');
+  if (rg && +rg[1] < tot) {
+    const da = +rg[1], a = Math.min(tot - 1, rg[2] ? +rg[2] : tot - 1);
+    s.writeHead(206, { ...FISSE, ...intest, 'content-type': tipo, 'content-range': `bytes ${da}-${a}/${tot}`, 'content-length': a - da + 1, 'accept-ranges': 'bytes' });
+    return q.method === 'HEAD' ? s.end() : fs.createReadStream(file, { start: da, end: a }).pipe(s);
+  }
+  s.writeHead(200, { ...FISSE, ...intest, 'content-type': tipo, 'content-length': tot, 'accept-ranges': 'bytes' });
+  return q.method === 'HEAD' ? s.end() : fs.createReadStream(file).pipe(s);
+}
+async function leggiCorpo(q, max) {
+  const pezzi = []; let n = 0;
+  for await (const c of q) { n += c.length; if (n > max) throw Object.assign(new Error('richiesta troppo grande'), { stato: 413 }); pezzi.push(c); }
+  return Buffer.concat(pezzi);
+}
+// PUT firmato: scrive in un file temporaneo e lo sposta solo a caricamento completo
+async function carica(q, s, u) {
+  const chiave = decodeURIComponent(u.pathname.slice('/carica/'.length)), scad = Number(u.searchParams.get('scad')), f = String(u.searchParams.get('firma') || '');
+  const m = CHIAVE_OK.exec(chiave);
+  if (q.method !== 'PUT' || !m || chiave.split('/').some((x) => x === '..' || x.startsWith('.'))) return invia(s, 400, {}, 'richiesta non valida');
+  const atteso = Buffer.from(firma(chiave, scad)), dato = Buffer.from(f);
+  if (!(scad > Date.now() / 1000) || atteso.length !== dato.length || !timingSafeEqual(atteso, dato)) return invia(s, 403, {}, 'firma non valida o scaduta');
+  if (Number(q.headers['content-length'] || 0) > MAX_FILE) return invia(s, 413, {}, 'file troppo grande');
+  const dest = magazzino._file(m[1], m[2]), tmp = `${dest}.${process.pid}.${Date.now()}.parziale`;
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  let n = 0; const out = fs.createWriteStream(tmp, { flags: 'wx' });
+  try {
+    for await (const c of q) { n += c.length; if (n > MAX_FILE) throw Object.assign(new Error('file troppo grande'), { stato: 413 }); if (!out.write(c)) await new Promise((r) => out.once('drain', r)); }
+    await new Promise((ok, ko) => out.end((e) => (e ? ko(e) : ok())));
+    fs.renameSync(tmp, dest);
+    return invia(s, 200, {}, '');
+  } catch (e) { out.destroy(); fs.rmSync(tmp, { force: true }); return invia(s, e.stato || 500, {}, e.stato ? e.message : 'errore'); }
+}
+
+const server = http.createServer(async (q, s) => {
+  try {
+    const u = new URL(q.url, 'http://x');
+    if (u.pathname === '/salute') { await pool.query('SELECT 1'); return invia(s, 200, { 'content-type': 'text/plain' }, 'ok'); }
+    if (u.pathname.startsWith('/carica/')) return await carica(q, s, u);
+    if (u.pathname.startsWith('/api/') || /^\/[sc]\/[^/]+$/.test(u.pathname)) {
+      const corpo = (await leggiCorpo(q, MAX_API)).toString('utf8');
+      const r = await gestisci({ metodo: q.method, percorso: u.pathname, query: Object.fromEntries(u.searchParams),
+        headers: { cookie: q.headers.cookie || '', 'user-agent': q.headers['user-agent'] || '', referer: q.headers.referer || '' }, corpo }, cfg);
+      return invia(s, r.stato, { 'cache-control': 'no-store', ...r.headers }, r.corpo);
+    }
+    if (u.pathname.startsWith('/casi/')) {
+      const r = guardia({ request: { cookies: cookieDi(q.headers.cookie), uri: u.pathname } });
+      if (r.statusCode) return invia(s, r.statusCode, {}, 'Forbidden');
+      const rel = decodeURIComponent((r.uri || u.pathname).slice('/casi/'.length)), [id, ...resto] = rel.split('/');
+      if (!resto.length || resto.some((x) => !x || x === '..' || x.startsWith('_') || x.startsWith('.')) || rel.endsWith('caso.json') || rel.endsWith('.parziale')) return invia(s, 403, {}, 'Forbidden');
+      let file; try { file = magazzino._file(id, resto.join('/')); } catch { return invia(s, 403, {}, 'Forbidden'); }
+      return serviFile(q, s, file, rel.endsWith('.json') ? { 'cache-control': 'no-cache' } : { 'cache-control': 'private, max-age=604800' });
+    }
+    // pagina del sito: come la CloudFront Function «IndiciCartelle» (cartelle → index.html, manuale del client)
+    let pn = decodeURIComponent(u.pathname); if (/^\/client\/manuale-client(\.en)?\.html$/.test(pn)) pn = pn.slice(7);
+    const file = path.resolve(WEB, '.' + (pn.endsWith('/') ? pn + 'index.html' : pn));
+    if (!file.startsWith(WEB + path.sep) || /\.bak|\/backup_vista\//.test(file)) return invia(s, 403, {}, 'Forbidden');
+    return serviFile(q, s, file, { 'cache-control': /\/lib\//.test(file) ? 'max-age=3600' : 'no-cache' });
+  } catch (e) {
+    if (!e.stato) console.error(e);
+    if (!s.headersSent) invia(s, e.stato || 500, { 'content-type': 'application/json' }, JSON.stringify({ errore: e.stato ? e.message : 'errore interno' }));
+    else s.destroy();
+  }
+});
+server.requestTimeout = 0;   // i vetrini grandi possono richiedere minuti
+server.listen(PORTA, () => console.log(`Quiz Radiologia on premise pronto su ${PORTA} (${INDIRIZZO}, casi in ${CASI})`));
+
+// ---- lavoro giornaliero (06:00 ora del server): promemoria e backup del database in JSON compresso (ultimi 30)
+async function backup(oggi = new Date()) {
+  const voci = await magazzino._esporta(), nome = path.join(BACKUP, `quiz-${oggi.toISOString().slice(0, 10)}.json.gz`);
+  fs.writeFileSync(nome, gzipSync(JSON.stringify({ data: oggi.toISOString(), voci })));
+  const vecchi = fs.readdirSync(BACKUP).filter((x) => /^quiz-\d{4}-\d{2}-\d{2}\.json\.gz$/.test(x)).sort().slice(0, -Number(E.BACKUP_DA_TENERE || 30));
+  for (const x of vecchi) fs.rmSync(path.join(BACKUP, x), { force: true });
+  return { backup: nome, voci: voci.length };
+}
+let ultimoGiorno = '';
+setInterval(async () => {
+  const ora = new Date(), giorno = ora.toISOString().slice(0, 10);
+  if (ora.getHours() !== Number(E.ORA_LAVORO ?? 6) || giorno === ultimoGiorno) return;
+  ultimoGiorno = giorno;
+  try { console.log('backup', await backup(ora)); } catch (e) { console.error('backup', e.message); }
+  try { await promemoria({ magazzino, inviaEmail, indirizzo: INDIRIZZO, istanza }); } catch (e) { console.error('promemoria', e.message); }
+}, 60 * 1000).unref();
+if (E.BACKUP_ORA === '1') backup().then((r) => console.log('backup', r)).catch((e) => console.error('backup', e.message));
+
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { server.close(); pool.end().finally(() => process.exit(0)); });

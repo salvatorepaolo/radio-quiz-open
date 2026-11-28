@@ -125,7 +125,7 @@ function t1Liscio(TM, G) {
   }
   T1L.TM = TM; T1L.d = { T, gx, gy, gz }; return T1L.d;
 }
-async function deforma({ F, dove, X, Y, Z, ras, aff, TM, G, avanza = () => {}, livelli = [[40, 1], [40, 0]], massimo = 15 }) {
+async function deforma({ F, dove, X, Y, Z, ras, aff, TM, G, avanza = () => {}, livelli = [[40, 1], [40, 0]], massimo = 15, robusto = true }) {
   const [MX, MY, MZ] = G.dim, mo = G.origine, mp = G.passo, S = MX * MY;
   let x0 = X, y0 = Y, z0 = Z, x1 = -1, y1 = -1, z1 = -1;
   for (let z = 0, q = 0; z < Z; z++) for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++, q++) if (dove[q]) {
@@ -162,7 +162,7 @@ async function deforma({ F, dove, X, Y, Z, ras, aff, TM, G, avanza = () => {}, l
     for (let b = 0; b < NB; b++) pend[b] = (mappa[Math.min(NB - 1, b + 1)] - mappa[Math.max(0, b - 1)]) / (b === 0 || b === NB - 1 ? 1 : 2) * sc;   // per unità di T
     // residuo tipico (mediana dei valori assoluti): oltre 3 volte non è anatomia del template (tumore, edema, sangue)
     const res = new Float32Array(na); for (let h = 0; h < na; h++) { const bf = Tw[h] * sc - 0.5, b = Math.min(NB - 2, Math.max(0, Math.floor(bf))), fb = Math.min(1, Math.max(0, bf - b)); res[h] = Math.abs(Fs[att[h]] - (mappa[b] * (1 - fb) + mappa[b + 1] * fb)); }
-    res.sort(); soglia = 3 * 1.4826 * Math.max(1e-6, res[na >> 1]);
+    if (robusto) { res.sort(); soglia = 3 * 1.4826 * Math.max(1e-6, res[na >> 1]); }
     return true;
   };
   const dx = new Float32Array(n), dy = new Float32Array(n), dz = new Float32Array(n);
@@ -209,6 +209,23 @@ NOMI_MINDSNAP.forEach((nm, k) => { CLASSE[k] = !k || nm === 'BG' ? 0 : liquor(nm
 // bordi che seguono l'immagine: un voxel sul confine tra due tessuti prende l'etichetta del vicino se la sua intensità
 // somiglia molto di più a quella del tessuto vicino (medie e dispersioni misurate sull'esame). Due giri: il bordo si
 // sposta al più di due voxel. Sulla TC solo liquor/parenchima (grigia e bianca differiscono di pochi HU).
+// immagini dei tessuti per la registrazione struttura contro struttura (28/11): stessa scala nel template e in SynthSeg
+// (liquor 40, corteccia 120, bianca 200, corteccia e bianca del cervelletto 90 e 180, tronco 160, nuclei profondi 144)
+const TESS_FS = new Uint8Array(256); { const v = { 2: 200, 41: 200, 3: 120, 42: 120, 7: 180, 46: 180, 8: 90, 47: 90, 16: 160 };
+  for (let k = 1; k < 256; k++) TESS_FS[k] = v[k] ?? ([4, 5, 14, 15, 24, 43, 44].includes(k) ? 40 : 144); }
+function tessutiTemplate(M) {
+  if (DATI.tessuti?.str === M.str) return DATI.tessuti.v;
+  const t = new Uint8Array(256); NOMI_MINDSNAP.forEach((nm, k) => { t[k] = !k || nm === 'BG' ? 0 : liquor(nm) ? 40 : /^ctx-/.test(nm) ? 120 : /Cerebellum-White/.test(nm) ? 180 : /Cerebellum-Cortex/.test(nm) ? 90
+    : /White-Matter|^CC_/.test(nm) ? 200 : /Brain-Stem/.test(nm) ? 160 : 144; });
+  const [MX, MY, MZ] = M.griglia.dim; DATI.tessuti = { str: M.str, v: liscia3(Float32Array.from(M.str, (e) => t[e]), MX, MY, MZ) }; return DATI.tessuti.v;
+}
+// tessuti di SynthSeg nei punti della griglia di lavoro (RAS): voxel (i, j, k) di SynthSeg = LPS [org0 − i, org1 − j, org2 + k]
+function tessutiSS(ss, X, Y, Z, rasL) {
+  const [SX, SY, SZ] = ss.d, o = ss.org, F = new Float32Array(X * Y * Z);
+  for (let z = 0, q = 0; z < Z; z++) for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++, q++) { const r = rasL(x, y, z), i = Math.round(r[0] + o[0]), j = Math.round(r[1] + o[1]), k = Math.round(r[2] - o[2]);
+    if (i >= 0 && j >= 0 && k >= 0 && i < SX && j < SY && k < SZ) F[q] = TESS_FS[ss.lab[(i * SY + j) * SZ + k]]; }
+  return liscia3(F, X, Y, Z);
+}
 function rifinisci(lab, V, dim, coppie) {
   const [Wo, Ho, No] = dim, n = lab.length, WH = Wo * Ho;
   // intensità lisciata nel piano (3x3) contro il rumore
@@ -256,7 +273,7 @@ function riempiVol(v, ok, Wo, Ho, No) {
       if (j >= 0 && !v[j] && ok(j)) { v[j] = v[i]; coda[fi++] = j; } }
 }
 
-export async function atlanteTC(vol, { avanza = () => {}, mni = null, t1 = null, base = '/atlante/', partenze = [[-0.35, 0, 0], [0, 0, 0], [0.35, 0, 0]], deformabile = true, rifinitura = true } = {}) {
+export async function atlanteTC(vol, { avanza = () => {}, mni = null, t1 = null, base = '/atlante/', partenze = [[-0.35, 0, 0], [0, 0, 0], [0.35, 0, 0]], deformabile = true, rifinitura = true, ss = null, parametri = null } = {}) {
   const t0 = Date.now();
   const M = mni || await datiMNI(base), G = M.griglia, [MX, MY, MZ] = G.dim, mo = G.origine, mp = G.passo;
   const { W, H, N, dati, assi, sp, origine } = vol, tg = vol.taglio || [0, 0, 0];   // taglio: gantry inclinato
@@ -347,14 +364,15 @@ export async function atlanteTC(vol, { avanza = () => {}, mni = null, t1 = null,
   };
   const s0 = Math.log(Math.cbrt((nM * mp ** 3 / 1000) / mL));
   let migliore = null;
-  for (const [i, [rx, ry, rz]] of partenze.entries()) {
+  for (const [i, [rx, ry, rz]] of (parametri ? [] : partenze).entries()) {
     avanza(0.25 + 0.45 * i / partenze.length, 'Allineo l\'atlante alla TC…');
     await new Promise((r) => setTimeout(r));
     const r = ottimizza([0, 0, 0, rx, ry, rz, s0, s0, s0, 0, 0, 0], 3);
     if (!migliore || r.c < migliore.c) migliore = r;
   }
   avanza(0.7, 'Rifinisco l\'allineamento…'); await new Promise((r) => setTimeout(r));
-  const fin = ottimizza(migliore.p, 7), { A, t } = matrice(fin.p, cP, cM);
+  // con i parametri di un calcolo precedente (seconda passata con SynthSeg) l'allineamento affine non si ripete
+  const fin = parametri ? { p: parametri.slice(), c: costo(parametri) } : ottimizza(migliore.p, 7), { A, t } = matrice(fin.p, cP, cM);
   const aMNI = (r) => [A[0][0] * r[0] + A[0][1] * r[1] + A[0][2] * r[2] + t[0], A[1][0] * r[0] + A[1][1] * r[1] + A[1][2] * r[2] + t[1], A[2][0] * r[0] + A[2][1] * r[1] + A[2][2] * r[2] + t[2]];
   const indice = (m) => { const x = Math.round((m[0] - mo[0]) / mp), y = Math.round((m[1] - mo[1]) / mp), z = Math.round((m[2] - mo[2]) / mp);
     return x >= 0 && y >= 0 && z >= 0 && x < MX && y < MY && z < MZ ? (z * MY + y) * MX + x : -1; };
@@ -372,7 +390,8 @@ export async function atlanteTC(vol, { avanza = () => {}, mni = null, t1 = null,
   if (deformabile) {
     const msg = 'Adatto l\'atlante alla forma di questo encefalo…'; avanza(0.72, msg); await new Promise((r) => setTimeout(r));
     try { const TM = DATI.pseudoTC?.str === M.str ? DATI.pseudoTC.v : (DATI.pseudoTC = { str: M.str, v: liscia3(Float32Array.from(M.str, (e) => hu[e] * 4), MX, MY, MZ) }).v; const FT = new Float32Array(C.length); for (let i = 0; i < C.length; i++) FT[i] = I[i] ? Math.min(70, Math.max(-5, C[i])) : 0;
-    def = await deforma({ F: FT, dove: I, X, Y, Z, ras: rasL, aff: aMNI, TM, G, avanza: (q) => avanza(0.72 + 0.13 * q, msg) }); } catch { def = null; }
+    def = ss ? await deforma({ F: tessutiSS(ss, X, Y, Z, rasL), dove: I, X, Y, Z, ras: rasL, aff: aMNI, TM: tessutiTemplate(M), G, robusto: false, avanza: (q) => avanza(0.72 + 0.13 * q, msg) })
+      : await deforma({ F: FT, dove: I, X, Y, Z, ras: rasL, aff: aMNI, TM, G, avanza: (q) => avanza(0.72 + 0.13 * q, msg) }); } catch { def = null; }
   }
   avanza(0.85, 'Porto giri, lobi e territori sulla TC…'); await new Promise((r) => setTimeout(r));
   // 5. etichette sulla griglia della serie (nel piano al più un voxel ogni ~0,9 mm)
@@ -431,7 +450,7 @@ async function t1MNI(base) {
   if (!DATI.t1) DATI.t1 = (async () => { const r = await (await fetch(base + 'riferimento.json')).json(); return gunzip(base + r.t1.file); })().catch((e) => { DATI.t1 = null; throw e; });
   return DATI.t1;
 }
-export async function atlanteRM(vol, { avanza = () => {}, mni = null, t1 = null, base = '/atlante/', partenze = [[-0.3, 0, 0], [0, 0, 0], [0.3, 0, 0], [0, 0, -0.45], [0, 0, 0.45]], scala = null, deformabile = true, rifinitura = true } = {}) {
+export async function atlanteRM(vol, { avanza = () => {}, mni = null, t1 = null, base = '/atlante/', partenze = [[-0.3, 0, 0], [0, 0, 0], [0.3, 0, 0], [0, 0, -0.45], [0, 0, 0.45]], scala = null, deformabile = true, rifinitura = true, ss = null, parametri = null } = {}) {
   const t0 = Date.now();
   const M = mni || await datiMNI(base), TM = t1 || await t1MNI(base), G = M.griglia, [MX, MY, MZ] = G.dim, mo = G.origine, mp = G.passo;
   const { W, H, N, dati, assi, sp, origine } = vol;
@@ -488,15 +507,15 @@ export async function atlanteRM(vol, { avanza = () => {}, mni = null, t1 = null,
   // la testa nell'esame dipende dal campo di vista (collo, viso): si parte dalla scala 1 (encefalo adulto come il template)
   const s0 = scala ?? 0;
   let migliore = null;
-  for (const [i, [rx, ry, rz]] of partenze.entries()) {
+  for (const [i, [rx, ry, rz]] of (parametri ? [] : partenze).entries()) {
     avanza(0.2 + 0.45 * i / partenze.length, 'Allineo il template all\'esame…'); await new Promise((r) => setTimeout(r));
     const r = ottimizza([0, 0, 0, rx, ry, rz, s0, s0, s0, 0, 0, 0], 3); if (!migliore || r.c < migliore.c) migliore = r;
   }
   avanza(0.6, 'Rifinisco l\'allineamento…'); await new Promise((r) => setTimeout(r));
-  const tappa1 = ottimizza(migliore.p, 6);
+  const tappa1 = parametri ? { p: parametri } : ottimizza(migliore.p, 6);
   // seconda tappa: solo l'encefalo (allargato di 6 mm) con le intensità dell'encefalo: ventricoli e solchi, scuri sia
   // nel T1 del template sia in FLAIR e T2, guidano l'allineamento interno
-  { const cerv = new Uint8Array(M.str.length); for (let i = 0; i < cerv.length; i++) cerv[i] = M.str[i] ? 1 : 0;
+  if (!parametri) { const cerv = new Uint8Array(M.str.length); for (let i = 0; i < cerv.length; i++) cerv[i] = M.str[i] ? 1 : 0;
     let cd = cerv; for (let e = 0; e < 3; e++) cd = erodi(cd, MX, MY, MZ, null, true);
     const { A: A1, t: t1v } = matrice(tappa1.p, cP, cM), sel = [], val = [];
     for (let z = 0, q = 0; z < Z; z++) for (let y = 0; y < Y; y++) for (let x = 0; x < X; x++, q++) {
@@ -508,7 +527,7 @@ export async function atlanteRM(vol, { avanza = () => {}, mni = null, t1 = null,
       np = Math.ceil(sel.length / ps); px = new Float32Array(np * 3); pb = new Uint8Array(np);
       for (let k = 0, j = 0; k < sel.length; k += ps, j++) { const i = sel[k], x = i % X, y = ((i / X) | 0) % Y, z = (i / (X * Y)) | 0, r = rasL(x, y, z); px[j * 3] = r[0]; px[j * 3 + 1] = r[1]; px[j * 3 + 2] = r[2]; pb[j] = Math.max(0, Math.min(NB - 1, Math.floor(NB * (C[i] - l2) / (h2 - l2 + 1e-6)))); }
     } }
-  const fin = ottimizza(tappa1.p, 6), { A, t } = matrice(fin.p, cP, cM);
+  const fin = parametri ? { p: parametri.slice(), c: costo(parametri) } : ottimizza(tappa1.p, 6), { A, t } = matrice(fin.p, cP, cM);
   const aMNI = (r) => [A[0][0] * r[0] + A[0][1] * r[1] + A[0][2] * r[2] + t[0], A[1][0] * r[0] + A[1][1] * r[1] + A[1][2] * r[2] + t[1], A[2][0] * r[0] + A[2][1] * r[1] + A[2][2] * r[2] + t[2]];
   const indice = (m) => { const x = Math.round((m[0] - mo[0]) / mp), y = Math.round((m[1] - mo[1]) / mp), z = Math.round((m[2] - mo[2]) / mp);
     return x >= 0 && y >= 0 && z >= 0 && x < MX && y < MY && z < MZ ? (z * MY + y) * MX + x : -1; };
@@ -525,7 +544,8 @@ export async function atlanteRM(vol, { avanza = () => {}, mni = null, t1 = null,
     if (val.length > 2000) {
       val.sort((a, b) => a - b); const l2 = val[Math.floor(val.length * 0.01)], h2 = val[Math.floor(val.length * 0.99)], F = new Float32Array(C.length);
       for (let i = 0; i < C.length; i++) F[i] = Math.max(-0.2, Math.min(1.2, (C[i] - l2) / (h2 - l2 + 1e-6))) * 100;
-      try { def = await deforma({ F, dove, X, Y, Z, ras: rasL, aff: aMNI, TM, G, avanza: (q) => avanza(0.72 + 0.13 * q, msg) }); } catch { def = null; }
+      try { def = ss ? await deforma({ F: tessutiSS(ss, X, Y, Z, rasL), dove, X, Y, Z, ras: rasL, aff: aMNI, TM: tessutiTemplate(M), G, robusto: false, avanza: (q) => avanza(0.72 + 0.13 * q, msg) })
+        : await deforma({ F, dove, X, Y, Z, ras: rasL, aff: aMNI, TM, G, avanza: (q) => avanza(0.72 + 0.13 * q, msg) }); } catch { def = null; }
     }
   }
   avanza(0.85, 'Porto giri, lobi e territori sull\'esame…'); await new Promise((r) => setTimeout(r));

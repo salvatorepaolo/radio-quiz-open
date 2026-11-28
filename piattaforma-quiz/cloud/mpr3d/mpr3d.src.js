@@ -14,6 +14,13 @@ import {
   CrosshairsTool, WindowLevelTool, PanTool, ZoomTool, StackScrollTool, TrackballRotateTool,
   EllipticalROITool, LengthTool, AngleTool, ProbeTool, BidirectionalTool, annotation as annotazioni, cursors as cursori, utilities as tUtil,
 } from '@cornerstonejs/tools';
+import vtkLight from '@kitware/vtk.js/Rendering/Core/Light';
+import vtkImageData from '@kitware/vtk.js/Common/DataModel/ImageData';
+import vtkDataArray from '@kitware/vtk.js/Common/Core/DataArray';
+import vtkVolume from '@kitware/vtk.js/Rendering/Core/Volume';
+import vtkVolumeMapper from '@kitware/vtk.js/Rendering/Core/VolumeMapper';
+import vtkColorTransferFunction from '@kitware/vtk.js/Rendering/Core/ColorTransferFunction';
+import vtkPiecewiseFunction from '@kitware/vtk.js/Common/DataModel/PiecewiseFunction';
 
 const { ViewportType, OrientationAxis, BlendModes } = Enums;
 const { MouseBindings, KeyboardBindings } = TEnums;
@@ -412,7 +419,7 @@ export function preset3d(nome) {
   if (idPet && petMip3d) return;   // nel 3D c'è la MIP della PET: il preset vale quando si toglie la fusione
   const vp = motore.getViewport(VP.vr);
   vp.setProperties({ preset: nome }, idVR || idVolume);
-  vp.render();
+  applicaCinema(true); vp.render();
 }
 
 /** Riporta piani, zoom e rotazioni all'inizio */
@@ -584,6 +591,7 @@ export function chiudi() {
   idPet = null;
   try { if (idVR) cache.removeVolumeLoadObject(idVR); } catch {}
   try { if (idSeg) cache.removeVolumeLoadObject(idSeg); } catch {}
+  luceCinema = null; segueCamera = null; luciStandard = null;
   idVR = null; idSeg = null; segInfo = null; cacheCorpo = null; vasiR = null; cacheCorpo3d = null; baseVR = null; tagli = []; mipVR = false; tfBase = null; vistaCorrente = null;
   for (const c of CENTRI.splice(0)) { try { c.el.removeEventListener(Enums.Events.IMAGE_RENDERED, aggiornaCentri); c.dot.remove(); } catch {} }
   try { if (cpr) { for (const [el, tipo, f] of cpr.ascoltatori) el.removeEventListener(tipo, f); for (const c of cpr.tele) c.remove(); } } catch {}
@@ -908,6 +916,61 @@ async function carica3d() {
 function blend3d() {
   try { const a = motore.getViewport(VP.vr).getActors()[0]?.actor, m = a?.getMapper?.(); if (!m) return;
     if (mipVR) m.setBlendModeToMaximumIntensity(); else m.setBlendModeToComposite(); } catch (e) { console.warn('blend', e); }
+  applicaCinema(true);
+}
+// ---- 3D «cinematic» (28/11): la luce si diffonde nel volume (ombre morbide, profondità) e l'occlusione ambientale
+// locale scurisce pieghe e cavità. Sono le funzioni di vtk.js (Kitware; Xu et al., «Interactive, in-browser cinematic
+// volume rendering of medical images», Comput Methods Biomech Biomed Eng Imaging Vis 2023), già nel motore: niente da
+// scaricare. Non è il path tracing di Siemens: è una resa quasi in tempo reale. Resa estetica, stessi dati del 3D standard.
+// La luce viene dall'alto a sinistra rispetto a chi guarda e segue la rotazione.
+export const CINEMA = {
+  // tarati su TC (osso, addome con mdc) il 28/11: poca diffusione e occlusione locale danno rilievo senza sbiadire i vasi
+  morbido: { diffusione: 0.12, portata: 0.05, anisotropia: 0, lao: true, ambiente: 0.22, luce: 1 },
+  intenso: { diffusione: 0.3, portata: 0.2, anisotropia: 0.3, lao: true, ambiente: 0.15, luce: 1.1 },
+};
+let cinema = null, luceCinema = null, segueCamera = null, luciStandard = null;
+const AMBIENTE = new WeakMap();   // luce ambiente del preset, da rimettere tornando alla resa standard
+function aggiornaLuce() {
+  const vp = motore?.getViewport(VP.vr); if (!vp || !luceCinema) return;
+  const c = vp.getRenderer().getActiveCamera(), p = c.getPosition(), f = c.getFocalPoint(), u = c.getViewUp();
+  const d = [f[0] - p[0], f[1] - p[1], f[2] - p[2]], L = Math.hypot(...d) || 1, dn = d.map((v) => v / L);
+  const r = [dn[1] * u[2] - dn[2] * u[1], dn[2] * u[0] - dn[0] * u[2], dn[0] * u[1] - dn[1] * u[0]];
+  luceCinema.setPosition(...[0, 1, 2].map((i) => p[i] + (u[i] * 0.8 + r[i] * 0.6) * L));
+  luceCinema.setFocalPoint(...f);
+}
+// nuovo = le proprietà sono appena state riscritte da un preset: la luce ambiente da ricordare è quella attuale
+function applicaCinema(nuovo = false) {
+  const vp = motore?.getViewport(VP.vr), att = vp?.getActors()[0]; if (!att) return;
+  const pr = att.actor.getProperty(); if (nuovo) AMBIENTE.delete(pr);
+  const m = att.actor.getMapper(), ren = vp.getRenderer(), on = !!cinema && !mipVR && !(idPet && petMip3d);
+  try {
+    if (on) {
+      pr.setShade(true); pr.setUseGradientOpacity?.(0, false);
+      pr.setVolumetricScatteringBlending(cinema.diffusione); pr.setGlobalIlluminationReach(cinema.portata); pr.setAnisotropy(cinema.anisotropia);
+      pr.setLocalAmbientOcclusion(cinema.lao); pr.setLAOKernelSize(12); pr.setLAOKernelRadius(6);
+      if (!AMBIENTE.has(pr)) AMBIENTE.set(pr, pr.getAmbient()); pr.setAmbient(Math.max(cinema.ambiente, AMBIENTE.get(pr)));
+      m.setVolumeShadowSamplingDistFactor?.(5);
+      if (!luceCinema) { luceCinema = vtkLight.newInstance(); luceCinema.setLightTypeToSceneLight(); luceCinema.setPositional(false); }
+      luceCinema.setIntensity(cinema.luce ?? 1.15);
+      if (!ren.getLights().includes(luceCinema)) { luciStandard = ren.getLights().slice(); ren.removeAllLights(); ren.addLight(luceCinema); }
+      const cam = ren.getActiveCamera(); if (segueCamera?.cam !== cam) { segueCamera?.sub.unsubscribe(); segueCamera = { cam, sub: cam.onModified(aggiornaLuce) }; }
+      aggiornaLuce();
+    } else {
+      pr.setVolumetricScatteringBlending(0); pr.setLocalAmbientOcclusion(false); if (AMBIENTE.has(pr)) { pr.setAmbient(AMBIENTE.get(pr)); AMBIENTE.delete(pr); }
+      if (luceCinema && ren.getLights().includes(luceCinema)) { ren.removeAllLights(); (luciStandard || []).forEach((l) => ren.addLight(l)); }
+      segueCamera?.sub.unsubscribe(); segueCamera = null;
+    }
+  } catch (e) { console.warn('cinematic', e); }
+}
+/** resa del 3D: null (standard), 'morbido' o 'intenso' */
+export function diag3d() {
+  const vp = motore?.getViewport(VP.vr); if (!vp) return null;
+  return { attori: vp.getActors().map((x) => ({ uid: x.uid, classe: x.actor.getClassName?.(), limiti: x.actor.getBounds?.() })), camera: vp.getCamera(), luci: vp.getRenderer().getLights().length };
+}
+export function cinematic3d(tipo) {
+  cinema = tipo && CINEMA[tipo] ? CINEMA[tipo] : null;
+  applicaCinema(); motore?.getViewport(VP.vr)?.render();
+  return { tipo: cinema ? tipo : null, applicabile: !mipVR && !(idPet && petMip3d) };
 }
 // ---- Ritaglio a mano libera: il poligono disegnato sulla vista 3D si proietta lungo la direzione di vista; i voxel
 // che cadono dentro si tolgono (aria). La proiezione mondo → schermo è la matrice 3×4 stimata dai punti di Cornerstone.
@@ -1630,6 +1693,21 @@ export async function segmentaIA({ geo, lab, scelte, preset = 'solido' }) {
       if (v && sel[v]) { const p = (k * H + j) * W + i; out[p] = v; conta[v]++; }
     }
   }
+  // per il 3D a colori: quota delle strutture scelte negli 8 voxel vicini della segmentazione (trilineare). Con il
+  // voxel più vicino, griglie di passo diverso (segmentazione 1,7 mm, volume 1,5 mm) danno onde regolari sulle superfici
+  let morbida = null;
+  if (preset === 'solido') { morbida = new Float32Array(n);
+    for (let k = 0; k < N; k++) for (let j = 0; j < H; j++) {
+      let x = p0[0] + pj[0] * j + pk[0] * k, y = p0[1] + pj[1] * j + pk[1] * k, z = p0[2] + pj[2] * j + pk[2] * k;
+      for (let i = 0; i < W; i++, x += pi[0], y += pi[1], z += pi[2]) {
+        const x0 = Math.floor(x), y0 = Math.floor(y), z0 = Math.floor(z); if (x0 < -1 || y0 < -1 || z0 < -1 || x0 >= LW || y0 >= LH || z0 >= LN) continue;
+        const fx = x - x0, fy = y - y0, fz = z - z0; let s = 0;
+        for (let c = 0; c < 8; c++) { const xi = x0 + (c & 1), yi = y0 + ((c >> 1) & 1), zi = z0 + (c >> 2);
+          if (xi < 0 || yi < 0 || zi < 0 || xi >= LW || yi >= LH || zi >= LN) continue; const v = lab[(zi * LH + yi) * LW + xi]; if (!v || !sel[v]) continue;
+          s += (c & 1 ? fx : 1 - fx) * ((c >> 1) & 1 ? fy : 1 - fy) * (c >> 2 ? fz : 1 - fz); }
+        morbida[(k * H + j) * W + i] = s;
+      }
+    } }
   let nv = 0; for (let v = 1; v < 256; v++) nv += conta[v];
   if (!nv) return { ok: false, motivo: 'struttura non presente in questo volume' };
   const vv = R.sp[0] * R.sp[1] * R.sp[2] / 1000, volumi = {};
@@ -1639,7 +1717,11 @@ export async function segmentaIA({ geo, lab, scelte, preset = 'solido' }) {
   await mettiSeg({ dati, geom: { dim: [W, H, N], sp: R.sp, origine: VOL.origine, assi: VOL.assi }, colori });
   const m = new Uint8Array(n); for (let p = 0; p < n; p++) m[p] = out[p] ? 1 : 0;
   segInfo = { tipo: 'ia', volume: nv * vv, volumi, vr: true };
-  if (preset === 'solido') await vr3dEtichette(out, R, scelte); else await vr3dVasi(m, R, preset);
+  if (preset === 'solido') {
+    // passo reale della segmentazione: quello del modello se più grosso della griglia (TotalSegmentator veloce: 3 o 6 mm)
+    const mm = Number((/(\d+(?:[.,]\d+)?)\s*mm/.exec(geo.modello || '')?.[1] || '0').replace(',', '.'));
+    await vr3dEtichette(out, { ...R, morbida, passoSeg: Math.max(mm || 0, ...geo.sp) }, scelte);
+  } else await vr3dVasi(m, R, preset);
   return { ok: true, ...segInfo };
 }
 async function mettiSeg(s) {
@@ -1901,7 +1983,57 @@ async function vr3dVasi(mR, R, preset = null) {
 // 3D delle strutture segmentate con l'IA, ognuna con il suo colore (lo stesso delle viste MPR).
 // Il contorno viene dalla maschera sfumata a piena risoluzione (superficie liscia), il colore dall'etichetta
 // più vicina; il valore del voxel è 100 + 8 × etichetta, letto senza interpolazione (niente colori misti ai bordi).
+// 28/11: organi a colori con superfici lisce. Volume RGBA (vtk.js, componenti dipendenti): colore dell'etichetta
+// (allargato di qualche voxel verso l'esterno, così il bordo non si scurisce) e opacità da una maschera lisciata,
+// entrambi interpolati in modo continuo: niente gradini dei voxel. Le normali vengono dall'opacità.
+// Prima: etichette con interpolazione «nearest», superfici a scalini (strato per strato). Se qualcosa non va, si
+// torna al disegno di prima (vr3dEtichetteVoxel).
+let attoreRGBA = null;
 async function vr3dEtichette(Lr, R, colori) {
+  try { await vr3dEtichetteRGBA(Lr, R, colori); }
+  catch (e) { console.warn('3D a colori lisci non riuscito, disegno a voxel', e); await vr3dEtichetteVoxel(Lr, R, colori); }
+}
+async function vr3dEtichetteRGBA(Lr, R, colori) {
+  const { W, H, N } = R, n = W * H * N, WH = W * H;
+  // maschera di tutte le strutture lisciata due volte (media 3×3×3): opacità
+  let a = R.morbida; if (!a) { a = new Float32Array(n); for (let p = 0; p < n; p++) a[p] = Lr[p] ? 1 : 0; }
+  // lisciatura con deviazione standard circa 0,8 volte il passo della segmentazione (gradini di 3 mm del modello veloce)
+  const passi = Math.max(2, Math.min(14, Math.round(1.5 * ((R.passoSeg || 0) * 0.8 / Math.min(...R.sp)) ** 2)));
+  for (let t = 0; t < passi; t++) a = media3(a, W, H, N);
+  // colore: etichetta più vicina, allargata di 3 voxel fuori dalle strutture (6-vicini)
+  let L = Lr.slice();
+  for (let t = 0; t < 3; t++) { const B = L.slice();
+    for (let p = 0; p < n; p++) { if (L[p]) continue; const i = p % W, j = ((p / W) | 0) % H, k = (p / WH) | 0;
+      const v = (i > 0 && L[p - 1]) || (i < W - 1 && L[p + 1]) || (j > 0 && L[p - W]) || (j < H - 1 && L[p + W]) || (k > 0 && L[p - WH]) || (k < N - 1 && L[p + WH]) || 0;
+      if (v) B[p] = v; }
+    L = B; }
+  const col = new Uint8Array(256 * 3); for (const [k, c] of Object.entries(colori)) { col[+k * 3] = c[0]; col[+k * 3 + 1] = c[1]; col[+k * 3 + 2] = c[2]; }
+  const rgba = new Uint8Array(n * 4);
+  for (let p = 0; p < n; p++) { const l = L[p] * 3, q = p * 4; rgba[q] = col[l]; rgba[q + 1] = col[l + 1]; rgba[q + 2] = col[l + 2]; rgba[q + 3] = Math.round(a[p] * 255); }
+  const img = vtkImageData.newInstance(); const [riga, colo, normale] = VOL.assi;
+  img.setDimensions(W, H, N); img.setSpacing(...R.sp); img.setOrigin(...VOL.origine); img.setDirection([...riga, ...colo, ...normale]);
+  img.getPointData().setScalars(vtkDataArray.newInstance({ name: 'rgba', numberOfComponents: 4, values: rgba }));
+  const mapper = vtkVolumeMapper.newInstance(); mapper.setInputData(img); mapper.setSampleDistance(Math.min(...R.sp) * 0.6); mapper.setMaximumSamplesPerRay?.(4000);
+  const actor = vtkVolume.newInstance(); actor.setMapper(mapper);
+  const pr = actor.getProperty(); pr.setIndependentComponents(false);
+  // componenti dipendenti: vtk.js usa le funzioni della componente 0 per scalare colore (0-255 → 0-1) e opacità (sulla 4ª componente)
+  const f = vtkColorTransferFunction.newInstance(); f.addRGBPoint(0, 0, 0, 0); f.addRGBPoint(255, 1, 1, 1); pr.setRGBTransferFunction(0, f);
+  const op = vtkPiecewiseFunction.newInstance(); op.addPoint(0, 0); op.addPoint(95, 0); op.addPoint(125, 1); op.addPoint(255, 1); pr.setScalarOpacity(0, op);
+  pr.setInterpolationTypeToLinear(); pr.setShade(true); pr.setComputeNormalFromOpacity?.(true); pr.setUseGradientOpacity(0, false);
+  pr.setAmbient(0.25); pr.setDiffuse(0.8); pr.setSpecular(0.15); pr.setSpecularPower(20); pr.setScalarOpacityUnitDistance(0, Math.min(...R.sp));
+  const vr = motore.getViewport(VP.vr), cam = vr.getCamera();
+  vr.setActors([{ uid: 'quiz-organi-rgba', actor }]); attoreRGBA = actor; presetVR = 'CT-Muscle';
+  applicaCinema(true); vr.setCamera(cam); vr.render();
+}
+// media 3×3×3 separabile (tre passaggi di 3 voxel lungo x, y, z; ai bordi la media dei voxel presenti)
+function media3(a, W, H, N) {
+  const n = a.length, b = new Float32Array(n), WH = W * H;
+  for (let p = 0; p < n; p++) { const i = p % W; let s2 = a[p], c = 1; if (i > 0) { s2 += a[p - 1]; c++; } if (i < W - 1) { s2 += a[p + 1]; c++; } b[p] = s2 / c; }
+  for (let p = 0; p < n; p++) { const j = ((p / W) | 0) % H; let s2 = b[p], c = 1; if (j > 0) { s2 += b[p - W]; c++; } if (j < H - 1) { s2 += b[p + W]; c++; } a[p] = s2 / c; }
+  for (let p = 0; p < n; p++) { const k = (p / WH) | 0; let s2 = a[p], c = 1; if (k > 0) { s2 += a[p - WH]; c++; } if (k < N - 1) { s2 += a[p + WH]; c++; } b[p] = s2 / c; }
+  return b;
+}
+async function vr3dEtichetteVoxel(Lr, R, colori) {
   const [W0, H0, N] = VOL.dim, { W, H } = R, dati = new Int16Array(W0 * H0 * N);
   let a = new Float32Array(Lr.length); for (let p = 0; p < Lr.length; p++) a[p] = Lr[p] ? 1 : 0;
   for (let t = 0; t < 2; t++) { const b = new Float32Array(a.length);
@@ -1928,6 +2060,7 @@ async function vr3dEtichette(Lr, R, colori) {
   for (const [k, c] of Object.entries(colori)) { const v = 100 + 8 * +k; ctf.addRGBPoint(v - 3, c[0] / 255, c[1] / 255, c[2] / 255); ctf.addRGBPoint(v + 3, c[0] / 255, c[1] / 255, c[2] / 255); }
   ofun.addPoint(100, 1); ofun.addPoint(3000, 1);
   try { pr.setInterpolationTypeToNearest(); pr.setUseGradientOpacity(0, false); pr.setShade(true); pr.setAmbient(0.25); pr.setDiffuse(0.8); pr.setSpecular(0.15); } catch {}
+  applicaCinema(true);
   vr.setCamera(cam); vr.render();
 }
 

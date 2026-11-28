@@ -72,6 +72,13 @@ const istanzaPronta = (CLIENT ? Promise.resolve(null) : (rispostaPrima('istanza'
   qsAll('.solo-google').forEach((e) => { e.hidden = !ISTANZA.google; });
   qsAll('.solo-linkedin').forEach((e) => { e.hidden = !ISTANZA.linkedin; });
   qsAll('.solo-esterni').forEach((e) => { e.hidden = !(ISTANZA.google || ISTANZA.linkedin); });
+  // on premise con Active Directory: l'accesso con le credenziali di dominio è quello proposto per primo
+  qsAll('.solo-ad').forEach((e) => { e.hidden = !ISTANZA.ad; });
+  if (ISTANZA.ad) {
+    qsAll('.ad-etichetta').forEach((e) => { e.textContent = ISTANZA.ad.etichetta || 'Account aziendale'; });
+    if (ISTANZA.ad.esempio) $('#ad-utente').placeholder = `Utente di dominio (es. ${ISTANZA.ad.esempio})`;
+    if (!$('#form-accesso').hidden) pannelloAccesso('dominio');
+  }
   if (AZIENDA()) {
     qsAll('.nome-istanza').forEach((e) => { e.textContent = ISTANZA.nome || 'questa azienda'; });
     qsAll('.contatto-istanza').forEach((e) => { e.textContent = ''; if (/^[^\s@<>"]+@[^\s@<>"]+$/.test(ISTANZA.contatto)) { const a = document.createElement('a'); a.href = 'mailto:' + ISTANZA.contatto; a.textContent = ISTANZA.contatto; e.append(' (', a, ')'); } });
@@ -184,6 +191,12 @@ $('#form-accesso').addEventListener('submit', (e) => { e.preventDefault(); conBo
   const r = await inviaAccesso('/api/accesso', { email, password: $('#acc-in-pw').value });
   if (r.ok) { $('#acc-in-pw').value = ''; return entrato(r.dati); }
   if (r.dati.daConfermare) return avvisoAccesso(r.dati.errore, email);
+  $('#msg-accesso').textContent = r.dati.errore || 'Accesso non riuscito.';
+}); });
+$('#form-dominio').addEventListener('submit', (e) => { e.preventDefault(); conBottone(e.target, async () => {
+  const r = await inviaAccesso('/api/accesso', { utente: $('#ad-utente').value.trim(), password: $('#ad-pw').value });
+  $('#ad-pw').value = '';
+  if (r.ok) return entrato(r.dati);
   $('#msg-accesso').textContent = r.dati.errore || 'Accesso non riuscito.';
 }); });
 $('#form-codice').addEventListener('submit', (e) => { e.preventDefault(); conBottone(e.target, async () => {
@@ -5742,7 +5755,7 @@ const ATL_MOD = {
     contro: 'le strutture sono quelle del template, deformate sull\'esame: seguono poco solchi e ventricoli molto diversi dalla media; i nomi dei giri sono indicativi',
     fonte: 'template MNI ICBM 2009c (McGill, licenza permissiva), strutture MindSnap calcolate sul template (MIT), territori arteriosi della Johns Hopkins University (CC BY-SA 4.0)' },
   synthseg: { nome: 'SynthSeg (preciso, pesante)', per: 'TC e RM', pro: 'riconosce le strutture di questo esame su TC, FLAIR, T2 e T1, anche a strato spesso; corteccia, ventricoli e nuclei seguono le immagini',
-    contro: 'la prima volta scarica circa 82 MB; 3-6 minuti; circa 1,8 GB di memoria per processo: serve un computer con almeno 8 GB (con meno il browser può bloccarsi); i nomi dei giri vengono comunque dal template',
+    contro: 'la prima volta scarica circa 82 MB; 3-6 minuti; circa 1,8 GB di memoria per processo: serve un computer con almeno 8 GB (con meno il browser può bloccarsi); i nomi dei giri vengono dal template, adattato alla corteccia trovata da SynthSeg su una griglia di 2 mm: sui confini tra un giro e l\'altro restano indicativi',
     fonte: '<a href="https://github.com/BBillot/SynthSeg" target="_blank" rel="noopener">SynthSeg 1.0</a> (Billot et al., Medical Image Analysis 2023; Apache 2.0) convertito in ONNX con i pesi invariati, eseguito con onnxruntime-web (MIT)' },
 };
 function sceltaSerieAtlante(si) {
@@ -5856,9 +5869,14 @@ async function calcolaAtlanteClient(si, modello = 'auto') {
       const g = base.geo, min = [1e9, 1e9, 1e9], max = [-1e9, -1e9, -1e9], [Wo, Ho, No] = g.dim;
       for (let kk = 0, q = 0; kk < No; kk++) for (let j = 0; j < Ho; j++) for (let i = 0; i < Wo; i++, q++) if (base.lab[q] && !(q % 7))
         for (let c = 0; c < 3; c++) { const v = g.origine[c] + i * g.sp[0] * g.assi[0][c] + j * g.sp[1] * g.assi[1][c] + kk * g.sp[2] * g.assi[2][c]; if (v < min[c]) min[c] = v; if (v > max[c]) max[c] = v; }
-      const ss = await SS.segmenta(vol, { ct, riquadro: { min, max }, avanza: av(0.35, 0.95) });
-      const m = TC.conSynthSeg(base, ss, ct ? 'CT' : 'MR');
-      const d = { geo: m.geo, lab: m.lab, art: m.art, residuo: null, ms: (base.ms || 0) + ss.ms, serie: studioDi(V.serie[si]).nome, for: vol.meta?.for || '', motoreSeg: 'SynthSeg' };
+      const ss = await SS.segmenta(vol, { ct, riquadro: { min, max }, avanza: av(0.35, 0.9) });
+      // seconda passata: il template si deforma sui tessuti di SynthSeg (struttura contro struttura), così giri e
+      // territori seguono la corteccia e i ventricoli di questo esame; l'allineamento affine resta quello di prima
+      let base2 = base;
+      try { const msg = 'Adatto giri e territori alle strutture trovate…', o = { ss, parametri: (base.tc || base.tm).parametri, rifinitura: false, avanza: (f) => { ATL.stato.set(k, { f: 0.9 + 0.08 * f, msg }); mostra(); } };
+        base2 = ct ? await TC.atlanteTC(vol, o) : await TC.atlanteRM(vol, o); } catch { base2 = base; }
+      const m = TC.conSynthSeg(base2, ss, ct ? 'CT' : 'MR');
+      const d = { geo: m.geo, lab: m.lab, art: m.art, residuo: null, ms: (base.ms || 0) + ss.ms + (base2 !== base ? base2.ms || 0 : 0), serie: studioDi(V.serie[si]).nome, for: vol.meta?.for || '', motoreSeg: 'SynthSeg' };
       pronto(d); ATL.stato.delete(k); ATL.on = true; aggiornaBottoneAtlante(); mostra(); disegna();
       return d;
     }
@@ -6050,8 +6068,8 @@ function coloreScheletro(n) {
   if (n === 'sacrum') return COL_RACHIDE.S;
   return [226, 219, 200];
 }
-const kCrp = (si) => { const s = V.serie[si]; return s ? `${V.caso?.id}:${studioDi(s).id}:${si}` : '-'; };
-const corpoConsentito = () => !CLIENT && !!V.caso && V.caso.ia !== false && !bloccoEsame() && !funzioneSpenta('anatomia') && repertiIAConsentiti();
+const kCrp = (si) => { const s = V.serie[si]; return !s ? '-' : CLIENT ? `cl:${studioDi(s).id}` : `${V.caso?.id}:${studioDi(s).id}:${si}`; };
+const corpoConsentito = () => CLIENT || !!V.caso && V.caso.ia !== false && !bloccoEsame() && !funzioneSpenta('anatomia') && repertiIAConsentiti();
 const eCorpo = (geo) => !!geo && geo.atlante !== 'encefalo' && Object.values(geo.etichette || {}).filter((n) => Object.values(CRP_RE).some((r) => r.test(n))).length >= 8;
 async function scaricaGz(url) {
   const r = await fetch(url, { credentials: 'same-origin' }); if (!r.ok) return null;
@@ -6066,9 +6084,19 @@ async function caricaCorpo(si) {
     try {
       const geo = await geoIA(cart); if (!eCorpo(geo)) continue;
       const lab = await scaricaGz(`/casi/${V.caso.id}/ia/${cart}.lab.gz`); if (!lab) continue;
-      const fs = geo.segmenti_fegato ? await scaricaGz(`/casi/${V.caso.id}/ia/${geo.segmenti_fegato}`).catch(() => null) : null;
+      // segmenti del fegato: di questa serie o di un'altra dello stesso esame (di solito sono calcolati solo sulla fase
+      // portale); ognuno con la geometria della propria serie, quindi valgono anche sulle altre fasi (coordinate del paziente)
+      let fs = null;
+      for (const q2 of [q, ...cand.filter((x) => x !== q)]) {
+        const c2 = V.serie[q2].files[0].split('/')[1];
+        try {
+          const g2 = q2 === q ? geo : await geoIA(c2); if (!g2?.segmenti_fegato) continue;
+          const l2 = await scaricaGz(`/casi/${V.caso.id}/ia/${g2.segmenti_fegato}`).catch(() => null);
+          if (l2 && l2.length === g2.dim[0] * g2.dim[1] * g2.dim[2]) { fs = { geo: g2, lab: l2 }; break; }
+        } catch { /* nessun segmento epatico in questa serie */ }
+      }
       const n = new Uint32Array(256); for (let i = 0; i < lab.length; i++) n[lab[i]]++;
-      return { geo, lab, fs: fs && fs.length === lab.length ? { geo, lab: fs } : null, conta: n, lut: {} };
+      return { geo, lab, fs, conta: n, lut: {} };
     } catch { /* nessuna segmentazione del corpo per questa serie */ }
   }
   return null;
@@ -6076,7 +6104,8 @@ async function caricaCorpo(si) {
 function corpoDi(si) {
   const k = kCrp(si);
   if (CRP.pronti.has(k)) return CRP.pronti.get(k);
-  if (!CLIENT && V.caso && V.caso.ia !== false && !CRP.dati.has(k)) {
+  if (CLIENT) return null;
+  if (V.caso && V.caso.ia !== false && !CRP.dati.has(k)) {
     CRP.dati.set(k, caricaCorpo(si).catch(() => null).then((d) => { CRP.pronti.set(k, d); aggiornaBottoneCorpo(); if (d && CRP.on) disegna(); return d; }));
   }
   return null;
@@ -6132,6 +6161,44 @@ function disegnaCorpo(k, g, img) {
   const t = CRP.sotto;
   if (t && t.k === k && t.nome) { ctx.save(); ctx.font = 'bold 13px system-ui, sans-serif'; testoContorno(t.nome, t.x + 14, t.y - 10, '#fff'); ctx.restore(); }
 }
+// visualizzatore gratuito: serie TC adatte (almeno 40 immagini, strato fino a 5 mm), la più lunga per prima
+function candidatiCorpo(si) {
+  const s0 = V.serie[si]; if (!CLIENT || !s0) return [];
+  const st = studioDi(s0).id;
+  return V.serie.map((s, q) => ({ s, q, img: V.pannelli.find((x) => x.sIdx === q && x.img)?.img })).filter(({ s, img }) => studioDi(s).id === st && (s.files?.length || 0) >= 40
+    && (img ? img.modalita === 'CT' && !img.rgb && (img.spessore || 1) <= 5.5 : modalitaStudio(st) === 'CT') && !/\b(scout|topo|localizer|dose|mip|3d|vr)\b/i.test(studioDi(s).nome || ''))
+    .sort((a, b) => (b.s.files.length - a.s.files.length) || a.q - b.q).map(({ s, q }) => ({ q, nome: studioDi(s).nome || `serie ${q + 1}`, n: s.files.length }));
+}
+let CC = null;
+const caricaCC = async () => (CC ||= await import('./corpo-client.js'));
+function sceltaCorpoClient(si) {
+  if (!CC) caricaCC().then(() => { if (!$('#crp-pannello').hidden) pannelloCorpo(); }).catch(() => {});
+  const c = candidatiCorpo(si);
+  if (!c.length) return '<p class="small muted">Serve una TC del torace o dell\'addome (almeno 40 immagini, strato fino a 5 mm): in questo esame non la trovo.</p>';
+  const scelto = (() => { try { return localStorage.getItem('rq-crp-modello') || 'veloce'; } catch { return 'veloce'; } })();
+  const mem = navigator.deviceMemory, cpu = navigator.hardwareConcurrency;
+  const MODI = CC?.MODELLI || { veloce: { nome: 'Veloce (6 mm)', mb: 46, pro: 'pochi secondi', contro: 'strutture sottili approssimative', memoria: 0.4 }, preciso: { nome: 'Preciso (3 mm)', mb: 46, pro: 'più preciso', contro: 'qualche minuto', memoria: 1.8 } };
+  const proc = (q) => (CC ? CC.quantiWorker(q) : 1);
+  return `<p class="small">Riconosce vertebre e coste numerate, polmoni, vasi, organi e muscoli della TC, <b>su questo computer</b>: le immagini non escono. Scegli il modello secondo il tuo computer.</p>
+    <label class="small">Serie <select id="crp-serie">${c.map((x, i) => `<option value="${x.q}"${x.q === si ? ' selected' : ''}>${esc(x.nome)} (${x.n} immagini)${i === 0 ? ' · consigliata' : ''}</option>`).join('')}</select></label>
+    <div class="crp-modelli">${Object.entries(MODI).map(([q, m]) => `<label class="crp-modello"><input type="radio" name="crp-mod" value="${q}"${q === scelto ? ' checked' : ''}> <b>${esc(m.nome)}</b> <span class="muted">· ${m.mb} MB da scaricare una volta · ${proc(q)} ${proc(q) === 1 ? 'processo' : 'processi'} in parallelo</span><br><span class="small">✓ ${esc(m.pro)}</span><br><span class="small muted">✗ ${esc(m.contro)}</span></label>`).join('')}</div>
+    <button type="button" class="primary piccolo" id="crp-avvia">Calcola l'atlante del corpo</button>
+    <p class="small muted">${mem ? `Questo computer: circa ${mem >= 8 ? 'almeno 8' : mem} GB di memoria` : 'Memoria del computer non nota'}${cpu ? `, ${cpu} processori` : ''}. Modelli TotalSegmentator (Wasserthal et al., licenza Apache-2.0), compressi per il browser.</p>`;
+}
+async function calcolaCorpoClient(si, q) {
+  const k = kCrp(si), mostra = () => { if (!$('#crp-pannello').hidden) pannelloCorpo(); aggiornaBottoneCorpo(); };
+  try {
+    CRP.stato = { f: 0, msg: 'Preparo…' }; mostra();
+    const C = await caricaCC();
+    if (!(await C.giaScaricato(q))) await C.scarica(q, (f, msg) => { CRP.stato = { f: 0.3 * f, msg }; mostra(); });
+    const vol = await volumeDi(si, (a, b) => { CRP.stato = { f: 0.3 + 0.05 * a / b, msg: `Carico le immagini (${a}/${b})…` }; mostra(); });
+    const r = await C.segmenta(vol, { qualita: q, avanza: (f, msg) => { CRP.stato = { f: 0.35 + 0.65 * f, msg }; mostra(); } });
+    const conta = new Uint32Array(256); for (let i = 0; i < r.lab.length; i++) conta[r.lab[i]]++;
+    CRP.pronti.set(k, { geo: r.geo, lab: r.lab, fs: null, conta, lut: {}, cl: { nome: C.MODELLI[q].nome, ms: r.ms, parti: r.parti, quanti: r.quanti } });
+    CRP.stato = null; CRP.on = true; if (CRP.modo === 'fegato') CRP.modo = 'scheletro';
+    mostra(); disegna();
+  } catch (e) { CRP.stato = { msg: 'Calcolo non riuscito: ' + (e?.message || e) + '. Prova il modello veloce o chiudi altre schede.' }; mostra(); }
+}
 function nomeCorpo(d, q) {
   if (CRP.modo === 'fegato') { const v = d.fs ? etichettaIn(d.fs, q) : 0; return v ? `segmento ${SEG_FEGATO[v]} del fegato` : ''; }
   const v = etichettaIn(d, q), n = d.geo.etichette[v];
@@ -6151,7 +6218,7 @@ canvas.addEventListener('pointerleave', () => { if (CRP.sotto) { CRP.sotto = nul
 function aggiornaBottoneCorpo() {
   const b = $('#btn-corpo'); if (!b) return;
   const si = P()?.sIdx, d = si != null ? corpoDi(si) : null;
-  b.hidden = CLIENT || !V.caso || !visibili().some(([q]) => corpoDi(q.sIdx));
+  b.hidden = CLIENT ? !(d || CRP.stato || visibili().some(([q]) => candidatiCorpo(q.sIdx).length)) : (!V.caso || !visibili().some(([q]) => corpoDi(q.sIdx)));
   b.classList.toggle('on', CRP.on && !!d);
   if (!$('#crp-pannello').hidden) pannelloCorpo();
 }
@@ -6173,7 +6240,8 @@ function pannelloCorpo() {
   const testa = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>🦴 Atlante del corpo</b><span class="spacer"></span><button type="button" class="ghost piccolo" id="crp-chiudi" title="Chiudi">✕</button></div>`;
   let corpo;
   if (!corpoConsentito()) corpo = '<p class="small muted">L\'atlante si vede dopo la risposta: prima guarda le immagini da solo.</p>';
-  else if (!d) corpo = '<p class="small muted">Per questa serie l\'atlante del corpo non è disponibile: c\'è solo nelle TC del torace e dell\'addome segmentate prima della pubblicazione.</p>';
+  else if (CLIENT && CRP.stato) corpo = CRP.stato.f != null ? `<p class="small"><progress max="1" value="${CRP.stato.f}"></progress> ${esc(CRP.stato.msg || '')}</p><p class="small muted">Il calcolo gira su questo computer: le immagini non escono.</p>` : `<p class="small ko">${esc(CRP.stato.msg || '')}</p>` + sceltaCorpoClient(si);
+  else if (!d) corpo = CLIENT ? sceltaCorpoClient(si) : '<p class="small muted">Per questa serie l\'atlante del corpo non è disponibile: c\'è solo nelle TC del torace e dell\'addome segmentate prima della pubblicazione.</p>';
   else {
     const modi = Object.entries(CRP_MODI).map(([m, tt]) => `<button type="button" class="ghost piccolo${CRP.modo === m ? ' on' : ''}" data-crp-modo="${m}"${m === 'fegato' && !d.fs ? ' disabled title="Segmenti del fegato non disponibili in questo esame"' : ''}>${tt}</button>`).join('');
     corpo = `<div class="atl-modi">${modi}</div>
@@ -6183,7 +6251,7 @@ function pannelloCorpo() {
       <label class="small"><input type="checkbox" id="crp-contorni"${CRP.contorni ? ' checked' : ''}> Solo i contorni</label>
       <label class="small">Opacità <input type="range" id="crp-opac" min="0.15" max="0.85" step="0.05" value="${CRP.opac}"></label>
       <div class="atl-legenda">${legendaCorpo(d)}</div>
-      <p class="small muted">${CRP.modo === 'scheletro' ? 'Per contare i livelli parti da un punto sicuro (C2, la prima vertebra con le coste, L5-S1) e verifica: vertebre di transizione e coste in più o in meno ingannano anche il modello. ' : ''}${CRP.modo === 'fegato' ? 'Segmenti di Couinaud riconosciuti sull\'esame (TotalSegmentator, compito «liver_segments»): i confini tra i segmenti sono convenzionali e qui sono stimati. ' : ''}Strutture riconosciute da TotalSegmentator (licenza Apache-2.0), calcolate prima della pubblicazione: possono sbagliare ai bordi e nelle anatomie insolite.</p>`;
+      <p class="small muted">${CRP.modo === 'scheletro' ? 'Per contare i livelli parti da un punto sicuro (C2, la prima vertebra con le coste, L5-S1) e verifica: vertebre di transizione e coste in più o in meno ingannano anche il modello. ' : ''}${CRP.modo === 'fegato' ? 'Segmenti di Couinaud riconosciuti sull\'esame (TotalSegmentator, compito «liver_segments»): i confini tra i segmenti sono convenzionali e qui sono stimati. ' : ''}${d.cl ? `Calcolato su questo computer con TotalSegmentator ${esc(d.cl.nome.toLowerCase())} (licenza Apache-2.0) in ${Math.max(1, Math.round(d.cl.ms / 1000))} s, ${d.cl.parti} ${d.cl.parti === 1 ? 'parte' : 'parti'} su ${d.cl.quanti} ${d.cl.quanti === 1 ? 'processo' : 'processi'}: può sbagliare ai bordi e nelle anatomie insolite. <button type="button" class="ghost piccolo" id="crp-rifai">Ricalcola</button>` : 'Strutture riconosciute da TotalSegmentator (licenza Apache-2.0), calcolate prima della pubblicazione: possono sbagliare ai bordi e nelle anatomie insolite.'}</p>`;
   }
   box.innerHTML = testa + corpo;
   $('#crp-chiudi').onclick = () => { box.hidden = true; };
@@ -6193,6 +6261,8 @@ function pannelloCorpo() {
   if ($('#crp-scritte')) $('#crp-scritte').onchange = (e) => { CRP.scritte = e.target.checked; disegna(); };
   if ($('#crp-contorni')) $('#crp-contorni').onchange = (e) => { CRP.contorni = e.target.checked; disegna(); };
   if ($('#crp-opac')) $('#crp-opac').oninput = (e) => { CRP.opac = +e.target.value; disegna(); };
+  if ($('#crp-avvia')) $('#crp-avvia').onclick = () => { const q = box.querySelector('input[name="crp-mod"]:checked')?.value || 'veloce'; try { localStorage.setItem('rq-crp-modello', q); } catch {} calcolaCorpoClient(+$('#crp-serie').value, q); };
+  if ($('#crp-rifai')) $('#crp-rifai').onclick = () => { CRP.pronti.delete(kCrp(P().sIdx)); CRP.on = false; pannelloCorpo(); aggiornaBottoneCorpo(); disegna(); };
   legaTrascinaPannello(box);
 }
 $('#btn-corpo')?.addEventListener('click', () => {
@@ -9418,7 +9488,7 @@ async function apriMPR() {
   azzeraElaborazioni();
   $('#mpr').classList.remove('solo', 'gomma'); MPR.gomma = false; qsAll('.mpr-cella').forEach((c) => c.classList.remove('scelta'));
   // a ogni apertura: assiale nel riquadro grande (anche se l'ultima volta si era scambiata una vista)
-  MPR_POS.ordine = ['assiale', 'coronale', 'sagittale', '3d']; $('#mpr').classList.add('senza-3d'); disponiMPR();
+  MPR_POS.ordine = ['assiale', 'coronale', 'sagittale', '3d']; $('#mpr').classList.add('senza-3d'); $('#mpr-resa').hidden = true; disponiMPR();
   if (V.confronto) await impostaRiquadri(1);
   const mio = ++MPR.token;
   MPR.attivo = true; stopCine(); mostraMPR(true);
@@ -9526,13 +9596,27 @@ $('#mpr-modo').addEventListener('change', () => { if (Number($('#mpr-spessore').
   if ($('#mpr-modo').value === 'minip' && MPR.modulo?.unita?.() === 'HU') MPR.modulo?.finestra(-600, 1500);   // MinIP: vie aeree ed enfisema in finestra polmone
 });
 // scelta nel menu: «MPR» toglie il 3D; un preset mostra il 3D nel riquadro grande (le viste piccole restano i piani)
+// 28/11: resa del 3D, standard o «cinematic» (la luce si diffonde nel volume: ombre morbide e più profondità; funzioni di
+// vtk.js, open source, già nel motore 3D). Decide chi guarda, secondo il computer; la scelta resta per le volte dopo.
+const RESA_3D_INFO = 'Cinematic: più profondità, ombre morbide, pieghe e cavità in rilievo (vtk.js, Kitware, BSD). Contro: più lenta, su computer senza una buona scheda grafica la rotazione può scattare. È una resa estetica: stessi dati del 3D standard, nessuna informazione diagnostica in più.';
+{ const s = document.createElement('select'); s.id = 'mpr-resa'; s.hidden = true;
+  s.title = 'Resa del 3D: standard (veloce, va su ogni computer) o cinematic (luce diffusa nel volume e ombre morbide, più lenta)';
+  s.innerHTML = '<option value="">Resa standard</option><option value="morbido">Cinematic</option><option value="intenso">Cinematic intenso</option>';
+  try { s.value = localStorage.getItem('rq-3d-resa') || ''; } catch {}
+  if (![...s.options].some((o) => o.value === s.value)) s.value = '';
+  $('#mpr-preset').after(s);
+  s.addEventListener('change', () => { try { localStorage.setItem('rq-3d-resa', s.value); } catch {} resa3d(true); }); }
+function resa3d(avvisa = false) {
+  const v = $('#mpr-resa')?.value || null, r = MPR.modulo?.cinematic3d?.(v);
+  if (avvisa) $('#mpr-info').textContent = v && r && !r.applicabile ? '3D: la resa cinematic non vale per la MIP: vale per gli altri preset' : v ? RESA_3D_INFO : '';
+}
 $('#mpr-preset').addEventListener('change', (e) => {
   MPR.presetScelto = true; const tre = e.target.value !== 'mpr';
   mostra3D(tre); if (tre) { T.vr = true; aggiorna3d(); }
 });
 function mostra3D(on) {
   const m = $('#mpr'), era = !m.classList.contains('senza-3d');
-  m.classList.toggle('senza-3d', !on); m.classList.remove('solo'); qsAll('.mpr-cella').forEach((c) => c.classList.remove('scelta'));
+  m.classList.toggle('senza-3d', !on); m.classList.remove('solo'); $('#mpr-resa').hidden = !on; qsAll('.mpr-cella').forEach((c) => c.classList.remove('scelta'));
   if (on && !era) { const i = MPR_POS.ordine.indexOf('3d'); if (i > 0) { MPR_POS.ordine.splice(i, 1); MPR_POS.ordine.unshift('3d'); } }
   if (!on) { ritaglio(false); if (MPR_POS.ordine[0] === '3d') MPR_POS.ordine.push(MPR_POS.ordine.shift()); }
   disponiMPR(); setTimeout(() => MPR.modulo?.ridimensiona(), 30);
@@ -9545,7 +9629,7 @@ async function aggiorna3d() {
   try {
     const r = await MPR.modulo.vista3d({ tipo: sel.value, lettino: $('#vr-lettino').checked, osso: $('#vr-osso').checked, gabbia: $('#vr-gabbia').checked });
     $('#mpr-info').textContent = r && !r.ok && r.motivo ? '3D: ' + r.motivo : r?.avviso ? '3D: ' + r.avviso : '';
-    T.vr = true;
+    resa3d(); T.vr = true;
   } catch (e) { console.error(e); alert('Elaborazione del 3D non riuscita: ' + e.message); }
   statoMPR(''); aggiornaTagli();
 }

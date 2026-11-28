@@ -1,0 +1,24 @@
+{
+  "name": "quiz-radiologia-onprem",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quiz Radiologia on premise: server unico con PostgreSQL e archivio dei casi su disco",
+  "type": "module",
+  "license": "EUPL-1.2",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ldapts": "^9.3.6",
+    "nodemailer": "^10.6.1",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19",
+    "ldapjs": "^3.0.7"
+  }
+}

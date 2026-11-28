@@ -730,6 +730,7 @@ export function controlliCaso(c) {
   if (/DA CONTROLLARE/.test(nota)) out.push('nota: DA CONTROLLARE');
   else if (/verificar|da controllare/i.test(nota) && !/confermat\w* dal docente/i.test(nota)) out.push('nota: da verificare');
   if (c.localizza && !c.vista?.segno && !c.zona_vetrino?.domanda) out.push('domanda sulla figura senza segno');
+  if (c.anonimato && c.anonimato.stato !== 'ok') out.push(c.anonimato.stato === 'problemi' ? 'anonimato: problemi trovati' : 'anonimato da controllare');
   return out;
 }
 // Statistiche per caso dai risultati: solo il primo tentativo di ogni iscritto (non l'amministratore).
@@ -774,6 +775,23 @@ const pubblicoAccount = (a) => ({ id: a.id, nome: a.nome, ruolo: a.ruolo, attivo
   noDocente: !!a.noDocente, docenti: Array.isArray(a.docenti) ? a.docenti : [], conPassword: !!a.pw, conCodice: !!a.hash, revisore: !!a.revisore,
   ...(a.invitato && !a.pw ? { invitoInAttesa: a.invitato } : {}) });
 const pulisciTesto = (t, n) => String(t ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+// Fase 2 (28/11/2026): casi caricati dalla piattaforma (scuole e aziende). Ogni caso caricato dal pannello porta
+// «anonimato»: stato del controllo («da controllare» / «ok» / «problemi») e registro dei caricamenti e dei controlli
+// (chi, quando, quanti file, esclusioni, testo impresso coperto o lasciato, voci della checklist). Mai i valori trovati.
+export const CHECKLIST_ANON = ['anteprime', 'testo', 'testi', 'autorizzazione'];
+const nIntero = (x) => Math.max(0, Math.min(1e6, Math.round(+x || 0)));
+export function voceRegistro(io, azione, r = {}) {
+  const esclusi = {};
+  for (const [k, v] of Object.entries(r && typeof r.esclusi === 'object' && r.esclusi ? r.esclusi : {}).slice(0, 12)) esclusi[pulisciTesto(k, 80)] = nIntero(v);
+  const v = { data: ora16(), da: io.id, nome: io.nome || '', azione };
+  for (const k of ['file', 'serie', 'immagini', 'zone', 'coperte', 'lasciate', 'ocr']) if (r && r[k] != null) v[k] = nIntero(r[k]);
+  if (Object.keys(esclusi).length) v.esclusi = esclusi;
+  if (Array.isArray(r?.checklist)) v.checklist = CHECKLIST_ANON.filter((x) => r.checklist.includes(x));
+  if (r?.esito) v.esito = r.esito === 'ok' ? 'ok' : 'problemi';
+  if (Array.isArray(r?.problemi) && r.problemi.length) v.problemi = r.problemi.slice(0, 20).map((x) => pulisciTesto(x, 120));
+  return v;
+}
+export const conRegistro = (an, voce, stato) => ({ ...(an || {}), ...(stato ? { stato } : {}), registro: [...((an && an.registro) || []), voce].slice(-50) });
 const ritardo = (ms) => new Promise((r) => setTimeout(r, ms));
 const EMAIL_OK = /^[^\s@<>",;]{1,64}@[^\s@<>",;]{1,190}\.[a-z]{2,24}$/i;
 // 28/11: tipi delle segnalazioni sul programma
@@ -1278,7 +1296,8 @@ export async function gestisci(req, cfg) {
   const opzCookie = `Path=/; HttpOnly; SameSite=Lax${cfg.sicuro === false ? '' : '; Secure'}`;
   const IST = istanzaDi(cfg), AZIENDA = IST.modo === 'azienda';
   // tipo di istanza, pubblico: la pagina si adatta prima dell'accesso (iscrizione, nome dell'azienda)
-  if (parti[1] === 'istanza' && metodo === 'GET') return json(200, { ...IST, ...(cfg.google?.id ? { google: true } : {}), ...(cfg.linkedin?.id ? { linkedin: true } : {}) }, { 'cache-control': 'public, max-age=300' });
+  if (parti[1] === 'istanza' && metodo === 'GET') return json(200, { ...IST, ...(cfg.google?.id ? { google: true } : {}), ...(cfg.linkedin?.id ? { linkedin: true } : {}),
+    ...(cfg.ldap ? { ad: { etichetta: String(cfg.ldap.etichetta || 'Account aziendale').slice(0, 80), esempio: String(cfg.ldap.esempio || '').slice(0, 80) } } : {}) }, { 'cache-control': 'public, max-age=300' });
   // esito del lavoro di creazione di una piattaforma (AWS CodeBuild, crea-tenant.sh): senza sessione, autorizzato dal
   // gettone monouso consegnato all'avvio (se ne conserva solo l'impronta, scade dopo 3 ore)
   if (parti[1] === 'tenant' && parti[3] === 'esito' && metodo === 'POST' && !AZIENDA && M.leggiAzienda) {
@@ -1321,6 +1340,29 @@ export async function gestisci(req, cfg) {
 
   // ---------------- accesso: email e password, oppure codice personale (amministratori e vecchi account)
   if (parti[1] === 'accesso' && metodo === 'POST') {
+    // on premise (28/11/2026): accesso con le credenziali di dominio (Active Directory, cfg.ldap fornito da onprem/ad.mjs).
+    // Il ruolo viene dai gruppi AD a ogni accesso (AD è la fonte); l'account si crea al primo accesso. L'amministratore
+    // della piattaforma resta solo con il codice d'accesso.
+    if (cfg.ldap && typeof dati.utente === 'string') {
+      const utente = dati.utente.trim().slice(0, 200), password = typeof dati.password === 'string' ? dati.password : '';
+      if (!utente || !password) { await ritardo(400); return json(401, { errore: 'Scrivi utente e password di dominio.' }); }
+      let info;
+      try { info = await cfg.ldap.verifica(utente, password); }
+      catch (e) { console.error('ldap', e?.message || e); return json(503, { errore: 'Active Directory non raggiungibile: riprova tra poco o avvisa l\'amministratore.' }); }
+      if (!info) { await ritardo(400); return json(401, { errore: 'Utente o password di dominio non corretti.' }); }
+      if (!['specializzando', 'docente', 'autore'].includes(info.ruolo)) return json(403, { errore: 'Il tuo utente di dominio non è abilitato alla piattaforma: chiedi all\'amministratore di inserirti nel gruppo giusto.' });
+      const tutti = await M.elencoAccount(), idAd = String(info.id || '').toLowerCase().slice(0, 200), email = pulisciEmail(info.email);
+      if (!idAd) return json(503, { errore: 'Risposta di Active Directory incompleta.' });
+      let a = tutti.find((x) => x.ad === idAd) || (email ? tutti.find((x) => x.email === email && !x.ad) : null);
+      if (a && a.attivo === false) return json(403, { errore: 'Account disattivato: scrivi all\'amministratore della piattaforma.' });
+      if (!a && IST.utentiMax && tutti.filter((x) => x.attivo !== false && !String(x.id).startsWith('eliminato') && x.ruolo !== 'admin').length >= IST.utentiMax)
+        return json(403, { errore: 'Limite di utenti della piattaforma raggiunto: avvisa l\'amministratore.' });
+      const ruolo = info.ruolo === 'specializzando' ? 'specializzando' : 'docente';
+      a = { ...(a || { id: randomBytes(6).toString('hex'), hash: '', pw: '', creato: ora16(), docenti: [], avvisi: true,
+        categoria: ruolo === 'specializzando' ? 'specializzando' : '' }),
+        ad: idAd, nome: pulisciTesto(info.nome || utente, 120) || utente, ...(email ? { email } : {}), ruolo, autore: info.ruolo === 'autore', attivo: true, stato: '' };
+      return entra(a);
+    }
     const email = pulisciEmail(dati.email);
     if (email) {
       const a = await perEmail(email);
@@ -1846,6 +1888,14 @@ export async function gestisci(req, cfg) {
   }
   // casi proposti dagli iscritti: gli autori vedono tutte le proposte e le rifiutano o le pubblicano dall'editor;
   // chi propone vede solo le sue, con lo stato e il motivo di un eventuale rifiuto
+  // Fase 2: registro dei caricamenti e dei controlli dell'anonimato (amministratore e autori), dal più recente
+  if (parti[1] === 'registro-caricamenti' && metodo === 'GET') {
+    if (!autore) return json(403, { errore: 'solo amministratore e autori' });
+    const casi = await M.elencoCasi();
+    const righe = casi.flatMap((c) => (c.anonimato?.registro || []).map((v) => ({ caso: c.id, titolo: c.titolo || c.id, stato: c.anonimato.stato || '', ...v })))
+      .sort((x, y) => String(y.data).localeCompare(String(x.data))).slice(0, 2000);
+    return json(200, righe.map(({ da: _d, ...r }) => r));
+  }
   if (parti[1] === 'proposte') {
     const tutti = (await M.elencoCasi()).filter((c) => c.proposta);
     if (metodo === 'GET') {
@@ -2532,7 +2582,11 @@ export async function gestisci(req, cfg) {
   }
   if (metodo === 'POST' && azione === '' && !caso) {              // creazione (dopo il caricamento)
     if (!autore) return json(403, { errore: 'solo autori dei casi' });
-    await M.scriviCaso(id, pulisciCaso(id, dati));
+    // Fase 2: nelle aziende e nelle scuole la checklist di anonimato è obbligatoria; il caso nasce «da controllare»
+    const reg = dati.registro && typeof dati.registro === 'object' ? dati.registro : {};
+    if (AZIENDA && !CHECKLIST_ANON.every((x) => Array.isArray(reg.checklist) && reg.checklist.includes(x)))
+      return json(400, { errore: 'Completa la checklist di anonimato prima di caricare il caso.' });
+    await M.scriviCaso(id, { ...pulisciCaso(id, dati), visibile: false, anonimato: conRegistro(null, voceRegistro(io, 'caricamento', reg), 'da controllare') });
     if (M.ripristinaCodice) await M.ripristinaCodice(id);         // un codice già eliminato torna utilizzabile
     return json(200, { ok: true, creato: true });
   }
@@ -2621,6 +2675,12 @@ export async function gestisci(req, cfg) {
       return k < 0 || tolte[x.rx.idx] ? null : { ...x, rx: { ...x.rx, serie: k, idx: x.rx.idx - tolte.slice(0, x.rx.idx).filter(Boolean).length } }; }).filter(Boolean);
     // immagini aggiunte a una proposta non ancora pubblicata: il controllo dell'anonimato va rifatto
     if (nuove.length && c.proposta?.controllo && c.proposta.stato !== 'approvata') { const { controllo: _c, ...pr } = c.proposta; c.proposta = pr; }
+    // Fase 2: immagini nuove caricate dal pannello → registro e anonimato da ricontrollare (anche nei casi arrivati dal Mac)
+    const nuoveImm = nuove.filter((x) => !(x.files || []).some(fileVetrino));
+    if (nuoveImm.length && !c.proposta) {   // le proposte hanno il loro controllo (proposta.controllo)
+      const reg = dati.registro && typeof dati.registro === 'object' ? dati.registro : {};
+      c.anonimato = conRegistro(c.anonimato, voceRegistro(io, 'aggiunta', { ...reg, file: nuoveImm.reduce((n, x) => n + (x.files || []).length, 0), serie: nuoveImm.length }), 'da controllare');
+    }
     await M.scriviSerie(id, risultato);
     await M.scriviCaso(id, c);
     if (togli.size && M.cancellaFile) await M.cancellaFile(id, [...togli]);
@@ -2640,7 +2700,7 @@ export async function gestisci(req, cfg) {
   };
   if (metodo === 'GET' && azione === '') {
     if (ospite) await conta('_provaApri');
-    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, ...resto } = caso;
+    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, anonimato, ...resto } = caso;
     if (zona_vetrino && (autore || docente)) resto.zona_vetrino = zona_vetrino;   // agli studenti con la correzione
     if (comunicazione && (autore || docente)) resto.comunicazione = comunicazione;
     if (correlazioni?.length && (autore || docente)) resto.correlazioni = correlazioni;   // agli studenti con la correzione
@@ -2652,6 +2712,19 @@ export async function gestisci(req, cfg) {
     if (localizza && zona_vetrino?.domanda) resto.localizza = { vetrino: zona_vetrino.i, ...(zona_vetrino.chiedi ? { chiedi: zona_vetrino.chiedi } : {}) };   // domanda sul vetrino: quale vetrino e che cosa cercare, mai la zona
     else if (localizza && vista?.segno) resto.localizza = { serie: vista.serie };
     return json(200, { ...resto, id, opzioni: (opzioni || []).map((o) => ({ testo: o.testo, ...(Number.isInteger(o.sezione) ? { sezione: o.sezione } : {}) })) }, await cookieImmagini());
+  }
+  // Fase 2: controllo dell'anonimato di un caso caricato dal pannello, fatto da un autore nel browser (intestazioni di tutti
+  // i file, testo impresso, anteprime guardate). Con «ok» il caso si può pubblicare; si rifà se si aggiungono immagini.
+  if (metodo === 'POST' && azione === 'anonimato') {
+    if (!autore) return json(403, { errore: 'solo autori dei casi' });
+    const esito = dati.esito === 'ok' ? 'ok' : 'problemi';
+    const voce = voceRegistro(io, 'controllo', { ...dati, esito });
+    if (esito === 'ok' && !voce.file) return json(400, { errore: 'controllo senza file' });
+    if (esito === 'ok' && dati.conferma !== true) return json(400, { errore: 'conferma di aver guardato le anteprime' });
+    const an = conRegistro(caso.anonimato, voce, esito);
+    an.controllo = { esito, data: voce.data, docente: io.nome || '', file: voce.file || 0, immagini: voce.immagini || 0, zone: voce.zone || 0 };
+    await M.scriviCaso(id, { ...caso, anonimato: an });
+    return json(200, { ok: true, controllo: an.controllo });
   }
   if (metodo === 'POST' && azione === 'revisione') {
     if (!revisore) return json(403, { errore: 'solo il revisore dei casi' });
@@ -2789,6 +2862,9 @@ export async function gestisci(req, cfg) {
     if (!admin) for (const f of ['anatomia', 'scelte', 'score']) { delete nuovo[f]; if (caso[f] === false) nuovo[f] = false; }
     if (!admin) { delete nuovo.prova; if (caso.prova === true) nuovo.prova = true; }
     if (caso.revisione) nuovo.revisione = caso.revisione;   // la revisione la scrive solo POST /api/casi/<id>/revisione
+    if (caso.anonimato) nuovo.anonimato = caso.anonimato;   // lo scrivono solo il caricamento e POST /api/casi/<id>/anonimato
+    if (caso.anonimato && !caso.proposta && caso.anonimato.stato !== 'ok' && nuovo.visibile && caso.visibile === false)
+      return json(400, { errore: 'Prima di pubblicarlo serve il controllo dell\'anonimato delle immagini (Gestione → Revisione delle bozze).' });
     if (caso.proposta && nuovo.visibile && caso.proposta.stato !== 'approvata' && caso.proposta.controllo?.esito !== 'ok')
       return json(400, { errore: 'Caso proposto da un iscritto: prima di pubblicarlo controlla l\'anonimato in Gestione → Revisione delle bozze.' });
     if (caso.proposta) nuovo.proposta = nuovo.visibile && caso.proposta.stato !== 'approvata'

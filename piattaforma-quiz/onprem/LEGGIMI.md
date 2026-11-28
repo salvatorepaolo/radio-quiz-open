@@ -1,0 +1,79 @@
+# Quiz Radiologia on premise
+
+La stessa piattaforma di radio-quiz.it, installata su un server dell'ospedale o dell'università. Nessun servizio esterno:
+i dati restano nella rete dell'ospedale. Si parte **vuota**: nessun caso delle collezioni pubbliche, ogni scuola prepara i
+propri casi (caricamento dal pannello con anonimizzazione nel browser, checklist di anonimato, OCR, controllo prima della
+pubblicazione e registro dei caricamenti).
+
+## Com'è fatta
+- **Un solo server Node** (`server.mjs`) fa la parte che nel cloud fanno CloudFront, Lambda e S3:
+  - pagina del sito (`cloud/web`);
+  - API (`cloud/api/logica.mjs`, **lo stesso codice del cloud**);
+  - guardia delle immagini (la funzione di `cloud/lib/stack.mjs`: cookie del caso, serie nascoste);
+  - caricamento dei casi con URL firmati verso il server stesso (`/carica/…`, un'ora di validità, scrittura atomica).
+- **PostgreSQL** (`magazzino-pg.mjs`): una tabella `voci` (pk, sk, dati JSONB), con le stesse chiavi della tabella
+  DynamoDB (account, casi, risultati, classi, percorsi…).
+- **Immagini su disco**: `/dati/casi/<caso>/serie/…` e `serie.json`. Le domande dei casi stanno nel database, mai su disco.
+- **Lavoro giornaliero** (alle 06:00): promemoria e backup del database in `/dati/backup/quiz-AAAA-MM-GG.json.gz` (ultimi 30).
+- Accesso solo su invito (modalità «azienda»), niente accesso con Google o LinkedIn, niente sponsor.
+
+## Installazione (Docker)
+Requisiti indicativi: 4 vCPU, 8 GB di RAM, disco per i casi (una TC compressa pesa da qualche decina a qualche centinaio di MB).
+
+```bash
+cd piattaforma-quiz
+cp onprem/.env.esempio onprem/.env      # compilare: PG_PASSWORD, SEGRETO, CODICE_ADMIN, INDIRIZZO, nome e contatto
+docker compose -f onprem/docker-compose.yml up -d --build
+```
+Il servizio ascolta sulla porta 8080. **HTTPS**: mettere davanti il proxy dell'ospedale (nginx, Apache, F5…) con il
+certificato dell'ospedale e `INDIRIZZO=https://…`; i cookie diventano `Secure` e si attiva HSTS.
+Il proxy deve lasciar passare caricamenti fino a 4 GB (vetrini): per nginx `client_max_body_size 4g; proxy_request_buffering off;`.
+
+Primo accesso: «Accedi con il codice» e `CODICE_ADMIN`; poi Gestione → Iscritti e docenti → «Invia invito» (serve lo SMTP)
+oppure account con codice d'accesso.
+
+## Active Directory (facoltativo)
+Con `AD_URL` impostato la pagina di accesso propone per primo **«Entra con l'account aziendale»**: le stesse credenziali
+del computer dell'ospedale (`nome.cognome`, `nome.cognome@dominio` o `DOMINIO\nome.cognome`).
+- Il server fa il bind su AD con le credenziali dell'utente (solo **LDAPS**; la password non viene salvata) e legge nome,
+  email e UPN. L'account nella piattaforma si crea al primo accesso.
+- **Ruolo dai gruppi AD, anche annidati**, a ogni accesso (AD è la fonte): `AD_GRUPPO_AUTORI` → docente autore dei casi,
+  `AD_GRUPPO_DOCENTI` → docente, `AD_GRUPPO_SPECIALIZZANDI` → specializzando. In nessun gruppo → non entra.
+- L'amministratore può comunque **disattivare** un account nella piattaforma. L'amministratore della piattaforma entra
+  sempre con `CODICE_ADMIN`, anche se AD non risponde.
+- Più controller: `AD_URL="ldaps://dc1.ospedale.local ldaps://dc2.ospedale.local"`. CA interna: file PEM in
+  `/dati` (vedi sotto) e `AD_CA=/dati/ad-ca.pem`. Per server LDAP non AD (OpenLDAP, FreeIPA) il bind con DN: `AD_BIND="uid={utente},ou=people,dc=…"`.
+- Esempio: `AD_BASE_DN=DC=ospedale,DC=local`, `AD_SUFFISSO_UPN=ospedale.local`,
+  `AD_GRUPPO_SPECIALIZZANDI=CN=Quiz-Specializzandi,OU=Gruppi,DC=ospedale,DC=local`.
+
+## Backup e ripristino
+I dati stanno in due volumi di Docker: `pgdati` (PostgreSQL) e `quizdati` (`/dati`: casi, backup, certificati).
+- Database: backup giornaliero JSON in `/dati/backup/`; in più si consiglia `pg_dump` dal servizio `db`:
+  `docker compose -f onprem/docker-compose.yml exec db pg_dump -U quiz quiz > quiz.sql`
+- Immagini e backup su un disco esterno o NAS:
+  `docker compose -f onprem/docker-compose.yml cp app:/dati ./copia-dati`
+- Certificato della CA interna per Active Directory: `docker compose -f onprem/docker-compose.yml cp ad-ca.pem app:/dati/ad-ca.pem`.
+
+## Verifica dopo l'installazione
+`node onprem/prova-installazione.mjs https://quiz.ospedale.it <CODICE_ADMIN>` (anche dentro il contenitore:
+`docker compose -f onprem/docker-compose.yml exec app node onprem/prova-installazione.mjs http://localhost:8080 <CODICE_ADMIN>`):
+crea un caso e un account di prova (immagine sintetica), prova caricamento, controllo dell'anonimato, guardia delle immagini
+e risposta, poi li cancella.
+
+## Variabili principali
+`SEGRETO` (≥ 32 caratteri casuali), `CODICE_ADMIN` (o `HASH_ADMIN`), `DATABASE_URL` (la imposta docker compose),
+`INDIRIZZO`, `NOME_ISTANZA`, `CONTATTO`, `SMTP_*` e `MITTENTE` (facoltativi), `CONNECT_EXTRA` (indirizzi in più per il browser,
+per esempio il PACS DICOMweb), `CARTELLA_CASI`, `CARTELLA_BACKUP`, `MAX_FILE_MB` (4096), `ORA_LAVORO` (6), `BACKUP_DA_TENERE` (30).
+Il server non parte senza `SEGRETO` lungo e senza codice dell'amministratore.
+
+## Prove
+`npm install && npm test` (in `onprem/`): avvia un PostgreSQL vero in una cartella temporanea (embedded-postgres, nessuna
+installazione di sistema) e prova pagina e intestazioni, accesso, caricamento firmato (firme alterate o scadute e percorsi
+fuori cartella rifiutati), guardia delle immagini con Range, Fase 2, risposte degli studenti, riavvio senza perdita di dati,
+eliminazione dei casi e backup; Active Directory contro un AD finto (gruppi annidati, ruoli, utenti senza gruppo, password
+sbagliate o vuote, account disattivati, controller irraggiungibile). Gira anche dentro `cloud/test/esegui.sh`, quindi prima di ogni pubblicazione.
+
+## Da fare
+- Collegamento con il PACS (DICOMweb: ricerca QIDO-RS e recupero WADO-RS) nel browser del docente, con la stessa
+  anonimizzazione, la checklist e l'OCR.
+- Prova dell'immagine Docker su un server vero (qui non c'è Docker).
