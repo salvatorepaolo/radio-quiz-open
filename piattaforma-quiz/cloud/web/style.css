@@ -2958,3 +2958,9 @@ button.on small{color:inherit!important;opacity:.9}
 
 @media (max-width:600px){.btn-segnala{display:none}}
 .aiuto-segnala{margin:.2rem 0 .8rem}
+
+/* 28/11: scelta del modello dell'atlante (pro e contro) */
+.atl-modelli { display: grid; gap: 6px; margin: 8px 0; }
+.atl-mod { display: block; border: 1px solid var(--bordo, #3a4656); border-radius: 8px; padding: 7px 9px; cursor: pointer; line-height: 1.35; }
+.atl-mod.on { border-color: var(--accento, #4a90e2); background: color-mix(in srgb, var(--accento, #4a90e2) 10%, transparent); }
+.atl-mod input { margin-right: 6px; }

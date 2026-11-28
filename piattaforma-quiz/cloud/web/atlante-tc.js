@@ -551,3 +551,47 @@ export async function atlanteRM(vol, { avanza = () => {}, mni = null, t1 = null,
   const geo = { dim: [Wo, Ho, No], sp: spo, origine: oo, assi, etichette, atlante: 'encefalo', modello: def ? 'atlante MNI allineato alla RM (affine e deformabile)' : 'atlante MNI allineato alla RM (affine, informazione mutua)' };
   return { geo, lab, art, tm: { dice, nmi: -fin.c, parametri: fin.p, deformazione: def ? +def.medio.toFixed(1) : null, bordi }, ms: Date.now() - t0 };
 }
+
+// ---------------------------------------------------------------- SynthSeg nel browser (28/11)
+// Strutture dalla segmentazione di SynthSeg (synthseg-client.js); giri, corpo calloso e territori dal risultato del
+// template (atlanteTC o atlanteRM, già deformato): dentro la corteccia di SynthSeg ogni voxel prende il giro del
+// template se è dello stesso emisfero, altrimenti quello più vicino (dentro l'encefalo) dello stesso emisfero.
+const FS_NOMI = { 2: 'Left-Cerebral-White-Matter', 4: 'Left-Lateral-Ventricle', 5: 'Left-Inf-Lat-Vent', 7: 'Left-Cerebellum-White-Matter',
+  8: 'Left-Cerebellum-Cortex', 10: 'Left-Thalamus-Proper*', 11: 'Left-Caudate', 12: 'Left-Putamen', 13: 'Left-Pallidum', 14: '3rd-Ventricle',
+  15: '4th-Ventricle', 16: 'Brain-Stem', 17: 'Left-Hippocampus', 18: 'Left-Amygdala', 26: 'Left-Accumbens-area', 28: 'Left-VentralDC',
+  41: 'Right-Cerebral-White-Matter', 43: 'Right-Lateral-Ventricle', 44: 'Right-Inf-Lat-Vent', 46: 'Right-Cerebellum-White-Matter',
+  47: 'Right-Cerebellum-Cortex', 49: 'Right-Thalamus-Proper*', 50: 'Right-Caudate', 51: 'Right-Putamen', 52: 'Right-Pallidum',
+  53: 'Right-Hippocampus', 54: 'Right-Amygdala', 58: 'Right-Accumbens-area', 60: 'Right-VentralDC' };
+export function conSynthSeg(base, ss, metodica = 'MR') {
+  const g = base.geo, [Wo, Ho, No] = g.dim, n = Wo * Ho * No, A = g.assi, sp = g.sp, o = g.origine, [X, Y, Z] = ss.d, YZ = Y * Z;
+  const IDX = {}; NOMI_MINDSNAP.forEach((nm, k) => { IDX[nm] = k; });
+  const MAP = new Uint8Array(256); for (const [k, nm] of Object.entries(FS_NOMI)) MAP[+k] = IDX[nm] ?? 0;
+  const lh = new Uint8Array(256), rh = new Uint8Array(256), cc = new Uint8Array(256);
+  NOMI_MINDSNAP.forEach((nm, k) => { lh[k] = /^ctx-lh-/.test(nm) ? 1 : 0; rh[k] = /^ctx-rh-/.test(nm) ? 1 : 0; cc[k] = /^CC_/.test(nm) ? 1 : 0; });
+  const fs = new Uint8Array(n), lab = new Uint8Array(n);
+  for (let k = 0, q = 0; k < No; k++) for (let j = 0; j < Ho; j++) for (let i = 0; i < Wo; i++, q++) {
+    const x = o[0] + i * sp[0] * A[0][0] + j * sp[1] * A[1][0] + k * sp[2] * A[2][0], y = o[1] + i * sp[0] * A[0][1] + j * sp[1] * A[1][1] + k * sp[2] * A[2][1], z = o[2] + i * sp[0] * A[0][2] + j * sp[1] * A[1][2] + k * sp[2] * A[2][2];
+    const a = Math.round(ss.org[0] - x), b = Math.round(ss.org[1] - y), c = Math.round(z - ss.org[2]);
+    if (a < 0 || b < 0 || c < 0 || a >= X || b >= Y || c >= Z) continue;
+    const f = ss.lab[a * YZ + b * Z + c]; fs[q] = f; if (!f) continue;
+    const e = base.lab[q];
+    if (f === 3) lab[q] = lh[e] ? e : 0; else if (f === 42) lab[q] = rh[e] ? e : 0;
+    else lab[q] = (f === 2 || f === 41) && cc[e] ? e : MAP[f];
+  }
+  // corteccia senza giro: quello più vicino dello stesso emisfero, propagato dentro l'encefalo
+  for (const [f, emi] of [[3, lh], [42, rh]]) {
+    const t = new Uint8Array(n); for (let q = 0; q < n; q++) if (emi[base.lab[q]] && fs[q]) t[q] = base.lab[q];
+    riempiVol(t, (q) => fs[q] > 0, Wo, Ho, No);
+    for (let q = 0; q < n; q++) if (fs[q] === f && !lab[q]) lab[q] = t[q];
+  }
+  // territori: quelli del template nel parenchima; nessuno nel liquor e fuori dall'encefalo
+  const art = new Uint8Array(n); for (let q = 0; q < n; q++) if (lab[q] && CLASSE[lab[q]] > 1) art[q] = base.art ? base.art[q] : 0;
+  if (base.art) riempiVol(art, (q) => lab[q] && CLASSE[lab[q]] > 1, Wo, Ho, No);
+  // accordo dei tessuti tra template e SynthSeg (come nel sito): liquor, corteccia, bianca, nuclei
+  const cls = (e) => { const nm = NOMI_MINDSNAP[e] || ''; return !e ? 0 : CLASSE[e] === 1 ? 1 : /^ctx-/.test(nm) ? 2 : CLASSE[e] === 3 && !/Brain-Stem/.test(nm) ? 3 : /Cerebellum|Brain-Stem/.test(nm) ? 0 : 4; };
+  const dice = [1, 2, 3, 4].map((c) => { let a = 0, b = 0, ab = 0; for (let q = 0; q < n; q += 2) { const x = cls(base.lab[q]) === c, y = cls(lab[q]) === c; a += x; b += y; ab += x && y; } return +(2 * ab / Math.max(1, a + b)).toFixed(2); });
+  const presenti = new Set(lab), etichette = Object.fromEntries(NOMI_MINDSNAP.map((nm, k) => [k, nm]).filter(([k]) => k > 0 && presenti.has(k)));
+  const geo = { ...g, etichette, modello: 'SynthSeg 1.0 nel browser (Billot et al. 2023, Apache 2.0) + giri MindSnap e territori JHU dal template MNI deformato',
+    synthseg: { volume_mL: Math.round(ss.volume_mL), dice_tessuti: dice, metodica: metodica === 'CT' ? 'CT' : 'MR', browser: true, parti: ss.parti, ms: ss.ms } };
+  return { ...base, geo, lab, art };
+}

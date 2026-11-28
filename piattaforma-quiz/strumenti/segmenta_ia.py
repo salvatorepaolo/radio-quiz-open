@@ -318,6 +318,10 @@ def extra(id_caso, i, s, device, rifai=False):
                 an["fegato_segmenti"] = {"segmenti_ml": seg, "totale_ml": round(sum(seg.values()), 1)}
                 an["_segmenti_vox"] = None
                 segm = a.copy()
+                # 28/11: segmenti di Couinaud per l'atlante del corpo (stessa griglia ridotta delle etichette)
+                with gzip.open(os.path.join(dest, cartella + ".fs.gz"), "wb", compresslevel=9) as f:
+                    f.write(np.ascontiguousarray(np.where(a[:, ::2, ::2] <= 8, a[:, ::2, ::2], 0).astype(np.uint8)).tobytes())
+                geo["segmenti_fegato"] = cartella + ".fs.gz"
             elif compito == "liver_lesions":
                 m = a == cm["liver_lesions"]; metti(m, "liver_lesions")
                 comp = componenti(m, sp, 30)[:15]
