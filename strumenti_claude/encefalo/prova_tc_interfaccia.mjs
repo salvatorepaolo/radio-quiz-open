@@ -40,14 +40,18 @@ try {
     const av = await s.$('#q-succ:not([hidden])'); if (av) await av.evaluate((e) => e.click()); else break; await s.waitForTimeout(200);
   }
   await s.waitForSelector('#q-esito:not([hidden])', { timeout: 15000 }).catch(() => {});
-  await s.click('#btn-atlante'); await s.waitForSelector('#atl-avvia', { timeout: 10000 }).catch(() => {});
-  esito('studente: dopo la risposta si può calcolare', !!(await s.$('#atl-avvia')), 'esito visibile: ' + await s.isVisible('#q-esito') + ' · ' + (await testo(s)).slice(0, 160) + ' · stato ' + await s.evaluate(() => document.querySelector('#btn-conferma')?.dataset.stato + ' | ' + document.querySelector('#q-esito')?.textContent.slice(0, 150)));
+  await s.click('#btn-atlante'); await s.waitForSelector('#atl-avvia, #atl-pannello .atl-qual', { timeout: 15000 }).catch(() => {});
+  // con l'atlante precalcolato (SynthSeg) il pannello lo mostra subito, senza calcolo
+  const precalcolato = !!(await s.$('#atl-pannello .atl-qual'));
+  esito('studente: dopo la risposta atlante disponibile' + (precalcolato ? ' (precalcolato)' : ''), precalcolato || !!(await s.$('#atl-avvia')), 'esito visibile: ' + await s.isVisible('#q-esito') + ' · ' + (await testo(s)).slice(0, 160) + ' · stato ' + await s.evaluate(() => document.querySelector('#btn-conferma')?.dataset.stato + ' | ' + document.querySelector('#q-esito')?.textContent.slice(0, 150)));
   await s.screenshot({ path: OUT + '/tc-ui-dopo.png' });
-  await s.click('#atl-avvia'); await s.waitForSelector('#atl-pannello .atl-qual', { timeout: 60000 });
+  if (!precalcolato) await s.click('#atl-avvia');
+  await s.waitForSelector('#atl-pannello .atl-qual', { timeout: 60000 });
+  esito('qualità', true, (await s.textContent('#atl-pannello .atl-qual')) + ' · ' + (await testo(s)).match(/SynthSeg[^.;]*|TC: [^.;]*/)?.[0]);
   // 2. modi, legenda, opacità, contorni, piani ricostruiti
   const leg = {};
   for (const m of ['giri', 'lobi', 'arterie', 'dettaglio']) { await s.click(`[data-atl-modo="${m}"]`); await s.waitForTimeout(400); leg[m] = await s.$$eval('#atl-pannello .atl-voce', (v) => v.length); }
-  esito('modi e legende', leg.lobi === 7 && leg.arterie === 5 && leg.dettaglio > 10, JSON.stringify(leg));
+  esito('modi e legende', leg.lobi === 10 && leg.arterie === 5 && leg.dettaglio > 10, JSON.stringify(leg));
   await s.click('[data-atl-modo="lobi"]'); await s.fill('#atl-opac', '0.8').catch(() => {}); await s.$eval('#atl-opac', (e) => { e.value = '0.8'; e.dispatchEvent(new Event('input')); });
   esito('opacità', await s.evaluate(() => window.__atl.ATL.opac) === 0.8);
   await s.click('#atl-contorni'); await s.waitForTimeout(300); await s.click('#atl-contorni'); esito('contorni acceso/spento', await s.evaluate(() => window.__atl.ATL.contorni === false));

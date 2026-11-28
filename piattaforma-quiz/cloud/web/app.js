@@ -5749,6 +5749,15 @@ function sceltaSerieAtlante(si) {
 }
 // qualità: strutture riconosciute (su 103) e scarto mediano dell'adattamento dei territori arteriosi
 function qualitaAtlante(d) {
+  // SynthSeg (precalcolato nel sito): strutture segmentate sull'esame, giri dal template adattato a quelle strutture
+  const ss = d.geo?.synthseg;
+  if (ss) {
+    const dc = ss.dice_tessuti || [], m = dc.length ? dc.reduce((a, x) => a + x, 0) / dc.length : 0;
+    const det = `${ss.metodica === 'CT' ? 'TC' : 'RM'}: strutture riconosciute sull'esame con SynthSeg (anche su TC, FLAIR e T2); giri e territori dal template adattato a quelle strutture (accordo dei tessuti ${Math.round(m * 100)}%)`;
+    return m >= 0.85 ? { t: 'buona', c: 'q-buona', det: det + '; i nomi dei giri restano indicativi ai confini' }
+      : m >= 0.75 ? { t: 'discreta', c: 'q-discreta', det: det + '; i nomi dei giri sono indicativi' }
+      : { t: 'scarsa', c: 'q-scarsa', det: det + '; adattamento incerto: controlla prima di fidarti dei nomi' };
+  }
   if (d.tm) {
     const det = `la segmentazione automatica non era affidabile su questa serie (${d.tm.strutture} strutture riconosciute su 103${d.tm.residuoSeg != null ? `, scarto ${virgola(d.tm.residuoSeg, 1)} mm` : ''}): è mostrato l'atlante del template allineato all'esame (affine${d.tm.deformazione != null ? `, poi adattato alla forma di questo encefalo: spostamento medio ${virgola(d.tm.deformazione, 1)} mm` : ''})`;
     return d.tm.dice >= 0.75 ? { t: 'discreta', c: 'q-discreta', det: det + '; lobi e territori arteriosi orientativi, i nomi dei giri indicativi' }
@@ -5948,7 +5957,7 @@ function pannelloAtlante() {
       <label class="small"><input type="checkbox" id="atl-nomi"${ATL.nomi ? ' checked' : ''}> Nome sotto il puntatore</label>
       <label class="small">Opacità <input type="range" id="atl-opac" min="0.15" max="0.85" step="0.05" value="${ATL.opac}"></label>
       <div class="atl-legenda">${legendaAtlante(d)}</div>
-      <p class="small muted">${d.tm ? 'Atlante del template MNI ICBM 2009c (giri e strutture calcolati con MindSnap sul template, territori arteriosi della Johns Hopkins University) allineato alla RM con una trasformazione affine (informazione mutua), poi adattato all\'esame con una registrazione deformabile; i bordi tra liquor, grigia e bianca seguono le intensità dell\'esame' : d.tc ? 'Atlante del template MNI ICBM 2009c (giri e strutture calcolati con MindSnap sul template, territori arteriosi della Johns Hopkins University) portato sulla TC con un allineamento affine e poi deformabile; i bordi tra liquor e parenchima seguono le densità della TC' : `Atlante automatico: strutture e giri con MindSnap (Desikan-Killiany, brainchop), territori arteriosi dall'atlante della Johns Hopkins University adattato all'esame${d.residuo != null ? ` (scarto mediano ${virgola(d.residuo, 1)} mm)` : ''}`}. Nelle lesioni il colore indica la sede anatomica stimata, non il tessuto. I territori sono quelli più frequenti: variano da persona a persona (varianti del poligono di Willis). Può sbagliare, soprattutto vicino alle lesioni: strumento didattico, non per la diagnosi.</p>`;
+      <p class="small muted">${d.geo?.synthseg ? 'Strutture: SynthSeg 1.0 (Billot et al., Medical Image Analysis 2023; segmentazione per qualunque contrasto e anche per la TC). Giri (Desikan-Killiany, MindSnap sul template MNI ICBM 2009c) e territori arteriosi (Johns Hopkins University) dal template deformato sulle strutture di SynthSeg' : d.tm ? 'Atlante del template MNI ICBM 2009c (giri e strutture calcolati con MindSnap sul template, territori arteriosi della Johns Hopkins University) allineato alla RM con una trasformazione affine (informazione mutua), poi adattato all\'esame con una registrazione deformabile; i bordi tra liquor, grigia e bianca seguono le intensità dell\'esame' : d.tc ? 'Atlante del template MNI ICBM 2009c (giri e strutture calcolati con MindSnap sul template, territori arteriosi della Johns Hopkins University) portato sulla TC con un allineamento affine e poi deformabile; i bordi tra liquor e parenchima seguono le densità della TC' : `Atlante automatico: strutture e giri con MindSnap (Desikan-Killiany, brainchop), territori arteriosi dall'atlante della Johns Hopkins University adattato all'esame${d.residuo != null ? ` (scarto mediano ${virgola(d.residuo, 1)} mm)` : ''}`}. Nelle lesioni il colore indica la sede anatomica stimata, non il tessuto. I territori sono quelli più frequenti: variano da persona a persona (varianti del poligono di Willis). Può sbagliare, soprattutto vicino alle lesioni: strumento didattico, non per la diagnosi.</p>`;
   }
   box.innerHTML = testa + corpo;
   $('#atl-chiudi').onclick = () => { box.hidden = true; };
