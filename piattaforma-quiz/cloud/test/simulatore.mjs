@@ -28,6 +28,7 @@ const LAVORI = new Map();
 const sfide = new Map(), partSfide = new Map();
 const ris = [], acc = new Map(), classi = new Map(), aziende = new Map(), spons = new Map(), sstat = new Map(), perc = new Map(), esami = [], errori = [], tent = new Map(), posta = [], IMP = {};
 const segnalazioni = new Map();   // 28/11
+const limiti = new Map();   // 29/11: freno sulle iscrizioni
 const magazzino = {
   elencoCasi: async () => Object.entries(casi).map(([id, c]) => ({ ...c, id })), leggiCaso: async (id) => (Object.hasOwn(casi, id) ? JSON.parse(JSON.stringify(casi[id])) : null),
   scriviCaso: async (id, c) => { casi[id] = c; }, eliminaCaso: async (id) => { delete casi[id]; return 0; },
@@ -54,6 +55,8 @@ const magazzino = {
   elencoEsami: async () => [...esami], scriviEsame: async (e) => { esami.push(e); },
   elencoErrori: async () => [...errori], scriviErrore: async (e) => { errori.push(e); },
   contaVisita: async (g, v) => { const k = g + '#' + v; visite.set(k, (visite.get(k) || 0) + 1); },
+  leggiLimite: async (sk) => limiti.get(sk) || 0, contaLimite: async (sk) => { limiti.set(sk, (limiti.get(sk) || 0) + 1); return limiti.get(sk); },
+  usaUnaVolta: async (sk) => (limiti.has(sk) ? false : (limiti.set(sk, 1), true)), elencoLimiti: async () => [...limiti.keys()], eliminaLimite: async (sk) => { limiti.delete(sk); },
   statVisite: async (da) => [...visite].map(([k, n]) => { const i = k.indexOf('#'); return { giorno: k.slice(0, i), voce: k.slice(i + 1), n }; }).filter((r) => r.giorno >= da),
 };
 const cfg = { hashAdmin: impronta(CODICE_ADMIN), segreto: SEG, magazzino, sicuro: false, indirizzo: `http://localhost:${PORTA}`,

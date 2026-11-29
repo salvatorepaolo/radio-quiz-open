@@ -25,7 +25,8 @@
    ============================================================ */
 import { createHash, createHmac, timingSafeEqual, randomBytes, randomInt, scryptSync } from 'node:crypto';
 import { problemiInsieme as problemiVetrino } from './vetrino-tiff.mjs';   // 1.326: secondo controllo dei vetrini caricati dal pannello
-import { nuovaSfida, dominioDi as dominioPk, verificaCreazione, verificaAccesso } from './passkey.mjs';   // 29/11: accesso con passkey (WebAuthn)
+import { nuovaSfida, dominioDi as dominioPk, verificaCreazione, verificaAccesso } from './passkey.mjs';
+import { LIMITI, ipDi, oraChiave, nuovaProva, controllaProva } from './prova-lavoro.mjs';   // 29/11: freno ai robot sulle iscrizioni   // 29/11: accesso con passkey (WebAuthn)
 import { FORNITORI, inizio as inizioEsterno, scambia as scambiaEsterno, controllaAffermazioni, emailAutorevole, firmato as firmatoEsterno, leggiFirmato, leggiCookie } from './google.mjs';
 
 export const RUOLI = ['admin', 'referente', 'docente', 'specializzando'];
@@ -983,6 +984,8 @@ export async function promemoria(cfg, oggi = new Date()) {
   for (const a of await M.elencoAccount()) {
     if (a.stato === 'attesa' && a.conferma?.scad && a.conferma.scad < oggi.getTime() - 86400000 * 5) { await M.eliminaAccount(a.id); cancellati++; }
   }
+  // 29/11: contatori del freno sulle iscrizioni più vecchi di due giorni
+  if (M.elencoLimiti) { const lim = oraChiave(oggi.getTime() - 2 * 86400000); for (const sk of await M.elencoLimiti()) if ((sk.split('#')[1] || '') < lim) await M.eliminaLimite(sk); }
   // conservazione: gli account inattivi da 24 mesi vengono cancellati (avviso un mese prima); le risposte restano anonime
   const mesi = (n) => new Date(oggi.getTime() - n * 30.44 * 86400000).toISOString().slice(0, 16).replace('T', ' ');
   for (const a of istanzaDi(cfg).modo === 'azienda' ? [] : await M.elencoAccount()) {   // in un'azienda decide l'amministratore
@@ -1342,6 +1345,33 @@ export async function gestisci(req, cfg) {
   const perEmail = async (email) => (email ? (await M.elencoAccount()).find((a) => a.email === email) : null);
   const scaduti = (a) => a.stato === 'attesa' && a.conferma?.scad && a.conferma.scad < Date.now() - 86400000 * 5;
 
+
+  // ---------------- freno ai robot sulle iscrizioni (29/11/2026, api/prova-lavoro.mjs): per indirizzo IP e per ora.
+  // Fino a LIMITI.pow nessun freno (un'aula intera esce spesso con un solo IP); oltre, prova di lavoro nel browser; oltre
+  // LIMITI.blocco, 429 e un'email all'amministratore (una per IP e per ora). Senza IP noto (simulatore) o senza contatori, niente freno.
+  // soglie: quelle scelte dall'amministratore (Iscritti e docenti → «Freno ai robot»), altrimenti LIMITI
+  const limitiFreno = async () => ({ ...LIMITI, ...(((M.leggiImpostazioni ? await M.leggiImpostazioni().catch(() => null) : null) || {}).freno || {}) });
+  const frenoIscrizioni = async () => {
+    const ip = ipDi(req.headers);
+    if (!ip || !M.contaLimite) return null;
+    const L = await limitiFreno(), ora = oraChiave(), chiave = `iscr#${ora}#${ip}`, n = await M.leggiLimite(chiave);
+    if (n >= L.blocco) {
+      if (cfg.inviaEmail && cfg.avvisiA && await M.usaUnaVolta(`avviso#${ora}#${ip}`)) {
+        await cfg.inviaEmail(cfg.avvisiA, 'Quiz Radiologia: troppe iscrizioni dallo stesso indirizzo', corpoEmail([
+          `Nell'ultima ora sono arrivate ${n} richieste di iscrizione dall'indirizzo ${ip}. Le prossime vengono respinte fino all'ora successiva.`,
+          'Se è un\'aula o un corso, nessun problema: le iscrizioni riprendono da sole. Se non lo è, probabilmente è un programma automatico.'],
+          radice(cfg.indirizzo) + '/#/account', { pulsante: 'Apri gli account' })).catch((e) => console.error('email', e?.message || e));
+      }
+      return json(429, { errore: 'Troppe iscrizioni da questa rete nell\'ultima ora: riprova più tardi, oppure entra con Google.' });
+    }
+    if (n >= L.pow) {
+      const p = controllaProva(cfg.segreto, dati.prova);
+      if (!p.ok || !(await M.usaUnaVolta(`pow#${p.ora}#${p.id}`))) return json(428, { errore: 'Verifica anti-robot: riprova.', sfida: nuovaProva(cfg.segreto) });
+    }
+    await M.contaLimite(chiave);
+    return null;
+  };
+
   // ---------------- accesso: email e password, oppure codice personale (amministratori e vecchi account)
   if (parti[1] === 'accesso' && metodo === 'POST') {
     // on premise (28/11/2026): accesso con le credenziali di dominio (Active Directory, cfg.ldap fornito da onprem/ad.mjs).
@@ -1449,6 +1479,7 @@ export async function gestisci(req, cfg) {
     if (!passwordValida(dati.password)) return json(400, { errore: 'La password deve avere almeno 10 caratteri, con lettere e almeno un numero o simbolo.' });
     if (dati.privacy !== true) return json(400, { errore: 'Per iscriverti devi accettare le condizioni d\'uso e leggere l\'informativa sul trattamento dei dati.' });
     if (dati.maggiorenne !== true) return json(400, { errore: 'Per iscriverti devi avere almeno 18 anni.' });
+    { const f = await frenoIscrizioni(); if (f) return f; }
     const prima = await perEmail(email);
     const risposta = { ok: true, messaggio: `Ti abbiamo inviato un'email a ${email}: apri il link per attivare l'account.` };
     if (prima && prima.stato !== 'attesa') {
@@ -1465,12 +1496,20 @@ export async function gestisci(req, cfg) {
       conferma: salvato, ultimoInvio: Date.now(), avvisi: true, docenti: [], privacy: ora16(), condizioni: ora16() };
     await M.scriviAccount(acc);
     if (!prima && ORIGINE_OK.test(String(dati.da || ''))) await conta('iscr:' + dati.da);
+    // più di LIMITI.giorno iscrizioni nuove oggi: un'email all'amministratore, una volta sola (classe intera o robot?)
+    if (!prima && cfg.inviaEmail && cfg.avvisiA) {
+      const L = await limitiFreno(), oggi = ora16().slice(0, 10), nOggi = (await M.elencoAccount()).filter((x) => String(x.creato || '').startsWith(oggi)).length;
+      if (nOggi === L.giorno + 1) await cfg.inviaEmail(cfg.avvisiA, `Quiz Radiologia: già ${nOggi} iscrizioni oggi`, corpoEmail([
+        `Oggi si sono iscritte ${nOggi} persone (confermate o in attesa di conferma). Se è una classe, tutto bene; se gli indirizzi sembrano inventati, controlla gli account.`],
+        radice(cfg.indirizzo) + '/#/account', { pulsante: 'Apri gli account' })).catch((e) => console.error('email', e?.message || e));
+    }
     try { await cfg.inviaEmail(email, ...testoConferma(acc.nome, cfg.indirizzo, `${acc.id}.${t}`)); }
     catch (e) { console.error('email', e?.message || e); return json(502, { errore: 'Non siamo riusciti a inviare l\'email di conferma: riprova più tardi.' }); }
     return json(200, risposta);
   }
   // nuovo invio dell'email di conferma (dalla pagina di accesso)
   if (parti[1] === 'conferma' && parti[2] === 'invia' && metodo === 'POST') {
+    { const f = await frenoIscrizioni(); if (f) return f; }
     const a = await perEmail(pulisciEmail(dati.email));
     if (a && a.stato === 'attesa' && cfg.inviaEmail && !(a.ultimoInvio > Date.now() - 2 * 60000)) {
       const { t, salvato } = nuovoGettone(48);
@@ -1854,15 +1893,22 @@ export async function gestisci(req, cfg) {
   if (parti[1] === 'impostazioni') {
     const imp = (M.leggiImpostazioni ? await M.leggiImpostazioni().catch(() => null) : null) || {};
     const pubbliche = (x) => ({ ia: x.ia !== false, refertoLocale: x.refertoLocale === true });
-    if (metodo === 'GET') return json(200, pubbliche(imp));
+    // 29/11: soglie del freno sulle iscrizioni, solo per l'amministratore (un robot non deve conoscerle)
+    const freno = (x) => { const f = { ...LIMITI, ...(x.freno || {}) }; return { pow: f.pow, blocco: f.blocco, giorno: f.giorno }; };
+    if (metodo === 'GET') return json(200, { ...pubbliche(imp), ...(admin ? { freno: freno(imp) } : {}) });
     if (metodo === 'POST') {
       if (!admin) return json(403, { errore: 'solo amministratori' });
       if (!M.scriviImpostazioni) return json(501, { errore: 'non disponibile' });
       const nuovo = { ...imp, aggiornato: ora16() };
       if (typeof dati?.ia === 'boolean') nuovo.ia = dati.ia;
       if (typeof dati?.refertoLocale === 'boolean') nuovo.refertoLocale = dati.refertoLocale;
+      if (dati?.freno && typeof dati.freno === 'object') {
+        const n = (v) => (typeof v === 'number' && Number.isInteger(v) ? v : NaN), f = { pow: n(dati.freno.pow), blocco: n(dati.freno.blocco), giorno: n(dati.freno.giorno) };
+        if (!(f.pow >= 1 && f.pow <= 10000 && f.blocco > f.pow && f.blocco <= 100000 && f.giorno >= 1 && f.giorno <= 100000)) return json(400, { errore: 'Soglie non valide: numeri interi, con il blocco più alto della verifica anti-robot.' });
+        nuovo.freno = f;
+      }
       await M.scriviImpostazioni(nuovo);
-      return json(200, pubbliche(nuovo));
+      return json(200, { ...pubbliche(nuovo), freno: freno(nuovo) });
     }
   }
 

@@ -3029,3 +3029,9 @@ header.top .nav-principale a{flex:none;white-space:nowrap}
 .pr-passkey-elenco li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pr-passkey-elenco .pk-nome { font-weight: 600; }
 .pr-passkey-elenco button { margin-left: auto; }
+
+/* 29/11: freno ai robot sulle iscrizioni (pagina Iscritti e docenti) */
+.acc-freno { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--bordo, #ddd); border-radius: 10px; }
+.acc-freno summary { cursor: pointer; font-weight: 600; }
+.fr-campi { display: grid; gap: 8px; margin-top: 8px; }
+.fr-campi input[type=number] { width: 7em; }

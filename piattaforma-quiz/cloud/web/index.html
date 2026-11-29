@@ -1032,6 +1032,16 @@
         L'autore può caricare e modificare i casi; i casi nuovi restano in bozza finché un revisore non li controlla.</p></details></div>
     <div class="eroe-azioni"><button type="button" class="primary" id="acc-invita-apri" aria-expanded="false" aria-controls="form-invito">＋ Invita una persona</button></div>
   </section>
+  <details class="acc-freno solo-vetrina" id="acc-freno">
+    <summary>🛡 Freno ai robot sulle iscrizioni</summary>
+    <p class="muted small">Contano le iscrizioni dallo stesso indirizzo IP in un'ora. Un'aula o un'università spesso esce su internet con un solo IP: tieni la prima soglia sopra il numero di studenti di una classe. Chi entra con Google o con una passkey non conta.</p>
+    <form id="form-freno" class="fr-campi">
+      <label><span>Senza freno fino a</span> <input id="fr-pow" type="number" min="1" max="10000" step="1" required> <span>iscrizioni all'ora; oltre, verifica anti-robot invisibile</span></label>
+      <label><span>Blocco oltre</span> <input id="fr-blocco" type="number" min="2" max="100000" step="1" required> <span>iscrizioni all'ora, con un'email per te</span></label>
+      <label><span>Email per te oltre</span> <input id="fr-giorno" type="number" min="1" max="100000" step="1" required> <span>iscrizioni nuove al giorno</span></label>
+      <p class="riga"><button type="submit" class="primary">Salva le soglie</button> <span id="fr-msg" class="muted small" role="status"></span></p>
+    </form>
+  </details>
   <form id="form-invito" class="acc-invito" hidden>
     <div class="inv-testa"><b>✉ Invita una persona</b><span class="muted small">riceve un'email con il link per scegliere la password (valido 7 giorni)</span>
       <button type="button" class="ghost inv-chiudi" id="inv-chiudi" aria-label="Chiudi">✕</button></div>

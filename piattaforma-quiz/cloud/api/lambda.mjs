@@ -204,6 +204,16 @@ const magazzino = {
       .filter((r) => r.giorno >= da);
   },
   // traffico: pk "VISITE", sk = AAAA-MM-GG#voce (pagina, «caso:<id>», «_utenti», «_login», «_sessioni», «_mobile», «_desktop»), n
+  // 29/11: freno sulle iscrizioni. pk "LIMITE", sk = iscr#AAAAMMGGHH#ip (contatore), pow#…#impronta e avviso#… (una volta sola)
+  leggiLimite: async (sk) => Number((await db.send(new GetItemCommand({ TableName: TABELLA, Key: { pk: { S: 'LIMITE' }, sk: { S: sk } }, ConsistentRead: true }))).Item?.n?.N || 0),
+  contaLimite: async (sk) => Number((await db.send(new UpdateItemCommand({ TableName: TABELLA, Key: { pk: { S: 'LIMITE' }, sk: { S: sk } },
+    UpdateExpression: 'ADD #n :uno', ExpressionAttributeNames: { '#n': 'n' }, ExpressionAttributeValues: { ':uno': { N: '1' } }, ReturnValues: 'UPDATED_NEW' }))).Attributes?.n?.N || 0),
+  usaUnaVolta: async (sk) => {
+    try { await db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'LIMITE' }, sk: { S: sk } }, ConditionExpression: 'attribute_not_exists(sk)' })); return true; }
+    catch (e) { if (e?.name === 'ConditionalCheckFailedException') return false; throw e; }
+  },
+  elencoLimiti: async () => (await interroga('LIMITE')).map((i) => i.sk.S),
+  eliminaLimite: (sk) => db.send(new DeleteItemCommand({ TableName: TABELLA, Key: { pk: { S: 'LIMITE' }, sk: { S: sk } } })),
   contaVisita: (giorno, voce) => db.send(new UpdateItemCommand({ TableName: TABELLA, Key: { pk: { S: 'VISITE' }, sk: { S: `${giorno}#${voce}` } },
     UpdateExpression: 'ADD #n :uno', ExpressionAttributeNames: { '#n': 'n' }, ExpressionAttributeValues: { ':uno': { N: '1' } } })),
   async statVisite(da) {
@@ -349,7 +359,7 @@ export async function handler(event) {
       metodo: event.requestContext?.http?.method || 'GET',
       percorso: event.rawPath || '/',
       query: event.queryStringParameters || {},
-      headers: { cookie: cookieHeader, 'user-agent': event.headers?.['user-agent'] || '', referer: event.headers?.referer || '' },
+      headers: { cookie: cookieHeader, 'user-agent': event.headers?.['user-agent'] || '', referer: event.headers?.referer || '', 'cloudfront-viewer-address': event.headers?.['cloudfront-viewer-address'] || '' },
       corpo,
     }, { hashAdmin: HASH_ADMIN, segreto: SEGRETO, magazzino, firmaCaricamento, inviaEmail, indirizzo: INDIRIZZO, istanza: ISTANZA, traffico, creazione, avvisiA: RISPONDI_A || '',
       google: GOOGLE_ID && GOOGLE_SEGRETO ? { id: GOOGLE_ID, segreto: GOOGLE_SEGRETO } : null,

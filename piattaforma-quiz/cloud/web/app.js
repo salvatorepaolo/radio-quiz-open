@@ -170,10 +170,22 @@ const versoScheda = () => setTimeout(() => qs1('#vista-accesso .accesso-scheda')
 qsAll('#vista-accesso [data-vai]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); pannelloAccesso(a.dataset.vai); versoScheda(); }));
 qsAll('#vista-accesso a[href="#/iscriviti"]').forEach((a) => a.addEventListener('click', versoScheda));
 // chiamata senza sessione: restituisce { ok, stato, dati }
-async function inviaAccesso(url, dati) {
+// 29/11: se il server chiede la verifica anti-robot (428 con «sfida», solo dopo molte iscrizioni dalla stessa rete),
+// il browser trova il numero (prova di lavoro SHA-256, formato ALTCHA) e rimanda la richiesta: chi compila non fa nulla
+async function risolviProva(s) {
+  const enc = new TextEncoder(), hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  for (let n = 0; n <= s.maxnumber; n++) if (hex(await crypto.subtle.digest('SHA-256', enc.encode(s.salt + n))) === s.challenge) return { ...s, number: n };
+  return null;
+}
+async function inviaAccesso(url, dati, giro = 0) {
   try {
     const r = await fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dati) });
     let j = {}; try { j = await r.json(); } catch {}
+    if (r.status === 428 && j.sfida && giro < 2 && crypto?.subtle) {
+      const m = $('#msg-accesso'); if (m) m.textContent = 'Verifica anti-robot in corso, un attimo…';
+      const prova = await risolviProva(j.sfida); if (m) m.textContent = '';
+      if (prova) return inviaAccesso(url, { ...dati, prova }, giro + 1);
+    }
     return { ok: r.ok, stato: r.status, dati: j };
   } catch { return { ok: false, stato: 0, dati: { errore: 'Connessione non riuscita: riprova.' } }; }
 }
@@ -9282,6 +9294,19 @@ async function mostraSponsor(el, pos) {
 
 // ---------------------------------------------------------------- iscritti e docenti (amministratore)
 const postJSON = (url, dati = {}) => getJSON(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dati) });
+
+// 29/11: soglie del freno ai robot sulle iscrizioni (solo amministratore, pagina Iscritti e docenti)
+const FRENO_CAMPI = ['pow', 'blocco', 'giorno'];
+$('#acc-freno')?.addEventListener('toggle', async (e) => {
+  if (!e.target.open) return;
+  try { const f = (await getJSON('/api/impostazioni', { cache: 'no-store' })).freno || {}; for (const k of FRENO_CAMPI) $(`#fr-${k}`).value = f[k] ?? ''; $('#fr-msg').textContent = ''; }
+  catch (x) { if (!(x instanceof NonAutorizzato)) $('#fr-msg').textContent = x.message; }
+});
+$('#form-freno')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try { const f = (await postJSON('/api/impostazioni', { freno: Object.fromEntries(FRENO_CAMPI.map((k) => [k, Number($(`#fr-${k}`).value)])) })).freno; for (const k of FRENO_CAMPI) $(`#fr-${k}`).value = f[k]; $('#fr-msg').textContent = 'Soglie salvate ✓'; }
+  catch (x) { if (!(x instanceof NonAutorizzato)) $('#fr-msg').textContent = x.message; }
+});
 
 // ---------------------------------------------------------------- passkey (WebAuthn, 29/11/2026)
 // Accesso con impronta, volto o PIN del dispositivo. Le passkey si creano dal profilo; il server riceve la chiave
