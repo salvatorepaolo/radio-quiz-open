@@ -12,6 +12,8 @@
   "type": "commonjs",
   "dependencies": {
     "acorn": "^8.19.0",
-    "eslint-scope": "^9.1.2"
+    "acorn-walk": "^8.3.5",
+    "eslint-scope": "^9.1.2",
+    "postcss": "^8.5.33"
   }
 }
