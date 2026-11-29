@@ -194,6 +194,11 @@ def main():
     # sitemap: le voci esistenti fuori da /casi-clinici/ restano, quelle dei casi si riscrivono
     sm = os.path.join(WEB, "sitemap.xml")
     righe = [r for r in open(sm, encoding="utf-8").read().splitlines() if "<url>" in r and f"/{DIR}/" not in r]
+    # schede /argomenti/ nuove: entrano in sitemap da sole (data del file)
+    for f in sorted(glob.glob(os.path.join(WEB, "argomenti", "*.html"))):
+        n = os.path.basename(f); u = f"{SITO}/argomenti/" + ("" if n == "index.html" else n)
+        if not any(f"<loc>{u}</loc>" in r for r in righe):
+            righe.append(f"  <url><loc>{u}</loc><lastmod>{datetime.date.fromtimestamp(os.path.getmtime(f)).isoformat()}</lastmod></url>")
     righe.append(f"  <url><loc>{SITO}/{DIR}/</loc><lastmod>{OGGI}</lastmod></url>")
     righe += [f"  <url><loc>{SITO}/{DIR}/{d['id']}.html</loc><lastmod>{data_caso(d)}</lastmod></url>" for d in casi]
     nuova = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(righe) + "\n</urlset>\n"

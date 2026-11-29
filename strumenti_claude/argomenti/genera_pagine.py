@@ -422,7 +422,283 @@ PAG["massa-cerebrale-rm"] = dict(
 """ + prova_caso("Due RM dell'encefalo: una donna con un carcinoma renale noto e una giovane donna con una lesione frontale. Metastasi o glioma?",
     [("caso-tcia-062", "RM: donna di 74 anni con carcinoma renale"), ("caso-tcia-060", "RM: donna di 22 anni, lesione frontale")]))
 
-ORDINE = [("bi-rads","BI-RADS in mammografia ed ecografia"),("figo-cervice","Stadiazione FIGO della cervice in RM"),("embolia-polmonare","Embolia polmonare in angio-TC"),("dissezione-aortica","Dissezione aortica in angio-TC"),("fratture-polso-bambino","Fratture del polso nel bambino"),("fratture-femore-prossimale","Fratture del femore prossimale"),("massa-cerebrale-rm","Massa cerebrale in RM: metastasi o glioma?")]
+def apri_casi(testo, casi):
+    voci = "".join(f'<li><a href="/casi-clinici/{i}.html">{html.escape(e)}</a></li>' for i, e in casi)
+    return f"""<div class="prova"><b>Allenati sui casi.</b> {testo}<ul>{voci}</ul>
+<span class="muto">Immagini DICOM anonime da archivi pubblici, visualizzatore nel browser, correzione e discussione. Gratuito, con iscrizione.</span></div>"""
+
+# ------------------------------------------------------------------ nodulo polmonare (29/11)
+PAG["nodulo-polmonare"] = dict(
+ oggi="2026-11-29",
+ titolo="Nodulo polmonare in TC: Fleischner 2017 e Lung-RADS — Quiz Radiologia",
+ descr="Nodulo polmonare in TC per specializzandi: come si misura, nodulo solido, a vetro smerigliato e parzialmente solido, raccomandazioni Fleischner 2017 per i noduli incidentali e Lung-RADS per lo screening. Con casi reali.",
+ h1="Nodulo polmonare in TC: Fleischner 2017 e Lung-RADS",
+ corpo=f"""<p class="sommario">Il nodulo polmonare è una delle domande più frequenti in TC del torace. Per rispondere servono tre cose: <b>che tipo di nodulo è</b> (solido, a vetro smerigliato, parzialmente solido), <b>quanto è grande</b> misurato in modo corretto, e <b>in quale contesto</b> è stato trovato: per caso (raccomandazioni della Fleischner Society) o in un programma di screening (Lung-RADS).</p>
+
+<h2>1. Il tipo di nodulo</h2>
+<ul>
+<li><b>Solido</b>: densità di tessuto molle che nasconde vasi e bronchi.</li>
+<li><b>A vetro smerigliato</b> (non solido): aumento di densità attraverso il quale si vedono vasi e pareti bronchiali.</li>
+<li><b>Parzialmente solido</b>: componente a vetro smerigliato con una parte solida. La <b>dimensione della parte solida</b> guida la gestione ed è il fattore più legato all'invasività.</li>
+<li>Segni di benignità: calcificazione diffusa, centrale, lamellare o «a popcorn»; grasso nel nodulo (amartoma); forma perifissurale triangolare o lentiforme (linfonodo intrapolmonare).</li>
+</ul>
+
+<h2>2. Come si misura</h2>
+<ul>
+<li>Strati sottili (≤ 1,5 mm), finestra polmonare.</li>
+<li>Per Fleischner: <b>media del diametro maggiore e del diametro minore</b>, arrotondata al millimetro, sul piano in cui il nodulo è più grande. Sotto i 3 mm non si danno misure: si parla di micronodulo.</li>
+<li>La <b>volumetria</b> è più riproducibile, soprattutto per valutare la crescita; il tempo di raddoppiamento dei noduli solidi maligni è di solito tra 20 e 400 giorni.</li>
+<li>Una crescita significativa al controllo è in genere ≥ 2 mm di diametro medio.</li>
+</ul>
+
+<h2>3. Noduli incidentali: Fleischner 2017</h2>
+<p>Si applicano agli adulti di almeno 35 anni, <b>non</b> ai pazienti con tumore noto, agli immunodepressi o allo screening.</p>
+<div class="scorri"><table class="tab">
+<thead><tr><th>Nodulo solido singolo</th><th>Basso rischio</th><th>Alto rischio</th></tr></thead>
+<tbody>
+<tr><td class="cod">&lt; 6 mm</td><td>Nessun controllo di routine</td><td>TC facoltativa a 12 mesi</td></tr>
+<tr><td class="cod">6–8 mm</td><td>TC a 6–12 mesi, poi valutare a 18–24 mesi</td><td>TC a 6–12 mesi, poi a 18–24 mesi</td></tr>
+<tr><td class="cod">&gt; 8 mm</td><td colspan="2">Valutare TC a 3 mesi, PET-TC o prelievo di tessuto</td></tr>
+</tbody></table></div>
+<div class="scorri"><table class="tab">
+<thead><tr><th>Nodulo subsolido</th><th>Gestione</th></tr></thead>
+<tbody>
+<tr><td class="cod">Vetro smerigliato &lt; 6 mm</td><td>Nessun controllo di routine</td></tr>
+<tr><td class="cod">Vetro smerigliato ≥ 6 mm</td><td>TC a 6–12 mesi per confermare che persiste, poi ogni 2 anni fino a 5 anni</td></tr>
+<tr><td class="cod">Parzialmente solido &lt; 6 mm</td><td>Nessun controllo di routine</td></tr>
+<tr><td class="cod">Parzialmente solido ≥ 6 mm</td><td>TC a 3–6 mesi per confermare che persiste; se resta e la parte solida è &lt; 6 mm, TC annuale per 5 anni; una parte solida ≥ 6 mm è molto sospetta</td></tr>
+</tbody></table></div>
+<p>Per i noduli <b>multipli</b> si gestisce quello più sospetto. Il rischio «alto» o «basso» dipende da fumo, età, familiarità, esposizioni e dall'aspetto del nodulo (margini spiculati, sede nei lobi superiori).</p>
+
+<h2>4. Screening con TC a bassa dose: Lung-RADS</h2>
+<p>Nello screening si usa il <b>Lung-RADS</b> dell'American College of Radiology (versione 2022), con categorie che sostituiscono le raccomandazioni Fleischner:</p>
+<ul>
+<li><b>0</b> incompleto; <b>1</b> negativo; <b>2</b> aspetto benigno: si continua il controllo annuale;</li>
+<li><b>3</b> probabilmente benigno (per esempio nodulo solido di 6–8 mm all'esame basale): TC a bassa dose a 6 mesi;</li>
+<li><b>4A</b> sospetto (per esempio solido di 8–15 mm): TC a 3 mesi, PET-TC se c'è una parte solida ≥ 8 mm;</li>
+<li><b>4B</b> e <b>4X</b> molto sospetto (per esempio solido ≥ 15 mm o nodulo nuovo o in crescita ≥ 8 mm, o caratteristiche aggiuntive): TC del torace, PET-TC o prelievo secondo il caso.</li>
+</ul>
+<p>Le soglie dipendono da tipo di nodulo, esame basale o di controllo e crescita: per la tabella completa fare riferimento al documento ACR. Il modificatore <b>S</b> segnala un reperto incidentale significativo non polmonare (per esempio calcificazioni coronariche importanti o un aneurisma).</p>
+
+<h2>Errori frequenti</h2>
+<ul>
+<li>Usare Fleischner nello screening o nei pazienti oncologici.</li>
+<li>Misurare il solo diametro maggiore, o misurare l'intero nodulo parzialmente solido invece della sua parte solida quando conta.</li>
+<li>Non confrontare con gli esami precedenti: un nodulo stabile da 2 anni (solido) o da 5 anni (subsolido) cambia la gestione.</li>
+<li>Dimenticare i reperti fuori dal polmone.</li>
+</ul>
+""" + apri_casi("TC del torace con noduli incidentali e TC di screening a bassa dose: trova i noduli, misurali, classificali e decidi il controllo.",
+    [("caso-tcia-001", "TC del torace: nodulo polmonare"), ("caso-tcia-025", "TC torace: nodulo del lobo superiore sinistro"),
+     ("caso-tcia-036", "TC torace simulata: due noduli, due gestioni"), ("caso-tcia-110", "TC di screening: controllo annuale"),
+     ("caso-tcia-111", "TC di screening: terzo controllo"), ("caso-tcia-112", "TC di screening: esame basale")]))
+
+# ------------------------------------------------------------------ TC encefalo in urgenza (29/11)
+PAG["tc-encefalo-urgenza"] = dict(
+ oggi="2026-11-29",
+ titolo="TC dell'encefalo in urgenza: emorragie e ictus ischemico — Quiz Radiologia",
+ descr="TC dell'encefalo senza mezzo di contrasto in Pronto soccorso per specializzandi: ematoma intraparenchimale, subdurale, epidurale, emorragia subaracnoidea, segni precoci di ictus ischemico e ASPECTS, cosa comunicare subito. Con casi.",
+ h1="TC dell'encefalo in urgenza: emorragie e ictus ischemico",
+ corpo=f"""<p class="sommario">La TC dell'encefalo <b>senza mezzo di contrasto</b> è il primo esame in Pronto soccorso per deficit neurologico improvviso, trauma cranico, cefalea improvvisa e alterazione della coscienza. La prima domanda è sempre: <b>c'è sangue?</b> Poi: c'è un'ischemia visibile, c'è effetto massa, ci sono ernie o idrocefalo?</p>
+
+<h2>1. Leggere con metodo</h2>
+<ul>
+<li>Finestre: encefalo (circa L 40, W 80), «stroke» più stretta (circa L 35, W 30–40) per i segni precoci di ischemia, subdurale (più larga, circa L 75, W 215) per le raccolte sottili vicino alla teca, osso per le fratture.</li>
+<li>Percorso: sangue (parenchima, ventricoli, cisterne, spazi extra-assiali), sostanza grigia e bianca, ventricoli e cisterne, linea mediana, osso e tessuti molli.</li>
+<li>Il sangue acuto è <b>iperdenso</b> (circa 50–70 HU, di più se retratto); diventa isodenso in giorni o settimane e ipodenso dopo.</li>
+</ul>
+
+<h2>2. Le emorragie</h2>
+<div class="scorri"><table class="tab"><thead><tr><th>Tipo</th><th>Aspetto</th><th>Indizi</th></tr></thead><tbody>
+<tr><td class="cod">Intraparenchimale</td><td>Raccolta iperdensa nel parenchima, con edema intorno</td><td>Nei gangli della base, nel talamo, nel ponte e nel cervelletto: tipica dell'ipertensione. Lobare nell'anziano: angiopatia amiloide. Il volume si stima con la formula ABC/2.</td></tr>
+<tr><td class="cod">Subdurale</td><td>Raccolta a mezzaluna lungo la convessità</td><td>Supera le suture craniche, non la linea mediana (si estende lungo la falce e il tentorio). Frequente nell'anziano e in terapia anticoagulante, anche dopo traumi lievi.</td></tr>
+<tr><td class="cod">Epidurale</td><td>Raccolta biconvessa (lenticolare)</td><td>Di solito non supera le suture; spesso con frattura temporale e lesione dell'arteria meningea media. Può peggiorare rapidamente.</td></tr>
+<tr><td class="cod">Subaracnoidea</td><td>Iperdensità nelle cisterne della base, nelle scissure e nei solchi</td><td>Cefalea improvvisa «la peggiore della vita»: sospettare la rottura di un aneurisma. La sensibilità della TC è molto alta nelle prime 6 ore e cala nei giorni successivi.</td></tr>
+<tr><td class="cod">Intraventricolare</td><td>Sangue nei ventricoli, livelli nei corni occipitali</td><td>Rischio di idrocefalo.</td></tr>
+</tbody></table></div>
+
+<h2>3. L'ictus ischemico</h2>
+<p>Nelle prime ore la TC può essere normale: serve soprattutto per <b>escludere l'emorragia</b> prima della trombolisi. I segni precoci da cercare:</p>
+<ul>
+<li><b>Arteria iperdensa</b> (per esempio la cerebrale media): trombo nel vaso.</li>
+<li><b>Perdita della differenziazione</b> tra grigia e bianca: scomparsa del nastro insulare, nucleo lenticolare mal visibile.</li>
+<li><b>Rigonfiamento</b> dei giri e appianamento dei solchi.</li>
+<li>L'<b>ASPECTS</b> divide il territorio della cerebrale media in 10 regioni e toglie un punto per ogni regione con segni precoci (10 = normale). Un valore basso indica un'area ischemica estesa.</li>
+</ul>
+<p>Le decisioni sul trattamento (trombolisi entro le finestre previste, trombectomia meccanica nelle occlusioni dei grossi vasi) richiedono spesso anche angio-TC e, in casi selezionati, TC perfusionale, secondo i protocolli locali.</p>
+
+<h2>4. Effetto massa e cosa comunicare subito</h2>
+<ul>
+<li>Spostamento della linea mediana (in millimetri, a livello del setto pellucido), compressione dei ventricoli, cancellazione delle cisterne.</li>
+<li><b>Ernie</b>: sottofalcina, transtentoriale (uncale), tonsillare.</li>
+<li>Idrocefalo acuto.</li>
+<li>Sono <b>risultati critici</b>: emorragia acuta, ernia, idrocefalo acuto, ischemia estesa vanno comunicati subito al medico che ha in carico il paziente.</li>
+</ul>
+
+<h2>Errori frequenti</h2>
+<ul>
+<li>Non vedere un subdurale sottile perché si guarda solo la finestra encefalo.</li>
+<li>Scambiare per sangue la falce o il tentorio calcifici, o l'iperdensità «fisiologica» dei seni venosi con ematocrito alto.</li>
+<li>Considerare normale una TC eseguita molto presto in un ictus: l'esame negativo non esclude l'ischemia.</li>
+</ul>
+""" + apri_casi("TC dell'encefalo senza mezzo di contrasto di pazienti arrivati in Pronto soccorso: riconosci il quadro, descrivilo e decidi che cosa comunicare.",
+    [("caso-tcia-177", "TC encefalo simulata: deficit improvviso di forza"), ("caso-tcia-181", "TC encefalo simulata: al risveglio non riesce a parlare"),
+     ("caso-tcia-182", "TC encefalo simulata: caduta in casa"), ("caso-tcia-183", "TC encefalo simulata: cefalea improvvisa"),
+     ("caso-tcia-184", "TC encefalo: donna di 45 anni"), ("caso-tcia-185", "TC encefalo: uomo di 87 anni")]))
+
+# ------------------------------------------------------------------ PI-RADS (29/11)
+PAG["pi-rads"] = dict(
+ oggi="2026-11-29",
+ titolo="PI-RADS 2.1 nella RM della prostata: punteggi e zone — Quiz Radiologia",
+ descr="PI-RADS 2.1 per specializzandi: protocollo RM multiparametrica della prostata, punteggi da 1 a 5 nella zona periferica (diffusione) e nella zona di transizione (T2), ruolo del contrasto, errori frequenti. Con casi RM reali.",
+ h1="PI-RADS 2.1 nella RM della prostata",
+ corpo=f"""<p class="sommario">Il <b>PI-RADS</b> (Prostate Imaging Reporting and Data System, versione 2.1) dà a ogni lesione della prostata un punteggio da 1 a 5 che esprime la probabilità di un <b>tumore clinicamente significativo</b>. Il punteggio dipende dalla zona: nella zona periferica comanda la <b>diffusione</b>, nella zona di transizione il <b>T2</b>.</p>
+
+<h2>1. Il protocollo</h2>
+<ul>
+<li><b>T2</b> ad alta risoluzione su almeno due piani: anatomia, zona di transizione, capsula.</li>
+<li><b>Diffusione</b> con mappa ADC e un'immagine ad alto valore di b (≥ 1400 s/mm²).</li>
+<li><b>Dinamica con contrasto</b> (DCE): ha un ruolo secondario. Esiste anche la RM biparametrica senza contrasto, in contesti selezionati.</li>
+</ul>
+
+<h2>2. Zona periferica: comanda la diffusione</h2>
+<div class="scorri"><table class="tab"><thead><tr><th>Punteggio</th><th>Diffusione (ADC e alto b)</th></tr></thead><tbody>
+<tr><td class="cod">1</td><td>Normale</td></tr>
+<tr><td class="cod">2</td><td>Ipointensità lineare o a cuneo in ADC e/o iperintensità lineare o a cuneo ad alto b</td></tr>
+<tr><td class="cod">3</td><td>Area focale lievemente o moderatamente ipointensa in ADC e/o iso-lievemente iperintensa ad alto b</td></tr>
+<tr><td class="cod">4</td><td>Area focale marcatamente ipointensa in ADC <b>e</b> marcatamente iperintensa ad alto b, &lt; 1,5 cm</td></tr>
+<tr><td class="cod">5</td><td>Come 4 ma ≥ 1,5 cm, oppure estensione extraprostatica o invasione evidente</td></tr>
+</tbody></table></div>
+<p>Il <b>contrasto</b> serve solo qui: una DCE positiva (impregnazione precoce e focale corrispondente alla lesione) porta un <b>3 a 4</b>.</p>
+
+<h2>3. Zona di transizione: comanda il T2</h2>
+<div class="scorri"><table class="tab"><thead><tr><th>Punteggio</th><th>T2</th></tr></thead><tbody>
+<tr><td class="cod">1</td><td>Zona normale oppure nodulo rotondo completamente capsulato («nodulo tipico» di iperplasia)</td></tr>
+<tr><td class="cod">2</td><td>Nodulo per lo più capsulato, oppure nodulo omogeneo circoscritto senza capsula («atipico»), oppure area omogenea lievemente ipointensa tra i noduli</td></tr>
+<tr><td class="cod">3</td><td>Segnale eterogeneo con margini sfumati, o lesioni che non rientrano negli altri punteggi</td></tr>
+<tr><td class="cod">4</td><td>Area lenticolare o non circoscritta, omogenea, moderatamente ipointensa («a carboncino»), &lt; 1,5 cm</td></tr>
+<tr><td class="cod">5</td><td>Come 4 ma ≥ 1,5 cm, oppure estensione extraprostatica</td></tr>
+</tbody></table></div>
+<p>La diffusione può <b>alzare</b> il punteggio: un 2 diventa 3 se la diffusione vale 4 o 5; un 3 diventa 4 se la diffusione vale 5.</p>
+
+<h2>4. Il referto</h2>
+<ul>
+<li>Volume della ghiandola (ellissoide) e densità del PSA (PSA diviso volume).</li>
+<li>Fino a 4 lesioni, ognuna con sede secondo la mappa a settori, dimensione e punteggio; la lesione indice è quella con il punteggio più alto.</li>
+<li>Estensione extraprostatica, vescicole seminali, linfonodi, ossa del bacino.</li>
+<li>Qualità dell'esame (per esempio artefatti da gas rettale o protesi d'anca) se limita la lettura.</li>
+</ul>
+
+<h2>Errori frequenti</h2>
+<ul>
+<li>Usare il T2 per dare il punteggio nella zona periferica, o la diffusione nella zona di transizione.</li>
+<li>Scambiare per tumore lo stroma fibromuscolare anteriore, la zona centrale (simmetrica, alla base) o le alterazioni dopo biopsia (emorragia iperintensa in T1).</li>
+<li>Una prostatite può dare aree ipointense in ADC, di solito più diffuse o a cuneo.</li>
+</ul>
+""" + apri_casi("RM della prostata con PSA elevato, con e senza tumore: localizza le lesioni, assegna il PI-RADS e misura la ghiandola.",
+    [("caso-tcia-022", "RM prostata: PSA elevato"), ("caso-tcia-030", "RM prostata: PSA moderatamente elevato in ghiandola piccola"),
+     ("caso-tcia-039", "RM prostata: PSA lievemente elevato"), ("caso-tcia-040", "RM prostata: PSA 12 in ghiandola molto grande")]))
+
+# ------------------------------------------------------------------ lombalgia in RM (29/11)
+PAG["rm-lombare"] = dict(
+ oggi="2026-11-29",
+ titolo="RM lombare: ernia del disco, Pfirrmann, Modic e listesi — Quiz Radiologia",
+ descr="RM del rachide lombare per specializzandi: nomenclatura del disco (bulging, protrusione, estrusione, sequestro), degenerazione di Pfirrmann, alterazioni di Modic, spondilolistesi e gradi di Meyerding, segni d'allarme. Con casi RM reali.",
+ h1="RM lombare: ernia del disco, Pfirrmann, Modic e listesi",
+ corpo=f"""<p class="sommario">La RM lombare è tra gli esami più richiesti per la lombalgia e la sciatalgia. Molti reperti degenerativi si trovano anche in persone senza sintomi: il referto deve descriverli con una <b>nomenclatura condivisa</b>, dire quali strutture nervose sono a contatto e mettere in evidenza ciò che cambia la gestione.</p>
+
+<h2>1. Le sequenze</h2>
+<ul>
+<li><b>T1 e T2 sagittali</b>: allineamento, dischi, midollo osseo, canale.</li>
+<li><b>T2 assiali</b> sui dischi: forami, recessi laterali, radici.</li>
+<li><b>STIR</b> o T2 con soppressione del grasso: edema osseo (fratture, infiammazione, infezione). Il contrasto non serve di routine; si usa per infezioni, tumori e dopo intervento.</li>
+</ul>
+
+<h2>2. Il disco: degenerazione secondo Pfirrmann</h2>
+<ul>
+<li><b>Grado I–II</b>: disco omogeneo e iperintenso in T2, altezza normale, nucleo e anello ben distinti.</li>
+<li><b>Grado III</b>: segnale intermedio, distinzione tra nucleo e anello meno netta.</li>
+<li><b>Grado IV</b>: segnale ipointenso, distinzione persa, altezza normale o lievemente ridotta.</li>
+<li><b>Grado V</b>: disco ipointenso e collassato.</li>
+</ul>
+
+<h2>3. Ernia del disco: le parole giuste</h2>
+<ul>
+<li><b>Bulging</b>: estensione del disco oltre i margini vertebrali su più di un quarto della circonferenza; non è un'ernia.</li>
+<li><b>Protrusione</b>: ernia focale in cui la base è più larga della parte sporgente.</li>
+<li><b>Estrusione</b>: in almeno un piano la parte sporgente è più larga della base, oppure il materiale migra in alto o in basso.</li>
+<li><b>Sequestro</b>: frammento che ha perso continuità con il disco.</li>
+<li>Sede: centrale, paracentrale (subarticolare), foraminale, extraforaminale. Indicare quale radice è a contatto o compressa e il grado di stenosi del canale e dei forami.</li>
+</ul>
+
+<h2>4. I piatti vertebrali: Modic</h2>
+<div class="scorri"><table class="tab"><thead><tr><th>Tipo</th><th>T1</th><th>T2</th><th>Significato</th></tr></thead><tbody>
+<tr><td class="cod">1</td><td>Ipointenso</td><td>Iperintenso</td><td>Edema e infiammazione; più spesso associato al dolore</td></tr>
+<tr><td class="cod">2</td><td>Iperintenso</td><td>Iso-iperintenso</td><td>Sostituzione adiposa, cronico</td></tr>
+<tr><td class="cod">3</td><td>Ipointenso</td><td>Ipointenso</td><td>Sclerosi ossea</td></tr>
+</tbody></table></div>
+<p>Attenzione: edema dei due piatti con disco iperintenso in T2 ed erosioni fa pensare a una <b>spondilodiscite</b>, non a un Modic 1.</p>
+
+<h2>5. Spondilolistesi</h2>
+<p>Scivolamento di una vertebra sulla sottostante. Gradi di <b>Meyerding</b> secondo la percentuale di scivolamento sul piatto sottostante: I fino al 25%, II 25–50%, III 50–75%, IV 75–100%, V oltre il 100% (spondiloptosi). Dire se è <b>degenerativa</b> (artrosi delle faccette, tipica in L4-L5) o <b>istmica</b> (lisi dell'istmo, tipica in L5-S1).</p>
+
+<h2>Segni d'allarme da non perdere</h2>
+<ul>
+<li>Compressione della cauda equina da ernia voluminosa: va comunicata subito.</li>
+<li>Infiltrazione del midollo osseo (metastasi, mieloma), fratture recenti, spondilodiscite, raccolte epidurali.</li>
+</ul>
+""" + apri_casi("Sei RM lombari sagittali T1 e T2, da normale a degenerazione diffusa: gradua i dischi, riconosci ernie, Modic e listesi.",
+    [("caso-tcia-151", "Lombalgia in RM (1/6)"), ("caso-tcia-152", "Lombalgia in RM (2/6)"), ("caso-tcia-153", "Lombalgia in RM (3/6)"),
+     ("caso-tcia-154", "Lombalgia in RM (4/6)"), ("caso-tcia-155", "Lombalgia in RM (5/6)"), ("caso-tcia-161", "Lombalgia in RM (6/6)")]))
+
+# ------------------------------------------------------------------ RX torace (29/11)
+PAG["rx-torace"] = dict(
+ oggi="2026-11-29",
+ titolo="Come leggere la radiografia del torace: metodo e segni — Quiz Radiologia",
+ descr="Lettura sistematica della RX del torace per studenti e specializzandi: qualità dell'esame, indice cardiotoracico, segno della silhouette, consolidazione, versamento pleurico, pneumotorace, noduli, linee e tubi. Con casi reali.",
+ h1="Come leggere la radiografia del torace",
+ corpo=f"""<p class="sommario">La radiografia del torace è l'esame più eseguito e uno dei più difficili da leggere bene. Il segreto è un <b>metodo</b> sempre uguale, che obbliga a guardare tutte le strutture e non solo quella che attira l'occhio.</p>
+
+<h2>1. Prima di guardare i polmoni: la qualità</h2>
+<ul>
+<li><b>Proiezione</b>: postero-anteriore (PA) in piedi o antero-posteriore (AP) a letto. In AP il cuore sembra più grande e il versamento si distribuisce in modo diverso.</li>
+<li><b>Rotazione</b>: le estremità mediali delle clavicole devono essere equidistanti dai processi spinosi.</li>
+<li><b>Inspirazione</b>: circa 6 archi costali anteriori o 9–10 posteriori sopra il diaframma.</li>
+<li><b>Penetrazione</b>: i corpi vertebrali si intravedono dietro il cuore.</li>
+</ul>
+
+<h2>2. Un percorso fisso</h2>
+<ul>
+<li><b>Tubi e linee</b>: tubo endotracheale, catetere venoso centrale, sondino, drenaggi: dove finisce la punta?</li>
+<li><b>Vie aeree</b>: trachea centrale o deviata, bronchi principali.</li>
+<li><b>Mediastino e cuore</b>: <b>indice cardiotoracico</b> (diametro del cuore diviso diametro del torace) normale fino a 0,5 in PA; contorni, ili.</li>
+<li><b>Polmoni</b>: confronto tra destra e sinistra, campo per campo.</li>
+<li><b>Pleura e diaframma</b>: angoli costofrenici, aria sotto il diaframma.</li>
+<li><b>Ossa e tessuti molli</b>, e infine le «zone nascoste»: apici, dietro il cuore, sotto il diaframma, ili.</li>
+</ul>
+
+<h2>3. I segni da conoscere</h2>
+<ul>
+<li><b>Segno della silhouette</b>: un'opacità a contatto con il cuore o il diaframma ne cancella il contorno. Il bordo destro del cuore scompare con il lobo medio, l'emidiaframma sinistro con il lobo inferiore sinistro.</li>
+<li><b>Consolidazione</b>: opacità con <b>broncogramma aereo</b>, tipica della polmonite.</li>
+<li><b>Atelettasia</b>: opacità con segni di perdita di volume (scissure spostate, ilo e diaframma attratti, mediastino spostato verso il lato).</li>
+<li><b>Versamento pleurico</b>: angolo costofrenico smussato con menisco; in PA servono in genere almeno 200 mL, nella proiezione laterale ne bastano meno. A letto il versamento dà un velo diffuso.</li>
+<li><b>Pneumotorace</b>: linea pleurica viscerale sottile senza trama polmonare all'esterno. In posizione supina si cerca il «solco profondo» (deep sulcus). Lo spostamento del mediastino verso il lato opposto fa pensare a un pneumotorace iperteso: è un'urgenza.</li>
+<li><b>Nodulo</b>: opacità rotonda fino a 3 cm, sopra i 3 cm si parla di massa; va confrontata con gli esami precedenti e spesso completata con la TC.</li>
+</ul>
+
+<h2>Errori frequenti</h2>
+<ul>
+<li>Fermarsi al primo reperto («soddisfazione della ricerca») e perderne un secondo.</li>
+<li>Leggere la cardiomegalia su una RX a letto in AP.</li>
+<li>Non controllare la posizione di tubi e cateteri.</li>
+<li>Non chiedere gli esami precedenti.</li>
+</ul>
+""" + apri_casi("RX del torace normali e patologiche, anche a letto e nel bambino: applica il metodo e trova tutti i reperti.",
+    [("caso-tcia-166", "RX torace (1/6)"), ("caso-tcia-167", "RX torace (2/6)"), ("caso-tcia-168", "RX torace (3/6)"),
+     ("caso-tcia-169", "RX torace (4/6)"), ("caso-tcia-170", "RX torace (5/6)"), ("caso-tcia-171", "RX torace (6/6)"),
+     ("caso-tcia-176", "RX torace in un bambino con polmonite")]))
+
+ORDINE = [("bi-rads","BI-RADS in mammografia ed ecografia"),("figo-cervice","Stadiazione FIGO della cervice in RM"),("embolia-polmonare","Embolia polmonare in angio-TC"),("dissezione-aortica","Dissezione aortica in angio-TC"),("fratture-polso-bambino","Fratture del polso nel bambino"),("fratture-femore-prossimale","Fratture del femore prossimale"),("massa-cerebrale-rm","Massa cerebrale in RM: metastasi o glioma?"),("tc-encefalo-urgenza","TC dell'encefalo in urgenza"),("nodulo-polmonare","Nodulo polmonare: Fleischner e Lung-RADS"),("rx-torace","Come leggere la RX del torace"),("pi-rads","PI-RADS nella RM della prostata"),("rm-lombare","RM lombare: ernia, Pfirrmann, Modic")]
 for slug, p in PAG.items():
     altre = [(s,t) for s,t in ORDINE if s != slug]
     open(f"{slug}.html","w").write(pagina(slug, p["titolo"], p["descr"], p["h1"], p["corpo"], oggi=p.get("oggi", "2026-11-26"), altre=altre))
@@ -432,7 +708,7 @@ voci = "".join(f'<li><a href="{s}.html"><b>{html.escape(PAG[s]["h1"])}</b></a><b
 corpo_i = f"""<p class="sommario">Schede di ripasso per specializzandi e studenti, ognuna collegata a un percorso di casi reali da risolvere nel visualizzatore DICOM di <a href="/">radio-quiz.it</a>.</p>
 <ul>{voci}</ul>
 <div class="prova"><b>Allenati sui casi.</b> Oltre 170 casi di TC, RM, radiografia, ecografia, mammografia e vetrini digitali, con domande a scelta multipla e discussione. Gratuito e open source.<br><a class="btn" href="/">Vai a radio-quiz.it</a></div>"""
-ix = pagina("index", "Argomenti di radiologia: schede di ripasso — Quiz Radiologia", "Schede di ripasso di radiologia per specializzandi: BI-RADS, stadiazione FIGO della cervice in RM, embolia polmonare e dissezione aortica in angio-TC, fratture del polso nel bambino e del femore prossimale, massa cerebrale in RM. Ciascuna con casi reali da risolvere.", "Argomenti di radiologia: schede di ripasso", corpo_i)
+ix = pagina("index", "Argomenti di radiologia: schede di ripasso — Quiz Radiologia", "Schede di ripasso di radiologia per specializzandi: BI-RADS, stadiazione FIGO della cervice in RM, embolia polmonare e dissezione aortica in angio-TC, fratture del polso nel bambino e del femore prossimale, massa cerebrale in RM, TC dell'encefalo in urgenza, nodulo polmonare, RX del torace, PI-RADS, RM lombare. Ciascuna con casi reali da risolvere.", "Argomenti di radiologia: schede di ripasso", corpo_i)
 ix = ix.replace('https://radio-quiz.it/argomenti/index.html','https://radio-quiz.it/argomenti/').replace('<p class="muto">Altri argomenti:  · <a href="/argomenti/">tutti</a></p>\n','')
 open("index.html","w").write(ix)
 print("ok")
