@@ -58,6 +58,12 @@ for c in node npm aws; do
 done
 ok "node $(node -v), aws $(aws --version 2>&1 | cut -d' ' -f1)"
 [ -d "${STATICO}" ] || { errore "Non trovo la pagina in ${STATICO}."; fine 1; }
+# 29/11: pagine dei casi per i motori di ricerca (web/casi-clinici/ e sitemap.xml), rifatte dai casi visibili;
+# il generatore si ferma se in una pagina trova testo della soluzione. Solo per la vetrina.
+if [ "${MODO}" = "vetrina" ] && command -v python3 >/dev/null 2>&1 && [ -f ../../strumenti_claude/casi_clinici/genera_pagine.py ]; then
+  if R=$(python3 ../../strumenti_claude/casi_clinici/genera_pagine.py "${CASI}" "${STATICO}" 2>&1); then ok "${R}"
+  else errore "Pagine dei casi per Google: ${R}"; fine 1; fi
+fi
 [ -z "${CASI}" ] || [ -d "${CASI}" ] || { errore "Non trovo la cartella dei casi in ${CASI}."; fine 1; }
 [ -n "${CASI}" ] && ok "casi dalla cartella $(cd "${CASI}" && pwd | sed "s|^${HOME}|~|")"
 
@@ -316,6 +322,7 @@ printf '{"versione":"%s","numero":%s,"data":"%s","mpr3d":"%s"%s}\n' "${VERSIONE}
 # dopo una pubblicazione nessuno resta con la versione vecchia della pagina
 # copie di lavoro (*.bak*, backup_vista/) mai online: restano solo sul Mac
 NOPUB=(--exclude "*.bak*" --exclude "*.map" --exclude "backup_vista/*" --exclude "*~" --exclude "*.orig")
+[ "${MODO}" = "azienda" ] && NOPUB+=(--exclude "casi-clinici/*")   # le pagine dei casi della vetrina non servono alle aziende
 # copia da caricare in .web-pub con app.js e style.css ridotti (minifica.mjs, esbuild): un terzo in meno
 # da leggere per il browser e circa un quinto in meno da scaricare; web/ resta com'è. Se la riduzione non riesce si carica web/.
 PUB="${STATICO}"
