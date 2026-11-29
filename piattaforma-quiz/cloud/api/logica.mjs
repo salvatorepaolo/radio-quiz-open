@@ -25,6 +25,7 @@
    ============================================================ */
 import { createHash, createHmac, timingSafeEqual, randomBytes, randomInt, scryptSync } from 'node:crypto';
 import { problemiInsieme as problemiVetrino } from './vetrino-tiff.mjs';   // 1.326: secondo controllo dei vetrini caricati dal pannello
+import { nuovaSfida, dominioDi as dominioPk, verificaCreazione, verificaAccesso } from './passkey.mjs';   // 29/11: accesso con passkey (WebAuthn)
 import { FORNITORI, inizio as inizioEsterno, scambia as scambiaEsterno, controllaAffermazioni, emailAutorevole, firmato as firmatoEsterno, leggiFirmato, leggiCookie } from './google.mjs';
 
 export const RUOLI = ['admin', 'referente', 'docente', 'specializzando'];
@@ -1180,7 +1181,7 @@ async function profiloDi(a, M) {
   return { id: a.id, ruolo: a.ruolo === 'referente' ? 'docente' : a.ruolo, nome: a.nome, autore: a.ruolo === 'admin' || (a.ruolo === 'docente' && !!a.autore),
     email: a.email || '', categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', docenti, avvisi: a.avvisi !== false,
     settimana: a.settimana === true, revisore: a.ruolo === 'admin' || (a.ruolo === 'docente' && !!a.autore && !!a.revisore), creato: a.creato || '',
-    noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, profilo: profiloDidattico(a.categoria),
+    noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, passkey: (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' })), profilo: profiloDidattico(a.categoria),
     seguaci: a.ruolo === 'docente' ? tutti.filter((x) => (x.docenti || []).includes(a.id) && x.attivo !== false).length : 0 };
 }
 // dati del profilo inviati dall'utente (iscrizione o modifica)
@@ -1298,6 +1299,7 @@ export async function gestisci(req, cfg) {
   const IST = istanzaDi(cfg), AZIENDA = IST.modo === 'azienda';
   // tipo di istanza, pubblico: la pagina si adatta prima dell'accesso (iscrizione, nome dell'azienda)
   if (parti[1] === 'istanza' && metodo === 'GET') return json(200, { ...IST, ...(cfg.google?.id ? { google: true } : {}), ...(cfg.linkedin?.id ? { linkedin: true } : {}),
+    ...(cfg.ldap ? {} : { passkey: true }),
     ...(cfg.ldap ? { ad: { etichetta: String(cfg.ldap.etichetta || 'Account aziendale').slice(0, 80), esempio: String(cfg.ldap.esempio || '').slice(0, 80) } } : {}),
     ...(cfg.pacs ? { pacs: { etichetta: String(cfg.pacs.etichetta || 'PACS').slice(0, 80) } } : {}) }, { 'cache-control': 'public, max-age=300' });
   // esito del lavoro di creazione di una piattaforma (AWS CodeBuild, crea-tenant.sh): senza sessione, autorizzato dal
@@ -1503,6 +1505,67 @@ export async function gestisci(req, cfg) {
     if (!passwordValida(dati.password)) return json(400, { errore: 'La password deve avere almeno 10 caratteri, con lettere e almeno un numero o simbolo.' });
     if (a.attivo === false) return json(403, { errore: 'Account disattivato.' });
     return entra({ ...a, pw: improntaPassword(dati.password), reset: null, sessioneDa: Date.now() });   // chiude le altre sessioni
+  }
+
+  // ---------------- passkey (WebAuthn, 29/11/2026): si creano dal profilo (già entrati) e poi si entra con impronta,
+  // volto o PIN del dispositivo. Non on premise con Active Directory (lì il ruolo arriva da AD a ogni accesso).
+  if (parti[1] === 'passkey' && metodo === 'POST') {
+    if (cfg.ldap) return json(404, { errore: 'accesso con passkey non attivo' });
+    const { rpId, origine } = dominioPk(cfg.indirizzo);
+    const opzP = opzCookie.replace(/^Path=\/;/, 'Path=/api/passkey;'), via = `qp=; Max-Age=0; ${opzP}`;
+    const io = async () => {
+      const g = leggiGettone(cfg.segreto, cookie(req.headers));
+      if (!g || g.id === 'admin') return null;
+      const a = await M.leggiAccount(g.id);
+      return a && a.attivo !== false && a.stato !== 'attesa' && a.ruolo === g.ruolo ? a : null;
+    };
+    const elenco = (a) => (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' }));
+    if (parti[2] === 'opzioni') {
+      const c = nuovaSfida();
+      if (dati.scopo === 'registra') {
+        const a = await io(); if (!a) return json(401, { errore: 'Entra prima nel tuo account.' });
+        const v = firmatoEsterno(cfg.segreto, 'qp', { c, u: a.id, t: 'create', scad: Date.now() + 300000 });
+        return json(200, { challenge: c, rp: { id: rpId, name: IST.nome || 'Quiz Radiologia' },
+          user: { id: Buffer.from(a.id).toString('base64url'), name: a.email || a.id, displayName: a.nome || a.email || 'Utente' },
+          escludi: (a.passkey || []).map((p) => p.id) }, { 'set-cookie': `qp=${v}; Max-Age=300; ${opzP}` });
+      }
+      const v = firmatoEsterno(cfg.segreto, 'qp', { c, t: 'get', scad: Date.now() + 300000 });
+      return json(200, { challenge: c, rpId }, { 'set-cookie': `qp=${v}; Max-Age=300; ${opzP}` });
+    }
+    const st = leggiFirmato(cfg.segreto, 'qp', leggiCookie(req.headers, 'qp'));
+    if (parti[2] === 'registra') {
+      const a = await io(); if (!a) return json(401, { errore: 'Entra prima nel tuo account.' });
+      if (!st || st.t !== 'create' || st.u !== a.id) return json(400, { errore: 'Richiesta scaduta: premi di nuovo «Crea una passkey».' });
+      if ((a.passkey || []).length >= 10) return json(400, { errore: 'Hai già 10 passkey: eliminane una prima di crearne un\'altra.' });
+      const r = verificaCreazione(dati, { sfida: st.c, rpId, origine });
+      if (!r.ok) { console.error('passkey: creazione rifiutata', r.motivo); return json(400, { errore: `Passkey non accettata (${r.motivo}).` }, { 'set-cookie': via }); }
+      if ((await M.elencoAccount()).some((x) => (x.passkey || []).some((p) => p.id === r.id))) return json(409, { errore: 'Questa passkey è già registrata.' }, { 'set-cookie': via });
+      const nuovo = { ...a, passkey: [...(a.passkey || []), { id: r.id, spki: r.spki, alg: r.alg, n: r.contatore, nome: pulisciTesto(dati.nome, 60) || 'Passkey', creata: ora16(), usata: '' }] };
+      await M.scriviAccount(nuovo);
+      await conta('_passkeyNuova');
+      return json(200, { ok: true, passkey: elenco(nuovo) }, { 'set-cookie': via });
+    }
+    if (parti[2] === 'accedi') {
+      if (!st || st.t !== 'get') return json(400, { errore: 'Richiesta scaduta: premi di nuovo «Entra con una passkey».' });
+      const cid = String(dati.id || '').slice(0, 800), tutti = await M.elencoAccount();
+      const a = cid ? tutti.find((x) => (x.passkey || []).some((p) => p.id === cid)) : null, pk = a?.passkey.find((p) => p.id === cid);
+      if (!pk) { await ritardo(400); return json(401, { errore: 'Passkey non riconosciuta (forse è stata eliminata dal profilo): entra con email e password.' }, { 'set-cookie': via }); }
+      if (dati.userHandle && Buffer.from(String(dati.userHandle), 'base64url').toString('utf8') !== a.id) { await ritardo(400); return json(401, { errore: 'Passkey non valida.' }, { 'set-cookie': via }); }
+      const r = verificaAccesso(dati, pk, { sfida: st.c, rpId, origine });
+      if (!r.ok) { console.error('passkey: accesso rifiutato', r.motivo); await ritardo(400); return json(401, { errore: 'Passkey non valida: riprova o entra con email e password.' }, { 'set-cookie': via }); }
+      if (a.attivo === false) return json(403, { errore: 'Account disattivato: scrivi all\'amministratore della piattaforma.' }, { 'set-cookie': via });
+      if (a.stato === 'attesa') return json(403, { errore: 'Conferma prima il tuo indirizzo email.' }, { 'set-cookie': via });
+      const ris = await entra({ ...a, passkey: a.passkey.map((p) => (p.id === cid ? { ...p, n: r.contatore, usata: ora16() } : p)) });
+      if (ris.stato === 200) { await conta('_passkey'); ris.headers['set-cookie'] = [ris.headers['set-cookie'], via].flat(); }
+      return ris;
+    }
+    if (parti[2] === 'elimina') {
+      const a = await io(); if (!a) return json(401, { errore: 'Entra prima nel tuo account.' });
+      const nuovo = { ...a, passkey: (a.passkey || []).filter((p) => p.id !== String(dati.id || '')) };
+      await M.scriviAccount(nuovo);
+      return json(200, { ok: true, passkey: elenco(nuovo) });
+    }
+    return json(404, { errore: 'non trovato' });
   }
 
   // ---------------- accesso con Google e LinkedIn (OpenID Connect): attivo solo se il client del fornitore è configurato

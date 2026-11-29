@@ -56,7 +56,7 @@ test('pagina, salute, istanza della scuola e intestazioni di sicurezza', async (
   assert.equal(p.stato, 200); assert.match(p.buf.toString(), /<html/i);
   assert.match(p.h.get('content-security-policy'), /connect-src 'self'/); assert.equal(p.h.get('x-frame-options'), 'DENY');
   assert.equal((await admin('/salute')).stato, 200);
-  assert.deepEqual((await admin('/api/istanza')).j, { modo: 'azienda', nome: 'Scuola di specializzazione on premise', contatto: 'scuola@example.org' });
+  assert.deepEqual((await admin('/api/istanza')).j, { modo: 'azienda', nome: 'Scuola di specializzazione on premise', contatto: 'scuola@example.org', passkey: true });   // 29/11: passkey (spente solo con Active Directory)
   assert.equal((await admin('/../cloud/api/logica.mjs')).stato, 404, 'fuori dalla cartella del sito'); // URL normalizzato: /cloud/api/... non esiste in web
   assert.equal((await admin('/app.js.bak_1128f2')).stato, 403, 'copie di lavoro mai servite');
   assert.deepEqual((await admin('/api/casi')).stato, 401);

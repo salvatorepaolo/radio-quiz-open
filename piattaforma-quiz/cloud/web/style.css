@@ -3000,3 +3000,32 @@ button.on small{color:inherit!important;opacity:.9}
 #menu-utente>.menu-voci>#btn-esci:hover{background:color-mix(in srgb,var(--ko) 10%,transparent)}
 /* sottomenu Gestione: dentro il menu, rientrato */
 #menu-utente #menu-gestione>.menu-voci{margin:2px 0 4px;padding:4px 0 4px 8px;border-top:0;border-left:2px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:0}
+/* 29/11 pomeriggio: barra in alto che sbordava a destra tra 900 e 1630 px (amministratore: menu, nome, livello e
+   visualizzatore tutti insieme). Le voci si compattano a gradini, i pulsanti piccoli non si schiacciano più. I testi
+   nascosti restano leggibili dagli screen reader (clip), e ogni voce ha il suo title. */
+header.top #btn-lingua,header.top #btn-segnala,header.top #btn-aiuto,header.top #btn-tema,header.top #menu-utente,header.top #btn-client,header.top #btn-indietro,header.top .badge-poc{flex:none}
+header.top .nav-principale a{flex:none;white-space:nowrap}
+@media (min-width:701px) and (max-width:1800px){
+  header.top #btn-client .et{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  header.top #btn-client{padding:6px 10px}
+}
+@media (min-width:701px) and (max-width:1650px){
+  header.top .chi:not([hidden]){font-size:0;gap:0;padding:3px}
+  header.top #btn-indietro{font-size:0;padding:5px 11px}
+  header.top #btn-indietro::before{content:"←";font-size:1rem}
+}
+@media (min-width:701px) and (max-width:1450px){header.top .badge-poc{display:none!important}}
+@media (min-width:701px) and (max-width:1240px){
+  header.top .nav-principale .et{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  header.top .nav-principale a{padding-left:10px;padding-right:10px}
+}
+@media (min-width:701px) and (max-width:1100px){
+  header.top .logo{font-size:0;gap:0}
+}
+
+/* 29/11: passkey (pulsante di accesso e elenco nel profilo) */
+#form-accesso .btn-passkey { width: 100%; justify-content: center; margin-top: 8px; }
+.pr-passkey-elenco { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.pr-passkey-elenco li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pr-passkey-elenco .pk-nome { font-weight: 600; }
+.pr-passkey-elenco button { margin-left: auto; }

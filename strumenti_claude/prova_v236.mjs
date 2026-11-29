@@ -34,7 +34,9 @@ try {
   const n = await c.evaluate(() => new Promise((ok) => { const r = indexedDB.open('rq-client'); r.onsuccess = () => { const tx = r.result.transaction('intestazioni'); const q = tx.objectStore('intestazioni').getAllKeys(); q.onsuccess = () => ok(q.result.length); }; }));
   ok('4 un solo esame ricordato (più l\'elenco)', n === 2, n);
   await c.evaluate(() => { location.hash = '#/'; }); await c.waitForSelector('#vista-client:not([hidden])'); await c.waitForTimeout(500);
-  await c.evaluate(() => document.querySelector('#cl-rec-svuota')?.click()); await c.waitForTimeout(800);
+  // con il Mac carico l'elenco degli esami recenti compare dopo: si aspetta il pulsante prima di premerlo
+  await c.waitForSelector('#cl-rec-svuota', { state: 'attached', timeout: 15000 }).catch(() => {});
+  await c.evaluate(() => document.querySelector('#cl-rec-svuota')?.click()); await c.waitForTimeout(1500);
   const n2 = await c.evaluate(() => new Promise((ok) => { const r = indexedDB.open('rq-client'); r.onsuccess = () => { const tx = r.result.transaction('intestazioni'); const q = tx.objectStore('intestazioni').getAllKeys(); q.onsuccess = () => ok(q.result.length); }; }));
   ok('5 «Svuota» degli esami recenti cancella anche le intestazioni ricordate', n2 === 0, n2);
   ok('6 nessun errore JavaScript', !errori.length, errori.slice(0, 3));

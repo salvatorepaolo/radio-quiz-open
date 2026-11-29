@@ -19,7 +19,8 @@ for(const c of casi){
   const d=await rc.json();
   if(loc.titolo!==d.titolo) prob('titolo diverso',c.id);
   if(!d.fonte?.archivio) prob('fonte mancante',c.id);
-  const col=loc.fonte?.collezione; if(col && !lic.includes(col) && !lic.includes(col.split(/[\s(–]/)[0])) prob('collezione non in licenze',c.id,col);
+  const col=loc.fonte?.collezione; const citata=(x)=>lic.includes(x)||lic.includes(x.split(/[\s(–]/)[0])||(/^TCGA-/.test(x)&&/TCGA \(/.test(lic)&&lic.includes(x.slice(5)));   /* vetrini: «TCGA (THCA, GBM, …)» */
+  if(col && !citata(col)) prob('collezione non in licenze',c.id,col);
   if(!loc.opzioni?.some(o=>o.tipo==='principale')) prob('nessuna principale',c.id);
   if((loc.opzioni||[]).filter(o=>o.tipo==='principale').length>1) prob('più principali',c.id);
   const rs=await f(`/casi/${c.id}/serie.json`); if(rs.status!==200){prob('serie.json',c.id,rs.status);continue;}

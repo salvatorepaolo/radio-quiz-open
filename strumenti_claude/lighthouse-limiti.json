@@ -1,40 +1,40 @@
 {
- "data": "2026-11-20",
+ "data": "2026-11-29",
  "misure": {
   "home": {
-   "punteggio": 72,
-   "lcp": 10411,
-   "tbt": 4,
-   "cls": 0.027,
-   "peso": 1714
+   "punteggio": 87,
+   "lcp": 3200,
+   "tbt": 22,
+   "cls": 0.0,
+   "peso": 1931
   },
   "caso": {
-   "punteggio": 72,
-   "lcp": 11103,
-   "tbt": 82,
-   "cls": 0.035,
-   "peso": 18061
+   "punteggio": 66,
+   "lcp": 14800,
+   "tbt": 186,
+   "cls": 0.003,
+   "peso": 19751
   },
   "qualita": {
    "punteggio": 100,
-   "lcp": 789,
+   "lcp": 800,
    "tbt": 0,
-   "cls": 0,
-   "peso": 43
+   "cls": 0.0,
+   "peso": 44
   },
   "sito-home": {
-   "punteggio": 96,
-   "lcp": 2831,
-   "tbt": 11,
-   "cls": 0,
-   "peso": 403
+   "punteggio": 100,
+   "lcp": 1300,
+   "tbt": 0,
+   "cls": 0.0,
+   "peso": 631
   },
   "sito-qualita": {
    "punteggio": 100,
-   "lcp": 903,
+   "lcp": 900,
    "tbt": 0,
-   "cls": 0,
-   "peso": 13
+   "cls": 0.0,
+   "peso": 14
   }
  }
 }

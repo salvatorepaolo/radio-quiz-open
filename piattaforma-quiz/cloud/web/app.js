@@ -72,6 +72,7 @@ const istanzaPronta = (CLIENT ? Promise.resolve(null) : (rispostaPrima('istanza'
   qsAll('.solo-google').forEach((e) => { e.hidden = !ISTANZA.google; });
   qsAll('.solo-linkedin').forEach((e) => { e.hidden = !ISTANZA.linkedin; });
   qsAll('.solo-esterni').forEach((e) => { e.hidden = !(ISTANZA.google || ISTANZA.linkedin); });
+  qsAll('.solo-passkey').forEach((e) => { e.hidden = !passkeyPossibili(); });   // 29/11: passkey (non on premise con AD)
   // on premise con Active Directory: l'accesso con le credenziali di dominio è quello proposto per primo
   qsAll('.solo-ad').forEach((e) => { e.hidden = !ISTANZA.ad; });
   if (ISTANZA.ad) {
@@ -9282,6 +9283,67 @@ async function mostraSponsor(el, pos) {
 // ---------------------------------------------------------------- iscritti e docenti (amministratore)
 const postJSON = (url, dati = {}) => getJSON(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dati) });
 
+// ---------------------------------------------------------------- passkey (WebAuthn, 29/11/2026)
+// Accesso con impronta, volto o PIN del dispositivo. Le passkey si creano dal profilo; il server riceve la chiave
+// pubblica (getPublicKey, SPKI) e all'accesso controlla la firma (api/passkey.mjs). Mai nel visualizzatore scaricabile.
+const b64uDa = (buf) => { let s = ''; for (const x of new Uint8Array(buf)) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64uA = (s) => { s = String(s || ''); return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0)); };
+const passkeyPossibili = () => !!(!CLIENT && ISTANZA?.passkey && window.PublicKeyCredential && navigator.credentials?.get);
+function nomeDispositivo() {
+  const u = navigator.userAgent || '';
+  const d = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Macintosh/.test(u) ? (navigator.maxTouchPoints > 1 ? 'iPad' : 'Mac') : /Windows/.test(u) ? 'Windows' : /Linux|CrOS/.test(u) ? 'Linux' : 'Dispositivo';
+  const b = /Edg\//.test(u) ? 'Edge' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : '';
+  return b ? `${d} · ${b}` : d;
+}
+async function entraConPasskey() {
+  const msg = $('#msg-accesso'); msg.textContent = '';
+  if (!window.PublicKeyCredential) { msg.textContent = 'Questo browser non supporta le passkey: entra con email e password.'; return; }
+  const o = await inviaAccesso('/api/passkey/opzioni', { scopo: 'accedi' });
+  if (!o.ok) { msg.textContent = o.dati.errore || 'Accesso non riuscito.'; return; }
+  let c;
+  try { c = await navigator.credentials.get({ publicKey: { challenge: b64uA(o.dati.challenge), rpId: o.dati.rpId, userVerification: 'preferred', timeout: 120000 } }); }
+  catch (e) { msg.textContent = e?.name === 'NotAllowedError' ? 'Passkey annullata o non trovata su questo dispositivo.' : `Passkey non disponibile: ${e?.message || e}`; return; }
+  if (!c) return;
+  const r = c.response;
+  const x = await inviaAccesso('/api/passkey/accedi', { id: c.id, clientDataJSON: b64uDa(r.clientDataJSON), authenticatorData: b64uDa(r.authenticatorData), signature: b64uDa(r.signature), userHandle: r.userHandle ? b64uDa(r.userHandle) : '' });
+  if (x.ok) return entrato(x.dati);
+  msg.textContent = x.dati.errore || 'Accesso non riuscito.';
+}
+$('#btn-passkey')?.addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; entraConPasskey().finally(() => { b.disabled = false; }); });
+const giornoPk = (s) => (s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : '');
+function mostraPasskey(lista = []) {
+  const ul = $('#pr-passkey-elenco'); if (!ul) return;
+  ul.innerHTML = lista.length
+    ? lista.map((p) => `<li><span class="pk-nome">🔑 ${esc(p.nome)}</span> <span class="muted small">${p.usata ? `Creata il ${esc(giornoPk(p.creata))} · usata il ${esc(giornoPk(p.usata))}` : `Creata il ${esc(giornoPk(p.creata))} · mai usata`}</span> <button type="button" class="ghost piccolo" data-pk-elimina="${esc(p.id)}" data-pk-nome="${esc(p.nome)}">Elimina</button></li>`).join('')
+    : '<li class="muted small">Nessuna passkey: creane una per entrare senza password.</li>';
+}
+async function creaPasskey() {
+  const m = $('#pr-passkey-msg'); m.textContent = '';
+  try {
+    const o = await postJSON('/api/passkey/opzioni', { scopo: 'registra' });
+    const c = await navigator.credentials.create({ publicKey: {
+      challenge: b64uA(o.challenge), rp: o.rp, user: { id: b64uA(o.user.id), name: o.user.name, displayName: o.user.displayName },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -8 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'preferred' }, attestation: 'none', timeout: 120000,
+      excludeCredentials: (o.escludi || []).map((id) => ({ type: 'public-key', id: b64uA(id) })) } });
+    const r = c.response;
+    const spki = typeof r.getPublicKey === 'function' ? r.getPublicKey() : null;
+    if (!spki) throw new Error('questo browser non fornisce la chiave pubblica: aggiornalo e riprova');
+    const x = await postJSON('/api/passkey/registra', { id: c.id, clientDataJSON: b64uDa(r.clientDataJSON), authenticatorData: b64uDa(r.getAuthenticatorData()), spki: b64uDa(spki), alg: r.getPublicKeyAlgorithm(), nome: nomeDispositivo() });
+    mostraPasskey(x.passkey); m.textContent = 'Passkey creata ✓ La prossima volta premi «Entra con una passkey».';
+  } catch (e) {
+    if (e instanceof NonAutorizzato) return;
+    m.textContent = e?.name === 'InvalidStateError' ? 'Su questo dispositivo c\'è già una passkey per il tuo account.' : e?.name === 'NotAllowedError' ? 'Creazione annullata.' : `Passkey non creata: ${e?.message || e}`;
+  }
+}
+$('#pr-passkey-crea')?.addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; creaPasskey().finally(() => { b.disabled = false; }); });
+$('#pr-passkey-elenco')?.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-pk-elimina]'); if (!b) return;
+  if (!confirm(`Eliminare la passkey «${b.dataset.pkNome}»? Toglila anche dalle password del dispositivo.`)) return;
+  try { mostraPasskey((await postJSON('/api/passkey/elimina', { id: b.dataset.pkElimina })).passkey); $('#pr-passkey-msg').textContent = 'Passkey eliminata.'; }
+  catch (x) { if (!(x instanceof NonAutorizzato)) $('#pr-passkey-msg').textContent = x.message; }
+});
+
 // ---------------------------------------------------------------- il mio profilo (docenti di riferimento, password)
 // dopo l'attivazione: «Inizia con il primo caso» porta all'elenco e avvia l'allenamento casuale
 $('#pr-inizia')?.addEventListener('click', () => {
@@ -9304,6 +9366,7 @@ async function apriProfilo(benvenuto = false) {
     if (st) st.textContent = con ? `${NOMI_ESTERNI[prov]}: collegato ✓` : `${NOMI_ESTERNI[prov]}: non collegato`;
     if (b) b.hidden = !!con;
   }
+  mostraPasskey(io.passkey || []); $('#pr-passkey-msg').textContent = '';
   $('#pr-msg').textContent = '';
   $('#pr-benvenuto').hidden = !benvenuto;
   if (benvenuto) setTimeout(() => { scrollTo(0, 0); $('#pr-inizia').focus({ preventScroll: true }); }, 400);   // il benvenuto in cima, non il campo dei docenti

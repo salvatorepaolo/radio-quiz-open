@@ -30,7 +30,7 @@ after(() => { sim?.kill(); fs.rmSync(VUOTA, { recursive: true, force: true }); }
 test('azienda: istanza, niente iscrizione libera né sponsor, nessun caso', async () => {
   const u = utente();
   const i = (await u('/api/istanza')).j;
-  assert.deepEqual(i, { modo: 'azienda', nome: 'Azienda di prova', contatto: 'formazione@azienda.example' });
+  assert.deepEqual(i, { modo: 'azienda', nome: 'Azienda di prova', contatto: 'formazione@azienda.example', passkey: true });   // 29/11: passkey attive anche nelle aziende
   const r = await u('/api/iscrizione', { metodo: 'POST', corpo: { nome: 'Mario Rossi', email: 'm@x.it', password: 'password-lunga-1', privacy: true, maggiorenne: true } });
   assert.equal(r.stato, 403); assert.match(r.j.errore, /invito/);
   assert.deepEqual((await u('/api/sponsor')).j, []);
