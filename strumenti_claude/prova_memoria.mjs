@@ -34,7 +34,7 @@ try {
     return { totale: h.usedSize + (h.backingStorageSize || 0) + (h.embedderHeapUsedSize || 0), js: JSHeapUsedSize, dati: h.backingStorageSize || 0 };
   };
   await cdp.send('Performance.enable');
-  const base = await misura(), serie = [];
+  const base = await misura(), serie = [], senza = [];
   console.log(`partenza: ${MB(base.totale)} MB; ${scelti.length} casi, da ${scelti[0].n} a ${scelti.at(-1).n} immagini`);
   for (const [k, c] of scelti.entries()) {
     await p.goto(B + `#/caso/${c.id}`);
@@ -43,14 +43,16 @@ try {
     await p.evaluate(async () => { const d = window.__dbg, pn = d.P(d.V.attivo), n = pn.frames?.length || 1; for (let i = 0; i < n; i += Math.max(1, Math.floor(n / 40))) { await d.mostraDi(d.V.attivo, i); await new Promise((r) => setTimeout(r, 15)); } }).catch(() => {});
     await p.waitForTimeout(800);
     await p.goto(B + '#/'); await p.waitForSelector('#vista-elenco:not([hidden])', { timeout: 15000 });
-    const m = await misura(); serie.push(m.totale);
+    const m = await misura(); serie.push(m.totale); senza.push(m.totale - m.dati);
     console.log(`${String(k + 1).padStart(2)}. ${c.id.padEnd(16)} ${String(c.n).padStart(5)} immagini  memoria ${MB(m.totale)} MB (dati immagini ${MB(m.dati)} MB)`);
   }
-  // tendenza dopo il riscaldamento (retta dei minimi quadrati): una perdita fa salire la memoria a ogni caso
-  const dopo = serie.slice(CALDO), xm = (dopo.length - 1) / 2, ym = dopo.reduce((a, b) => a + b, 0) / dopo.length;
+  // tendenza dopo il riscaldamento (retta dei minimi quadrati): una perdita fa salire la memoria a ogni caso.
+  // 29/11: si guarda la memoria SENZA i dati delle immagini: quelli sono la cache (RAW.limite più le immagini decodificate),
+  // che con casi grandi si riempie anche dopo il riscaldamento e poi si ferma; il tetto lo controlla «mai oltre 1,5 GB»
+  const dopo = senza.slice(CALDO), xm = (dopo.length - 1) / 2, ym = dopo.reduce((a, b) => a + b, 0) / dopo.length;
   const pend = dopo.reduce((a, y, i) => a + (i - xm) * (y - ym), 0) / dopo.reduce((a, _, i) => a + (i - xm) ** 2, 0);
   const massimo = Math.max(...serie);
-  esito(pend < 10 * 1048576, 'dopo il riscaldamento la memoria non cresce caso dopo caso (meno di 10 MB per caso)', `${(pend / 1048576).toFixed(1)} MB per caso; ultimi casi: ${serie.slice(-3).map(MB).join(', ')} MB`);
+  esito(pend < 10 * 1048576, 'dopo il riscaldamento la memoria non cresce caso dopo caso (meno di 10 MB per caso)', `${(pend / 1048576).toFixed(1)} MB per caso senza i dati delle immagini; ultimi casi: ${senza.slice(-3).map(MB).join(', ')} MB (con le immagini ${serie.slice(-3).map(MB).join(', ')})`);
   esito(massimo < 1536 * 1048576, 'mai oltre 1,5 GB', `massimo ${MB(massimo)} MB`);
   esito(!errori.length, 'nessun errore JavaScript', errori.slice(0, 2).join(' | ').slice(0, 300));
 } finally { await b.close(); sim.kill(); }

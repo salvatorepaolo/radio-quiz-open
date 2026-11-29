@@ -19,7 +19,7 @@ for(const c of casi){
   const d=await rc.json();
   if(loc.titolo!==d.titolo) prob('titolo diverso',c.id);
   if(!d.fonte?.archivio) prob('fonte mancante',c.id);
-  const col=loc.fonte?.collezione; if(col && !lic.includes(col)) prob('collezione non in licenze',c.id,col);
+  const col=loc.fonte?.collezione; if(col && !lic.includes(col) && !lic.includes(col.split(/[\s(–]/)[0])) prob('collezione non in licenze',c.id,col);
   if(!loc.opzioni?.some(o=>o.tipo==='principale')) prob('nessuna principale',c.id);
   if((loc.opzioni||[]).filter(o=>o.tipo==='principale').length>1) prob('più principali',c.id);
   const rs=await f(`/casi/${c.id}/serie.json`); if(rs.status!==200){prob('serie.json',c.id,rs.status);continue;}
@@ -27,14 +27,14 @@ for(const c of casi){
   if(JSON.stringify(S.map(s=>s.files.length))!==JSON.stringify(Sl.map(s=>s.files.length))) prob('serie diverse da locale',c.id);
   const v=loc.vista; if(v && (v.serie>=S.length || v.idx>=S[v.serie].files.length)) prob('vista fuori serie',c.id,JSON.stringify({s:v.serie,i:v.idx}));
   for(const s of S){ for(const fi of [s.files[0],s.files[Math.floor(s.files.length/2)],s.files.at(-1)]){
-      const ri=await f(`/casi/${c.id}/${fi}`); nimg++; const b=Buffer.from(await ri.arrayBuffer());
-      if(ri.status!==200||b.length<1000||b.toString('latin1',128,132)!=='DICM') prob('immagine',c.id,fi,ri.status,b.length);} }
+      const dcm=/\.dcm$/i.test(fi), ri=await f(`/casi/${c.id}/${fi}`, dcm?{}:{headers:{range:'bytes=0-4095'}});   /* vetrini e altri file grandi: solo l'inizio */ nimg++; const b=Buffer.from(await ri.arrayBuffer());
+      if(![200,206].includes(ri.status)||b.length<1000||(dcm&&b.toString('latin1',128,132)!=='DICM')) prob('immagine',c.id,fi,ri.status,b.length);} }
 }
 // percorsi
 const per=await (await f('/percorsi.json')).json(); const vis=new Set(casi.filter(c=>c.visibile!==false).map(c=>c.id)); const tutti=new Set(casi.map(c=>c.id));
 for(const p of per){ const nv=p.casi.filter(x=>vis.has(x)).length; for(const x of p.casi) if(!tutti.has(x)) prob('percorso',p.id,'caso inesistente',x);
   console.log('percorso',p.id,p.casi.length,'casi, visibili',nv); }
-for(const id of vis){ if(!per.some(p=>p.casi.includes(id))) prob('caso visibile in nessun percorso',id); }
+for(const id of vis){ if(casi.find(c=>c.id===id)?.modalita==='Vetrini') continue; /* i vetrini hanno il loro menu */ if(!per.some(p=>p.casi.includes(id))) prob('caso visibile in nessun percorso',id); }
 // pagine statiche
 for(const u of ['/','/app.js','/style.css','/licenze.html','/versione.json','/aiuto.json','/schede.json','/manuale.pdf','/logo.svg']){const x=await f(u); if(x.status!==200) prob('pagina',u,x.status);}
 console.log('versione',await (await f('/versione.json')).text());

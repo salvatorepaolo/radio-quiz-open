@@ -20,7 +20,7 @@ try {
   await c.waitForFunction(() => window.__dbg?.V?.img && location.hash === '#/caso/locale', null, { timeout: 180000 }); await c.waitForTimeout(2500);
   const D = (f, x) => c.evaluate(f, x);
   const n0 = await D(() => ({ n: window.__dbg.V.n, s: window.__dbg.V.pannelli.slice(0, window.__dbg.V.n).map((p) => p.sIdx), hp: localStorage.getItem('rq-hp-attivo') }));
-  ok('1 all\'apertura un solo riquadro', n0.n === 1, n0);
+  ok('1 all\'apertura (disposizione automatica, 29/11): attuale e precedente affiancati', n0.n === 2, n0);
   // serie più lunga dell'esame più recente nel riquadro A
   await D(() => { const V = window.__dbg.V; let m = -1, i0 = 0; V.serie.forEach((s, i) => { if (s.files.length > m && /Attuale|Esame/.test(document.querySelector(`#lista-serie .s[data-i="${i}"]`)?.dataset.studio ? 'Attuale' : 'Esame')) { m = s.files.length; i0 = i; } }); });
   const t0 = Date.now(); await c.click('#btn-confronta');

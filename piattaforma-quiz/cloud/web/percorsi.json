@@ -72,7 +72,10 @@
    "caso-tcia-170",
    "caso-tcia-171",
    "caso-tcia-175",
-   "caso-tcia-176"
+   "caso-tcia-176",
+   "caso-tcia-091",
+   "caso-tcia-092",
+   "caso-tcia-135"
   ]
  },
  {
@@ -174,7 +177,8 @@
    "caso-tcia-130",
    "caso-tcia-131",
    "caso-tcia-145",
-   "caso-tcia-146"
+   "caso-tcia-146",
+   "caso-tcia-090"
   ]
  },
  {
@@ -191,7 +195,9 @@
    "caso-tcia-039",
    "caso-tcia-040",
    "caso-tcia-082",
-   "caso-tcia-083"
+   "caso-tcia-083",
+   "caso-tcia-132",
+   "caso-tcia-134"
   ]
  },
  {
@@ -257,7 +263,12 @@
    "caso-tcia-178",
    "caso-tcia-179",
    "caso-tcia-180",
-   "caso-tcia-184"
+   "caso-tcia-184",
+   "caso-tcia-090",
+   "caso-tcia-132",
+   "caso-tcia-133",
+   "caso-tcia-134",
+   "caso-tcia-135"
   ]
  },
  {
@@ -355,7 +366,7 @@
  {
   "id": "cuore",
   "titolo": "Cuore: RM cardiaca",
-  "descrizione": "Cine bSSFP: viste standard, funzione ventricolare e flussi turbolenti; prima il normale, poi la patologia.",
+  "descrizione": "Cine bSSFP: viste standard, funzione ventricolare e flussi turbolenti; prima il normale, poi la patologia. T2*: sovraccarico di ferro del cuore e del fegato nella talassemia.",
   "casi": [
    "caso-tcia-071",
    "caso-tcia-070",
@@ -363,7 +374,20 @@
    "caso-tcia-115",
    "caso-tcia-116",
    "caso-tcia-108",
-   "caso-tcia-109"
+   "caso-tcia-109",
+   "caso-tcia-148",
+   "caso-tcia-149",
+   "caso-tcia-150"
+  ]
+ },
+ {
+  "id": "ostetricia",
+  "titolo": "Ecografia ostetrica: biometria fetale",
+  "descrizione": "Misurare la testa fetale (diametro biparietale e circonferenza cranica) su immagini vere, dalla più facile alla più difficile.",
+  "casi": [
+   "caso-tcia-162",
+   "caso-tcia-163",
+   "caso-tcia-164"
   ]
  },
  {

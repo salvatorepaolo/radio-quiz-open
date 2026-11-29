@@ -13,9 +13,9 @@ try {
   await a.goto(B + '/?prova#/'); await a.click('[data-vai="codice"]'); await a.fill('#codice', 'admin-test-0000'); await a.press('#codice', 'Enter'); await a.waitForSelector('#vista-elenco:not([hidden])');
   const apri = async (id) => { await a.goto(B + '/?prova#/'); await a.goto(B + '/?prova#/caso/' + id); await a.waitForFunction((c) => window.__dbg?.V?.img && window.__dbg.V.caso?.id === c, id, { timeout: 60000 }); await a.waitForTimeout(3500);
     return a.evaluate(() => { const d = window.__dbg; return { n: d.V.n, sincro: d.V.sincro, pannelli: d.V.pannelli.slice(0, d.V.n).map((p) => ({ s: p.sIdx, wc: p.wc, ww: p.ww, d: d.V.serie[p.sIdx]?.descrizione })), ws: [...document.querySelectorAll('#ws-fasi button')].map((x) => x.textContent) }; }); };
-  // dal 11/11 l'esame si apre 1×1: la disposizione si sceglie col pulsante
+  // 29/11: disposizione automatica (scelta dell'utente); il caso 001 non ha una disposizione del docente
   const t0 = await apri('caso-tcia-001');
-  ok('0 all\'apertura un solo riquadro', t0.n === 1, t0);
+  ok('0 all\'apertura disposizione automatica: polmone e mediastino', t0.n === 2 && t0.pannelli[0].wc === -600 && t0.pannelli[1].ww === 400, t0);
   await a.evaluate(() => [...document.querySelectorAll('#ws-fasi button')].find((b) => /polmone · mediastino/.test(b.textContent))?.click()); await a.waitForTimeout(2500);
   const t1 = await a.evaluate(() => { const d = window.__dbg; return { n: d.V.n, sincro: d.V.sincro, pannelli: d.V.pannelli.slice(0, d.V.n).map((p) => ({ s: p.sIdx, wc: p.wc, ww: p.ww, d: d.V.serie[p.sIdx]?.descrizione })) }; });
   ok('1 TC torace con la disposizione dal pulsante: polmone e mediastino affiancati, sincronizzati', t1.n === 2 && t1.pannelli[0].wc === -600 && t1.pannelli[1].ww === 400 && t1.pannelli.every((p) => /TC/.test(p.d)), t1);

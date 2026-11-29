@@ -82,7 +82,7 @@ try {
   // zoom nella piccola con la rotellina premuta
   await m.click('[data-mpr-tool="scorri"]');
   // serie dal piano
-  await m.click('#mpr-obliqua');
+  await m.evaluate(() => { document.querySelector('#menu-mpr-avanzate').open = true; }).then(() => m.click('#mpr-obliqua'))  /* 22/11: nel menu «⚙ Avanzate» */;
   await m.waitForFunction(() => !window.__dbg.MPR.attivo && window.__dbg.V.pannelli[window.__dbg.V.attivo].piano === 'obliqua' && window.__dbg.V.img, null, { timeout: 120000 }); await m.waitForTimeout(1500);
   const ob = await M(() => { const p = window.__dbg.V.pannelli[window.__dbg.V.attivo]; return { n: p.frames.length, r: p.img.rows, c: p.img.cols, iop: p.img.iop.map((x) => Math.round(x * 100) / 100), media: p.img.pix.reduce((a, x) => a + x, 0) / p.img.pix.length }; });
   ok('15 «⊞ Serie»: serie ricostruita dal piano nel 2D', ob.n > 20 && ob.r > 100 && ob.c > 100 && ob.media > -1000, ob);

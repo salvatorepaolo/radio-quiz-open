@@ -36,7 +36,7 @@ try {
   ok('6 menu del 3D: prima «MPR», Willis in alto (esame neuro)', menu[0] === 'mpr' && menu[1] === 'QR-willis', menu.slice(0, 4));
   ok('7 OMP anche nell\'MPR', await a.evaluate(() => !document.querySelector('#mpr-omp').hidden));
   const n0 = await a.evaluate(() => window.__dbg.MPR.modulo.pianoVista('assiale').normale);
-  await a.click('#mpr-omp'); await a.waitForTimeout(1500);
+  await a.evaluate(() => { document.querySelector('#menu-mpr-avanzate').open = true; }).then(() => a.click('#mpr-omp'))  /* 22/11: nel menu «⚙ Avanzate» */; await a.waitForTimeout(1500);
   const n1 = await a.evaluate(() => window.__dbg.MPR.modulo.pianoVista('assiale').normale);
   const ang = Math.acos(Math.min(1, Math.abs(n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2]))) * 180 / Math.PI;
   ok('8 piani dell\'MPR orientati sull\'OMP', ang > 2, { gradi: +ang.toFixed(1) });

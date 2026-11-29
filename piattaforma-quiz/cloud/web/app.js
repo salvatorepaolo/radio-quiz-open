@@ -2481,6 +2481,11 @@ async function seguiNelTempo(v) {
   const st0 = studioDi(V.serie[v.sIdx]), studi = V.studi.filter((x) => x.regione === st0.regione && x.id !== st0.id);
   if (!studi.length) { alert('In questo caso c\'è un solo esame di questo distretto.'); return; }
   const box = $('#caricamento'); box.hidden = false; const stato = (t) => { box.textContent = t; };
+  // 29/11: con la disposizione automatica il precedente è già affiancato e allineato per la lettura (coregistrazione
+  // globale con rotazione). Per ritrovare la lesione serve la coregistrazione propria di «Segui nel tempo» (traslazione
+  // vicino alla lesione, poi ricerca locale con rotazioni): si fa da zero e alla fine si rimette l'allineamento della lettura.
+  const offsetLettura = Object.values(V.offset).some((T) => T?.ruotato) ? { ...V.offset } : null;
+  if (offsetLettura) V.offset = {};
   try {
     stato('Segui nel tempo: preparo la lesione…');
     const p0 = await pannelloDi(v.sIdx), img0 = await immagineDi(p0, v.idx);
@@ -2582,7 +2587,7 @@ async function seguiNelTempo(v) {
     T.misure++;
     disegnaVolumiLista(); disegnaTraccia(); sincronizzaDa(V.attivo); disegna();
   } catch (e) { console.error(e); alert('Segui nel tempo non riuscito: ' + e.message); }
-  finally { box.hidden = true; }
+  finally { box.hidden = true; if (offsetLettura) V.offset = offsetLettura; }
 }
 function aggiungiPuntoTraccia(v, stato, ncc) {
   const tr = V.traccia; if (!tr) return;
@@ -3089,6 +3094,7 @@ async function confrontoAutomatico() {
     const cur = studioDi(V.serie[P(0).sIdx]);
     if (!V.studi.some((x) => x.id !== cur.id && x.regione === cur.regione)) return;
     if (P(0).img?.modalita === 'US') return;
+    if (autoNeuro.corso) await autoNeuro.corso;
     attiva(0); await confrontaStudi({ auto: true });
   } catch (e) { console.warn('confronto automatico', e); }
 }
@@ -4212,7 +4218,10 @@ async function calcolaOMP(si, stato = () => {}) {
     return (V.serie[si]._omp = { pv, testo, ok: !!omp?.ok, punti: omp?.ok ? { globi: omp.globi, meati: omp.meati } : null, R: { X: Hh, D: Dn, S, centro: omp?.ok ? omp.punto : cm } });
   }
 }
-async function autoNeuro() {
+// 29/11: con la disposizione automatica l'esame precedente si affianca subito: il confronto automatico aspetta il
+// raddrizzamento dell'encefalo (prima A raddrizzato, poi B ricostruito sul piano di A, come con «Confronta»)
+function autoNeuro() { return (autoNeuro.corso = autoNeuroEsegui()); }
+async function autoNeuroEsegui() {
   try {
     for (let i = 0; i < 30 && !P(0).img; i++) await pausa(100);
     aggiornaPulsantiNeuro();
@@ -7699,7 +7708,9 @@ async function apriCaso(id, locale = null) {
   // hanging protocol automatico, se il docente non ha scelto la disposizione
   // 1.302: disposizioni automatiche di nuovo attive, ognuna spegnibile («⚙ Regole» nel menu ⋯): qui TC del torace e RM;
   // mammografia, esame precedente e fasi in disposizioneClient(). Con un precedente da confrontare vince il confronto.
-  const auto = hpAttivo() && !telefono() && !precedenteDaConfrontare() ? (() => { const a = protocolloAutomatico(); return a && regolaHP(a.tipo) ? a : null; })() : null;
+  // 29/11: la disposizione del docente (serie scelte o numero di riquadri) vince sulle regole automatiche, come in disposizioneClient()
+  const sceltaDocente = disp.length > 0 || V.caso.riquadri >= 1;
+  const auto = !sceltaDocente && hpAttivo() && !telefono() && !precedenteDaConfrontare() ? (() => { const a = protocolloAutomatico(); return a && regolaHP(a.tipo) ? a : null; })() : null;
   V.protoAuto = !!auto; V.protoNota = auto?.nota || '';
   if (auto) {
     V.n = auto.length; $('#riquadri').value = valoreRiquadri(); $('#sincro-wrap').hidden = false;

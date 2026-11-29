@@ -25,7 +25,7 @@ async function routerClient(tipo) {
     document.body.classList.add('client-caso');
     A.$('#grp-client').hidden = false;
     await A.apriCaso('locale', A.CL.studio);
-    if (!A.CL.finestra) { await A.disposizioneClient(); A.autoNeuro(); setTimeout(A.noduliClientAuto, 1500); }   // 11/11: 1×1 all'apertura, salvo una disposizione salvata dall'utente
+    if (!A.CL.finestra) { A.autoNeuro(); await A.disposizioneClient(); setTimeout(A.noduliClientAuto, 1500); }   // 29/11: prima il raddrizzamento dell'encefalo, poi la disposizione automatica (il confronto lo aspetta)
     if (A.CL.sessioneDaAprire && !A.CL.finestra) { const s = A.CL.sessioneDaAprire; A.CL.sessioneDaAprire = null; await A.apriSessioneFile(s); }
     A.$('#titolo-caso').textContent = A.CL.studio.caso.titolo + (A.CL.finestra ? ` · finestra ${A.CL.finestra}` : '');
     A.ritrovaAnnotazioni(); A.caricaIC();

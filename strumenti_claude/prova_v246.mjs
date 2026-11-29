@@ -12,6 +12,8 @@ try {
   const a = await (await b.newContext({ viewport: { width: 1400, height: 900 }, locale: 'it-IT' })).newPage(); a.on('pageerror', (e) => errori.push(e.message));
   await a.goto(B + '/?prova#/'); await a.click('[data-vai="codice"]'); await a.fill('#codice', 'admin-test-0000'); await a.press('#codice', 'Enter'); await a.waitForSelector('#vista-elenco:not([hidden])');
   // menu Gestione con la tastiera
+  // dalla riorganizzazione dei menu «Gestione» sta dentro il menu 👤
+  await a.evaluate(() => window.scrollTo(0, 0)); await a.click('#menu-utente summary'); await a.waitForTimeout(300);
   await a.click('#menu-gestione summary'); await a.keyboard.press('ArrowDown'); await a.keyboard.press('ArrowDown');
   const foc = await a.evaluate(() => document.activeElement?.closest('.menu-voci') ? document.activeElement.textContent.trim().slice(0, 30) : null);
   await a.keyboard.press('Escape');

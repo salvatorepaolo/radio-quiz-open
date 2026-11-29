@@ -21,7 +21,7 @@ try {
   const D = (f, x) => c.evaluate(f, x);
   await c.waitForFunction(() => window.__dbg.V.pannelli[0].piano === 'obliqua' && window.__dbg.V.img, null, { timeout: 90000 }).catch(() => {});
   const r0 = await D(() => ({ n: window.__dbg.V.n, piano: window.__dbg.V.pannelli[0].piano, msg: document.querySelector('.avviso-breve')?.textContent }));
-  ok('1 1×1 e encefalo raddrizzato in automatico', r0.n === 1 && r0.piano === 'obliqua', r0);
+  ok('1 encefalo raddrizzato in automatico (anche con il precedente affiancato dalla disposizione automatica)', r0.n >= 1 && r0.piano === 'obliqua', r0);
   await c.screenshot({ path: `/Volumes/Caloggero/_viste/neuro_dritto.png` });
   ok('2 pulsanti neuro visibili', await D(() => !document.querySelector('#btn-raddrizza').hidden && !document.querySelector('#btn-confronta-tutti').hidden));
   await c.click('#btn-confronta-tutti');

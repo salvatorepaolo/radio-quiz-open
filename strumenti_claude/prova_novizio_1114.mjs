@@ -16,9 +16,10 @@ try {
     body: JSON.stringify({ nome: 'Nuovo Iscritto', email: 'nuovo@example.com', password: 'prova-sicura-2026', categoria: 'specializzando', privacy: true, maggiorenne: true }) })).status);   // gitleaks:allow (account di prova sul simulatore locale)
   const link = (await p.evaluate(() => fetch('/__posta').then((x) => x.text()))).match(/#\/conferma\/[\w.-]+/g)?.pop();
   ok('1 iscrizione e link di conferma', r === 200 && !!link, { r, link });
-  await p.goto(B + '/?prova&essenziale' + link); await p.waitForSelector('#pr-benvenuto:not([hidden])', { timeout: 15000 }); await p.waitForTimeout(700);
-  ok('2 benvenuto in cima con «Inizia con il primo caso»', await p.evaluate(() => document.getElementById('pr-benvenuto').getBoundingClientRect().top < 200 && document.activeElement?.id === 'pr-inizia'));
-  await p.click('#pr-inizia');
+  // 27/11: dopo la conferma si apre subito un caso di prova con la barra «Benvenuto! Il tuo primo caso»
+  await p.goto(B + '/?prova&essenziale' + link);
+  await p.waitForFunction(() => /#\/caso\//.test(location.hash) && !document.getElementById('guida-barra')?.hidden, null, { timeout: 30000 }).catch(() => {});
+  ok('2 primo accesso guidato: si apre un caso con la barra «Benvenuto! Il tuo primo caso»', await p.evaluate(() => /#\/caso\//.test(location.hash) && /Benvenuto/.test(document.getElementById('guida-barra')?.textContent || '')));
   try { await p.waitForFunction(() => /#\/caso\//.test(location.hash) && window.__dbg?.V?.img, null, { timeout: 60000 }); }
   catch (x) { console.log('stato', await p.evaluate(() => ({ h: location.hash, el: !document.getElementById('vista-elenco').hidden, btn: !!document.getElementById('btn-casuale')?.offsetParent, img: !!window.__dbg?.V?.img, dbg: !!window.__dbg }))); throw x; }
   await p.waitForTimeout(800);
@@ -60,7 +61,11 @@ try {
   ok('18 il secondo «Conferma» senza scelta conferma lo stesso', true);
   const e = await p.evaluate(() => ({ q: document.getElementById('q-titolo').textContent, caso: window.__dbg.V.caso.titolo, come: document.querySelector('#q-esito .come-punteggio')?.textContent || '', perf: /esatta/i.test(document.querySelector('#q-esito .punteggio').textContent) }));
   await p.waitForTimeout(1200);
-  ok('17 dopo la risposta: «Mostra il reperto» e «Prossimo» subito sotto il punteggio, visibili', await p.evaluate(() => { const az = document.querySelector('#q-esito .esito-azioni'); const r = az?.getBoundingClientRect(); return !!az && !!az.querySelector('#btn-prossimo') && r.top < innerHeight && r.bottom > 0; }), await p.evaluate(() => ({ az: !!document.querySelector('#q-esito .esito-azioni'), pr: document.getElementById('btn-prossimo').hidden, par: document.getElementById('btn-prossimo').parentElement?.className, top: Math.round(document.querySelector('#q-esito').getBoundingClientRect().top) })));
+  // 27/11: il primo caso arriva dal benvenuto (non dall'allenamento casuale): dopo la risposta il passo successivo è la scheda
+  // «Primo caso fatto!» sotto il punteggio; «Prossimo» compare solo nell'allenamento casuale
+  ok('17 dopo la risposta: «Mostra il reperto» e il passo successivo («Prossimo» o «Primo caso fatto!») sotto il punteggio, visibili', await p.evaluate(() => {
+    const az = document.querySelector('#q-esito .esito-azioni'), prossimo = az?.querySelector('#btn-prossimo'), card = [...document.querySelectorAll('#q-esito h3')].find((h) => /Primo caso fatto/.test(h.textContent));
+    const el = prossimo || card; if (!el) return false; const r = el.getBoundingClientRect(); return !!az && r.top < innerHeight && r.bottom > 0; }));
   ok('10 dopo la risposta: titolo intero e «Come si calcola»', e.q === e.caso && (e.perf || /Come si calcola/.test(e.come)), e);
   // visualizzatore scaricabile: esame di esempio
   await ctx.addInitScript(() => { try { localStorage.setItem('rq-cl-privacy-1', '1'); } catch {} setInterval(() => { const d = document.querySelector('#dlg-ann'); if (d?.open) d.close('no'); }, 50); });

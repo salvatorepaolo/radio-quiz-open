@@ -14,7 +14,7 @@ try {
   await a.evaluate(async () => { const d = window.__dbg, si = d.V.serie.findIndex((s) => /venosa|portale|VENOUS/i.test(s.descrizione)); if (si >= 0) await d.selezionaSerie(si, d.V.attivo); });
   await a.waitForTimeout(1000);
   await a.evaluate(() => document.querySelector('#modo-mpr').click()); await a.waitForFunction(() => document.querySelector('#mpr-stato')?.hidden, null, { timeout: 240000 }); await a.waitForTimeout(3000);
-  await a.click('#btn-cpr'); await a.waitForTimeout(500);
+  await a.evaluate(() => { document.querySelector('#menu-mpr-avanzate').open = true; }).then(() => a.click('#btn-cpr'))  /* 22/11: nel menu «⚙ Avanzate» */; await a.waitForTimeout(500);
   const vasi = await a.evaluate(() => [...document.querySelectorAll('#cpr-ia-vaso option')].map((o) => o.value));
   ok('1 vasi della segmentazione IA proposti', vasi.includes('aorta') && vasi.includes('inferior_vena_cava'), vasi);
   const esito = async () => { await a.waitForFunction(() => /Diametro massimo|iametro massimo|non riusc|Nessuna/.test(document.querySelector('#cpr-esito')?.textContent || ''), null, { timeout: 90000 }).catch(() => {}); await a.waitForTimeout(500);

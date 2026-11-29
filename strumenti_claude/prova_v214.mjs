@@ -20,8 +20,10 @@ try {
     ok(`2 ${caso}: l'editor propone il modello dell'esame`, e.scelto === atteso && e.gruppo === 'Per questo esame', e);
     await p.click('#ref-chiudi');
   }
-  const w = await p.evaluate(() => { const s = document.querySelector('#preset'); return { w: s.getBoundingClientRect().width, testo: s.options[s.selectedIndex]?.text }; });
-  ok('3 «Finestra» non tagliata (larghezza)', w.w >= 110, w);
+  // dalla barra compatta l'etichetta è «W/L…»: il controllo è che il testo scelto entri nel menu (più la freccia)
+  const w = await p.evaluate(() => { const s = document.querySelector('#preset'), cs = getComputedStyle(s), g = document.createElement('canvas').getContext('2d'); g.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const testo = s.options[s.selectedIndex]?.text || ''; return { w: Math.round(s.getBoundingClientRect().width), tw: Math.round(g.measureText(testo).width), testo }; });
+  ok('3 «Finestra» non tagliata (larghezza)', w.w >= w.tw + 18, w);
   await p.click('#btn-nitid'); await p.click('#btn-nitid'); const n = await p.evaluate(() => [window.__dbg.V.nitid, document.querySelector('#nitid-liv').textContent]);
   await p.click('#btn-nitid', { modifiers: ['Shift'] }); const n2 = await p.evaluate(() => window.__dbg.V.nitid);
   ok('4 nitidezza: 2 clic = 2, Maiusc+clic = 1', n[0] === 2 && n[1] === '2' && n2 === 1, { n, n2 });

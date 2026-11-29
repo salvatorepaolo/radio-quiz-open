@@ -16,7 +16,7 @@ try {
   await a.waitForTimeout(1000);
   await a.click('#modo-mpr'); await a.waitForFunction(() => document.querySelector('#mpr-stato')?.hidden, null, { timeout: 120000 }); await a.waitForTimeout(3000);
   ok('1 MPR aperto con la segmentazione IA', await a.evaluate(() => !!window.__dbg.MPR.ia?.geo));
-  await a.click('#btn-cpr'); await a.waitForTimeout(500);
+  await a.evaluate(() => { document.querySelector('#menu-mpr-avanzate').open = true; }).then(() => a.click('#btn-cpr'))  /* 22/11: nel menu «⚙ Avanzate» */; await a.waitForTimeout(500);
   ok('2 pulsante «Aorta (IA)» visibile', await a.evaluate(() => !document.querySelector('#cpr-aorta').hidden));
   await a.click('#cpr-aorta'); await a.waitForFunction(() => !document.querySelector('#cpr-pannello')?.hidden, null, { timeout: 60000 }).catch(() => {}); await a.waitForTimeout(1000);
   const r = await a.evaluate(() => ({ testo: document.querySelector('#cpr-testo').textContent, pannello: !document.querySelector('#cpr-pannello').hidden }));

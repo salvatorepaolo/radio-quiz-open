@@ -14,7 +14,7 @@ try {
   await a.goto(B + '/?prova#/caso/caso-tcia-034'); await a.waitForFunction(() => window.__dbg?.V?.img && window.__dbg.V.caso?.id === 'caso-tcia-034', null, { timeout: 60000 });
   await a.waitForSelector('#btn-noduli:not([hidden])', { timeout: 20000 }).catch(() => {});
   const n = await a.evaluate(() => ({ vis: !document.querySelector('#btn-noduli').hidden, n: document.querySelector('#btn-noduli .n')?.textContent, n1: window.__dbg.V.n }));
-  ok('1 TC torace con analisi: pulsante 🫁 con il numero dei noduli, 1×1', n.vis && +n.n > 0 && n.n1 === 1, n);
+  ok('1 TC torace con analisi: pulsante 🫁 con il numero dei noduli', n.vis && +n.n > 0 && n.n1 >= 1, n);
   await a.click('#btn-noduli'); await a.waitForTimeout(400);
   const righe = await a.evaluate(() => document.querySelectorAll('#nod-pannello tbody tr').length);
   ok('2 pannello con l\'elenco dei noduli', righe === +n.n, righe);

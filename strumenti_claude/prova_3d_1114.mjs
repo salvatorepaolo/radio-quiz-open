@@ -32,13 +32,13 @@ try {
   await a.waitForTimeout(800); const cs = await a.evaluate(() => window.__dbg.MPR.modulo.statoContrasto3d()); ok('4 tasto destro sul 3D: contrasto (giù = strutture meno dense)', cs.sposta < -100, cs);
   await a.screenshot({ path: `/Volumes/Caloggero/_viste/3d_${caso}_contrasto.png`, clip: { x: 0, y: 120, width: 1500, height: 830 } });
   // ritaglio: un rettangolo nella metà sinistra del 3D
-  await a.click('#mpr-taglio'); await a.waitForTimeout(300);
+  await a.evaluate(() => { document.querySelector('#menu-mpr-avanzate').open = true; }).then(() => a.click('#mpr-taglio'))  /* 22/11: nel menu «⚙ Avanzate» */; await a.waitForTimeout(300);
   const cx = r3.x + r3.width * 0.3, cy = r3.y + r3.height * 0.5;
   await a.mouse.move(cx - 80, cy - 150); await a.mouse.down(); for (const [dx, dy] of [[80, -150], [80, 150], [-80, 150], [-80, -150]]) await a.mouse.move(cx + dx, cy + dy, { steps: 8 }); await a.mouse.up();
   await a.waitForTimeout(500); await attendi(a); await a.waitForTimeout(1200);
   ok('5 ritaglio a mano libera fatto, ↶ attivo', await a.evaluate(() => window.__dbg.MPR.modulo.numeroTagli() === 1 && !document.querySelector('#mpr-taglio-annulla').disabled));
   await a.screenshot({ path: `/Volumes/Caloggero/_viste/3d_${caso}_ritaglio.png`, clip: { x: 0, y: 120, width: 1500, height: 830 } });
-  await a.click('#mpr-taglio-annulla'); await attendi(a); ok('6 ↶ annulla il ritaglio', await a.evaluate(() => window.__dbg.MPR.modulo.numeroTagli() === 0)); await a.click('#mpr-taglio');
+  await a.evaluate(() => document.querySelector('#mpr-taglio-annulla').click())  /* 22/11: nel menu «⚙ Avanzate» */; await attendi(a); ok('6 ↶ annulla il ritaglio', await a.evaluate(() => window.__dbg.MPR.modulo.numeroTagli() === 0)); await a.evaluate(() => document.querySelector('#mpr-taglio').click())  /* 22/11: nel menu «⚙ Avanzate» */;
   // punto centrale: trascina quello della vista assiale
   await a.selectOption('#mpr-preset', 'mpr'); await a.waitForTimeout(800);
   ok('7 «MPR» toglie il 3D', await a.evaluate(() => document.querySelector('#vp-3d').closest('.mpr-cella').classList.contains('nascosta-3d')));

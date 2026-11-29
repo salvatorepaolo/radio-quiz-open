@@ -22,7 +22,8 @@ try {
   await c.waitForFunction(() => window.__dbg?.V?.img && location.hash === '#/caso/locale', null, { timeout: 120000 }); await c.waitForTimeout(1500);
   const D = (f, x) => c.evaluate(f, x);
   // riquadro A: geometria per cliccare
-  const geo = async (k) => D((k) => { const cv = document.querySelector('#canvas').getBoundingClientRect(), d = window.__dbg; const r = d.V.pannelli && (() => { const R = { n: d.V.n }; return R; })(); return { x: cv.x, y: cv.y, w: cv.width, h: cv.height, n: d.V.n }; }, k);
+  // riquadro k (con la disposizione automatica il caso 110 si apre con attuale e precedente affiancati)
+  const geo = async (k) => D((k) => { const cv = document.querySelector('#canvas').getBoundingClientRect(), d = window.__dbg, r = d.rett(k); return { x: cv.x + r.x, y: cv.y + r.y, w: r.w, h: r.h, n: d.V.n }; }, k);
   // --- 1 RECIST: una sola misura salvata dopo un trascinamento
   await c.evaluate(() => document.querySelector('#barra-2d [data-tool="recist"]').click());
   let g = await geo(0); const cx = g.x + g.w / 2, cy = g.y + g.h / 2;
