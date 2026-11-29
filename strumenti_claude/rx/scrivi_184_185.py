@@ -5,7 +5,7 @@
 # i casi chiedono di descrivere i reperti e di ragionare sulla diagnosi differenziale; la lettura è di Claude.
 import json, os
 B = os.environ.get('RQ_BASE', '/Volumes/Caloggero/piattaforma-quiz/')
-AGG = '2026-11-28 22:10'
+AGG = '2026-11-28 22:50'
 FONTE = lambda s: {
     'archivio': 'Zenodo (TotalSegmentator v2), non TCIA',
     'collezione': 'TotalSegmentator dataset v2.0.1',
@@ -52,8 +52,8 @@ def c184(t, opz):
     return {
         'id': 'caso-tcia-184', 'visibile': True, 'aggiornato': AGG,
         'titolo': t('TC encefalo senza mdc: donna di 45 anni', 'Non-contrast head CT: 45-year-old woman'),
-        'titolo_interno': t("Caso reale: lesione intra-assiale frontale destra profonda di circa 4 cm, iso-lievemente iperdensa, con edema vasogenico esteso ed effetto massa; diagnosi non nota (diagnosi differenziale: linfoma, metastasi, glioma di alto grado, ematoma subacuto) — TotalSegmentator s1150",
-                            'Real case: deep right frontal intra-axial lesion of about 4 cm, iso- to slightly hyperdense, with extensive vasogenic oedema and mass effect; diagnosis unknown (differential: lymphoma, metastasis, high-grade glioma, subacute haematoma) — TotalSegmentator s1150'),
+        'titolo_interno': t("Caso reale: lesione intra-assiale frontale profonda destra di circa 4 cm, iso-lievemente iperdensa, che si estende oltre la linea mediana nel frontale sinistro (probabile ginocchio del corpo calloso), con edema vasogenico esteso ed effetto massa; diagnosi non nota (diagnosi differenziale: linfoma, metastasi, glioma di alto grado, ematoma subacuto) — TotalSegmentator s1150",
+                            'Real case: deep right frontal intra-axial lesion of about 4 cm, iso- to slightly hyperdense, extending across the midline into the left frontal lobe (probably the genu of the corpus callosum), with extensive vasogenic oedema and mass effect; diagnosis unknown (differential: lymphoma, metastasis, high-grade glioma, subacute haematoma) — TotalSegmentator s1150'),
         'distretto': 'Encefalo', 'quesito': t('lesione encefalica da caratterizzare', 'brain lesion to characterise'),
         'modalita': 'TC', 'difficolta': 'Avanzato',
         'anamnesi': t("CASO REALE da archivio pubblico. L'archivio fornisce solo età e sesso: donna di 45 anni, TC dell'encefalo senza mezzo di contrasto. Nessuna storia clinica né diagnosi disponibili: il caso chiede di descrivere bene i reperti e di ragionare come se fosse il primo esame.",
@@ -65,19 +65,24 @@ def c184(t, opz):
             {'nome': t('Conclusioni', 'Conclusions'), 'domanda': t('Qual è la conclusione?', 'What is the conclusion?'), 'singola': True},
         ],
         'opzioni': [
-            opz("Lesione rotondeggiante intra-assiale frontale destra profonda, accanto al corno frontale e verso la linea mediana, di circa 4 cm, isodensa o lievemente iperdensa rispetto al parenchima (circa 35-40 HU contro 28 della sostanza bianca)",
-                'Rounded intra-axial deep right frontal lesion, next to the frontal horn and towards the midline, about 4 cm, isodense or slightly hyperdense compared with brain parenchyma (about 35-40 HU versus 28 for white matter)',
+            opz("Lesione rotondeggiante intra-assiale frontale profonda destra, accanto al corno frontale, di circa 4 cm, isodensa o lievemente iperdensa rispetto al parenchima (circa 35-40 HU contro 28 della sostanza bianca)",
+                'Rounded intra-axial deep right frontal lesion, next to the frontal horn, about 4 cm, isodense or slightly hyperdense compared with brain parenchyma (about 35-40 HU versus 28 for white matter)',
                 True, 'principale', 0,
-                "Immagini circa 32-52 (dall'alto), più grande verso l'immagine 44. Misure di Claude, approssimative: circa 4 × 4 × 2,5-3 cm.",
-                'Images about 32-52 (from the top), largest around image 44. Claude\'s measurements, approximate: about 4 × 4 × 2.5-3 cm.'),
+                "Immagini circa 36-52 (dall'alto), più grande verso l'immagine 44. Misure di Claude, approssimative: circa 4 × 4 × 2,5-3 cm.",
+                'Images about 36-52 (from the top), largest around image 44. Claude\'s measurements, approximate: about 4 × 4 × 2.5-3 cm.'),
+            opz("Una componente con la stessa densità oltrepassa la linea mediana nel lobo frontale sinistro, davanti ai ventricoli (probabile coinvolgimento del ginocchio del corpo calloso, o seconda lesione)",
+                'A component of the same density crosses the midline into the left frontal lobe, in front of the ventricles (probable involvement of the genu of the corpus callosum, or a second lesion)',
+                True, 'secondario', 0,
+                "Si vede bene verso le immagini 42-46: oltre la linea mediana la densità è 36-42 HU contro 28-30 della sostanza bianca sinistra lontana. Una lesione che attraversa il corpo calloso «a farfalla» fa pensare soprattutto a linfoma e glioblastoma.",
+                'Best seen around images 42-46: beyond the midline the density is 36-42 HU versus 28-30 in the distant left white matter. A lesion crossing the corpus callosum in a «butterfly» pattern suggests above all lymphoma and glioblastoma.'),
             opz("Ampia ipodensità digitiforme della sostanza bianca frontale e parietale destra che risparmia la corteccia (edema vasogenico)",
                 'Extensive finger-like hypodensity of the right frontal and parietal white matter sparing the cortex (vasogenic oedema)',
                 True, 'secondario', 0),
-            opz("Effetto massa: ventricolo laterale destro compresso, solchi destri cancellati, spostamento a sinistra delle strutture mediane anteriori",
-                'Mass effect: compressed right lateral ventricle, effaced right sulci, leftward shift of the anterior midline structures',
+            opz("Effetto massa: ventricolo laterale destro compresso e solchi dell'emisfero destro cancellati; atrio del ventricolo sinistro relativamente ampio",
+                'Mass effect: compressed right lateral ventricle and effaced sulci of the right hemisphere; relatively wide atrium of the left ventricle',
                 True, 'secondario', 0,
-                "Lo spostamento va misurato sul setto pellucido o sulla falce anteriore, perpendicolare alla linea che unisce le inserzioni anteriore e posteriore della falce.",
-                'The shift should be measured at the septum pellucidum or anterior falx, perpendicular to the line joining the anterior and posterior falx attachments.'),
+                "Lo spostamento della linea mediana va misurato sul setto pellucido, perpendicolare alla linea che unisce le inserzioni anteriore e posteriore della falce: qui la falce non è calcificata e la misura è difficile.",
+                'Midline shift should be measured at the septum pellucidum, perpendicular to the line joining the anterior and posterior falx attachments: here the falx is not calcified and the measurement is difficult.'),
             opz("Ipodensità di corteccia e sostanza bianca in un territorio arterioso, con perdita della differenziazione grigio-bianca",
                 'Hypodensity of cortex and white matter in an arterial territory, with loss of grey-white differentiation',
                 False, 'distrattore', 0),
@@ -92,8 +97,8 @@ def c184(t, opz):
             opz("Meningioma: controllo fra un anno", 'Meningioma: follow-up in one year', False, 'distrattore', 1),
             opz("Ascesso certo: solo terapia antibiotica, nessun altro esame", 'Definite abscess: antibiotics only, no further tests', False, 'distrattore', 1),
         ],
-        'spiegazione': t("Davanti a una lesione con edema alla TC senza contrasto le domande sono: è dentro o fuori dal cervello? quanto è densa? che edema c'è? quanto spazio occupa? Qui la lesione è circondata da parenchima (intra-assiale), profonda, vicino al corno frontale; l'edema è digitiforme e risparmia la corteccia (vasogenico, tipico dei tumori e degli ascessi, diverso dall'edema citotossico dell'ischemia che coinvolge anche la corteccia). Una densità spontanea uguale o un po' superiore a quella della corteccia indica una lesione molto cellulata (linfoma, alcune metastasi, medulloblastoma nei bambini) oppure sangue in fase subacuta. La TC non basta: serve la RM con gadolinio (con diffusione e perfusione) per distinguere linfoma (restrizione della diffusione, impregnazione omogenea), glioblastoma (necrosi, impregnazione ad anello irregolare), metastasi (spesso multiple, alla giunzione grigio-bianca) ed ematoma. Nel sospetto di linfoma i cortisonici possono far ridurre la lesione e rendere la biopsia non diagnostica. L'effetto massa con spostamento della linea mediana va comunicato in modo urgente.",
-                         "When a lesion with oedema is seen on non-contrast CT, the questions are: is it inside or outside the brain? how dense is it? what kind of oedema? how much space does it occupy? Here the lesion is surrounded by parenchyma (intra-axial), deep, near the frontal horn; the oedema is finger-like and spares the cortex (vasogenic, typical of tumours and abscesses, unlike the cytotoxic oedema of ischaemia which also involves the cortex). Spontaneous density equal to or slightly above that of the cortex indicates a highly cellular lesion (lymphoma, some metastases, medulloblastoma in children) or blood in the subacute phase. CT is not enough: gadolinium MRI (with diffusion and perfusion) is needed to distinguish lymphoma (restricted diffusion, homogeneous enhancement), glioblastoma (necrosis, irregular ring enhancement), metastases (often multiple, at the grey-white junction) and haematoma. If lymphoma is suspected, corticosteroids can shrink the lesion and make the biopsy non-diagnostic. Mass effect with midline shift must be reported urgently."),
+        'spiegazione': t("Davanti a una lesione con edema alla TC senza contrasto le domande sono: è dentro o fuori dal cervello? quanto è densa? che edema c'è? quanto spazio occupa? Qui la lesione è circondata da parenchima (intra-assiale), profonda, vicino al corno frontale, e una sua parte sembra attraversare la linea mediana (corpo calloso); l'edema è digitiforme e risparmia la corteccia (vasogenico, tipico dei tumori e degli ascessi, diverso dall'edema citotossico dell'ischemia che coinvolge anche la corteccia). Una densità spontanea uguale o un po' superiore a quella della corteccia indica una lesione molto cellulata (linfoma, alcune metastasi, medulloblastoma nei bambini) oppure sangue in fase subacuta. La TC non basta: serve la RM con gadolinio (con diffusione e perfusione) per distinguere linfoma (restrizione della diffusione, impregnazione omogenea), glioblastoma (necrosi, impregnazione ad anello irregolare), metastasi (spesso multiple, alla giunzione grigio-bianca) ed ematoma. Nel sospetto di linfoma i cortisonici possono far ridurre la lesione e rendere la biopsia non diagnostica. Una lesione con effetto massa va comunicata in modo urgente.",
+                         "When a lesion with oedema is seen on non-contrast CT, the questions are: is it inside or outside the brain? how dense is it? what kind of oedema? how much space does it occupy? Here the lesion is surrounded by parenchyma (intra-axial), deep, near the frontal horn, and part of it seems to cross the midline (corpus callosum); the oedema is finger-like and spares the cortex (vasogenic, typical of tumours and abscesses, unlike the cytotoxic oedema of ischaemia which also involves the cortex). Spontaneous density equal to or slightly above that of the cortex indicates a highly cellular lesion (lymphoma, some metastases, medulloblastoma in children) or blood in the subacute phase. CT is not enough: gadolinium MRI (with diffusion and perfusion) is needed to distinguish lymphoma (restricted diffusion, homogeneous enhancement), glioblastoma (necrosis, irregular ring enhancement), metastases (often multiple, at the grey-white junction) and haematoma. If lymphoma is suspected, corticosteroids can shrink the lesion and make the biopsy non-diagnostic. A lesion with mass effect must be reported urgently."),
         'regola': t("Lesione con edema in TC: intra o extra-assiale, densità spontanea, tipo di edema, effetto massa; la diagnosi si fa con la RM.",
                     'Lesion with oedema on CT: intra- or extra-axial, spontaneous density, type of oedema, mass effect; the diagnosis is made with MRI.'),
         'esito_clinico': {'tipo': 'altro', 'testo': t("Diagnosi non disponibile: la collezione pubblica non fornisce storia clinica, istologia né controlli. I reperti sono una lettura di Claude, da confermare dal revisore.",
@@ -106,10 +111,10 @@ def c184(t, opz):
         'comunicazione': {
             'livello': 'urgente', 'accettabili': ['immediata'], 'destinatari': ['richiedente'],
             'parole': ['lesione', 'edema', 'effetto massa', 'RM'],
-            'motivo': t("Lesione espansiva con edema e spostamento della linea mediana: il medico che ha chiesto l'esame va avvisato in giornata per la RM e la valutazione neurochirurgica.",
-                        'Space-occupying lesion with oedema and midline shift: the requesting physician must be informed the same day for MRI and neurosurgical assessment.'),
+            'motivo': t("Lesione espansiva con edema ed effetto massa: il medico che ha chiesto l'esame va avvisato in giornata per la RM e la valutazione neurochirurgica.",
+                        'Space-occupying lesion with oedema and mass effect: the requesting physician must be informed the same day for MRI and neurosurgical assessment.'),
         },
-        'nota_docente': "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1150 (Zenodo 10047292, CC BY 4.0; meta.csv: donna di 45 anni, «ct head», Philips Ingenuity Core 128, 100 kV, patologia «unclear»), 101 fette a 1,5 mm, immagini NON modificate. La collezione non dà storia, diagnosi né esami successivi. Lettura di Claude (convenzione radiologica verificata dall'orientamento del NIfTI): lesione destra frontale profonda centrata circa a colonna 80, riga 72, fetta k 56 (immagine 44 dall'alto), 35-40 HU (bianca controlaterale circa 28-31, edema 17-22); edema vasogenico frontale e parietale destro (circa 60 mL, stima grezza); ventricolo destro compresso, atrio sinistro relativamente ampio; falce posteriore in asse, spostamento anteriore non misurato con precisione (da misurare dal revisore). Dubbi: rapporto con il corpo calloso (la lesione arriva vicino alla linea mediana), possibilità che sia un ematoma subacuto isodenso. NON ancora rivisto dal medico.",
+        'nota_docente': "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1150 (Zenodo 10047292, CC BY 4.0; meta.csv: donna di 45 anni, «ct head», Philips Ingenuity Core 128, 100 kV, patologia «unclear»), 101 fette a 1,5 mm, immagini NON modificate. La collezione non dà storia, diagnosi né esami successivi. Lettura di Claude (convenzione radiologica verificata dall'orientamento del NIfTI): lesione destra frontale profonda centrata circa a colonna 80, riga 72, fetta k 56 (immagine 44 dall'alto), 35-40 HU (bianca controlaterale circa 28-31, edema 17-22); edema vasogenico frontale e parietale destro (circa 60 mL, stima grezza); componente di 36-42 HU oltre la linea mediana nel frontale sinistro (fette k 54-62, colonne fino a circa 96; linea mediana della teca a colonna 86): probabile ginocchio del corpo calloso o seconda lesione; in alcune sezioni (k 66) centro un po' meno denso; ventricolo destro compresso, atrio sinistro relativamente ampio; falce non calcificata, spostamento della linea mediana non misurabile con certezza (verificato il 28/11 sera: tolta dalle risposte). Dubbi: corpo calloso o seconda lesione, possibilità che sia un ematoma subacuto isodenso. NON ancora rivisto dal medico.",
     }
 
 
@@ -117,8 +122,8 @@ def c185(t, opz):
     return {
         'id': 'caso-tcia-185', 'visibile': True, 'aggiornato': AGG,
         'titolo': t('TC encefalo senza mdc: uomo di 87 anni', 'Non-contrast head CT: 87-year-old man'),
-        'titolo_interno': t("Caso reale: esiti di craniotomia frontale destra con area ipodensa frontale destra (cavità o edema), componente iperdensa ematica (circa 60-70 HU, 3 mL) al margine mediale e piccola raccolta iperdensa sotto il lembo osseo; atrofia e leucoaraiosi; diagnosi e intervento non noti — TotalSegmentator s1409",
-                            'Real case: right frontal craniotomy with a right frontal hypodense area (cavity or oedema), a hyperdense haemorrhagic component (about 60-70 HU, 3 mL) at its medial margin and a small hyperdense collection under the bone flap; atrophy and leukoaraiosis; diagnosis and operation unknown — TotalSegmentator s1409'),
+        'titolo_interno': t("Caso reale: esiti di craniotomia frontale destra con area ipodensa frontale destra (cavità o edema), componente iperdensa ematica (circa 60-70 HU, 3 mL) al margine mediale, a ridosso della falce, e piccola raccolta iperdensa sotto il lembo osseo; atrofia e leucoaraiosi; diagnosi e intervento non noti — TotalSegmentator s1409",
+                            'Real case: right frontal craniotomy with a right frontal hypodense area (cavity or oedema), a hyperdense haemorrhagic component (about 60-70 HU, 3 mL) at its medial margin, against the falx, and a small hyperdense collection under the bone flap; atrophy and leukoaraiosis; diagnosis and operation unknown — TotalSegmentator s1409'),
         'distretto': 'Encefalo', 'quesito': t('controllo dopo intervento neurochirurgico', 'follow-up after neurosurgery'),
         'modalita': 'TC', 'difficolta': 'Avanzato',
         'anamnesi': t("CASO REALE da archivio pubblico. L'archivio fornisce solo età e sesso: uomo di 87 anni, TC dell'encefalo senza mezzo di contrasto. Nessuna storia clinica né diagnosi disponibili: il caso chiede di riconoscere che cosa è stato fatto prima di questo esame e di descrivere i reperti con l'ordine di una TC postoperatoria.",
@@ -138,11 +143,11 @@ def c185(t, opz):
             opz("Area ipodensa frontale destra sotto la craniotomia (circa 10-20 HU: cavità chirurgica o edema/encefalomalacia)",
                 'Hypodense right frontal area under the craniotomy (about 10-20 HU: surgical cavity or oedema/encephalomalacia)',
                 True, 'secondario', 0),
-            opz("Componente iperdensa (circa 60-70 HU, circa 3 × 1,5 × 3 cm) al margine mediale dell'area ipodensa, parasagittale, vicino al corno frontale destro: sangue",
-                'Hyperdense component (about 60-70 HU, about 3 × 1.5 × 3 cm) at the medial margin of the hypodense area, parasagittal, near the right frontal horn: blood',
+            opz("Componente iperdensa (circa 60-70 HU, circa 3 × 1,5 × 3 cm) al margine mediale dell'area ipodensa, a ridosso della falce e davanti al corno frontale destro: sangue",
+                'Hyperdense component (about 60-70 HU, about 3 × 1.5 × 3 cm) at the medial margin of the hypodense area, against the falx and in front of the right frontal horn: blood',
                 True, 'secondario', 0,
-                "Immagini circa 27-47, più evidente verso l'immagine 38.",
-                'Images about 27-47, clearest around image 38.'),
+                "Immagini circa 26-46, più evidente verso l'immagine 38.",
+                'Images about 26-46, clearest around image 38.'),
             opz("Sottile raccolta extra-assiale iperdensa sotto il lembo osseo e tumefazione dei tessuti molli del cuoio capelluto",
                 'Thin hyperdense extra-axial collection under the bone flap and scalp soft-tissue swelling',
                 True, 'secondario', 0),
@@ -166,7 +171,7 @@ def c185(t, opz):
         'fonte': FONTE('s1409'),
         'serie_iniziale': 0, 'riquadri': 1, 'checklist': 'obbligatoria',
         'vista': {'serie': 0, 'idx': 38, 'wc': 40, 'ww': 80, 'zoom': 1, 'panX': 0, 'panY': 0,
-                  'segno': {'a': {'x': 59, 'y': 41}, 'b': {'x': 59, 'y': 58}},
+                  'segno': {'a': {'x': 59, 'y': 41}, 'b': {'x': 59, 'y': 54}},
                   'nota': t('Componente iperdensa al margine mediale dell\'area ipodensa frontale destra', 'Hyperdense component at the medial margin of the right frontal hypodense area')},
         'comunicazione': {
             'livello': 'urgente', 'accettabili': ['immediata'], 'destinatari': ['richiedente'],
@@ -174,7 +179,7 @@ def c185(t, opz):
             'motivo': t("Sangue nel letto chirurgico dopo craniotomia: il neurochirurgo deve saperlo in giornata per confrontarlo con il decorso atteso.",
                         'Blood in the surgical bed after craniotomy: the neurosurgeon must know the same day to compare it with the expected course.'),
         },
-        'nota_docente': "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1409 (Zenodo 10047292, CC BY 4.0; meta.csv: uomo di 87 anni, «ct head», Siemens Somatom Definition Edge, test set), 105 fette a 1,5 mm, orientamento obliquo conservato, immagini NON modificate. La collezione non dà storia, diagnosi né esami precedenti. Lettura di Claude (convenzione radiologica verificata): craniotomia frontale destra con linee di taglio e foro di trapano; area ipodensa frontale destra 10-20 HU (cavità o edema; la stima di 54 mL include probabilmente parte del ventricolo); componente iperdensa 61 HU in media (fino a 70), 3,3 mL, AP 33 mm, LL 15 mm, CC 30 mm, parasagittale accanto al corno frontale destro (k 58-78); raccolta iperdensa 68-75 HU sotto il lembo (circa 10 mm alla fetta k 76, immagine 28); senza mezzo di contrasto (seno sagittale circa 60-70 HU); atrofia, leucoaraiosi; falce in asse. Dubbi: se l'area ipodensa sia cavità o edema; se la raccolta sotto il lembo sia epidurale o subdurale; tempo dall'intervento ignoto. NON ancora rivisto dal medico.",
+        'nota_docente': "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1409 (Zenodo 10047292, CC BY 4.0; meta.csv: uomo di 87 anni, «ct head», Siemens Somatom Definition Edge, test set), 105 fette a 1,5 mm, orientamento obliquo conservato, immagini NON modificate. La collezione non dà storia, diagnosi né esami precedenti. Lettura di Claude (convenzione radiologica verificata): craniotomia frontale destra con linee di taglio e foro di trapano; area ipodensa frontale destra 10-20 HU (cavità o edema; la stima di 54 mL include probabilmente parte del ventricolo); componente iperdensa 61 HU in media (fino a 70), 3,3 mL, AP 33 mm, LL 15 mm, CC 30 mm, sulla linea mediana o subito a destra, a ridosso della falce (colonne 56-62, falce a colonna 59 sopra i ventricoli), davanti al corno frontale destro (k 58-78): da distinguere dal sangue lungo la falce o nel setto; raccolta iperdensa 68-75 HU sotto il lembo (circa 10 mm alla fetta k 76, immagine 28); senza mezzo di contrasto (seno sagittale circa 60-70 HU); atrofia, leucoaraiosi; falce in asse. Dubbi: se l'area ipodensa sia cavità o edema; se la raccolta sotto il lembo sia epidurale o subdurale; tempo dall'intervento ignoto. NON ancora rivisto dal medico.",
     }
 
 

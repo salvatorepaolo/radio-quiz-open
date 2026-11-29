@@ -788,6 +788,7 @@ export function voceRegistro(io, azione, r = {}) {
   if (Object.keys(esclusi).length) v.esclusi = esclusi;
   if (Array.isArray(r?.checklist)) v.checklist = CHECKLIST_ANON.filter((x) => r.checklist.includes(x));
   if (r?.esito) v.esito = r.esito === 'ok' ? 'ok' : 'problemi';
+  if (r?.origine === 'pacs') v.origine = 'pacs';   // immagini importate dal PACS (on premise)
   if (Array.isArray(r?.problemi) && r.problemi.length) v.problemi = r.problemi.slice(0, 20).map((x) => pulisciTesto(x, 120));
   return v;
 }
@@ -1297,7 +1298,8 @@ export async function gestisci(req, cfg) {
   const IST = istanzaDi(cfg), AZIENDA = IST.modo === 'azienda';
   // tipo di istanza, pubblico: la pagina si adatta prima dell'accesso (iscrizione, nome dell'azienda)
   if (parti[1] === 'istanza' && metodo === 'GET') return json(200, { ...IST, ...(cfg.google?.id ? { google: true } : {}), ...(cfg.linkedin?.id ? { linkedin: true } : {}),
-    ...(cfg.ldap ? { ad: { etichetta: String(cfg.ldap.etichetta || 'Account aziendale').slice(0, 80), esempio: String(cfg.ldap.esempio || '').slice(0, 80) } } : {}) }, { 'cache-control': 'public, max-age=300' });
+    ...(cfg.ldap ? { ad: { etichetta: String(cfg.ldap.etichetta || 'Account aziendale').slice(0, 80), esempio: String(cfg.ldap.esempio || '').slice(0, 80) } } : {}),
+    ...(cfg.pacs ? { pacs: { etichetta: String(cfg.pacs.etichetta || 'PACS').slice(0, 80) } } : {}) }, { 'cache-control': 'public, max-age=300' });
   // esito del lavoro di creazione di una piattaforma (AWS CodeBuild, crea-tenant.sh): senza sessione, autorizzato dal
   // gettone monouso consegnato all'avvio (se ne conserva solo l'impronta, scade dopo 3 ore)
   if (parti[1] === 'tenant' && parti[3] === 'esito' && metodo === 'POST' && !AZIENDA && M.leggiAzienda) {

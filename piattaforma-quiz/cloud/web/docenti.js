@@ -9,12 +9,15 @@ export const NOMI_APP = ["$", "ADMIN", "AN", "AUTORE", "AZIENDA", "ELENCO", "ESA
 // ---------------------------------------------------------------- nuovo caso (docenti)
 // Il file originale viene letto e anonimizzato nel browser; si invia solo la copia anonima.
 let NC;   // valore in avvio()
+let modPacs = null;   // 29/11: importazione dal PACS (pacs.js), solo on premise con PACS configurato
+const pacs = () => (modPacs ||= import('./pacs.js'));
 let modOcr = null;   // Fase 2: OCR nel browser (ocr.js + lib/ocr), scaricato solo quando serve
 const leggiOcr = async (img) => (await (modOcr ||= import('./ocr.js'))).leggi(img);
 function stato(html, tipo = '') { const el = A.$('#nc-stato'); el.hidden = false; el.className = 'stato ' + tipo; el.innerHTML = html; }
 async function apriNuovo({ aggiungi = null, proposta = false } = {}) {
   if (NC.occupato) return;
-  NC.file = []; NC.serie = []; NC.vietate = new Set(); NC.aggiungiA = aggiungi; NC.proposta = proposta;
+  NC.file = []; NC.serie = []; NC.vietate = new Set(); NC.aggiungiA = aggiungi; NC.proposta = proposta; NC.origine = '';
+  preparaPacs(proposta);
   A.$('#nc-proposta').hidden = !proposta; A.$('#nc-id-riga').hidden = proposta; A.$('#nc-intro-proposta').hidden = !proposta;
   A.$('#nc-vetrino').hidden = !aggiungi || proposta; A.$('#nc-vt-esame').hidden = true; A.$('#nc-vt-file').value = ''; A.$('#nc-vt-cartella').value = ''; NC.vt = null;
   if (proposta) {
@@ -176,7 +179,54 @@ function registroCaricamento(serie) {
     file: serie.reduce((n, s) => n + s.voci.length, 0), serie: serie.length, esclusi: NC.esclusi || {},
     coperte: serie.filter((s) => s.zone?.length && s.sceltaTesto === 'oscura').length,
     lasciate: serie.filter((s) => s.zone?.length && s.sceltaTesto === 'ok').length,
-    ocr: serie.reduce((n, s) => n + (s.ocr?.length || 0), 0) };
+    ocr: serie.reduce((n, s) => n + (s.ocr?.length || 0), 0), ...(NC.origine ? { origine: NC.origine } : {}) };
+}
+// ---- importazione dal PACS (on premise): ricerca per codice paziente o accettazione, scelta di studio e serie,
+// scaricamento nel browser e poi lo stesso percorso dei file dal disco (analizzaFile). I dati letti restano solo a schermo.
+async function preparaPacs(proposta) {
+  const box = A.$('#nc-pacs'); if (!box) return;
+  box.hidden = true; A.$('#pacs-studi').innerHTML = ''; A.$('#pacs-serie').innerHTML = ''; A.$('#pacs-stato').textContent = '';
+  if (proposta) return;
+  if (NC.istanza === undefined) NC.istanza = await fetch('/api/istanza', { credentials: 'same-origin' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (!NC.istanza?.pacs) return;
+  A.qsAll('.pacs-etichetta').forEach((e) => { e.textContent = NC.istanza.pacs.etichetta || 'PACS'; });
+  box.hidden = false;
+}
+const statoPacs = (t, tipo = '') => { const e = A.$('#pacs-stato'); e.className = 'small ' + (tipo || 'muted'); e.innerHTML = t; };
+async function cercaPacs() {
+  A.$('#pacs-studi').innerHTML = ''; A.$('#pacs-serie').innerHTML = '';
+  statoPacs('Cerco nel PACS…');
+  try {
+    const studi = await (await pacs()).cercaStudi({ paziente: A.$('#pacs-paziente').value, accettazione: A.$('#pacs-acc').value, dal: A.$('#pacs-dal').value, al: A.$('#pacs-al').value, metodica: A.$('#pacs-met').value });
+    if (!studi.length) return statoPacs('Nessuno studio trovato.');
+    statoPacs(`${studi.length} ${studi.length === 1 ? 'studio' : 'studi'}: scegli quello da usare.`);
+    A.$('#pacs-studi').innerHTML = `<table class="tab small pacs-tab"><thead><tr><th>Data</th><th>Metodiche</th><th>Descrizione</th><th>Serie</th><th></th></tr></thead><tbody>${studi.map((s, i) =>
+      `<tr><td>${A.esc(s.data)}</td><td>${A.esc(s.metodiche)}</td><td>${A.esc(s.descrizione)}</td><td>${s.serie ?? ''}</td><td><button type="button" class="ghost pacs-studio" data-i="${i}">Apri</button></td></tr>`).join('')}</tbody></table>`;
+    A.qsAll('.pacs-studio').forEach((b) => b.onclick = () => apriStudioPacs(studi[+b.dataset.i]));
+  } catch (e) { statoPacs(A.esc(e.message), 'ko'); }
+}
+async function apriStudioPacs(studio) {
+  statoPacs('Leggo le serie…');
+  try {
+    const serie = await (await pacs()).elencoSerie(studio.uid);
+    A.$('#pacs-serie').innerHTML = `<p class="small"><b>${A.esc(studio.data)} · ${A.esc(studio.descrizione || studio.metodiche)}</b>: scegli le serie.</p>
+      <div class="pacs-serie-lista">${serie.map((s, i) => `<label class="spunta"><input type="checkbox" class="pacs-s" data-i="${i}" ${/^(SR|PR|KO|OT|DOC)$/.test(s.metodica) ? '' : 'checked'}> <span>${s.numero ? s.numero + ' · ' : ''}${A.esc(s.descrizione || 'serie')} <small class="muted">${A.esc(s.metodica)}${s.immagini ? ' · ' + s.immagini + ' immagini' : ''}</small></span></label>`).join('')}</div>
+      <button type="button" class="primary" id="pacs-importa">Importa le serie scelte</button>`;
+    statoPacs('Referti strutturati, presentazioni e documenti (SR, PR, KO, DOC) sono esclusi: non contengono immagini da usare.');
+    A.$('#pacs-importa').onclick = async () => {
+      const scelte = [...A.qsAll('.pacs-s')].filter((c) => c.checked).map((c) => serie[+c.dataset.i].uid);
+      if (!scelte.length) return statoPacs('Scegli almeno una serie.', 'ko');
+      A.$('#pacs-importa').disabled = true;
+      try {
+        const file = await (await pacs()).scaricaSerie(studio.uid, scelte, { avanza: (n, tot) => { if (n % 5 === 0 || n === tot) statoPacs(`Scarico dal PACS: <b>${n} / ${tot}</b> immagini${A.barra(n / tot)}`); } });
+        statoPacs(`Scaricate ${file.length} immagini: ora l'anonimizzazione, come per i file dal disco.`, 'ok');
+        for (const id of ['#pacs-paziente', '#pacs-acc']) A.$(id).value = '';   // il codice del paziente non resta nella pagina
+        A.$('#pacs-studi').innerHTML = ''; A.$('#pacs-serie').innerHTML = '';
+        await analizzaFile(file);
+        NC.origine = 'pacs';
+      } catch (e) { statoPacs(A.esc(e.message), 'ko'); A.$('#pacs-importa') && (A.$('#pacs-importa').disabled = false); }
+    };
+  } catch (e) { statoPacs(A.esc(e.message), 'ko'); }
 }
 async function caricaCaso({ id, titolo, serie }, conto) {
   const { analizza, anonimizza, verifica, paroleVietate, dividiSerie, controllaIntestazione } = await A.modAnon();
@@ -1004,13 +1054,15 @@ export function avvio() {
     const files = []; for (const v of voci) await leggiVoce(v, files);
     const tutti = files.length ? files : [...e.dataTransfer.files];
     if (NC.aggiungiA && !NC.proposta && tutti.some((f) => EST_VT_PANN.test(f.name))) { esaminaVetrino(tutti); return; }
-    analizzaFile(tutti);
+    NC.origine = ''; analizzaFile(tutti);
   });
   A.$('#nc-vt-file').addEventListener('change', (e) => esaminaVetrino([...e.target.files]));
   A.$('#nc-vt-cartella').addEventListener('change', (e) => esaminaVetrino([...e.target.files]));
   A.$('#nc-vt-carica').addEventListener('click', () => caricaVetrino());
-  A.$('#nc-cartella').addEventListener('change', (e) => analizzaFile([...e.target.files]));
-  A.$('#nc-file').addEventListener('change', (e) => analizzaFile([...e.target.files]));
+  A.$('#nc-cartella').addEventListener('change', (e) => { NC.origine = ''; analizzaFile([...e.target.files]); });
+  A.$('#pacs-cerca')?.addEventListener('click', () => cercaPacs());
+  ['#pacs-paziente', '#pacs-acc'].forEach((x) => A.$(x)?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); cercaPacs(); } }));
+  A.$('#nc-file').addEventListener('change', (e) => { NC.origine = ''; analizzaFile([...e.target.files]); });
   A.$('#nc-carica').addEventListener('click', async () => {
     if (NC.occupato) return;
     const id = A.$('#nc-id').value.trim();

@@ -321,7 +321,10 @@ def extra(id_caso, i, s, device, rifai=False):
                 # 28/11: segmenti di Couinaud per l'atlante del corpo (stessa griglia ridotta delle etichette)
                 with gzip.open(os.path.join(dest, cartella + ".fs.gz"), "wb", compresslevel=9) as f:
                     f.write(np.ascontiguousarray(np.where(a[:, ::2, ::2] <= 8, a[:, ::2, ::2], 0).astype(np.uint8)).tobytes())
-                geo["segmenti_fegato"] = cartella + ".fs.gz"
+                _fe = lab == inv.get("liver", -1); _r = np.where(a[:, ::2, ::2] <= 8, a[:, ::2, ::2], 0)
+                _cop = float((_fe & (_r > 0)).sum() / max(1, _fe.sum())); geo["segmenti_fegato_copertura"] = round(_cop, 3)
+                if _cop >= 0.85: geo["segmenti_fegato"] = cartella + ".fs.gz"
+                else: geo.pop("segmenti_fegato", None); geo["segmenti_fegato_scartati"] = f"copertura del fegato {_cop:.0%}"
             elif compito == "liver_lesions":
                 m = a == cm["liver_lesions"]; metti(m, "liver_lesions")
                 comp = componenti(m, sp, 30)[:15]

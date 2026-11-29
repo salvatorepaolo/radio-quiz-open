@@ -46,6 +46,19 @@ del computer dell'ospedale (`nome.cognome`, `nome.cognome@dominio` o `DOMINIO\no
 - Esempio: `AD_BASE_DN=DC=ospedale,DC=local`, `AD_SUFFISSO_UPN=ospedale.local`,
   `AD_GRUPPO_SPECIALIZZANDI=CN=Quiz-Specializzandi,OU=Gruppi,DC=ospedale,DC=local`.
 
+## PACS dell'ospedale (facoltativo)
+Con `PACS_URL` (base DICOMweb del PACS: Orthanc, dcm4chee, Synapse, Carestream e gli altri che parlano DICOMweb) nella
+pagina «Nuovo caso» compare **«Importa dal PACS»**, solo per i docenti autori dei casi:
+1. ricerca per **codice paziente** o **numero di accettazione** (con date e metodica facoltative): niente ricerche per nome;
+2. scelta dello studio e delle serie (referti strutturati, presentazioni e documenti esclusi in partenza);
+3. le immagini arrivano **originali solo nel browser del docente** e passano dallo stesso percorso dei file dal disco:
+   anonimizzazione con lista bianca, OCR, checklist, bozza «da controllare», controllo prima della pubblicazione;
+   nel registro dei caricamenti la voce porta «origine: pacs».
+Il server fa solo da tramite (le credenziali del PACS restano sul server, il browser non le vede): accetta solo richieste
+GET di ricerca (QIDO-RS) e recupero di singole immagini (WADO-RS), con filtri ammessi; non salva e non registra le
+immagini originali né i dati letti. Variabili: `PACS_URL`, `PACS_UTENTE`/`PACS_PASSWORD` (Basic) o `PACS_TOKEN` (Bearer),
+`PACS_CA` (CA interna, in `/dati`), `PACS_ETICHETTA`, `PACS_TIMEOUT_MS` (60000). Sul PACS basta un utente in sola lettura.
+
 ## Backup e ripristino
 I dati stanno in due volumi di Docker: `pgdati` (PostgreSQL) e `quizdati` (`/dati`: casi, backup, certificati).
 - Database: backup giornaliero JSON in `/dati/backup/`; in più si consiglia `pg_dump` dal servizio `db`:
@@ -71,9 +84,8 @@ Il server non parte senza `SEGRETO` lungo e senza codice dell'amministratore.
 installazione di sistema) e prova pagina e intestazioni, accesso, caricamento firmato (firme alterate o scadute e percorsi
 fuori cartella rifiutati), guardia delle immagini con Range, Fase 2, risposte degli studenti, riavvio senza perdita di dati,
 eliminazione dei casi e backup; Active Directory contro un AD finto (gruppi annidati, ruoli, utenti senza gruppo, password
-sbagliate o vuote, account disattivati, controller irraggiungibile). Gira anche dentro `cloud/test/esegui.sh`, quindi prima di ogni pubblicazione.
+sbagliate o vuote, account disattivati, controller irraggiungibile); PACS contro un PACS DICOMweb finto (solo autori, solo richieste ammesse, credenziali mai al
+browser, importazione completa nel browser senza dati del paziente sul disco, PACS spento). Gira anche dentro `cloud/test/esegui.sh`, quindi prima di ogni pubblicazione.
 
 ## Da fare
-- Collegamento con il PACS (DICOMweb: ricerca QIDO-RS e recupero WADO-RS) nel browser del docente, con la stessa
-  anonimizzazione, la checklist e l'OCR.
-- Prova dell'immagine Docker su un server vero (qui non c'è Docker).
+- Prova con un Active Directory e un PACS veri dell'ospedale (qui: AD e PACS finti nei test, Docker provato su Colima).

@@ -7,7 +7,7 @@ RUN cd onprem && npm ci --omit=dev --no-audit --no-fund && npm cache clean --for
 COPY cloud/api ./cloud/api
 COPY cloud/lib/stack.mjs ./cloud/lib/stack.mjs
 COPY cloud/web ./cloud/web
-COPY onprem/server.mjs onprem/magazzino-pg.mjs onprem/ad.mjs onprem/prova-installazione.mjs ./onprem/
+COPY onprem/server.mjs onprem/magazzino-pg.mjs onprem/ad.mjs onprem/pacs.mjs onprem/prova-installazione.mjs ./onprem/
 # permessi dei file indipendenti da quelli della copia di lavoro (solo lettura per tutti, scrittura solo in /dati)
 RUN chmod -R a+rX,go-w /app && mkdir -p /dati/casi /dati/backup && chown -R node:node /dati
 ENV NODE_ENV=production PORTA=8080 CARTELLA_CASI=/dati/casi CARTELLA_BACKUP=/dati/backup

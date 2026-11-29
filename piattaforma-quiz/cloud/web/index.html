@@ -1298,6 +1298,19 @@
     <label class="campo">Cosa mostra l'esame <span class="muted small">(reperti, diagnosi, esito se noto; lo legge solo il docente)</span><textarea id="nc-p-descrizione" rows="4" maxlength="4000"></textarea></label>
     <label class="spunta"><input type="checkbox" id="nc-p-dich"> <span>Dichiaro di avere titolo a condividere questo esame per la formazione, con l'autorizzazione della struttura, e che immagini e testi <b>non contengono</b> dati che permettano di riconoscere il paziente, la struttura o i medici.</span></label>
   </fieldset>
+  <details id="nc-pacs" class="nc-pacs" hidden>
+    <summary><b>📡 Importa dal <span class="pacs-etichetta">PACS</span></b> <small class="muted">gli esami arrivano originali solo su questo computer e si anonimizzano come i file</small></summary>
+    <div class="riga pacs-cerca">
+      <input id="pacs-paziente" placeholder="Codice paziente" maxlength="64" autocomplete="off" spellcheck="false">
+      <input id="pacs-acc" placeholder="Numero di accettazione" maxlength="64" autocomplete="off" spellcheck="false">
+      <label class="small">dal <input id="pacs-dal" type="date"></label><label class="small">al <input id="pacs-al" type="date"></label>
+      <select id="pacs-met" aria-label="Metodica"><option value="">Tutte le metodiche</option><option value="CT">TC</option><option value="MR">RM</option><option value="CR">RX (CR)</option><option value="DX">RX (DX)</option><option value="MG">Mammografia</option><option value="US">Ecografia</option><option value="PT">PET</option><option value="NM">Medicina nucleare</option><option value="XA">Angiografia</option></select>
+      <button id="pacs-cerca" class="primary" type="button">Cerca</button>
+    </div>
+    <div id="pacs-studi"></div>
+    <div id="pacs-serie"></div>
+    <p id="pacs-stato" class="small muted"></p>
+  </details>
   <div id="nc-zona" class="zona">
     <p><b>Trascina qui la cartella dell'esame</b> oppure</p>
     <div class="riga centro">

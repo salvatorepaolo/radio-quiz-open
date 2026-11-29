@@ -25,7 +25,7 @@ def una(id_caso, s, device, rifai=False):
     geo = json.load(open(pj))
     if "fegato_segmenti" not in geo.get("analisi", {}):
         return "senza fegato"
-    if geo.get("segmenti_fegato") and os.path.exists(pf) and not rifai:
+    if (geo.get("segmenti_fegato") or geo.get("segmenti_fegato_scartati")) and os.path.exists(pf) and not rifai:
         return "già fatto"
     W, H, N = geo["dim"]
     img, motivo = S.volume(id_caso, s)
@@ -43,10 +43,18 @@ def una(id_caso, s, device, rifai=False):
     r = np.where(r <= 8, r, 0).astype(np.uint8)
     with gzip.open(pf, "wb", compresslevel=9) as f:
         f.write(np.ascontiguousarray(r).tobytes())
-    geo["segmenti_fegato"] = cart + ".fs.gz"
+    # 29/11: quanta parte del fegato (etichetta della segmentazione principale) ha un segmento; sotto l'85% (TC del torace
+    # o senza contrasto, fegato tagliato) il modello lascia scoperte zone intere: i segmenti non si offrono
+    lab = np.frombuffer(gzip.open(pj[:-5] + ".lab.gz").read(), np.uint8).reshape(N, H, W)
+    inv = {v: int(k) for k, v in geo["etichette"].items()}
+    fegato = lab == inv.get("liver", -1)
+    cop = float((fegato & (r > 0)).sum() / max(1, fegato.sum()))
+    geo["segmenti_fegato_copertura"] = round(cop, 3)
+    if cop >= 0.85: geo["segmenti_fegato"] = cart + ".fs.gz"; geo.pop("segmenti_fegato_scartati", None)
+    else: geo.pop("segmenti_fegato", None); geo["segmenti_fegato_scartati"] = f"copertura del fegato {cop:.0%}"
     json.dump(geo, open(pj, "w"), ensure_ascii=False)
     pres = sorted(int(x) for x in np.unique(r) if x)
-    return f"ok in {time.time() - t:.0f} s, segmenti {pres}"
+    return f"ok in {time.time() - t:.0f} s, segmenti {pres}, copertura {cop:.0%}{'' if cop >= 0.85 else ' → scartati'}"
 
 
 def main():

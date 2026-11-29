@@ -1,9 +1,9 @@
 {
  "id": "caso-tcia-185",
  "visibile": true,
- "aggiornato": "2026-11-28 22:10",
+ "aggiornato": "2026-11-28 22:50",
  "titolo": "TC encefalo senza mdc: uomo di 87 anni",
- "titolo_interno": "Caso reale: esiti di craniotomia frontale destra con area ipodensa frontale destra (cavità o edema), componente iperdensa ematica (circa 60-70 HU, 3 mL) al margine mediale e piccola raccolta iperdensa sotto il lembo osseo; atrofia e leucoaraiosi; diagnosi e intervento non noti — TotalSegmentator s1409",
+ "titolo_interno": "Caso reale: esiti di craniotomia frontale destra con area ipodensa frontale destra (cavità o edema), componente iperdensa ematica (circa 60-70 HU, 3 mL) al margine mediale, a ridosso della falce, e piccola raccolta iperdensa sotto il lembo osseo; atrofia e leucoaraiosi; diagnosi e intervento non noti — TotalSegmentator s1409",
  "distretto": "Encefalo",
  "quesito": "controllo dopo intervento neurochirurgico",
  "modalita": "TC",
@@ -36,11 +36,11 @@
    "sezione": 0
   },
   {
-   "testo": "Componente iperdensa (circa 60-70 HU, circa 3 × 1,5 × 3 cm) al margine mediale dell'area ipodensa, parasagittale, vicino al corno frontale destro: sangue",
+   "testo": "Componente iperdensa (circa 60-70 HU, circa 3 × 1,5 × 3 cm) al margine mediale dell'area ipodensa, a ridosso della falce e davanti al corno frontale destro: sangue",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Immagini circa 27-47, più evidente verso l'immagine 38."
+   "nota": "Immagini circa 26-46, più evidente verso l'immagine 38."
   },
   {
    "testo": "Sottile raccolta extra-assiale iperdensa sotto il lembo osseo e tumefazione dei tessuti molli del cuoio capelluto",
@@ -120,7 +120,7 @@
    },
    "b": {
     "x": 59,
-    "y": 58
+    "y": 54
    }
   },
   "nota": "Componente iperdensa al margine mediale dell'area ipodensa frontale destra"
@@ -141,5 +141,5 @@
   ],
   "motivo": "Sangue nel letto chirurgico dopo craniotomia: il neurochirurgo deve saperlo in giornata per confrontarlo con il decorso atteso."
  },
- "nota_docente": "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1409 (Zenodo 10047292, CC BY 4.0; meta.csv: uomo di 87 anni, «ct head», Siemens Somatom Definition Edge, test set), 105 fette a 1,5 mm, orientamento obliquo conservato, immagini NON modificate. La collezione non dà storia, diagnosi né esami precedenti. Lettura di Claude (convenzione radiologica verificata): craniotomia frontale destra con linee di taglio e foro di trapano; area ipodensa frontale destra 10-20 HU (cavità o edema; la stima di 54 mL include probabilmente parte del ventricolo); componente iperdensa 61 HU in media (fino a 70), 3,3 mL, AP 33 mm, LL 15 mm, CC 30 mm, parasagittale accanto al corno frontale destro (k 58-78); raccolta iperdensa 68-75 HU sotto il lembo (circa 10 mm alla fetta k 76, immagine 28); senza mezzo di contrasto (seno sagittale circa 60-70 HU); atrofia, leucoaraiosi; falce in asse. Dubbi: se l'area ipodensa sia cavità o edema; se la raccolta sotto il lembo sia epidurale o subdurale; tempo dall'intervento ignoto. NON ancora rivisto dal medico."
+ "nota_docente": "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1409 (Zenodo 10047292, CC BY 4.0; meta.csv: uomo di 87 anni, «ct head», Siemens Somatom Definition Edge, test set), 105 fette a 1,5 mm, orientamento obliquo conservato, immagini NON modificate. La collezione non dà storia, diagnosi né esami precedenti. Lettura di Claude (convenzione radiologica verificata): craniotomia frontale destra con linee di taglio e foro di trapano; area ipodensa frontale destra 10-20 HU (cavità o edema; la stima di 54 mL include probabilmente parte del ventricolo); componente iperdensa 61 HU in media (fino a 70), 3,3 mL, AP 33 mm, LL 15 mm, CC 30 mm, sulla linea mediana o subito a destra, a ridosso della falce (colonne 56-62, falce a colonna 59 sopra i ventricoli), davanti al corno frontale destro (k 58-78): da distinguere dal sangue lungo la falce o nel setto; raccolta iperdensa 68-75 HU sotto il lembo (circa 10 mm alla fetta k 76, immagine 28); senza mezzo di contrasto (seno sagittale circa 60-70 HU); atrofia, leucoaraiosi; falce in asse. Dubbi: se l'area ipodensa sia cavità o edema; se la raccolta sotto il lembo sia epidurale o subdurale; tempo dall'intervento ignoto. NON ancora rivisto dal medico."
 }

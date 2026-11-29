@@ -10748,10 +10748,10 @@
    ]
   },
   "soloPrincipale": {
-   "p": 25,
+   "p": 20,
    "ok": false,
    "sez": [
-    33,
+    25,
     0
    ]
   },
@@ -10759,7 +10759,7 @@
    "p": 0,
    "ok": false,
    "sez": [
-    0,
+    25,
     0
    ]
   },
@@ -10772,23 +10772,23 @@
    ]
   },
   "conDistrattore": {
-   "p": 75,
+   "p": 80,
    "ok": false,
    "sez": [
-    67,
+    75,
     100
    ]
   },
   "refertoGiusto": {
    "p": 100,
-   "citati": 4,
-   "attesi": 4,
+   "citati": 5,
+   "attesi": 5,
    "errori": 0
   },
   "refertoSbagliato": {
    "p": 0,
    "citati": 1,
-   "attesi": 4,
+   "attesi": 5,
    "errori": 6
   },
   "comGiusta": 100,

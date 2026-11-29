@@ -8,6 +8,7 @@
 !onprem/server.mjs
 !onprem/magazzino-pg.mjs
 !onprem/ad.mjs
+!onprem/pacs.mjs
 !onprem/prova-installazione.mjs
 cloud/web/**/*.bak*
 cloud/web/backup_vista

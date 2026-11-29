@@ -2973,3 +2973,9 @@ button.on small{color:inherit!important;opacity:.9}
 
 /* 28/11: scelta del modello dell'atlante del corpo (visualizzatore gratuito) */
 .crp-modelli{display:grid;gap:.4rem;margin:.4rem 0}.crp-modello{display:block;padding:.45rem .6rem;border:1px solid var(--bord);border-radius:10px;cursor:pointer}.crp-modello:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+/* 29/11: importazione dal PACS (on premise) */
+.nc-pacs { border: 1px solid var(--bordo, #d0d7de); border-radius: 8px; padding: 8px 12px; margin: 10px 0; }
+.nc-pacs .pacs-cerca { flex-wrap: wrap; gap: 6px; align-items: center; }
+.nc-pacs .pacs-tab { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.nc-pacs .pacs-tab td, .nc-pacs .pacs-tab th { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--bordo, #e5e7eb); }
+.nc-pacs .pacs-serie-lista { max-height: 260px; overflow: auto; margin: 6px 0; }

@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import pg from 'pg';
 import { creaMagazzino, preparaSchema } from './magazzino-pg.mjs';
 import { creaAD } from './ad.mjs';
+import { creaPACS } from './pacs.mjs';
 
 const QUI = path.dirname(fileURLToPath(import.meta.url));
 const E = process.env;
@@ -58,7 +59,10 @@ const istanza = { modo: E.MODO || 'azienda', nome: E.NOME_ISTANZA || '', contatt
 // ---- Active Directory (facoltativo): accesso con le credenziali di dominio, ruoli dai gruppi
 let ldap = null;
 try { ldap = creaAD(E); } catch (e) { console.error('Active Directory:', e.message); process.exit(1); }
-const cfg = { ldap, hashAdmin: HASH_ADMIN, segreto: E.SEGRETO, magazzino, sicuro: SICURO, indirizzo: INDIRIZZO, inviaEmail, firmaCaricamento, istanza,
+// ---- PACS (facoltativo): ricerca e recupero DICOMweb, solo per i docenti autori, nulla salvato sul server
+let pacs = null;
+try { pacs = creaPACS(E); } catch (e) { console.error('PACS:', e.message); process.exit(1); }
+const cfg = { ldap, pacs: pacs ? { etichetta: pacs.etichetta } : null, hashAdmin: HASH_ADMIN, segreto: E.SEGRETO, magazzino, sicuro: SICURO, indirizzo: INDIRIZZO, inviaEmail, firmaCaricamento, istanza,
   avvisiA: E.RISPONDI_A || '', google: null, linkedin: null, traffico: null, creazione: null };
 
 // ---- guardia delle immagini: la stessa funzione di CloudFront (cookie del caso, serie nascoste, alias)
@@ -129,6 +133,15 @@ const server = http.createServer(async (q, s) => {
     const u = new URL(q.url, 'http://x');
     if (u.pathname === '/salute') { await pool.query('SELECT 1'); return invia(s, 200, { 'content-type': 'text/plain' }, 'ok'); }
     if (u.pathname.startsWith('/carica/')) return await carica(q, s, u);
+    if (u.pathname === '/pacs' || u.pathname.startsWith('/pacs/')) {
+      if (!pacs) return invia(s, 404, {}, 'PACS non configurato');
+      // chi chiede: la stessa sessione del sito (cookie), letta dall'API; solo autori dei casi (e amministratore)
+      const io = await gestisci({ metodo: 'GET', percorso: '/api/io', query: {}, headers: { cookie: q.headers.cookie || '' }, corpo: '' }, cfg);
+      let p = null; try { p = io.stato === 200 ? JSON.parse(io.corpo) : null; } catch {}
+      if (!p) return invia(s, 401, {}, 'accesso richiesto');
+      if (!p.autore) return invia(s, 403, {}, 'solo i docenti autori dei casi');
+      return pacs.inoltra(q, s, u, FISSE);
+    }
     if (u.pathname.startsWith('/api/') || /^\/[sc]\/[^/]+$/.test(u.pathname)) {
       const corpo = (await leggiCorpo(q, MAX_API)).toString('utf8');
       const r = await gestisci({ metodo: q.method, percorso: u.pathname, query: Object.fromEntries(u.searchParams),

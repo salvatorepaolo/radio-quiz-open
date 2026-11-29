@@ -6078,7 +6078,11 @@ async function scaricaGz(url) {
 async function caricaCorpo(si) {
   if (CLIENT || !V.caso || V.caso.ia === false || !(await impostazioniIA())) return null;
   const st = studioDi(V.serie[si]).id;
-  const cand = [si, ...V.serie.map((_, q) => q).filter((q) => q !== si && studioDi(V.serie[q]).id === st && V.serie[q].files.length >= 40)];
+  // 29/11: le serie con le ossa tolte (soppressione del calcio, «virtual non calcium») non hanno vertebre e coste
+  // riconoscibili: se nello stesso esame c'è una serie convenzionale, l'atlante prende quella
+  const senzaOssa = (q) => /soppressione del calcio|calcium.?suppress|bone.?(remov|suppress)|senza (osso|calcio)|virtual.?non.?calc|\bvnc\b/i.test(`${V.serie[q].descrizione || ''} ${studioDi(V.serie[q]).nome || ''}`);
+  const cand = [si, ...V.serie.map((_, q) => q).filter((q) => q !== si && studioDi(V.serie[q]).id === st && V.serie[q].files.length >= 40)]
+    .map((q, i) => ({ q, i })).sort((a, b) => (senzaOssa(a.q) - senzaOssa(b.q)) || a.i - b.i).map((x) => x.q);
   for (const q of cand) {
     const cart = V.serie[q].files[0].split('/')[1];
     try {
@@ -6269,7 +6273,7 @@ $('#btn-corpo')?.addEventListener('click', () => {
   const box = $('#crp-pannello');
   if (!box.hidden) { box.hidden = true; return; }
   if (!corpoConsentito()) anatomiaConsentita();
-  if (corpoDi(P().sIdx)) { CRP.on = true; disegna(); }
+  if (corpoConsentito() && corpoDi(P().sIdx)) { CRP.on = true; disegna(); }
   pannelloCorpo(); aggiornaBottoneCorpo();
 });
 if (new URLSearchParams(location.search).has('prova')) window.__crp = { CRP, corpoDi, nomeCorpo };   // solo per le prove automatiche
