@@ -27,7 +27,9 @@ Piattaforma **open source a scopo educativo** per la formazione in radiologia: o
 - **Vetrini digitali**: SVS, NDPI, MRXS, VSI, SCN, BIF e altri, aperti nel browser senza conversioni.
 - **Percorsi tematici** (stadiazione oncologica, FIGO, BI-RADS, urgenze…) con test d'ingresso e attestato finale.
 - **Sfide** tra colleghi sugli stessi casi.
-- **Intelligenza artificiale nel browser**: ricerca dei noduli polmonari e bozza del referto, eseguite sul computer di chi le usa.
+- **Intelligenza artificiale nel browser**: ricerca dei noduli polmonari e correzione del referto scritto, eseguite sul computer di chi le usa.
+- **Prova senza iscrizione** di alcuni casi, accesso con email e password, Google, LinkedIn o passkey.
+- **Schede di ripasso** ([radio-quiz.it/argomenti/](https://radio-quiz.it/argomenti/)) e pagine pubbliche dei casi ([radio-quiz.it/casi-clinici/](https://radio-quiz.it/casi-clinici/)), senza le soluzioni.
 - **Italiano e inglese**, funziona su computer, tablet e telefono, installabile come app.
 
 ## Cosa contiene
@@ -38,8 +40,9 @@ Piattaforma **open source a scopo educativo** per la formazione in radiologia: o
 | `piattaforma-quiz/cloud/api/` | il server (AWS Lambda): accesso, risposte, statistiche, gestione dei casi |
 | `piattaforma-quiz/cloud/lib/`, `bin/` | l'infrastruttura AWS (CDK): S3, CloudFront, Lambda, DynamoDB |
 | `piattaforma-quiz/cloud/test/` | test di unità, del server e nel browser (Playwright), con un simulatore locale |
+| `piattaforma-quiz/onprem/` | la stessa piattaforma su un server dell'ospedale: Docker, PostgreSQL, accesso con Active Directory, collegamento al PACS (vedi `onprem/LEGGIMI.md`) |
 | `piattaforma-quiz/casi-free/` | i testi dei casi (domande, risposte, discussioni); le immagini non sono nel repository |
-| `piattaforma-quiz/strumenti/`, `strumenti_claude/` | strumenti per preparare, anonimizzare e controllare i casi |
+| `piattaforma-quiz/strumenti/`, `strumenti_claude/` | strumenti per preparare, anonimizzare e controllare i casi; generatori delle schede `/argomenti/` e delle pagine `/casi-clinici/` |
 | `piattaforma-quiz/qualita/` | controlli di qualità e sicurezza (ESLint, copertura, Checkov, osv-scanner, semgrep) |
 
 ## Provarlo sul proprio computer
@@ -72,7 +75,7 @@ I dettagli sono in `LICENZE.md`. Il repository segue lo standard [REUSE](https:/
 
 I file dei modelli non sono nel repository perché troppo grandi; si scaricano quando si usa la funzione che li richiede e girano nel browser, sul computer di chi li usa:
 - **noduli polmonari:** MONAI `lung_nodule_ct_detection` (Apache-2.0, addestrato su LUNA16) convertito in ONNX con `strumenti_claude/noduli_onnx/`, eseguito con onnxruntime-web (MIT); su https://radio-quiz.it/modelli-ia/noduli-v2/, con le licenze accanto;
-- **referto con l'IA nel browser:** Qwen3-4B (Apache-2.0) nella versione quantizzata di MLC, scaricato da WebLLM (Apache-2.0).
+- **correzione del referto nel browser:** Qwen3-4B (Apache-2.0) nella versione quantizzata di MLC, scaricato da WebLLM (Apache-2.0).
 
 ---
 
@@ -90,7 +93,8 @@ What's inside:
 - **Whole-slide images** (SVS, NDPI, MRXS, VSI, SCN, BIF…) for radiology–pathology correlation, viewed directly in the browser.
 - **Cases** in CT, MR, X-ray, ultrasound, mammography; answer with confidence levels (sure / probable / hypothesis) or write a free-text report.
 - **Learning paths** (oncologic staging, FIGO, BI-RADS, emergencies…) with an entry test and a certificate.
-- **In-browser AI:** lung nodule detection (MONAI, ONNX) and a draft report (Qwen3-4B via WebLLM), both running locally.
+- **In-browser AI:** lung nodule detection (MONAI, ONNX) and feedback on your written report (Qwen3-4B via WebLLM), both running locally.
+- **On-premise version** (`piattaforma-quiz/onprem/`): Docker, PostgreSQL, Active Directory sign-in and a PACS link, for hospitals and residency programmes.
 - Works on desktop, tablet and phone; installable as a PWA.
 
 Run it locally: `cd piattaforma-quiz/cloud/test && npm install && PORTA=8080 CASI=../../casi-free node simulatore.mjs`, then open http://localhost:8080/?prova&lang=en. The code comments are in Italian.

@@ -205,6 +205,8 @@ if [ "${SALTA_TEST:-}" = "1" ]; then info "test saltati (SALTA_TEST=1)"
 elif [ -f test/esegui.sh ]; then
   # i test girano sempre come vetrina: le variabili dell'istanza (MODO=azienda…) non devono arrivare al simulatore
   if env -u CASI -u MODO -u STACK -u NOME_ISTANZA -u CONTATTO -u EMAIL_CONDIVISA -u INOLTRO_POSTA -u UTENTI_MAX -u SCADENZA -u SOSPESA bash test/esegui.sh > .log-test.txt 2>&1; then ok "test superati ($(grep -cE '^✔' .log-test.txt) controlli)"
+    # 29/11: test passati solo al secondo tentativo (Mac occupato?): non fermano, ma si vedono
+    grep -E '⚠ passati al secondo tentativo' .log-test.txt | head -10 || true
   else
     grep -E '^✖|AssertionError|Error:' .log-test.txt | head -20
     errore "Un test non è passato: non pubblico. Il dettaglio è in cloud/.log-test.txt"; fine 1

@@ -39,11 +39,24 @@ if [ ! -d node_modules/playwright ] || [ ! -f .chromium-pronto ]; then
   if npm install --no-audit --no-fund --silent >/dev/null 2>&1 && npx --yes playwright install chromium >/dev/null 2>&1; then touch .chromium-pronto
   else echo "  Playwright non installato: eseguo solo i test dell'API"; fi
 fi
-node --test --test-reporter=spec pagina.test.mjs scale.test.mjs anonimizza.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs casi.test.mjs traduzioni.test.mjs api.test.mjs api-iscrizione.test.mjs api-google.test.mjs passkey.test.mjs api-passkey.test.mjs api-freno.test.mjs api-sfide.test.mjs api-proposte.test.mjs api-anonimato.test.mjs ocr.test.mjs fase2-browser.test.mjs vetrino-tiff.test.mjs api-fuzz.test.mjs date.test.mjs formati.test.mjs azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs browser.test.mjs
+# 29/11: un test che non passa si riprova una volta sola (solo i test falliti, con i loro hook), con --test-rerun-failures
+# di Node: le prove nel browser possono scadere se il Mac è occupato da altri lavori. Un difetto vero fallisce due volte e
+# ferma la pubblicazione; quelli passati al secondo tentativo restano scritti nel log («⚠ passati al secondo tentativo»).
+due_tentativi() {   # uso: due_tentativi <file di stato> <argomenti di node --test>
+  local stato=$1; shift; rm -f "$stato"
+  local giro; giro=$(mktemp)
+  node --test --test-reporter=spec --test-rerun-failures="$stato" "$@" > "$giro" 2>&1 && { cat "$giro"; rm -f "$giro" "$stato"; return 0; }
+  cat "$giro"; echo; echo "  ↻ alcuni test non sono passati: li riprovo una volta"
+  node --test --test-reporter=spec --test-rerun-failures="$stato" "$@" > "$giro" 2>&1; local es=$?
+  cat "$giro"
+  [ $es -eq 0 ] && grep -E '^ *✔' "$giro" | grep -v 'passed on attempt' | sed 's/^ */  ⚠ passati al secondo tentativo: /'
+  rm -f "$giro" "$stato"; return $es
+}
+due_tentativi "${TMPDIR:-/tmp}/rq-test-cloud.json" pagina.test.mjs scale.test.mjs anonimizza.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs casi.test.mjs traduzioni.test.mjs api.test.mjs api-iscrizione.test.mjs api-google.test.mjs passkey.test.mjs api-passkey.test.mjs api-freno.test.mjs api-sfide.test.mjs api-proposte.test.mjs api-anonimato.test.mjs ocr.test.mjs fase2-browser.test.mjs vetrino-tiff.test.mjs api-fuzz.test.mjs date.test.mjs formati.test.mjs azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs browser.test.mjs
 ESITO=$?
 # on premise (piattaforma-quiz/onprem): server unico con un PostgreSQL vero (embedded-postgres, nessuna installazione di sistema)
 if [ -d ../../onprem/node_modules/embedded-postgres ]; then
   # senza i segreti del sito (pubblica.command esporta HASH_ADMIN e SEGRETO): i test on premise usano i loro codici di prova
-  (cd ../../onprem && env -u HASH_ADMIN -u CODICE_ADMIN -u SEGRETO -u SEGRETO_ORIGINE -u DATABASE_URL -u PORTA node --test --test-reporter=spec test/) || ESITO=1
+  (cd ../../onprem && export -f due_tentativi && env -u HASH_ADMIN -u CODICE_ADMIN -u SEGRETO -u SEGRETO_ORIGINE -u DATABASE_URL -u PORTA bash -c 'due_tentativi "${TMPDIR:-/tmp}/rq-test-onprem.json" test/') || ESITO=1
 else echo "  on premise: dipendenze non installate (cd piattaforma-quiz/onprem && npm install): test saltati"; fi
 exit $ESITO

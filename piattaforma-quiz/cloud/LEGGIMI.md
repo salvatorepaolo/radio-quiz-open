@@ -4,36 +4,40 @@
 Usa lo stesso conto, la stessa utenza e la stessa regione (Milano) dei Turni.
 Si può rilanciare quando si vuole: aggiorna solo quello che è cambiato.
 
-- **Indirizzo:** https://quiz.turniradiologia.it. Se in `.segreti` c'è `DOMINIO_NUOVO="radioquiz.it"`,
-  appena il dominio risulta registrato su Route 53 la pubblicazione si sposta da sola su
-  https://radioquiz.it (e www), con il suo certificato. Il vecchio indirizzo smette di rispondere.
+- **Indirizzo:** https://radio-quiz.it (in `.segreti`: `DOMINIO`, `ZONA`), con certificato HTTPS in Virginia
+  convalidato da solo nella zona DNS su Route 53. Per la piattaforma di un'azienda: `pubblica-azienda.command`
+  (oppure `ISTANZA=<nome> bash pubblica.command`), con i valori in `istanze/<nome>/istanza.conf`.
 - **Codice dell'amministratore:** è nel file `.segreti` in questa cartella e lo script lo mostra alla fine.
   Per cambiarlo, cancella la riga `CODICE_AMMINISTRATORE` e rilancia.
+- **Prima di pubblicare** lo script lancia i test di non regressione e si ferma se uno non passa; nella vetrina rifà
+  anche le pagine pubbliche dei casi (`web/casi-clinici/`) e la sitemap con `strumenti_claude/casi_clinici/genera_pagine.py`.
 
 ## Account
-L'amministratore entra con il suo codice e apre **Account**, dove può:
-- **creare un account:** nome e ruolo (specializzando o docente). Il codice personale compare
-  **una volta sola** e va comunicato di persona;
-- **rigenerare un codice:** quello vecchio smette subito di funzionare;
-- **disattivare o riattivare** un account (ad esempio a fine rotazione);
-- **eliminarlo:** i risultati già registrati restano.
+- Sulla vetrina chiunque si iscrive con email e password (conferma via email), con Google o LinkedIn; poi può
+  aggiungere una passkey. L'amministratore entra con il suo codice.
+- **Gestione → Iscritti e docenti**: ricerca e filtri, ruolo, attivazione, disattivazione, eliminazione, docenti di
+  riferimento, inviti, freno ai robot sulle iscrizioni. Si possono ancora creare account con un codice personale.
+- Nelle piattaforme delle aziende l'iscrizione non è libera: gli account si creano su invito.
 
 | Ruolo | Cosa può fare |
 |---|---|
-| Specializzando | Risolve i casi. I risultati vengono registrati a suo nome. |
-| Docente | Modifica i casi e scarica i risultati (CSV). |
-| Amministratore | Tutto quello che fa il docente, più la gestione degli account. |
+| Studente | Risolve i casi e segue i propri progressi. I risultati vengono registrati a suo nome. |
+| Docente | Compone classi, assegna casi e vede i risultati di chi lo ha scelto come riferimento. |
+| Autore | Docente che può creare e modificare i casi. |
+| Revisore | Autore che conferma i casi o chiede correzioni (Gestione → Revisione delle bozze). |
+| Amministratore | Tutto, più la gestione degli account, la visibilità dei casi e la dashboard. |
 
 ## Cosa crea
 - **S3 "Sito"** (privato): la pagina e le immagini anonimizzate, servite solo tramite CloudFront.
-  Le immagini si aprono solo dopo l'accesso con un codice.
+  Le immagini di un caso si aprono solo con il cookie firmato di quel caso, dato dopo l'accesso; i pochi casi di prova
+  hanno un cookie per chi prova senza account.
 - **S3 "Dati"** (privato, mai esposto): domande e risposte corrette, con versioni
   (una modifica sbagliata si recupera).
-- **Lambda**, dietro CloudFront su /api: account, casi e risultati. Le risposte corrette
-  non arrivano mai al browser prima che lo specializzando abbia risposto.
-- **DynamoDB**: account (solo l'impronta dei codici) e risultati.
-- **Certificato HTTPS** in Virginia, convalidato da solo nella zona turniradiologia.it.
-  I record DNS dei Turni non vengono toccati.
+- **Lambda**, dietro CloudFront su /api (e su /s/ e /c/ per le anteprime dei link da condividere): account, casi e
+  risultati. Le risposte corrette non arrivano mai al browser prima che lo studente abbia risposto.
+- **DynamoDB**: account, risultati, classi, percorsi e contatori.
+- **Certificato HTTPS** in Virginia, convalidato nella zona DNS del dominio. I record DNS esistenti non vengono
+  toccati (fra questi le verifiche di Google Search Console e di Bing).
 
 ## Analisi (docenti e amministratore)
 Pulsante **Analisi** in alto. Si basa di regola sul **primo tentativo** di ogni specializzando.
@@ -87,7 +91,7 @@ della serie selezionata:
   ricostruzioni con piani diversi viene diviso in assiale, coronale e sagittale.
 
 ## Aggiornare le domande di un caso già online
-Di regola un caso già online non viene sovrascritto. Per inviare la versione locale di `casi/<caso>/caso.json`
+Di regola un caso già online non viene sovrascritto. Per inviare la versione locale di `casi-free/<caso>/caso.json`
 crea nella cartella del caso un file vuoto chiamato `AGGIORNA` e rilancia: viene usato una volta e poi cancellato.
 
 ## Elenco dei casi e allenamento casuale
@@ -121,16 +125,16 @@ Dal sito, **+ Nuovo caso**:
 4. **Caricamento:** con «Anonimizza e carica» ogni file viene ricontrollato prima dell'invio.
    Se dovesse contenere ancora nome, ID o ospedale, il caricamento si ferma.
 5. **Domande:** si apre l'editor, dove scrivi anamnesi, opzioni e discussione. Il caso resta in
-   **bozza**, visibile solo ai docenti, finché non spunti «Visibile agli specializzandi».
+   **bozza**, visibile solo ai docenti, finché non spunti «Visibile agli studenti».
 
 ## Aggiungere casi dal Mac (alternativa)
-1. `python3 anonimizza.py "/cartella/esame" caso-002` nella cartella piattaforma-quiz, poi
-   compila `casi/caso-002/caso.json` (oppure completa il caso dall'editor online dopo la pubblicazione).
+1. Prepara la cartella del caso in `casi-free/` (per la vetrina solo da archivi pubblici, con gli strumenti di
+   `strumenti_claude/`), con `caso.json` e `serie/`; il caso si può completare dall'editor online dopo la pubblicazione.
 2. Rilancia `pubblica.command`: carica le immagini nuove e le domande dei casi nuovi.
 
 Un caso **già online non viene sovrascritto**, così le modifiche fatte dall'editor online restano.
 Per forzare la versione locale di un caso: file vuoto `AGGIORNA` nella sua cartella (vedi sopra).
 
 ## Costo indicativo
-Con poche decine di utenti e qualche caso si resta sui centesimi al mese.
-La voce principale è lo spazio occupato su S3: circa 0,5 GB per caso.
+Le voci principali sono il piano CloudFront a tariffa fissa e lo spazio su S3 (i DICOM dei casi sono compressi con brotli).
+I consumi del mese sono nella dashboard dell'amministratore.
