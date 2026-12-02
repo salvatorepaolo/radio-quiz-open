@@ -12326,6 +12326,10 @@ function aggiornaBottoneVetrini() {
   if (b) { b.hidden = !n; b.textContent = `🔬 ${n === 1 ? 'Vetrino' : `Vetrini (${n})`}`; b.title = CLIENT ? 'Vetrini digitali di anatomia patologica aperti con l\'esame' : 'Istologia del caso: vetrino digitale di anatomia patologica'; }
 }
 // file del sito letto a pezzi (richieste parziali): stessa interfaccia di File per vetrini.js (name, size, slice → arrayBuffer)
+// 2/12: il firewall di CloudFront (regola AWS RestrictedExtensions_URIPATH) rifiuta gli indirizzi che finiscono in .ini, come
+// Slidedat.ini dei vetrini MRXS: sul sito accanto a ogni .ini c'è la copia «.ini.txt» (pubblica.command, API), letta se il
+// .ini risponde 403. Il nome del file resta quello vero. On premise e nel simulatore il .ini risponde e la copia non serve.
+const INI_COPIA = new Set();
 function fileRemoto(url, size, base = 0) {
   // file del sito letto a pezzi (richieste parziali), con la stessa interfaccia di File: name, size, slice() (anche annidata,
   // per gli allegati dei CZI), arrayBuffer(). «percorso» distingue i file con lo stesso nome in casi diversi; webkitRelativePath
@@ -12333,7 +12337,9 @@ function fileRemoto(url, size, base = 0) {
   const nome = url.split('/').pop(), rel = url.replace(/^\/(casi|esempi\/vetrini)\/[^/]+\//, '');
   const leggi = async (a, b) => {
     const fine = Math.min(b ?? size, size) - 1; if (fine < a) return new ArrayBuffer(0);
-    const r = await fetch(url, { credentials: 'same-origin', headers: { Range: `bytes=${base + a}-${base + fine}` } });
+    const chiedi = (u) => fetch(u, { credentials: 'same-origin', headers: { Range: `bytes=${base + a}-${base + fine}` } });
+    let r = await chiedi(INI_COPIA.has(url) ? url + '.txt' : url);
+    if (r.status === 403 && /\.ini$/i.test(url) && !INI_COPIA.has(url)) { r.body?.cancel().catch(() => {}); INI_COPIA.add(url); r = await chiedi(url + '.txt'); }
     if (r.status === 206) return r.arrayBuffer();
     if (r.status === 200 && base + size < 5e7) return (await r.arrayBuffer()).slice(base + a, base + fine + 1);
     r.body?.cancel().catch(() => {}); throw new Error(r.status === 200 ? 'il server non accetta le richieste parziali' : 'HTTP ' + r.status);

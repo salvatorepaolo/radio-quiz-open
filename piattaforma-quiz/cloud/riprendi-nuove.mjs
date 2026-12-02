@@ -11,6 +11,7 @@ do {
   const r = JSON.parse(aws('s3api', 'list-objects-v2', '--bucket', BUCKET, '--prefix', `casi/${ID}/serie/`, '--output', 'json', ...(token ? ['--continuation-token', token] : [])));
   for (const o of r.Contents || []) {
     const rel = o.Key.slice(`casi/${ID}/`.length), dest = path.join(DIR, rel);
+    if (/\.ini\.txt$/i.test(rel)) continue;   // 2/12: copie per il firewall di CloudFront, solo online
     if (fs.existsSync(dest) || fs.existsSync(path.join(DIR, '_rimosse', rel))) continue;
     const tmp = path.join(os.tmpdir(), `riprendi-${process.pid}-${nuove}`);
     const testa = JSON.parse(aws('s3api', 'get-object', '--bucket', BUCKET, '--key', o.Key, tmp, '--output', 'json'));

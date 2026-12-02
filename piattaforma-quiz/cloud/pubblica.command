@@ -39,6 +39,17 @@ fi
 export STACK MODO
 
 titolo(){ printf "\n\033[1m%s\033[0m\n" "${1}"; }
+# 2/12: il firewall di CloudFront (regola AWS RestrictedExtensions_URIPATH) rifiuta gli indirizzi che finiscono in .ini
+# (Slidedat.ini dei vetrini MRXS): accanto a ogni .ini si carica la copia «.ini.txt», che il visualizzatore legge se il .ini
+# risponde 403 (fileRemoto in app.js). $1 cartella locale, $2 destinazione su S3; i casi esclusi restano fuori.
+copie_ini(){
+  local f rel id
+  while IFS= read -r f; do
+    rel="${f#"${1}"/}"; id="${rel%%/*}"
+    case " ${ESCLUSI[*]-} " in *" ${id}/* "*) continue ;; esac
+    aws s3 cp "${f}" "${2}/${rel}.txt" --content-type "text/plain; charset=utf-8" --cache-control "max-age=86400" --only-show-errors || return 1
+  done < <(find "${1}" -type f -iname "*.ini" ! -path "*/_rimosse/*" ! -path "*/.*")
+}
 ok(){     printf "${V}\033[32m✓\033[0m %s\n" "${1}"; }
 info(){   printf "${V}· %s\n" "${1}"; }
 errore(){ printf "\n\033[31m✗ %s\033[0m\n" "${1}"; }
@@ -354,8 +365,9 @@ done
 # strumenti_claude/esempi_vetrini/prepara.py): solo sul sito pubblico, a parte dalla cartella web/ (non si copiano in
 # .web-pub), solo i file cambiati, cache di un giorno; l'elenco per ultimo e sempre ricontrollato. Se non riesce il resto è online
 if [ "${MODO}" = "vetrina" ] && [ -f "${STATICO}/esempi/vetrini/elenco.json" ]; then
-  if aws s3 sync "${STATICO}/esempi/vetrini" "s3://${SITO}/esempi/vetrini/" --delete --exclude "*.DS_Store" --exclude "elenco.json" "${NOPUB[@]}" \
+  if aws s3 sync "${STATICO}/esempi/vetrini" "s3://${SITO}/esempi/vetrini/" --delete --exclude "*.DS_Store" --exclude "elenco.json" --exclude "*.ini.txt" "${NOPUB[@]}" \
        --cache-control "max-age=86400" --only-show-errors \
+     && copie_ini "${STATICO}/esempi/vetrini" "s3://${SITO}/esempi/vetrini" \
      && aws s3 cp "${STATICO}/esempi/vetrini/elenco.json" "s3://${SITO}/esempi/vetrini/elenco.json" --cache-control "no-cache" \
        --content-type "application/json; charset=utf-8" --only-show-errors; then ok "vetrini di esempio aggiornati"
   else info "vetrini di esempio non caricati (riprova alla prossima pubblicazione)"; fi
@@ -548,10 +560,11 @@ for d in "${CASI}"/*/; do
   # immagini: dalle copie compresse (solo i .dcm); gli altri file dagli originali (anteprime…)
   aws s3 sync ".casi-br/${ID}/serie" "s3://${SITO}/casi/${ID}/serie/" --delete --exclude "*" --include "*.dcm" \
       --content-encoding br --content-type "application/dicom" --cache-control "max-age=86400" --only-show-errors \
-    && aws s3 sync "${d}serie" "s3://${SITO}/casi/${ID}/serie/" --delete --exclude "*.DS_Store" --exclude "*.dcm" \
+    && aws s3 sync "${d}serie" "s3://${SITO}/casi/${ID}/serie/" --delete --exclude "*.DS_Store" --exclude "*.dcm" --exclude "*.ini.txt" \
       --cache-control "max-age=86400" --only-show-errors \
     || { errore "${ID}: pulizia delle immagini online non riuscita"; fine 1; }
 done
+copie_ini "${CASI}" "s3://${SITO}/casi" || { errore "Caricamento delle copie .ini.txt dei vetrini non riuscito."; fine 1; }
 ok "immagini caricate"
 # impronte dei casi appena caricati (vedi sopra): la prossima volta si caricano solo quelli cambiati
 [ -f "${IMPRONTE}.nuovo" ] && mv -f "${IMPRONTE}.nuovo" "${IMPRONTE}"

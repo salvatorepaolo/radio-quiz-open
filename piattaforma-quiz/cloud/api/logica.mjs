@@ -2746,6 +2746,7 @@ export async function gestisci(req, cfg) {
         return json(422, { errore: `Vetrino non pubblicato e cancellato: il controllo del server ha trovato ${prob.slice(0, 3).join('; ')}.` });
       }
       x.dimensioni = dim;
+      if (M.copiaFile) for (const f of x.files.filter((f) => /\.ini$/i.test(f))) await M.copiaFile(id, f, f + '.txt');   // 2/12: vedi fileRemoto
     }
     const nuove = voci.filter((x) => x?.tipo !== 'vetrino').map((x) => ({
       descrizione: String(x?.descrizione || 'Serie aggiunta').slice(0, 200), numero: Number.isFinite(+x?.numero) ? Math.trunc(+x.numero) : 0,

@@ -1,7 +1,7 @@
 /* Quiz Radiologia — funzione Lambda (Function URL, payload 2.0).
    I casi stanno nel bucket privato BUCKET_DATI (casi/<id>/caso.json),
    i risultati nella tabella DynamoDB TABELLA. */
-import { S3Client, GetObjectCommand, PutObjectCommand, ListObjectsV2Command, DeleteObjectsCommand, DeleteObjectCommand, HeadObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, GetObjectCommand, PutObjectCommand, ListObjectsV2Command, DeleteObjectsCommand, DeleteObjectCommand, HeadObjectCommand, CopyObjectCommand } from '@aws-sdk/client-s3';
 import { DynamoDBClient, PutItemCommand, QueryCommand, GetItemCommand, DeleteItemCommand, UpdateItemCommand, ScanCommand } from '@aws-sdk/client-dynamodb';
 import { gzipSync } from 'node:zlib';
 import { randomBytes } from 'node:crypto';
@@ -285,7 +285,10 @@ const magazzino = {
     const r = await s3.send(new GetObjectCommand({ Bucket: BUCKET_SITO, Key: `casi/${id}/${f}`, Range: `bytes=${o}-${o + n - 1}` }));
     return new Uint8Array(await r.Body.transformToByteArray());
   },
+  // 2/12: copia «.ini.txt» accanto ai .ini dei vetrini (il firewall di CloudFront rifiuta gli indirizzi .ini; vedi fileRemoto)
+  copiaFile: (id, da, a) => s3.send(new CopyObjectCommand({ Bucket: BUCKET_SITO, CopySource: encodeURI(`${BUCKET_SITO}/casi/${id}/${da}`), Key: `casi/${id}/${a}`, MetadataDirective: 'COPY' })),
   async cancellaFile(id, files) {
+    files = [...files, ...files.filter((f) => /\.ini$/i.test(f)).map((f) => f + '.txt')];   // anche le copie .ini.txt
     for (let i = 0; i < files.length; i += 1000) {
       const chiavi = files.slice(i, i + 1000).map((f) => ({ Key: `casi/${id}/${f}` }));
       await s3.send(new DeleteObjectsCommand({ Bucket: BUCKET_SITO, Delete: { Objects: chiavi, Quiet: true } }));
