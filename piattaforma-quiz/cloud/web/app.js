@@ -7508,6 +7508,10 @@ function eroePagina(nome) {
   if (testa) { const az = document.createElement('div'); az.className = 'eroe-azioni'; [...testa.children].filter((x) => !x.matches('.spacer')).forEach((x) => az.append(x)); if (az.children.length) sez.append(az); testa.remove(); }
 }
 function vista(nome) {
+  // 30/11: ogni pagina si apre dall'alto. Prima restava lo scorrimento della pagina precedente: aprendo un caso da un elenco
+  // scorso, sul telefono la barra del vetrino (tasti 2×…40×) e quella del visualizzatore finivano sotto la barra in alto
+  // del sito (che resta ferma), sul tablet fuori dallo schermo. Al primo caricamento non si tocca (link con ancora).
+  if (vista.ultima !== nome) { if (vista.ultima) scrollTo(0, 0); vista.ultima = nome; }
   // 1.293: fine dell'attesa per un link diretto a un caso (rotta.js): l'elenco torna visibile se è la vista scelta
   if (nome !== 'elenco' || !location.hash.startsWith('#/caso/')) document.documentElement.classList.remove('apre-caso');
   eroePagina(nome);
