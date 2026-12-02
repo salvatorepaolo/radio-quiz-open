@@ -20,7 +20,7 @@ VETRINI = [  # id, file, formato, nota (it, en), fonte
   ('philips-tiff', 'Philips-TIFF/Philips-4.tiff', 'Philips TIFF', ('', ''), OS_),
   ('philips-isyntax', 'Philips-iSyntax/testslide.isyntax', 'Philips iSyntax', ('', ''), 'OpenPhi / libisyntax (licenza MIT)'),
   ('leica-scn', 'Leica/Leica-Fluorescence-1.scn', 'Leica SCN', ('fluorescenza', 'fluorescence'), OS_),
-  ('mirax-mrxs', 'Mirax/CMU-1-Saved-1_16.mrxs', '3DHISTECH MRXS', ('più file', 'multi-file'), OS_),
+  ('mirax-mrxs', 'Mirax-pieno/CMU-1.mrxs', '3DHISTECH MRXS', ('più file', 'multi-file'), OS_),
   ('zeiss-czi', 'Zeiss/Zeiss-5-JXR.czi', 'Zeiss CZI', ('JPEG XR', 'JPEG XR'), OS_),
   ('olympus-vsi', 'Olympus/OS-2.vsi', 'Olympus VSI', ('più file', 'multi-file'), OS_),
 ]

@@ -2223,6 +2223,7 @@ canvas.anteprima.rot180{transform:rotate(180deg)}
 
 /* vetrini 1.268: strumenti, ingrandimenti, colore, due vetrini affiancati */
 .vt-gruppo{display:inline-flex;gap:2px;align-items:center}.vt-gruppo button{min-width:34px}
+.vt-ingr.vt-no{opacity:.45}
 .vt-ingr-at{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 .vt-strumenti,.vt-colore{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:6px 12px;background:var(--pan);border-bottom:1px solid var(--bord)}
 .vt-colore[hidden]{display:none}.vt-colore input[type=range]{width:120px;vertical-align:middle}

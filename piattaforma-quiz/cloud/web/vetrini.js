@@ -670,9 +670,25 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
   function aggiornaIngr() {
     const P = attivo; if (!P) return; const m = ingrAttuale(P), maxM = P.sp ? ((10 * 2) / P.sp) * 1.001 : 0;   // 1.321: come OpenSeadragon (maxZoomPixelRatio 2, pixel CSS); prima si divideva per devicePixelRatio e sull'iPhone (3) 20× e 40× restavano spenti
     $('.vt-ingr-at').textContent = m ? `${m < 10 ? m.toFixed(1).replace('.', ',') : Math.round(m)}×` : '';
-    box.querySelectorAll('.vt-ingr').forEach((b) => { b.disabled = !P.sp || +b.dataset.m > maxM; b.classList.toggle('on', !!m && Math.abs(m / +b.dataset.m - 1) < 0.04); });
+    // 02/12: non più disabled (un tasto spento non risponde e sembrava rotto): segnato come non disponibile, al tocco spiega il perché
+    box.querySelectorAll('.vt-ingr').forEach((b) => { const no = !P.sp || +b.dataset.m > maxM; b.classList.toggle('vt-no', no); b.setAttribute('aria-disabled', String(no)); b.classList.toggle('on', !!m && Math.abs(m / +b.dataset.m - 1) < 0.04); });
   }
-  function vaiIngr(m) { const P = attivo; if (!P?.sp) return; const vp = P.viewer.viewport; vp.zoomTo(vp.imageToViewportZoom((P.sp * m) / 10)); }
+  const ingrMassimo = (P) => (P?.sp ? (10 * 2) / P.sp : 0);
+  function avvisoIngr(t) {
+    let el = document.querySelector('.avviso-breve'); if (!el) { el = document.createElement('div'); el.className = 'avviso-breve'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => { el.hidden = true; }, 5000);
+  }
+  function vaiIngr(m) {
+    const P = attivo; if (!P) return;
+    if (!P.sp) { avvisoIngr(tr('Questo vetrino non dice quanti µm misura un pixel: l’ingrandimento non si può calcolare. Ingrandisci con le dita o con la rotella.')); return; }
+    const max = ingrMassimo(P), vp = P.viewer.viewport;
+    if (m > max * 1.001) {
+      const um = P.sp < 1 ? P.sp.toFixed(2) : P.sp.toFixed(1), mm = max < 10 ? max.toFixed(1) : String(Math.round(max));
+      avvisoIngr(tr('Questo vetrino è stato acquisito a {um} µm per pixel: arriva al massimo a circa {m}×.').replace('{um}', um.replace('.', ',')).replace('{m}', mm.replace('.', ',')));
+      m = max;
+    }
+    vp.zoomTo(vp.imageToViewportZoom((P.sp * m) / 10));
+  }
   function sincronizza(P) {   // l'altro pannello mostra lo stesso punto (in µm, più lo scostamento scelto) con la stessa scala e rotazione
     if (!legato || sincronizzo || pannelli.length < 2) return;
     const Q = pannelli.find((x) => x !== P), a = P.sp || 1, b = Q.sp || 1, vp = P.viewer.viewport, vq = Q.viewer.viewport;

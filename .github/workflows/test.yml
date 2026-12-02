@@ -18,7 +18,8 @@ permissions:
 
 concurrency:
   group: test-${{ github.ref }}
-  cancel-in-progress: true
+  # su main non si interrompe mai un giro avviato (potrebbe stare pubblicando): il successivo aspetta
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   controlli:
@@ -109,3 +110,70 @@ jobs:
           set -e
           (cd piattaforma-quiz/cloud/test && node --test --test-concurrency=1 fase2-browser.test.mjs ocr.test.mjs)
           (cd piattaforma-quiz/onprem && node --test --test-concurrency=1 test/browser.test.mjs test/accesso-ad.test.mjs)
+
+  pubblica:
+    # 2/12/2026: pubblicazione di radio-quiz.it da GitHub, a ogni commit su main del repository privato che supera i test.
+    # Senza chiavi salvate: GitHub ottiene il ruolo AWS «RuoloPubblicaGitHub» con OIDC (lib/stack.mjs). I segreti stanno in
+    # Parameter Store (/radio-quiz/vetrina/segreti). Le immagini dei casi non sono in git: casi nuovi e immagini dal Mac.
+    if: github.repository == 'salvatorepaolo/radio-quiz' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: controlli
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: eu-south-1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0         # date dei commit per le domande dei casi, confronto con la versione online
+
+      - name: Serve pubblicare?
+        id: serve
+        run: |
+          # confronto con il commit dell'ultima pubblicazione (versione.json online), non solo con il push precedente:
+          # un giro rimasto in coda e sostituito da uno più nuovo non deve perdere le sue modifiche
+          BASE=$(curl -fsS --max-time 20 https://radio-quiz.it/versione.json | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit",""))' || true)
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then CAMBIATI=$(git diff --name-only "$BASE" HEAD)
+          else CAMBIATI="(versione online senza commit noto)"; echo "$CAMBIATI"; fi
+          if [ "$CAMBIATI" = "(versione online senza commit noto)" ] || printf '%s\n' "$CAMBIATI" | grep -qE '^(piattaforma-quiz/cloud/(web|api|lib|bin|posta)/|piattaforma-quiz/cloud/[^/]+\.(command|json|mjs)$|piattaforma-quiz/casi-free/[^/]+/caso\.json$|strumenti_claude/(casi_clinici|argomenti)/)'; then
+            echo "si=1" >> "$GITHUB_OUTPUT"
+          else echo "Nessun file del sito cambiato dall'ultima pubblicazione: non pubblico."; fi
+
+      - uses: actions/setup-node@v7
+        if: steps.serve.outputs.si == '1'
+        with:
+          node-version: '26'
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        if: steps.serve.outputs.si == '1'
+        with:
+          role-to-assume: arn:aws:iam::311630428152:role/radio-quiz-pubblica-github
+          aws-region: eu-south-1
+          role-session-name: pubblica-${{ github.run_id }}
+
+      - name: Segreti da Parameter Store (mai nei registri)
+        if: steps.serve.outputs.si == '1'
+        working-directory: piattaforma-quiz/cloud
+        run: |
+          umask 077
+          aws ssm get-parameter --name /radio-quiz/vetrina/segreti --with-decryption --query Parameter.Value --output text > .segreti
+          # ogni valore nascosto nei registri di GitHub
+          sed -n 's/^[A-Z_]*="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' .segreti | while IFS= read -r v; do [ -n "$v" ] && echo "::add-mask::$v"; done
+          echo "segreti: $(grep -cE '^[A-Z_]+=' .segreti) voci"
+
+      - name: Dipendenze
+        if: steps.serve.outputs.si == '1'
+        run: |
+          (cd piattaforma-quiz/cloud && npm ci --no-audit --no-fund --loglevel=error)
+          (cd piattaforma-quiz/cloud/mpr3d && npm ci --no-audit --no-fund --loglevel=error)   # esbuild per ridurre app.js
+
+      - name: Pubblica
+        if: steps.serve.outputs.si == '1'
+        working-directory: piattaforma-quiz/cloud
+        run: PUBBLICA_CLOUD=1 bash pubblica.command < /dev/null
+
+      - name: Pulizia dei segreti
+        if: always()
+        run: rm -f piattaforma-quiz/cloud/.segreti

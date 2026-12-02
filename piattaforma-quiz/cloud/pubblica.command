@@ -37,6 +37,14 @@ if [ -n "${ISTANZA:-}" ]; then
   export NOME_ISTANZA CONTATTO EMAIL_CONDIVISA INOLTRO_POSTA UTENTI_MAX SCADENZA SOSPESA
 fi
 export STACK MODO
+# 2/12/2026: PUBBLICA_CLOUD=1 = pubblicazione da GitHub Actions (lavoro «pubblica» di .github/workflows/test.yml), dopo i
+# test di GitHub e senza le immagini dei casi (non sono in git): pagina, infrastruttura e domande dei casi cambiate in git.
+# I casi nuovi e le immagini si pubblicano dal Mac come prima. .segreti lo scrive il lavoro da Parameter Store.
+CLOUD="${PUBBLICA_CLOUD:-}"
+if [ -n "${CLOUD}" ]; then
+  [ "${MODO}" = "vetrina" ] || { printf "PUBBLICA_CLOUD vale solo per la vetrina.\n"; exit 1; }
+  export SALTA_TEST=1 SALTA_SORGENTI=1 TZ=Europe/Rome
+fi
 
 titolo(){ printf "\n\033[1m%s\033[0m\n" "${1}"; }
 # 2/12: il firewall di CloudFront (regola AWS RestrictedExtensions_URIPATH) rifiuta gli indirizzi che finiscono in .ini
@@ -53,7 +61,7 @@ copie_ini(){
 ok(){     printf "${V}\033[32m✓\033[0m %s\n" "${1}"; }
 info(){   printf "${V}· %s\n" "${1}"; }
 errore(){ printf "\n\033[31m✗ %s\033[0m\n" "${1}"; }
-fine(){ printf "\n"; read -r -p "Premi invio per chiudere. " _; exit "${1:-1}"; }
+fine(){ printf "\n"; [ -n "${CLOUD}" ] || read -r -p "Premi invio per chiudere. " _; exit "${1:-1}"; }
 uscita(){ node -e "try{const u=require('./${1}');const s=u['${2}']||{};console.log(s['${3}']||'')}catch(e){console.log('')}" 2>/dev/null; }
 
 clear
@@ -96,6 +104,12 @@ genera_segreto(){ node -e "console.log(require('crypto').randomBytes(32).toStrin
 # Ogni voce mancante viene generata; quelle presenti non si toccano.
 # Per cambiare il codice basta cancellarne la riga e rilanciare.
 touch "${SEGRETI}" && chmod 600 "${SEGRETI}"
+# da GitHub i segreti arrivano completi da Parameter Store: qui non se ne generano mai (cambierebbe il codice dell'amministratore)
+if [ -n "${CLOUD}" ]; then
+  for _v in CODICE_AMMINISTRATORE SEGRETO SEGRETO_ORIGINE DOMINIO INOLTRO_POSTA; do
+    grep -qE "^[[:space:]]*${_v}=" "${SEGRETI}" || { errore "Parameter Store: in /radio-quiz/vetrina/segreti manca ${_v}."; fine 1; }
+  done
+fi
 manca(){ ! grep -qE "^[[:space:]]*${1}=" "${SEGRETI}"; }
 NUOVI=""
 manca CODICE_AMMINISTRATORE && printf 'CODICE_AMMINISTRATORE="%s"\n' "$(genera_codice)" >> "${SEGRETI}" && NUOVI=" amministratore"
@@ -293,7 +307,7 @@ ok "infrastruttura pronta"
 # ---------- 7. pagina e casi ----------
 titolo "7. Pagina e casi"
 # controllo automatico dei casi: dati del paziente, file mancanti, testi segnaposto, coerenza (strumenti/controlla.py)
-if [ -n "${CASI}" ] && [ -f "../strumenti/controlla.py" ]; then
+if [ -n "${CASI}" ] && [ -z "${CLOUD}" ] && [ -f "../strumenti/controlla.py" ]; then
   # pydicom in un ambiente Python dedicato (strumenti/.venv), creato da solo la prima volta:
   # il Python di Homebrew non permette di installare pacchetti nel sistema
   VENV="../strumenti/.venv"; PY=python3
@@ -317,7 +331,13 @@ fi
 # numero di versione: cresce di uno a ogni pubblicazione; si vede nel sito (pagina iniziale e «?»)
 # e serve anche a far scaricare ai browser i moduli nuovi di lib/ (che restano in cache un'ora)
 # le istanze delle aziende usano il numero dell'ultima pubblicazione della vetrina (stesso codice)
-if [ "${MODO}" = "azienda" ]; then NUMERO=$(cat .versione 2>/dev/null || echo 0); else NUMERO=$(( $(cat .versione 2>/dev/null || echo 0) + 1 )); fi
+if [ "${MODO}" = "azienda" ]; then NUMERO=$(cat .versione 2>/dev/null || echo 0)
+else
+  # 2/12: si pubblica dal Mac e da GitHub: il numero segue il più alto tra quello del Mac e quello online
+  N_ONLINE=$(curl -fsS --max-time 15 "https://${DOMINIO}/versione.json" 2>/dev/null | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).numero|0)}catch(e){console.log(0)}})" 2>/dev/null)
+  N_MAC=$(cat .versione 2>/dev/null || echo 0)
+  NUMERO=$(( $( [ "${N_ONLINE:-0}" -gt "${N_MAC:-0}" ] 2>/dev/null && echo "${N_ONLINE}" || echo "${N_MAC:-0}") + 1 ))
+fi
 VERSIONE="1.${NUMERO}"
 # librerie grandi (motore MPR/3D, IA del referto) compresse qui al massimo (comprimi.mjs, .br-cache): si caricano
 # già compresse, con Content-Encoding br. L'hash del motore 3D va in versione.json: app.js lo usa nell'indirizzo,
@@ -330,7 +350,10 @@ const fs = require("fs"), p = require("path"), d = process.argv[1]; let casi = 0
 for (const c of fs.readdirSync(d)) { const f = p.join(d, c, "caso.json"); if (!fs.existsSync(f)) continue; let j; try { j = JSON.parse(fs.readFileSync(f, "utf8")); } catch { continue; }
   if (j.visibile === false) continue; casi++; met.add(j.modalita || "Altro"); if (j.distretto) dis.add(j.distretto); }
 process.stdout.write(`,"casi":${casi},"metodiche":${met.size},"distretti":${dis.size}`);' "${CASI}" 2>/dev/null || true)
-printf '{"versione":"%s","numero":%s,"data":"%s","mpr3d":"%s"%s}\n' "${VERSIONE}" "${NUMERO}" "$(date '+%Y-%m-%d %H:%M')" "${H_MPR}" "${NUMERI}" > "${STATICO}/versione.json"
+# 2/12: «commit» = il commit pubblicato (GitHub confronta con questo per decidere se ripubblicare); dal Mac con «+» se c'erano
+# modifiche non salvate in git
+COMMIT=$(git rev-parse --short=12 HEAD 2>/dev/null || true); [ -n "${COMMIT}" ] && [ -z "${CLOUD}" ] && [ -n "$(git status --porcelain --untracked-files=no -- . ../casi-free 2>/dev/null)" ] && COMMIT="${COMMIT}+"
+printf '{"versione":"%s","numero":%s,"data":"%s","mpr3d":"%s","commit":"%s"%s}\n' "${VERSIONE}" "${NUMERO}" "$(date '+%Y-%m-%d %H:%M')" "${H_MPR}" "${COMMIT}" "${NUMERI}" > "${STATICO}/versione.json"
 # no-cache: il browser ricontrolla a ogni apertura (risponde «non modificato» se è uguale), così
 # dopo una pubblicazione nessuno resta con la versione vecchia della pagina
 # copie di lavoro (*.bak*, backup_vista/) mai online: restano solo sul Mac
@@ -343,6 +366,8 @@ if rsync -a --delete --exclude "/casi" --exclude "/esempi/vetrini" --exclude "*.
    && node minifica.mjs .web-pub > .log-minifica.txt 2>&1 && node --check .web-pub/app.js; then
   PUB=".web-pub"; ok "$(tail -1 .log-minifica.txt)"
 else info "riduzione di app.js non riuscita (dettaglio in cloud/.log-minifica.txt): carico i file originali"; fi
+# da GitHub mancano i file grandi che non sono in git (modelli dell'IA, esempi scaricabili): restano online come sono
+[ -n "${CLOUD}" ] && NOPUB+=(--exclude "modelli-ia/*" --exclude "esempi/*")
 aws s3 sync "${PUB}" "s3://${SITO}/" --delete --exclude "casi/*" --exclude "esempi/vetrini/*" --exclude "*.DS_Store" --exclude "lib/*" "${NOPUB[@]}" \
     --cache-control "no-cache" --only-show-errors \
   || { errore "Caricamento della pagina non riuscito."; fine 1; }
@@ -390,7 +415,28 @@ if [ "${MODO}" = "vetrina" ] && [ -n "${CODICE_B}" ]; then
 fi
 # casi dalla cartella del Mac: vetrina (casi-free) e istanze con CASI_DAL_MAC (le altre aziende li caricano dal sito)
 # SALTA_CASI=1: pubblica solo pagina e infrastruttura (es. prima creazione di un'istanza, casi copiati da bucket a bucket)
-if [ -n "${CASI}" ] && [ "${SALTA_CASI:-}" = "1" ]; then info "casi dal Mac saltati (SALTA_CASI=1)"
+if [ -n "${CLOUD}" ]; then
+  # da GitHub: solo le domande (caso.json) dei casi già online, se l'ultimo commit che le ha cambiate è più recente della
+  # copia online (le modifiche fatte dopo con l'editor del sito restano). Immagini, casi nuovi e casi eliminati: dal Mac.
+  ELIM=" $(aws s3 ls "s3://${DATI}/eliminati/" 2>/dev/null | awk '/PRE/ {print $2}' | tr -d / | tr '\n' ' ') "
+  ELENCO_DATI=$(mktemp)
+  aws s3api list-objects-v2 --bucket "${DATI}" --prefix casi/ --query "Contents[?ends_with(Key, '/caso.json')].[Key,LastModified]" \
+      --output text > "${ELENCO_DATI}" || { errore "Non leggo l'elenco dei casi online."; fine 1; }
+  N_SU=0
+  for f in "${CASI}"/*/caso.json; do
+    [ -f "${f}" ] || continue
+    ID=$(basename "$(dirname "${f}")")
+    case "${ELIM}" in *" ${ID} "*) continue ;; esac
+    ONLINE=$(awk -F'\t' -v k="casi/${ID}/caso.json" '$1 == k { print $2; exit }' "${ELENCO_DATI}")
+    [ -n "${ONLINE}" ] && [ "${ONLINE}" != "None" ] || { info "${ID}: non è ancora online (caso nuovo): si pubblica dal Mac con le immagini"; continue; }
+    G=$(git log -1 --format=%ct -- "${f}" 2>/dev/null); O=$(date -u -d "${ONLINE}" +%s 2>/dev/null)
+    [ -n "${G}" ] && [ -n "${O}" ] && [ "${G}" -gt "${O}" ] || continue
+    aws s3 cp "${f}" "s3://${DATI}/casi/${ID}/caso.json" --content-type "application/json; charset=utf-8" --only-show-errors \
+      && { ok "${ID}: domande e risposte caricate"; N_SU=$((N_SU + 1)); } || { errore "${ID}: caricamento non riuscito"; fine 1; }
+  done
+  rm -f "${ELENCO_DATI}"
+  [ "${N_SU}" -gt 0 ] || info "nessuna domanda di caso cambiata in git dopo l'ultima pubblicazione"
+elif [ -n "${CASI}" ] && [ "${SALTA_CASI:-}" = "1" ]; then info "casi dal Mac saltati (SALTA_CASI=1)"
 elif [ -n "${CASI}" ]; then
 info "immagini anonimizzate: la prima volta qualche minuto per caso (~0,5 GB ciascuno)"
 # niente --delete: i casi caricati dal sito (pagina «Nuovo caso») non sono in questa cartella
@@ -722,7 +768,7 @@ printf "\n\033[1m─────────────────────
 [ "${PROVE_OK}" = "1" ] && printf "  PUBBLICATO\n" || printf "  PUBBLICATO, MA QUALCHE VERIFICA NON È PASSATA (vedi sopra)\n"
 printf "──────────────────────────────────────────────\033[0m\n\n"
 printf "  Indirizzo:            \033[1m%s\033[0m\n" "${INDIRIZZO_DOMINIO:-${INDIRIZZO}}"
-printf "  Codice amministratore: \033[1m%s\033[0m\n\n" "${CODICE_AMMINISTRATORE}"
+[ -n "${CLOUD}" ] || printf "  Codice amministratore: \033[1m%s\033[0m\n\n" "${CODICE_AMMINISTRATORE}"   # mai nei registri di GitHub
 if [ "${MODO}" = "azienda" ]; then
   printf "  Entra con questo codice, apri Gestione → Iscritti e docenti e invita\n"
   printf "  l'amministratore dell'azienda (ruolo Amministratore): riceve un'email\n"

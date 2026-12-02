@@ -411,6 +411,31 @@ function handler(event) {
       api.addToRolePolicy(new iam.PolicyStatement({ actions: ['codebuild:StartBuild', 'codebuild:BatchGetBuilds'], resources: [progetto.projectArn] }));
       new CfnOutput(this, 'BucketCodice', { value: codice.bucketName });
 
+      // --- 2/12/2026: pubblicazione da GitHub Actions (.github/workflows/test.yml, lavoro «pubblica»): dopo i test, a ogni
+      //     commit su main del repository privato salvatorepaolo/radio-quiz, senza chiavi salvate su GitHub (OIDC: GitHub
+      //     dimostra chi è con un gettone firmato, valido solo per quel repository e quel ramo). Il ruolo pubblica con i
+      //     ruoli del bootstrap CDK (come il Mac), carica la pagina, legge e scrive le domande dei casi e i segreti
+      //     /radio-quiz/vetrina/*; niente altro. I minuti di GitHub del piano gratuito: finiti quelli, si pubblica dal Mac.
+      const oidc = new iam.OpenIdConnectProvider(this, 'GitHubOidc', { url: 'https://token.actions.githubusercontent.com', clientIds: ['sts.amazonaws.com'] });
+      const ruoloGitHub = new iam.Role(this, 'RuoloPubblicaGitHub', {
+        roleName: 'radio-quiz-pubblica-github',   // nome fisso: è scritto in .github/workflows/test.yml
+        assumedBy: new iam.WebIdentityPrincipal(oidc.openIdConnectProviderArn, { StringEquals: {
+          'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
+          'token.actions.githubusercontent.com:sub': 'repo:salvatorepaolo/radio-quiz:ref:refs/heads/main' } }),
+        maxSessionDuration: Duration.hours(1),
+        description: 'Pubblicazione di radio-quiz.it da GitHub Actions (repository privato, ramo main, dopo i test)' });
+      ruoloGitHub.addToPolicy(new iam.PolicyStatement({ actions: ['sts:AssumeRole'],
+        resources: regioni.flatMap((r) => ['deploy', 'file-publishing', 'lookup'].map((x) => `arn:aws:iam::${conto}:role/cdk-hnb659fds-${x}-role-${conto}-${r}`)) }));
+      sito.grantReadWrite(ruoloGitHub); dati.grantReadWrite(ruoloGitHub); codice.grantReadWrite(ruoloGitHub);
+      ruoloGitHub.addToPolicy(new iam.PolicyStatement({ actions: ['cloudfront:CreateInvalidation'],
+        resources: [`arn:aws:cloudfront::${conto}:distribution/${distribuzione.distributionId}`] }));
+      ruoloGitHub.addToPolicy(new iam.PolicyStatement({ actions: ['ssm:GetParameter'], resources: [`arn:aws:ssm:${this.region}:${conto}:parameter/radio-quiz/vetrina/*`] }));
+      // sola lettura per i controlli della pubblicazione (stack, certificato, zona DNS, API diretta, spazio su S3)
+      ruoloGitHub.addToPolicy(new iam.PolicyStatement({ actions: ['cloudformation:DescribeStacks', 'cloudformation:DescribeStackResource',
+        'acm:DescribeCertificate', 'acm:ListCertificates', 'route53:ListHostedZonesByName', 'lambda:GetFunctionUrlConfig',
+        'cloudwatch:ListMetrics', 'cloudwatch:GetMetricStatistics', 'sts:GetCallerIdentity'], resources: ['*'] }));
+      new CfnOutput(this, 'RuoloPubblicaGitHub', { value: ruoloGitHub.roleArn });
+
       // --- budget mensile del progetto (21 nov 2026): somma vetrina e piattaforme dei clienti (tutte hanno il tag
       //     progetto=quiz-radiologia, da attivare una volta in Fatturazione → Tag per l'allocazione dei costi; finché il
       //     tag non è attivo il budget vede 0). Avvisi per email all'80% della spesa reale, al 100% e alla previsione
