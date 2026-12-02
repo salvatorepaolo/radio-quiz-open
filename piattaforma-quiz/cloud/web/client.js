@@ -146,7 +146,7 @@ function avviaClient() {
       const r = await fetch('/esempi/vetrini/elenco.json', { cache: 'no-cache' });
       if (!r.ok) throw new Error(r.status === 404 ? 'in questa installazione non c\'è' : 'file non disponibile (' + r.status + ')');
       const v = (await r.json()).find((x) => x.id === id); if (!v) throw new Error('in questa installazione non c\'è');
-      dimenticaManiglie(); await caricaClient(v.files.map((p, k) => A.fileRemoto(`/esempi/vetrini/${id}/${p}`, v.dimensioni[k])));
+      dimenticaManiglie(); await caricaClient(v.files.map((p, k) => A.fileRemoto(`/esempi/vetrini/${id}/${p}`, v.dimensioni[k], 0, v.versione || '')));
     } catch (x) { st(x.name === 'TypeError' ? 'Vetrino di esempio non aperto: serve la connessione a internet.' : 'Vetrino di esempio non disponibile: ' + x.message + '.', 'errore'); }
     finally { b.disabled = false; }
   };

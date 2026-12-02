@@ -181,3 +181,40 @@ test('link dei casi per i social (/c/<caso>): anteprima del caso di prova, gener
   assert.equal((await pag('/c/caso-inesistente-999')).stato, 404); assert.equal((await pag('/c/..%2Fapi')).stato, 404);
   const p = (await chiama('nessuno', '/api/prova')).j; assert.ok(p.casi.every((c) => typeof c.domanda === 'string'));
 });
+
+// 2/12/2026: promemoria con un caso nuovo dopo 3 giorni di assenza, solo a chi l'ha chiesto, uno per assenza
+test('promemoria dopo 3 giorni: solo a chi lo chiede, uno per assenza, un caso non ancora fatto e facile', async () => {
+  const acc = [
+    { id: 'r1', nome: 'Ada', email: 'a@x.it', richiamo: true, ultimoAccesso: '2026-11-28 10:00' },                         // assente da 4 giorni: sì
+    { id: 'r2', nome: 'Bea', email: 'b@x.it', richiamo: true, ultimoAccesso: '2026-12-01 10:00' },                         // ieri: no
+    { id: 'r3', nome: 'Cleo', email: 'c@x.it', ultimoAccesso: '2026-11-20 10:00' },                                         // non l'ha chiesto
+    { id: 'r4', nome: 'Dino', email: 'd@x.it', richiamo: true, ultimoAccesso: '2026-11-20 10:00', richiamoInviato: '2026-11-20 10:00' },   // già avvisato per questa assenza
+    { id: 'r5', nome: 'Ezio', email: 'e@x.it', richiamo: true, ultimoAccesso: '2026-11-20 10:00', richiamoInviato: '2026-11-10 09:00' },   // tornato e risparito: sì
+    { id: 'r6', nome: 'Fede', email: 'f@x.it', richiamo: true, stato: 'attesa', creato: '2026-11-20 10:00' },
+    { id: 'r7', nome: 'Gino', email: 'g@x.it', richiamo: true, attivo: false, ultimoAccesso: '2026-11-20 10:00' }];
+  const casi = [{ id: 'caso-tm', titolo: 'TC difficile', modalita: 'TC', difficolta: 'Avanzato' }, { id: 'caso-rb', titolo: 'RX facile', modalita: 'RX', difficolta: 'Base' },
+    { id: 'caso-rb2', titolo: 'RX facile 2', modalita: 'RX', difficolta: 'Base' }, { id: 'caso-bz', titolo: 'Bozza', modalita: 'RX', difficolta: 'Base', visibile: false }];
+  const posta = [], scritti = [];
+  const cfg = { segreto: SEG, indirizzo: 'https://radio-quiz.it/', inviaEmail: async (a, o, c) => { posta.push({ a, o, c }); },
+    magazzino: { elencoAccount: async () => acc, scriviAccount: async (a) => { scritti.push(a); }, elencoCasi: async () => casi,
+      risultati: async () => [{ account: 'r1', caso: 'caso-rb' }, { account: 'r3', caso: 'caso-rb2' }] } };
+  assert.equal(await L.emailRichiamo(cfg, new Date('2026-12-02T06:00:00Z')), 2);
+  assert.deepEqual(posta.map((p) => p.a), ['a@x.it', 'e@x.it']);
+  assert.match(posta[0].c.testo, /#\/caso\/caso-rb2/, 'Ada ha già fatto caso-rb: le tocca la seconda RX facile');
+  assert.match(posta[1].c.testo, /#\/caso\/caso-rb\b/);
+  assert.match(posta[0].c.testo, new RegExp(`/api/richiamo/esci\\?u=r1&t=${L.firmaSettimana(SEG, 'r1', 'richiamo')}`));
+  assert.notEqual(L.firmaSettimana(SEG, 'r1', 'richiamo'), L.firmaSettimana(SEG, 'r1'), 'le due disiscrizioni hanno firme diverse');
+  assert.deepEqual(scritti.map((a) => [a.id, a.richiamoInviato]), [['r1', '2026-11-28 10:00'], ['r5', '2026-11-20 10:00']]);
+  assert.equal(await L.emailRichiamo({ ...cfg, istanza: { modo: 'azienda' } }, new Date('2026-12-02T06:00:00Z')), 0, 'mai nelle aziende');
+});
+
+test('promemoria: scelta nel profilo e disiscrizione dal link, separata dal caso della settimana', async () => {
+  assert.equal((await chiama('spec', '/api/io')).j.richiamo, false, 'spento di base');
+  assert.equal((await chiama('spec', '/api/io/profilo', { settimana: true, richiamo: true })).stato, 200);
+  const io = (await chiama('spec', '/api/io')).j; assert.equal(io.richiamo, true); assert.equal(io.settimana, true);
+  assert.equal((await chiama('nessuno', `/api/richiamo/esci?u=${io.id}&t=${L.firmaSettimana(SEG, io.id)}`)).stato, 400, 'la firma del caso della settimana non vale qui');
+  const r = await chiama('nessuno', `/api/richiamo/esci?u=${io.id}&t=${L.firmaSettimana(SEG, io.id, 'richiamo')}`);
+  assert.equal(r.stato, 200); assert.match(r.t, /promemoria/);
+  const dopo = (await chiama('spec', '/api/io')).j; assert.equal(dopo.richiamo, false); assert.equal(dopo.settimana, true, 'il caso della settimana resta');
+  await chiama('spec', '/api/io/profilo', { settimana: false });
+});

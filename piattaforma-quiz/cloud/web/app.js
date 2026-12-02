@@ -4825,7 +4825,7 @@ canvas.addEventListener('pointerdown', (e) => {
     V.puntaAttivo = false; canvas.classList.remove('punta');
     $('#q-loc-testo').textContent = `Punto indicato (immagine ${p.idx + 1}). Puoi cambiarlo prima di confermare.`;
     $('#btn-punta').textContent = 'Cambia punto';
-    disegna(); return;
+    disegna(); if (document.body.classList.contains('foglio-attivo') && FOGLIO.i === 0) setTimeout(() => foglio(1), 400); return;
   }
   if (V.allinea && e.button === 0 && !e.shiftKey) { puntoAllinea(k, pt); return; }
   if (e.button === 0 && !e.shiftKey && !e.altKey && !V.inCorso && !ANAT.quiz && !['eco', 'cmr', 'anatomia', 'volume', 'collega', 't2s'].includes(V.tool)) {
@@ -5549,6 +5549,8 @@ $('#btn-punta').addEventListener('click', async () => {
   if (i >= 0 && P().sIdx !== i) await selezionaSerie(i, V.attivo);
   V.puntaAttivo = true; canvas.classList.add('punta');
   $('#q-loc-testo').textContent = 'Ora clicca sul reperto nell\'immagine (puoi scorrere le immagini prima di cliccare).';
+  // 2/12: sul telefono il foglio delle domande copriva l'immagine da toccare: si abbassa, e risale dopo il tocco
+  if (document.body.classList.contains('foglio-attivo')) { foglio(0); avvisoBreve('Tocca il reperto sull\'immagine'); }
 });
 // ---- punto collegato tra le viste: un clic su un reperto porta gli altri riquadri (piani diversi, altre serie,
 // esame precedente) alla fetta che contiene lo stesso punto e lo segna con un mirino. Gli studi diversi non ancora
@@ -6478,7 +6480,10 @@ function tipoChecklist(c) {
 function preparaChecklist() {
   const box = $('#q-check'); if (!box) return;
   const c = V.caso || {}, t = tipoChecklist(c), L = CHECKLIST[t];
-  QZ.check = { tipo: t, obbl: c.checklist === 'obbligatoria' };
+  // 2/12: nei primi casi facili di chi si è appena iscritto la checklist resta visibile ma non blocca la conferma
+  // (9 zone da spuntare dal telefono allungavano troppo il primo caso)
+  const primi = UTENTE && !DOCENTE && !OSPITE && CASI_FACILI.includes(c.id) && (!GIOCO || Object.keys(GIOCO.casi || {}).length < TRAGUARDO_PRIMO);
+  QZ.check = { tipo: t, obbl: c.checklist === 'obbligatoria' && !primi };
   box.hidden = c.checklist === 'spenta' || !L;
   const voci = box.querySelector('.qc-voci');
   if (box.hidden) { voci.innerHTML = ''; return; }
@@ -6928,7 +6933,7 @@ $('#btn-conferma').addEventListener('click', async () => {
     if (r.zonaVetrino) mostraZonaVetrino(r.zonaVetrino, r.localizzazione); setTimeout(() => { try { aggiornaBottoneNoduli(); disegna(); } catch {} }, 50);
     correggiRefertoIA($('#q-referto').value);
     if (r.sezioni) vaiPasso(QZ.passo);   // tutti i distretti visibili, con l'esito
-    if (GIOCO) { GIOCO.casi = { ...GIOCO.casi, [V.caso.id]: Math.max(GIOCO.casi[V.caso.id] ?? 0, r.punteggio) }; }
+    if (GIOCO) { if (GIOCO.casi[V.caso.id] == null) GIOCO.casiRisolti = (GIOCO.casiRisolti || 0) + 1; GIOCO.casi = { ...GIOCO.casi, [V.caso.id]: Math.max(GIOCO.casi[V.caso.id] ?? 0, r.punteggio) }; }   // 2/12: anche il conteggio dei traguardi
     // correzione guidata: se la risposta non è esatta, il visualizzatore va dove il reperto si vede meglio
     { const extra = htmlConfrontoMisura(r.vista) + htmlEsitoChecklist(ck);
       if (extra) { const box = document.createElement('div'); box.className = 'cfr-extra'; box.innerHTML = extra; const dove = $('#q-referto-ia'); if (dove) dove.before(box); else $('#q-esito').append(box); } }
@@ -6943,7 +6948,7 @@ $('#btn-conferma').addEventListener('click', async () => {
       if (pt) { pt.after(az); if (!$('#btn-reperto').hidden) az.append($('#btn-reperto')); if (!$('#btn-prossimo').hidden) az.append($('#btn-prossimo')); if (!az.children.length) az.remove(); }
       { const h = htmlTraccia(r); if (h) { const t = document.createElement('div'); t.innerHTML = h; const dopo = az.isConnected ? az : pt; if (dopo) dopo.after(t.firstElementChild); else $('#q-esito').prepend(t.firstElementChild); } }
       if (!OSPITE) aggiungiCondivisioneCaso(r);
-      dopoRispostaGuidata(); aggiungiMandaCaso();
+      dopoRispostaGuidata().catch(() => {}); aggiungiMandaCaso();
       disegnaSchema();
       requestAnimationFrame(() => $('#q-esito').scrollIntoView({ block: 'start', behavior: 'smooth' })); }
   } catch (e) {
@@ -7082,12 +7087,23 @@ async function apriOspite(id) {
   barraGuida('ospite'); autoNeuro();
   if (!(V.caso?.disposizione || []).length && !(V.caso?.riquadri >= 1)) await disposizioneClient().catch(() => {});
 }
-// primo caso facile: tra i casi di prova, uno non ancora fatto (anche da ospite), di preferenza una radiografia
+// primo caso facile (2/12/2026): prima tre RX del torace brevi, che si fanno in un minuto anche dal telefono (versamento
+// pleurico, torace normale, cardiomegalia); poi, tra i casi di prova, uno non ancora fatto, di preferenza una radiografia.
+// Se un caso dell'elenco non c'è (piattaforme delle aziende) si passa al successivo.
+const CASI_FACILI = ['caso-tcia-167', 'caso-tcia-166', 'caso-tcia-168'];
+const TRAGUARDO_PRIMO = 3;   // primo traguardo: 3 casi (è anche il limite del riquadro «Inizia da qui»)
+async function casoFacileId(escludi = '') {
+  if (!ELENCO.length) await caricaElencoDati().catch(() => {});
+  const fatti = new Set([...provaFatti(), ...Object.keys(GIOCO?.casi || {}), escludi]), vis = new Set((ELENCO || []).map((c) => c.id));
+  const b = CASI_FACILI.find((id) => vis.has(id) && !fatti.has(id)); if (b) return b;
+  const p = await elencoProva(), l = p.casi.filter((c) => !fatti.has(c.id));
+  const c = l.find((x) => x.modalita === 'RX') || l.find((x) => x.difficolta === 'Base') || l[0]; if (c) return c.id;
+  return (ELENCO || []).find((x) => !fatti.has(x.id) && x.difficolta === 'Base')?.id || null;
+}
 async function primoCasoFacile() {
-  const p = await elencoProva(), fatti = new Set([...provaFatti(), ...Object.keys(GIOCO?.casi || {})]);
-  const l = p.casi.filter((c) => !fatti.has(c.id)), c = l.find((x) => x.modalita === 'RX') || l.find((x) => x.difficolta === 'Base') || l[0];
-  if (!c) { location.hash = '#/'; return; }
-  scriviSessione('quiz-benvenuto', c.id); location.hash = '#/caso/' + c.id;
+  const id = await casoFacileId();
+  if (!id) { location.hash = '#/'; return; }
+  scriviSessione('quiz-benvenuto', id); location.hash = '#/caso/' + id;
 }
 async function avviaPercorso(id) {
   if (!ELENCO.length) await caricaElencoDati().catch(() => {});
@@ -7096,14 +7112,20 @@ async function avviaPercorso(id) {
   const st = statoPercorso(p); if (!st.casi.length) { location.hash = '#/allenamento'; return; }
   iniziaGiro({ tipo: 'percorso', id: p.id, titolo: p.titolo, casi: st.casi }, st.prossimo);
 }
-async function chiediSettimana(btn) {
-  btn.disabled = true;
-  try { await postJSON('/api/io/profilo', { settimana: true }); if (UTENTE) UTENTE.settimana = true; btn.textContent = '✓ Riceverai il caso della settimana'; }
-  catch (e) { btn.disabled = false; if (!(e instanceof NonAutorizzato)) alertInline(e.message); }
+// 2/12: una sola casella per le email con un caso nuovo (caso della settimana + promemoria dopo 3 giorni di assenza)
+async function sceltaEmailCasi(box, msg) {
+  const si = box.checked; box.disabled = true;
+  try {
+    await postJSON('/api/io/profilo', { settimana: si, richiamo: si });
+    if (UTENTE) { UTENTE.settimana = si; UTENTE.richiamo = si; }
+    msg.textContent = si ? '✓ Fatto: le togli quando vuoi dal profilo.' : 'Va bene, niente email.';
+  } catch (e) { box.checked = !si; if (!(e instanceof NonAutorizzato)) msg.textContent = e.message; }
+  box.disabled = false;
 }
 // dopo la correzione: all'ospite l'invito a iscriversi; al nuovo iscritto il passo successivo
-function dopoRispostaGuidata() {
+async function dopoRispostaGuidata() {
   const box = $('#q-esito'); if (!box || !V.caso) return;
+  if (UTENTE && !OSPITE && !GIOCO && CLOUD) { const id = V.caso.id; await caricaProgressi().catch(() => {}); if (V.caso?.id !== id) return; }   // subito dopo l'iscrizione i progressi possono non essere ancora caricati
   const dopo = qs1('#q-esito .esito-azioni') || qs1('#q-esito .esito-testa');
   const card = document.createElement('div'); card.className = 'guida-dopo';
   if (OSPITE) {
@@ -7113,12 +7135,25 @@ function dopoRispostaGuidata() {
       const p = await elencoProva(), f = provaFatti(), c = p.casi.find((x) => !f.includes(x.id) && x.id !== V.caso.id) || p.casi.find((x) => x.id !== V.caso.id);
       if (c) location.hash = '#/caso/' + c.id;
     };
-  } else if (UTENTE && leggiSessione('quiz-benvenuto', null) === V.caso.id) {
-    scriviSessione('quiz-benvenuto', null); barraGuida('');
-    card.innerHTML = `<h3>Primo caso fatto!</h3><p>Il passo successivo che ti consigliamo: il percorso «Primo anno: RX del torace e dello scheletro», casi scelti dal più semplice.</p><p class="riga"><button type="button" class="primary" data-percorso>🧭 Inizia il percorso</button> <a class="btn" href="#/">Tutti i casi</a> <a class="btn" href="#/profilo">Completa il profilo</a></p>${UTENTE.settimana ? '' : '<p class="riga"><button type="button" class="ghost" data-settimana>🗓 Mandami per email il caso della settimana</button> <span class="muted small">Una email a settimana; la togli quando vuoi.</span></p>'}`;
+  } else if (UTENTE && GIOCO && !ADMIN && !DOCENTE && !CLIENT && !AZIENDA()) {
+    // 2/12: per i primi casi (fino al primo traguardo) un invito chiaro al caso successivo; dopo un primo caso andato bene,
+    // la proposta delle email con un caso nuovo (una casella, spenta: deve sceglierla la persona)
+    const benv = leggiSessione('quiz-benvenuto', null) === V.caso.id;
+    if (benv) { scriviSessione('quiz-benvenuto', null); barraGuida(''); }
+    const n = Object.keys(GIOCO.casi || {}).length, mancano = TRAGUARDO_PRIMO - n;
+    if (!benv && (n > TRAGUARDO_PRIMO || n < 1)) return;
+    const bene = (GIOCO.casi[V.caso.id] ?? 0) >= 50, email = !(UTENTE.settimana && UTENTE.richiamo);
+    const titolo = mancano <= 0 ? '🏅 Primo traguardo: 3 casi!' : n === 1 ? 'Primo caso fatto!' : `${n} casi fatti`;
+    const testo = mancano > 0
+      ? `${!bene && n === 1 ? 'Al primo caso capita a tutti: guarda il reperto, poi prova il prossimo. ' : ''}Il prossimo caso ti aspetta: ${mancano === 1 ? 'ne manca 1' : `ne mancano ${mancano}`} al primo traguardo.`
+      : 'Ora prova il percorso «Primo anno: RX del torace e dello scheletro», casi scelti dal più semplice.';
+    const giro = !$('#btn-prossimo').hidden;   // in un percorso o in un giro c'è già «Prossimo»
+    card.innerHTML = `<h3>${esc(titolo)}</h3><p>${esc(testo)}</p><p class="riga">${mancano > 0 && !giro ? '<button type="button" class="primary" data-facile>▶ Il prossimo caso</button> ' : ''}<button type="button" class="${mancano > 0 ? 'ghost' : 'primary'}" data-percorso>🧭 Percorso del primo anno</button> <a class="btn" href="#/">Tutti i casi</a></p>${bene && email ? `<label class="check guida-email"><input type="checkbox" data-email> <span>📬 Mandami per email un caso nuovo: il caso della settimana e un promemoria se non passo da 3 giorni. <span class="muted small">Al massimo due email a settimana; le togli quando vuoi.</span></span></label><span class="muted small" data-email-msg></span>` : ''}`;
     card.querySelector('[data-percorso]').onclick = () => avviaPercorso(PERCORSO_PRIMO);
-    card.querySelector('[data-settimana]')?.addEventListener('click', (e) => chiediSettimana(e.currentTarget));
+    card.querySelector('[data-facile]')?.addEventListener('click', async () => { const id = await casoFacileId(V.caso?.id); location.hash = id ? '#/caso/' + id : '#/'; });
+    card.querySelector('[data-email]')?.addEventListener('change', (e) => sceltaEmailCasi(e.currentTarget, card.querySelector('[data-email-msg]')));
   } else return;
+  box.querySelectorAll('.guida-dopo').forEach((x) => x.remove());   // «Riprova»: una carta sola
   if (dopo) dopo.after(card); else box.prepend(card);
 }
 // home: «Inizia da qui» finché il nuovo iscritto non ha risolto 3 casi
@@ -8389,7 +8424,7 @@ function disegnaAllenamento() {
   }
   const TUTTE = ['TC', 'RM', 'RX', 'Mammografia', 'Ecografia', 'Medicina nucleare'], nM = TUTTE.filter((m) => a.metodiche.has(m)).length;
   const traguardi = [
-    ['Primo caso', g.casiRisolti, 1], ['10 casi', g.casiRisolti, 10], ['50 casi', g.casiRisolti, 50], ['100 casi', g.casiRisolti, 100],
+    ['Primo caso', g.casiRisolti, 1], ['3 casi', g.casiRisolti, 3], ['10 casi', g.casiRisolti, 10], ['50 casi', g.casiRisolti, 50], ['100 casi', g.casiRisolti, 100],
     ['Prima risposta esatta', g.perfetti, 1], ['5 esatte di fila', g.migliore, 5], ['3 giorni di fila', a.record, 3], ['7 giorni di fila', a.record, 7],
     ['Tutte le metodiche', nM, TUTTE.length],
   ];
@@ -9039,7 +9074,7 @@ function registraEsame(r, scelte) {
     opzioni: r.esito.filter((e) => e.stato !== 'neutra').map((e) => ({ t: opz[e.indice]?.testo || '', s: e.stato })) };
   if (g.livello === 'lista') { g.tempi ||= {}; if (g.corrente?.id === V.caso.id) { g.tempi[V.caso.id] = (g.tempi[V.caso.id] || 0) + (Date.now() - g.corrente.da); g.corrente = null; } }
   scriviSessione('quiz-giro', g);
-  if (GIOCO) GIOCO.casi = { ...GIOCO.casi, [V.caso.id]: Math.max(GIOCO.casi[V.caso.id] ?? 0, r.punteggio) };
+  if (GIOCO) { if (GIOCO.casi[V.caso.id] == null) GIOCO.casiRisolti = (GIOCO.casiRisolti || 0) + 1; GIOCO.casi = { ...GIOCO.casi, [V.caso.id]: Math.max(GIOCO.casi[V.caso.id] ?? 0, r.punteggio) }; }
   if (g.scaduto || Date.now() >= g.scadenza) chiudiEsame(); else prossimoEsame(g);
 }
 function prossimoEsame(g) {
@@ -9387,7 +9422,7 @@ async function apriProfilo(benvenuto = false) {
   $('#pr-nome').value = io.nome; $('#pr-email').value = io.email; $('#pr-email').readOnly = io.conPassword;
   $('#pr-email').title = io.conPassword ? 'È l\'indirizzo con cui entri: non si può cambiare da qui' : 'Indirizzo per gli avvisi e per entrare con la password';
   $('#pr-categoria').value = io.categoria || 'altro'; $('#pr-sede').value = io.sede; $('#pr-anno').value = io.anno || '';
-  $('#pr-avvisi').checked = io.avvisi; if ($('#pr-settimana')) $('#pr-settimana').checked = !!io.settimana; annoVisibile('#pr-categoria', '#pr-anno-campo');
+  $('#pr-avvisi').checked = io.avvisi; if ($('#pr-settimana')) $('#pr-settimana').checked = !!io.settimana; if ($('#pr-richiamo')) $('#pr-richiamo').checked = !!io.richiamo; annoVisibile('#pr-categoria', '#pr-anno-campo');
   $('#pw-attuale').hidden = !io.conPassword;
   // accessi collegati (Google, LinkedIn): stato e pulsante «Collega»
   for (const [prov, con] of [['google', io.conGoogle], ['linkedin', io.conLinkedin]]) {
@@ -9430,7 +9465,7 @@ $('#form-profilo').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
     const io = await postJSON(UTENTE?.conPassword ? '/api/io/profilo' : '/api/io/email', { nome: $('#pr-nome').value, categoria: $('#pr-categoria').value, sede: $('#pr-sede').value,
-      anno: $('#pr-categoria').value === 'specializzando' ? $('#pr-anno').value : '', avvisi: $('#pr-avvisi').checked, settimana: $('#pr-settimana')?.checked === true, ...(UTENTE?.conPassword ? {} : { email: $('#pr-email').value.trim() }) });
+      anno: $('#pr-categoria').value === 'specializzando' ? $('#pr-anno').value : '', avvisi: $('#pr-avvisi').checked, settimana: $('#pr-settimana')?.checked === true, richiamo: $('#pr-richiamo')?.checked === true, ...(UTENTE?.conPassword ? {} : { email: $('#pr-email').value.trim() }) });
     impostaUtente({ ...UTENTE, ...io }); $('#pr-msg').textContent = 'Salvato ✓';
   } catch (e2) { if (!(e2 instanceof NonAutorizzato)) $('#pr-msg').textContent = 'Errore: ' + e2.message; }
 });
@@ -12330,14 +12365,14 @@ function aggiornaBottoneVetrini() {
 // Slidedat.ini dei vetrini MRXS: sul sito accanto a ogni .ini c'è la copia «.ini.txt» (pubblica.command, API), letta se il
 // .ini risponde 403. Il nome del file resta quello vero. On premise e nel simulatore il .ini risponde e la copia non serve.
 const INI_COPIA = new Set();
-function fileRemoto(url, size, base = 0) {
+function fileRemoto(url, size, base = 0, ver = '') {   // ver: versione del file (vetrini di esempio), per non mescolare file vecchi nella cache del browser con quelli nuovi
   // file del sito letto a pezzi (richieste parziali), con la stessa interfaccia di File: name, size, slice() (anche annidata,
   // per gli allegati dei CZI), arrayBuffer(). «percorso» distingue i file con lo stesso nome in casi diversi; webkitRelativePath
   // (relativo al caso) serve ai formati a più file (MRXS, VSI) per riconoscere la cartella
   const nome = url.split('/').pop(), rel = url.replace(/^\/(casi|esempi\/vetrini)\/[^/]+\//, '');
   const leggi = async (a, b) => {
     const fine = Math.min(b ?? size, size) - 1; if (fine < a) return new ArrayBuffer(0);
-    const chiedi = (u) => fetch(u, { credentials: 'same-origin', headers: { Range: `bytes=${base + a}-${base + fine}` } });
+    const chiedi = (u) => fetch(ver ? `${u}?v=${encodeURIComponent(ver)}` : u, { credentials: 'same-origin', headers: { Range: `bytes=${base + a}-${base + fine}` } });
     let r = await chiedi(INI_COPIA.has(url) ? url + '.txt' : url);
     if (r.status === 403 && /\.ini$/i.test(url) && !INI_COPIA.has(url)) { r.body?.cancel().catch(() => {}); INI_COPIA.add(url); r = await chiedi(url + '.txt'); }
     if (r.status === 206) return r.arrayBuffer();
@@ -12345,7 +12380,7 @@ function fileRemoto(url, size, base = 0) {
     r.body?.cancel().catch(() => {}); throw new Error(r.status === 200 ? 'il server non accetta le richieste parziali' : 'HTTP ' + r.status);
   };
   return { name: nome, webkitRelativePath: rel, percorso: base ? `${url}#${base}` : url, url, base, size,
-    slice: (a = 0, b = size) => fileRemoto(url, Math.max(0, Math.min(b ?? size, size) - a), base + a),
+    slice: (a = 0, b = size) => fileRemoto(url, Math.max(0, Math.min(b ?? size, size) - a), base + a, ver),
     arrayBuffer: () => leggi(0, size) };
 }
 async function eDicomFile(f) { try { return f.size > 132 && new TextDecoder().decode(new Uint8Array(await f.slice(128, 132).arrayBuffer())) === 'DICM'; } catch { return false; } }

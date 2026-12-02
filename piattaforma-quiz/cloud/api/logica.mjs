@@ -1008,7 +1008,8 @@ export async function promemoria(cfg, oggi = new Date()) {
     for (const s of await M.elencoSegnalazioni().catch(() => [])) if (String(s.data) < limite) await M.eliminaSegnalazione(s.id).catch(() => {});
   }
   const settimana = await emailSettimana(cfg, oggi).catch((e) => { console.error('settimana', e?.message || e); return 0; });
-  if (!cfg.inviaEmail || !M.elencoClassi) return { inviati: 0, cancellati, settimana };
+  const richiami = await emailRichiamo(cfg, oggi).catch((e) => { console.error('richiamo', e?.message || e); return 0; });
+  if (!cfg.inviaEmail || !M.elencoClassi) return { inviati: 0, cancellati, settimana, richiami };
   const tra = (n) => piuGiorni(giornoItalia(oggi), n);
   const obiettivo = tra(2);
   const [classi, account, righe, casi] = await Promise.all([M.elencoClassi(), M.elencoAccount(), M.risultati(), M.elencoCasi()]);
@@ -1032,9 +1033,38 @@ export async function promemoria(cfg, oggi = new Date()) {
   // il lunedì: riepilogo settimanale ai docenti
   const riepiloghi = oggi.getUTCDay() === 1 ? await riepilogoDocenti(cfg, oggi) : 0;
   const revisori = oggi.getUTCDay() === 1 ? (await avvisoRevisori(cfg, oggi).catch((e) => { console.error('revisori', e?.message || e); return { inviati: 0 }; })).inviati : 0;
-  return { inviati, cancellati, riepiloghi, settimana, ...(revisori ? { revisori } : {}) };
+  return { inviati, cancellati, riepiloghi, settimana, richiami, ...(revisori ? { revisori } : {}) };
 }
-export const firmaSettimana = (segreto, id) => createHmac('sha256', String(segreto || '')).update('settimana:' + id).digest('hex').slice(0, 24);
+export const firmaSettimana = (segreto, id, cosa = 'settimana') => createHmac('sha256', String(segreto || '')).update(cosa + ':' + id).digest('hex').slice(0, 24);
+/** Promemoria con un caso nuovo (2/12/2026): solo a chi l'ha chiesto (richiamo: true), quando non entra da 3 giorni.
+ *  Uno solo per ogni assenza: si ricorda in «richiamoInviato» l'ultimo accesso a cui si riferisce, e un altro parte solo
+ *  dopo che la persona è tornata e poi è di nuovo sparita. Il caso: uno non ancora risolto, facile, di preferenza una RX. */
+export async function emailRichiamo(cfg, oggi = new Date()) {
+  const M = cfg.magazzino;
+  if (!cfg.inviaEmail || istanzaDi(cfg).modo === 'azienda') return 0;
+  const limite = new Date(oggi.getTime() - 3 * 86400000).toISOString().slice(0, 16).replace('T', ' ');
+  const da = (await M.elencoAccount()).filter((a) => a.richiamo === true && a.email && a.attivo !== false && a.stato !== 'attesa'
+    && a.ruolo !== 'admin' && (a.ultimoAccesso || a.creato || '9') < limite && a.richiamoInviato !== (a.ultimoAccesso || a.creato));
+  if (!da.length) return 0;
+  const [righe, casi] = await Promise.all([M.risultati(), M.elencoCasi()]);
+  const peso = (c) => (c.difficolta === 'Base' ? 0 : c.difficolta === 'Intermedio' ? 2 : 4) + (c.modalita === 'RX' ? 0 : 1);
+  const ordinati = casi.filter((c) => visibile(c) && ID_OK.test(c.id || '')).sort((x, y) => peso(x) - peso(y) || (x.id < y.id ? -1 : 1));
+  const sito = radice(cfg.indirizzo);
+  let n = 0;
+  for (const a of da) {
+    const fatti = new Set(righe.filter((r) => r.account === a.id).map((r) => r.caso));
+    const c = ordinati.find((x) => !fatti.has(x.id)); if (!c) continue;
+    const esci = `${sito}/api/richiamo/esci?u=${encodeURIComponent(a.id)}&t=${firmaSettimana(cfg.segreto, a.id, 'richiamo')}`;
+    try {
+      await cfg.inviaEmail(a.email, `Un caso ti aspetta: ${c.titolo || 'nuovo caso'}`, corpoEmail([`Ciao ${a.nome},`,
+        `è da qualche giorno che non passi da Quiz Radiologia. Ti abbiamo tenuto da parte un caso: «${c.titolo || 'un nuovo caso'}».`,
+        `Ci vogliono pochi minuti: apri le immagini, dai la tua diagnosi e la correzione arriva subito.`],
+        `${sito}/#/caso/${c.id}`, { pulsante: 'Apri il caso', piede: `Ricevi questa email perché hai chiesto il promemoria. Ne mandiamo al massimo una ogni volta che non passi per qualche giorno. Per non riceverla più: ${esci}` }));
+      await M.scriviAccount({ ...a, richiamoInviato: a.ultimoAccesso || a.creato }); n++;
+    } catch (e) { console.error('richiamo', e?.message || e); }
+  }
+  return n;
+}
 /** Caso della settimana per email (27/11): dal file pubblico settimana.json, a chi l'ha chiesto (settimana: true),
  *  al più una volta per caso, solo nella sua settimana (7 giorni dalla data «da»). */
 export async function emailSettimana(cfg, oggi = new Date(), leggi = null) {
@@ -1183,7 +1213,7 @@ async function profiloDi(a, M) {
   const docenti = (a.docenti || []).map((d) => tutti.find((x) => x.id === d)).filter(eDocente).map((x) => ({ id: x.id, nome: x.nome }));
   return { id: a.id, ruolo: a.ruolo === 'referente' ? 'docente' : a.ruolo, nome: a.nome, autore: a.ruolo === 'admin' || (a.ruolo === 'docente' && !!a.autore),
     email: a.email || '', categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', docenti, avvisi: a.avvisi !== false,
-    settimana: a.settimana === true, revisore: a.ruolo === 'admin' || (a.ruolo === 'docente' && !!a.autore && !!a.revisore), creato: a.creato || '',
+    settimana: a.settimana === true, richiamo: a.richiamo === true, revisore: a.ruolo === 'admin' || (a.ruolo === 'docente' && !!a.autore && !!a.revisore), creato: a.creato || '',
     noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, passkey: (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' })), profilo: profiloDidattico(a.categoria),
     seguaci: a.ruolo === 'docente' ? tutti.filter((x) => (x.docenti || []).includes(a.id) && x.attivo !== false).length : 0 };
 }
@@ -1196,6 +1226,7 @@ function datiProfilo(d, prima = {}) {
   if (d.anno !== undefined) out.anno = /^[1-6]$/.test(String(d.anno)) ? String(d.anno) : '';
   if (typeof d.avvisi === 'boolean') out.avvisi = d.avvisi;
   if (typeof d.settimana === 'boolean') out.settimana = d.settimana;   // 27/11: caso della settimana per email (spento di base)
+  if (typeof d.richiamo === 'boolean') out.richiamo = d.richiamo;      // 2/12: promemoria dopo 3 giorni di assenza (spento di base)
   return out;
 }
 // ---------------- sfide tra amici (22/11/2026): chi è iscritto sceglie da 3 a 10 casi e condivide un link
@@ -1694,12 +1725,13 @@ export async function gestisci(req, cfg) {
     return json(404, { errore: 'non trovato' });
   }
 
-  if (parti[1] === 'settimana' && parti[2] === 'esci' && parti.length === 3 && metodo === 'GET') {
-    const u = String(req.query?.u || ''), t = String(req.query?.t || '');
-    const ok = ID_OK.test(u) && t.length === 24 && timingSafeEqual(Buffer.from(t), Buffer.from(firmaSettimana(cfg.segreto, u)));
+  if ((parti[1] === 'settimana' || parti[1] === 'richiamo') && parti[2] === 'esci' && parti.length === 3 && metodo === 'GET') {
+    const cosa = parti[1], u = String(req.query?.u || ''), t = String(req.query?.t || '');
+    const ok = ID_OK.test(u) && t.length === 24 && timingSafeEqual(Buffer.from(t), Buffer.from(firmaSettimana(cfg.segreto, u, cosa)));
     const a = ok ? await M.leggiAccount(u) : null;
-    if (a && a.settimana === true) await M.scriviAccount({ ...a, settimana: false });
-    const testo = a ? 'Non riceverai più il caso della settimana per email. Puoi riattivarlo dal tuo profilo.' : 'Link non valido o scaduto.';
+    if (a && a[cosa] === true) await M.scriviAccount({ ...a, [cosa]: false });
+    const testo = !a ? 'Link non valido o scaduto.' : cosa === 'settimana' ? 'Non riceverai più il caso della settimana per email. Puoi riattivarlo dal tuo profilo.'
+      : 'Non riceverai più il promemoria per email. Puoi riattivarlo dal tuo profilo.';
     return { stato: a ? 200 : 400, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' },
       corpo: `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz Radiologia</title><body style="font-family:system-ui;max-width:32rem;margin:3rem auto;padding:0 1rem"><h1>Quiz Radiologia</h1><p>${testo}</p><p><a href="/">Vai al sito</a></p>` };
   }

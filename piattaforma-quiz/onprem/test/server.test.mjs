@@ -76,7 +76,7 @@ test('caricamento con URL firmati verso il server; firme alterate, scadute e per
   const u = await admin(`/api/casi/${ID}/caricamento`, { corpo: { files: ['serie.json', IMG] } });
   assert.equal(u.stato, 200); assert.match(u.j.urls[IMG], /^\/carica\/casi\/caso-001\/serie\/s1\/img_00001\.dcm\?scad=\d+&firma=[0-9a-f]{64}$/);
   const put = (url, corpo) => fetch(B + url, { method: 'PUT', body: corpo }).then((r) => r.status);
-  assert.equal(await put(u.j.urls[IMG].replace(/firma=./, 'firma=0'), DCM), 403, 'firma alterata');
+  assert.equal(await put(u.j.urls[IMG].replace(/firma=(.)/, (_, c) => `firma=${c === '0' ? '1' : '0'}`), DCM), 403, 'firma alterata');   // 2/12: il primo carattere cambia sempre (prima: una volta su 16 era già «0»)
   assert.equal(await put(u.j.urls[IMG].replace('img_00001', 'img_00002'), DCM), 403, 'firma di un altro file');
   assert.equal(await put(u.j.urls[IMG].replace(/scad=\d+/, 'scad=1000'), DCM), 403, 'scaduta');
   assert.equal(await put('/carica/casi/caso-001/../../etc/x?scad=9999999999&firma=00', DCM), 400);

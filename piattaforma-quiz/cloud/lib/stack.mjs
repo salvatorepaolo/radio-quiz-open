@@ -421,7 +421,10 @@ function handler(event) {
         roleName: 'radio-quiz-pubblica-github',   // nome fisso: è scritto in .github/workflows/test.yml
         assumedBy: new iam.WebIdentityPrincipal(oidc.openIdConnectProviderArn, { StringEquals: {
           'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
-          'token.actions.githubusercontent.com:sub': 'repo:salvatorepaolo/radio-quiz:ref:refs/heads/main' } }),
+          // GitHub usa il soggetto «immutabile» con i numeri di proprietario e repository (non cambiano se si rinomina):
+          // vale anche la forma con i nomi
+          'token.actions.githubusercontent.com:sub': ['repo:salvatorepaolo@1428889/radio-quiz@1458774949:ref:refs/heads/main',
+            'repo:salvatorepaolo/radio-quiz:ref:refs/heads/main'] } }),
         maxSessionDuration: Duration.hours(1),
         description: 'Pubblicazione di radio-quiz.it da GitHub Actions (repository privato, ramo main, dopo i test)' });
       ruoloGitHub.addToPolicy(new iam.PolicyStatement({ actions: ['sts:AssumeRole'],
@@ -434,7 +437,7 @@ function handler(event) {
       ruoloGitHub.addToPolicy(new iam.PolicyStatement({ actions: ['cloudformation:DescribeStacks', 'cloudformation:DescribeStackResource',
         'acm:DescribeCertificate', 'acm:ListCertificates', 'route53:ListHostedZonesByName', 'lambda:GetFunctionUrlConfig',
         'cloudwatch:ListMetrics', 'cloudwatch:GetMetricStatistics', 'sts:GetCallerIdentity'], resources: ['*'] }));
-      new CfnOutput(this, 'RuoloPubblicaGitHub', { value: ruoloGitHub.roleArn });
+      new CfnOutput(this, 'RuoloPubblicaGitHubArn', { value: ruoloGitHub.roleArn });
 
       // --- budget mensile del progetto (21 nov 2026): somma vetrina e piattaforme dei clienti (tutte hanno il tag
       //     progetto=quiz-radiologia, da attivare una volta in Fatturazione → Tag per l'allocazione dei costi; finché il

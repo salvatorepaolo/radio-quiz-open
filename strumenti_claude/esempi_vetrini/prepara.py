@@ -5,7 +5,7 @@ strumenti/prepara_vetrino.py (etichetta e panoramica tolte, metadati ripuliti, c
 cloud/web/esempi/vetrini/<id>/ con l'elenco cloud/web/esempi/vetrini/elenco.json (non in git, come gli zip degli esempi).
 Il client li legge a pezzi (richieste parziali): si scarica solo la parte che si guarda.
 Uso: <python del venv con zxing-cpp> prepara.py [id ...]   (senza id: tutti)"""
-import os, sys, json, shutil, subprocess
+import os, sys, json, shutil, subprocess, time
 SRC = '/Volumes/Caloggero/vetrini_formati_prova'
 PREP = '/Volumes/Caloggero/piattaforma-quiz/strumenti/prepara_vetrino.py'
 OUT = '/Volumes/Caloggero/piattaforma-quiz/cloud/web/esempi/vetrini'
@@ -36,7 +36,7 @@ for vid, rel, fmt, nota, fonte in VETRINI:
     dst = os.path.join(OUT, vid); shutil.rmtree(dst, ignore_errors=True)
     shutil.move(os.path.join(TMP, 'serie', 'vetrino_0'), dst)
     files = [f.split('serie/vetrino_0/', 1)[1] for f in s['files']]
-    elenco[vid] = {'id': vid, 'formato': fmt, 'nota': nota[0], 'nota_en': nota[1], 'fonte': fonte, 'files': files, 'dimensioni': s['dimensioni']}
+    elenco[vid] = {'id': vid, 'formato': fmt, 'nota': nota[0], 'nota_en': nota[1], 'fonte': fonte, 'files': files, 'dimensioni': s['dimensioni'], 'versione': time.strftime('%Y%m%d%H%M')}   # versione: il client la aggiunge all'indirizzo (?v=), così la cache del browser non mescola file vecchi e nuovi
     json.dump([elenco[v[0]] for v in VETRINI if v[0] in elenco], open(ej, 'w'), ensure_ascii=False, indent=1)   # dopo ogni vetrino
     print('ok', vid, round(sum(s['dimensioni']) / 1048576), 'MB', flush=True)
 shutil.rmtree(TMP, ignore_errors=True)

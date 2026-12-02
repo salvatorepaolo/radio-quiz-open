@@ -277,6 +277,30 @@ fi
 
 # ---------- 6. infrastruttura ----------
 titolo "6. Infrastruttura (${REGIONE})"
+# 2/12: PROVA_CLOUD=1 (con PUBBLICA_CLOUD, avvio a mano del workflow): tutti i passi locali della pubblicazione da GitHub
+# (sintesi CDK, pagine, riduzione di app.js, compressione, versione, domande da caricare) senza scrivere nulla online
+if [ -n "${CLOUD}" ] && [ "${PROVA_CLOUD:-}" = "1" ]; then
+  npx --yes cdk synth "${STACK}" -q > .log-sintesi.txt 2>&1 && ok "sintesi CDK dello stack ${STACK}" || { tail -20 .log-sintesi.txt; errore "Sintesi CDK non riuscita."; fine 1; }
+  BR_MPR=$(node comprimi.mjs "${STATICO}/lib/mpr3d.js" 2>/dev/null) && ok "motore 3D compresso: $(echo "${BR_MPR}" | awk '{print $2}')" || { errore "Compressione del motore 3D non riuscita."; fine 1; }
+  rm -rf .web-pub && rsync -a --exclude "/casi" --exclude "/esempi/vetrini" --exclude "*.bak*" "${STATICO}/" ".web-pub/" && node minifica.mjs .web-pub > .log-minifica.txt 2>&1 && node --check .web-pub/app.js \
+    && ok "$(tail -1 .log-minifica.txt)" || { cat .log-minifica.txt; errore "Riduzione di app.js non riuscita."; fine 1; }
+  N_ONLINE=$(curl -fsS --max-time 15 "https://${DOMINIO}/versione.json" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).numero|0)}catch(e){console.log(0)}})")
+  ok "versione che verrebbe pubblicata: 1.$(( ${N_ONLINE:-0} + 1 ))"
+  DATI=$(aws cloudformation describe-stacks --stack-name "${STACK}" --query "Stacks[0].Outputs[?OutputKey=='BucketDati'].OutputValue | [0]" --output text)
+  ELENCO_DATI=$(mktemp); N_SU=0
+  aws s3api list-objects-v2 --bucket "${DATI}" --prefix casi/ --query "Contents[?ends_with(Key, '/caso.json')].[Key,LastModified,ETag]" --output text > "${ELENCO_DATI}"
+  for f in "${CASI}"/*/caso.json; do
+    ID=$(basename "$(dirname "${f}")"); ONLINE=$(awk -F'\t' -v k="casi/${ID}/caso.json" '$1 == k { print $2; exit }' "${ELENCO_DATI}")
+    [ -n "${ONLINE}" ] && [ "${ONLINE}" != "None" ] || continue
+    ETAG=$(awk -F'\t' -v k="casi/${ID}/caso.json" '$1 == k { gsub(/"/, "", $3); print $3; exit }' "${ELENCO_DATI}")
+    [ "$(md5sum "${f}" | cut -d' ' -f1)" = "${ETAG}" ] && continue
+    G=$(git log -1 --format=%ct -- "${f}" 2>/dev/null); O=$(date -u -d "${ONLINE}" +%s 2>/dev/null)
+    if [ -n "${G}" ] && [ -n "${O}" ] && [ "${G}" -gt "${O}" ]; then info "${ID}: le domande verrebbero caricate"; N_SU=$((N_SU + 1))
+    else info "${ID}: online è diversa e più recente (modificata nell'editor): resterebbe"; fi
+  done
+  rm -f "${ELENCO_DATI}"; ok "domande dei casi da caricare: ${N_SU} (su $(ls -d "${CASI}"/*/ | wc -l) casi)"
+  printf "\n  PROVA FINITA: nessuna modifica online.\n"; fine 0
+fi
 prepara_regione "${REGIONE}"
 STATO=$(aws cloudformation describe-stacks --stack-name "${STACK}" --region "${REGIONE}" --output text --query 'Stacks[0].StackStatus' 2>/dev/null)
 case "${STATO}" in
@@ -352,7 +376,7 @@ for (const c of fs.readdirSync(d)) { const f = p.join(d, c, "caso.json"); if (!f
 process.stdout.write(`,"casi":${casi},"metodiche":${met.size},"distretti":${dis.size}`);' "${CASI}" 2>/dev/null || true)
 # 2/12: «commit» = il commit pubblicato (GitHub confronta con questo per decidere se ripubblicare); dal Mac con «+» se c'erano
 # modifiche non salvate in git
-COMMIT=$(git rev-parse --short=12 HEAD 2>/dev/null || true); [ -n "${COMMIT}" ] && [ -z "${CLOUD}" ] && [ -n "$(git status --porcelain --untracked-files=no -- . ../casi-free 2>/dev/null)" ] && COMMIT="${COMMIT}+"
+COMMIT=$(git rev-parse --short=12 HEAD 2>/dev/null || true); [ -n "${COMMIT}" ] && [ -z "${CLOUD}" ] && [ -n "$(git status --porcelain --untracked-files=no -- . ../casi-free ':!.versione' ':!web/versione.json' ':!web/casi-clinici' ':!web/sitemap.xml' 2>/dev/null)" ] && COMMIT="${COMMIT}+"
 printf '{"versione":"%s","numero":%s,"data":"%s","mpr3d":"%s","commit":"%s"%s}\n' "${VERSIONE}" "${NUMERO}" "$(date '+%Y-%m-%d %H:%M')" "${H_MPR}" "${COMMIT}" "${NUMERI}" > "${STATICO}/versione.json"
 # no-cache: il browser ricontrolla a ogni apertura (risponde «non modificato» se è uguale), così
 # dopo una pubblicazione nessuno resta con la versione vecchia della pagina
@@ -420,7 +444,7 @@ if [ -n "${CLOUD}" ]; then
   # copia online (le modifiche fatte dopo con l'editor del sito restano). Immagini, casi nuovi e casi eliminati: dal Mac.
   ELIM=" $(aws s3 ls "s3://${DATI}/eliminati/" 2>/dev/null | awk '/PRE/ {print $2}' | tr -d / | tr '\n' ' ') "
   ELENCO_DATI=$(mktemp)
-  aws s3api list-objects-v2 --bucket "${DATI}" --prefix casi/ --query "Contents[?ends_with(Key, '/caso.json')].[Key,LastModified]" \
+  aws s3api list-objects-v2 --bucket "${DATI}" --prefix casi/ --query "Contents[?ends_with(Key, '/caso.json')].[Key,LastModified,ETag]" \
       --output text > "${ELENCO_DATI}" || { errore "Non leggo l'elenco dei casi online."; fine 1; }
   N_SU=0
   for f in "${CASI}"/*/caso.json; do
@@ -429,8 +453,10 @@ if [ -n "${CLOUD}" ]; then
     case "${ELIM}" in *" ${ID} "*) continue ;; esac
     ONLINE=$(awk -F'\t' -v k="casi/${ID}/caso.json" '$1 == k { print $2; exit }' "${ELENCO_DATI}")
     [ -n "${ONLINE}" ] && [ "${ONLINE}" != "None" ] || { info "${ID}: non è ancora online (caso nuovo): si pubblica dal Mac con le immagini"; continue; }
+    ETAG=$(awk -F'\t' -v k="casi/${ID}/caso.json" '$1 == k { gsub(/"/, "", $3); print $3; exit }' "${ELENCO_DATI}")
+    [ "$(md5sum "${f}" | cut -d' ' -f1)" = "${ETAG}" ] && continue   # online è già identica
     G=$(git log -1 --format=%ct -- "${f}" 2>/dev/null); O=$(date -u -d "${ONLINE}" +%s 2>/dev/null)
-    [ -n "${G}" ] && [ -n "${O}" ] && [ "${G}" -gt "${O}" ] || continue
+    [ -n "${G}" ] && [ -n "${O}" ] && [ "${G}" -gt "${O}" ] || { info "${ID}: online è diversa e più recente (modificata nell'editor): resta"; continue; }
     aws s3 cp "${f}" "s3://${DATI}/casi/${ID}/caso.json" --content-type "application/json; charset=utf-8" --only-show-errors \
       && { ok "${ID}: domande e risposte caricate"; N_SU=$((N_SU + 1)); } || { errore "${ID}: caricamento non riuscito"; fine 1; }
   done

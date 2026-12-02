@@ -115,7 +115,8 @@ jobs:
     # 2/12/2026: pubblicazione di radio-quiz.it da GitHub, a ogni commit su main del repository privato che supera i test.
     # Senza chiavi salvate: GitHub ottiene il ruolo AWS «RuoloPubblicaGitHub» con OIDC (lib/stack.mjs). I segreti stanno in
     # Parameter Store (/radio-quiz/vetrina/segreti). Le immagini dei casi non sono in git: casi nuovi e immagini dal Mac.
-    if: github.repository == 'salvatorepaolo/radio-quiz' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # avvio a mano (workflow_dispatch): solo la prova di permessi e segreti, senza pubblicare
+    if: github.repository == 'salvatorepaolo/radio-quiz' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: controlli
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -135,6 +136,9 @@ jobs:
           # confronto con il commit dell'ultima pubblicazione (versione.json online), non solo con il push precedente:
           # un giro rimasto in coda e sostituito da uno più nuovo non deve perdere le sue modifiche
           BASE=$(curl -fsS --max-time 20 https://radio-quiz.it/versione.json | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit",""))' || true)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "si=1" >> "$GITHUB_OUTPUT"; echo "avvio a mano: solo prova"; exit 0; fi
+          # online c'è una pubblicazione fatta dal Mac con modifiche non ancora in git («+»): pubblicare da git le toglierebbe
+          case "$BASE" in *+) echo "::warning::Online c'è la versione del Mac con modifiche non ancora in git ($BASE): non pubblico da GitHub. Si riprende dopo una pubblicazione dal Mac senza modifiche in sospeso."; exit 0 ;; esac
           if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then CAMBIATI=$(git diff --name-only "$BASE" HEAD)
           else CAMBIATI="(versione online senza commit noto)"; echo "$CAMBIATI"; fi
           if [ "$CAMBIATI" = "(versione online senza commit noto)" ] || printf '%s\n' "$CAMBIATI" | grep -qE '^(piattaforma-quiz/cloud/(web|api|lib|bin|posta)/|piattaforma-quiz/cloud/[^/]+\.(command|json|mjs)$|piattaforma-quiz/casi-free/[^/]+/caso\.json$|strumenti_claude/(casi_clinici|argomenti)/)'; then
@@ -170,9 +174,27 @@ jobs:
           (cd piattaforma-quiz/cloud/mpr3d && npm ci --no-audit --no-fund --loglevel=error)   # esbuild per ridurre app.js
 
       - name: Pubblica
-        if: steps.serve.outputs.si == '1'
+        if: steps.serve.outputs.si == '1' && github.event_name == 'push'
         working-directory: piattaforma-quiz/cloud
         run: PUBBLICA_CLOUD=1 bash pubblica.command < /dev/null
+
+      - name: Prova senza pubblicare (avvio a mano)
+        if: steps.serve.outputs.si == '1' && github.event_name == 'workflow_dispatch'
+        working-directory: piattaforma-quiz/cloud
+        run: |
+          set -e
+          C=$(aws sts get-caller-identity --query Account --output text); echo "ruolo GitHub: ok"
+          for R in eu-south-1 us-east-1; do for X in deploy file-publishing lookup; do
+            aws sts assume-role --role-arn "arn:aws:iam::$C:role/cdk-hnb659fds-$X-role-$C-$R" --role-session-name prova --query AssumedRoleUser.Arn --output text > /dev/null
+          done; done; echo "ruoli del bootstrap CDK: ok"
+          OUT=$(aws cloudformation describe-stacks --stack-name QuizRadiologia --query 'Stacks[0].Outputs' --output json)
+          for K in BucketSito BucketDati BucketCodice Distribuzione; do V=$(echo "$OUT" | python3 -c "import json,sys; print([o['OutputValue'] for o in json.load(sys.stdin) if o['OutputKey']=='$K'][0])"); echo "$K: trovato"; eval "$K=\$V"; done
+          aws s3api head-object --bucket "$BucketSito" --key versione.json > /dev/null && echo "sito: lettura ok"
+          aws s3api list-objects-v2 --bucket "$BucketDati" --prefix casi/ --max-items 1 > /dev/null && echo "dati: elenco ok"
+          aws s3api head-object --bucket "$BucketCodice" --key codice.tgz > /dev/null && echo "codice: lettura ok"
+          grep -qE '^CODICE_AMMINISTRATORE=' .segreti && echo "segreti: ok"
+          PUBBLICA_CLOUD=1 PROVA_CLOUD=1 bash pubblica.command < /dev/null
+          echo "Tutto pronto: la prossima pubblicazione da GitHub partirà al primo commit su main con file del sito cambiati."
 
       - name: Pulizia dei segreti
         if: always()

@@ -3036,3 +3036,7 @@ header.top .nav-principale a{flex:none;white-space:nowrap}
 .acc-freno summary { cursor: pointer; font-weight: 600; }
 .fr-campi { display: grid; gap: 8px; margin-top: 8px; }
 .fr-campi input[type=number] { width: 7em; }
+/* 2/12/2026: dopo i primi casi, la casella per le email con un caso nuovo */
+.guida-dopo .guida-email { display: flex; gap: .5rem; align-items: flex-start; margin-top: .7rem; line-height: 1.35; }
+.guida-dopo .guida-email input { margin-top: .2rem; flex: none; width: 1.15rem; height: 1.15rem; }
+.guida-dopo [data-email-msg] { display: block; margin-top: .3rem; }
