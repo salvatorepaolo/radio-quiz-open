@@ -54,9 +54,10 @@ due_tentativi() {   # uso: due_tentativi <file di stato> <argomenti di node --te
 }
 due_tentativi "${TMPDIR:-/tmp}/rq-test-cloud.json" pagina.test.mjs scale.test.mjs anonimizza.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs casi.test.mjs traduzioni.test.mjs api.test.mjs api-iscrizione.test.mjs api-google.test.mjs passkey.test.mjs api-passkey.test.mjs api-freno.test.mjs api-sfide.test.mjs api-proposte.test.mjs api-anonimato.test.mjs ocr.test.mjs fase2-browser.test.mjs vetrino-tiff.test.mjs api-fuzz.test.mjs date.test.mjs formati.test.mjs azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs browser.test.mjs
 ESITO=$?
-# on premise (piattaforma-quiz/onprem): server unico con un PostgreSQL vero (embedded-postgres, nessuna installazione di sistema)
+# on premise (piattaforma-quiz/onprem): server unico con un PostgreSQL vero (embedded-postgres, nessuna installazione di sistema).
+# 2/12: un file alla volta: in parallelo i PostgreSQL embedded si disturbano (scadenze e 404 casuali che fermavano la pubblicazione)
 if [ -d ../../onprem/node_modules/embedded-postgres ]; then
   # senza i segreti del sito (pubblica.command esporta HASH_ADMIN e SEGRETO): i test on premise usano i loro codici di prova
-  (cd ../../onprem && export -f due_tentativi && env -u HASH_ADMIN -u CODICE_ADMIN -u SEGRETO -u SEGRETO_ORIGINE -u DATABASE_URL -u PORTA bash -c 'due_tentativi "${TMPDIR:-/tmp}/rq-test-onprem.json" test/') || ESITO=1
+  (cd ../../onprem && export -f due_tentativi && env -u HASH_ADMIN -u CODICE_ADMIN -u SEGRETO -u SEGRETO_ORIGINE -u DATABASE_URL -u PORTA bash -c 'due_tentativi "${TMPDIR:-/tmp}/rq-test-onprem.json" --test-concurrency=1 test/') || ESITO=1
 else echo "  on premise: dipendenze non installate (cd piattaforma-quiz/onprem && npm install): test saltati"; fi
 exit $ESITO

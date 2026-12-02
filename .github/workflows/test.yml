@@ -1,8 +1,10 @@
 # Test automatici su GitHub (minuti gratuiti del piano free; senza metodo di pagamento non si può spendere nulla:
 # finiti i minuti del mese, i test qui si fermano e restano quelli sul Mac).
 # Qui girano i controlli che non hanno bisogno delle immagini dei casi (che non sono in git):
-# segreti, ESLint, shellcheck e tutti i test node e Python. I test nel browser e la suite completa restano sul Mac
-# (strumenti_claude/tutti_i_test.sh e pubblica.command).
+# segreti, ESLint, shellcheck, tutti i test node e Python e i test on premise (PostgreSQL embedded).
+# 2/12: nel repository pubblico (minuti gratuiti senza limite) anche i test nel browser che partono da una piattaforma
+# vuota (Fase 2, OCR, on premise, Active Directory). Restano sul Mac browser.test.mjs (usa le immagini dei casi) e la
+# suite completa (strumenti_claude/tutti_i_test.sh).
 name: test
 
 on:
@@ -76,4 +78,34 @@ jobs:
         run: |
           node --test pagina.test.mjs scale.test.mjs anonimizza.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs \
             analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs casi.test.mjs traduzioni.test.mjs api.test.mjs api-iscrizione.test.mjs api-proposte.test.mjs api-fuzz.test.mjs date.test.mjs formati.test.mjs \
-            azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs
+            azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs \
+            api-google.test.mjs passkey.test.mjs api-passkey.test.mjs api-freno.test.mjs api-sfide.test.mjs api-anonimato.test.mjs vetrino-tiff.test.mjs
+
+      - name: Test on premise (server, Active Directory finto, PACS finto; uno alla volta)
+        working-directory: piattaforma-quiz/onprem
+        run: |
+          npm ci --no-audit --no-fund
+          node --test --test-concurrency=1 test/server.test.mjs test/ad.test.mjs test/pacs.test.mjs
+
+  browser:
+    # solo nel repository pubblico: lì i minuti di GitHub Actions non hanno limite
+    if: github.repository == 'salvatorepaolo/radio-quiz-open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Playwright e Chromium
+        run: |
+          (cd piattaforma-quiz/cloud/test && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium)
+          (cd piattaforma-quiz/onprem && npm ci --no-audit --no-fund)
+
+      - name: Test nel browser (piattaforma vuota, uno alla volta)
+        run: |
+          set -e
+          (cd piattaforma-quiz/cloud/test && node --test --test-concurrency=1 fase2-browser.test.mjs ocr.test.mjs)
+          (cd piattaforma-quiz/onprem && node --test --test-concurrency=1 test/browser.test.mjs test/accesso-ad.test.mjs)
