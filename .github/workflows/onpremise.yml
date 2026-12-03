@@ -35,7 +35,9 @@ jobs:
       - name: Versione
         id: v
         run: |
-          V="1.$(cat piattaforma-quiz/cloud/.versione | tr -d '[:space:]+')"
+          # la copia pubblica ha un commit per versione: «radio-quiz 1.NNN (dal commit …)»
+          V=$(git log -1 --format=%s | grep -oE 'radio-quiz 1\.[0-9]+' | cut -d' ' -f2 || true)
+          [ -n "$V" ] || V="1.$(tr -d '[:space:]+' < piattaforma-quiz/cloud/.versione)"
           echo "versione=$V" >> "$GITHUB_OUTPUT"
           echo "Versione $V"
 
