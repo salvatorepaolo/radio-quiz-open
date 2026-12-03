@@ -354,7 +354,9 @@ export async function vetriniTiff(f) {
   const L0 = livelli[0], P0 = voci[0], mono = P0.spp === 1;
   const nc = Math.max(1, L0.nCanali);
   const nomiCanali = [...desc(T.ifd[0]).matchAll(/<Channel[^>]*Name="([^"]*)"/gi)].map((m) => m[1]);
-  for (let c = 0; c < nc; c++) canali.push({ id: String(c + 1), nome: nomiCanali[c] || scn?.canali[c]?.nome || '', onda: 0 });
+  // nomi dei canali: «405|Empty» (Leica SCN, l'espressione prende anche <channel name=…>) → «405»
+  const pulito = (n) => String(n || '').split('|').map((x) => x.trim()).filter((x) => x && !/^(empty|none)$/i.test(x)).join(' · ');
+  for (let c = 0; c < nc; c++) canali.push({ id: String(c + 1), nome: pulito(scn?.canali[c]?.nome || nomiCanali[c]), onda: 0 });
   if (ovTrestle) {   // tessera (a, b) in (a·(tw − ox), b·(th − oy)); dimensioni vere del livello più piccole di quelle del TIFF
     const ordine = scelti.map((d) => uno(d, 256));
     for (const L of livelli) {
@@ -524,6 +526,10 @@ async function vetrinoVms(f, files) {
       livelli.push(L);
     }
   } catch (e) { console.warn('VMS: mappa non leggibile', e.message); }
+  // livelli intermedi (solo nei vetrini preparati per il sito: «<nome>_livelli.tif», 1/2 e 1/4, tessere JPEG): il VMS ha solo la
+  // piena risoluzione e la mappa a 1/8; senza, a 10× dal sito si scaricavano 27 MB di fasce a piena risoluzione
+  const lt = trova(f.name.replace(/\.vms$/i, '') + '_livelli.tif');
+  if (lt) try { const [T2] = await vetriniTiff(lt); for (const L of T2.livelli) { L.ds = W / L.W; livelli.push(L); } livelli.sort((p, q) => p.ds - q.ds); } catch (e) { console.warn('VMS: livelli intermedi non leggibili', e.message); }
   // anteprima (solo nei vetrini preparati per il sito: «<nome>_anteprima.jpg», 1/64): la vista d'insieme si disegna da un file
   // di poche centinaia di kB invece che dall'intera mappa (12 MB per il vetrino di esempio)
   const ap = trova(f.name.replace(/\.vms$/i, '') + '_anteprima.jpg');
@@ -546,7 +552,9 @@ async function vetrinoVms(f, files) {
 // files: tutti i file non DICOM riconosciuti come vetrino (anche le parti dei formati a più file)
 export async function vetriniDaFormati(files) {
   const out = [], errori = [];
-  const conFormato = await Promise.all(files.map(async (f) => [f, await formatoVetrino(f)]));
+  // Hamamatsu VMS: le JPEG, gli indici .riavvii e i livelli intermedi «_livelli.tif» sono parti del vetrino, non vetrini a sé
+  const conVms = files.some((f) => /\.vms$/i.test(f.name || ''));
+  const conFormato = await Promise.all(files.map(async (f) => [f, conVms && /\.(jpe?g|riavvii)$|_livelli\.tif$/i.test(f.name || '') ? 'vms-parte' : await formatoVetrino(f)]));
   for (const [f, fm] of conFormato) {
     try {
       if (fm === 'tiff') out.push(...await vetriniTiff(f));

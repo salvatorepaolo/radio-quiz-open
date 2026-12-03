@@ -212,6 +212,67 @@ def jpeg_dim(p):
         if m == 0xd8 or 0xd0 <= m <= 0xd7 or m == 0xff: i += 2 if m != 0xff else 1; continue
         i += 2 + (t[i + 2] << 8 | t[i + 3])
     return (0, 0)
+# livelli intermedi 1/2 e 1/4 (TIFF a tessere JPEG): il VMS ha solo la piena risoluzione e la mappa a 1/8. Si decodifica a fasce
+# di righe (JPEG ridotte ritagliate ai marcatori di riavvio, rinumerati), senza tenere in memoria l'immagine intera
+def testa_jpeg(p):
+    with open(p, 'rb') as f: t = f.read(1 << 16)
+    i = 2; sof = sos = None
+    while i + 4 <= len(t):
+        if t[i] != 0xff: i += 1; continue
+        m = t[i + 1]
+        if m == 0xff: i += 1; continue
+        if m == 0xd8 or 0xd0 <= m <= 0xd7: i += 2; continue
+        n = (t[i + 2] << 8) | t[i + 3]
+        if m in (0xc0, 0xc1, 0xc2): sof = i
+        if m == 0xda: sos = i + 2 + n; break
+        i += 2 + n
+    H = t[sof + 5] << 8 | t[sof + 6]; W = t[sof + 7] << 8 | t[sof + 8]
+    comps = t[sof + 9]; hm = max(t[sof + 11 + 3 * c] >> 4 for c in range(comps)); vm = max(t[sof + 11 + 3 * c] & 15 for c in range(comps))
+    return t[:sos], sof, W, H, 8 * hm, 8 * vm
+class SorgenteVms:
+    def __init__(self, p, riavvii):
+        self.p = p; self.testa, self.sof, self.W, self.H, self.mw, self.mh = testa_jpeg(p)
+        self.r = riavvii; self.f = open(p, 'rb'); self.size = os.path.getsize(p)
+        dri = re.search(rb'\xff\xdd\x00\x04(..)', self.testa, re.S); self.ri = struct.unpack('>H', dri.group(1))[0]
+        self.per = (self.W // self.mw) // self.ri   # intervalli per riga di MCU
+    def righe(self, r0, r1, scala):
+        """righe di MCU [r0, r1) a 1/scala, larghezza intera"""
+        import io
+        from PIL import Image
+        i0 = r0 * self.per; i1 = r1 * self.per
+        a = self.r[i0]; b = self.r[i1] - 2 if i1 < len(self.r) else self.size - 2
+        self.f.seek(a); dati = bytearray(self.f.read(b - a))
+        k = [0]
+        def rinumera(m): x = bytes([0xff, 0xd0 + (k[0] & 7)]); k[0] += 1; return x
+        dati = re.sub(rb'\xff[\xd0-\xd7]', rinumera, bytes(dati))
+        h = (r1 - r0) * self.mh; t = bytearray(self.testa); t[self.sof + 5] = h >> 8; t[self.sof + 6] = h & 255
+        im = Image.open(io.BytesIO(bytes(t) + dati + b'\xff\xd9')); im.draft('RGB', (self.W // scala, h // scala)); im = im.convert('RGB')
+        if im.size != (self.W // scala, h // scala): im = im.resize((self.W // scala, h // scala), Image.BILINEAR)
+        return im
+def vms_livelli(griglia, Wtot, Htot, out, scale=(2, 4), T=512):
+    """griglia: lista di righe di (Sorgente, x0, y0) in pixel pieni"""
+    import io, numpy as np, tifffile
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    with tifffile.TiffWriter(out, bigtiff=False) as tw:
+        for s in scale:
+            W, H = Wtot // s, Htot // s
+            def tessere():
+                for Y in range(0, H, T):
+                    fascia = Image.new('RGB', (W, min(T, H - Y)), (255, 255, 255))
+                    for riga in griglia:
+                        for src, x0, y0 in riga:
+                            a = max(Y * s, y0); b = min((Y + T) * s, y0 + src.H)
+                            if a >= b: continue
+                            r0 = (a - y0) // src.mh; r1 = -(-(b - y0) // src.mh); r1 = min(r1, src.H // src.mh)
+                            im = src.righe(r0, r1, s)
+                            fascia.paste(im, (x0 // s, (y0 + r0 * src.mh) // s - Y))
+                    arr = np.asarray(fascia)
+                    for X in range(0, W, T):
+                        t = np.full((T, T, 3), 255, np.uint8); p = arr[:, X:X + T]; t[:p.shape[0], :p.shape[1]] = p; yield t
+            tw.write(tessere(), shape=(H, W, 3), dtype='uint8', tile=(T, T), compression='jpeg', compressionargs={'level': 85}, photometric='rgb', subfiletype=1 if s != scale[0] else 0)
+            print('livello 1/%d: %d × %d' % (s, W, H), flush=True)
+
 def prepara_vms(src, dst):
     v = vms_leggi(src); d = os.path.dirname(src); nomi = {}
     for k, n in vms_jpeg(v):
@@ -231,6 +292,15 @@ def prepara_vms(src, dst):
         H = sum(jpeg_dim(os.path.join(dst, nomi[k]))[1] for k, _ in vms_jpeg(v) if k == 'ImageFile' or re.match(r'ImageFile\(0,\d+\)$', k))
         aw, ah = max(1, round(W / 64)), max(1, round(H / 64)); im.draft('RGB', (aw, ah))
         im.convert('RGB').resize((aw, ah), Image.LANCZOS).save(os.path.join(dst, 'vetrino_anteprima.jpg'), quality=85); files.append('vetrino_anteprima.jpg')
+    import numpy as np
+    S = {}
+    for k, _ in vms_jpeg(v):
+        x, y = (0, 0) if k == 'ImageFile' else tuple(map(int, k[len('ImageFile('):-1].split(',')))
+        S[(x, y)] = SorgenteVms(os.path.join(dst, nomi[k]), np.frombuffer(open(os.path.join(dst, nomi[k] + '.riavvii'), 'rb').read(), '<u4').tolist())
+    nc, nr = int(v.get('NoJpegColumns', 1)), int(v.get('NoJpegRows', 1))
+    xs = [sum(S[(i, 0)].W for i in range(x)) for x in range(nc)]; ys = [sum(S[(0, j)].H for j in range(y)) for y in range(nr)]
+    vms_livelli([[(S[(x, y)], xs[x], ys[y]) for x in range(nc)] for y in range(nr)], xs[-1] + S[(nc - 1, 0)].W, ys[-1] + S[(0, nr - 1)].H, os.path.join(dst, 'vetrino_livelli.tif'))
+    files.append('vetrino_livelli.tif')
     righe = ['[Virtual Microscope Specimen]'] + [f'{k}={nomi.get(k, v[k])}' for k in v if k in VMS_TENUTE or k.startswith('ImageFile(')]
     open(os.path.join(dst, 'vetrino.vms'), 'w', newline='\r\n').write('\n'.join(righe) + '\n')
     return ['vetrino.vms'] + files

@@ -20,8 +20,22 @@ pubblicazione e registro dei caricamenti).
 ## Installazione (Docker)
 Requisiti indicativi: 4 vCPU, 8 GB di RAM, disco per i casi (una TC compressa pesa da qualche decina a qualche centinaio di MB).
 
+**Con l'immagine pronta (consigliato).** Nei [Releases](https://github.com/salvatorepaolo/radio-quiz-open/releases) c'è
+`radio-quiz-onpremise-<versione>.zip`: compose, `.env.esempio`, `INSTALLA.md`, `aggiorna.sh` e `prova-installazione.mjs`.
+L'immagine `ghcr.io/salvatorepaolo/radio-quiz-onpremise` (amd64 e arm64) è costruita su GitHub Actions dai sorgenti
+pubblici (workflow `onpremise`), contiene i modelli di IA del visualizzatore ed è provata prima di essere pubblicata.
+```bash
+unzip radio-quiz-onpremise-<versione>.zip && cd radio-quiz-onpremise
+cp .env.esempio .env      # compilare: PG_PASSWORD, SEGRETO, CODICE_ADMIN, INDIRIZZO, nome e contatto
+docker compose up -d      # aggiornamenti: ./aggiorna.sh
+```
+
+**Dai sorgenti.** I modelli di IA (TotalSegmentator, MONAI noduli, SynthSeg, onnxruntime-web) non stanno in git per le
+dimensioni: `onprem/scarica-modelli.sh` li scarica dal rilascio `modelli-ia-1` e controlla lo SHA-256 (senza, la
+piattaforma funziona ma senza le funzioni di IA).
 ```bash
 cd piattaforma-quiz
+bash onprem/scarica-modelli.sh
 cp onprem/.env.esempio onprem/.env      # compilare: PG_PASSWORD, SEGRETO, CODICE_ADMIN, INDIRIZZO, nome e contatto
 docker compose -f onprem/docker-compose.yml up -d --build
 ```

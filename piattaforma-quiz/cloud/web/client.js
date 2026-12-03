@@ -609,7 +609,7 @@ async function caricaClient(files, { aggiungi = false } = {}) {
     try { const t = new Uint8Array(await f.slice(0, Math.min(f.size, 65536)).arrayBuffer()); if (dicomParser.readPart10Header(t).string('x00020002')?.replace(/\0/g, '').trim() === A.SOP_VETRINO) return { vetrino: true }; } catch {}
     // altri formati di vetrino (SVS, NDPI, TIFF piramidali, MRXS, CZI, VSI, iSyntax): li legge vetrini-formati.js
     // Hamamatsu VMS: le JPEG del vetrino (e gli indici .riavvii) sono parti del vetrino solo se c'è anche il file .vms
-    if (conVms && /\.(jpe?g|riavvii)$/i.test(f.name || '')) return { vetrino: true, formato: 'vms-parte' };
+    if (conVms && /\.(jpe?g|riavvii)$|_livelli\.tif$/i.test(f.name || '')) return { vetrino: true, formato: 'vms-parte' };
     if (!(await A.eDicomFile(f))) { const fm = await A.formatoVetrinoFile(f); if (fm) return { vetrino: true, formato: fm }; }
     if (f.size > 65536) {
       const b = await f.slice(0, 65536).arrayBuffer();

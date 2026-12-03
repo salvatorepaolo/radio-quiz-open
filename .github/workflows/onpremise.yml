@@ -1,0 +1,137 @@
+# Versione on premise scaricabile: immagine Docker su ghcr.io (amd64 + arm64) e pacchetto zip nei Releases.
+# Solo nel repository pubblico (minuti gratuiti senza limite, pacchetti pubblici gratuiti): nessun costo.
+# Si avvia a mano (Actions → onpremise → Run workflow) o con un tag «onpremise-1.NNN».
+# Prima di pubblicare prova l'immagine: PostgreSQL + app con il compose del pacchetto e prova-installazione.mjs.
+name: onpremise
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["onpremise-*"]
+
+permissions:
+  contents: write     # crea il rilascio
+  packages: write     # pubblica l'immagine su ghcr.io
+
+concurrency:
+  group: onpremise
+  cancel-in-progress: false
+
+env:
+  IMMAGINE: ghcr.io/salvatorepaolo/radio-quiz-onpremise
+
+jobs:
+  rilascio:
+    if: github.repository == 'salvatorepaolo/radio-quiz-open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Versione
+        id: v
+        run: |
+          V="1.$(cat piattaforma-quiz/cloud/.versione | tr -d '[:space:]+')"
+          echo "versione=$V" >> "$GITHUB_OUTPUT"
+          echo "Versione $V"
+
+      - name: Modelli di IA (rilascio modelli-ia, SHA-256 controllato)
+        run: bash piattaforma-quiz/onprem/scarica-modelli.sh
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Immagine di prova (amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: piattaforma-quiz
+          file: piattaforma-quiz/onprem/Dockerfile
+          platforms: linux/amd64
+          load: true
+          tags: ${{ env.IMMAGINE }}:${{ steps.v.outputs.versione }}
+
+      - name: Pacchetto di installazione
+        run: |
+          V=${{ steps.v.outputs.versione }}
+          P=_pacchetto/radio-quiz-onpremise
+          mkdir -p "$P"
+          sed "s/__VERSIONE__/$V/" piattaforma-quiz/onprem/rilascio/docker-compose.yml > "$P/docker-compose.yml"
+          cp piattaforma-quiz/onprem/rilascio/INSTALLA.md piattaforma-quiz/onprem/rilascio/aggiorna.sh "$P/"
+          cp piattaforma-quiz/onprem/.env.esempio "$P/.env.esempio"
+          cp piattaforma-quiz/onprem/prova-installazione.mjs "$P/"
+          cp LICENSE* "$P/" 2>/dev/null || true
+          chmod +x "$P/aggiorna.sh"
+          (cd _pacchetto && zip -r "../radio-quiz-onpremise-$V.zip" radio-quiz-onpremise)
+          sha256sum "radio-quiz-onpremise-$V.zip" > "radio-quiz-onpremise-$V.zip.sha256"
+
+      - name: Prova del pacchetto (compose + prova-installazione.mjs)
+        run: |
+          cp -r _pacchetto/radio-quiz-onpremise /tmp/prova && cd /tmp/prova
+          CODICE=$(openssl rand -hex 16)
+          {
+            echo "PG_PASSWORD=$(openssl rand -hex 16)"
+            echo "SEGRETO=$(openssl rand -hex 32)"
+            echo "CODICE_ADMIN=$CODICE"
+            echo "INDIRIZZO=http://localhost:8080"
+            echo "NOME_ISTANZA=Prova automatica"
+            echo "CONTATTO=prova@example.org"
+          } > .env
+          docker compose up -d
+          for i in $(seq 1 60); do curl -fsS http://localhost:8080/salute >/dev/null && break; sleep 2; done
+          node prova-installazione.mjs http://localhost:8080 "$CODICE"
+          for f in noduli-v2/noduli.onnx corpo-ts-v1/ts3mm.onnx synthseg-1.0/synthseg.onnx noduli-v2/ort-wasm-simd-threaded.asyncify.wasm; do
+            s=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080/modelli-ia/$f"); echo "$f → $s"; [ "$s" = 200 ]
+          done
+          docker compose logs app | tail -30
+          docker compose down -v
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pubblica l'immagine (amd64 + arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: piattaforma-quiz
+          file: piattaforma-quiz/onprem/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMMAGINE }}:${{ steps.v.outputs.versione }}
+            ${{ env.IMMAGINE }}:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.title=Quiz Radiologia on premise
+            org.opencontainers.image.description=Piattaforma open source per l'addestramento dei radiologi su casi DICOM, installabile in ospedale
+            org.opencontainers.image.licenses=EUPL-1.2
+            org.opencontainers.image.version=${{ steps.v.outputs.versione }}
+
+      - name: Rilascio su GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          V=${{ steps.v.outputs.versione }}
+          T="onpremise-$V"
+          cat > note.md <<FINE
+          Quiz Radiologia **on premise** $V: la piattaforma di radio-quiz.it da installare su un server dell'ospedale o dell'università.
+
+          **Installazione**: scaricare \`radio-quiz-onpremise-$V.zip\`, poi
+          \`\`\`bash
+          unzip radio-quiz-onpremise-$V.zip && cd radio-quiz-onpremise
+          cp .env.esempio .env   # compilare
+          docker compose up -d
+          \`\`\`
+          Istruzioni complete in \`INSTALLA.md\` dentro lo zip. Immagine: \`$IMMAGINE:$V\` (amd64 e arm64).
+
+          Uso didattico, non è un dispositivo medico. Licenza EUPL-1.2; modelli di IA Apache 2.0, onnxruntime-web MIT.
+          FINE
+          sed -i 's/^          //' note.md
+          gh release delete "$T" -y --cleanup-tag 2>/dev/null || true
+          gh release create "$T" "radio-quiz-onpremise-$V.zip" "radio-quiz-onpremise-$V.zip.sha256" \
+            --title "On premise $V" --notes-file note.md --target "$GITHUB_SHA" --latest

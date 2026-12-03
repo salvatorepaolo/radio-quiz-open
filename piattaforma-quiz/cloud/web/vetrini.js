@@ -193,7 +193,7 @@ const eDicom = async (f) => { try { const u = new Uint8Array(await f.slice(128, 
 export async function preparaVetrini(files) {
   const voci = [], altri = [], conVms = files.some((f) => /\.vms$/i.test(f.name || ''));
   for (const f of files) {
-    if (conVms && /\.(jpe?g|riavvii)$/i.test(f.name || '')) { altri.push(f); continue; }   // parti di un vetrino Hamamatsu VMS
+    if (conVms && /\.(jpe?g|riavvii)$|_livelli\.tif$/i.test(f.name || '')) { altri.push(f); continue; }   // parti di un vetrino Hamamatsu VMS
     if (!(await eDicom(f)) && await (await import('./vetrini-formati.js')).formatoVetrino(f)) { altri.push(f); continue; }
     try { voci.push(await analizzaVetrino(f)); } catch (e) { console.warn('vetrino', f.name, e); }
   }
@@ -319,6 +319,24 @@ async function stimaSfondo(V) {
     const g = cv.getContext('2d'); g.drawImage(bm, 1, 1, 1, 1, 0, 0, 1, 1); const [R, G, B] = g.getImageData(0, 0, 1, 1).data;
     if ((R + G + B) / 3 > 200) V.sfondo = `rgb(${R},${G},${B})`;
   } catch {}
+}
+// precarico (caricamento più fluido): fermi su una zona, si decodificano in anticipo le tessere intorno (mezzo schermo per lato,
+// al livello in uso), così spostandosi compaiono subito. Non con la rete lenta né con i canali in fluorescenza; al massimo 48
+// tessere, 4 alla volta; un nuovo movimento interrompe il giro
+async function precarica(P) {
+  const V = P.V, st = P.stato; if (st.lento || V.mono) return;
+  const giro = (st.giroPre = (st.giroPre || 0) + 1);
+  const vp = P.viewer.viewport, r = vp.viewportToImageRectangle(vp.getBoundsNoRotate(true));
+  // livello come lo sceglie la sorgente: OpenSeadragon chiede tessere fino a 2 pixel del livello per pixel dello schermo (minPixelRatio 0,5)
+  const f = 0.5 / Math.max(1e-9, vp.viewportToImageZoom(vp.getZoom(true)) * (devicePixelRatio || 1));
+  const L = [...V.livelli].reverse().find((q) => q.ds <= f * 1.01) || V.livelli[0];
+  const x0 = r.x - r.width / 2, y0 = r.y - r.height / 2, w = r.width * 2, h = r.height * 2;
+  const visibili = new Set(tessereIn(L, r.x / L.ds, r.y / L.ds, r.width / L.ds, r.height / L.ds).map((t) => t.join(',')));
+  const vicine = tessereIn(L, Math.max(0, x0) / L.ds, Math.max(0, y0) / L.ds, w / L.ds, h / L.ds).filter((t) => !visibili.has(t.join(','))).slice(0, 48);
+  for (let i = 0; i < vicine.length; i += 4) {
+    if (st.inMoto || st.giroPre !== giro) return;
+    await Promise.allSettled(vicine.slice(i, i + 4).map(([a, b]) => { const v = vocePer(L, a, b, st.z, 0); return v ? tesseraCache(v[0], v[1]) : null; }));
+  }
 }
 // sorgente di tessere per OpenSeadragon: i livelli di OpenSeadragon sono potenze di 2; ogni tessera si compone dal livello
 // DICOM più vicino (con un fattore di riduzione non più grande di quello richiesto), riducendo sul canvas.
@@ -506,6 +524,9 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
     el.querySelector('.vt-pane-tit').textContent = Vp.descrizione || '';
     await stimaCanali(Vp); await stimaSfondo(Vp);
     P.viewer = OSD({ element: el.querySelector('.vt-osd'), tileSources: sorgente(OSD, Vp, P.stato), drawer: 'canvas', showNavigationControl: false, showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT',
+      // blendTime: la versione nitida compare in dissolvenza sopra quella sfocata invece che a scatti. minPixelRatio resta 0,5
+      // (di base): provato 0,9 per «più nitidezza», ma in OpenSeadragon un valore più alto esclude i livelli fini (più sfocato)
+      blendTime: lento ? 0 : 0.12,
       maxZoomPixelRatio: 2, minZoomImageRatio: 0.8, visibilityRatio: 0.5, imageLoaderLimit: lento ? 0 : 8, timeout: lento ? 3.6e6 : 3e4, crossOriginPolicy: false,
       gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true }, gestureSettingsTouch: { clickToZoom: false, dblClickToZoom: true, pinchToZoom: true, pinchRotate: false, flickEnabled: true, flickMomentum: 0.2 },
       animationTime: touch ? 0.35 : 0.6, springStiffness: touch ? 9 : 6.5, zoomPerScroll: 1.25 });
@@ -524,7 +545,7 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
         const b = P.viewer.viewport.getBoundsNoRotate(true);
         for (const j of [...P.stato.rinviate]) { const t = j.tile?.bounds; if (!t || (t.x < b.x + b.width && t.x + t.width > b.x && t.y < b.y + b.height && t.y + t.height > b.y)) { P.stato.rinviate.delete(j); P.stato.esegui(j); } }
       }
-      ricorda(P); disegnaTutto();
+      ricorda(P); disegnaTutto(); precarica(P);
     });
     P.viewer.addHandler('animation', () => { if (P === attivo) sincronizza(P); disegna(P); aggiornaIngr(); });
     P.viewer.addHandler('open', () => { disegna(P); aggiornaIngr(); ricorda(P); });
