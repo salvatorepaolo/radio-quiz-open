@@ -1129,6 +1129,17 @@ function allineaCapezzolo(k) {
   if (min <= max) c = Math.min(max, Math.max(min, c));
   return c;
 }
+// 3/12: durante un disegno il rettangolo del canvas si legge una volta sola (in disegna): prima ogni riquadro, etichetta e
+// misura lo richiedeva di nuovo, e dopo le scritture nel DOM ogni lettura costringeva il browser a ricalcolare l'impaginazione
+let RC_DISEGNO = null;
+// il rettangolo del canvas si legge una volta per fotogramma: mouse, rotella e disegno ne chiedevano decine
+let RC_FOTOGRAMMA = null;
+const rettCanvas = () => {
+  if (RC_DISEGNO) return RC_DISEGNO;
+  if (!RC_FOTOGRAMMA) { RC_FOTOGRAMMA = canvas.getBoundingClientRect(); requestAnimationFrame(() => { RC_FOTOGRAMMA = null; }); }
+  return RC_FOTOGRAMMA;
+};
+for (const ev of ['resize', 'scroll']) addEventListener(ev, () => { RC_FOTOGRAMMA = null; }, { passive: true, capture: true });
 function geometriaDi(k) {
   const p = P(k), img = p.img, R = rettangolo(k);
   const b = boxMG(p);
@@ -1139,7 +1150,7 @@ function geometriaDi(k) {
     // destra e sinistra affiancate (o attuale e precedente): capezzoli alla stessa altezza
     const cy = allineaCapezzolo(k);
     if (cy != null && b.ny != null) by = R.y + cy - b.ny * sy;
-    return { x: bx + p.panX, y: by + p.panY, w, h, sx, sy, R, r: canvas.getBoundingClientRect() };
+    return { x: bx + p.panX, y: by + p.panY, w, h, sx, sy, R, r: rettCanvas() };
   }
   const physW = img.cols * img.spCol, physH = img.rows * img.spRow;
   const rot = (p.rot || 0) & 3, fl = !!p.fl, sw = rot % 2 === 1;   // rotazione a passi di 90° e speculare (solo 2D)
@@ -1147,13 +1158,13 @@ function geometriaDi(k) {
   const w = physW * s, h = physH * s;
   if (rot || fl) {
     const cx = R.x + R.w / 2 + p.panX, cy = R.y + R.h / 2 + p.panY;
-    return { x: cx - w / 2, y: cy - h / 2, w, h, sx: w / img.cols, sy: h / img.rows, R, r: canvas.getBoundingClientRect(), rot, fl, cx, cy };
+    return { x: cx - w / 2, y: cy - h / 2, w, h, sx: w / img.cols, sy: h / img.rows, R, r: rettCanvas(), rot, fl, cx, cy };
   }
   // mammografia/tomosintesi: la parete toracica va al bordo del riquadro, così destra e sinistra
   // affiancate si guardano «schiena contro schiena» (come al tavolo di refertazione)
   const bx = img.parete === 'dx' ? R.w - w : img.parete === 'sx' ? 0 : (R.w - w) / 2;
   const x = R.x + bx + p.panX, y = R.y + (R.h - h) / 2 + p.panY;
-  return { x, y, w, h, sx: w / img.cols, sy: h / img.rows, R, r: canvas.getBoundingClientRect() };
+  return { x, y, w, h, sx: w / img.cols, sy: h / img.rows, R, r: rettCanvas() };
 }
 const geometria = () => geometriaDi(V.attivo);
 // immagine ↔ schermo; con rotazione/speculare: prima lo specchio orizzontale dell'immagine, poi la rotazione oraria
@@ -3323,7 +3334,7 @@ function trascinaEtichetta(e, et) {
 // sopra il testo di una misura il puntatore diventa la croce dello spostamento
 canvas.addEventListener('pointermove', (e) => {
   if (e.buttons || MPR.attivo) return;
-  const r = canvas.getBoundingClientRect(), sopra = !!etichettaSotto(e.clientX - r.left, e.clientY - r.top);
+  const r = rettCanvas(), sopra = !!etichettaSotto(e.clientX - r.left, e.clientY - r.top);
   if (sopra && canvas.style.cursor !== 'move') { canvas.dataset.cursorePrima = canvas.style.cursor; canvas.style.cursor = 'move'; }
   else if (!sopra && canvas.style.cursor === 'move') canvas.style.cursor = canvas.dataset.cursorePrima || '';
 });
@@ -3521,6 +3532,10 @@ function disegna() {
   const dpr = window.devicePixelRatio || 1;
   const r = canvas.getBoundingClientRect();
   if (!r.width || !r.height) return;
+  RC_DISEGNO = r;
+  try { disegnaCorpo_(r, dpr); } finally { RC_DISEGNO = null; }
+}
+function disegnaCorpo_(r, dpr) {
   if (canvas.width !== Math.round(r.width * dpr) || canvas.height !== Math.round(r.height * dpr)) {
     canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
   }
@@ -3832,7 +3847,7 @@ function attiva(k) {
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   if (e.altKey && lenteAttiva()) { lenteFattore(e.deltaY < 0); return; }
-  const r = canvas.getBoundingClientRect(); attiva(pannelloSotto(e.clientX - r.left, e.clientY - r.top));
+  const r = rettCanvas(); attiva(pannelloSotto(e.clientX - r.left, e.clientY - r.top));
   if (!V.frames.length) return;
   if (e.ctrlKey) {
     V.zoom = Math.max(0.2, Math.min(20, V.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
@@ -4683,7 +4698,7 @@ canvas.addEventListener('dragover', (e) => {
   const tipi = [...(e.dataTransfer?.types || [])];
   if (tipi.includes('text/x-rq-serie') && !MPR.attivo) {
     e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
-    const r = canvas.getBoundingClientRect(), k = pannelloSotto(e.clientX - r.left, e.clientY - r.top);
+    const r = rettCanvas(), k = pannelloSotto(e.clientX - r.left, e.clientY - r.top);
     if (V.sopra !== k) { V.sopra = k; disegna(); }
   } else if (CLIENT && tipi.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; }
 });
@@ -4692,7 +4707,7 @@ canvas.addEventListener('drop', async (e) => {
   const si = e.dataTransfer.getData('text/x-rq-serie');
   if (si !== '' && si != null && !MPR.attivo) {
     e.preventDefault();
-    const r = canvas.getBoundingClientRect(), k = pannelloSotto(e.clientX - r.left, e.clientY - r.top);
+    const r = rettCanvas(), k = pannelloSotto(e.clientX - r.left, e.clientY - r.top);
     V.sopra = null; attiva(k); await selezionaSerie(+si, k); T.trascinate = (T.trascinate || 0) + 1; disegna(); return;
   }
   if (CLIENT && e.dataTransfer.files?.length) {
@@ -4797,7 +4812,7 @@ canvas.addEventListener('pointerdown', (e) => {
     if (ora - ultimoTocco < 300) { ultimoTocco = 0; canvas.dispatchEvent(new MouseEvent('dblclick', { clientX: e.clientX, clientY: e.clientY, bubbles: true })); return; }
     ultimoTocco = ora;
   }
-  const r = canvas.getBoundingClientRect(), k = pannelloSotto(e.clientX - r.left, e.clientY - r.top);
+  const r = rettCanvas(), k = pannelloSotto(e.clientX - r.left, e.clientY - r.top);
   // ✕ del riquadro
   if (V.n > 1 && V.solo == null && !MPR.attivo && e.button === 0) { const R = rettangolo(k), x = e.clientX - r.left - R.x, y = e.clientY - r.top - R.y;
     if (x >= R.w - 26 && x <= R.w - 2 && y >= 2 && y <= 26) { e.preventDefault(); chiudiRiquadro(k); return; } }
@@ -4894,7 +4909,7 @@ canvas.addEventListener('pointermove', (e) => {
       disegna(); return;
     }
   }
-  const r = canvas.getBoundingClientRect(), k = pannelloSotto(e.clientX - r.left, e.clientY - r.top), p = P(k);
+  const r = rettCanvas(), k = pannelloSotto(e.clientX - r.left, e.clientY - r.top), p = P(k);
   LENTE.x = e.clientX - r.left; LENTE.y = e.clientY - r.top; LENTE.dentro = true; LENTE.tocco = e.pointerType === 'touch';
   if (p.img) {
     const g = geometriaDi(k), q = aImmagine(g, e.clientX - r.left, e.clientY - r.top);
@@ -5019,7 +5034,7 @@ canvas.addEventListener('dblclick', (e) => {
     chiudiROILibera(); return;
   }
   if (V.inCorso || STRUMENTI_MISURA.includes(V.tool)) return;   // durante una misura il doppio clic non cambia la vista
-  const r = canvas.getBoundingClientRect(); ingrandisci(pannelloSotto(e.clientX - r.left, e.clientY - r.top));
+  const r = rettCanvas(); ingrandisci(pannelloSotto(e.clientX - r.left, e.clientY - r.top));
 });
 function schermoIntero() {
   const el = $('#vista-caso .viewer');
@@ -6001,7 +6016,7 @@ function nomeAtlante(d, q) {
 }
 canvas.addEventListener('pointermove', (e) => {
   if (!ATL.on || !ATL.nomi || e.buttons || e.pointerType === 'touch') { if (ATL.sotto) { ATL.sotto = null; disegna(); } return; }
-  const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, k = pannelloSotto(x, y), p = P(k);
+  const r = rettCanvas(), x = e.clientX - r.left, y = e.clientY - r.top, k = pannelloSotto(x, y), p = P(k);
   const d = p?.img?.ipp && atlanteConsentito() ? atlanteDi(p.sIdx) : null;
   const nome = d ? nomeAtlante(d, aPaziente(p.img, aImmagine(geometriaDi(k), x, y))) : '';
   ATL.sotto = nome ? { k, x, y, nome } : null;
@@ -6123,8 +6138,13 @@ async function caricaCorpo(si) {
           if (l2 && l2.length === g2.dim[0] * g2.dim[1] * g2.dim[2]) { fs = { geo: g2, lab: l2 }; break; }
         } catch { /* nessun segmento epatico in questa serie */ }
       }
-      const n = new Uint32Array(256); for (let i = 0; i < lab.length; i++) n[lab[i]]++;
-      return { geo, lab, fs, conta: n, lut: {} };
+      // 3/12: il conteggio delle etichette (un giro su tutto il volume, decine di milioni di voxel) serve solo alla legenda
+      // e al quiz di anatomia: si calcola la prima volta che si legge, non più all'apertura del caso
+      const d = { geo, lab, fs, lut: {} };
+      Object.defineProperty(d, 'conta', { configurable: true, get() {
+        const n = new Uint32Array(256); for (let i = 0; i < lab.length; i++) n[lab[i]]++;
+        Object.defineProperty(d, 'conta', { value: n }); return n; } });
+      return d;
     } catch { /* nessuna segmentazione del corpo per questa serie */ }
   }
   return null;
@@ -6235,7 +6255,7 @@ function nomeCorpo(d, q) {
 }
 canvas.addEventListener('pointermove', (e) => {
   if (!CRP.on || !CRP.nomi || e.buttons || e.pointerType === 'touch') { if (CRP.sotto) { CRP.sotto = null; disegna(); } return; }
-  const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, k = pannelloSotto(x, y), p = P(k);
+  const r = rettCanvas(), x = e.clientX - r.left, y = e.clientY - r.top, k = pannelloSotto(x, y), p = P(k);
   const d = p?.img?.ipp && corpoConsentito() ? corpoDi(p.sIdx) : null;
   const nome = d ? nomeCorpo(d, aPaziente(p.img, aImmagine(geometriaDi(k), x, y))) : '';
   if ((CRP.sotto?.nome || '') === nome && !nome) return;
