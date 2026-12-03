@@ -1,0 +1,59 @@
+# Quiz Radiologia on premise — installazione con l'immagine pronta
+
+La stessa piattaforma di radio-quiz.it, su un server dell'ospedale o dell'università. Nessun servizio esterno: casi,
+account e risultati restano nella rete dell'ospedale. Parte **vuota** (nessun caso delle collezioni pubbliche): ogni
+scuola carica i propri casi dal pannello, con anonimizzazione nel browser, OCR, checklist e controllo prima della
+pubblicazione. Codice sorgente (EUPL-1.2): https://github.com/salvatorepaolo/radio-quiz-open
+
+Uso didattico: **non è un dispositivo medico** e non va usata per la diagnosi.
+
+## Requisiti
+- Linux con Docker e il plugin `docker compose` (anche Docker Desktop su Windows o macOS per una prova);
+- indicativamente 4 vCPU, 8 GB di RAM e disco per i casi (una TC compressa: da qualche decina a qualche centinaio di MB);
+- immagine per **amd64** e **arm64**.
+
+## Installazione
+```bash
+unzip radio-quiz-onpremise-<versione>.zip && cd radio-quiz-onpremise
+cp .env.esempio .env
+nano .env        # PG_PASSWORD, SEGRETO, CODICE_ADMIN, INDIRIZZO, NOME_ISTANZA, CONTATTO (e SMTP per gli inviti)
+docker compose up -d
+```
+Per generare password e segreti: `openssl rand -base64 32`.
+
+Il servizio ascolta sulla porta 8080 (`PORTA_ESTERNA` per cambiarla). **HTTPS**: davanti va il proxy dell'ospedale
+(nginx, Apache, F5…) con il suo certificato e `INDIRIZZO=https://…`. Il proxy deve lasciar passare caricamenti fino a
+4 GB (vetrini): per nginx `client_max_body_size 4g; proxy_request_buffering off;`.
+
+Primo accesso: «Accedi con il codice» con `CODICE_ADMIN`; poi Gestione → Iscritti e docenti → «Invia invito» (serve lo
+SMTP) oppure account con codice d'accesso. Active Directory (LDAPS) e PACS DICOMweb sono facoltativi: variabili `AD_*` e
+`PACS_*` in `.env`, spiegate nel `LEGGIMI.md` del repository (cartella `piattaforma-quiz/onprem`).
+
+## Verifica
+Con Node.js 20 o più recente, da qualunque computer che raggiunge il server:
+```bash
+node prova-installazione.mjs https://quiz.ospedale.it <CODICE_ADMIN>
+```
+Crea un caso e uno specializzando di prova (immagine sintetica, nessun dato reale), prova caricamento, controllo
+dell'anonimato, guardia delle immagini e risposta, poi cancella tutto.
+
+## Aggiornamento
+```bash
+./aggiorna.sh            # ultima versione
+./aggiorna.sh 1.390      # una versione precisa
+```
+Fa prima un backup del database in `backup/`. I dati stanno nei volumi Docker `pgdati` e `quizdati` e restano.
+Per restare su una versione fissa: `VERSIONE=1.390` in `.env`.
+
+## Backup
+Ogni giorno alle 06:00 la piattaforma salva il database in `/dati/backup` (ultimi 30). Va copiato fuori dal server con
+il sistema di backup dell'ospedale, insieme ai casi:
+```bash
+docker compose cp app:/dati ./copia-dati
+```
+
+## Cosa contiene l'immagine
+`ghcr.io/salvatorepaolo/radio-quiz-onpremise`: Node.js 22, il codice della piattaforma e i modelli di IA usati **nel
+browser** (TotalSegmentator, MONAI noduli polmonari, SynthSeg: Apache 2.0; onnxruntime-web: MIT; licenze in
+`/app/cloud/web/modelli-ia`). È costruita su GitHub Actions dai sorgenti pubblici e provata con `prova-installazione.mjs`
+prima di essere pubblicata. Gira come utente non privilegiato e scrive solo in `/dati`.
