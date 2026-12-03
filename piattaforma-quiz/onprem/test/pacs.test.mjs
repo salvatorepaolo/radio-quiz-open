@@ -95,9 +95,16 @@ test('nel browser: cerca, scegli studio e serie, importa, anonimizza, checklist,
     const p = await browser.newPage({ locale: 'it-IT' }), errori = []; p.on('pageerror', (e) => errori.push(e.message)); p.on('dialog', (d) => d.accept());
     await p.goto(B + '/');
     assert.equal(await p.evaluate(async (codice) => (await fetch('/api/accesso', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codice }) })).status, CODICE), 200);
+    // dal menù Gestione → «Importa dal PACS»: riquadro già aperto, cursore sul codice paziente
     await p.goto(B + '/#/nuovo'); await p.reload();
-    await p.waitForSelector('#nc-pacs:not([hidden])', { timeout: 20000 });
-    await p.click('#nc-pacs summary');
+    await p.waitForSelector('#menu-utente:not([hidden])', { timeout: 20000 });
+    await p.click('#menu-utente > summary'); await p.click('#menu-gestione > summary');
+    await p.waitForSelector('#mg-pacs:not([hidden])', { timeout: 20000 });
+    assert.match(await p.locator('#mg-pacs').innerText(), /Importa dal PACS di prova/);
+    await p.click('#mg-pacs');
+    await p.waitForFunction(() => document.querySelector('#nc-pacs')?.open && document.activeElement?.id === 'pacs-paziente', null, { timeout: 20000 });
+    assert.equal(await p.locator('#nc-testa').innerText(), 'Nuovo caso dal PACS di prova');
+    assert.equal(new URL(p.url()).hash, '#/pacs');
     await p.fill('#pacs-paziente', PAZIENTE); await p.click('#pacs-cerca');
     await p.waitForSelector('.pacs-studio', { timeout: 20000 });
     assert.match(await p.locator('#pacs-studi').innerText(), /11\/03\/2024/);

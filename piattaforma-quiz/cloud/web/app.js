@@ -7722,6 +7722,8 @@ function vista(nome) {
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
   // menù «Gestione»: amministratori (casi, aziende, account), referenti (account), docenti (classi, specializzandi, risultati)
   $('#mg-casi').hidden = !(AUTORE && CLOUD); $('#btn-nuovo-menu').hidden = !(AUTORE && CLOUD);
+  // 3/12: «Importa dal PACS» solo on premise con il PACS configurato (PACS_URL), per i docenti autori dei casi
+  { const m = $('#mg-pacs'); if (m) { m.hidden = !(AUTORE && CLOUD && ISTANZA.pacs); if (ISTANZA.pacs?.etichetta) m.querySelector('.pacs-etichetta').textContent = ISTANZA.pacs.etichetta; } }
   $('#mg-spec').hidden = !(DOCENTE && CLOUD); $('#mg-cruscotto').hidden = !(DOCENTE && CLOUD);
   $('#menu-gestione').hidden = !(CLOUD && DOCENTE); $('#menu-gestione').open = false;
   $('#btn-classi').hidden = !(DOCENTE && CLOUD); $('#btn-percorsi-doc').hidden = !(DOCENTE && CLOUD); $('#mg-revisione').hidden = !(AUTORE && CLOUD);
@@ -7730,6 +7732,9 @@ function vista(nome) {
   $('#btn-editor').hidden = !(AUTORE && nome === 'caso');
   $('#btn-risultati').hidden = !(DOCENTE && CLOUD);
   $('#btn-esci').hidden = !CLOUD;
+  // 3/12: menu 👤 (con dentro «Gestione») anche se la prima pagina dopo l'accesso non è l'elenco (prima compariva solo
+  // dopo l'elenco: on premise appena installata, senza casi, l'amministratore non aveva il menu)
+  if (nome !== 'accesso' && !OSPITE) { const mu = $('#menu-utente'); if (mu) mu.hidden = $('#btn-profilo').hidden && $('#btn-esci').hidden; }
   if (nome !== 'caso' && !CLIENT) { const bv = $('#btn-vetrini'); if (bv) bv.hidden = true; }
   if (nome !== 'caso') { stopCine(); if (MPR.attivo) modo2D(); $('#eco-pannello').hidden = true; chiudiCmrFinestra(); chiudiSerieFinestra(); $('#cmr-pannello').hidden = true; }
   // foglio del telefono con la sua maniglia già al suo posto (prima arrivava dopo e spingeva giù le domande)
@@ -9395,6 +9400,7 @@ async function router() {
     }
     else if (tipo === 'editor' && id) { vista('editor'); await apriEditor(decodeURIComponent(id)); }
     else if (tipo === 'nuovo' && AUTORE && CLOUD) { vista('nuovo'); await apriNuovo(); }
+    else if (tipo === 'pacs' && AUTORE && CLOUD) { vista('nuovo'); await apriNuovo({ pacs: true }); }   // menù «Importa dal PACS» (on premise)
     else if (tipo === 'aggiungi' && id && AUTORE && CLOUD) { vista('nuovo'); await apriNuovo({ aggiungi: decodeURIComponent(id) }); }
     else if (tipo === 'analisi' && DOCENTE && CLOUD) { vista('analisi'); if (['persone', 'mensile', 'referti'].includes(id)) AN.scheda = id; await apriAnalisi(); }
     else if (tipo === 'cruscotto' && DOCENTE && CLOUD) { vista('cruscotto'); await apriCruscotto(); }

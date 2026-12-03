@@ -14,10 +14,10 @@ const pacs = () => (modPacs ||= import('./pacs.js'));
 let modOcr = null;   // Fase 2: OCR nel browser (ocr.js + lib/ocr), scaricato solo quando serve
 const leggiOcr = async (img) => (await (modOcr ||= import('./ocr.js'))).leggi(img);
 function stato(html, tipo = '') { const el = A.$('#nc-stato'); el.hidden = false; el.className = 'stato ' + tipo; el.innerHTML = html; }
-async function apriNuovo({ aggiungi = null, proposta = false } = {}) {
+async function apriNuovo({ aggiungi = null, proposta = false, pacs: dalPacs = false } = {}) {
   if (NC.occupato) return;
   NC.file = []; NC.serie = []; NC.vietate = new Set(); NC.aggiungiA = aggiungi; NC.proposta = proposta; NC.origine = '';
-  preparaPacs(proposta);
+  preparaPacs(proposta, dalPacs);
   A.$('#nc-proposta').hidden = !proposta; A.$('#nc-id-riga').hidden = proposta; A.$('#nc-intro-proposta').hidden = !proposta;
   A.$('#nc-vetrino').hidden = !aggiungi || proposta; A.$('#nc-vt-esame').hidden = true; A.$('#nc-vt-file').value = ''; A.$('#nc-vt-cartella').value = ''; NC.vt = null;
   if (proposta) {
@@ -183,7 +183,7 @@ function registroCaricamento(serie) {
 }
 // ---- importazione dal PACS (on premise): ricerca per codice paziente o accettazione, scelta di studio e serie,
 // scaricamento nel browser e poi lo stesso percorso dei file dal disco (analizzaFile). I dati letti restano solo a schermo.
-async function preparaPacs(proposta) {
+async function preparaPacs(proposta, apri = false) {
   const box = A.$('#nc-pacs'); if (!box) return;
   box.hidden = true; A.$('#pacs-studi').innerHTML = ''; A.$('#pacs-serie').innerHTML = ''; A.$('#pacs-stato').textContent = '';
   if (proposta) return;
@@ -191,6 +191,11 @@ async function preparaPacs(proposta) {
   if (!NC.istanza?.pacs) return;
   A.qsAll('.pacs-etichetta').forEach((e) => { e.textContent = NC.istanza.pacs.etichetta || 'PACS'; });
   box.hidden = false;
+  // dal menù «Importa dal PACS» (#/pacs): riquadro aperto e cursore sul codice paziente (dopo il resto di apriNuovo)
+  if (apri) requestAnimationFrame(() => {
+    A.$('#nc-testa').textContent = `Nuovo caso dal ${NC.istanza.pacs.etichetta || 'PACS'}`;
+    box.open = true; box.scrollIntoView({ block: 'start' }); A.$('#pacs-paziente').focus({ preventScroll: true });
+  });
 }
 const statoPacs = (t, tipo = '') => { const e = A.$('#pacs-stato'); e.className = 'small ' + (tipo || 'muted'); e.innerHTML = t; };
 async function cercaPacs() {
