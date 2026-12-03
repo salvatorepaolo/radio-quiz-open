@@ -300,14 +300,20 @@ function tessereIn(L, x0, y0, w, h) {
   return o;
 }
 const posTessera = (L, a, b) => L.pos?.get(`${a},${b}`) || [a * L.tw, b * L.th];
+// L.ritaglio (MRXS, livelli che uniscono più immagini della fotocamera): la tessera è un pezzo dell'immagine decodificata
+function disegnaTessera(g, bm, L, a, b, x, y, s) {
+  const r = L.ritaglio?.get(`${a},${b}`);
+  if (r) g.drawImage(bm, r[0], r[1], r[2], r[3], x, y, r[2] * s, r[3] * s);
+  else g.drawImage(bm, x, y, (bm.width || L.tw) * s, (bm.height || L.th) * s);
+}
 // vetrini «sparsi» (ARGOS AVS, Philips TIFF: tessere vuote dove lo scanner non ha acquisito): le zone senza tessere prendono
 // il colore dello sfondo del livello più piccolo (completo, riempito dallo scanner, di solito bianco) invece del grigio della
 // vista, altrimenti si vede un mosaico di rettangoli bianchi e grigi passando da un livello all'altro
 async function stimaSfondo(V) {
   if (V.mono || V.sfondo) return;
-  const griglia = (L) => !L.trova && L.voci.size < Math.ceil(L.W / L.tw) * Math.ceil(L.H / L.th);
-  if (!V.livelli.some(griglia)) return;
-  const L = V.livelli[V.livelli.length - 1], r = vocePer(L, 0, 0, 0, 0); if (griglia(L) || !r) return;
+  // l'angolo della prima tessera del livello più piccolo (di solito vetro vuoto); anche se il livello è a sua volta sparso
+  // (Philips TIFF) o a posizioni libere (Zeiss CZI, MRXS). Solo se chiaro: un vetrino pieno non ha zone senza tessere
+  const L = V.livelli[V.livelli.length - 1], r = vocePer(L, 0, 0, 0, 0) || L.voci.values().next().value; if (!r) return;
   try {
     const t = await tesseraCache(r[0], r[1]), bm = t.bm || await bitmapRGB(t), cv = document.createElement('canvas'); cv.width = cv.height = 1;
     const g = cv.getContext('2d'); g.drawImage(bm, 1, 1, 1, 1, 0, 0, 1, 1); const [R, G, B] = g.getImageData(0, 0, 1, 1).data;
@@ -332,7 +338,7 @@ function sorgente(OSD, V, stato, T = 256) {
     const lavori = [];
     for (const [a, b] of tessereIn(L, rx / L.ds, ry / L.ds, rw / L.ds, rh / L.ds)) {
       const [px, py] = posTessera(L, a, b);
-      lavori.push(immagineTessera(V, L, a, b, stato).then((bm) => { if (!bm) return; g.imageSmoothingQuality = 'high'; g.drawImage(bm, (px * L.ds - rx) / f, (py * L.ds - ry) / f, (bm.width || L.tw) * s, (bm.height || L.th) * s); if (V.mono || bm._tmp) bm.close?.(); }));
+      lavori.push(immagineTessera(V, L, a, b, stato).then((bm) => { if (!bm) return; g.imageSmoothingQuality = 'high'; disegnaTessera(g, bm, L, a, b, (px * L.ds - rx) / f, (py * L.ds - ry) / f, s); if (V.mono || bm._tmp) bm.close?.(); }));
     }
     Promise.allSettled(lavori).then((r) => {
       const err = r.find((z) => z.status === 'rejected');
@@ -370,7 +376,7 @@ async function regione(V, stato, x0, y0, w, h, f, avanza) {
   let fatti = 0, falliti = 0;
   for (let i = 0; i < lav.length; i += 12) {
     await Promise.all(lav.slice(i, i + 12).map(async ([a, b]) => {
-      try { const bm = await immagineTessera(V, L, a, b, stato); const [px, py] = posTessera(L, a, b); if (bm) { g.drawImage(bm, (px * L.ds - x0) / f, (py * L.ds - y0) / f, (bm.width || L.tw) * s, (bm.height || L.th) * s); if (V.mono || bm._tmp) bm.close?.(); } }
+      try { const bm = await immagineTessera(V, L, a, b, stato); const [px, py] = posTessera(L, a, b); if (bm) { disegnaTessera(g, bm, L, a, b, (px * L.ds - x0) / f, (py * L.ds - y0) / f, s); if (V.mono || bm._tmp) bm.close?.(); } }
       catch { falliti++; }
       fatti++;
     }));

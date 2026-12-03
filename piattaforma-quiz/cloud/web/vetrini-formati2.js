@@ -111,7 +111,7 @@ async function vetriniCzi(f, nome, annidato = false) {
       const b = await datiAllegato(f, a);
       if (/JPG|JPEG/i.test(a.tipo)) { const u = new Uint8Array(await b.arrayBuffer()), bm = await createImageBitmap(new Blob([u], { type: 'image/jpeg' })); return { W: bm.width, H: bm.height, tw: bm.width, th: bm.height, n: 1, spp: 3, bits: 8, tipo: 'LABEL', chiave: `${f.percorso || f.name}|att|${a.pos}`, tesseraPropria: async () => ({ bm }) }; }
       if (/CZI/i.test(a.tipo)) { const [Vx] = await vetriniCzi(b, a.nome, true); const L = Vx.livelli[0]; const r = L.voci.get('0,0,0,0'); if (!r) return null; const v = r[0]; return { W: v.W, H: v.H, tw: v.W, th: v.H, n: 1, spp: 3, bits: 8, tipo: 'LABEL', chiave: `${f.percorso || f.name}|att|${a.pos}`, tesseraPropria: v.tesseraPropria }; }
-    } catch (e) { console.warn('allegato CZI', a.nome, e.message); }
+    } catch (e) { if (!/non è un file CZI/.test(e.message)) console.warn('allegato CZI', a.nome, e.message); }   // allegati azzerati dalla pulizia (vetrini preparati): nessun avviso
     return null;
   };
   return [{ W, H, sp: um ? [um / 1000, um / 1000] : null, serie: `${f.percorso || f.name || nome}|czi`, livelli, piani: [0], canali, mono, bitsSt: mono ? 16 : 8,

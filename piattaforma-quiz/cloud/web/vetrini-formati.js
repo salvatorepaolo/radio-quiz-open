@@ -381,7 +381,8 @@ export async function vetriniTiff(f) {
   const accessoria = async (d) => { if (!d) return null; try { const v = await livelloTiff(T, d, `${f.percorso || f.name}|${f.size}|${d.off}`); v.tipo = 'LABEL'; return v; } catch { return null; } };
   const formato = argos ? 'ARGOS AVS' : ndpi ? 'Hamamatsu NDPI' : /aperio/i.test(desc(T.ifd[0])) ? 'Aperio SVS' : /<OME/i.test(desc(T.ifd[0])) ? 'OME-TIFF' : /Philips/i.test(desc(T.ifd[0]) + testoTag(T.ifd[0], 305)) ? 'Philips TIFF'
     : /leica|<scn/i.test(desc(T.ifd[0])) ? 'Leica SCN' : /iScan|Ventana/i.test(testoTag(T.ifd[0], 700) + desc(T.ifd[0])) ? 'Ventana BIF' : ovTrestle || /MedScan/.test(testoTag(T.ifd[0], 305)) ? 'Trestle TIFF' : 'TIFF';
-  return [{ W: L0.W, H: L0.H, sp: um ? [um / 1000, um / 1000] : null, serie: `${f.percorso || f.name}|${f.size}`, livelli, piani: [0], canali, mono, bitsSt: P0.bitsSt,
+  const bg = /Background Color\s*=\s*([0-9A-F]{6})/i.exec(desc(T.ifd[0]))?.[1];   // Trestle: colore delle zone non acquisite (come OpenSlide)
+  return [{ W: L0.W, H: L0.H, sp: um ? [um / 1000, um / 1000] : null, serie: `${f.percorso || f.name}|${f.size}`, livelli, piani: [0], canali, mono, bitsSt: P0.bitsSt, sfondo: bg ? '#' + bg : undefined,
     descrizione: nome, formato, etichetta: await accessoria(argos ? strisce[1] : tutti.find(eEtichetta)), panoramica: await accessoria(argos ? strisce[0] : scn ? (scn.macro != null ? T.ifd[scn.macro] : null) : tutti.find(ePanoramica)), studio: `${f.percorso || f.name}|${f.size}` }];
 }
 
@@ -428,12 +429,26 @@ async function vetrinoMrxs(f, files) {
   for (const [i, Lm] of liv.entries()) {
     const k2 = 2 ** Lm.e, v = { f: dati(Lm.voci[0][3]) || fi, chiave: `${f.percorso || f.name}|mrxs|${i}`, W: 0, H: 0, tw: Lm.w, th: Lm.h, n: Lm.voci.length, spp: 3, bits: 8, bitsSt: 8, conSegno: false, piani: 0, pos: null, nz: 1, nc: 1, cammini: [], tipo: 'VOLUME', incapsulato: false, ts: TS_DA_FMT[Lm.fmt] || TS_JPEG, foto: 'RGB' };
     v.byteTessera = async (k) => { const [, off, lun, fn] = Lm.voci[k], df = dati(fn); if (!df) throw new Error(`MRXS: manca ${DF[`FILE_${fn}`]}`); return new Uint8Array(await df.slice(off, off + lun).arrayBuffer()); };
-    const L = { tw: Lm.w, th: Lm.h, tipo: 'VOLUME', voci: new Map(), zPresenti: new Set([0]), zLista: [0], pos: new Map(), secchi: new Map(), e: Lm.e };
+    // livelli in cui un'immagine unisce più immagini della fotocamera (2^e > divisioni): l'immagine è la semplice affiancatura
+    // delle immagini, senza togliere le sovrapposizioni; come fa OpenSlide si divide in pezzi, uno per immagine della
+    // fotocamera, ognuno nella posizione della sua fotocamera (prima: tessuto spostato e tagliato da righe dritte nella vista
+    // d'insieme)
+    const S = k2 > div && Number.isInteger(k2 / div) ? k2 / div : 1, sw = Lm.w / S, sh = Lm.h / S;
+    const L = { tw: sw, th: sh, tipo: 'VOLUME', voci: new Map(), zPresenti: new Set([0]), zLista: [0], pos: new Map(), secchi: new Map(), e: Lm.e, ritaglio: S > 1 ? new Map() : null };
+    const metti = (a, b, p, vk) => { L.voci.set(`${a},${b},0,0`, vk); L.pos.set(`${a},${b}`, p); const sk = `${Math.floor(p[0] / sw)},${Math.floor(p[1] / sh)}`; if (!L.secchi.has(sk)) L.secchi.set(sk, []); L.secchi.get(sk).push([a, b]); };
     Lm.voci.forEach(([img], k) => {
-      const x = img % nx, y = Math.floor(img / nx), a = Math.floor(x / k2), b = Math.floor(y / k2), [px, py] = posPiena(x, y), p = [px / k2, py / k2];
-      L.voci.set(`${a},${b},0,0`, [v, k]); L.pos.set(`${a},${b}`, p);
-      const sk = `${Math.floor(p[0] / Lm.w)},${Math.floor(p[1] / Lm.h)}`; if (!L.secchi.has(sk)) L.secchi.set(sk, []); L.secchi.get(sk).push([a, b]);
-      if (i === 0) { W = Math.max(W, p[0] + Lm.w); Hh = Math.max(Hh, p[1] + Lm.h); }
+      const x = img % nx, y = Math.floor(img / nx), a = Math.floor(x / k2), b = Math.floor(y / k2);
+      if (S === 1) {
+        const [px, py] = posPiena(x, y), p = [px / k2, py / k2]; metti(a, b, p, [v, k]);
+        if (i === 0) { W = Math.max(W, p[0] + Lm.w); Hh = Math.max(Hh, p[1] + Lm.h); }
+        return;
+      }
+      for (let j = 0; j < S; j++) for (let q = 0; q < S; q++) {
+        const cx = Math.floor(x / div) + q, cy = Math.floor(y / div) + j; if (cx >= ncx) continue;
+        const c = camera(cx, cy), aa = a * S + q, bb = b * S + j;
+        const p = [c[0] * s0 / k2, c[1] * s0 / k2]; metti(aa, bb, p, [v, k]); L.ritaglio.set(`${aa},${bb}`, [q * sw, j * sh, sw, sh]);
+        if (i === 0) { W = Math.max(W, p[0] + sw); Hh = Math.max(Hh, p[1] + sh); }   // vetrini salvati ridotti (es. 1/16): già il livello 0 unisce più fotocamere
+      }
     });
     L.trova = (x0, y0, w, h) => { const o = []; for (let by = Math.floor(y0 / L.th) - 1; by <= Math.floor((y0 + h) / L.th); by++) for (let bx = Math.floor(x0 / L.tw) - 1; bx <= Math.floor((x0 + w) / L.tw); bx++) for (const t of L.secchi.get(`${bx},${by}`) || []) { const p = L.pos.get(`${t[0]},${t[1]}`); if (p[0] < x0 + w && p[0] + L.tw > x0 && p[1] < y0 + h && p[1] + L.th > y0) o.push(t); } return o; };
     livelli.push(L);
