@@ -3040,3 +3040,11 @@ header.top .nav-principale a{flex:none;white-space:nowrap}
 .guida-dopo .guida-email { display: flex; gap: .5rem; align-items: flex-start; margin-top: .7rem; line-height: 1.35; }
 .guida-dopo .guida-email input { margin-top: .2rem; flex: none; width: 1.15rem; height: 1.15rem; }
 .guida-dopo [data-email-msg] { display: block; margin-top: .3rem; }
+
+/* 3/12 elenco delle lesioni nuove rispetto al precedente */
+.diff-lesioni{position:absolute;left:8px;bottom:56px;width:min(270px,40%);max-height:45%;overflow:auto;z-index:5;padding:6px 10px;border:1px solid #3a4250;border-radius:8px;background:rgba(18,22,28,.9);color:#e8eaed;font-size:12.5px}
+.diff-lesioni .muted{color:#a9b0ba}
+.diff-lesioni ol{margin:6px 0 4px;padding-left:22px}
+.diff-lesioni li{cursor:pointer;padding:2px 0}
+.diff-lesioni li:hover,.diff-lesioni li.on{color:#ff8a8a}
+.diff-lesioni .chiudi{float:right;border:0;background:none;color:inherit;cursor:pointer;padding:0 4px}

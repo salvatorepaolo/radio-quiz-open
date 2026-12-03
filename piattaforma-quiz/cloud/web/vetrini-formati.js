@@ -198,6 +198,15 @@ async function livelloNdpi(T, d, chiave) {
 }
 // una JPEG grande con marcatori di riavvio (NDPI, Hamamatsu VMS): mcu = inizio di ogni intervallo (dopo SOS o RSTn), relativo
 // ad a0. maxPx: area massima di una tessera (le tessere sono larghe un intervallo: con intervalli molto larghi si fanno basse)
+// fasce già lette (byte compressi), le più recenti fino a 96 MB
+const FASCE = new Map(); let FASCE_BYTE = 0;
+function fascia(k, leggi) {
+  if (FASCE.has(k)) { const x = FASCE.get(k); FASCE.delete(k); FASCE.set(k, x); return x.p; }
+  const x = { n: 0 }; x.p = leggi().then((b) => { const u = new Uint8Array(b); x.n = u.length; FASCE_BYTE += u.length; return u; });
+  x.p.catch(() => FASCE.delete(k)); FASCE.set(k, x);
+  while (FASCE_BYTE > 96 << 20 && FASCE.size > 1) { const [kk, y] = FASCE.entries().next().value; FASCE.delete(kk); FASCE_BYTE -= y.n; }
+  return x.p;
+}
 export function livelloRiavvii({ f, chiave, W, H, a0, lun, mcu, testa, nome = 'JPEG', maxPx = Infinity }) {
   const T = { f };
   const seg = segmentiJpeg(testa), sof = seg.find((s) => s.m >= 0xc0 && s.m <= 0xc3), sos = seg.find((s) => s.m === 0xda), dri = seg.find((s) => s.m === 0xdd);
@@ -225,8 +234,18 @@ export function livelloRiavvii({ f, chiave, W, H, a0, lun, mcu, testa, nome = 'J
   v.byteTessera = async (k) => {
     const x = k % nx, y = Math.floor(k / nx), r0 = y * righe, r1 = Math.min(righeMcu, r0 + righe), parti = [intesta((r1 - r0) * mh)];
     // un'unica lettura dal primo all'ultimo intervallo della tessera, poi si prendono i pezzi delle sue righe
-    const i0 = r0 * nx + x, iU = (r1 - 1) * nx + x, A = a0 + mcu[i0], B = a0 + fine(iU) + 2;
-    const blocco = (r1 - r0) <= 1 || (B - A) < 16 << 20 ? new Uint8Array(await T.f.slice(A, B).arrayBuffer()) : null;
+    // i dati sono in ordine di riga: le righe della tessera sono intervallate da quelle delle altre colonne. Si legge la fascia
+    // intera (tutte le colonne di quelle righe) una volta sola e la usano tutte le tessere della fascia: prima ogni tessera
+    // rileggeva quasi tutta la fascia (dal sito: la mappa di un VMS da 12 MB diventava 90 MB scaricati)
+    const iA = r0 * nx, iZ = (r1 - 1) * nx + nx - 1, FA = a0 + mcu[iA], FB = a0 + fine(Math.min(mcu.length - 1, iZ)) + 2;
+    let blocco = null, A = FA;
+    // (provato anche a scaricare dal sito solo i pezzi di riga della tessera: 1500 richieste e 27-58 s a 4× e 10× contro 1-4 s
+    // scaricando le fasce intere; meglio le fasce)
+    if (FB - FA <= 8 << 20) blocco = await fascia(`${chiave}|${r0}`, () => T.f.slice(FA, FB).arrayBuffer());
+    else {
+      const i0 = r0 * nx + x, iU = (r1 - 1) * nx + x; A = a0 + mcu[i0]; const B = a0 + fine(iU) + 2;
+      if ((r1 - r0) <= 1 || (B - A) < 16 << 20) blocco = new Uint8Array(await T.f.slice(A, B).arrayBuffer());
+    }
     for (let r = r0; r < r1; r++) {
       const i = r * nx + x, a = a0 + mcu[i], b = a0 + fine(i);
       parti.push(blocco ? blocco.subarray(a - A, b - A) : new Uint8Array(await T.f.slice(a, b).arrayBuffer()));
@@ -471,7 +490,7 @@ async function vetrinoVms(f, files) {
   const W = X0(nc), H = Y0(nr), base = `${f.percorso || f.name}|vms`;
   const L0 = { W, H, tw: 0, th: 0, tipo: 'VOLUME', voci: new Map(), zPresenti: new Set([0]), zLista: [0], pos: new Map(), secchi: new Map(), ds: 1 };
   pezzi.forEach((p, i) => {
-    const v = livelloRiavvii({ f: p.jf, chiave: `${base}|${p.x},${p.y}`, W: p.W, H: p.H, a0: 0, lun: p.jf.size, mcu: p.mcu, testa: p.testa, nome: 'VMS', maxPx: 2.2e6 });
+    const v = livelloRiavvii({ f: p.jf, chiave: `${base}|${p.x},${p.y}`, W: p.W, H: p.H, a0: 0, lun: p.jf.size, mcu: p.mcu, testa: p.testa, nome: 'VMS', maxPx: p.jf.url ? 6e5 : 2.2e6 });   // dal sito tessere più basse: fasce più piccole da scaricare
     L0.tw = Math.max(L0.tw, v.tw); L0.th = Math.max(L0.th, v.th);
     const nx = Math.ceil(p.W / v.tw), ox = X0(p.x), oy = Y0(p.y);
     for (let k = 0; k < v.n; k++) { const a = i * 1e5 + (k % nx), b = Math.floor(k / nx); L0.voci.set(`${a},${b},0,0`, [v, k]); L0.pos.set(`${a},${b}`, [ox + (k % nx) * v.tw, oy + b * v.th]); }
@@ -484,12 +503,22 @@ async function vetrinoVms(f, files) {
   if (mf) try {
     const { testa, mcu } = await indiceRiavvii(mf, files), [mw, mh] = dimJpeg(testa);
     if (mw > 0 && mw < W) {
-      const v = livelloRiavvii({ f: mf, chiave: `${base}|mappa`, W: mw, H: mh, a0: 0, lun: mf.size, mcu, testa, nome: 'VMS', maxPx: 2.2e6 }), nx = Math.ceil(mw / v.tw);
+      const v = livelloRiavvii({ f: mf, chiave: `${base}|mappa`, W: mw, H: mh, a0: 0, lun: mf.size, mcu, testa, nome: 'VMS', maxPx: mf.url ? 6e5 : 2.2e6 }), nx = Math.ceil(mw / v.tw);
       const L = { W: mw, H: mh, tw: v.tw, th: v.th, tipo: 'VOLUME', voci: new Map(), zPresenti: new Set([0]), zLista: [0], ds: W / mw };
       for (let k = 0; k < v.n; k++) L.voci.set(`${k % nx},${Math.floor(k / nx)},0,0`, [v, k]);
       livelli.push(L);
     }
   } catch (e) { console.warn('VMS: mappa non leggibile', e.message); }
+  // anteprima (solo nei vetrini preparati per il sito: «<nome>_anteprima.jpg», 1/64): la vista d'insieme si disegna da un file
+  // di poche centinaia di kB invece che dall'intera mappa (12 MB per il vetrino di esempio)
+  const ap = trova(f.name.replace(/\.vms$/i, '') + '_anteprima.jpg');
+  if (ap) try {
+    const b = new Uint8Array(await ap.arrayBuffer()), [aw, ah] = dimJpeg(b);
+    if (aw > 0 && aw < (livelli[livelli.length - 1].W)) {
+      const v = { f: ap, chiave: `${base}|anteprima`, W: aw, H: ah, tw: aw, th: ah, n: 1, spp: 3, bits: 8, bitsSt: 8, conSegno: false, piani: 0, pos: null, nz: 1, nc: 1, cammini: [], tipo: 'VOLUME', incapsulato: false, ts: TS_JPEG, foto: 'RGB', byteTessera: async () => b };
+      livelli.push({ W: aw, H: ah, tw: aw, th: ah, tipo: 'VOLUME', voci: new Map([['0,0,0,0', [v, 0]]]), zPresenti: new Set([0]), zLista: [0], ds: W / aw });
+    }
+  } catch (e) { console.warn('VMS: anteprima non leggibile', e.message); }
   const um = +S.PhysicalWidth > 0 ? +S.PhysicalWidth / W / 1000 : null;
   const macro = trova(S.MacroImage);
   let etichetta = null;

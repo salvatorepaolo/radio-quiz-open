@@ -825,6 +825,7 @@
         <span id="diff-wrap" hidden>
         <button id="btn-diffprec" class="ico" title="Confronto con l'esame precedente: coregistrazione (anche ruotata), stessa posizione e sottrazione. Rosso = nuovo o più intenso (per es. nuove lesioni FLAIR), blu = ridotto" aria-label="Confronto con il precedente"><b style="font-size:11px;line-height:18px">Δ</b></button>
         <select id="diff-modo" class="compatto" hidden title="Come mostrare il confronto"><option value="colori">rosso/blu sull'immagine</option><option value="differenza">immagine differenza</option><option value="precedente">precedente nello stesso piano</option></select>
+        <button id="btn-lesioni-nuove" class="compatto" hidden title="Cerca in tutte le immagini della serie le zone nuove o più intense rispetto al precedente (per es. nuove lesioni FLAIR nella sclerosi multipla) e le elenca dalla più grande">Lesioni nuove</button>
         </span>
       </div>
     </div>
@@ -927,6 +928,7 @@
       <canvas id="lente" class="lente" hidden aria-hidden="true"></canvas>
       <div class="caricamento" id="caricamento" hidden></div>
       <button id="grafico-chip" class="grafico-chip" type="button" hidden title="Mostra il grafico (istogramma della ROI o profilo)"></button>
+      <div id="diff-lesioni" class="diff-lesioni" hidden></div>
       <div id="grafico" class="grafico" hidden><button id="grafico-chiudi" class="ghost" title="Chiudi il grafico (resta l'etichetta per riaprirlo)">✕</button>
         <div class="grafico-tit"><b id="grafico-titolo"></b> <span id="grafico-info" class="muted small"></span></div><canvas id="grafico-cv"></canvas></div>
     </div>
@@ -1519,6 +1521,7 @@
     <label class="campo">Schede teoriche collegate <span class="muted small">(dopo la risposta; vuoto = scelte in automatico dal testo)</span><select id="ed-schede" multiple size="5"></select></label>
   </fieldset>
   <label class="spunta"><input type="checkbox" id="ed-localizza"> <span><b>Domanda sulla figura</b> — lo studente indica con un clic dove si trova il reperto; si confronta con il segno della «vista del reperto» (salvala dalla pagina del caso disegnando una ROI sul reperto). Vale il 20% del punteggio.</span></label>
+  <label class="small">Come risponde lo studente: <select id="ed-localizza-modo"><option value="">con un clic sul reperto</option><option value="contorno">contornando il reperto (sovrapposizione con il contorno o il segno del docente)</option><option value="misura">misurando il reperto (confronto con la misura salvata nella vista del reperto)</option></select></label>
   <label class="spunta"><input type="checkbox" id="ed-visibile"> <span><b>Visibile agli studenti</b> — se non spunti, il caso resta in bozza e lo vedono solo i docenti</span></label>
   <div class="riga">
     <button id="ed-salva" class="primary">Salva</button>

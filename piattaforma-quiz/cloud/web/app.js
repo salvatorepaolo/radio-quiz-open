@@ -1682,7 +1682,7 @@ async function affinaRotazione(rif, mov, stato) {
 }
 async function attivaDiffPrec(on) {
   const box = $('#caricamento'), stato = (t) => { box.hidden = false; box.textContent = t; };
-  if (!on) { DIFF.attiva = false; DIFF.vol = null; $('#btn-diffprec')?.classList.remove('on'); $('#diff-modo').hidden = true; for (const p of V.pannelli) { p.diff = null; if (p.wlDiff) { [p.wc, p.ww] = p.wlDiff; p.wlDiff = null; } } disegna(); return; }
+  if (!on) { DIFF.attiva = false; DIFF.vol = null; $('#btn-diffprec')?.classList.remove('on'); $('#diff-modo').hidden = true; $('#btn-lesioni-nuove').hidden = true; $('#diff-lesioni').hidden = true; LES.lista = []; for (const p of V.pannelli) { p.diff = null; if (p.wlDiff) { [p.wc, p.ww] = p.wlDiff; p.wlDiff = null; } } disegna(); return; }
   if (MPR.attivo) modo2D();
   const p = P(), cur = V.serie[p.sIdx]; if (!p.img?.ipp) return;
   const st = studioDi(cur), prec = V.studi.filter((x) => x.n < st.n && (!st.regione || x.regione === st.regione)).sort((a, b) => b.n - a.n)[0];
@@ -1702,7 +1702,7 @@ async function attivaDiffPrec(on) {
     DIFF.vol = await volumeCompleto(si, (i, n) => stato(`Leggo il precedente ${i}/${n}`));
     if (!DIFF.vol) throw new Error('serie del precedente non utilizzabile');
     DIFF.rif = { si, nome: `${etichettaStudio(prec.id) || prec.data} · ${studioDi(V.serie[si]).nome}` }; DIFF.studio = st.id;
-    DIFF.attiva = true; $('#btn-diffprec')?.classList.add('on'); $('#diff-modo').hidden = false;
+    DIFF.attiva = true; $('#btn-diffprec')?.classList.add('on'); $('#diff-modo').hidden = false; $('#btn-lesioni-nuove').hidden = false;
     T.sottrazione = true;
     for (const [, k] of visibili()) await aggiornaDiffPrec(k);
     avvisoBreve(`Confronto con ${DIFF.rif.nome}: rosso = nuovo o più intenso, blu = ridotto. Controlla sempre sulle immagini: i bordi danno falsi segnali.`);
@@ -1712,6 +1712,13 @@ async function attivaDiffPrec(on) {
 async function aggiornaDiffPrec(k) {
   const p = P(k), img = p.img; p.diff = null;
   if (!DIFF.attiva || !DIFF.vol || !img?.ipp || img.rgb || p.sIdx === DIFF.rif?.si || studioDi(V.serie[p.sIdx]).id !== DIFF.studio) { disegna(); return; }
+  const d = mappaDiffPrec(img); if (!d) { disegna(); return; }
+  p.diff = { ...d, cv: null };
+  if (DIFF.modo === 'differenza' && !p.wlDiff) { p.wlDiff = [p.wc, p.ww]; p.wc = 0; p.ww = d.soglia * 8; }
+  disegna();
+}
+// mappa delle differenze di una fetta dell'esame attuale con il precedente ricampionato (null se non confrontabile)
+function mappaDiffPrec(img) {
   const W = img.cols, H = img.rows, Tc = offsetDi(img.for), Tr = offsetDi(DIFF.vol.for);
   const daPix = (x, y) => inversa(Tr, applica(Tc, aPaziente(img, { x, y })));
   const o = daPix(0, 0), ex = daPix(1, 0), ey = daPix(0, 1), dx = [0, 1, 2].map((i) => ex[i] - o[i]), dy = [0, 1, 2].map((i) => ey[i] - o[i]);
@@ -1721,7 +1728,7 @@ async function aggiornaDiffPrec(k) {
   const camp = []; for (let j = 0; j < att.length; j += 3) camp.push(att[j]); camp.sort((a, b) => a - b);
   const tc = img.modalita === 'CT', p99 = camp[Math.floor(camp.length * 0.99)] || 1, sogliaT = tc ? -100 : 0.2 * p99;
   const ra = [], rb = []; for (let j = 0; j < att.length; j += 2) if (att[j] > sogliaT && rif[j] > (tc ? -100 : sogliaT * 0.5)) { ra.push(att[j]); rb.push(rif[j]); }
-  if (ra.length < 200) { disegna(); return; }
+  if (ra.length < 200) return null;
   const med = (v) => { const a = v.slice().sort((x, y) => x - y); return a[a.length >> 1]; };
   const scala = tc ? 1 : med(ra) / Math.max(1e-6, med(rb));
   // maschera del tessuto da confrontare: in TC solo i tessuti molli (−50…150 HU nei due esami: niente osso né aria,
@@ -1732,7 +1739,7 @@ async function aggiornaDiffPrec(k) {
   for (let giro = 0; giro < 2; giro++) { const m2 = new Uint8Array(W * H); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const j = y * W + x; m2[j] = msk[j] && msk[j - 1] && msk[j + 1] && msk[j - W] && msk[j + W] ? 1 : 0; } msk = m2; }
   const diff = new Float32Array(W * H), res = [];
   for (let j = 0; j < diff.length; j++) { if (!msk[j]) { diff[j] = 0; continue; } diff[j] = att[j] - rif[j] * scala; if (j % 3 === 0) res.push(Math.abs(diff[j])); }
-  if (res.length < 100) { disegna(); return; }
+  if (res.length < 100) return null;
   const mad = med(res) * 1.4826 || 1, soglia = Math.max(DIFF.soglia * mad, tc ? 25 : 0.12 * med(ra));
   // mappa: pixel oltre la soglia con almeno 4 vicini concordi (via il rumore isolato)
   const mappa = new Int8Array(W * H);
@@ -1742,9 +1749,7 @@ async function aggiornaDiffPrec(k) {
     if (n >= 4) mappa[j] = d > 0 ? 1 : -1;
   }
   const prec = new Float32Array(W * H); for (let j = 0; j < prec.length; j++) prec[j] = Number.isNaN(rif[j]) ? (tc ? -1024 : 0) : rif[j] * scala;
-  p.diff = { mappa, img: { ...img, pix: diff, slope: 1, inter: 0, rgb: null, mono1: false, suv: false, rif: DIFF.rif.nome }, prec: { ...img, pix: prec, slope: 1, inter: 0, rgb: null, mono1: false, suv: false, rif: DIFF.rif.nome }, cv: null, scala, soglia };
-  if (DIFF.modo === 'differenza' && !p.wlDiff) { p.wlDiff = [p.wc, p.ww]; p.wc = 0; p.ww = soglia * 8; }
-  disegna();
+  return { mappa, img: { ...img, pix: diff, slope: 1, inter: 0, rgb: null, mono1: false, suv: false, rif: DIFF.rif.nome }, prec: { ...img, pix: prec, slope: 1, inter: 0, rgb: null, mono1: false, suv: false, rif: DIFF.rif.nome }, scala, soglia };
 }
 function disegnaDiffPrec(k, g) {
   const p = P(k), d = p.diff; if (!d || DIFF.modo !== 'colori') return;
@@ -1762,6 +1767,88 @@ function scrittaPrecedente(k, g) {
   const p = P(k); if (!DIFF.attiva || DIFF.modo !== 'precedente' || !p.diff) return;
   testoContorno(`PRECEDENTE ricampionato: ${p.diff.prec.rif}`, g.R.x + 8, g.R.y + g.R.h - 40, '#ffd34d');
 }
+// 3/12 lesioni nuove rispetto al precedente: la mappa delle differenze di ogni fetta della serie, le zone rosse
+// (nuove o più intense) unite in 3D tra fette vicine, scartate quelle piccole (< 3 mm o < 15 mm³), elencate dalla più grande.
+// Un clic porta alla fetta e segna il centro. Aiuto alla lettura: i bordi e i movimenti danno falsi segnali.
+const LES = { lista: [], occupato: false };
+async function cercaLesioniNuove() {
+  const p = P(), k = V.attivo, box = $('#diff-lesioni'), car = $('#caricamento'), stato = (t) => { car.hidden = false; car.textContent = t; };
+  if (!DIFF.attiva || !DIFF.vol || LES.occupato) return;
+  if (!p.img?.ipp || p.sIdx === DIFF.rif?.si || studioDi(V.serie[p.sIdx]).id !== DIFF.studio) { avvisoBreve('Apri nel riquadro attivo la serie dell\'esame attuale da confrontare.'); return; }
+  LES.occupato = true;
+  try {
+    const vol = await volumeCompleto(p.sIdx, (i, n) => stato(`Lesioni nuove: leggo l'esame attuale ${i}/${n}`));
+    if (!vol) throw new Error('serie non utilizzabile');
+    const F = vol.fette, W = F[0].cols, H = F[0].rows, sparse = [], genitore = [0];   // per fetta solo i pixel rossi: [indice, etichetta, …]
+    const trova = (a) => { while (genitore[a] !== a) a = genitore[a] = genitore[genitore[a]]; return a; };
+    const unisci = (a, b) => { a = trova(a); b = trova(b); if (a !== b) genitore[b] = a; };
+    let prima = null;
+    for (const [z, f] of F.entries()) {
+      stato(`Lesioni nuove: confronto la fetta ${z + 1}/${F.length}`);
+      if (z % 4 === 0) await new Promise((ok) => setTimeout(ok, 0));
+      const lab = new Int32Array(W * H), sp = []; sparse.push(sp);
+      if (f.cols !== W || f.rows !== H) { prima = null; continue; }
+      const d = mappaDiffPrec(f); if (!d) { prima = null; continue; }
+      const pr = d.prec.pix, df = d.img.pix;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const j = y * W + x; if (d.mappa[j] <= 0) continue;
+        // tolleranza al disallineamento: è nuovo solo se supera anche il massimo del precedente nei pixel attorno
+        // (al bordo di una lesione già presente uno spostamento di un pixel dà una falsa mezzaluna rossa)
+        if (x > 1 && y > 1 && x < W - 2 && y < H - 2) {
+          let m = -Infinity; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) m = Math.max(m, pr[j + dy * W + dx]);
+          if (df[j] + pr[j] - m < d.soglia * 0.7) continue;
+        }
+        let l = 0;
+        for (const q of [x > 0 ? j - 1 : -1, y > 0 ? j - W : -1, y > 0 && x > 0 ? j - W - 1 : -1, y > 0 && x < W - 1 ? j - W + 1 : -1]) {
+          if (q < 0 || !lab[q]) continue; if (!l) l = lab[q]; else unisci(l, lab[q]);
+        }
+        if (!l) { l = genitore.length; genitore.push(l); }
+        lab[j] = l; sp.push(j, l); if (prima?.[j]) unisci(l, prima[j]);
+      }
+      prima = lab;
+    }
+    // misure per componente: voxel, fetta con più voxel, centro su quella fetta, estensione nel piano
+    const C = new Map(), passo = Math.abs(F.length > 1 ? (F[F.length - 1]._d - F[0]._d) / (F.length - 1) : (F[0].spessore || 1)) || 1;
+    for (const [z, sp] of sparse.entries()) for (let i = 0; i < sp.length; i += 2) {
+      const j = sp[i], r = trova(sp[i + 1]);
+      let c = C.get(r); if (!c) C.set(r, c = { n: 0, perZ: new Map() });
+      c.n++; const x = j % W, y = (j / W) | 0;
+      let s = c.perZ.get(z); if (!s) c.perZ.set(z, s = { n: 0, sx: 0, sy: 0, x0: x, x1: x, y0: y, y1: y });
+      s.n++; s.sx += x; s.sy += y; s.x0 = Math.min(s.x0, x); s.x1 = Math.max(s.x1, x); s.y0 = Math.min(s.y0, y); s.y1 = Math.max(s.y1, y);
+    }
+    const sc = F[0].spCol, sr = F[0].spRow, lista = [];
+    for (const c of C.values()) {
+      const [z, s] = [...c.perZ].sort((a, b) => b[1].n - a[1].n)[0];
+      const diam = Math.max((s.x1 - s.x0 + 1) * sc, (s.y1 - s.y0 + 1) * sr), mm3 = c.n * sc * sr * passo;
+      // archi sottili ai bordi del cervello (piccoli disallineamenti): su una fetta sola e poco pieni nel loro riquadro
+      const pieno = s.n / ((s.x1 - s.x0 + 1) * (s.y1 - s.y0 + 1));
+      if (diam < 3 || mm3 < 15 || (c.perZ.size === 1 && pieno < 0.4) || pieno < 0.2) continue;
+      lista.push({ z, x: s.sx / s.n, y: s.sy / s.n, diam, mm3, fette: c.perZ.size, img: F[z] });
+    }
+    lista.sort((a, b) => b.mm3 - a.mm3); LES.lista = lista.slice(0, 20); LES.k = k;
+    const f1 = (v) => v.toFixed(1).replace('.', ',');
+    box.innerHTML = `<button class="chiudi" type="button" title="Chiudi">✕</button><b>Lesioni nuove o più intense</b> <span class="muted small">rispetto a ${esc(DIFF.rif.nome)}</span>`
+      + (LES.lista.length ? `<ol>${LES.lista.map((l, i) => `<li data-i="${i}">${f1(l.diam)} mm · ${Math.round(l.mm3)} mm³ · ${l.fette} ${l.fette === 1 ? 'fetta' : 'fette'}</li>`).join('')}</ol>`
+        : '<p class="muted small">Nessuna zona nuova sopra 3 mm.</p>')
+      + `<p class="muted small">${lista.length > 20 ? `Le 20 più grandi su ${lista.length}. ` : ''}Controlla ognuna sulle immagini: bordi, movimento e differenze di sequenza danno falsi segnali.</p>`;
+    box.hidden = false;
+  } catch (e) { console.error(e); avvisoBreve('Ricerca non riuscita: ' + e.message); }
+  finally { car.hidden = true; LES.occupato = false; }
+}
+async function vaiLesione(i) {
+  const l = LES.lista[i]; if (!l) return;
+  const k = V.attivo, p = P(k); if (!p.frames?.length) return;
+  const q = aComune(l.img, { x: l.x, y: l.y }), t = await fettaVicina(p.frames, q, null).catch(() => null);
+  if (t && t.i !== p.idx) await mostraDi(k, t.i);   // i riquadri allineati (il precedente) seguono
+  COLL.q = q; COLL.k = k; COLL.qPer = new Map();
+  $('#diff-lesioni').querySelectorAll('li').forEach((li) => li.classList.toggle('on', +li.dataset.i === i));
+  disegna();
+}
+$('#btn-lesioni-nuove')?.addEventListener('click', () => cercaLesioniNuove());
+$('#diff-lesioni')?.addEventListener('click', (e) => {
+  if (e.target.closest('.chiudi')) { $('#diff-lesioni').hidden = true; return; }
+  const li = e.target.closest('li[data-i]'); if (li) vaiLesione(+li.dataset.i);
+});
 $('#btn-diffprec')?.addEventListener('click', () => attivaDiffPrec(!DIFF.attiva));
 $('#diff-modo')?.addEventListener('change', (e) => { DIFF.modo = e.target.value; for (const p of V.pannelli) { if (p.wlDiff) { [p.wc, p.ww] = p.wlDiff; p.wlDiff = null; } } for (const [, k] of visibili()) aggiornaDiffPrec(k); });
 // ---------------------------------------------------------------- grafico: profilo di densità e istogramma della ROI
@@ -3242,7 +3329,11 @@ function disegnaSegno(k, g) {
   const a = aSchermo(g, v.a), b = aSchermo(g, v.b);
   const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, rx = Math.max(6, Math.abs(b.x - a.x) / 2 + 6), ry = Math.max(6, Math.abs(b.y - a.y) / 2 + 6);
   ctx.save(); ctx.setLineDash([7, 5]); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.8)';
-  ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.stroke();
+  ctx.beginPath();
+  // 3/12 contorno del docente (domanda con il contorno): si mostra il contorno vero al posto dell'ellisse
+  if (v.contorno) { v.contorno.map((q) => aSchermo(g, q)).forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); }
+  else ctx.ellipse(cx, cy, rx, ry, 0, 0, 7);
+  ctx.stroke();
   ctx.lineWidth = 2; ctx.strokeStyle = GIALLO; ctx.stroke(); ctx.setLineDash([]);
   ctx.font = '600 13px system-ui, sans-serif'; ctx.textBaseline = 'bottom';
   // la nota va a capo dentro il riquadro: sopra il segno se c'è spazio, altrimenti sotto
@@ -4836,6 +4927,12 @@ canvas.addEventListener('pointerdown', (e) => {
   if (V.puntaAttivo && e.button === 0 && !e.shiftKey) {
     const p = P(k), L = V.caso?.localizza, s = V.serie[p.sIdx];
     if (L && s._i !== L.serie) { $('#q-loc-testo').textContent = `Il reperto va indicato nella serie «${V.serie.find((x) => x._i === L.serie)?.descrizione || ''}»: sceglila e riprova.`; return; }
+    // 3/12 domanda con il contorno o la misura: si trascina (mano libera o linea), il rilascio chiude
+    if (L.modo === 'contorno' || L.modo === 'misura') {
+      const q = { x: +pt.x.toFixed(1), y: +pt.y.toFixed(1) };
+      V.punto = { serie: s._i, idx: p.idx, sIdx: p.sIdx, modo: L.modo, x: q.x, y: q.y, ...(L.modo === 'contorno' ? { pts: [q] } : { a: q, b: { ...q } }) };
+      drag = { tool: 'loc', k, x: e.clientX, y: e.clientY }; disegna(); return;
+    }
     V.punto = { serie: s._i, idx: p.idx, x: +pt.x.toFixed(1), y: +pt.y.toFixed(1), sIdx: p.sIdx };
     V.puntaAttivo = false; canvas.classList.remove('punta');
     $('#q-loc-testo').textContent = `Punto indicato (immagine ${p.idx + 1}). Puoi cambiarlo prima di confermare.`;
@@ -4925,6 +5022,12 @@ canvas.addEventListener('pointermove', (e) => {
     if (!drag) { const h = !V.inCorso && misuraSotto(k, e.clientX - r.left, e.clientY - r.top); canvas.classList.toggle('su-misura', !!h && !h.cancella); canvas.classList.toggle('su-x', !!h?.cancella); disegna(); return; }
   }
   if (!drag) return;
+  if (drag.tool === 'loc') {
+    const v = V.punto; if (!v) return;
+    const q = aImmagine(geometriaDi(drag.k), e.clientX - r.left, e.clientY - r.top), u = { x: +q.x.toFixed(1), y: +q.y.toFixed(1) };
+    if (v.modo === 'contorno') { const l = v.pts[v.pts.length - 1]; if (Math.hypot(u.x - l.x, u.y - l.y) >= 1 && v.pts.length < 600) v.pts.push(u); } else v.b = u;
+    disegna(); return;
+  }
   if (drag.tool === 'collega') { if (drag.k === k && p.img) collegaPunto(k, aImmagine(geometriaDi(k), e.clientX - r.left, e.clientY - r.top)); return; }
   if (drag.tool === 'modifica') {
     const q = aImmagine(geometriaDi(drag.k), e.clientX - r.left, e.clientY - r.top);
@@ -4963,6 +5066,7 @@ canvas.addEventListener('pointerleave', () => { LENTE.dentro = false; disegnaLen
 canvas.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch' && V.tool === 'lente') { LENTE.dentro = false; setTimeout(disegnaLente, 0); } });
 canvas.addEventListener('pointerup', (e) => {
   fineTocco(e);
+  if (drag?.tool === 'loc') { drag = null; fineLocalizza(); return; }
   if (drag?.tool === 'modifica') { if (drag.mosso) fineModificaMisura(drag.k, drag.m); drag = null; disegna(); return; }
   const m = V.inCorso;
   if (drag && m && m.k === drag.k) {
@@ -5540,8 +5644,11 @@ function preparaLocalizza() {
     $('#btn-punta').textContent = 'Indica sul vetrino'; $('#btn-punta').disabled = false; return;
   }
   const s = V.serie.find((x) => x._i === L.serie);
-  $('#q-loc-testo').textContent = `Clicca sull'immagine${s ? ` della serie «${s.descrizione}»` : ''} nel punto in cui vedi il reperto principale.`;
-  $('#btn-punta').textContent = 'Indica sull\'immagine'; $('#btn-punta').disabled = false;
+  const serie = s ? ` della serie «${s.descrizione}»` : '';
+  $('#q-loc-testo').textContent = L.modo === 'contorno' ? `Contorna il reperto principale sull'immagine${serie}: tieni premuto e giragli attorno.`
+    : L.modo === 'misura' ? `Misura il reperto principale sull'immagine${serie}: trascina lungo il diametro maggiore.`
+    : `Clicca sull'immagine${serie} nel punto in cui vedi il reperto principale.`;
+  $('#btn-punta').textContent = L.modo === 'contorno' ? 'Contorna il reperto' : L.modo === 'misura' ? 'Misura il reperto' : 'Indica sull\'immagine'; $('#btn-punta').disabled = false;
 }
 // 1.303 domanda sul vetrino: lo studente clicca sul vetrino; il punto resta segnato (azzurro) finché non risponde
 async function puntaSulVetrino(L) {
@@ -5563,9 +5670,11 @@ $('#btn-punta').addEventListener('click', async () => {
   const i = V.serie.findIndex((x) => x._i === L.serie);
   if (i >= 0 && P().sIdx !== i) await selezionaSerie(i, V.attivo);
   V.puntaAttivo = true; canvas.classList.add('punta');
-  $('#q-loc-testo').textContent = 'Ora clicca sul reperto nell\'immagine (puoi scorrere le immagini prima di cliccare).';
+  $('#q-loc-testo').textContent = L.modo === 'contorno' ? 'Ora tieni premuto e gira attorno al reperto (puoi scorrere le immagini prima).'
+    : L.modo === 'misura' ? 'Ora trascina da un margine all\'altro del reperto, lungo il diametro maggiore (puoi scorrere le immagini prima).'
+    : 'Ora clicca sul reperto nell\'immagine (puoi scorrere le immagini prima di cliccare).';
   // 2/12: sul telefono il foglio delle domande copriva l'immagine da toccare: si abbassa, e risale dopo il tocco
-  if (document.body.classList.contains('foglio-attivo')) { foglio(0); avvisoBreve('Tocca il reperto sull\'immagine'); }
+  if (document.body.classList.contains('foglio-attivo')) { foglio(0); avvisoBreve(L.modo === 'contorno' ? 'Contorna il reperto sull\'immagine' : L.modo === 'misura' ? 'Misura il reperto sull\'immagine' : 'Tocca il reperto sull\'immagine'); }
 });
 // ---- punto collegato tra le viste: un clic su un reperto porta gli altri riquadri (piani diversi, altre serie,
 // esame precedente) alla fetta che contiene lo stesso punto e lo segna con un mirino. Gli studi diversi non ancora
@@ -6399,9 +6508,40 @@ function disegnaCollegato(k, g) {
   if (!dentro) { ctx.font = '12px system-ui, sans-serif'; testoContorno(`${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(0)} mm`, c.x + 14, c.y - 12, '#ffd34d'); }
   ctx.restore();
 }
+// 3/12 fine del contorno o della misura dello studente: troppo piccoli si annullano
+function lunghezzaLoc(v, img) { return v?.a && img?.spCol ? Math.hypot((v.b.x - v.a.x) * img.spCol, (v.b.y - v.a.y) * img.spRow) : 0; }
+function fineLocalizza() {
+  const v = V.punto; if (!v?.modo) return;
+  const img = V.pannelli.find((q) => q?.sIdx === v.sIdx)?.img;
+  let ok;
+  if (v.modo === 'contorno') {
+    const xs = v.pts.map((q) => q.x), ys = v.pts.map((q) => q.y);
+    ok = v.pts.length >= 3 && Math.max(...xs) - Math.min(...xs) >= 2 && Math.max(...ys) - Math.min(...ys) >= 2;
+    if (ok) { v.x = +(xs.reduce((a, b) => a + b, 0) / xs.length).toFixed(1); v.y = +(ys.reduce((a, b) => a + b, 0) / ys.length).toFixed(1); }
+  } else {
+    ok = Math.hypot(v.b.x - v.a.x, v.b.y - v.a.y) >= 2;
+    if (ok) { v.x = +((v.a.x + v.b.x) / 2).toFixed(1); v.y = +((v.a.y + v.b.y) / 2).toFixed(1); }
+  }
+  const contorno = v.modo === 'contorno';
+  if (!ok) { V.punto = null; $('#q-loc-testo').textContent = contorno ? 'Contorno troppo piccolo: tieni premuto e gira attorno al reperto.' : 'Misura troppo corta: trascina da un margine all\'altro del reperto.'; disegna(); return; }
+  V.puntaAttivo = false; canvas.classList.remove('punta');
+  const mm = lunghezzaLoc(v, img);
+  $('#q-loc-testo').textContent = contorno ? `Contorno disegnato (immagine ${v.idx + 1}). Puoi rifarlo prima di confermare.`
+    : `Misura: ${mm ? mm.toFixed(1).replace('.', ',') + ' mm' : 'fatta'} (immagine ${v.idx + 1}). Puoi rifarla prima di confermare.`;
+  $('#btn-punta').textContent = contorno ? 'Rifai il contorno' : 'Rifai la misura';
+  disegna(); if (document.body.classList.contains('foglio-attivo') && FOGLIO.i === 0) setTimeout(() => foglio(1), 400);
+}
 function disegnaPunto(k, g) {
   const v = V.punto, p = P(k);
   if (!v || p.sIdx !== v.sIdx || p.idx !== v.idx) return;
+  if (v.modo) {   // contorno o misura dello studente, in azzurro
+    const l = (v.modo === 'contorno' ? v.pts : [v.a, v.b]).map((q) => aSchermo(g, q));
+    ctx.save();
+    for (const w of [3.2, 1.8]) { ctx.lineWidth = w; ctx.strokeStyle = w > 2 ? 'rgba(0,0,0,.8)' : '#22d3ee'; ctx.beginPath();
+      l.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); if (v.modo === 'contorno' && !drag) ctx.closePath(); ctx.stroke(); }
+    if (v.modo === 'misura') { const mm = lunghezzaLoc(v, p.img); if (mm) { ctx.font = '12px system-ui, sans-serif'; testoContorno(`${mm.toFixed(1).replace('.', ',')} mm`, l[1].x + 8, l[1].y - 8, '#22d3ee'); } }
+    ctx.restore(); return;
+  }
   const c = aSchermo(g, v);
   ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)';
   for (const w of [3, 1.8]) { ctx.lineWidth = w; ctx.strokeStyle = w === 3 ? 'rgba(0,0,0,.8)' : '#22d3ee';
@@ -6881,7 +7021,8 @@ $('#btn-conferma').addEventListener('click', async () => {
   if (V.caso.localizza && !V.punto && !scaduto && !solo) { alertInline(`${Number.isInteger(V.caso.localizza?.vetrino) ? 'Indica anche sul vetrino dove si trova il reperto principale (pulsante «Indica sul vetrino»).' : 'Indica anche sull\'immagine dove si trova il reperto principale (pulsante «Indica sull\'immagine»).'}`); return; }
   b.disabled = true;
   try {
-    const punto = !V.punto ? null : Number.isInteger(V.punto.vt) ? { vt: V.punto.vt, x: V.punto.x, y: V.punto.y } : { serie: V.punto.serie, idx: V.punto.idx, x: V.punto.x, y: V.punto.y };
+    const punto = !V.punto ? null : Number.isInteger(V.punto.vt) ? { vt: V.punto.vt, x: V.punto.x, y: V.punto.y } : { serie: V.punto.serie, idx: V.punto.idx, x: V.punto.x, y: V.punto.y,
+      ...(V.punto.pts ? { pts: V.punto.pts } : {}), ...(V.punto.a ? { a: V.punto.a, b: V.punto.b } : {}) };
     const r = await getJSON(`/api/casi/${V.caso.id}/risposta`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ scelte, sicurezza, punto, ...(solo ? { modo: 'referto' } : {}), dettagli: { ...dettagliTraccia(), referto: $('#q-referto').value.trim().slice(0, 4000), scale: Object.values(V.scaleMie || {}), ...(ck ? { checklist: ck } : {}) }, nome: $('#nome').value }),
@@ -6932,7 +7073,7 @@ $('#btn-conferma').addEventListener('click', async () => {
       ${!solo && r.esito?.length ? `<p class="esito-conti"><span class="ok">✓ ${nEs('corretta')} ${nEs('corretta') === 1 ? 'giusta' : 'giuste'}</span>${nEs('errata') ? `<span class="ko">✗ ${nEs('errata')} ${nEs('errata') === 1 ? 'sbagliata' : 'sbagliate'}</span>` : ''}${nEs('mancata') ? `<span class="medio">○ ${nEs('mancata')} ${nEs('mancata') === 1 ? 'mancata' : 'mancate'}</span>` : ''}</p>` : ''}</div></div>
       ${!solo && !r.perfetta ? (() => { const n = (k) => r.esito.filter((e) => e.stato === k).length, tp = n('corretta'), fp = n('errata'), g = tp + n('mancata');
         return g ? `<p class="muted small come-punteggio">${esc(`Come si calcola: (risposte giuste indicate − sbagliate indicate) / risposte giuste del caso = (${tp} − ${fp}) / ${g}, tutti i passi insieme.`)}${r.localizzazione ? ' ' + esc('La localizzazione sull\'immagine pesa il 20%.') : ''}</p>` : ''; })() : ''}
-      ${r.localizzazione ? `<p class="loc-esito ${r.localizzazione.esito}">📍 ${{ centrato: 'Reperto localizzato correttamente', vicino: 'Localizzazione vicina al reperto, ma non centrata', mancato: r.localizzazione.altraSerie ? 'Il punto indicato è in un\'altra serie' : r.localizzazione.altroVetrino ? 'Il punto indicato è su un altro vetrino' : 'Il punto indicato non corrisponde al reperto', assente: r.zonaVetrino?.domanda ? 'Non hai indicato il reperto sul vetrino' : 'Non hai indicato il reperto sull\'immagine' }[r.localizzazione.esito]}${r.zonaVetrino?.domanda ? ': il rettangolo giallo sul vetrino mostra dove si trova.' : r.vista?.segno ? ': il segno giallo mostra dove si trova.' : '.'}</p>` : ''}
+      ${r.localizzazione ? `<p class="loc-esito ${r.localizzazione.esito}">📍 ${{ centrato: 'Reperto localizzato correttamente', vicino: 'Localizzazione vicina al reperto, ma non centrata', mancato: r.localizzazione.altraSerie ? 'Il punto indicato è in un\'altra serie' : r.localizzazione.altroVetrino ? 'Il punto indicato è su un altro vetrino' : 'Il punto indicato non corrisponde al reperto', assente: r.zonaVetrino?.domanda ? 'Non hai indicato il reperto sul vetrino' : 'Non hai indicato il reperto sull\'immagine' }[r.localizzazione.esito]}${r.zonaVetrino?.domanda ? ': il rettangolo giallo sul vetrino mostra dove si trova.' : r.vista?.segno ? ': il segno giallo mostra dove si trova.' : '.'}${Number.isFinite(r.localizzazione.dice) && !r.localizzazione.altraSerie ? ` <span class="muted small">Sovrapposizione con il contorno del docente (Dice): ${Math.round(r.localizzazione.dice * 100)}%.</span>` : ''}${Number.isFinite(r.localizzazione.atteso) ? ` <span class="muted small">La tua misura: ${String(r.localizzazione.mm).replace('.', ',')} mm; quella del docente: ${String(r.localizzazione.atteso).replace('.', ',')} mm${r.localizzazione.fuori ? ' (la tua linea non era sul reperto)' : ''}.</span>` : ''}</p>` : ''}
       ${r.gioco ? riquadroGioco(r.gioco, r.perfetta) : ''}
       ${convinti ? `<p class="avviso">Attenzione: ${convinti === 1 ? 'una risposta sbagliata era indicata' : convinti + ' risposte sbagliate erano indicate'} come «sicuro». Rileggi la discussione con calma.</p>` : ''}
       ${r.sezioni && !solo ? `<div class="sez-punteggi">${r.sezioni.map((z) => `<span class="${z.perfetta ? 'ok' : z.punteggio >= 50 ? 'medio' : 'ko'}">${esc(z.nome)} ${z.punteggio}%</span>`).join('')}</div>` : ''}
@@ -7342,7 +7483,7 @@ async function apriVistaReperto(v) {
   const p = P(0);
   if (Number.isFinite(v.wc) && Number.isFinite(v.ww)) { p.wc = v.wc; p.ww = v.ww; }
   p.zoom = v.zoom || 1; p.panX = v.panX || 0; p.panY = v.panY || 0;
-  V.segno = v.segno ? { sIdx: i, idx: Math.min(v.idx, p.frames.length - 1), a: v.segno.a, b: v.segno.b, nota: v.nota } : null;
+  V.segno = v.segno ? { sIdx: i, idx: Math.min(v.idx, p.frames.length - 1), a: v.segno.a, b: v.segno.b, nota: v.nota, ...(v.contorno?.length >= 3 ? { contorno: v.contorno } : {}) } : null;
   T.vistaReperto = true;
   disegna();
   $('#viewer')?.scrollIntoView?.({ block: 'nearest' });
@@ -7359,7 +7500,7 @@ $('#btn-salva-vista').addEventListener('click', async () => {
   const nota = prompt('Breve descrizione del reperto (facoltativa):', V.caso.vista?.nota || '');
   if (nota === null) return;
   const vista = { serie: V.serie[p.sIdx]._i, idx: p.idx, wc: Math.round(p.wc), ww: Math.round(p.ww), zoom: p.zoom, panX: Math.round(p.panX), panY: Math.round(p.panY),
-    segno: roi ? { a: roi.a, b: roi.b } : null, ...(misura ? { misura } : {}), nota };
+    segno: roi ? { a: roi.a, b: roi.b } : null, ...(misura ? { misura } : {}), ...(roi?.pts?.length >= 3 ? { contorno: roi.pts.slice(0, 600).map((q) => ({ x: +q.x.toFixed(1), y: +q.y.toFixed(1) })) } : {}), nota };
   try {
     const completo = await getJSON(`/api/casi/${V.caso.id}/completo`);
     await getJSON(`/api/casi/${V.caso.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...completo, vista }) });
@@ -7455,7 +7596,7 @@ async function apriEditor(id) {
   $('#ed-id').textContent = id;
   const visibileOra = edCaso.visibile !== false;
   $('#ed-visibile').checked = visibileOra;
-  $('#ed-localizza').checked = !!edCaso.localizza; $('#ed-ia').checked = edCaso.ia !== false;
+  $('#ed-localizza').checked = !!edCaso.localizza; $('#ed-localizza-modo').value = edCaso.localizza_modo || ''; $('#ed-ia').checked = edCaso.ia !== false;
   for (const f of ['anatomia', 'scelte', 'score']) { const x = $('#ed-f-' + f); x.checked = edCaso[f] !== false; x.disabled = !ADMIN; }
   if ($('#ed-checklist')) $('#ed-checklist').value = edCaso.checklist || '';
   $('#ed-mancato').checked = !!edCaso.mancato; $('#ed-lezione').value = edCaso.lezione || ''; $('#ed-regola').value = edCaso.regola || ''; $('#ed-rassegna').value = (edCaso.rassegna || []).map((x) => `${x.caso} | ${x.testo || ''}`).join('\n'); $('#ed-esito-tipo').value = edCaso.esito_clinico?.tipo || 'istologia'; $('#ed-esito').value = edCaso.esito_clinico?.testo || ''; $('#ed-acquisizione').checked = !!edCaso.acquisizione;
@@ -7538,7 +7679,7 @@ $('#ed-salva').addEventListener('click', async () => {
   const sv = $('#ed-serie').value;
   const dati = { ...edCaso, titolo: $('#ed-titolo').value, distretto: $('#ed-distretto').value, quesito: $('#ed-quesito').value,
     difficolta: $('#ed-difficolta').value, anamnesi: $('#ed-anamnesi').value, domanda: $('#ed-domanda').value, ...datiRichiestaEditor(),
-    spiegazione: $('#ed-spiegazione').value, nota_docente: $('#ed-nota-docente').value, localizza: $('#ed-localizza').checked, ia: $('#ed-ia').checked, anatomia: $('#ed-f-anatomia').checked, scelte: $('#ed-f-scelte').checked, score: $('#ed-f-score').checked, checklist: $('#ed-checklist')?.value || undefined, mancato: $('#ed-mancato').checked, lezione: $('#ed-lezione').value, regola: $('#ed-regola').value, rassegna: leggiRassegna($('#ed-rassegna').value), esito_clinico: { tipo: $('#ed-esito-tipo').value, testo: $('#ed-esito').value }, acquisizione: $('#ed-acquisizione').checked, schede: [...$('#ed-schede').selectedOptions].map((o) => o.value), opzioni, sezioni, visibile, modalita: $('#ed-modalita').value, serie_iniziale: sv === '' ? null : Number(sv), riquadri: Number($('#ed-riquadri').value) || 0,
+    spiegazione: $('#ed-spiegazione').value, nota_docente: $('#ed-nota-docente').value, localizza: $('#ed-localizza').checked, localizza_modo: $('#ed-localizza-modo').value, ia: $('#ed-ia').checked, anatomia: $('#ed-f-anatomia').checked, scelte: $('#ed-f-scelte').checked, score: $('#ed-f-score').checked, checklist: $('#ed-checklist')?.value || undefined, mancato: $('#ed-mancato').checked, lezione: $('#ed-lezione').value, regola: $('#ed-regola').value, rassegna: leggiRassegna($('#ed-rassegna').value), esito_clinico: { tipo: $('#ed-esito-tipo').value, testo: $('#ed-esito').value }, acquisizione: $('#ed-acquisizione').checked, schede: [...$('#ed-schede').selectedOptions].map((o) => o.value), opzioni, sezioni, visibile, modalita: $('#ed-modalita').value, serie_iniziale: sv === '' ? null : Number(sv), riquadri: Number($('#ed-riquadri').value) || 0,
     serie_nascoste: [...qsAll('#ed-serie-lista input')].filter((c) => !c.checked).map((c) => +c.dataset.i),
     disposizione: [...qsAll('.ed-disp')].map((s) => s.value).filter((v) => v !== '').map(Number) };
   try {
@@ -7744,7 +7885,7 @@ async function apriCaso(id, locale = null) {
   // rotella sopra le miniature: scorre l'elenco delle serie (non le immagini)
   { const ls = $('#lista-serie'); if (ls && !ls._rotella) { ls._rotella = true; ls.addEventListener('wheel', (e) => { if (ls.scrollWidth <= ls.clientWidth + 1 || document.body.classList.contains('fin-serie')) return; const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (!d) return; e.preventDefault(); e.stopPropagation(); ls.scrollLeft += e.deltaMode === 1 ? d * 30 : d; }, { passive: false }); } }
   V.misure = {}; azzeraStoria(); V.gruppi = 0; V.inCorso = null; V.chiavi = []; disegnaChiavi(); if (!CLIENT) try { azzeraRefertoPiatt(); } catch {} ECO.tracce = {}; ECO.punti = []; ECO.semi = false; ECO.semiPunti = []; ECO.semiRif = null; ECO.curva = null; azzeraCmr(); CMR.sax = null; ME.clear(); CMR.altezza = null; CMR.peso = null; CMR.sesso = null; CMR_CACHE.clear();
-  V.eq = null; MPR.presetScelto = false; SOT.attiva = false; SOT.cache.clear(); $('#btn-sott').classList.remove('on'); DIFF.attiva = false; DIFF.vol = null; DIFF.modo = 'colori'; $('#btn-diffprec')?.classList.remove('on'); if ($('#diff-modo')) { $('#diff-modo').hidden = true; $('#diff-modo').value = 'colori'; }
+  V.eq = null; MPR.presetScelto = false; SOT.attiva = false; SOT.cache.clear(); $('#btn-sott').classList.remove('on'); DIFF.attiva = false; DIFF.vol = null; DIFF.modo = 'colori'; $('#btn-diffprec')?.classList.remove('on'); if ($('#diff-modo')) { $('#diff-modo').hidden = true; $('#diff-modo').value = 'colori'; } if ($('#btn-lesioni-nuove')) { $('#btn-lesioni-nuove').hidden = true; $('#diff-lesioni').hidden = true; }
   V.n = 1; V.solo = null; V.attivo = 0; V.pannelli = Array.from({ length: MAX_RIQUADRI }, nuovoPannello); V.offset = {}; V.allinea = null; COREG.provati.clear(); SM.lesioni = null; if ($('#sm-pannello')) $('#sm-pannello').hidden = true;
   V.layout = null; $('#riquadri').value = '1'; $('#btn-allinea').classList.remove('on'); $('#sincro-wrap').hidden = true; $('#misure-roi').hidden = true; $('#misure-roi').innerHTML = '';
   V.segno = null; V.vistaReperto = null; V.segniVetrino = null; $('#btn-reperto').hidden = true; $('#q-esito').after($('#btn-reperto')); $('#btn-reperto').after($('#btn-prossimo'));
@@ -12757,7 +12898,7 @@ if (document.documentElement.lang === 'en') {
   for (const [c, h] of [['bold', '<b>B</b>'], ['italic', '<i>I</i>'], ['underline', '<u>U</u>']]) { const b = qs1(`.ref-barra [data-cmd="${c}"]`); if (b) { b.innerHTML = h; b.classList.add('no-tr'); } }
 }
 
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.includes('prova') || CLIENT)) window.__dbg = { apriVetrinoClient, get VT() { return VT_APERTO; }, mostraCorrispondenza, vistaRadiologica, mostraZonaVetrino, preparaLocalizza, IC, vaiIC, didascaliaBase, vaiChiaveDoc, dettagliTraccia, salvaAnnotazioni, misureMPREsporta, pixelDa, risultatiEco, immagineDi, normaleDi, ETICHETTE, statisticheROI, vistaDi, misureSR, graficiMisura, sommaMisureRecist, GPU2D, CPRS, CAC, CFIA, FIN_REF, vaiNoduloIA, calcioDa, mostraDi, anteprimaDi, esportaSEG, RAW, disegna, ricordaManiglie, fileDaManiglie, riapriUltimo, esportaGSPS, datiSessione, applicaSessione, CL, caricaClient, esportaClient, decodificaDicom, caricaCodec, misuraSotto, V, P, FUS, MPR, htmlSchede, elencoProfilo, impostaRiquadri, selezionaSerie, sincronizzaDa, collegaPunto, COLL, geometriaDi, aSchermo, aImmagine, volumeDa, seguiNelTempo, ANAT, cheStruttura, rispostaAnatomia, vaiAllaStruttura, etichetteImmagine, ECO, puntoEco, chiudiEco, geometria, mostra, isMultiEco, isCine, verificaEco, ME, CMR, autoCmr, puntoCmr, cifreCmr, recistDaMaschere, registraArchivio, ULTIMO, NOD, NODC, rett: rettangolo, puntiOMP, raddrizzaEncefalo, volumeDi, vaiPunto: async (w, k = V.attivo) => { const p = P(k); const t = await fettaVicina(p.frames, w, null).catch(() => null); if (t) await mostraDi(k, t.i); }, attiva: (k) => { V.attivo = k; } };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.includes('prova') || CLIENT)) window.__dbg = { apriVetrinoClient, get VT() { return VT_APERTO; }, LES, mostraCorrispondenza, vistaRadiologica, mostraZonaVetrino, preparaLocalizza, IC, vaiIC, didascaliaBase, vaiChiaveDoc, dettagliTraccia, salvaAnnotazioni, misureMPREsporta, pixelDa, risultatiEco, immagineDi, normaleDi, ETICHETTE, statisticheROI, vistaDi, misureSR, graficiMisura, sommaMisureRecist, GPU2D, CPRS, CAC, CFIA, FIN_REF, vaiNoduloIA, calcioDa, mostraDi, anteprimaDi, esportaSEG, RAW, disegna, ricordaManiglie, fileDaManiglie, riapriUltimo, esportaGSPS, datiSessione, applicaSessione, CL, caricaClient, esportaClient, decodificaDicom, caricaCodec, misuraSotto, V, P, FUS, MPR, htmlSchede, elencoProfilo, impostaRiquadri, selezionaSerie, sincronizzaDa, collegaPunto, COLL, geometriaDi, aSchermo, aImmagine, volumeDa, seguiNelTempo, ANAT, cheStruttura, rispostaAnatomia, vaiAllaStruttura, etichetteImmagine, ECO, puntoEco, chiudiEco, geometria, mostra, isMultiEco, isCine, verificaEco, ME, CMR, autoCmr, puntoCmr, cifreCmr, recistDaMaschere, registraArchivio, ULTIMO, NOD, NODC, rett: rettangolo, puntiOMP, raddrizzaEncefalo, volumeDi, vaiPunto: async (w, k = V.attivo) => { const p = P(k); const t = await fettaVicina(p.frames, w, null).catch(() => null); if (t) await mostraDi(k, t.i); }, attiva: (k) => { V.attivo = k; } };
 
 $('#btn-vertebre')?.addEventListener('click', () => attivaVertebre(!VERT.attivo));
 $('#mpr-vertebre')?.addEventListener('click', () => attivaVertebre(!VERT.attivo));

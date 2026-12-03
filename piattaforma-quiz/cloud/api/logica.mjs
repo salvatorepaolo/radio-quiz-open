@@ -436,6 +436,8 @@ const pulisciCaso = (id, d) => ({
   ...(pulisciScale(d.scale).length ? { scale: pulisciScale(d.scale) } : {}),
   // domanda sulla figura: lo studente indica il reperto, confrontato con il segno della vista
   ...(d.localizza ? { localizza: true } : {}),
+  // 3/12: come si risponde alla domanda sulla figura: clic (assente), contorno del reperto o misura (confronto con quella del docente)
+  ...(d.localizza && ['contorno', 'misura'].includes(d.localizza_modo) ? { localizza_modo: d.localizza_modo } : {}),
   // 1.303 zona del reperto sul vetrino (rettangolo in pixel della scansione): domanda sul vetrino e correzione
   ...(pulisciZonaVetrino(d.zona_vetrino) ? { zona_vetrino: pulisciZonaVetrino(d.zona_vetrino) } : {}),
   ...(pulisciSchedaVetrino(d.scheda_vetrino) ? { scheda_vetrino: pulisciSchedaVetrino(d.scheda_vetrino) } : {}),
@@ -647,6 +649,74 @@ export function valutaPunto(vista, punto) {
   if (stessa && dz <= 6 && d(2.5, 20) <= 1) return { esito: 'vicino' };
   return { esito: 'mancato', ...(stessa ? {} : { altraSerie: true }) };
 }
+// 3/12 domanda sulla figura con il contorno: lo studente contorna il reperto (poligono in pixel dell'immagine) e si
+// confronta con il riferimento del docente (contorno se c'è, altrimenti l'ellisse del segno) con il coefficiente di Dice,
+// calcolato su una griglia attorno alle due figure. Stessa serie, immagine entro ±2 da quella del riferimento.
+// «centrato» con Dice ≥ 0,5, «vicino» con Dice ≥ 0,2 o con il centro del contorno dentro il segno, altrimenti «mancato».
+const dentroPoligono = (pts, x, y) => {
+  let d = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[i], b = pts[j];
+    if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) d = !d;
+  }
+  return d;
+};
+const puntiValidi = (l, max = 600) => (Array.isArray(l) ? l : []).slice(0, max).filter((q) => q && Number.isFinite(+q.x) && Number.isFinite(+q.y)).map((q) => ({ x: +q.x, y: +q.y }));
+function riferimentoContorno(vista) {
+  const pc = puntiValidi(vista?.contorno);
+  if (pc.length >= 3) return (x, y) => dentroPoligono(pc, x, y);
+  const sg = vista?.segno; if (!sg) return null;
+  const cx = (sg.a.x + sg.b.x) / 2, cy = (sg.a.y + sg.b.y) / 2, rx = Math.max(0.5, Math.abs(sg.b.x - sg.a.x) / 2), ry = Math.max(0.5, Math.abs(sg.b.y - sg.a.y) / 2);
+  return (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+}
+function scatolaRiferimento(vista) {
+  const pc = puntiValidi(vista?.contorno);
+  if (pc.length >= 3) return pc;
+  const sg = vista.segno; return [sg.a, sg.b];
+}
+export function dice(dentroA, dentroB, punti) {
+  const xs = punti.map((q) => q.x), ys = punti.map((q) => q.y);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const passo = Math.max(0.25, Math.max(x1 - x0, y1 - y0) / 200);
+  let a = 0, b = 0, ab = 0;
+  for (let y = y0 + passo / 2; y < y1; y += passo) for (let x = x0 + passo / 2; x < x1; x += passo) {
+    const ia = dentroA(x, y), ib = dentroB(x, y); if (ia) a++; if (ib) b++; if (ia && ib) ab++;
+  }
+  return a + b ? (2 * ab) / (a + b) : 0;
+}
+export function valutaContorno(vista, punto) {
+  const rif = riferimentoContorno(vista); if (!rif) return null;
+  const pts = puntiValidi(punto?.pts);
+  if (pts.length < 3) return { esito: 'assente' };
+  const stessa = +punto.serie === vista.serie, dz = Math.abs((+punto.idx || 0) - (vista.idx || 0));
+  if (!stessa) return { esito: 'mancato', altraSerie: true, dice: 0 };
+  const d = dz <= 2 ? dice((x, y) => dentroPoligono(pts, x, y), rif, [...pts, ...scatolaRiferimento(vista)]) : 0;
+  const cx = pts.reduce((s, q) => s + q.x, 0) / pts.length, cy = pts.reduce((s, q) => s + q.y, 0) / pts.length;
+  const esito = dz <= 2 && d >= 0.5 ? 'centrato' : dz <= 3 && (d >= 0.2 || rif(cx, cy)) ? 'vicino' : 'mancato';
+  return { esito, dice: +d.toFixed(2) };
+}
+// 3/12 domanda sulla figura con la misura: lo studente misura il reperto (una linea, il diametro maggiore) e si confronta
+// con la misura del docente salvata nella vista (stessa spaziatura dei pixel: stessa serie). La linea deve stare sul
+// reperto (centro dentro il segno allargato, o vicino alla misura del docente) entro ±3 immagini.
+// «centrato» con scarto ≤ max(2 mm, 10%), «vicino» ≤ max(4 mm, 25%), altrimenti «mancato».
+export function valutaMisura(vista, punto) {
+  const m = vista?.misura; if (!m) return null;
+  const ok = (q) => q && Number.isFinite(+q.x) && Number.isFinite(+q.y);
+  if (!punto || !ok(punto.a) || !ok(punto.b)) return { esito: 'assente' };
+  const [sx, sy] = m.sp, lung = (a, b) => Math.hypot((+b.x - +a.x) * sx, (+b.y - +a.y) * sy);
+  const atteso = lung(m.a, m.b), mm = lung(punto.a, punto.b), scarto = Math.abs(mm - atteso);
+  const base = { mm: +mm.toFixed(1), atteso: +atteso.toFixed(1), scarto: +scarto.toFixed(1) };
+  const stessa = +punto.serie === vista.serie, dz = Math.abs((+punto.idx || 0) - (vista.idx || 0));
+  if (!stessa) return { esito: 'mancato', altraSerie: true, ...base };
+  const cx = (+punto.a.x + +punto.b.x) / 2, cy = (+punto.a.y + +punto.b.y) / 2;
+  const sg = vista.segno;
+  const sulReperto = sg ? (() => { const ex = (sg.a.x + sg.b.x) / 2, ey = (sg.a.y + sg.b.y) / 2, rx = Math.abs(sg.b.x - sg.a.x) / 2, ry = Math.abs(sg.b.y - sg.a.y) / 2;
+    return ((cx - ex) / (rx * 1.3 + 10)) ** 2 + ((cy - ey) / (ry * 1.3 + 10)) ** 2 <= 1; })()
+    : Math.hypot((cx - (m.a.x + m.b.x) / 2) * sx, (cy - (m.a.y + m.b.y) / 2) * sy) <= Math.max(10, atteso);
+  if (dz > 3 || !sulReperto) return { esito: 'mancato', fuori: true, ...base };
+  const esito = scarto <= Math.max(2, atteso * 0.1) ? 'centrato' : scarto <= Math.max(4, atteso * 0.25) ? 'vicino' : 'mancato';
+  return { esito, ...base };
+}
 // scala compilata: { id, valori (campi della scheda), valore (es. «Bosniak IIF»), testo (frase per il referto) }
 const ID_SCALA = /^[a-z0-9-]{2,24}$/;
 // fonte esterna delle immagini (archivi pubblici con licenza CC BY): testi brevi, link solo https
@@ -673,8 +743,9 @@ function pulisciVista(v) {
   // misura di riferimento del docente (distanza o RECIST) con la spaziatura dei pixel, per il confronto con lo studente
   const ms = v.misura, misura = ms && punto(ms.a) && punto(ms.b) && Array.isArray(ms.sp) && ms.sp.length === 2 && ms.sp.every((x) => Number.isFinite(+x) && +x > 0 && +x < 50)
     ? { tipo: ms.tipo === 'recist' ? 'recist' : 'linea', a: punto(ms.a), b: punto(ms.b), ...(punto(ms.c) && punto(ms.d) ? { c: punto(ms.c), d: punto(ms.d) } : {}), sp: ms.sp.map((x) => +(+x).toFixed(5)) } : null;
+  const contorno = (Array.isArray(v.contorno) ? v.contorno : []).slice(0, 600).map(punto).filter(Boolean);
   return { serie: v.serie, idx: Number.isInteger(v.idx) ? v.idx : 0, wc: n(v.wc, -5000, 70000), ww: n(v.ww, 1, 140000),
-    zoom: n(v.zoom, 0.2, 20) ?? 1, panX: n(v.panX, -5000, 5000) ?? 0, panY: n(v.panY, -5000, 5000) ?? 0, segno, ...(misura ? { misura } : {}),
+    zoom: n(v.zoom, 0.2, 20) ?? 1, panX: n(v.panX, -5000, 5000) ?? 0, panY: n(v.panY, -5000, 5000) ?? 0, segno, ...(misura ? { misura } : {}), ...(contorno.length >= 3 ? { contorno } : {}),
     nota: String(v.nota || '').slice(0, 300) };
 }
 const visibile = (c) => c.visibile !== false;
@@ -732,6 +803,7 @@ export function controlliCaso(c) {
   if (/DA CONTROLLARE/.test(nota)) out.push('nota: DA CONTROLLARE');
   else if (/verificar|da controllare/i.test(nota) && !/confermat\w* dal docente/i.test(nota)) out.push('nota: da verificare');
   if (c.localizza && !c.vista?.segno && !c.zona_vetrino?.domanda) out.push('domanda sulla figura senza segno');
+  if (c.localizza && c.localizza_modo === 'misura' && !c.vista?.misura && !c.zona_vetrino?.domanda) out.push('domanda di misura senza la misura del docente');
   if (c.anonimato && c.anonimato.stato !== 'ok') out.push(c.anonimato.stato === 'problemi' ? 'anonimato: problemi trovati' : 'anonimato da controllare');
   return out;
 }
@@ -2854,7 +2926,8 @@ export async function gestisci(req, cfg) {
     if (Array.isArray(scale) && scale.length) { resto.scaleRichieste = scale.map((x) => x.id); if (autore || docente) resto.scale = scale; }   // vista e titolo con la diagnosi: solo dopo la risposta / agli autori
     // domanda sulla figura: allo studente si dice solo in quale serie indicare il reperto
     if (localizza && zona_vetrino?.domanda) resto.localizza = { vetrino: zona_vetrino.i, ...(zona_vetrino.chiedi ? { chiedi: zona_vetrino.chiedi } : {}) };   // domanda sul vetrino: quale vetrino e che cosa cercare, mai la zona
-    else if (localizza && vista?.segno) resto.localizza = { serie: vista.serie };
+    else if (localizza && caso.localizza_modo === 'misura' && vista?.misura) resto.localizza = { serie: vista.serie, modo: 'misura' };
+    else if (localizza && (vista?.segno || vista?.contorno)) resto.localizza = { serie: vista.serie, ...(caso.localizza_modo === 'contorno' ? { modo: 'contorno' } : {}) };
     return json(200, { ...resto, id, opzioni: (opzioni || []).map((o) => ({ testo: o.testo, ...(Number.isInteger(o.sezione) ? { sezione: o.sezione } : {}) })) }, await cookieImmagini());
   }
   // Fase 2: controllo dell'anonimato di un caso caricato dal pannello, fatto da un autore nel browser (intestazioni di tutti
@@ -2935,7 +3008,9 @@ export async function gestisci(req, cfg) {
       r.punteggio = vr.punteggio; r.perfetta = false; r.refertoAuto = vr; r.modo = 'referto';
     }
     // domanda sulla figura: la localizzazione pesa il 20% del punteggio e serve per la risposta perfetta
-    const loc = !caso.localizza ? null : caso.zona_vetrino?.domanda ? valutaPuntoVetrino(caso.zona_vetrino, dati.punto) : valutaPunto(caso.vista, dati.punto);
+    const loc = !caso.localizza ? null : caso.zona_vetrino?.domanda ? valutaPuntoVetrino(caso.zona_vetrino, dati.punto)
+      : caso.localizza_modo === 'misura' && caso.vista?.misura ? valutaMisura(caso.vista, dati.punto)
+      : caso.localizza_modo === 'contorno' ? valutaContorno(caso.vista, dati.punto) : valutaPunto(caso.vista, dati.punto);
     if (loc) {
       r.localizzazione = loc;
       r.punteggio = Math.round(r.punteggio * 0.8 + (loc.esito === 'centrato' ? 20 : loc.esito === 'vicino' ? 10 : 0));

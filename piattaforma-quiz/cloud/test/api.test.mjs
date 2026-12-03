@@ -181,6 +181,35 @@ test('funzioni del caso: «risposte multiple» spente = solo referto; le decide 
   assert.ok(!('scelte' in (await admin(`/api/casi/${c.id}/completo`)).j), 'funzione non riattivata');
 });
 
+// 3/12 domanda sulla figura con il contorno e con la misura: il docente sceglie il modo, lo studente sa solo il modo e
+// la serie; il punteggio viene dalla sovrapposizione (Dice) o dallo scarto in mm, calcolati dal server
+test('domanda sulla figura: contorno e misura del reperto', async () => {
+  const c = visibili.find((x) => x.scelte !== false); const comp = (await admin(`/api/casi/${c.id}/completo`)).j;
+  const serie = Number.isInteger(comp.vista?.serie) ? comp.vista.serie : 0, idx = 3;
+  const vista = { serie, idx, segno: { a: { x: 100, y: 100 }, b: { x: 140, y: 140 } }, misura: { tipo: 'linea', a: { x: 100, y: 120 }, b: { x: 140, y: 120 }, sp: [0.5, 0.5] }, nota: '' };
+  const cerchio = Array.from({ length: 36 }, (_, i) => ({ x: 120 + 20 * Math.cos(i / 36 * 2 * Math.PI), y: 120 + 20 * Math.sin(i / 36 * 2 * Math.PI) }));
+  const giuste = comp.opzioni.map((o, i) => (o.corretta ? i : -1)).filter((i) => i >= 0);
+  try {
+    assert.equal((await admin(`/api/casi/${c.id}`, { metodo: 'POST', corpo: { ...comp, vista, localizza: true, localizza_modo: 'contorno' } })).stato, 200);
+    const { u } = await nuovoAccount('Studente Test Contorno', 'specializzando');
+    const g = (await u(`/api/casi/${c.id}`)).j;
+    assert.deepEqual(g.localizza, { serie, modo: 'contorno' }); assert.ok(!g.vista, 'la vista del reperto non va allo studente prima della risposta');
+    const r = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { scelte: giuste, sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 120, y: 120, pts: cerchio } } });
+    assert.equal(r.stato, 200, r.t); assert.equal(r.j.localizzazione.esito, 'centrato'); assert.ok(r.j.localizzazione.dice > 0.9);
+    assert.equal(r.j.punteggio, 100);
+    const fuori = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { scelte: giuste, sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 400, y: 400, pts: cerchio.map((q) => ({ x: q.x + 300, y: q.y + 300 })) } } });
+    assert.equal(fuori.j.localizzazione.esito, 'mancato'); assert.equal(fuori.j.punteggio, 80);
+    assert.equal((await admin(`/api/casi/${c.id}`, { metodo: 'POST', corpo: { ...comp, vista, localizza: true, localizza_modo: 'misura' } })).stato, 200);
+    assert.deepEqual((await u(`/api/casi/${c.id}`)).j.localizza, { serie, modo: 'misura' });
+    const m = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { scelte: giuste, sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 121, y: 120, a: { x: 101, y: 120 }, b: { x: 141, y: 121 } } } });
+    assert.equal(m.j.localizzazione.esito, 'centrato'); assert.equal(m.j.localizzazione.atteso, 20);
+    const lunga = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { scelte: giuste, sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 120, y: 120, a: { x: 90, y: 120 }, b: { x: 150, y: 120 } } } });
+    assert.equal(lunga.j.localizzazione.esito, 'mancato'); assert.equal(lunga.j.localizzazione.mm, 30);
+  } finally {
+    assert.equal((await admin(`/api/casi/${c.id}`, { metodo: 'POST', corpo: comp })).stato, 200);
+  }
+});
+
 test('percorsi dei docenti: visibilità e permessi', async () => {
   const d = await nuovoAccount('Docente Test Percorsi', 'docente');
   const s1 = await nuovoAccount('Studente Con Docente', 'specializzando'), s2 = await nuovoAccount('Studente Senza Docente', 'specializzando');

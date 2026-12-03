@@ -202,6 +202,16 @@ def jpeg_riavvii(p):
             for m in re.finditer(rb'\xff[\xd0-\xd7]', b): out.append(pos + m.start() + 2)
             prec = b[-1]; pos += len(b)
     return out
+def jpeg_dim(p):
+    with open(p, 'rb') as f: t = f.read(1 << 16)
+    i = 2
+    while i + 9 < len(t):
+        if t[i] != 0xff: i += 1; continue
+        m = t[i + 1]
+        if m in (0xc0, 0xc1, 0xc2): return (t[i + 7] << 8 | t[i + 8], t[i + 5] << 8 | t[i + 6])
+        if m == 0xd8 or 0xd0 <= m <= 0xd7 or m == 0xff: i += 2 if m != 0xff else 1; continue
+        i += 2 + (t[i + 2] << 8 | t[i + 3])
+    return (0, 0)
 def prepara_vms(src, dst):
     v = vms_leggi(src); d = os.path.dirname(src); nomi = {}
     for k, n in vms_jpeg(v):
@@ -213,6 +223,14 @@ def prepara_vms(src, dst):
         if not os.path.exists(o): raise SystemExit(f'VMS: manca {v[k]}')
         shutil.copyfile(o, os.path.join(dst, nuovo)); files.append(nuovo)
         r = jpeg_riavvii(o); open(os.path.join(dst, nuovo + '.riavvii'), 'wb').write(struct.pack(f'<{len(r)}I', *r)); files.append(nuovo + '.riavvii')
+    # anteprima a 1/64 dalla mappa (decodifica JPEG ridotta, veloce): la vista d'insieme dal sito senza scaricare tutta la mappa
+    if 'MapFile' in nomi:
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = None   # mappa grande ma fidata (decodificata ridotta con draft)
+        im = Image.open(os.path.join(dst, nomi['MapFile'])); W = sum(jpeg_dim(os.path.join(dst, nomi[k]))[0] for k, _ in vms_jpeg(v) if k == 'ImageFile' or re.match(r'ImageFile\(\d+,0\)$', k))
+        H = sum(jpeg_dim(os.path.join(dst, nomi[k]))[1] for k, _ in vms_jpeg(v) if k == 'ImageFile' or re.match(r'ImageFile\(0,\d+\)$', k))
+        aw, ah = max(1, round(W / 64)), max(1, round(H / 64)); im.draft('RGB', (aw, ah))
+        im.convert('RGB').resize((aw, ah), Image.LANCZOS).save(os.path.join(dst, 'vetrino_anteprima.jpg'), quality=85); files.append('vetrino_anteprima.jpg')
     righe = ['[Virtual Microscope Specimen]'] + [f'{k}={nomi.get(k, v[k])}' for k in v if k in VMS_TENUTE or k.startswith('ImageFile(')]
     open(os.path.join(dst, 'vetrino.vms'), 'w', newline='\r\n').write('\n'.join(righe) + '\n')
     return ['vetrino.vms'] + files

@@ -128,3 +128,37 @@ test('1.303 domanda sul vetrino: pulisciZonaVetrino e valutaPuntoVetrino', () =>
   assert.deepEqual(L.controlliCaso({ opzioni: [], localizza: true, zona_vetrino: { ...zona, domanda: true } }).filter((x) => /figura/.test(x)), []);
   assert.ok(L.controlliCaso({ opzioni: [], localizza: true, zona_vetrino: zona }).includes('domanda sulla figura senza segno'));
 });
+
+// 3/12 domanda sulla figura con il contorno o la misura del reperto
+test('valutaContorno: Dice con l\'ellisse del docente, immagine vicina, altra serie, assente', () => {
+  const vista = { serie: 2, idx: 50, segno: { a: { x: 100, y: 100 }, b: { x: 140, y: 140 } } };
+  const cerchio = (cx, cy, r, n = 40) => Array.from({ length: n }, (_, i) => ({ x: cx + r * Math.cos((i / n) * 2 * Math.PI), y: cy + r * Math.sin((i / n) * 2 * Math.PI) }));
+  const uguale = L.valutaContorno(vista, { serie: 2, idx: 50, pts: cerchio(120, 120, 20) });
+  assert.equal(uguale.esito, 'centrato'); assert.ok(uguale.dice > 0.95, String(uguale.dice));
+  assert.equal(L.valutaContorno(vista, { serie: 2, idx: 51, pts: cerchio(126, 120, 18) }).esito, 'centrato');
+  const largo = L.valutaContorno(vista, { serie: 2, idx: 50, pts: cerchio(120, 120, 45) });   // contorno troppo grande
+  assert.equal(largo.esito, 'vicino'); assert.ok(largo.dice < 0.5);
+  assert.equal(L.valutaContorno(vista, { serie: 2, idx: 50, pts: cerchio(300, 300, 20) }).esito, 'mancato');
+  assert.equal(L.valutaContorno(vista, { serie: 2, idx: 58, pts: cerchio(120, 120, 20) }).esito, 'mancato');
+  assert.deepEqual(L.valutaContorno(vista, { serie: 3, idx: 50, pts: cerchio(120, 120, 20) }), { esito: 'mancato', altraSerie: true, dice: 0 });
+  assert.equal(L.valutaContorno(vista, { serie: 2, idx: 50, pts: [{ x: 1, y: 1 }] }).esito, 'assente');
+  assert.equal(L.valutaContorno(vista, null).esito, 'assente');
+  assert.equal(L.valutaContorno({ serie: 2 }, { serie: 2, pts: cerchio(1, 1, 1) }), null);
+  // contorno del docente (poligono) al posto dell'ellisse
+  const quadrato = { serie: 2, idx: 50, contorno: [{ x: 0, y: 0 }, { x: 40, y: 0 }, { x: 40, y: 40 }, { x: 0, y: 40 }] };
+  const q = L.valutaContorno(quadrato, { serie: 2, idx: 50, pts: [{ x: 0, y: 0 }, { x: 40, y: 0 }, { x: 40, y: 40 }, { x: 0, y: 40 }] });
+  assert.equal(q.esito, 'centrato'); assert.ok(q.dice > 0.97);
+});
+test('valutaMisura: scarto dalla misura del docente in mm, posizione sul reperto', () => {
+  const vista = { serie: 1, idx: 20, segno: { a: { x: 90, y: 90 }, b: { x: 130, y: 130 } }, misura: { tipo: 'linea', a: { x: 100, y: 110 }, b: { x: 120, y: 110 }, sp: [0.5, 0.5] } };   // 10 mm
+  const r = L.valutaMisura(vista, { serie: 1, idx: 20, a: { x: 100, y: 110 }, b: { x: 121, y: 110 } });
+  assert.equal(r.esito, 'centrato'); assert.equal(r.atteso, 10); assert.equal(r.mm, 10.5);
+  assert.equal(L.valutaMisura(vista, { serie: 1, idx: 21, a: { x: 98, y: 110 }, b: { x: 124, y: 110 } }).esito, 'vicino');     // 13 mm
+  assert.equal(L.valutaMisura(vista, { serie: 1, idx: 20, a: { x: 95, y: 110 }, b: { x: 135, y: 110 } }).esito, 'mancato');    // 20 mm
+  const fuori = L.valutaMisura(vista, { serie: 1, idx: 20, a: { x: 300, y: 300 }, b: { x: 320, y: 300 } });
+  assert.equal(fuori.esito, 'mancato'); assert.equal(fuori.fuori, true);
+  assert.equal(L.valutaMisura(vista, { serie: 1, idx: 30, a: { x: 100, y: 110 }, b: { x: 120, y: 110 } }).esito, 'mancato');
+  assert.equal(L.valutaMisura(vista, { serie: 2, idx: 20, a: { x: 100, y: 110 }, b: { x: 120, y: 110 } }).altraSerie, true);
+  assert.equal(L.valutaMisura(vista, { serie: 1, idx: 20 }).esito, 'assente');
+  assert.equal(L.valutaMisura({ serie: 1 }, {}), null);
+});
