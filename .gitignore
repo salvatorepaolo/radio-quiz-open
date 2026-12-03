@@ -50,6 +50,7 @@
 *.pem
 *.key
 .env*
+!.env.esempio
 
 # dipendenze e compilati
 node_modules/
