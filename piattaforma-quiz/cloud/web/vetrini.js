@@ -300,6 +300,20 @@ function tessereIn(L, x0, y0, w, h) {
   return o;
 }
 const posTessera = (L, a, b) => L.pos?.get(`${a},${b}`) || [a * L.tw, b * L.th];
+// vetrini «sparsi» (ARGOS AVS, Philips TIFF: tessere vuote dove lo scanner non ha acquisito): le zone senza tessere prendono
+// il colore dello sfondo del livello più piccolo (completo, riempito dallo scanner, di solito bianco) invece del grigio della
+// vista, altrimenti si vede un mosaico di rettangoli bianchi e grigi passando da un livello all'altro
+async function stimaSfondo(V) {
+  if (V.mono || V.sfondo) return;
+  const griglia = (L) => !L.trova && L.voci.size < Math.ceil(L.W / L.tw) * Math.ceil(L.H / L.th);
+  if (!V.livelli.some(griglia)) return;
+  const L = V.livelli[V.livelli.length - 1], r = vocePer(L, 0, 0, 0, 0); if (griglia(L) || !r) return;
+  try {
+    const t = await tesseraCache(r[0], r[1]), bm = t.bm || await bitmapRGB(t), cv = document.createElement('canvas'); cv.width = cv.height = 1;
+    const g = cv.getContext('2d'); g.drawImage(bm, 1, 1, 1, 1, 0, 0, 1, 1); const [R, G, B] = g.getImageData(0, 0, 1, 1).data;
+    if ((R + G + B) / 3 > 200) V.sfondo = `rgb(${R},${G},${B})`;
+  } catch {}
+}
 // sorgente di tessere per OpenSeadragon: i livelli di OpenSeadragon sono potenze di 2; ogni tessera si compone dal livello
 // DICOM più vicino (con un fattore di riduzione non più grande di quello richiesto), riducendo sul canvas.
 // Lo stato (piano focale, canali) fa parte dell'indirizzo della tessera, così cambiandolo le tessere si rifanno.
@@ -313,7 +327,7 @@ function sorgente(OSD, V, stato, T = 256) {
     const cw = Math.max(1, Math.ceil(rw / f)), chh = Math.max(1, Math.ceil(rh / f));
     const L = [...V.livelli].reverse().find((q) => q.ds <= f * 1.01) || V.livelli[0];
     const cv = document.createElement('canvas'); cv.width = cw; cv.height = chh; const g = cv.getContext('2d');
-    g.fillStyle = V.mono ? '#000' : '#f3f3f3'; g.fillRect(0, 0, cw, chh);
+    g.fillStyle = V.mono ? '#000' : V.sfondo || '#f3f3f3'; g.fillRect(0, 0, cw, chh);
     const s = L.ds / f;     // pixel del livello DICOM → pixel della tessera
     const lavori = [];
     for (const [a, b] of tessereIn(L, rx / L.ds, ry / L.ds, rw / L.ds, rh / L.ds)) {
@@ -350,7 +364,7 @@ async function immagineIntera(v) {
 async function regione(V, stato, x0, y0, w, h, f, avanza) {
   const cw = Math.max(1, Math.round(w / f)), ch = Math.max(1, Math.round(h / f));
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const g = cv.getContext('2d');
-  g.fillStyle = V.mono ? '#000' : '#f3f3f3'; g.fillRect(0, 0, cw, ch); g.imageSmoothingQuality = 'high';
+  g.fillStyle = V.mono ? '#000' : V.sfondo || '#f3f3f3'; g.fillRect(0, 0, cw, ch); g.imageSmoothingQuality = 'high';
   const L = [...V.livelli].reverse().find((q) => q.ds <= f * 1.01) || V.livelli[0], s = L.ds / f;
   const lav = tessereIn(L, x0 / L.ds, y0 / L.ds, w / L.ds, h / L.ds);
   let fatti = 0, falliti = 0;
@@ -484,7 +498,7 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
     const P = { V: Vp, el, svg: el.querySelector('.vt-misure'), sp: Vp.sp ? Vp.sp[1] * 1000 : null, ann: A.caricaAnn(Vp),
       stato: { z: Math.max(0, Vp.piani.indexOf(0)), gen: 0, colore: { lum: 0, con: 1, gam: 1, modo: 'rgb' }, lento, inMoto: false, rinviate: new Set(), lOk: 99, chiave() { return `${this.z}.${this.gen}`; } } };
     el.querySelector('.vt-pane-tit').textContent = Vp.descrizione || '';
-    await stimaCanali(Vp);
+    await stimaCanali(Vp); await stimaSfondo(Vp);
     P.viewer = OSD({ element: el.querySelector('.vt-osd'), tileSources: sorgente(OSD, Vp, P.stato), drawer: 'canvas', showNavigationControl: false, showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT',
       maxZoomPixelRatio: 2, minZoomImageRatio: 0.8, visibilityRatio: 0.5, imageLoaderLimit: lento ? 0 : 8, timeout: lento ? 3.6e6 : 3e4, crossOriginPolicy: false,
       gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true }, gestureSettingsTouch: { clickToZoom: false, dblClickToZoom: true, pinchToZoom: true, pinchRotate: false, flickEnabled: true, flickMomentum: 0.2 },
