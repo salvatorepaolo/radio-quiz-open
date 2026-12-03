@@ -35,7 +35,8 @@ try {
     const pieno = await p.waitForFunction(() => window.__dbg.VT.viewer.world.getItemAt(0).getFullyLoaded(), null, { timeout: 90000 }).then(() => true, () => false);
     esito(pieno, `${v.formato}: tessere al livello pieno`, `${info.formato}, ${info.W} px`);
     // il TIFF generico di OpenSlide non ha una calibrazione vera (10 pixel per cm): niente righello invece di uno sbagliato
-    if (v.id === 'tiff-generico') esito(!info.sp, `${v.formato}: nessuna calibrazione inventata`, info.sp ? `${info.sp} µm/pixel` : '');
+    // anche Trestle non scrive i µm per pixel (solo l'obiettivo)
+    if (v.id === 'tiff-generico' || v.id === 'trestle-tif') esito(!info.sp, `${v.formato}: nessuna calibrazione inventata`, info.sp ? `${info.sp} µm/pixel` : '');
     else esito(info.sp > 0, `${v.formato}: calibrazione`, info.sp ? `${info.sp.toFixed(3)} µm/pixel` : 'manca');
   }
   // il primo resta lo zip scaricabile

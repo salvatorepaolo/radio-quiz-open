@@ -1,6 +1,6 @@
 """prepara_vetrino.py: vetrino in un formato del produttore → caso della piattaforma, senza dati del paziente.
 Formati: Aperio SVS, TIFF piramidali/OME-TIFF, Hamamatsu NDPI, Philips TIFF, Leica SCN, Ventana BIF, 3DHISTECH MRXS,
-Zeiss CZI, Philips iSyntax, Olympus VSI. (I DICOM passano da anonimizza_vetrino.py.)
+Zeiss CZI, Philips iSyntax, Olympus VSI, Hamamatsu VMS, ARGOS AVS, Trestle TIFF. (I DICOM passano da anonimizza_vetrino.py.)
 
 Cosa fa, su una copia nella cartella serie/vetrino_N del caso (i file si chiamano «vetrino.*», nessun nome originale):
 1. CONTROLLO dell'originale: legge etichetta e panoramica e cerca codici a barre/QR (zxing-cpp) e testo (OCR Tesseract);
@@ -109,6 +109,8 @@ def livelli_tiff(f, e, ifd):
     etich = lambda d: re.search(rb'(?i)\blabel', breve(d)) or (ndpi and sl(d) in (-1, -2)) or re.search(rb'(?i)macro|overview|slide ?preview|thumbnail', breve(d))
     cand = [d for d in ifd if not etich(d) and uno(f, e, d, 256)]
     if not cand: return set()
+    # Trestle: tessere sovrapposte (OverlapsXY), le proporzioni dei livelli nel TIFF non coincidono: livelli = tutte le tassellate
+    if re.search(rb'OverlapsXY\s*=', desc(ifd[0])): return {d['off'] for d in cand if 322 in d['tag']}
     area = lambda d: uno(f, e, d, 256) * uno(f, e, d, 257); base = max(cand, key=area)
     r0 = uno(f, e, base, 256) / max(1, uno(f, e, base, 257)); tass = 322 in base['tag']
     return {d['off'] for d in cand if abs(uno(f, e, d, 256) / max(1, uno(f, e, d, 257)) / r0 - 1) < 0.03 and (not tass or 322 in d['tag'] or ndpi)}
@@ -158,6 +160,76 @@ def controlla_tiff(path):
                 if (ty == 2 or t == 700) and t not in (305,):
                     f.seek(pos); prob += [f'tag {t}: {s}' for s in sospetti(f.read(cnt))]
     return prob
+
+# ------------------------------------------------------------------------------------------------ Hamamatsu VMS
+# .vms (testo chiave=valore) + JPEG con marcatori di riavvio (ImageFile, ImageFile(x,y)), mappa ridotta (MapFile), foto del
+# vetrino con l'etichetta (MacroImage, tolta), file di ottimizzazione (.opt, non serve). I nomi dei file contengono data e ora
+# dell'acquisizione: nella copia diventano vetrino.vms, vetrino.jpg, vetrino(x,y).jpg, vetrino_mappa.jpg. Accanto a ogni JPEG
+# «<nome>.riavvii»: dove comincia ogni intervallo di riavvio (Uint32 little endian), così il visualizzatore legge dal sito
+# solo i pezzi che servono invece di scaricare tutta la JPEG per cercarli.
+VMS_TENUTE = ('NoLayers', 'NoJpegColumns', 'NoJpegRows', 'ImageFile', 'MapFile', 'SourceLens', 'PhysicalWidth', 'PhysicalHeight', 'LayerSpacing')
+def vms_leggi(p):
+    t = open(p, 'rb').read().decode('latin-1'); v = {}
+    for r in t.splitlines():
+        if '=' in r and not r.startswith('['): k, x = r.split('=', 1); v[k.strip()] = x.strip()
+    return v
+def vms_jpeg(v):
+    """(chiave, nome del file) delle immagini del vetrino nella griglia"""
+    nc, nr = int(v.get('NoJpegColumns', 1)), int(v.get('NoJpegRows', 1)); out = []
+    for y in range(nr):
+        for x in range(nc):
+            k = 'ImageFile' if x == 0 and y == 0 else f'ImageFile({x},{y})'
+            if k in v: out.append((k, v[k]))
+    return out
+def jpeg_riavvii(p):
+    """inizio dei dati e di ogni intervallo di riavvio (dopo SOS e dopo ogni RSTn)"""
+    with open(p, 'rb') as f:
+        testa = f.read(1 << 16); i = 2; inizio = None
+        while i + 4 <= len(testa):
+            if testa[i] != 0xff: i += 1; continue
+            m = testa[i + 1]
+            if m == 0xff: i += 1; continue
+            if m == 0xd8 or 0xd0 <= m <= 0xd7: i += 2; continue
+            n = (testa[i + 2] << 8) | testa[i + 3]
+            if m == 0xda: inizio = i + 2 + n; break
+            i += 2 + n
+        if inizio is None: raise SystemExit(f'VMS: {p} non è una JPEG')
+        out = [inizio]; f.seek(inizio); pos = inizio; prec = 0
+        while True:
+            b = f.read(16 << 20)
+            if not b: break
+            if prec == 0xff and 0xd0 <= b[0] <= 0xd7: out.append(pos + 1)
+            for m in re.finditer(rb'\xff[\xd0-\xd7]', b): out.append(pos + m.start() + 2)
+            prec = b[-1]; pos += len(b)
+    return out
+def prepara_vms(src, dst):
+    v = vms_leggi(src); d = os.path.dirname(src); nomi = {}
+    for k, n in vms_jpeg(v):
+        nomi[k] = 'vetrino.jpg' if k == 'ImageFile' else 'vetrino' + k[len('ImageFile'):] + '.jpg'
+    if v.get('MapFile'): nomi['MapFile'] = 'vetrino_mappa.jpg'
+    files = []
+    for k, nuovo in nomi.items():
+        o = os.path.join(d, v[k])
+        if not os.path.exists(o): raise SystemExit(f'VMS: manca {v[k]}')
+        shutil.copyfile(o, os.path.join(dst, nuovo)); files.append(nuovo)
+        r = jpeg_riavvii(o); open(os.path.join(dst, nuovo + '.riavvii'), 'wb').write(struct.pack(f'<{len(r)}I', *r)); files.append(nuovo + '.riavvii')
+    righe = ['[Virtual Microscope Specimen]'] + [f'{k}={nomi.get(k, v[k])}' for k in v if k in VMS_TENUTE or k.startswith('ImageFile(')]
+    open(os.path.join(dst, 'vetrino.vms'), 'w', newline='\r\n').write('\n'.join(righe) + '\n')
+    return ['vetrino.vms'] + files
+def controlla_vms(p):
+    v = vms_leggi(p); d = os.path.dirname(p); prob = []
+    for k in v:
+        if k not in VMS_TENUTE and not k.startswith('ImageFile('): prob.append(f'campo «{k}» nel file .vms')
+    for k, n in vms_jpeg(v) + ([('MapFile', v['MapFile'])] if v.get('MapFile') else []):
+        if re.search(r'\d{4}-\d{2}-\d{2}|\d{2}\.\d{2}\.\d{2}', n): prob.append(f'nome di file con data o ora: {n}')
+        if not os.path.exists(os.path.join(d, n)): prob.append(f'manca {n}')
+        else:
+            with open(os.path.join(d, n), 'rb') as f: prob += [f'{n}: {s}' for s in sospetti(f.read(1 << 16))]
+    if any(x.lower().endswith(('.opt',)) or 'macro' in x.lower() for x in os.listdir(d)): prob.append('foto del vetrino (macro) o file .opt nella cartella')
+    return prob
+def immagini_vms(p):
+    v = vms_leggi(p); m = v.get('MacroImage')
+    return [('foto del vetrino (macro)', open(os.path.join(os.path.dirname(p), m), 'rb').read())] if m and os.path.exists(os.path.join(os.path.dirname(p), m)) else []
 
 # ------------------------------------------------------------------------------------------------ iSyntax: intestazione XML
 def fine_xml_isyntax(f):
@@ -278,6 +350,7 @@ def formato(p):
     if x.endswith('.czi'): return 'czi'
     if x.endswith(('.isyntax', '.i2syntax')): return 'isyntax'
     if x.endswith('.vsi'): return 'vsi'
+    if x.endswith('.vms'): return 'vms'
     with open(p, 'rb') as f: h = f.read(4)
     if h[:2] in (b'II', b'MM'): return 'tiff'
     if h == b'ZISR': return 'czi'
@@ -289,6 +362,7 @@ def controlla(p):
     if fm == 'czi': return controlla_czi(p)
     if fm == 'isyntax': return controlla_isyntax(p)
     if fm == 'mrxs': return controlla_mrxs(p)
+    if fm == 'vms': return controlla_vms(p)
     if fm == 'vsi': return [] if os.path.getsize(p) <= 64 else ['il file .vsi (miniature e metadati) non è stato tolto']
     return []
 def leggi_codici_e_testo(nome, dati):
@@ -314,7 +388,7 @@ def leggi_codici_e_testo(nome, dati):
             if parole: out.append(f'{nome}: testo leggibile ({len(parole)} parole, es. «{parole[0][:2]}…»)')
     return out
 def controllo_originale(p, fm):
-    acc = {'tiff': immagini_tiff_accessorie, 'isyntax': immagini_isyntax, 'czi': immagini_czi, 'mrxs': immagini_mrxs}.get(fm, lambda x: [])(p)
+    acc = {'tiff': immagini_tiff_accessorie, 'isyntax': immagini_isyntax, 'czi': immagini_czi, 'mrxs': immagini_mrxs, 'vms': immagini_vms}.get(fm, lambda x: [])(p)
     trovati = [s for n, d in acc for s in leggi_codici_e_testo(n, d)]
     return acc, trovati
 
@@ -332,6 +406,8 @@ def prepara(src, caso, descr):
         cart = mrxs_parti(src); shutil.copyfile(src, os.path.join(dst, 'vetrino.mrxs')); shutil.copytree(cart, os.path.join(dst, 'vetrino'))
         principale = os.path.join(dst, 'vetrino.mrxs'); pulisci_mrxs(principale)
         files = ['vetrino.mrxs'] + [os.path.join('vetrino', x) for x in sorted(os.listdir(os.path.join(dst, 'vetrino')))]
+    elif fm == 'vms':
+        files = prepara_vms(src, dst); principale = os.path.join(dst, 'vetrino.vms')
     elif fm == 'vsi':
         nome = os.path.splitext(os.path.basename(src))[0]; ets = sorted(glob.glob(os.path.join(os.path.dirname(src), f'_{nome}_', '**', '*.ets'), recursive=True), key=os.path.getsize)
         if not ets: raise SystemExit('VSI: file .ets non trovati')
@@ -357,7 +433,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if a and a[0] == '--controlla':
         p = a[1]
-        if os.path.isdir(p): p = next(os.path.join(p, x) for x in sorted(os.listdir(p)) if not os.path.isdir(os.path.join(p, x)))
+        if os.path.isdir(p): p = next(os.path.join(p, x) for x in sorted(os.listdir(p), key=lambda x: (not x.lower().endswith(('.vms', '.mrxs', '.vsi')), x)) if not os.path.isdir(os.path.join(p, x)))
         prob = controlla(p); print('\n'.join('· ' + x for x in prob) or 'nessun problema'); sys.exit(2 if prob else 0)
     if len(a) != 3: print(__doc__); sys.exit(1)
     prepara(*a)

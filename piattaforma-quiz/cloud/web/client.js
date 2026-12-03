@@ -602,11 +602,14 @@ async function caricaClient(files, { aggiungi = false } = {}) {
   if (giaLette) st(`Esame già aperto su questo computer: preparo le serie (${files.length} file)…`);
   // solo l'intestazione: prima 64 kB (basta quasi sempre: una TC da 512 kB si legge per un ottavo, utile con dischi
   // esterni, CD e dischi di rete lenti), se l'intestazione è più lunga il primo MB, poi il file intero
+  const conVms = files.some((f) => /\.vms$/i.test(f.name || ''));
   const leggiIntestazione = async (f) => {
     let info = null;
     // vetrino digitale (anatomia patologica): solo il tipo dall'intestazione del file, il resto lo legge vetrini.js
     try { const t = new Uint8Array(await f.slice(0, Math.min(f.size, 65536)).arrayBuffer()); if (dicomParser.readPart10Header(t).string('x00020002')?.replace(/\0/g, '').trim() === A.SOP_VETRINO) return { vetrino: true }; } catch {}
     // altri formati di vetrino (SVS, NDPI, TIFF piramidali, MRXS, CZI, VSI, iSyntax): li legge vetrini-formati.js
+    // Hamamatsu VMS: le JPEG del vetrino (e gli indici .riavvii) sono parti del vetrino solo se c'è anche il file .vms
+    if (conVms && /\.(jpe?g|riavvii)$/i.test(f.name || '')) return { vetrino: true, formato: 'vms-parte' };
     if (!(await A.eDicomFile(f))) { const fm = await A.formatoVetrinoFile(f); if (fm) return { vetrino: true, formato: fm }; }
     if (f.size > 65536) {
       const b = await f.slice(0, 65536).arrayBuffer();
@@ -732,9 +735,9 @@ function sceltaStudi(studi, aggiungi = false) {
 export function avvio() {
   PRIVACY_CL = 'rq-cl-privacy-1';
   NOMI_MOD = { CT: 'TC', MR: 'RM', CR: 'RX', DX: 'RX', DR: 'RX', MG: 'Mammografia', US: 'Ecografia', PT: 'PET', NM: 'Medicina nucleare', XA: 'Angiografia', RF: 'Fluoroscopia' };
-  EST_VT = /\.(svs|tif|tiff|ndpi|scn|bif|qptiff|ptif|vtif|btf|czi|isyntax|i2syntax)$/i;
+  EST_VT = /\.(svs|tif|tiff|ndpi|scn|bif|qptiff|ptif|vtif|btf|avs|czi|isyntax|i2syntax)$/i;
   NOMI_FMT_VT = { svs: 'Aperio SVS', ndpi: 'Hamamatsu NDPI', scn: 'Leica SCN', bif: 'Ventana BIF', mrxs: '3DHISTECH MRXS', czi: 'Zeiss CZI', isyntax: 'Philips iSyntax',
-    i2syntax: 'Philips iSyntax', vsi: 'Olympus VSI', tif: 'TIFF', tiff: 'TIFF', qptiff: 'QPTIFF', ptif: 'TIFF', vtif: 'TIFF', btf: 'BigTIFF', dicom: 'DICOM WSI' };
+    i2syntax: 'Philips iSyntax', vsi: 'Olympus VSI', tif: 'TIFF', tiff: 'TIFF', qptiff: 'QPTIFF', ptif: 'TIFF', vtif: 'TIFF', btf: 'BigTIFF', avs: 'ARGOS AVS', vms: 'Hamamatsu VMS', dicom: 'DICOM WSI' };
   MINI_VT_GIRO = 0;
   // ricaricare la pagina chiude l'esame: dove non si può riaprire da solo, il browser chiede conferma
   addEventListener('beforeunload', (e) => { if (A.CLIENT && A.CL.studio && !A.CL.finestra && !A.ULTIMO.maniglie.length) { e.preventDefault(); e.returnValue = ''; } });

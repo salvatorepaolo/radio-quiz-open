@@ -4,12 +4,13 @@
 // (JPEG, JPEG 2000, non compressi, WebP, JPEG XL).
 //
 // Famiglia TIFF: Aperio SVS, TIFF piramidale generico e OME-TIFF, Hamamatsu NDPI, Philips TIFF, Leica SCN, Ventana BIF,
-// Huron, Trestle, QPTIFF. Le compressioni LZW, Deflate e PackBits si decomprimono qui; le JPEG con tabelle condivise si
+// Huron, Trestle, QPTIFF, ARGOS AVS. Le compressioni LZW, Deflate e PackBits si decomprimono qui; le JPEG con tabelle condivise si
 // ricompongono; le JPEG RGB (Aperio) ricevono il marcatore Adobe che dice al decodificatore di non convertire il colore.
 // NDPI: ogni livello è un'unica JPEG enorme con marcatori di riavvio; le tessere si ritagliano senza ricomprimere.
+// Hamamatsu VMS (file .vms con le sue JPEG) e ARGOS AVS (BigTIFF).
 
 const TS_JPEG = '1.2.840.10008.1.2.4.50', TS_J2K = '1.2.840.10008.1.2.4.90', TS_NATIVI = '1.2.840.10008.1.2.1', TS_JXL = '1.2.840.10008.1.2.4.110', TS_WEBP = 'webp';
-const ESTENSIONI = /\.(svs|tif|tiff|ndpi|scn|bif|qptiff|ptif|vtif|btf|tf2|tf8)$/i;
+const ESTENSIONI = /\.(svs|tif|tiff|ndpi|scn|bif|qptiff|ptif|vtif|btf|tf2|tf8|avs)$/i;
 
 // ------------------------------------------------------------------------------------------------ riconoscimento
 export async function formatoVetrino(f) {
@@ -19,6 +20,7 @@ export async function formatoVetrino(f) {
   if (/\.vsi$/i.test(nome)) return 'vsi';   // anche il .vsi è un TIFF, ma le immagini stanno nei file .ets
   if (tiff) return 'tiff';
   if (/\.mrxs$/i.test(nome)) return 'mrxs';
+  if (/\.vms$/i.test(nome)) return 'vms';
   if (/(^|\/)(Slidedat\.ini|Index\.dat|Data\d{4}\.dat)$/i.test(nome)) return 'mrxs-parte';
   if (/\.czi$/i.test(nome) && String.fromCharCode(...t.slice(0, 8)) === 'ZISRAWFI') return 'czi';
   if (/\.vsi$/i.test(nome)) return 'vsi';
@@ -192,6 +194,12 @@ async function livelloNdpi(T, d, chiave) {
   const W = uno(d, 256), H = uno(d, 257), a0 = uno(d, 273), lun = uno(d, 279);
   const mcu = await tag(T, d, 65426);
   const testa = new Uint8Array(await T.f.slice(a0, a0 + Math.min(lun, 1 << 16)).arrayBuffer());
+  return livelloRiavvii({ f: T.f, chiave, W, H, a0, lun, mcu, testa, nome: 'NDPI' });
+}
+// una JPEG grande con marcatori di riavvio (NDPI, Hamamatsu VMS): mcu = inizio di ogni intervallo (dopo SOS o RSTn), relativo
+// ad a0. maxPx: area massima di una tessera (le tessere sono larghe un intervallo: con intervalli molto larghi si fanno basse)
+export function livelloRiavvii({ f, chiave, W, H, a0, lun, mcu, testa, nome = 'JPEG', maxPx = Infinity }) {
+  const T = { f };
   const seg = segmentiJpeg(testa), sof = seg.find((s) => s.m >= 0xc0 && s.m <= 0xc3), sos = seg.find((s) => s.m === 0xda), dri = seg.find((s) => s.m === 0xdd);
   const v = { f: T.f, chiave, W, H, spp: 3, bits: 8, bitsSt: 8, conSegno: false, piani: 0, pos: null, nz: 1, nc: 1, cammini: [], tipo: 'VOLUME', incapsulato: false, ts: TS_JPEG, foto: 'RGB' };
   const comps = testa[sof.a + 9]; if (comps === 1) v.spp = 1;
@@ -201,10 +209,10 @@ async function livelloNdpi(T, d, chiave) {
   if (!ri || !mcu?.length || !Number.isInteger(perRiga)) {   // senza riavvii (livelli piccoli): una tessera sola
     Object.assign(v, { tw: W, th: H, n: 1 }); v.indice = [[a0, a0 + lun]];
     v.byteTessera = async () => new Uint8Array(await T.f.slice(a0, a0 + lun).arrayBuffer());
-    if (W * H > 64e6) throw new Error('livello NDPI senza marcatori di riavvio troppo grande');
+    if (W * H > 64e6) throw new Error(`livello ${nome} senza marcatori di riavvio troppo grande`);
     return v;
   }
-  const tw = ri * mw, righe = Math.max(1, Math.round(Math.min(tw, 1024) / mh)), th = righe * mh;
+  const tw = ri * mw, righe = Math.max(1, Math.round(Math.min(tw, 1024, maxPx / tw) / mh)), th = righe * mh;
   const nx = perRiga, righeMcu = Math.ceil(H / mh), ny = Math.ceil(righeMcu / righe);
   Object.assign(v, { tw, th, n: nx * ny });
   const fine = (i) => (i + 1 < mcu.length ? mcu[i + 1] - 2 : lun - 2);   // ogni intervallo termina con RSTm (o con EOI)
@@ -300,7 +308,10 @@ export async function vetriniTiff(f) {
   const base = immagini.reduce((m, d) => (uno(d, 256) * uno(d, 257) > uno(m, 256) * uno(m, 257) ? d : m), immagini[0]);
   if (!base) throw new Error('nessuna immagine nel file');
   const r0 = rapporto(base), tassellata = !!base.tag[322];
-  const scelti = immagini.filter((d) => Math.abs(rapporto(d) / r0 - 1) < 0.03 && (!tassellata || d.tag[322] || ndpi) && (!ndpi || uno(d, 65421) === uno(base, 65421) || uno(d, 65421) > 0));
+  // Trestle (MedScan): le tessere si sovrappongono (OverlapsXY: x y per livello), quindi le proporzioni dei livelli nel TIFF non
+  // coincidono: si prendono tutte le immagini tassellate e si corregge sotto
+  const ovTrestle = /OverlapsXY\s*=\s*([\d\s]+)/.exec(desc(T.ifd[0]))?.[1].trim().split(/\s+/).map(Number) || null;
+  const scelti = ovTrestle ? immagini.filter((d) => d.tag[322]) : immagini.filter((d) => Math.abs(rapporto(d) / r0 - 1) < 0.03 && (!tassellata || d.tag[322] || ndpi) && (!ndpi || uno(d, 65421) === uno(base, 65421) || uno(d, 65421) > 0));
   // NDPI con più piani focali (tag 65424): si tiene il piano 0
   const piano = (d) => (ndpi ? uno(d, 65424, 0) : 0);
   const voci = [];
@@ -325,6 +336,17 @@ export async function vetriniTiff(f) {
   const nc = Math.max(1, L0.nCanali);
   const nomiCanali = [...desc(T.ifd[0]).matchAll(/<Channel[^>]*Name="([^"]*)"/gi)].map((m) => m[1]);
   for (let c = 0; c < nc; c++) canali.push({ id: String(c + 1), nome: nomiCanali[c] || scn?.canali[c]?.nome || '', onda: 0 });
+  if (ovTrestle) {   // tessera (a, b) in (a·(tw − ox), b·(th − oy)); dimensioni vere del livello più piccole di quelle del TIFF
+    const ordine = scelti.map((d) => uno(d, 256));
+    for (const L of livelli) {
+      const k = ordine.indexOf(L.W), ox = ovTrestle[2 * k] || 0, oy = ovTrestle[2 * k + 1] || 0; if (k < 0 || (!ox && !oy)) continue;
+      const sx = L.tw - ox, sy = L.th - oy, nx = Math.ceil(L.W / L.tw), ny = Math.ceil(L.H / L.th);
+      L.pos = new Map(); for (let b = 0; b < ny; b++) for (let a = 0; a < nx; a++) L.pos.set(`${a},${b}`, [a * sx, b * sy]);
+      L.W = (nx - 1) * sx + L.tw; L.H = (ny - 1) * sy + L.th;
+      L.trova = (x0, y0, w, h) => { const o = []; for (let b = Math.max(0, Math.floor(y0 / sy) - 1); b <= Math.min(ny - 1, Math.floor((y0 + h) / sy)); b++) for (let a = Math.max(0, Math.floor(x0 / sx) - 1); a <= Math.min(nx - 1, Math.floor((x0 + w) / sx)); a++) {
+        if (!L.voci.has(`${a},${b},0,0`)) continue; const p = L.pos.get(`${a},${b}`); if (p[0] < x0 + w && p[0] + L.tw > x0 && p[1] < y0 + h && p[1] + L.th > y0) o.push([a, b]); } return o; };
+    }
+  }
   for (const L of livelli) { L.ds = L0.W / L.W; L.zLista = [0]; }
   // Ventana BIF: le immagini della fotocamera (frame) si sovrappongono di qualche pixel (TileJointInfo nell'XMP del livello 0);
   // nel livello pieno ogni tessera va spostata della somma delle sovrapposizioni alla sua sinistra e sopra (XMP oltre 64 kB:
@@ -333,11 +355,15 @@ export async function vetriniTiff(f) {
   const COL = [[40, 110, 255], [0, 255, 0], [255, 40, 40], [255, 0, 255], [0, 255, 255], [255, 255, 0], [255, 140, 0], [255, 255, 255]];
   canali.forEach((c, k) => { c.colore = mono ? (nc === 1 ? [255, 255, 255] : scn?.canali[k]?.colore || COL[k % COL.length]) : null; c.acceso = true; c.guadagno = 1; c.max = null; });
   const um = scn?.um || micronPerPixel(T, T.ifd[0], desc(base) + '\n' + desc(T.ifd[0]), L0.W);
+  // ARGOS AVS (BigTIFF, estensione .avs): metadati XML nel tag 65000 («<Argos.Scan.Metadata>», tolto dalla pulizia dei vetrini); dopo la piramide due immagini a strisce senza
+  // descrizione: la prima è la panoramica dell'area acquisita, la seconda la foto del vetrino con l'etichetta
+  const t65 = T.ifd[0].tag[65000], argos = /\.avs$/i.test(f.name || '') || /<Argos\.Scan/.test(t65?.tardi ? new TextDecoder().decode(await T.leggi(t65.voff, Math.min(t65.cnt, 4096))) : testoTag(T.ifd[0], 65000));
+  const strisce = argos ? T.ifd.filter((d) => !d.tag[322] && uno(d, 256) > 0) : [];
   const accessoria = async (d) => { if (!d) return null; try { const v = await livelloTiff(T, d, `${f.percorso || f.name}|${f.size}|${d.off}`); v.tipo = 'LABEL'; return v; } catch { return null; } };
-  const formato = ndpi ? 'Hamamatsu NDPI' : /aperio/i.test(desc(T.ifd[0])) ? 'Aperio SVS' : /<OME/i.test(desc(T.ifd[0])) ? 'OME-TIFF' : /Philips/i.test(desc(T.ifd[0]) + testoTag(T.ifd[0], 305)) ? 'Philips TIFF'
-    : /leica|<scn/i.test(desc(T.ifd[0])) ? 'Leica SCN' : /iScan|Ventana/i.test(testoTag(T.ifd[0], 700) + desc(T.ifd[0])) ? 'Ventana BIF' : 'TIFF';
+  const formato = argos ? 'ARGOS AVS' : ndpi ? 'Hamamatsu NDPI' : /aperio/i.test(desc(T.ifd[0])) ? 'Aperio SVS' : /<OME/i.test(desc(T.ifd[0])) ? 'OME-TIFF' : /Philips/i.test(desc(T.ifd[0]) + testoTag(T.ifd[0], 305)) ? 'Philips TIFF'
+    : /leica|<scn/i.test(desc(T.ifd[0])) ? 'Leica SCN' : /iScan|Ventana/i.test(testoTag(T.ifd[0], 700) + desc(T.ifd[0])) ? 'Ventana BIF' : ovTrestle || /MedScan/.test(testoTag(T.ifd[0], 305)) ? 'Trestle TIFF' : 'TIFF';
   return [{ W: L0.W, H: L0.H, sp: um ? [um / 1000, um / 1000] : null, serie: `${f.percorso || f.name}|${f.size}`, livelli, piani: [0], canali, mono, bitsSt: P0.bitsSt,
-    descrizione: nome, formato, etichetta: await accessoria(tutti.find(eEtichetta)), panoramica: await accessoria(scn ? (scn.macro != null ? T.ifd[scn.macro] : null) : tutti.find(ePanoramica)), studio: `${f.percorso || f.name}|${f.size}` }];
+    descrizione: nome, formato, etichetta: await accessoria(argos ? strisce[1] : tutti.find(eEtichetta)), panoramica: await accessoria(argos ? strisce[0] : scn ? (scn.macro != null ? T.ifd[scn.macro] : null) : tutti.find(ePanoramica)), studio: `${f.percorso || f.name}|${f.size}` }];
 }
 
 // ------------------------------------------------------------------------------------------------ 3DHISTECH MRXS
@@ -402,6 +428,76 @@ async function vetrinoMrxs(f, files) {
     descrizione: nome, formato: '3DHISTECH MRXS', etichetta: await accessoria('ScanDataLayer_SlideBarcode', 'BARCODE'), panoramica: await accessoria('ScanDataLayer_SlidePreview', 'PREVIEW'), studio: `${f.percorso || f.name}|mrxs` }];
 }
 
+// ------------------------------------------------------------------------------------------------ Hamamatsu VMS
+// file .vms (testo chiave=valore) + JPEG enormi con marcatori di riavvio: una per riquadro della griglia NoJpegColumns ×
+// NoJpegRows (ImageFile, ImageFile(x,y)), una mappa ridotta (MapFile) e la foto del vetrino con l'etichetta (MacroImage).
+// Dimensioni fisiche in nm. Dove inizia ogni intervallo di riavvio: dal file «<jpeg>.riavvii» (Uint32 little endian, lo
+// prepara prepara_vetrino.py per i vetrini sul sito: senza, servirebbe scaricare tutto) oppure cercando i marcatori RST nel
+// file (sul computer: una lettura sola, poi resta in memoria).
+const INDICI_RIAVVII = new Map();
+function indiceRiavvii(f, files) {
+  const k = `${f.percorso || f.webkitRelativePath || f.name}|${f.size}`;
+  if (INDICI_RIAVVII.has(k)) return INDICI_RIAVVII.get(k);
+  const p = (async () => {
+    const testa = new Uint8Array(await f.slice(0, Math.min(f.size, 1 << 16)).arrayBuffer());
+    const sos = segmentiJpeg(testa).find((s) => s.m === 0xda); if (!sos) throw new Error(`VMS: ${f.name} non è una JPEG`);
+    const acc = files.find((x) => x.name.toLowerCase() === `${f.name}.riavvii`.toLowerCase());
+    if (acc) { const d = new DataView(await acc.arrayBuffer()), mcu = []; for (let i = 0; i + 4 <= d.byteLength; i += 4) mcu.push(d.getUint32(i, true)); return { testa, mcu }; }
+    const mcu = [sos.b], PASSO = 16 << 20; let prec = 0;
+    for (let a = sos.b; a < f.size; a += PASSO) {
+      const u = new Uint8Array(await f.slice(a, Math.min(f.size, a + PASSO)).arrayBuffer());
+      if (prec === 0xff && u[0] >= 0xd0 && u[0] <= 0xd7) mcu.push(a + 1);
+      for (let i = u.indexOf(0xff); i >= 0 && i < u.length - 1; i = u.indexOf(0xff, i + 1)) { const m = u[i + 1]; if (m >= 0xd0 && m <= 0xd7) mcu.push(a + i + 2); }
+      prec = u[u.length - 1];
+    }
+    return { testa, mcu };
+  })();
+  INDICI_RIAVVII.set(k, p); p.catch(() => INDICI_RIAVVII.delete(k));
+  return p;
+}
+const dimJpeg = (testa) => { const s = segmentiJpeg(testa).find((x) => x.m >= 0xc0 && x.m <= 0xc3); return s ? [(testa[s.a + 7] << 8) | testa[s.a + 8], (testa[s.a + 5] << 8) | testa[s.a + 6]] : [0, 0]; };
+async function vetrinoVms(f, files) {
+  const I = ini(await testoFile(f)), S = I['Virtual Microscope Specimen'] || Object.values(I)[0] || {};
+  const per = new Map(files.map((x) => [x.name.toLowerCase(), x])), trova = (n) => (n ? per.get(String(n).toLowerCase()) : null);
+  const nc = +S.NoJpegColumns || 1, nr = +S.NoJpegRows || 1, pezzi = [];
+  for (let y = 0; y < nr; y++) for (let x = 0; x < nc; x++) {
+    const n = x === 0 && y === 0 ? S.ImageFile : S[`ImageFile(${x},${y})`], jf = trova(n);
+    if (!jf) throw new Error(`VMS: manca ${n || `l'immagine (${x},${y})`}: apri la cartella con il file .vms e tutte le sue JPEG`);
+    const { testa, mcu } = await indiceRiavvii(jf, files), [W, H] = dimJpeg(testa);
+    pezzi.push({ x, y, jf, testa, mcu, W, H });
+  }
+  const pz = (x, y) => pezzi[y * nc + x];
+  const X0 = (x) => { let t = 0; for (let i = 0; i < x; i++) t += pz(i, 0).W; return t; }, Y0 = (y) => { let t = 0; for (let i = 0; i < y; i++) t += pz(0, i).H; return t; };
+  const W = X0(nc), H = Y0(nr), base = `${f.percorso || f.name}|vms`;
+  const L0 = { W, H, tw: 0, th: 0, tipo: 'VOLUME', voci: new Map(), zPresenti: new Set([0]), zLista: [0], pos: new Map(), secchi: new Map(), ds: 1 };
+  pezzi.forEach((p, i) => {
+    const v = livelloRiavvii({ f: p.jf, chiave: `${base}|${p.x},${p.y}`, W: p.W, H: p.H, a0: 0, lun: p.jf.size, mcu: p.mcu, testa: p.testa, nome: 'VMS', maxPx: 2.2e6 });
+    L0.tw = Math.max(L0.tw, v.tw); L0.th = Math.max(L0.th, v.th);
+    const nx = Math.ceil(p.W / v.tw), ox = X0(p.x), oy = Y0(p.y);
+    for (let k = 0; k < v.n; k++) { const a = i * 1e5 + (k % nx), b = Math.floor(k / nx); L0.voci.set(`${a},${b},0,0`, [v, k]); L0.pos.set(`${a},${b}`, [ox + (k % nx) * v.tw, oy + b * v.th]); }
+  });
+  for (const [kk, q] of L0.pos) { const sk = `${Math.floor(q[0] / L0.tw)},${Math.floor(q[1] / L0.th)}`; if (!L0.secchi.has(sk)) L0.secchi.set(sk, []); L0.secchi.get(sk).push(kk.split(',').map(Number)); }
+  L0.trova = (x0, y0, w, h) => { const o = []; for (let by = Math.floor(y0 / L0.th) - 1; by <= Math.floor((y0 + h) / L0.th); by++) for (let bx = Math.floor(x0 / L0.tw) - 1; bx <= Math.floor((x0 + w) / L0.tw); bx++) for (const t of L0.secchi.get(`${bx},${by}`) || []) { const q = L0.pos.get(`${t[0]},${t[1]}`); if (q[0] < x0 + w && q[0] + L0.tw > x0 && q[1] < y0 + h && q[1] + L0.th > y0) o.push(t); } return o; };
+  const livelli = [L0];
+  // mappa (MapFile): l'intero vetrino ridotto, come livello basso della piramide
+  const mf = trova(S.MapFile);
+  if (mf) try {
+    const { testa, mcu } = await indiceRiavvii(mf, files), [mw, mh] = dimJpeg(testa);
+    if (mw > 0 && mw < W) {
+      const v = livelloRiavvii({ f: mf, chiave: `${base}|mappa`, W: mw, H: mh, a0: 0, lun: mf.size, mcu, testa, nome: 'VMS', maxPx: 2.2e6 }), nx = Math.ceil(mw / v.tw);
+      const L = { W: mw, H: mh, tw: v.tw, th: v.th, tipo: 'VOLUME', voci: new Map(), zPresenti: new Set([0]), zLista: [0], ds: W / mw };
+      for (let k = 0; k < v.n; k++) L.voci.set(`${k % nx},${Math.floor(k / nx)},0,0`, [v, k]);
+      livelli.push(L);
+    }
+  } catch (e) { console.warn('VMS: mappa non leggibile', e.message); }
+  const um = +S.PhysicalWidth > 0 ? +S.PhysicalWidth / W / 1000 : null;
+  const macro = trova(S.MacroImage);
+  let etichetta = null;
+  if (macro) try { const b = new Uint8Array(await macro.arrayBuffer()), [mw, mh] = dimJpeg(b); if (mw) etichetta = { f: macro, chiave: `${base}|macro`, W: mw, H: mh, tw: mw, th: mh, n: 1, spp: 3, bits: 8, bitsSt: 8, piani: 0, pos: null, tipo: 'LABEL', incapsulato: false, ts: TS_JPEG, foto: 'RGB', byteTessera: async () => b }; } catch {}
+  return [{ W, H, sp: um ? [um / 1000, um / 1000] : null, serie: base, livelli, piani: [0], canali: [{ id: '1', nome: '', onda: 0, colore: null, acceso: true, guadagno: 1, max: null }], mono: false, bitsSt: 8,
+    descrizione: f.name.replace(/\.vms$/i, ''), formato: 'Hamamatsu VMS', etichetta, panoramica: null, studio: base }];
+}
+
 // ------------------------------------------------------------------------------------------------ ingresso comune
 // files: tutti i file non DICOM riconosciuti come vetrino (anche le parti dei formati a più file)
 export async function vetriniDaFormati(files) {
@@ -411,6 +507,7 @@ export async function vetriniDaFormati(files) {
     try {
       if (fm === 'tiff') out.push(...await vetriniTiff(f));
       else if (fm === 'mrxs') out.push(...await vetrinoMrxs(f, files));
+      else if (fm === 'vms') out.push(...await vetrinoVms(f, files));
       else if (fm === 'czi' || fm === 'vsi' || fm === 'isyntax') {
         const m = await import('./vetrini-formati2.js').catch(() => null);
         if (!m?.[fm]) throw new Error(`formato ${fm.toUpperCase()} non ancora supportato`);

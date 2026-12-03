@@ -961,7 +961,7 @@ function crConsumi(a) {
 // zone di etichetta, panoramica e miniature azzerate, testi dello scanner riscritti con la stessa lunghezza; la copia
 // pulita è un Blob fatto di pezzi dell'originale (nessuna copia in memoria) e si ricontrolla prima dell'invio. Sul
 // server lo stesso controllo, sul file caricato: se non passa il vetrino è cancellato e non entra nel caso.
-const MAX_VT = 4 * 2 ** 30, EST_VT_PANN = /\.(svs|tiff?|ndpi|scn|bif|czi|isyntax|i2syntax|mrxs|vsi)$/i;
+const MAX_VT = 4 * 2 ** 30, EST_VT_PANN = /\.(svs|tiff?|ndpi|scn|bif|avs|czi|isyntax|i2syntax|mrxs|vsi)$/i;
 const gb = (n) => (n >= 2 ** 30 ? `${(n / 2 ** 30).toFixed(2).replace('.', ',')} GB` : `${Math.max(1, Math.round(n / 2 ** 20))} MB`);
 function mettiImmagine(box, cv) { box.replaceChildren(); if (cv) { cv.className = 'nc-vt-cv'; box.append(cv); } else box.innerHTML = '<span class="muted small">non presente</span>'; }
 async function esaminaVetrino(tutti) {

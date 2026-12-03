@@ -12385,7 +12385,7 @@ function fileRemoto(url, size, base = 0, ver = '') {   // ver: versione del file
 }
 async function eDicomFile(f) { try { return f.size > 132 && new TextDecoder().decode(new Uint8Array(await f.slice(128, 132).arrayBuffer())) === 'DICM'; } catch { return false; } }
 async function formatoVetrinoFile(f) {
-  if (!/\.(svs|tif|tiff|ndpi|scn|bif|qptiff|ptif|vtif|btf|mrxs|dat|ini|czi|vsi|ets|isyntax)$/i.test(f.name || '')) {   // senza estensione nota: solo l'intestazione TIFF
+  if (!/\.(svs|tif|tiff|ndpi|scn|bif|qptiff|ptif|vtif|btf|avs|mrxs|dat|ini|czi|vsi|ets|isyntax|vms)$/i.test(f.name || '')) {   // senza estensione nota: solo l'intestazione TIFF
     try { const t = new Uint8Array(await f.slice(0, 4).arrayBuffer()); if (!((t[0] === 0x49 && t[1] === 0x49 && t[2] >= 42 && t[2] <= 43) || (t[0] === 0x4d && t[1] === 0x4d && t[3] >= 42 && t[3] <= 43))) return null; } catch { return null; }
   }
   return (await import('./vetrini-formati.js')).formatoVetrino(f);

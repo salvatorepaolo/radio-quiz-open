@@ -138,6 +138,8 @@ export async function livelliTiff(T) {
   }
   const cand = info.filter((x) => !x.etich && x.W);
   if (!cand.length) return new Set();
+  // Trestle: tessere sovrapposte (OverlapsXY), le proporzioni dei livelli nel TIFF non coincidono: livelli = tutte le tassellate
+  if (/OverlapsXY\s*=/.test(desc.get(ifd[0]))) return new Set(cand.filter((x) => x.d.tag[322]).map((x) => x.d.off));
   const base = cand.reduce((a, b) => (b.W * b.H > a.W * a.H ? b : a)), r0 = base.W / Math.max(1, base.H), tass = !!base.d.tag[322];
   return new Set(cand.filter((x) => Math.abs(x.W / Math.max(1, x.H) / r0 - 1) < 0.03 && (!tass || x.d.tag[322] || ndpi)).map((x) => x.d.off));
 }
@@ -323,13 +325,13 @@ export function micronVsi(d) {
 // ------------------------------------------------------------------------------------------------ insieme di file → vetrino
 // files: File (o Blob con name) con «rel», il percorso relativo alla cartella scelta (webkitRelativePath o trascinamento).
 // Risultato: file da caricare nella cartella serie/vetrino_N del caso, con i nomi che usa prepara_vetrino.py
-export const ESTENSIONI_VETRINO = /\.(svs|tiff?|ndpi|scn|bif|czi|isyntax|i2syntax|mrxs|vsi)$/i;
+export const ESTENSIONI_VETRINO = /\.(svs|tiff?|ndpi|scn|bif|avs|czi|isyntax|i2syntax|mrxs|vsi)$/i;
 const relDi = (f) => (f.rel || f.webkitRelativePath || f.name).replace(/\\/g, '/');
 export function principaleTra(files) {
   const p = files.filter((f) => /\.(mrxs|vsi|czi|isyntax|i2syntax)$/i.test(f.name));
   if (p.length > 1) throw new Error('più di un vetrino tra i file scelti: caricane uno alla volta');
   if (p.length) return p[0];
-  const t = files.filter((f) => /\.(svs|tiff?|ndpi|scn|bif)$/i.test(f.name));
+  const t = files.filter((f) => /\.(svs|tiff?|ndpi|scn|bif|avs)$/i.test(f.name));
   if (t.length > 1) throw new Error('più di un vetrino tra i file scelti: caricane uno alla volta');
   if (!t.length) throw new Error('nessun vetrino riconosciuto tra i file scelti');
   return t[0];

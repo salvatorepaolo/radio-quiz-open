@@ -18,7 +18,8 @@ const CASI = [
   ['TIFF generico', 'Generic-TIFF/CMU-1.tiff', false], ['Ventana BIF', 'Ventana/Ventana-1.bif', true], ['Philips TIFF', 'Philips-TIFF/Philips-4.tiff', true],
   ['Leica SCN', 'Leica/Leica-1.scn', true], ['Zeiss CZI (JPEG XR, anteprima)', 'Zeiss/Zeiss-5-SlidePreview-JXR.czi', true], ['Zeiss CZI (Zstandard)', 'Zeiss/Zeiss-5-SlidePreview-Zstd0.czi', true],
   ['Philips iSyntax', 'Philips-iSyntax/testslide.isyntax', true], ['Olympus VSI', 'Olympus/OS-2.vsi', false],
-  ['Zeiss CZI (JPEG XR, mosaico)', 'Zeiss/Zeiss-5-JXR.czi', true], ['Zeiss CZI (non compresso)', 'Zeiss/Zeiss-5-Flat.czi', true], ['3DHISTECH MRXS', 'Mirax/CMU-1-Saved-1_16.mrxs', true], ['3DHISTECH MRXS (completo)', 'Mirax/CMU-1.mrxs', true], ['Leica SCN fluorescenza', 'Leica/Leica-Fluorescence-1.scn', true], ['Huron TIFF', 'Huron/Huron-1.tif', false],
+  ['Zeiss CZI (JPEG XR, mosaico)', 'Zeiss/Zeiss-5-JXR.czi', true], ['Zeiss CZI (non compresso)', 'Zeiss/Zeiss-5-Flat.czi', true], ['3DHISTECH MRXS', 'Mirax/CMU-1-Saved-1_16.mrxs', true], ['3DHISTECH MRXS (completo)', 'Mirax-pieno/CMU-1.mrxs', true], ['Leica SCN fluorescenza', 'Leica/Leica-Fluorescence-1.scn', true], ['Huron TIFF', 'Huron/Huron-1.tif', false],
+  ['Argos AVS', 'Argos/Argos-1.avs', true], ['Trestle TIFF', 'Trestle/CMU-1.tif', false], ['Hamamatsu VMS', 'Hamamatsu-vms/CMU-1-40x - 2010-01-12 13.24.05.vms', true],
 ].filter(([n, f]) => !process.argv[2] || new RegExp(process.argv[2], 'i').test(n + f));
 try {
   for (const [nome, rel, cal] of CASI) {
@@ -36,7 +37,7 @@ try {
     // VSI: il file .vsi e i file .ets della cartella «_nome_»
     const ets = (d) => fs.readdirSync(d, { recursive: true }).filter((x) => /\.ets$/i.test(x)).map((x) => path.join(d, x));
     const vsiCart = path.join(path.dirname(fp), '_' + path.basename(fp, '.vsi') + '_');
-    await c.setInputFiles('#cl-file', /\.mrxs$/i.test(fp) ? [fp, ...fs.readdirSync(cart).map((x) => path.join(cart, x))] : /\.vsi$/i.test(fp) && fs.existsSync(vsiCart) ? [fp, ...ets(vsiCart)] : [fp]);
+    await c.setInputFiles('#cl-file', /\.vms$/i.test(fp) ? fs.readdirSync(path.dirname(fp)).filter((x) => !/\.zip$/i.test(x)).map((x) => path.join(path.dirname(fp), x)) : /\.mrxs$/i.test(fp) ? [fp, ...fs.readdirSync(cart).map((x) => path.join(cart, x))] : /\.vsi$/i.test(fp) && fs.existsSync(vsiCart) ? [fp, ...ets(vsiCart)] : [fp]);
     const aperto = await c.waitForFunction(() => window.__dbg?.VT?.viewer?.world?.getItemCount() === 1, null, { timeout: 120000 }).then(() => true, () => false);
     esito(aperto, `${nome}: si apre la vista del vetrino`, `${((Date.now() - t0) / 1000).toFixed(1)} s`);
     if (!aperto) { console.log('   stato:', await c.evaluate(() => (document.querySelector('#cl-stato')?.textContent || '') + ' | ' + (document.querySelector('.vista-vetrino .errore')?.textContent || ''))); console.log('   errori:', errori.slice(0, 3).join(' | ')); await ctx.close(); continue; }

@@ -191,8 +191,9 @@ async function bitmapRGB(t) {
 // ---------------------------------------------------------------- un vetrino: livelli, piani focali, canali, immagini accessorie
 const eDicom = async (f) => { try { const u = new Uint8Array(await f.slice(128, 132).arrayBuffer()); return String.fromCharCode(...u) === 'DICM'; } catch { return false; } };
 export async function preparaVetrini(files) {
-  const voci = [], altri = [];
+  const voci = [], altri = [], conVms = files.some((f) => /\.vms$/i.test(f.name || ''));
   for (const f of files) {
+    if (conVms && /\.(jpe?g|riavvii)$/i.test(f.name || '')) { altri.push(f); continue; }   // parti di un vetrino Hamamatsu VMS
     if (!(await eDicom(f)) && await (await import('./vetrini-formati.js')).formatoVetrino(f)) { altri.push(f); continue; }
     try { voci.push(await analizzaVetrino(f)); } catch (e) { console.warn('vetrino', f.name, e); }
   }
@@ -244,14 +245,15 @@ function preparaDicom(voci) {
   }).filter(Boolean);
 }
 
-// cache delle tessere decodificate (le ultime 500)
-const CACHE = new Map();
+// cache delle tessere decodificate: le ultime 500, e non più di 150 milioni di pixel (le tessere dei formati con marcatori di
+// riavvio, Hamamatsu VMS e NDPI, possono essere larghe 4096 pixel)
+const CACHE = new Map(), PESI = new Map(); let PESO = 0;
 function tesseraCache(v, k) {
   const ch = (v.chiave || (v.f.percorso || v.f.name) + '|' + v.f.size) + '|' + k;   // altri formati: più livelli nello stesso file
   if (CACHE.has(ch)) { const x = CACHE.get(ch); CACHE.delete(ch); CACHE.set(ch, x); return x; }
-  const p = tessera(v, k).catch((e) => { CACHE.delete(ch); throw e; });
-  CACHE.set(ch, p);
-  while (CACHE.size > 500) { const [kk, x] = CACHE.entries().next().value; CACHE.delete(kk); x.then?.((t) => t.bm?.close?.()).catch(() => {}); }
+  const p = tessera(v, k).catch((e) => { CACHE.delete(ch); PESO -= PESI.get(ch) || 0; PESI.delete(ch); throw e; });
+  CACHE.set(ch, p); const w = (v.tw || 512) * (v.th || 512); PESI.set(ch, w); PESO += w;
+  while (CACHE.size > 1 && (CACHE.size > 500 || PESO > 150e6)) { const [kk, x] = CACHE.entries().next().value; CACHE.delete(kk); PESO -= PESI.get(kk) || 0; PESI.delete(kk); x.then?.((t) => t.bm?.close?.()).catch(() => {}); }
   return p;
 }
 // tessera del livello L in (a, b) per il piano z e il canale c: se il livello non ha quel piano, il piano più vicino

@@ -23,6 +23,9 @@ VETRINI = [  # id, file, formato, nota (it, en), fonte
   ('mirax-mrxs', 'Mirax-pieno/CMU-1.mrxs', '3DHISTECH MRXS', ('più file', 'multi-file'), OS_),
   ('zeiss-czi', 'Zeiss/Zeiss-5-JXR.czi', 'Zeiss CZI', ('JPEG XR', 'JPEG XR'), OS_),
   ('olympus-vsi', 'Olympus/OS-2.vsi', 'Olympus VSI', ('più file', 'multi-file'), OS_),
+  ('argos-avs', 'Argos/Argos-1.avs', 'ARGOS AVS', ('BigTIFF', 'BigTIFF'), 'OpenSlide, dati di prova CC0'),
+  ('trestle-tif', 'Trestle/CMU-1.tif', 'Trestle TIFF', ('tessere sovrapposte', 'overlapping tiles'), OS_),
+  ('hamamatsu-vms', 'Hamamatsu-vms/CMU-1-40x - 2010-01-12 13.24.05.vms', 'Hamamatsu VMS', ('più file', 'multi-file'), OS_),
 ]
 scelti = set(sys.argv[1:])
 os.makedirs(OUT, exist_ok=True)

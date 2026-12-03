@@ -359,8 +359,8 @@
           <p class="cl-chip-riga"><i>TC</i><i>RM</i><i>RX</i><i>Mammografia</i><i>Ecografia e clip</i><i>Angiografia</i><i>PET-TC</i></p>
           <p class="cl-nota">CD con DICOMDIR, cartelle, file o archivi .zip · DICOM compressi (JPEG, JPEG 2000, JPEG-LS, RLE)</p></div>
         <div class="cl-formato"><h3><span class="cl-formato-ico" aria-hidden="true">🔬</span> Vetrini digitali</h3>
-          <p class="cl-chip-riga"><i>DICOM WSI</i><i>Aperio SVS</i><i>Hamamatsu NDPI</i><i>Philips TIFF</i><i>Philips iSyntax</i><i>Leica SCN</i><i>Ventana BIF</i><i>3DHISTECH MRXS</i><i>Zeiss CZI</i><i>Olympus VSI</i><i>OME-TIFF</i></p>
-          <p class="cl-nota">Per MRXS e VSI apri la cartella che contiene anche i file di dati. <a href="/vetrini-aperti.html" target="_blank" rel="noopener">Dove scaricare vetrini aperti ↗</a></p></div>
+          <p class="cl-chip-riga"><i>DICOM WSI</i><i>Aperio SVS</i><i>Hamamatsu NDPI</i><i>Philips TIFF</i><i>Philips iSyntax</i><i>Leica SCN</i><i>Ventana BIF</i><i>3DHISTECH MRXS</i><i>Zeiss CZI</i><i>Olympus VSI</i><i>Hamamatsu VMS</i><i>ARGOS AVS</i><i>Trestle TIFF</i><i>OME-TIFF</i></p>
+          <p class="cl-nota">Per MRXS, VSI e VMS apri la cartella che contiene anche i file di dati. <a href="/vetrini-aperti.html" target="_blank" rel="noopener">Dove scaricare vetrini aperti ↗</a></p></div>
       </div>
     </section>
     <section id="cl-esempio-box" class="cl-esempi" hidden aria-labelledby="cl-esempi-tit">
@@ -385,6 +385,9 @@
             <option value="mirax-mrxs">3DHISTECH MRXS</option>
             <option value="zeiss-czi">Zeiss CZI, JPEG XR</option>
             <option value="olympus-vsi">Olympus VSI</option>
+            <option value="hamamatsu-vms">Hamamatsu VMS</option>
+            <option value="argos-avs">ARGOS AVS</option>
+            <option value="trestle-tif">Trestle TIFF</option>
           </select>
           <div class="cl-es-az"><button type="button" id="cl-esempio-vetrino" class="cl-btn cl-primario">Apri il vetrino</button><a id="cl-esempio-vetrino-scarica" href="/esempi/vetrino-esempio.zip" download class="small">Scarica (.zip, 69 MB)</a></div>
           <details class="cl-es-fonte"><summary>Fonte e licenza</summary><p class="cl-nota">Vetrino di esempio: sezione di aorta in ematossilina-eosina, 40× (0,25 µm per pixel), 3 livelli di ingrandimento più miniatura, etichetta e panoramica, tessere JPEG 2000. Dai dati di prova liberamente distribuibili di <a href="https://openslide.org/" target="_blank" rel="noopener">OpenSlide</a> (Carnegie Mellon University); l'etichetta riporta solo un numero di laboratorio.</p><p class="cl-nota">Vetrini di esempio negli altri formati: dai dati di prova di OpenSlide e, per iSyntax, dalla slide di prova di OpenPhi (licenza MIT). Si leggono dal sito a pezzi: si scarica solo la parte che guardi. Sono senza etichetta e panoramica, tolte come per i casi della piattaforma.</p></details></article>
@@ -1339,9 +1342,9 @@
   </div>
   <section id="nc-vetrino" class="nc-vetrino" hidden>
     <h3>🔬 Oppure un vetrino di anatomia patologica</h3>
-    <p class="muted small">Aperio SVS, TIFF piramidale, Hamamatsu NDPI, Leica SCN, Ventana BIF, Zeiss CZI, Philips iSyntax, 3DHISTECH MRXS od Olympus VSI, fino a 4 GB. Etichetta, panoramica e dati della scansione (data, operatore, nome del file, codici) vengono tolti <b>qui, nel tuo browser</b>: il file originale non lascia il tuo computer. Dopo il caricamento il server ricontrolla la copia.</p>
+    <p class="muted small">Aperio SVS, TIFF piramidale, Hamamatsu NDPI, Leica SCN, Ventana BIF, ARGOS AVS, Zeiss CZI, Philips iSyntax, 3DHISTECH MRXS od Olympus VSI, fino a 4 GB. Etichetta, panoramica e dati della scansione (data, operatore, nome del file, codici) vengono tolti <b>qui, nel tuo browser</b>: il file originale non lascia il tuo computer. Dopo il caricamento il server ricontrolla la copia.</p>
     <p class="muted small">MRXS e VSI sono fatti di più file: scegli la <b>cartella</b> che contiene il file .mrxs o .vsi e, accanto, la sua cartella di dati.</p>
-    <div class="riga"><label class="btn">Scegli il file del vetrino<input id="nc-vt-file" type="file" accept=".svs,.tif,.tiff,.ndpi,.scn,.bif,.czi,.isyntax,.i2syntax" hidden></label>
+    <div class="riga"><label class="btn">Scegli il file del vetrino<input id="nc-vt-file" type="file" accept=".svs,.tif,.tiff,.ndpi,.scn,.bif,.avs,.czi,.isyntax,.i2syntax" hidden></label>
       <label class="btn">Scegli la cartella del vetrino<input id="nc-vt-cartella" type="file" webkitdirectory multiple hidden></label></div>
     <div id="nc-vt-esame" hidden>
       <div class="nc-vt-viste">
