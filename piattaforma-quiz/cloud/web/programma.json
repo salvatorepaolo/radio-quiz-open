@@ -195,7 +195,9 @@
      "id": "colica",
      "nome": "Dolore al fianco: colica renale",
      "anno": 1,
-     "casi": []
+     "casi": [
+      "caso-tcia-189"
+     ]
     },
     {
      "id": "epigastrio",
