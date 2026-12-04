@@ -8231,6 +8231,7 @@ function aggiornaMenuVetrini() {
   const esame = $('#btn-esame'); if (esame) az.append(esame);
   const cas = document.createElement('button'); cas.type = 'button'; cas.className = 'primary'; cas.textContent = '▸ Allenamento casuale'; cas.title = 'Un caso a caso tra quelli non ancora visti; dopo la risposta passi al successivo';
   cas.onclick = () => $('#btn-casuale').click(); az.prepend(cas);
+  const prg = document.createElement('a'); prg.className = 'btn ghost'; prg.href = '#/programma'; prg.textContent = '📋 Programma'; prg.title = 'Gli argomenti della specializzazione come problemi clinici: cosa hai coperto e cosa manca'; az.append(prg);
   const sf = document.createElement('a'); sf.className = 'btn ghost'; sf.href = '#/sfide'; sf.textContent = '🏁 Sfida i tuoi amici'; sf.title = 'Scegli dei casi e condividi il link: stessi casi per tutti, correzioni alla fine, classifica'; az.append(sf);
   const pc = $('#percorsi'); if (pc) va.append(pc);
   // obiettivo del giorno, giorni di fila, settimane e traguardi sono progressi: con punti e livello
@@ -8560,6 +8561,7 @@ function disegnaGioco() {
       const casi = [...new Set(rv.map((r) => r.caso))]; const tit = Object.fromEntries(ELENCO.map((c) => [c.id, c.titolo || c.id]));
       return `<div class="gioco-rev"><b>Referti rivisti dal docente: ${rv.length}</b> · ${casi.slice(0, 6).map((id) => `<a href="#/caso/${encodeURIComponent(id)}">${esc(tit[id] || id)}</a>`).join(' · ')}${casi.length > 6 ? ' …' : ''} <span class="muted small">(il commento è nel caso)</span></div>`; })()}
     <button id="btn-logbook" class="ghost" title="Elenco dei casi svolti con punteggi e date, da stampare o salvare in PDF">Logbook (PDF)</button>
+    ${CLOUD ? '<a class="btn ghost" href="#/programma" title="Gli argomenti della specializzazione come problemi clinici: cosa hai coperto e cosa manca">📋 Programma</a>' : ''}
     ${CLOUD && !ADMIN ? '<a class="btn ghost" href="#/mie-statistiche" title="Errori ricorrenti per esame e per tipo di reperto, andamento e ripasso mirato sui punti deboli">📊 Le mie statistiche</a>' : ''}
     ${CLOUD && !ADMIN ? '<a class="btn ghost" href="#/confronto" title="Percentile, sensibilità e specificità per metodica, confrontati in forma anonima con gli altri iscritti">Confronto con i colleghi</a>' : ''}
     ${CLOUD && !ADMIN && !AUTORE ? '<a class="btn ghost" href="#/proponi" title="Carica un esame anonimizzato: un docente lo controlla prima di pubblicarlo">＋ Proponi un caso</a>' : ''}
@@ -8854,6 +8856,10 @@ function disegnaPercorsi() {
   const rb = box.querySelector('.ripasso button');
   if (rb) rb.onclick = () => iniziaGiro({ tipo: 'ripasso', titolo: 'Ripasso degli errori', casi: dovuti.map((r) => r.caso) }, dovuti[0]?.caso);
 }
+// 4/12 programma per problemi clinici (programma.js, scaricato quando si apre la pagina #/programma)
+const PONTE_PRG = { get $() { return $; }, get ADMIN() { return ADMIN; }, get AUTORE() { return AUTORE; }, get ELENCO() { return ELENCO; }, get GIOCO() { return GIOCO; }, get SOGLIA_SUPERATO() { return SOGLIA_SUPERATO; }, get esc() { return esc; }, get iniziaGiro() { return iniziaGiro; } };
+let caricaProgramma_P = null;
+const caricaProgramma = () => (caricaProgramma_P ||= import('./programma.js').then((m) => { m.collega(PONTE_PRG); return m; }).catch((e) => { caricaProgramma_P = null; throw e; }));
 function iniziaGiro(g, primo) {
   if (!primo) return;
   scriviSessione('quiz-casuale', null); scriviSessione('quiz-giro', { ...g, visti: [] });
@@ -9418,6 +9424,7 @@ async function router() {
     else if (tipo === 'sfida' && id && CLOUD) { vista('sfida'); if (!ELENCO.length) await caricaElencoDati().catch(() => {}); aggiornaMenuVetrini(); await (await caricaSfide()).apriSfida(decodeURIComponent(id)); }
     else if (tipo === 'sfide' && CLOUD && !ADMIN) { vista('sfida'); if (!ELENCO.length) await caricaElencoDati().catch(() => {}); aggiornaMenuVetrini(); const m = await caricaSfide(); if (id === 'nuova') await m.apriNuova(); else await m.apriElencoSfide(); }
     else if (tipo === 'confronto' && CLOUD) { vista('confronto'); await apriConfronto(); }
+    else if (tipo === 'programma' && CLOUD) { if (!ELENCO.length || !GIOCO) await caricaElencoDati().catch(() => {}); vista('confronto'); await (await caricaProgramma()).apriProgramma(); }
     else if (tipo === 'mie-statistiche' && CLOUD) { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('confronto'); await apriStatistiche(); }
     else if (tipo === 'proponi' && CLOUD && !ADMIN && !AUTORE) { vista('nuovo'); await apriNuovo({ proposta: true }); }
     else if (tipo === 'errore') { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('errore'); await apriCercaErrore(); }
@@ -9444,7 +9451,7 @@ $('#btn-editor').addEventListener('click', () => { location.hash = `#/editor/${V
 
 
 // ---------------------------------------------------------------- traffico: pagine viste (solo totali giornalieri, nessun identificativo)
-const PAGINE_VISITA = new Set(['sfida', 'sfide', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
+const PAGINE_VISITA = new Set(['programma', 'sfida', 'sfide', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
   'gestione-casi', 'classi', 'percorsi', 'revisione', 'account']);
 // 27/11: provenienza della visita, solo alla prima pagina della sessione: etichetta «?da=» del link (anche dopo il #,
 // che si toglie subito dall'indirizzo) o categoria del sito di origine (instagram, google…); mai l'indirizzo completo
@@ -12704,6 +12711,22 @@ async function salvaZonaVetrino() {
     avvisoBreve(domanda ? '🎯 Zona salvata: gli studenti la indicano sul vetrino' : '🎯 Zona del reperto salvata (si vede nella correzione)');
   } catch (e) { avvisoBreve('Zona non salvata: ' + e.message); segniSulVetrino(); }
 }
+// vetrini di esempio da affiancare a quello aperto (client): l'elenco viene dal menu della pagina iniziale, così aprendo un
+// vetrino non parte nessuna richiesta di rete; file e dimensioni si chiedono al sito solo quando se ne sceglie uno
+function esempiVetriniMenu() {
+  if ($('#cl-esempio-box')?.hidden !== false) return null;
+  return [...document.querySelectorAll('#cl-esempio-formato option')].filter((o) => o.value && o.value !== 'zip').map((o) => ({ id: o.value, formato: o.textContent.trim() }));
+}
+async function vetrinoEsempioAccanto(id) {
+  const r = await fetch('/esempi/vetrini/elenco.json', { cache: 'no-cache' }); if (!r.ok) return null;
+  const v = (await r.json()).find((x) => x.id === id); if (!v) return null;
+  const { preparaVetrini } = await import('./vetrini.js');
+  const nuovi = await preparaVetrini(v.files.map((p, k) => fileRemoto(`/esempi/vetrini/${id}/${p}`, v.dimensioni[k], 0, v.versione || '')));
+  if (!nuovi.length) return null;
+  nuovi.forEach((x) => { x.descrizione = `${v.formato} (${trLingua('esempio') || 'esempio'})`; });
+  const lista = await vetriniDisponibili(), n = lista.length; lista.push(...nuovi); try { aggiornaBottoneVetrini(); } catch {}
+  return n;
+}
 async function apriVetrinoClient(i = 0, { incorporato = false, accanto = VT_ACCANTO } = {}) {
   accanto = accanto && !incorporato && conRadiologia();
   if (!incorporato) { if (accanto) { const f = $('#vista-vetrino'); if (f && !f.hidden) { if (VT_APERTO && f.contains(VT_APERTO.viewer?.element || null)) { VT_APERTO.chiudi(); VT_APERTO = null; } f.hidden = true; } } else chiudiVetrinoAccanto(); }
@@ -12716,7 +12739,8 @@ async function apriVetrinoClient(i = 0, { incorporato = false, accanto = VT_ACCA
     const lista = await vetriniDisponibili(), V0 = lista[i]; if (!V0) throw new Error('vetrino non leggibile');
     const [OSD, M] = await Promise.all([caricaOSD(), import('./vetrini.js')]);
     VT_APERTO = await M.apriVetrino(box, V0, { OSD, conPaziente: CLIENT && !!V.datiPaziente, client: CLIENT, tutti: lista, indice: i, lento: risparmioDati(), dicomParser: window.dicomParser,
-      onChiave: aggiungiChiaveVetrino, onReferto: () => apriReferto(), onMisure: misureVetrinoAlReferto, credito: creditoVetrino(), conTasti: accanto ? () => VT_FOCO : null });
+      onChiave: aggiungiChiaveVetrino, onReferto: () => apriReferto(), onMisure: misureVetrinoAlReferto, credito: creditoVetrino(), conTasti: accanto ? () => VT_FOCO : null,
+      ...(CLIENT && !incorporato ? { esempi: esempiVetriniMenu(), onEsempio: vetrinoEsempioAccanto } : {}) });
     if (!incorporato && conRadiologia()) {   // accanto alle immagini ⇄ a tutto schermo, mantenendo la vista
       const bm = document.createElement('button'); bm.type = 'button'; bm.className = 'vt-modo-accanto';
       bm.textContent = accanto ? '⛶ A tutto schermo' : '◧ Accanto alle immagini'; bm.title = accanto ? 'Il vetrino a tutto schermo' : 'Il vetrino accanto alle immagini radiologiche, per confrontarli';

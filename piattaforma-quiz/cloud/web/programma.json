@@ -1,0 +1,586 @@
+{
+ "nota": "Argomenti del programma di radiologia formulati come problemi clinici (non come diagnosi, per non suggerire la risposta). Un caso può stare in più argomenti; quelli senza casi mostrano dove l'archivio è scoperto. Mappa scritta per radio-quiz: aggiornarla quando si aggiungono casi (test/programma.test.mjs). Niente argomento «esame normale»: rivelerebbe la risposta; i casi normali stanno nel loro problema clinico.",
+ "aree": [
+  {
+   "id": "torace",
+   "nome": "Torace",
+   "temi": [
+    {
+     "id": "nodulo-polmonare",
+     "nome": "Nodulo polmonare: trovarlo, misurarlo, decidere il controllo",
+     "casi": [
+      "caso-tcia-001",
+      "caso-tcia-025",
+      "caso-tcia-034",
+      "caso-tcia-035",
+      "caso-tcia-036",
+      "caso-tcia-041",
+      "caso-tcia-091",
+      "caso-tcia-092",
+      "caso-tcia-110",
+      "caso-tcia-111",
+      "caso-tcia-112",
+      "caso-tcia-169"
+     ]
+    },
+    {
+     "id": "massa-polmonare",
+     "nome": "Massa polmonare: caratterizzare e stadiare",
+     "casi": [
+      "caso-tcia-042",
+      "caso-tcia-005",
+      "caso-tcia-012",
+      "caso-tcia-026",
+      "caso-tcia-170"
+     ]
+    },
+    {
+     "id": "rx-torace",
+     "nome": "RX del torace: leggerla con metodo",
+     "casi": [
+      "caso-tcia-166",
+      "caso-tcia-167",
+      "caso-tcia-168",
+      "caso-tcia-169",
+      "caso-tcia-170",
+      "caso-tcia-171",
+      "caso-tcia-175"
+     ]
+    },
+    {
+     "id": "febbre-tosse",
+     "nome": "Febbre, tosse e insufficienza respiratoria",
+     "casi": [
+      "caso-tcia-010",
+      "caso-tcia-072",
+      "caso-tcia-073",
+      "caso-tcia-142",
+      "caso-tcia-175",
+      "caso-tcia-176"
+     ]
+    },
+    {
+     "id": "dispnea-cronica",
+     "nome": "Dispnea cronica: interstizio e vie aeree",
+     "casi": [
+      "caso-tcia-043",
+      "caso-tcia-047"
+     ]
+    },
+    {
+     "id": "dispnea-acuta",
+     "nome": "Dispnea acuta e dolore toracico pleurico",
+     "casi": [
+      "caso-tcia-014",
+      "caso-tcia-048",
+      "caso-tcia-049",
+      "caso-tcia-052"
+     ]
+    },
+    {
+     "id": "aria-pleura",
+     "nome": "Aria e liquido nella pleura",
+     "casi": [
+      "caso-tcia-073",
+      "caso-tcia-101",
+      "caso-tcia-167",
+      "caso-tcia-171"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cuore-vasi",
+   "nome": "Cuore e vasi",
+   "temi": [
+    {
+     "id": "dolore-toracico-dorsale",
+     "nome": "Dolore toracico e dorsale acuto",
+     "casi": [
+      "caso-tcia-102",
+      "caso-tcia-118",
+      "caso-tcia-119",
+      "caso-tcia-120"
+     ]
+    },
+    {
+     "id": "sindrome-coronarica",
+     "nome": "Sindrome coronarica acuta: la coronarografia",
+     "casi": [
+      "caso-tcia-114",
+      "caso-tcia-115",
+      "caso-tcia-116"
+     ]
+    },
+    {
+     "id": "rm-cardiaca",
+     "nome": "Funzione e valvole in RM cardiaca",
+     "casi": [
+      "caso-tcia-070",
+      "caso-tcia-071"
+     ]
+    },
+    {
+     "id": "ferro-t2star",
+     "nome": "Talassemia: ferro nel cuore e nel fegato",
+     "casi": [
+      "caso-tcia-108",
+      "caso-tcia-109",
+      "caso-tcia-148",
+      "caso-tcia-149",
+      "caso-tcia-150"
+     ]
+    },
+    {
+     "id": "aneurisma-addominale",
+     "nome": "Aorta addominale dilatata",
+     "casi": []
+    },
+    {
+     "id": "ictus-vasi",
+     "nome": "Vasi del collo e intracranici nell'ictus",
+     "casi": []
+    }
+   ]
+  },
+  {
+   "id": "urgenze",
+   "nome": "Urgenze e trauma",
+   "temi": [
+    {
+     "id": "trauma-maggiore",
+     "nome": "Trauma maggiore: torace e addome",
+     "casi": [
+      "caso-tcia-100",
+      "caso-tcia-101"
+     ]
+    },
+    {
+     "id": "dolore-addominale-acuto",
+     "nome": "Dolore addominale acuto",
+     "casi": [
+      "caso-tcia-103"
+     ]
+    },
+    {
+     "id": "occlusione",
+     "nome": "Addome disteso e vomito: occlusione",
+     "casi": []
+    },
+    {
+     "id": "fossa-iliaca",
+     "nome": "Dolore in fossa iliaca destra",
+     "casi": []
+    },
+    {
+     "id": "colica",
+     "nome": "Dolore al fianco: colica renale",
+     "casi": []
+    },
+    {
+     "id": "epigastrio",
+     "nome": "Dolore epigastrico e ittero: pancreas e vie biliari in urgenza",
+     "casi": []
+    }
+   ]
+  },
+  {
+   "id": "addome",
+   "nome": "Fegato, pancreas e tubo digerente",
+   "temi": [
+    {
+     "id": "lesione-epatica",
+     "nome": "Lesione focale del fegato da caratterizzare",
+     "casi": [
+      "caso-tcia-037",
+      "caso-tcia-044",
+      "caso-tcia-124",
+      "caso-tcia-125",
+      "caso-tcia-129",
+      "caso-tcia-145"
+     ]
+    },
+    {
+     "id": "fegato-cirrotico",
+     "nome": "Fegato cirrotico: noduli in sorveglianza",
+     "casi": [
+      "caso-tcia-004",
+      "caso-tcia-044",
+      "caso-tcia-128"
+     ]
+    },
+    {
+     "id": "fegato-stadiazione",
+     "nome": "Fegato nella stadiazione oncologica",
+     "casi": [
+      "caso-tcia-021",
+      "caso-tcia-038",
+      "caso-tcia-090",
+      "caso-tcia-105",
+      "caso-tcia-131"
+     ]
+    },
+    {
+     "id": "massa-pancreatica",
+     "nome": "Massa del pancreas e ittero",
+     "casi": [
+      "caso-tcia-023",
+      "caso-tcia-146"
+     ]
+    },
+    {
+     "id": "parete-digerente",
+     "nome": "Ispessimento della parete del tubo digerente",
+     "casi": [
+      "caso-tcia-024",
+      "caso-tcia-126",
+      "caso-tcia-127",
+      "caso-tcia-130",
+      "caso-tcia-135"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "uro",
+   "nome": "Rene, surrene, vescica e prostata",
+   "temi": [
+    {
+     "id": "massa-renale",
+     "nome": "Massa renale: caratterizzare e stadiare",
+     "casi": [
+      "caso-tcia-003",
+      "caso-tcia-007",
+      "caso-tcia-008",
+      "caso-tcia-027",
+      "caso-tcia-028",
+      "caso-tcia-029",
+      "caso-tcia-031",
+      "caso-tcia-067",
+      "caso-tcia-068",
+      "caso-tcia-069",
+      "caso-tcia-077",
+      "caso-tcia-078",
+      "caso-tcia-079",
+      "caso-tcia-080",
+      "caso-tcia-081",
+      "caso-tcia-084",
+      "caso-tcia-085",
+      "caso-tcia-086",
+      "caso-tcia-087",
+      "caso-tcia-088",
+      "caso-tcia-089"
+     ]
+    },
+    {
+     "id": "massa-surrenalica",
+     "nome": "Massa del surrene",
+     "casi": [
+      "caso-tcia-009"
+     ]
+    },
+    {
+     "id": "ematuria",
+     "nome": "Ematuria",
+     "casi": [
+      "caso-tcia-134"
+     ]
+    },
+    {
+     "id": "psa",
+     "nome": "PSA elevato: RM della prostata",
+     "casi": [
+      "caso-tcia-022",
+      "caso-tcia-030",
+      "caso-tcia-039",
+      "caso-tcia-040"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "donna",
+   "nome": "Pelvi femminile, ostetricia e mammella",
+   "temi": [
+    {
+     "id": "cervice",
+     "nome": "Tumore della cervice: stadiazione",
+     "casi": [
+      "caso-tcia-018",
+      "caso-tcia-019",
+      "caso-tcia-032",
+      "caso-tcia-033"
+     ]
+    },
+    {
+     "id": "massa-pelvica",
+     "nome": "Massa pelvica o annessiale",
+     "casi": [
+      "caso-tcia-013",
+      "caso-tcia-082",
+      "caso-tcia-083",
+      "caso-tcia-132"
+     ]
+    },
+    {
+     "id": "biometria",
+     "nome": "Ecografia ostetrica: biometria",
+     "casi": [
+      "caso-tcia-162",
+      "caso-tcia-163",
+      "caso-tcia-164"
+     ]
+    },
+    {
+     "id": "mammografia",
+     "nome": "Mammografia: masse e calcificazioni",
+     "casi": [
+      "caso-tcia-002",
+      "caso-tcia-006",
+      "caso-tcia-113",
+      "caso-tcia-117",
+      "caso-tcia-121",
+      "caso-tcia-122",
+      "caso-tcia-123",
+      "caso-tcia-143"
+     ]
+    },
+    {
+     "id": "eco-mammella",
+     "nome": "Nodulo mammario in ecografia",
+     "casi": [
+      "caso-tcia-156",
+      "caso-tcia-157",
+      "caso-tcia-158",
+      "caso-tcia-159",
+      "caso-tcia-160"
+     ]
+    },
+    {
+     "id": "rm-mammella",
+     "nome": "RM mammaria: estensione e alto rischio",
+     "casi": [
+      "caso-tcia-055",
+      "caso-tcia-056",
+      "caso-tcia-147"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "neuro",
+   "nome": "Encefalo, collo e rachide",
+   "temi": [
+    {
+     "id": "deficit-acuto",
+     "nome": "Deficit neurologico improvviso",
+     "casi": [
+      "caso-tcia-177",
+      "caso-tcia-181"
+     ]
+    },
+    {
+     "id": "trauma-cefalea",
+     "nome": "Trauma cranico e cefalea improvvisa",
+     "casi": [
+      "caso-tcia-182",
+      "caso-tcia-183"
+     ]
+    },
+    {
+     "id": "massa-cerebrale",
+     "nome": "Massa cerebrale: primitiva o secondaria?",
+     "casi": [
+      "caso-tcia-057",
+      "caso-tcia-058",
+      "caso-tcia-059",
+      "caso-tcia-060",
+      "caso-tcia-061",
+      "caso-tcia-062",
+      "caso-tcia-063",
+      "caso-tcia-065",
+      "caso-tcia-066",
+      "caso-tcia-178",
+      "caso-tcia-180",
+      "caso-tcia-184"
+     ]
+    },
+    {
+     "id": "encefalo-controllo",
+     "nome": "Encefalo già operato o trattato: il controllo",
+     "casi": [
+      "caso-tcia-064",
+      "caso-tcia-179",
+      "caso-tcia-185"
+     ]
+    },
+    {
+     "id": "ipoacusia",
+     "nome": "Ipoacusia e angolo ponto-cerebellare",
+     "casi": [
+      "caso-tcia-020",
+      "caso-tcia-064"
+     ]
+    },
+    {
+     "id": "sostanza-bianca",
+     "nome": "Lesioni della sostanza bianca e nuove lesioni nei controlli",
+     "casi": []
+    },
+    {
+     "id": "collo",
+     "nome": "Massa del collo e tiroide",
+     "casi": [
+      "caso-tcia-107",
+      "caso-tcia-133"
+     ]
+    },
+    {
+     "id": "lombalgia",
+     "nome": "Lombalgia",
+     "casi": [
+      "caso-tcia-151",
+      "caso-tcia-152",
+      "caso-tcia-153",
+      "caso-tcia-154",
+      "caso-tcia-155",
+      "caso-tcia-161"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "msk",
+   "nome": "Muscoloscheletrico",
+   "temi": [
+    {
+     "id": "trauma-arti",
+     "nome": "Trauma degli arti: c'è una frattura?",
+     "casi": [
+      "caso-tcia-094",
+      "caso-tcia-095",
+      "caso-tcia-096",
+      "caso-tcia-097",
+      "caso-tcia-098",
+      "caso-tcia-099",
+      "caso-tcia-172",
+      "caso-tcia-173",
+      "caso-tcia-174"
+     ]
+    },
+    {
+     "id": "massa-tessuti-molli",
+     "nome": "Massa dei tessuti molli",
+     "casi": [
+      "caso-tcia-015",
+      "caso-tcia-016",
+      "caso-tcia-017"
+     ]
+    },
+    {
+     "id": "osso-oncologico",
+     "nome": "Dolore osseo in paziente oncologico",
+     "casi": [
+      "caso-tcia-011",
+      "caso-tcia-054",
+      "caso-tcia-074",
+      "caso-tcia-075",
+      "caso-tcia-076",
+      "caso-tcia-104",
+      "caso-tcia-106"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bambino",
+   "nome": "Bambino",
+   "temi": [
+    {
+     "id": "bambino-trauma",
+     "nome": "Bambino che non usa un arto dopo una caduta",
+     "casi": [
+      "caso-tcia-094",
+      "caso-tcia-095",
+      "caso-tcia-096",
+      "caso-tcia-097",
+      "caso-tcia-173"
+     ]
+    },
+    {
+     "id": "bambino-respiro",
+     "nome": "Bambino con febbre e tosse",
+     "casi": [
+      "caso-tcia-176"
+     ]
+    },
+    {
+     "id": "bambino-addome",
+     "nome": "Bambino con dolore addominale o vomito",
+     "casi": []
+    }
+   ]
+  },
+  {
+   "id": "oncologia",
+   "nome": "Oncologia e medicina nucleare",
+   "temi": [
+    {
+     "id": "linfoma",
+     "nome": "Linfoma: stadiazione e risposta",
+     "casi": [
+      "caso-tcia-045",
+      "caso-tcia-050",
+      "caso-tcia-144"
+     ]
+    },
+    {
+     "id": "risposta-terapia",
+     "nome": "Risposta alla terapia: è migliorato?",
+     "casi": [
+      "caso-tcia-050",
+      "caso-tcia-051",
+      "caso-tcia-053"
+     ]
+    },
+    {
+     "id": "pet-captazioni",
+     "nome": "PET: captazioni da interpretare",
+     "casi": [
+      "caso-tcia-046"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "metodo",
+   "nome": "Metodo e tecnica",
+   "temi": [
+    {
+     "id": "tecnica-dose",
+     "nome": "Tecnica, protocollo e dose",
+     "casi": [
+      "caso-tcia-090",
+      "caso-tcia-091",
+      "caso-tcia-092"
+     ]
+    },
+    {
+     "id": "patologia",
+     "nome": "Correlazione con l'anatomia patologica (vetrini)",
+     "casi": [
+      "caso-tcia-136",
+      "caso-tcia-137",
+      "caso-tcia-138",
+      "caso-tcia-139",
+      "caso-tcia-140",
+      "caso-tcia-141",
+      "caso-tcia-165",
+      "caso-tcia-186",
+      "caso-tcia-187"
+     ]
+    }
+   ]
+  }
+ ]
+}

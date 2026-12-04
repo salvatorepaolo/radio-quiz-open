@@ -1,0 +1,140 @@
+{
+ "titolo": "Vetrini: ematossilina-eosina e recettore degli estrogeni di un tumore della mammella",
+ "titolo_interno": "Carcinoma mammario di alto grado con necrosi comedo, ER negativo con controllo interno positivo (lobuli normali): due vetrini della stessa paziente (ACROBAT, paziente 47 del set di validazione)",
+ "distretto": "Mammella",
+ "quesito": "massa mammaria",
+ "modalita": "Vetrini",
+ "difficolta": "Intermedio",
+ "anamnesi": "Pezzo operatorio di un carcinoma mammario primitivo. Due vetrini dello stesso tumore: ematossilina-eosina e immunoistochimica per il recettore degli estrogeni, scansione a 10×. Età e dati clinici non sono forniti dalla fonte.",
+ "domanda": "Confronta i due vetrini: cosa osservi e quale conclusione è corretta?",
+ "sezioni": [
+  {
+   "nome": "Ematossilina-eosina",
+   "domanda": "Vetrino 1 (ematossilina-eosina): cosa osservi?"
+  },
+  {
+   "nome": "Confronto con il recettore degli estrogeni",
+   "domanda": "Affianca il vetrino 2 (ER) al vetrino 1: cosa osservi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Quale conclusione è corretta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Nidi di cellule epiteliali grandi e atipiche, con nuclei pleomorfi e nucleoli evidenti",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0
+  },
+  {
+   "testo": "Al centro di molti nidi c'è materiale eosinofilo granulare con detriti nucleari (necrosi «comedo»)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "La necrosi centrale nei nidi è tipica delle lesioni di alto grado."
+  },
+  {
+   "testo": "Linfociti nello stroma attorno ai nidi",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0
+  },
+  {
+   "testo": "Cellule piccole e uniformi, con nuclei regolari e senza necrosi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Qui i nuclei sono grandi e pleomorfi e c'è necrosi: è una lesione di alto grado."
+  },
+  {
+   "testo": "Nelle cellule tumorali i nuclei sono blu: non c'è colorazione marrone",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Il recettore degli estrogeni si vede come colorazione marrone del nucleo; il blu è solo la controcolorazione."
+  },
+  {
+   "testo": "I dotti e i lobuli normali nello stesso vetrino hanno nuclei marrone intenso",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "L'epitelio mammario normale esprime il recettore: è un controllo positivo interno, che dimostra che la reazione ha funzionato."
+  },
+  {
+   "testo": "La maggior parte dei nuclei tumorali è marrone intenso",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1
+  },
+  {
+   "testo": "La colorazione marrone è nel citoplasma e nella membrana delle cellule tumorali",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La colorazione di membrana è quella di HER2; il recettore degli estrogeni è nucleare."
+  },
+  {
+   "testo": "Carcinoma mammario di alto grado negativo per il recettore degli estrogeni, con controllo interno positivo",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 2
+  },
+  {
+   "testo": "Carcinoma mammario positivo per il recettore degli estrogeni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "I nuclei marroni sono quelli dell'epitelio normale, non del tumore."
+  },
+  {
+   "testo": "Colorazione non valutabile, da ripetere",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Il controllo interno (epitelio normale) è fortemente positivo: la reazione è valida."
+  },
+  {
+   "testo": "Tumore triplo negativo: lo si può affermare da questi due vetrini",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Per dire «triplo negativo» servono anche il recettore del progesterone e HER2, che qui non ci sono."
+  }
+ ],
+ "spiegazione": "Il recettore degli estrogeni (ER) è il primo marcatore che si valuta in ogni carcinoma mammario, perché indica se il tumore risponderà alla terapia ormonale. Si legge sui nuclei delle cellule tumorali: si stima la percentuale di nuclei marroni e l'intensità (le linee guida ASCO/CAP considerano positivo un tumore con almeno l'1% di nuclei colorati, e «a bassa espressione» quello tra 1 e 10%). Un risultato negativo vale solo se il controllo funziona: l'epitelio di dotti e lobuli normali esprime il recettore in modo eterogeneo e fa da controllo interno, come in questo vetrino, dove i lobuli normali sono marrone intenso e i nidi tumorali restano blu. L'ematossilina-eosina mostra una lesione di alto grado, con nuclei pleomorfi e necrosi centrale nei nidi: un aspetto frequente nei tumori ER negativi. Per definire il sottotipo (per esempio triplo negativo o HER2 positivo) servono anche il recettore del progesterone e HER2, che in questo caso non sono disponibili.\nUsa il pulsante «Affianca» del visualizzatore per vedere i due vetrini uno accanto all'altro.",
+ "regola": "ER si legge sui nuclei del tumore; prima di dire «negativo» cerca il controllo interno positivo nell'epitelio normale.",
+ "fonte": {
+  "archivio": "ACROBAT (AutomatiC Registration Of Breast cAncer Tissue), Karolinska Institutet, tramite Swedish National Data Service",
+  "collezione": "ACROBAT, set di validazione",
+  "soggetto": "47",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Rantalainen M, Hartman J. ACROBAT – a multi-stain breast cancer histological whole-slide-image data set from routine diagnostics for computational pathology (2023), Karolinska Institutet, doi:10.48723/w728-p041; descritto in Weitz P. et al., Sci Data 10:562 (2023). Metadati di scansione tolti da radio-quiz.it (prepara_vetrino.py); tessere non modificate.",
+  "url": "https://doi.org/10.48723/w728-p041"
+ },
+ "rassegna": [
+  {
+   "caso": "caso-tcia-186",
+   "testo": "Stesso tipo di confronto con il Ki-67 (un'altra paziente)"
+  }
+ ],
+ "zona_vetrino": {
+  "i": 0,
+  "r": [
+   12600,
+   10100,
+   21200,
+   18300
+  ],
+  "domanda": true,
+  "nota": "Nidi tumorali di alto grado con necrosi centrale, nello stroma fibroso con linfociti"
+ },
+ "localizza": true,
+ "nota_docente": "Da controllare dal docente: la lettura del recettore degli estrogeni (tumore negativo, epitelio normale fortemente positivo) e la natura dei nidi con necrosi comedo (componente infiltrante o in situ di alto grado) sono una valutazione visiva di Claude, non un dato della fonte: serve un patologo.\nCaso creato il 04/12/2026 dal dataset ACROBAT (Karolinska Institutet, CC BY 4.0), set di validazione, paziente 47: 47_HE_val.tif (23552×21504 px) e 47_ER_val.tif (45056×19712 px), Hamamatsu a 10× (circa 0,91 µm/px), scaricati dal file valid.zip con richieste parziali e preparati con strumenti/prepara_vetrino.py. La fonte non fornisce età, istotipo, grado, PR né HER2: non sono stati inventati. Nel vetrino 2 la sezione è orientata in modo diverso rispetto al vetrino 1; sulla sinistra ci sono frammenti di tessuto di controllo. Zona del reperto sul vetrino 1: x 12600-21200, y 10100-18300.",
+ "id": "caso-tcia-187",
+ "visibile": true,
+ "aggiornato": "2026-12-04 19:30"
+}

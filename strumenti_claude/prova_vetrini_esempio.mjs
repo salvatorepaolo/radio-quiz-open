@@ -42,6 +42,16 @@ try {
   // il primo resta lo zip scaricabile
   await p.goto(B + '/client/index.html'); await p.waitForSelector('#cl-esempio-box:not([hidden])');
   esito(await p.$eval('#cl-esempio-formato', (s) => s.value === 'zip') && !(await p.$eval('#cl-esempio-vetrino-scarica', (a) => a.hidden)), 'scelta iniziale: il vetrino zip (aorta), con il link per scaricarlo');
+  // un secondo vetrino di esempio accanto a quello aperto (menu «⧉ Affianca un vetrino…» → «Vetrini di esempio»): stesso
+  // vetrino CMU-1 acquisito da due scanner (Hamamatsu NDPI e Hamamatsu VMS)
+  await p.selectOption('#cl-esempio-formato', 'hamamatsu-ndpi'); await p.click('#cl-esempio-vetrino');
+  await p.waitForFunction(() => window.__dbg?.VT?.viewer?.world?.getItemCount() === 1, null, { timeout: 90000 });
+  const opz = await p.$$eval('.vt-affianca option', (o) => o.map((x) => x.value));
+  esito(opz.includes('es:hamamatsu-vms') && opz.includes('es:argos-avs'), 'affianca: i vetrini di esempio nel menu del vetrino aperto', `${opz.length - 1} voci`);
+  await p.selectOption('.vt-affianca', 'es:hamamatsu-vms');
+  const due = await p.waitForFunction(() => document.querySelectorAll('.vt-pane').length === 2, null, { timeout: 90000 }).then(() => true, () => false);
+  const tit = await p.$$eval('.vt-pane-tit', (e) => e.map((x) => x.textContent));
+  esito(due && /Hamamatsu NDPI/.test(tit[0]) && /Hamamatsu VMS/.test(tit[1] || ''), 'affianca: il vetrino di esempio si apre accanto, con il nome del formato', tit.join(' | '));
 } catch (e) { esito(false, 'prova interrotta', e.message.split('\n')[0]); }
 esito(!err.length, 'nessun errore JavaScript', err.slice(0, 3).join(' | '));
 console.log(`\n${ok} superati, ${ko} non superati`);

@@ -540,7 +540,7 @@ const scarica = (blob, nome) => { const a = document.createElement('a'); a.href 
 // onChiave(canvas, info) → numero di immagini chiave: 📸 e tasto K (anche dal ritaglio); onReferto(): 📝 apre il referto;
 // onMisure(frasi): tasto I e «Misure nel referto»; credito: archivio, collezione e licenza (didascalie del ritaglio)
 export async function apriVetrino(box, V, { OSD, conPaziente = false, client = true, tr = null, tutti = null, indice = 0, lento = false, dicomParser = globalThis.dicomParser,
-  onChiave = null, onReferto = null, onMisure = null, credito = '', conTasti = null } = {}) {
+  onChiave = null, onReferto = null, onMisure = null, credito = '', conTasti = null, esempi = null, onEsempio = null } = {}) {
   const A = await import('./vetrini-ann.js');
   if (!tr) { const t = await import('./i18n.js').then((m) => m.tr, () => null); tr = (s) => (t && t(s)) ?? s; }
   const altri = (tutti || []).map((v, k) => [v, k]).filter(([, k]) => k !== indice);
@@ -555,7 +555,7 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
       <button type="button" class="vt-ritaglia" title="${tr('Ritaglia: trascina un rettangolo sulla zona e salvala in JPEG o PNG, anche alla risoluzione piena della scansione')} (X)">✂ ${tr('Ritaglia')}</button>
       ${onChiave ? `<button type="button" class="vt-chiave" title="${tr('Immagine chiave: la vista con annotazioni e barra di scala, per il referto')} (K)">📸 ${tr('Chiave')}<b class="vt-chiave-n"></b></button>` : ''}
       ${onReferto ? `<button type="button" class="vt-referto" title="${tr('Apri il referto')}">📝 ${tr('Referto')}</button>` : ''}
-      ${altri.length ? `<select class="vt-affianca" title="${tr('Mostra un secondo vetrino accanto, sincronizzato')}"><option value="">⧉ ${tr('Affianca un vetrino…')}</option>${altri.map(([v, k]) => `<option value="${k}">${esc(v.descrizione || tr('Vetrino') + ' ' + (k + 1))}</option>`).join('')}</select>` : ''}
+      ${altri.length || (esempi?.length && onEsempio) ? `<select class="vt-affianca" title="${tr('Mostra un secondo vetrino accanto, sincronizzato')}"><option value="">⧉ ${tr('Affianca un vetrino…')}</option>${altri.length ? `<optgroup class="vt-aff-aperti" label="${tr('Vetrini aperti')}">${altri.map(([v, k]) => `<option value="${k}">${esc(v.descrizione || tr('Vetrino') + ' ' + (k + 1))}</option>`).join('')}</optgroup>` : ''}${esempi?.length && onEsempio ? `<optgroup label="${tr('Vetrini di esempio (dal sito)')}">${esempi.map((e) => `<option value="es:${esc(e.id)}">${esc(e.formato)}${e.nota ? ' · ' + esc(e.nota) : ''}</option>`).join('')}</optgroup>` : ''}</select>` : ''}
       ${client && V.panoramica ? `<button type="button" class="vt-panoramica" title="${tr('Panoramica del vetrino')}">🗺 ${tr('Panoramica')}</button>` : ''}
       ${client && V.etichetta ? `<button type="button" class="vt-etichetta" title="${tr('Etichetta del vetrino (può contenere i dati del paziente)')}">🏷 ${tr('Etichetta')}</button>` : ''}
       <span class="vt-info muted small"></span></div>
@@ -591,7 +591,8 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
     corpo.append(el);
     const P = { V: Vp, el, svg: el.querySelector('.vt-misure'), sp: Vp.sp ? Vp.sp[1] * 1000 : null, ann: A.caricaAnn(Vp),
       stato: { z: Math.max(0, Vp.piani.indexOf(0)), gen: 0, colore: { lum: 0, con: 1, gam: 1, modo: 'rgb' }, lento, inMoto: false, rinviate: new Set(), lOk: 99, chiave() { return `${this.z}.${this.gen}`; } } };
-    el.querySelector('.vt-pane-tit').textContent = Vp.descrizione || '';
+    // i vetrini preparati per il sito si chiamano tutti «vetrino»: nel titolo del pannello il formato dice di più
+    el.querySelector('.vt-pane-tit').textContent = /^vetrino$/i.test(Vp.descrizione || '') && Vp.formato ? Vp.formato : Vp.descrizione || '';
     await stimaCanali(Vp); await stimaSfondo(Vp);
     P.viewer = OSD({ element: el.querySelector('.vt-osd'), tileSources: sorgente(OSD, Vp, P.stato), drawer: 'canvas', showNavigationControl: false, showNavigator: true, navigatorPosition: 'BOTTOM_RIGHT',
       // blendTime: la versione nitida compare in dissolvenza sopra quella sfocata invece che a scatti. minPixelRatio resta 0,5
@@ -1037,7 +1038,23 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
   if ($('.vt-chiave')) $('.vt-chiave').onclick = chiave;
   if ($('.vt-referto')) $('.vt-referto').onclick = () => onReferto();
   if ($('.vt-al-referto')) $('.vt-al-referto').onclick = misureAlReferto;
-  const sel = $('.vt-affianca'); if (sel) sel.onchange = () => affianca(sel.value).catch((e) => { $('.vt-aiuto').textContent = e.message; });
+  // un vetrino di esempio dal sito accanto a quello aperto (client): si scarica a pezzi come gli altri esempi, entra tra i
+  // vetrini aperti e si affianca (per confrontare scanner diversi, anche con «Colori uniformi» su uno dei due)
+  const sel = $('.vt-affianca'); if (sel) sel.onchange = async () => {
+    let k = sel.value;
+    try {
+      if (k.startsWith('es:')) {
+        sel.disabled = true; $('.vt-aiuto').textContent = tr('Apro il vetrino di esempio…');
+        const n = await onEsempio(k.slice(3)); if (n == null || !tutti?.[n]) throw new Error(tr('vetrino di esempio non disponibile'));
+        k = String(n); $('.vt-aiuto').textContent = '';
+        let g = sel.querySelector('.vt-aff-aperti'); if (!g) { g = document.createElement('optgroup'); g.className = 'vt-aff-aperti'; g.label = tr('Vetrini aperti'); sel.insertBefore(g, sel.children[1] || null); }
+        if (!g.querySelector(`option[value="${k}"]`)) { const o = document.createElement('option'); o.value = k; o.textContent = tutti[n].formato || tutti[n].descrizione || tr('Vetrino') + ' ' + (n + 1); g.append(o); }
+        sel.value = k;
+      }
+      await affianca(k);
+    } catch (e) { $('.vt-aiuto').textContent = e.message; sel.value = ''; }
+    finally { sel.disabled = false; }
+  };
   box.querySelectorAll('.vt-s').forEach((b) => { b.onclick = () => scegli(b.dataset.s); });
   const annulla = () => { const P = attivo; if (inCorso) { inCorso = null; disegna(P); return; } if (P.ann.length) { P.ann.pop(); salva(P); disegna(P); riepilogo(); } };
   $('.vt-annulla').onclick = annulla;

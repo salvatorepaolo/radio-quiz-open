@@ -123,3 +123,6 @@ piattaforma-quiz/onprem/.env
 /strumenti_claude/lidc/*.log
 /strumenti_claude/prova_lesioni/casi/
 /strumenti_claude/tmp_prove/
+
+# 4/12 sorgenti scaricate per preparare i nuovi casi (grandi, solo sul Mac)
+/strumenti_claude/fonti_casi/

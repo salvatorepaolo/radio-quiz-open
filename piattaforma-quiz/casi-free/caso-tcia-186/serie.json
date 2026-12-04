@@ -1,0 +1,22 @@
+[
+ {
+  "descrizione": "Vetrino 1 · ematossilina-eosina · mammella, pezzo operatorio (10×)",
+  "tipo": "vetrino",
+  "files": [
+   "serie/vetrino_0/vetrino.tif"
+  ],
+  "dimensioni": [
+   56279620
+  ]
+ },
+ {
+  "descrizione": "Vetrino 2 · immunoistochimica Ki-67 · stesso tumore (10×)",
+  "tipo": "vetrino",
+  "files": [
+   "serie/vetrino_1/vetrino.tif"
+  ],
+  "dimensioni": [
+   60639686
+  ]
+ }
+]
