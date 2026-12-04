@@ -343,13 +343,16 @@ export async function vetriniTiff(f) {
   voci.sort((a, b) => b.W - a.W);
   for (const v of voci) {
     let L = livelli.find((x) => Math.abs(x.W - v.W) <= 1 && Math.abs(x.H - v.H) <= 1 && x.tw === v.tw && x.th === v.th);
-    if (!L) { L = { W: v.W, H: v.H, tw: v.tw, th: v.th, tipo: 'VOLUME', voci: new Map(), zPresenti: new Set([0]), nCanali: 0 }; livelli.push(L); }
-    else if (v.spp !== 1) continue;
-    const c = L.nCanali++;
+    if (!L) { L = { W: v.W, H: v.H, tw: v.tw, th: v.th, tipo: 'VOLUME', voci: new Map(), zPresenti: new Set([0]), nCanali: 0, nPiani: 0 }; livelli.push(L); }
+    // stessa dimensione e a colori: un altro piano focale (ARGOS AVS «Stacked»: una piramide intera per piano, nell'ordine
+    // del file); prima si teneva solo il primo
+    let z = 0, c = 0;
+    if (v.spp !== 1) { z = L.nPiani++; L.nCanali = 1; L.zPresenti.add(z); }
+    else c = L.nCanali++;
     if (c >= 8) continue;
     const nx = Math.ceil(v.W / v.tw), ny = Math.ceil(v.H / v.th);
     // tessere vuote (0 byte: zone non acquisite, es. Philips TIFF): niente voce, resta lo sfondo
-    for (let k = 0; k < Math.min(v.n, nx * ny); k++) if (!v.indice || v.indice[k][1] > v.indice[k][0]) L.voci.set(`${k % nx},${Math.floor(k / nx)},0,${c}`, [v, k]);
+    for (let k = 0; k < Math.min(v.n, nx * ny); k++) if (!v.indice || v.indice[k][1] > v.indice[k][0]) L.voci.set(`${k % nx},${Math.floor(k / nx)},${z},${c}`, [v, k]);
   }
   const L0 = livelli[0], P0 = voci[0], mono = P0.spp === 1;
   const nc = Math.max(1, L0.nCanali);
@@ -368,7 +371,8 @@ export async function vetriniTiff(f) {
         if (!L.voci.has(`${a},${b},0,0`)) continue; const p = L.pos.get(`${a},${b}`); if (p[0] < x0 + w && p[0] + L.tw > x0 && p[1] < y0 + h && p[1] + L.th > y0) o.push([a, b]); } return o; };
     }
   }
-  for (const L of livelli) { L.ds = L0.W / L.W; L.zLista = [0]; }
+  for (const L of livelli) { L.ds = L0.W / L.W; L.zLista = [...L.zPresenti].sort((a, b) => a - b); }
+  const nPiani = Math.max(1, ...livelli.map((L) => L.nPiani || 1));
   // Ventana BIF: le immagini della fotocamera (frame) si sovrappongono di qualche pixel (TileJointInfo nell'XMP del livello 0);
   // nel livello pieno ogni tessera va spostata della somma delle sovrapposizioni alla sua sinistra e sopra (XMP oltre 64 kB:
   // si legge qui, non con l'IFD)
@@ -384,7 +388,7 @@ export async function vetriniTiff(f) {
   const formato = argos ? 'ARGOS AVS' : ndpi ? 'Hamamatsu NDPI' : /aperio/i.test(desc(T.ifd[0])) ? 'Aperio SVS' : /<OME/i.test(desc(T.ifd[0])) ? 'OME-TIFF' : /Philips/i.test(desc(T.ifd[0]) + testoTag(T.ifd[0], 305)) ? 'Philips TIFF'
     : /leica|<scn/i.test(desc(T.ifd[0])) ? 'Leica SCN' : /iScan|Ventana/i.test(testoTag(T.ifd[0], 700) + desc(T.ifd[0])) ? 'Ventana BIF' : ovTrestle || /MedScan/.test(testoTag(T.ifd[0], 305)) ? 'Trestle TIFF' : 'TIFF';
   const bg = /Background Color\s*=\s*([0-9A-F]{6})/i.exec(desc(T.ifd[0]))?.[1];   // Trestle: colore delle zone non acquisite (come OpenSlide)
-  return [{ W: L0.W, H: L0.H, sp: um ? [um / 1000, um / 1000] : null, serie: `${f.percorso || f.name}|${f.size}`, livelli, piani: [0], canali, mono, bitsSt: P0.bitsSt, sfondo: bg ? '#' + bg : undefined,
+  return [{ W: L0.W, H: L0.H, sp: um ? [um / 1000, um / 1000] : null, serie: `${f.percorso || f.name}|${f.size}`, livelli, piani: [...Array(nPiani).keys()], canali, mono, bitsSt: P0.bitsSt, sfondo: bg ? '#' + bg : undefined,
     descrizione: nome, formato, etichetta: await accessoria(argos ? strisce[1] : tutti.find(eEtichetta)), panoramica: await accessoria(argos ? strisce[0] : scn ? (scn.macro != null ? T.ifd[scn.macro] : null) : tutti.find(ePanoramica)), studio: `${f.percorso || f.name}|${f.size}` }];
 }
 

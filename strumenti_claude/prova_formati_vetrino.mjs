@@ -19,7 +19,7 @@ const CASI = [
   ['Leica SCN', 'Leica/Leica-1.scn', true], ['Zeiss CZI (JPEG XR, anteprima)', 'Zeiss/Zeiss-5-SlidePreview-JXR.czi', true], ['Zeiss CZI (Zstandard)', 'Zeiss/Zeiss-5-SlidePreview-Zstd0.czi', true],
   ['Philips iSyntax', 'Philips-iSyntax/testslide.isyntax', true], ['Olympus VSI', 'Olympus/OS-2.vsi', false],
   ['Zeiss CZI (JPEG XR, mosaico)', 'Zeiss/Zeiss-5-JXR.czi', true], ['Zeiss CZI (non compresso)', 'Zeiss/Zeiss-5-Flat.czi', true], ['3DHISTECH MRXS', 'Mirax/CMU-1-Saved-1_16.mrxs', true], ['3DHISTECH MRXS (completo)', 'Mirax-pieno/CMU-1.mrxs', true], ['Leica SCN fluorescenza', 'Leica/Leica-Fluorescence-1.scn', true], ['Huron TIFF', 'Huron/Huron-1.tif', false],
-  ['Argos AVS', 'Argos/Argos-1.avs', true], ['Trestle TIFF', 'Trestle/CMU-1.tif', false], ['Hamamatsu VMS', 'Hamamatsu-vms/CMU-1-40x - 2010-01-12 13.24.05.vms', true],
+  ['Argos AVS', 'Argos/Argos-1.avs', true], ['Argos AVS (piani focali)', 'Argos/Argos-1-Stacked.avs', true], ['Trestle TIFF', 'Trestle/CMU-1.tif', false], ['Hamamatsu VMS', 'Hamamatsu-vms/CMU-1-40x - 2010-01-12 13.24.05.vms', true],
 ].filter(([n, f]) => !process.argv[2] || new RegExp(process.argv[2], 'i').test(n + f));
 try {
   for (const [nome, rel, cal] of CASI) {

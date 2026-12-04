@@ -426,7 +426,75 @@ async function miniaturaDa(V, lato) {
 const MAX_LATO = 12000, MAX_PIXEL = 16e6;   // canvas che tutti i browser (anche Safari su iPad) sanno creare e salvare
 
 // ---------------------------------------------------------------- colore: luminosità, contrasto, gamma, ematossilina / DAB
-const neutro = (c) => !c || (c.lum === 0 && c.con === 1 && c.gam === 1 && c.modo === 'rgb');
+const neutro = (c) => !c || (c.lum === 0 && c.con === 1 && c.gam === 1 && c.modo === 'rgb' && !c.norm);
+// normalizzazione della colorazione ematossilina-eosina (Macenko et al., ISBI 2009): dalla vista d'insieme del vetrino si
+// stimano i due vettori di colore (ematossilina, eosina) e la concentrazione massima di ciascuna; ogni pixel si scompone e si
+// ricompone con i vettori e le concentrazioni di riferimento dell'articolo. Serve a confrontare vetrini di scanner e
+// laboratori diversi: è una stima visiva (vale per l'ematossilina-eosina, non per le immunoistochimiche né per la fluorescenza)
+const MAC_RIF = { HE: [[0.5626, 0.2159], [0.7201, 0.8012], [0.4062, 0.5581]], max: [1.9705, 1.0308] };
+function autovettori3(A) {   // Jacobi per una matrice simmetrica 3×3: [valori, vettori (colonne)]
+  const a = A.map((r) => [...r]), v = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (let it = 0; it < 60; it++) {
+    let p = 0, q = 1; for (const [i, j] of [[0, 1], [0, 2], [1, 2]]) if (Math.abs(a[i][j]) > Math.abs(a[p][q])) { p = i; q = j; }
+    if (Math.abs(a[p][q]) < 1e-12) break;
+    const th = 0.5 * Math.atan2(2 * a[p][q], a[q][q] - a[p][p]), c = Math.cos(th), s = Math.sin(th);
+    for (let k = 0; k < 3; k++) { const x = a[k][p], y = a[k][q]; a[k][p] = c * x - s * y; a[k][q] = s * x + c * y; }
+    for (let k = 0; k < 3; k++) { const x = a[p][k], y = a[q][k]; a[p][k] = c * x - s * y; a[q][k] = s * x + c * y; }
+    for (let k = 0; k < 3; k++) { const x = v[k][p], y = v[k][q]; v[k][p] = c * x - s * y; v[k][q] = s * x + c * y; }
+  }
+  return [[a[0][0], a[1][1], a[2][2]], v];
+}
+const percentile = (arr, p) => { const s = Float32Array.from(arr).sort(); return s[Math.min(s.length - 1, Math.max(0, Math.round((p / 100) * (s.length - 1))))]; };
+// d: pixel RGBA della vista d'insieme. null se il tessuto è troppo poco o i colori non sembrano un'ematossilina-eosina
+function stimaMacenko(d, fondo = null) {   // fondo: [r, g, b] del riempimento delle zone senza tessere, da ignorare
+  // luce di fondo (vetro senza tessuto): beige negli Hamamatsu, lilla negli Argos. Si stima dal 20% dei pixel più chiari e diventa
+  // il bianco: così anche il fondo esce uniforme (con 255 fisso il vetro beige contava come colorazione e diventava viola)
+  if (fondo) { const e = []; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - fondo[0]) + Math.abs(d[i + 1] - fondo[1]) + Math.abs(d[i + 2] - fondo[2]) > 9) e.push(d[i], d[i + 1], d[i + 2], 255); d = Uint8ClampedArray.from(e); }
+  if (d.length < 4000) return null;
+  const lum = new Uint16Array(d.length / 4); for (let i = 0, j = 0; i < d.length; i += 4, j++) lum[j] = d[i] + d[i + 1] + d[i + 2];
+  const soglia = percentile(lum, 80), Io = [0, 0, 0]; let nIo = 0;
+  for (let i = 0, j = 0; i < d.length; i += 4, j++) if (lum[j] >= soglia) { Io[0] += d[i]; Io[1] += d[i + 1]; Io[2] += d[i + 2]; nIo++; }
+  for (let k = 0; k < 3; k++) Io[k] = Math.min(255, Math.max(150, Io[k] / Math.max(1, nIo)));
+  const LUT = Io.map((io) => { const o = new Float32Array(256); for (let i = 0; i < 256; i++) o[i] = Math.max(0, -Math.log((i + 1) / (io + 1))); return o; });
+  const od = [];
+  for (let i = 0; i < d.length; i += 4) { const r = LUT[0][d[i]], g = LUT[1][d[i + 1]], b = LUT[2][d[i + 2]]; if (r > 0.15 && g > 0.15 && b > 0.15 && r + g + b < 6) od.push(r, g, b); }
+  const n = od.length / 3; if (n < 500) return null;
+  const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], m = [0, 0, 0];
+  for (let i = 0; i < od.length; i += 3) for (let a = 0; a < 3; a++) m[a] += od[i + a] / n;
+  for (let i = 0; i < od.length; i += 3) for (let a = 0; a < 3; a++) for (let b = a; b < 3; b++) C[a][b] += (od[i + a] - m[a]) * (od[i + b] - m[b]) / n;
+  C[1][0] = C[0][1]; C[2][0] = C[0][2]; C[2][1] = C[1][2];
+  const [val, vec] = autovettori3(C), ord = [0, 1, 2].sort((x, y) => val[y] - val[x]);
+  let e1 = ord.slice(0, 1).map((k) => [vec[0][k], vec[1][k], vec[2][k]])[0], e2 = [vec[0][ord[1]], vec[1][ord[1]], vec[2][ord[1]]];
+  if (e1[0] + e1[1] + e1[2] < 0) e1 = e1.map((x) => -x); if (e2[0] + e2[1] + e2[2] < 0) e2 = e2.map((x) => -x);
+  const ang = new Float32Array(n);
+  for (let i = 0, j = 0; i < od.length; i += 3, j++) ang[j] = Math.atan2(od[i] * e2[0] + od[i + 1] * e2[1] + od[i + 2] * e2[2], od[i] * e1[0] + od[i + 1] * e1[1] + od[i + 2] * e1[2]);
+  const amin = percentile(ang, 1), amax = percentile(ang, 99);
+  const vm = e1.map((x, k) => x * Math.cos(amin) + e2[k] * Math.sin(amin)), vM = e1.map((x, k) => x * Math.cos(amax) + e2[k] * Math.sin(amax));
+  const [h, e] = vm[0] > vM[0] ? [vm, vM] : [vM, vm];   // ematossilina: più assorbimento del rosso
+  const nn = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }, H = nn(h), E = nn(e);
+  if (H.some((x) => x < 0) || E.some((x) => x < 0)) return null;
+  // solo ematossilina-eosina: vettori entro 25° (ematossilina) e 30° (eosina) da quelli di Ruifrok e Johnston. Fuori, per
+  // esempio, un tricromico (Ventana di esempio, eosina a 38°) o un'immunoistochimica (Olympus di esempio, 38° e 44°)
+  const angolo = (u, w) => (Math.acos(Math.min(1, u[0] * w[0] + u[1] * w[1] + u[2] * w[2])) * 180) / Math.PI;
+  if (angolo(H, [0.644, 0.717, 0.267]) > 25 || angolo(E, [0.0717, 0.9887, 0.1162]) > 30) return null;
+  // pseudo-inversa 2×3 di [H E]
+  const a = H[0] * H[0] + H[1] * H[1] + H[2] * H[2], b = H[0] * E[0] + H[1] * E[1] + H[2] * E[2], c = E[0] * E[0] + E[1] * E[1] + E[2] * E[2], det = a * c - b * b;
+  if (Math.abs(det) < 1e-6) return null;
+  const P = [[0, 1, 2].map((k) => (c * H[k] - b * E[k]) / det), [0, 1, 2].map((k) => (a * E[k] - b * H[k]) / det)];
+  const c1 = new Float32Array(n), c2 = new Float32Array(n);
+  for (let i = 0, j = 0; i < od.length; i += 3, j++) { c1[j] = P[0][0] * od[i] + P[0][1] * od[i + 1] + P[0][2] * od[i + 2]; c2[j] = P[1][0] * od[i] + P[1][1] * od[i + 1] + P[1][2] * od[i + 2]; }
+  const max = [percentile(c1, 99), percentile(c2, 99)]; if (!(max[0] > 0.05 && max[1] > 0.05)) return null;
+  return { P, k: [MAC_RIF.max[0] / max[0], MAC_RIF.max[1] / max[1]], H, E, LUT, Io };
+}
+function normalizza(d, M) {
+  const P = M.P, R = MAC_RIF.HE, k0 = M.k[0], k1 = M.k[1], [L0, L1, L2] = M.LUT;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = L0[d[i]], g = L1[d[i + 1]], b = L2[d[i + 2]];
+    const c1 = Math.max(0, P[0][0] * r + P[0][1] * g + P[0][2] * b) * k0, c2 = Math.max(0, P[1][0] * r + P[1][1] * g + P[1][2] * b) * k1;
+    d[i] = 256 * Math.exp(-(R[0][0] * c1 + R[0][1] * c2)) - 1; d[i + 1] = 256 * Math.exp(-(R[1][0] * c1 + R[1][1] * c2)) - 1; d[i + 2] = 256 * Math.exp(-(R[2][0] * c1 + R[2][1] * c2)) - 1;
+  }
+}
+
 // vettori di colore di ematossilina e DAB (Ruifrok e Johnston, Anal Quant Cytol Histol 2001), terzo vettore ortogonale;
 // densità ottica OD = −log10(I/255); concentrazioni C = OD · M⁻¹ (righe di M: i tre vettori)
 const HDAB = (() => {
@@ -440,6 +508,7 @@ const HDAB = (() => {
 function applicaColore(g, w, h, c, mono) {
   const img = g.getImageData(0, 0, w, h), d = img.data, lut = new Uint8ClampedArray(256);
   for (let i = 0; i < 256; i++) { let v = (i / 255 - 0.5) * c.con + 0.5 + c.lum / 100; v = Math.min(1, Math.max(0, v)); lut[i] = Math.round(255 * v ** (1 / c.gam)); }
+  if (!mono && c.norm && c.macenko) normalizza(d, c.macenko);
   if (!mono && c.modo !== 'rgb') {   // solo ematossilina (blu) o solo DAB (marrone), ricostruiti dalla loro concentrazione
     const k = c.modo === 'H' ? 0 : 1, OD = HDAB.od, I = HDAB.inv, s = HDAB.colori[k];
     for (let i = 0; i < d.length; i += 4) {
@@ -501,6 +570,7 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
       <label>${tr('Contrasto')} <input type="range" class="vt-con" min="0.4" max="2.5" step="0.05" value="1"></label>
       <label>${tr('Gamma')} <input type="range" class="vt-gam" min="0.4" max="2.5" step="0.05" value="1"></label>
       <label class="vt-modo-l">${tr('Colorazioni')} <select class="vt-modo"><option value="rgb">${tr('tutte (originale)')}</option><option value="H">${tr('solo ematossilina (nuclei)')}</option><option value="DAB">${tr('solo DAB (marrone, immunoistochimica)')}</option></select></label>
+      ${V.mono ? '' : `<label class="vt-norm-l" title="${tr('Stessi colori di riferimento per vetrini di scanner e laboratori diversi (metodo di Macenko, per l\'ematossilina-eosina)')}"><input type="checkbox" class="vt-norm"> ${tr('Colori uniformi (H&E)')}</label>`}
       <button type="button" class="vt-col-zero">${tr('Ripristina')}</button><span class="muted small vt-col-nota"></span></div>
     ${V.piani.length > 1 ? `<div class="vt-piani"><label>${tr('Piano focale')} <input type="range" class="vt-z" min="0" max="${V.piani.length - 1}" step="1" value="${Math.max(0, V.piani.indexOf(0))}"></label> <b class="vt-z-et"></b> <span class="muted small">(${tr('tasti')} PagSu / PagGiù)</span></div>` : ''}
     ${V.mono && V.canali.length > 1 ? `<div class="vt-canali">${V.canali.map((c, i) => `<label class="vt-canale" style="--c:rgb(${c.colore.join(',')})"><input type="checkbox" data-c="${i}" checked> ${esc(c.nome || tr('Canale') + ' ' + c.id)} <input type="range" data-g="${i}" min="0.25" max="6" step="0.25" value="1" title="${tr('Luminosità')}"></label>`).join('')}</div>` : ''}
@@ -584,7 +654,13 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
     if (strumento === 'scelta') { const c = chiesta; chiesta = null; scegli('scelta'); c?.cb([Math.round(q[0]), Math.round(q[1])], indiceDi(P)); return; }
     if (strumento === 'zona') { inCorso = { P, a: { t: 'zona', p: [q, q] } }; disegna(P); return; }
     if (strumento === 'punto') { aggiungi(P, { t: 'punto', p: [q] }); return; }
-    if (strumento === 'hpf') { const d = +$('.vt-hpf-d').value, r = P.sp ? (d * 1000) / 2 / P.sp : 100; aggiungi(P, { t: 'hpf', c: q, rx: r, ry: r }); return; }
+    if (strumento === 'hpf') {
+      const d = +$('.vt-hpf-d').value, r = P.sp ? (d * 1000) / 2 / P.sp : 100; aggiungi(P, { t: 'hpf', c: q, rx: r, ry: r });
+      // sul telefono il campo (0,55 mm) è più grande dello schermo già a 20×: la vista si allarga fino a mostrarlo intero
+      const el = P.viewer.container, lato = Math.min(el.clientWidth, el.clientHeight), vp = P.viewer.viewport;
+      if (2 * r * P.izoom() > 0.92 * lato) { vp.zoomTo(vp.imageToViewportZoom((0.8 * lato) / (2 * r))); vp.panTo(vp.imageToViewportCoordinates(q[0], q[1])); avvisoIngr(tr('Campo HPF più grande dello schermo: vista ridotta per vederlo intero.')); }
+      return;
+    }
     if (strumento === 'poligono') {
       if (inCorso?.P === P) {   // vertice in più, o chiusura sul primo punto
         const s0 = aSch(P, inCorso.a.p[0]), s = aSch(P, q);
@@ -757,7 +833,7 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
   }
   function attiva(P) {
     if (attivo === P) return; attivo = P; pannelli.forEach((x) => x.el.classList.toggle('attivo', x === P && pannelli.length > 1));
-    const c = P.stato.colore; $('.vt-lum').value = c.lum; $('.vt-con').value = c.con; $('.vt-gam').value = c.gam; $('.vt-modo').value = c.modo;
+    const c = P.stato.colore; $('.vt-lum').value = c.lum; $('.vt-con').value = c.con; $('.vt-gam').value = c.gam; $('.vt-modo').value = c.modo; if ($('.vt-norm')) { $('.vt-norm').checked = !!c.norm; $('.vt-norm-l').hidden = P.V.mono; }
     $('.vt-modo-l').hidden = P.V.mono; aggiornaIngr(); riepilogo();
   }
   async function affianca(k) {
@@ -939,9 +1015,23 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
   const fsCambio = () => { $('.vt-intero').classList.toggle('on', !!(document.fullscreenElement || document.webkitFullscreenElement)); setTimeout(() => pannelli.forEach((P) => { P.viewer.forceResize?.(); disegna(P); }), 100); };
   document.addEventListener('fullscreenchange', fsCambio); document.addEventListener('webkitfullscreenchange', fsCambio);
   $('.vt-colore-b').onclick = () => { const p = $('.vt-colore'); p.hidden = !p.hidden; $('.vt-colore-b').classList.toggle('on', !p.hidden); $('.vt-colore-b').setAttribute('aria-expanded', String(!p.hidden)); };
-  const colore = () => { const c = attivo.stato.colore; c.lum = +$('.vt-lum').value; c.con = +$('.vt-con').value; c.gam = +$('.vt-gam').value; c.modo = $('.vt-modo').value; $('.vt-col-nota').textContent = c.modo !== 'rgb' ? tr('separazione delle colorazioni (Ruifrok e Johnston): stima visiva, non una misura') : ''; attivo.rifai(); };
+  const colore = async () => {
+    const P = attivo, c = P.stato.colore; c.lum = +$('.vt-lum').value; c.con = +$('.vt-con').value; c.gam = +$('.vt-gam').value; c.modo = $('.vt-modo').value;
+    const nb = $('.vt-norm'), note = [];
+    c.norm = !!nb?.checked;
+    if (c.norm && !P.V.macenko) {   // una volta per vetrino, dalla vista d'insieme (lato lungo 2048 pixel) senza le regolazioni di colore
+      $('.vt-col-nota').textContent = tr('stima dei colori del vetrino…');
+      try { const f = Math.max(1, Math.max(P.V.W, P.V.H) / 2048), cv = await regione(P.V, { ...P.stato, colore: { lum: 0, con: 1, gam: 1, modo: 'rgb' } }, 0, 0, P.V.W, P.V.H, f); const g0 = document.createElement('canvas').getContext('2d'); g0.fillStyle = P.V.sfondo || '#f3f3f3'; g0.fillRect(0, 0, 1, 1); P.V.macenko = stimaMacenko(cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, [...g0.getImageData(0, 0, 1, 1).data.slice(0, 3)]) || 'no'; } catch { P.V.macenko = 'no'; }
+    }
+    if (c.norm && P.V.macenko === 'no') { c.norm = false; nb.checked = false; note.push(tr('colori non uniformabili: il vetrino non sembra un\'ematossilina-eosina o ha troppo poco tessuto')); }
+    c.macenko = P.V.macenko !== 'no' ? P.V.macenko : null;
+    if (c.norm) note.push(tr('colori uniformi (Macenko): stima visiva, non i colori veri del vetrino'));
+    if (c.modo !== 'rgb') note.push(tr('separazione delle colorazioni (Ruifrok e Johnston): stima visiva, non una misura'));
+    $('.vt-col-nota').textContent = note.join(' · ');
+    P.rifai();
+  };
   let tCol = 0; box.querySelectorAll('.vt-colore input, .vt-colore select').forEach((x) => { x.oninput = () => { clearTimeout(tCol); tCol = setTimeout(colore, 120); }; });
-  $('.vt-col-zero').onclick = () => { $('.vt-lum').value = 0; $('.vt-con').value = 1; $('.vt-gam').value = 1; $('.vt-modo').value = 'rgb'; colore(); };
+  $('.vt-col-zero').onclick = () => { $('.vt-lum').value = 0; $('.vt-con').value = 1; $('.vt-gam').value = 1; $('.vt-modo').value = 'rgb'; if ($('.vt-norm')) $('.vt-norm').checked = false; colore(); };
   $('.vt-foto').onclick = () => istantanea().catch((e) => { $('.vt-aiuto').textContent = tr('Istantanea non riuscita') + ': ' + e.message; });
   $('.vt-ritaglia').onclick = () => scegli('ritaglio');
   if ($('.vt-chiave')) $('.vt-chiave').onclick = chiave;

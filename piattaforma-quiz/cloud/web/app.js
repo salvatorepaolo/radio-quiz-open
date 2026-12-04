@@ -8050,6 +8050,9 @@ function titoloPrima(c, fatto = false) {
   const t = String(c?.titolo || c?.id || '');
   if (fatto || AUTORE || DOCENTE) return t;
   const k = t.indexOf(': '); if (k < 4) return t;
+  // vetrini: dopo «Vetrino:» c'è il problema clinico (nodulo tiroideo, massa renale), non la diagnosi; prima l'elenco mostrava
+  // per tutti solo «Vetrino»
+  if (/^vetrin[oi]\b|^slide\b/i.test(t)) return t;
   // la parte con l'esame: di solito prima dei due punti («TC addome: …»), a volte dopo («Donna di 38 anni con …: TC addome»)
   const esame = /^(🧪\s*SIMULATO\s*[–-]\s*)?(TC|RM|RX|PET|Ecograf|Mammograf|Angio|Coronarograf|Uro-TC|CEUS|Scintigraf|Risonanza|Radiograf|Tomosintesi|CT|MR[IA]?|X-ray|Ultrasound|Chest|Abdominal)/i;
   const prima = t.slice(0, k), dopo = t.slice(k + 2);
