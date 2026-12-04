@@ -2141,9 +2141,14 @@ async function volumeDa(k, pt, idx = P(k).idx) {
 // Secondo parere IA sul volume di un nodulo (1.272): se il modello dei noduli è già scaricato (⚙ Impostazioni del
 // visualizzatore), la rete MONAI gira su un riquadro di ~9 cm intorno al punto (noduli-client.js, secondoParere) e la
 // sua stima si confronta con il contorno geometrico. Se le due stime sono lontane (oltre ×2 nel volume) il contorno va
-// controllato. I riquadri della rete sono più grandi del nodulo: i lati si correggono con K_PARERE, misurato su 30
-// noduli dei casi (strumenti_claude/prova_parere_noduli.mjs). Nulla esce dal computer.
-const K_PARERE = 0.9, SOGLIA_PARERE = 2;
+// controllato. Fino al 3/12 i lati si riducevano (K_PARERE 0,9), tarato sulla seconda lettura IA dei casi (riferimento
+// in parte prodotto dalla stessa rete). Nulla esce dal computer.
+// 3/12: K_PARERE = 1 e volume guidato dal modello, misurati sui contorni dei radiologi di LIDC-IDRI (riferimento
+// indipendente: mediana dei lettori, «Nodule Size List» di Cornell; strumenti_claude/lidc). Il contorno geometrico
+// sottostima (soglia a −400 HU contro il bordo esterno tracciato dai radiologi); il riquadro della rete no. Volume
+// guidato: se le due stime sono vicine (entro ×√2) la loro media geometrica, altrimenti quella della rete.
+const K_PARERE = 1, SOGLIA_PARERE = 2, SOGLIA_GUIDATO = 0.5;
+const volumeGuidato = (geo, rete) => (Math.abs(Math.log2(geo / rete)) > SOGLIA_GUIDATO ? rete : Math.sqrt(geo * rete));
 async function parereNodulo(v, p, idx) {
   try {
     const M = await moduloNoduli(); if (!(await M.giaScaricato())) return;
@@ -2153,7 +2158,7 @@ async function parereNodulo(v, p, idx) {
     if (!r.trovato) v.parere = { trovato: false };
     else {
       const lati = r.lati.map((x) => x * K_PARERE), vol = Math.PI / 6 * lati[0] * lati[1] * lati[2] / 1000;
-      v.parere = { trovato: true, vol, diametro: (lati[0] + lati[1] + lati[2]) / 3, score: r.score, accordo: Math.abs(Math.log2(v.vol / vol)) <= Math.log2(SOGLIA_PARERE) };
+      v.parere = { trovato: true, vol, diametro: (lati[0] + lati[1] + lati[2]) / 3, score: r.score, accordo: Math.abs(Math.log2(v.vol / vol)) <= Math.log2(SOGLIA_PARERE), guidato: volumeGuidato(v.vol, vol) };
     }
   } catch (e) { v.parere = { errore: e.message }; }
   if (V.volumi.includes(v)) disegnaVolumiLista();
@@ -2485,9 +2490,9 @@ function disegnaVolumiLista() {
   l.forEach((v, i) => {
     const q = v.parere; if (!q) return;
     const t = q.attesa ? 'Secondo parere IA in corso…' : q.errore ? 'Secondo parere IA non riuscito' : !q.trovato ? 'Secondo parere IA: nessun nodulo trovato in questo punto'
-      : `Secondo parere IA ≈ ${virgola(q.vol, 2)} cm³ (≈ ${virgola(q.diametro, 0)} mm)${q.accordo ? ' · concorda' : ' · <b>non concorda: controlla il contorno</b>'}`;
+      : `<b>Volume guidato dal modello ≈ ${virgola(q.guidato, 2)} cm³</b> (≈ ${virgola(Math.cbrt(q.guidato * 6000 / Math.PI), 0)} mm) · rete ${virgola(q.vol, 2)} cm³${q.accordo ? ' · concorda' : ' · <b>non concorda: controlla il contorno</b>'}`;
   // nosemgrep: react-unsanitized-method -- solo numeri calcolati dal visualizzatore, nessun testo dell'utente
-    box.querySelector(`.vai[data-i="${i}"]`)?.parentElement?.insertAdjacentHTML('beforeend', ` <span class="small ${q.trovato && !q.accordo ? 'parere-no' : 'muted'}" title="Stima della rete MONAI per i noduli (riquadro intorno al punto, nel tuo computer): ordine di grandezza, non una segmentazione">${t}</span>`);
+    box.querySelector(`.vai[data-i="${i}"]`)?.parentElement?.insertAdjacentHTML('beforeend', ` <span class="small ${q.trovato && !q.accordo ? 'parere-no' : 'muted'}" title="Rete MONAI per i noduli (riquadro intorno al punto, nel tuo computer). Volume guidato: media del contorno e della rete se vicini, altrimenti la rete. Sui contorni dei radiologi di LIDC è più vicino del solo contorno geometrico, che tende a sottostimare">${t}</span>`);
   });
 }
 

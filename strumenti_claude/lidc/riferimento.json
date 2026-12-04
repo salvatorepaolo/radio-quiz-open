@@ -1,0 +1,953 @@
+{
+ "caso-lidc-0001": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 317,
+    "y": 367,
+    "fetta": 43,
+    "volume": 6459.75,
+    "diametro": 23.107,
+    "idx": 90,
+    "hu": 85
+   }
+  ]
+ },
+ "caso-lidc-0002": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 345,
+    "y": 361,
+    "fetta": 77,
+    "volume": 6663.44,
+    "diametro": 23.347,
+    "idx": 76,
+    "hu": -884
+   }
+  ]
+ },
+ "caso-lidc-0003": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 308,
+    "y": 198,
+    "fetta": 57,
+    "volume": 408.79,
+    "diametro": 9.208,
+    "idx": 83,
+    "hu": -6
+   },
+   {
+    "x": 221,
+    "y": 219,
+    "fetta": 56,
+    "volume": 1165.82,
+    "diametro": 13.058,
+    "idx": 84,
+    "hu": 1
+   },
+   {
+    "x": 367,
+    "y": 350,
+    "fetta": 65,
+    "volume": 4989.64,
+    "diametro": 21.201,
+    "idx": 75,
+    "hu": -7
+   },
+   {
+    "x": 369,
+    "y": 347,
+    "fetta": 74,
+    "volume": 4276.35,
+    "diametro": 20.138,
+    "idx": 66,
+    "hu": -607
+   }
+  ]
+ },
+ "caso-lidc-0004": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 142,
+    "y": 323,
+    "fetta": 165,
+    "volume": 58.32,
+    "diametro": 4.811,
+    "idx": 164,
+    "hu": -98
+   }
+  ]
+ },
+ "caso-lidc-0005": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 313,
+    "y": 407,
+    "fetta": 53,
+    "volume": 115.76,
+    "diametro": 6.047,
+    "idx": 80,
+    "hu": -115
+   },
+   {
+    "x": 127,
+    "y": 398,
+    "fetta": 56,
+    "volume": 76.07,
+    "diametro": 5.257,
+    "idx": 77,
+    "hu": -309
+   },
+   {
+    "x": 407,
+    "y": 377,
+    "fetta": 45,
+    "volume": 69.45,
+    "diametro": 5.1,
+    "idx": 88,
+    "hu": -195
+   }
+  ]
+ },
+ "caso-lidc-0006": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 363,
+    "y": 354,
+    "fetta": 63,
+    "volume": 379.88,
+    "diametro": 8.986,
+    "idx": 70,
+    "hu": -191
+   },
+   {
+    "x": 191,
+    "y": 340,
+    "fetta": 79,
+    "volume": 90.82,
+    "diametro": 5.577,
+    "idx": 54,
+    "hu": -369
+   },
+   {
+    "x": 392,
+    "y": 333,
+    "fetta": 65,
+    "volume": 48.34,
+    "diametro": 4.52,
+    "idx": 68,
+    "hu": -287
+   },
+   {
+    "x": 371,
+    "y": 357,
+    "fetta": 49,
+    "volume": 169.43,
+    "diametro": 6.865,
+    "idx": 84,
+    "hu": -100
+   }
+  ]
+ },
+ "caso-lidc-0007": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 293,
+    "y": 266,
+    "fetta": 20,
+    "volume": 1892.09,
+    "diametro": 15.346,
+    "idx": 125,
+    "hu": 41
+   },
+   {
+    "x": 194,
+    "y": 290,
+    "fetta": 37,
+    "volume": 6853.49,
+    "diametro": 23.567,
+    "idx": 108,
+    "hu": 215
+   }
+  ]
+ },
+ "caso-lidc-0008": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 123,
+    "y": 290,
+    "fetta": 62,
+    "volume": 103.76,
+    "diametro": 5.83,
+    "idx": 61,
+    "hu": -571
+   },
+   {
+    "x": 369,
+    "y": 270,
+    "fetta": 45,
+    "volume": 100.71,
+    "diametro": 5.772,
+    "idx": 44,
+    "hu": 142
+   }
+  ]
+ },
+ "caso-lidc-0009": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 304,
+    "y": 324,
+    "fetta": 89,
+    "volume": 56.46,
+    "diametro": 4.76,
+    "idx": 167,
+    "hu": -105
+   },
+   {
+    "x": 202,
+    "y": 334,
+    "fetta": 153,
+    "volume": 57.98,
+    "diametro": 4.802,
+    "idx": 103,
+    "hu": -12
+   }
+  ]
+ },
+ "caso-lidc-0010": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 345,
+    "y": 195,
+    "fetta": 183,
+    "volume": 77.73,
+    "diametro": 5.295,
+    "idx": 182,
+    "hu": 181
+   },
+   {
+    "x": 300,
+    "y": 320,
+    "fetta": 67,
+    "volume": 153.05,
+    "diametro": 6.637,
+    "idx": 66,
+    "hu": 100
+   }
+  ]
+ },
+ "caso-lidc-0011": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 306,
+    "y": 330,
+    "fetta": 67,
+    "volume": 41.31,
+    "diametro": 4.289,
+    "idx": 61,
+    "hu": 847
+   },
+   {
+    "x": 189,
+    "y": 198,
+    "fetta": 24,
+    "volume": 46.82,
+    "diametro": 4.472,
+    "idx": 104,
+    "hu": 1113
+   },
+   {
+    "x": 400,
+    "y": 189,
+    "fetta": 69,
+    "volume": 81.25,
+    "diametro": 5.374,
+    "idx": 59,
+    "hu": 794
+   },
+   {
+    "x": 158,
+    "y": 317,
+    "fetta": 24,
+    "volume": 668.59,
+    "diametro": 10.849,
+    "idx": 104,
+    "hu": 333
+   },
+   {
+    "x": 111,
+    "y": 331,
+    "fetta": 99,
+    "volume": 302.96,
+    "diametro": 8.333,
+    "idx": 29,
+    "hu": 94
+   },
+   {
+    "x": 144,
+    "y": 148,
+    "fetta": 70,
+    "volume": 57.15,
+    "diametro": 4.779,
+    "idx": 58,
+    "hu": 2
+   },
+   {
+    "x": 357,
+    "y": 272,
+    "fetta": 93,
+    "volume": 59.22,
+    "diametro": 4.836,
+    "idx": 35,
+    "hu": 1315
+   },
+   {
+    "x": 361,
+    "y": 142,
+    "fetta": 83,
+    "volume": 39.94,
+    "diametro": 4.241,
+    "idx": 45,
+    "hu": -56
+   },
+   {
+    "x": 330,
+    "y": 361,
+    "fetta": 34,
+    "volume": 92.27,
+    "diametro": 5.606,
+    "idx": 94,
+    "hu": 54
+   }
+  ]
+ },
+ "caso-lidc-0012": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 371,
+    "y": 214,
+    "fetta": 51,
+    "volume": 74.36,
+    "diametro": 5.217,
+    "idx": 77,
+    "hu": -170
+   },
+   {
+    "x": 335,
+    "y": 194,
+    "fetta": 49,
+    "volume": 125.32,
+    "diametro": 6.209,
+    "idx": 79,
+    "hu": -55
+   },
+   {
+    "x": 326,
+    "y": 170,
+    "fetta": 49,
+    "volume": 42.69,
+    "diametro": 4.336,
+    "idx": 79,
+    "hu": -63
+   },
+   {
+    "x": 361,
+    "y": 188,
+    "fetta": 50,
+    "volume": 188.66,
+    "diametro": 7.116,
+    "idx": 78,
+    "hu": 25
+   },
+   {
+    "x": 164,
+    "y": 366,
+    "fetta": 71,
+    "volume": 66.1,
+    "diametro": 5.017,
+    "idx": 57,
+    "hu": -65
+   },
+   {
+    "x": 314,
+    "y": 200,
+    "fetta": 57,
+    "volume": 175.58,
+    "diametro": 6.947,
+    "idx": 71,
+    "hu": 27
+   },
+   {
+    "x": 387,
+    "y": 296,
+    "fetta": 64,
+    "volume": 769.11,
+    "diametro": 11.367,
+    "idx": 64,
+    "hu": 38
+   },
+   {
+    "x": 162,
+    "y": 374,
+    "fetta": 45,
+    "volume": 48.2,
+    "diametro": 4.515,
+    "idx": 83,
+    "hu": -290
+   },
+   {
+    "x": 135,
+    "y": 205,
+    "fetta": 83,
+    "volume": 82.63,
+    "diametro": 5.404,
+    "idx": 45,
+    "hu": -64
+   },
+   {
+    "x": 390,
+    "y": 216,
+    "fetta": 75,
+    "volume": 118.43,
+    "diametro": 6.093,
+    "idx": 53,
+    "hu": -105
+   },
+   {
+    "x": 365,
+    "y": 216,
+    "fetta": 61,
+    "volume": 154.92,
+    "diametro": 6.664,
+    "idx": 67,
+    "hu": -11
+   },
+   {
+    "x": 158,
+    "y": 171,
+    "fetta": 62,
+    "volume": 77.12,
+    "diametro": 5.281,
+    "idx": 66,
+    "hu": -84
+   }
+  ]
+ },
+ "caso-lidc-0013": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 191,
+    "y": 145,
+    "fetta": 34,
+    "volume": 1616.62,
+    "diametro": 14.561,
+    "idx": 91,
+    "hu": 49
+   },
+   {
+    "x": 313,
+    "y": 293,
+    "fetta": 87,
+    "volume": 78.54,
+    "diametro": 5.313,
+    "idx": 38,
+    "hu": -53
+   },
+   {
+    "x": 178,
+    "y": 182,
+    "fetta": 41,
+    "volume": 399.11,
+    "diametro": 9.135,
+    "idx": 84,
+    "hu": 3
+   }
+  ]
+ },
+ "caso-lidc-0014": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 357,
+    "y": 276,
+    "fetta": 40,
+    "volume": 1346.09,
+    "diametro": 13.699,
+    "idx": 74,
+    "hu": 38
+   }
+  ]
+ },
+ "caso-lidc-0015": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 315,
+    "y": 254,
+    "fetta": 30,
+    "volume": 2761.59,
+    "diametro": 17.407,
+    "idx": 29,
+    "hu": 57
+   }
+  ]
+ },
+ "caso-lidc-0016": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 425,
+    "y": 239,
+    "fetta": 60,
+    "volume": 484.52,
+    "diametro": 9.745,
+    "idx": 81,
+    "hu": -1
+   },
+   {
+    "x": 141,
+    "y": 283,
+    "fetta": 32,
+    "volume": 102.14,
+    "diametro": 5.8,
+    "idx": 109,
+    "hu": -135
+   },
+   {
+    "x": 379,
+    "y": 194,
+    "fetta": 45,
+    "volume": 160.07,
+    "diametro": 6.737,
+    "idx": 96,
+    "hu": -108
+   },
+   {
+    "x": 438,
+    "y": 182,
+    "fetta": 67,
+    "volume": 1178.46,
+    "diametro": 13.105,
+    "idx": 74,
+    "hu": -12
+   },
+   {
+    "x": 341,
+    "y": 276,
+    "fetta": 12,
+    "volume": 1489.16,
+    "diametro": 14.168,
+    "idx": 129,
+    "hu": -13
+   },
+   {
+    "x": 430,
+    "y": 342,
+    "fetta": 51,
+    "volume": 42.06,
+    "diametro": 4.315,
+    "idx": 90,
+    "hu": -569
+   }
+  ]
+ },
+ "caso-lidc-0017": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 313,
+    "y": 337,
+    "fetta": 76,
+    "volume": 110.46,
+    "diametro": 5.953,
+    "idx": 75,
+    "hu": -111
+   }
+  ]
+ },
+ "caso-lidc-0018": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 364,
+    "y": 310,
+    "fetta": 18,
+    "volume": 2678.94,
+    "diametro": 17.231,
+    "idx": 109,
+    "hu": 71
+   },
+   {
+    "x": 91,
+    "y": 295,
+    "fetta": 67,
+    "volume": 88.2,
+    "diametro": 5.523,
+    "idx": 60,
+    "hu": -87
+   },
+   {
+    "x": 379,
+    "y": 227,
+    "fetta": 47,
+    "volume": 152.14,
+    "diametro": 6.623,
+    "idx": 80,
+    "hu": -115
+   },
+   {
+    "x": 439,
+    "y": 281,
+    "fetta": 51,
+    "volume": 584.3,
+    "diametro": 10.372,
+    "idx": 76,
+    "hu": 142
+   }
+  ]
+ },
+ "caso-lidc-0019": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 180,
+    "y": 267,
+    "fetta": 40,
+    "volume": 5466.44,
+    "diametro": 21.856,
+    "idx": 39,
+    "hu": -86
+   }
+  ]
+ },
+ "caso-lidc-0020": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 316,
+    "y": 275,
+    "fetta": 66,
+    "volume": 3940.73,
+    "diametro": 19.597,
+    "idx": 65,
+    "hu": 104
+   },
+   {
+    "x": 310,
+    "y": 219,
+    "fetta": 34,
+    "volume": 106.3,
+    "diametro": 5.877,
+    "idx": 33,
+    "hu": -73
+   }
+  ]
+ },
+ "caso-lidc-0021": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 352,
+    "y": 360,
+    "fetta": 87,
+    "volume": 360.8,
+    "diametro": 8.833,
+    "idx": 62,
+    "hu": 71
+   },
+   {
+    "x": 390,
+    "y": 286,
+    "fetta": 99,
+    "volume": 111.55,
+    "diametro": 5.973,
+    "idx": 50,
+    "hu": -349
+   },
+   {
+    "x": 180,
+    "y": 289,
+    "fetta": 22,
+    "volume": 322.93,
+    "diametro": 8.512,
+    "idx": 127,
+    "hu": 1903
+   }
+  ]
+ },
+ "caso-lidc-0022": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 201,
+    "y": 391,
+    "fetta": 28,
+    "volume": 11672.42,
+    "diametro": 28.144,
+    "idx": 27,
+    "hu": -7
+   }
+  ]
+ },
+ "caso-lidc-0023": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 317,
+    "y": 235,
+    "fetta": 19,
+    "volume": 6516.47,
+    "diametro": 23.174,
+    "idx": 18,
+    "hu": 67
+   }
+  ]
+ },
+ "caso-lidc-0024": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 353,
+    "y": 271,
+    "fetta": 49,
+    "volume": 524.9,
+    "diametro": 10.008,
+    "idx": 84,
+    "hu": -16
+   },
+   {
+    "x": 167,
+    "y": 167,
+    "fetta": 61,
+    "volume": 966.64,
+    "diametro": 12.267,
+    "idx": 72,
+    "hu": 12
+   },
+   {
+    "x": 365,
+    "y": 134,
+    "fetta": 81,
+    "volume": 74.77,
+    "diametro": 5.227,
+    "idx": 52,
+    "hu": -58
+   },
+   {
+    "x": 331,
+    "y": 364,
+    "fetta": 46,
+    "volume": 38.15,
+    "diametro": 4.177,
+    "idx": 87,
+    "hu": 816
+   }
+  ]
+ },
+ "caso-lidc-0025": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 195,
+    "y": 300,
+    "fetta": 41,
+    "volume": 100.12,
+    "diametro": 5.761,
+    "idx": 40,
+    "hu": 85
+   }
+  ]
+ },
+ "caso-lidc-0026": {
+  "ordine": "su",
+  "noduli": [
+   {
+    "x": 96,
+    "y": 306,
+    "fetta": 168,
+    "volume": 32.91,
+    "diametro": 3.976,
+    "idx": 167,
+    "hu": -11
+   },
+   {
+    "x": 385,
+    "y": 195,
+    "fetta": 96,
+    "volume": 88.28,
+    "diametro": 5.524,
+    "idx": 95,
+    "hu": -911
+   }
+  ]
+ },
+ "caso-lidc-0027": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 112,
+    "y": 204,
+    "fetta": 50,
+    "volume": 77.55,
+    "diametro": 5.291,
+    "idx": 83,
+    "hu": -428
+   },
+   {
+    "x": 329,
+    "y": 263,
+    "fetta": 42,
+    "volume": 165.25,
+    "diametro": 6.808,
+    "idx": 91,
+    "hu": -30
+   },
+   {
+    "x": 158,
+    "y": 293,
+    "fetta": 15,
+    "volume": 33.23,
+    "diametro": 3.989,
+    "idx": 118,
+    "hu": -305
+   },
+   {
+    "x": 291,
+    "y": 365,
+    "fetta": 50,
+    "volume": 177.25,
+    "diametro": 6.969,
+    "idx": 83,
+    "hu": -14
+   },
+   {
+    "x": 297,
+    "y": 237,
+    "fetta": 25,
+    "volume": 289.87,
+    "diametro": 8.211,
+    "idx": 108,
+    "hu": -43
+   },
+   {
+    "x": 358,
+    "y": 282,
+    "fetta": 56,
+    "volume": 420.04,
+    "diametro": 9.292,
+    "idx": 77,
+    "hu": 37
+   },
+   {
+    "x": 322,
+    "y": 335,
+    "fetta": 21,
+    "volume": 178.17,
+    "diametro": 6.981,
+    "idx": 112,
+    "hu": -25
+   }
+  ]
+ },
+ "caso-lidc-0029": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 317,
+    "y": 283,
+    "fetta": 94,
+    "volume": 5740.46,
+    "diametro": 22.215,
+    "idx": 179,
+    "hu": 7
+   }
+  ]
+ },
+ "caso-lidc-0030": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 227,
+    "y": 365,
+    "fetta": 37,
+    "volume": 69.21,
+    "diametro": 5.094,
+    "idx": 82,
+    "hu": -89
+   },
+   {
+    "x": 412,
+    "y": 306,
+    "fetta": 69,
+    "volume": 161.91,
+    "diametro": 6.762,
+    "idx": 50,
+    "hu": -274
+   }
+  ]
+ },
+ "caso-lidc-0031": {
+  "ordine": "giu",
+  "noduli": [
+   {
+    "x": 186,
+    "y": 356,
+    "fetta": 20,
+    "volume": 156.01,
+    "diametro": 6.679,
+    "idx": 113,
+    "hu": -27
+   },
+   {
+    "x": 172,
+    "y": 392,
+    "fetta": 79,
+    "volume": 70.16,
+    "diametro": 5.117,
+    "idx": 54,
+    "hu": -61
+   },
+   {
+    "x": 348,
+    "y": 316,
+    "fetta": 20,
+    "volume": 1707.84,
+    "diametro": 14.83,
+    "idx": 113,
+    "hu": 0
+   },
+   {
+    "x": 367,
+    "y": 334,
+    "fetta": 77,
+    "volume": 49.85,
+    "diametro": 4.566,
+    "idx": 56,
+    "hu": -156
+   },
+   {
+    "x": 155,
+    "y": 356,
+    "fetta": 44,
+    "volume": 438.5,
+    "diametro": 9.426,
+    "idx": 89,
+    "hu": 2
+   }
+  ]
+ }
+}

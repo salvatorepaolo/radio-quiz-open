@@ -117,3 +117,9 @@ piattaforma-quiz/cloud/reports/
 # on premise: dati locali e configurazione con segreti
 piattaforma-quiz/onprem/dati/
 piattaforma-quiz/onprem/.env
+
+# 3/12 prove sul Mac: TC di LIDC scaricate da TCIA, caso sintetico, schermate
+/strumenti_claude/lidc/casi/
+/strumenti_claude/lidc/*.log
+/strumenti_claude/prova_lesioni/casi/
+/strumenti_claude/tmp_prove/

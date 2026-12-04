@@ -1,0 +1,2005 @@
+[
+ {
+  "caso": "caso-lidc-0001",
+  "x": 317,
+  "y": 367,
+  "idx": 90,
+  "ref": 6459.75,
+  "dref": 23.107,
+  "hu": 85,
+  "geo": 5203.399658203125,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.88,
+   "lati": [
+    23.4,
+    23.1,
+    24
+   ],
+   "diametro": 23.5,
+   "volume": 6802.4654533142,
+   "secondi": 69.4
+  },
+  "sp": [
+   0.703125,
+   0.703125,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0003",
+  "x": 308,
+  "y": 198,
+  "idx": 83,
+  "ref": 408.79,
+  "dref": 9.208,
+  "hu": -6,
+  "geo": 191.77985654304,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    9.1,
+    9.4,
+    9.1
+   ],
+   "diametro": 9.2,
+   "volume": 405.8181212910373,
+   "secondi": 100.6
+  },
+  "sp": [
+   0.820312,
+   0.820312,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0003",
+  "x": 221,
+  "y": 219,
+  "idx": 84,
+  "ref": 1165.82,
+  "dref": 13.058,
+  "hu": 1,
+  "geo": 800.7650150393602,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    12.7,
+    12.9,
+    13
+   ],
+   "diametro": 12.9,
+   "volume": 1115.7637833219294,
+   "secondi": 49.5
+  },
+  "sp": [
+   0.820312,
+   0.820312,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0002",
+  "x": 345,
+  "y": 361,
+  "idx": 76,
+  "ref": 6663.44,
+  "errore": "centro non denso (posizione dubbia)"
+ },
+ {
+  "caso": "caso-lidc-0003",
+  "x": 367,
+  "y": 350,
+  "idx": 75,
+  "ref": 4989.64,
+  "dref": 21.201,
+  "hu": -7,
+  "geo": 3717.837569825601,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.88,
+   "lati": [
+    20.1,
+    20.4,
+    19.9
+   ],
+   "diametro": 20.1,
+   "volume": 4270.274339929132,
+   "secondi": 119.3
+  },
+  "sp": [
+   0.820312,
+   0.820312,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0003",
+  "x": 369,
+  "y": 347,
+  "idx": 66,
+  "ref": 4276.35,
+  "errore": "centro non denso (posizione dubbia)"
+ },
+ {
+  "caso": "caso-lidc-0004",
+  "x": 142,
+  "y": 323,
+  "idx": 164,
+  "ref": 58.32,
+  "dref": 4.811,
+  "hu": -98,
+  "geo": 103.95366136873503,
+  "sconfina": true,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 122.8
+  },
+  "sp": [
+   0.822266,
+   0.822266,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0005",
+  "x": 313,
+  "y": 407,
+  "idx": 80,
+  "ref": 115.76,
+  "dref": 6.047,
+  "hu": -115,
+  "geo": 42.99538813479,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    6.2,
+    6.2,
+    6.3
+   ],
+   "diametro": 6.2,
+   "volume": 125.06081599724536,
+   "secondi": 110.4
+  },
+  "sp": [
+   0.664062,
+   0.664062,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0005",
+  "x": 127,
+  "y": 398,
+  "idx": 77,
+  "ref": 76.07,
+  "dref": 5.257,
+  "hu": -309,
+  "geo": 15.43424189454,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.98,
+   "lati": [
+    4.8,
+    4.8,
+    4.9
+   ],
+   "diametro": 4.8,
+   "volume": 59.16328907795292,
+   "secondi": 57.4
+  },
+  "sp": [
+   0.664062,
+   0.664062,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0005",
+  "x": 407,
+  "y": 377,
+  "idx": 88,
+  "ref": 69.45,
+  "dref": 5.1,
+  "hu": -195,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0006",
+  "x": 363,
+  "y": 354,
+  "idx": 70,
+  "ref": 379.88,
+  "dref": 8.986,
+  "hu": -191,
+  "geo": 230.46875,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.97,
+   "lati": [
+    9.3,
+    9.4,
+    9.2
+   ],
+   "diametro": 9.3,
+   "volume": 420.47811627899443,
+   "secondi": 102.5
+  },
+  "sp": [
+   0.625,
+   0.625,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0006",
+  "x": 191,
+  "y": 340,
+  "idx": 54,
+  "ref": 90.82,
+  "dref": 5.577,
+  "hu": -369,
+  "geo": 96.6796875,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.92,
+   "lati": [
+    5.4,
+    5.4,
+    5.6
+   ],
+   "diametro": 5.4,
+   "volume": 84.6613054310723,
+   "secondi": 40.6
+  },
+  "sp": [
+   0.625,
+   0.625,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0006",
+  "x": 392,
+  "y": 333,
+  "idx": 68,
+  "ref": 48.34,
+  "dref": 4.52,
+  "hu": -287,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0006",
+  "x": 371,
+  "y": 357,
+  "idx": 84,
+  "ref": 169.43,
+  "dref": 6.865,
+  "hu": -100,
+  "geo": 101.5625,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.99,
+   "lati": [
+    7.3,
+    7.3,
+    7.3
+   ],
+   "diametro": 7.3,
+   "volume": 200.573423710413,
+   "secondi": 54.6
+  },
+  "sp": [
+   0.625,
+   0.625,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0007",
+  "x": 293,
+  "y": 266,
+  "idx": 125,
+  "ref": 1892.09,
+  "dref": 15.346,
+  "hu": 41,
+  "geo": 944.51904296875,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.65,
+   "lati": [
+    13.9,
+    14.6,
+    15.5
+   ],
+   "diametro": 14.7,
+   "volume": 1644.7776119065927,
+   "secondi": 54.9
+  },
+  "sp": [
+   0.78125,
+   0.78125,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0007",
+  "x": 194,
+  "y": 290,
+  "idx": 108,
+  "ref": 6853.49,
+  "dref": 23.567,
+  "hu": 215,
+  "geo": 4319.76318359375,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.88,
+   "lati": [
+    21.8,
+    22.9,
+    25.8
+   ],
+   "diametro": 23.5,
+   "volume": 6752.4837748575965,
+   "secondi": 26.8
+  },
+  "sp": [
+   0.78125,
+   0.78125,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0008",
+  "x": 123,
+  "y": 290,
+  "idx": 61,
+  "ref": 103.76,
+  "errore": "centro non denso (posizione dubbia)"
+ },
+ {
+  "caso": "caso-lidc-0008",
+  "x": 369,
+  "y": 270,
+  "idx": 44,
+  "ref": 100.71,
+  "dref": 5.772,
+  "hu": 142,
+  "geo": 174673.46191406256,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 26.9
+  },
+  "sp": [
+   0.78125,
+   0.78125,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0009",
+  "x": 304,
+  "y": 324,
+  "idx": 167,
+  "ref": 56.46,
+  "dref": 4.76,
+  "hu": -105,
+  "geo": 38.909912109375,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.96,
+   "lati": [
+    4.4,
+    4.4,
+    4.5
+   ],
+   "diametro": 4.5,
+   "volume": 46.33819765422731,
+   "secondi": 54.3
+  },
+  "sp": [
+   0.78125,
+   0.78125,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0009",
+  "x": 202,
+  "y": 334,
+  "idx": 103,
+  "ref": 57.98,
+  "dref": 4.802,
+  "hu": -12,
+  "geo": 25.93994140625,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.92,
+   "lati": [
+    4.2,
+    4.2,
+    4.1
+   ],
+   "diametro": 4.2,
+   "volume": 37.495090055963026,
+   "secondi": 26.5
+  },
+  "sp": [
+   0.78125,
+   0.78125,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0010",
+  "x": 345,
+  "y": 195,
+  "idx": 182,
+  "ref": 77.73,
+  "dref": 5.295,
+  "hu": 181,
+  "geo": 112.97457943726499,
+  "sconfina": true,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 53.6
+  },
+  "sp": [
+   0.878906,
+   0.878906,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0010",
+  "x": 300,
+  "y": 320,
+  "idx": 66,
+  "ref": 153.05,
+  "dref": 6.637,
+  "hu": 100,
+  "geo": 906.693419586255,
+  "sconfina": true,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 26.9
+  },
+  "sp": [
+   0.878906,
+   0.878906,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0011",
+  "x": 306,
+  "y": 330,
+  "idx": 61,
+  "ref": 41.31,
+  "dref": 4.289,
+  "hu": 847,
+  "geo": 56.461410302759994,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.98,
+   "lati": [
+    5,
+    5,
+    5.3
+   ],
+   "diametro": 5.1,
+   "volume": 68.50467513813332,
+   "secondi": 56.4
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0011",
+  "x": 189,
+  "y": 198,
+  "idx": 104,
+  "ref": 46.82,
+  "dref": 4.472,
+  "hu": 1113,
+  "geo": 33.05058164064,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.97,
+   "lati": [
+    4.4,
+    4.4,
+    4.3
+   ],
+   "diametro": 4.4,
+   "volume": 44.128229905782824,
+   "secondi": 27.6
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0011",
+  "x": 400,
+  "y": 189,
+  "idx": 59,
+  "ref": 81.25,
+  "dref": 5.374,
+  "hu": 794,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0011",
+  "x": 158,
+  "y": 317,
+  "idx": 104,
+  "ref": 668.59,
+  "dref": 10.849,
+  "hu": 333,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0011",
+  "x": 111,
+  "y": 331,
+  "idx": 29,
+  "ref": 302.96,
+  "dref": 8.333,
+  "hu": 94,
+  "geo": 242.37093203135998,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    8.1,
+    8.3,
+    8.1
+   ],
+   "diametro": 8.2,
+   "volume": 286.73424819043186,
+   "secondi": 116.9
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0011",
+  "x": 144,
+  "y": 148,
+  "idx": 58,
+  "ref": 57.15,
+  "dref": 4.779,
+  "hu": 2,
+  "geo": 45.44454975588,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.99,
+   "lati": [
+    5.1,
+    5.2,
+    5.3
+   ],
+   "diametro": 5.2,
+   "volume": 73.11677983315396,
+   "secondi": 59.5
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0011",
+  "x": 357,
+  "y": 272,
+  "idx": 35,
+  "ref": 59.22,
+  "dref": 4.836,
+  "hu": 1315,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0011",
+  "x": 361,
+  "y": 142,
+  "idx": 45,
+  "ref": 39.94,
+  "dref": 4.241,
+  "hu": -56,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0011",
+  "x": 330,
+  "y": 361,
+  "idx": 94,
+  "ref": 92.27,
+  "dref": 5.606,
+  "hu": 54,
+  "geo": 123.9396811524,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.95,
+   "lati": [
+    5.6,
+    5.5,
+    5.8
+   ],
+   "diametro": 5.6,
+   "volume": 93.3534169219782,
+   "secondi": 117.4
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 371,
+  "y": 214,
+  "idx": 77,
+  "ref": 74.36,
+  "dref": 5.217,
+  "hu": -170,
+  "geo": 30.296366503919998,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.76,
+   "lati": [
+    4.8,
+    4.8,
+    5.2
+   ],
+   "diametro": 4.9,
+   "volume": 62.12622190936841,
+   "secondi": 85.6
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 335,
+  "y": 194,
+  "idx": 79,
+  "ref": 125.32,
+  "dref": 6.209,
+  "hu": -55,
+  "geo": 71.60959355471999,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.99,
+   "lati": [
+    6,
+    6,
+    6.3
+   ],
+   "diametro": 6.1,
+   "volume": 117.17215380588235,
+   "secondi": 50
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 326,
+  "y": 170,
+  "idx": 79,
+  "ref": 42.69,
+  "dref": 4.336,
+  "hu": -63,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 361,
+  "y": 188,
+  "idx": 78,
+  "ref": 188.66,
+  "dref": 7.116,
+  "hu": 25,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 164,
+  "y": 366,
+  "idx": 57,
+  "ref": 66.1,
+  "dref": 5.017,
+  "hu": -65,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 314,
+  "y": 200,
+  "idx": 71,
+  "ref": 175.58,
+  "dref": 6.947,
+  "hu": 27,
+  "geo": 112.92282060551999,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    7.1,
+    7.1,
+    7.3
+   ],
+   "diametro": 7.2,
+   "volume": 194.1444434667764,
+   "secondi": 124.3
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 387,
+  "y": 296,
+  "idx": 64,
+  "ref": 769.11,
+  "dref": 11.367,
+  "hu": 38,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 162,
+  "y": 374,
+  "idx": 83,
+  "ref": 48.2,
+  "dref": 4.515,
+  "hu": -290,
+  "geo": 61.9698405762,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.69,
+   "lati": [
+    5.4,
+    5.5,
+    5.6
+   ],
+   "diametro": 5.5,
+   "volume": 87.46481463164916,
+   "secondi": 108.7
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 135,
+  "y": 205,
+  "idx": 45,
+  "ref": 82.63,
+  "dref": 5.404,
+  "hu": -64,
+  "geo": 37.18190434572,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.98,
+   "lati": [
+    5.1,
+    5.2,
+    5.3
+   ],
+   "diametro": 5.2,
+   "volume": 74.31753005899883,
+   "secondi": 55.5
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 390,
+  "y": 216,
+  "idx": 53,
+  "ref": 118.43,
+  "dref": 6.093,
+  "hu": -105,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 365,
+  "y": 216,
+  "idx": 67,
+  "ref": 154.92,
+  "dref": 6.664,
+  "hu": -11,
+  "geo": 93.64331464848,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    6.6,
+    6.7,
+    6.7
+   ],
+   "diametro": 6.7,
+   "volume": 154.5560491930311,
+   "secondi": 112
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0012",
+  "x": 158,
+  "y": 171,
+  "idx": 66,
+  "ref": 77.12,
+  "dref": 5.281,
+  "hu": -84,
+  "geo": 23.41082866212,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.99,
+   "lati": [
+    5.1,
+    5.1,
+    5.3
+   ],
+   "diametro": 5.2,
+   "volume": 71.93543015928822,
+   "secondi": 48.4
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0013",
+  "x": 191,
+  "y": 145,
+  "idx": 91,
+  "ref": 1616.62,
+  "dref": 14.561,
+  "hu": 49,
+  "geo": 756.1697612126231,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    14.1,
+    14.6,
+    14.5
+   ],
+   "diametro": 14.4,
+   "volume": 1553.155547734212,
+   "secondi": 103.5
+  },
+  "sp": [
+   0.585938,
+   0.585938,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0013",
+  "x": 313,
+  "y": 293,
+  "idx": 38,
+  "ref": 78.54,
+  "dref": 5.313,
+  "hu": -53,
+  "geo": 68.66466796879999,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 60.5
+  },
+  "sp": [
+   0.585938,
+   0.585938,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0013",
+  "x": 178,
+  "y": 182,
+  "idx": 84,
+  "ref": 399.11,
+  "dref": 9.135,
+  "hu": 3,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0014",
+  "x": 357,
+  "y": 276,
+  "idx": 74,
+  "ref": 1346.09,
+  "dref": 13.699,
+  "hu": 38,
+  "geo": 1215.9977721198302,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    13.8,
+    13.8,
+    14
+   ],
+   "diametro": 13.9,
+   "volume": 1396.3010872311552,
+   "secondi": 94.9
+  },
+  "sp": [
+   0.664062,
+   0.664062,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0015",
+  "x": 315,
+  "y": 254,
+  "idx": 29,
+  "ref": 2761.59,
+  "dref": 17.407,
+  "hu": 57,
+  "geo": 487574.5079286673,
+  "sconfina": true,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 51.7
+  },
+  "sp": [
+   0.693359,
+   0.693359,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0016",
+  "x": 425,
+  "y": 239,
+  "idx": 81,
+  "ref": 484.52,
+  "dref": 9.745,
+  "hu": -1,
+  "geo": 283.2417553713,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    9.4,
+    9.6,
+    9.4
+   ],
+   "diametro": 9.5,
+   "volume": 443.4670236824464,
+   "secondi": 82.9
+  },
+  "sp": [
+   0.585938,
+   0.585938,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0016",
+  "x": 141,
+  "y": 283,
+  "idx": 109,
+  "ref": 102.14,
+  "dref": 5.8,
+  "hu": -135,
+  "geo": 42.9154174805,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.99,
+   "lati": [
+    5.7,
+    5.7,
+    6
+   ],
+   "diametro": 5.8,
+   "volume": 101.27477293937297,
+   "secondi": 26.8
+  },
+  "sp": [
+   0.585938,
+   0.585938,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0016",
+  "x": 379,
+  "y": 194,
+  "idx": 96,
+  "ref": 160.07,
+  "dref": 6.737,
+  "hu": -108,
+  "geo": 33.474025634789996,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.98,
+   "lati": [
+    5.6,
+    5.7,
+    6.1
+   ],
+   "diametro": 5.8,
+   "volume": 102.93794545476952,
+   "secondi": 52.9
+  },
+  "sp": [
+   0.585938,
+   0.585938,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0016",
+  "x": 438,
+  "y": 182,
+  "idx": 74,
+  "ref": 1178.46,
+  "dref": 13.105,
+  "hu": -12,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0016",
+  "x": 341,
+  "y": 276,
+  "idx": 129,
+  "ref": 1489.16,
+  "dref": 14.168,
+  "hu": -13,
+  "geo": 593.9493779301199,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    13.6,
+    13.8,
+    14
+   ],
+   "diametro": 13.8,
+   "volume": 1371.744087063429,
+   "secondi": 47.1
+  },
+  "sp": [
+   0.585938,
+   0.585938,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0016",
+  "x": 430,
+  "y": 342,
+  "idx": 90,
+  "ref": 42.06,
+  "errore": "centro non denso (posizione dubbia)"
+ },
+ {
+  "caso": "caso-lidc-0017",
+  "x": 313,
+  "y": 337,
+  "idx": 75,
+  "ref": 110.46,
+  "dref": 5.953,
+  "hu": -111,
+  "geo": 10.61471124512,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 55.1
+  },
+  "sp": [
+   0.728516,
+   0.728516,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0018",
+  "x": 364,
+  "y": 310,
+  "idx": 109,
+  "ref": 2678.94,
+  "dref": 17.231,
+  "hu": 71,
+  "geo": 1941.4071073996074,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    16.8,
+    17.1,
+    16.7
+   ],
+   "diametro": 16.9,
+   "volume": 2507.704713841926,
+   "secondi": 54
+  },
+  "sp": [
+   0.664062,
+   0.664062,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0018",
+  "x": 91,
+  "y": 295,
+  "idx": 60,
+  "ref": 88.2,
+  "dref": 5.523,
+  "hu": -87,
+  "geo": 35.27826718752,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.96,
+   "lati": [
+    5,
+    5.2,
+    5.3
+   ],
+   "diametro": 5.2,
+   "volume": 73.11678037791648,
+   "secondi": 26.7
+  },
+  "sp": [
+   0.664062,
+   0.664062,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0018",
+  "x": 379,
+  "y": 227,
+  "idx": 80,
+  "ref": 152.14,
+  "dref": 6.623,
+  "hu": -115,
+  "geo": 102.52746401373003,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.82,
+   "lati": [
+    6.2,
+    6.2,
+    6.6
+   ],
+   "diametro": 6.3,
+   "volume": 131.3239372892568,
+   "secondi": 53.3
+  },
+  "sp": [
+   0.664062,
+   0.664062,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0018",
+  "x": 439,
+  "y": 281,
+  "idx": 76,
+  "ref": 584.3,
+  "dref": 10.372,
+  "hu": 142,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0019",
+  "x": 180,
+  "y": 267,
+  "idx": 39,
+  "ref": 5466.44,
+  "dref": 21.856,
+  "hu": -86,
+  "geo": 273549.67646245845,
+  "sconfina": true,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 28
+  },
+  "sp": [
+   0.806641,
+   0.806641,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0020",
+  "x": 316,
+  "y": 275,
+  "idx": 65,
+  "ref": 3940.73,
+  "dref": 19.597,
+  "hu": 104,
+  "geo": 25615.15167236328,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 27.5
+  },
+  "sp": [
+   0.828125,
+   0.828125,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0020",
+  "x": 310,
+  "y": 219,
+  "idx": 33,
+  "ref": 106.3,
+  "dref": 5.877,
+  "hu": -73,
+  "geo": 299957.2750854492,
+  "sconfina": true,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 26.6
+  },
+  "sp": [
+   0.828125,
+   0.828125,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0021",
+  "x": 352,
+  "y": 360,
+  "idx": 62,
+  "ref": 360.8,
+  "dref": 8.833,
+  "hu": 71,
+  "geo": 8357.665832376839,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.94,
+   "lati": [
+    9.8,
+    9.7,
+    9.2
+   ],
+   "diametro": 9.6,
+   "volume": 459.4870681393733,
+   "secondi": 54
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0021",
+  "x": 390,
+  "y": 286,
+  "idx": 50,
+  "ref": 111.55,
+  "dref": 5.973,
+  "hu": -349,
+  "geo": 72.98670112308,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.91,
+   "lati": [
+    5.7,
+    5.8,
+    6
+   ],
+   "diametro": 5.8,
+   "volume": 104.62843043691035,
+   "secondi": 26.6
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0021",
+  "x": 180,
+  "y": 289,
+  "idx": 127,
+  "ref": 322.93,
+  "dref": 8.512,
+  "hu": 1903,
+  "geo": 322.24317099623994,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    8.3,
+    8.3,
+    8.2
+   ],
+   "diametro": 8.3,
+   "volume": 297.09239133799105,
+   "secondi": 53
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0022",
+  "x": 201,
+  "y": 391,
+  "idx": 27,
+  "ref": 11672.42,
+  "dref": 28.144,
+  "hu": -7,
+  "geo": null,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 27.5
+  },
+  "sp": [
+   0.703125,
+   0.703125,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0023",
+  "x": 317,
+  "y": 235,
+  "idx": 18,
+  "ref": 6516.47,
+  "dref": 23.174,
+  "hu": 67,
+  "geo": null,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 29.5
+  },
+  "sp": [
+   0.742188,
+   0.742188,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0024",
+  "x": 353,
+  "y": 271,
+  "idx": 84,
+  "ref": 524.9,
+  "dref": 10.008,
+  "hu": -16,
+  "geo": 447.08251953125,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    10.1,
+    10.1,
+    10.2
+   ],
+   "diametro": 10.1,
+   "volume": 543.1187930798183,
+   "secondi": 75.8
+  },
+  "sp": [
+   0.78125,
+   0.78125,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0024",
+  "x": 167,
+  "y": 167,
+  "idx": 72,
+  "ref": 966.64,
+  "dref": 12.267,
+  "hu": 12,
+  "geo": 842.28515625,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    13,
+    12.9,
+    13
+   ],
+   "diametro": 12.9,
+   "volume": 1135.7382213212381,
+   "secondi": 35.7
+  },
+  "sp": [
+   0.78125,
+   0.78125,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0024",
+  "x": 365,
+  "y": 134,
+  "idx": 52,
+  "ref": 74.77,
+  "dref": 5.227,
+  "hu": -58,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0024",
+  "x": 331,
+  "y": 364,
+  "idx": 87,
+  "ref": 38.15,
+  "dref": 4.177,
+  "hu": 816,
+  "geo": 54.931640625,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    4.8,
+    4.9,
+    4.8
+   ],
+   "diametro": 4.8,
+   "volume": 59.163289518753814,
+   "secondi": 65.1
+  },
+  "sp": [
+   0.78125,
+   0.78125,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0025",
+  "x": 195,
+  "y": 300,
+  "idx": 40,
+  "ref": 100.12,
+  "dref": 5.761,
+  "hu": 85,
+  "geo": 426623.94721462973,
+  "sconfina": true,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 34.2
+  },
+  "sp": [
+   0.943359,
+   0.943359,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0026",
+  "x": 96,
+  "y": 306,
+  "idx": 167,
+  "ref": 32.91,
+  "dref": 3.976,
+  "hu": -11,
+  "errore": "page.evaluate: TypeError: Cannot read properties of undefined (reading 'V')\n    at eval (eval at evaluate (:370:30), <anonymous>:2:39)\n    at UtilityScript.eval"
+ },
+ {
+  "caso": "caso-lidc-0026",
+  "x": 385,
+  "y": 195,
+  "idx": 95,
+  "ref": 88.28,
+  "errore": "centro non denso (posizione dubbia)"
+ },
+ {
+  "caso": "caso-lidc-0027",
+  "x": 112,
+  "y": 204,
+  "idx": 83,
+  "ref": 77.55,
+  "dref": 5.291,
+  "hu": -428,
+  "geo": 12.9241943359375,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.96,
+   "lati": [
+    4.6,
+    4.8,
+    5
+   ],
+   "diametro": 4.8,
+   "volume": 58.20738630957951,
+   "secondi": 73.1
+  },
+  "sp": [
+   0.859375,
+   0.859375,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0027",
+  "x": 329,
+  "y": 263,
+  "idx": 91,
+  "ref": 165.25,
+  "dref": 6.808,
+  "hu": -30,
+  "geo": 116.3177490234375,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.99,
+   "lati": [
+    6.8,
+    6.8,
+    7.3
+   ],
+   "diametro": 7,
+   "volume": 176.06770272199614,
+   "secondi": 38.1
+  },
+  "sp": [
+   0.859375,
+   0.859375,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0027",
+  "x": 158,
+  "y": 293,
+  "idx": 118,
+  "ref": 33.23,
+  "dref": 3.989,
+  "hu": -305,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0027",
+  "x": 291,
+  "y": 365,
+  "idx": 83,
+  "ref": 177.25,
+  "dref": 6.969,
+  "hu": -14,
+  "geo": 64.6209716796875,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.97,
+   "lati": [
+    6.5,
+    6.5,
+    6.6
+   ],
+   "diametro": 6.5,
+   "volume": 144.8068687483554,
+   "secondi": 62.8
+  },
+  "sp": [
+   0.859375,
+   0.859375,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0027",
+  "x": 297,
+  "y": 237,
+  "idx": 108,
+  "ref": 289.87,
+  "dref": 8.211,
+  "hu": -43,
+  "geo": 114.471435546875,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.99,
+   "lati": [
+    7.1,
+    7.3,
+    7.4
+   ],
+   "diametro": 7.3,
+   "volume": 200.57342371041327,
+   "secondi": 31.8
+  },
+  "sp": [
+   0.859375,
+   0.859375,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0027",
+  "x": 358,
+  "y": 282,
+  "idx": 77,
+  "ref": 420.04,
+  "dref": 9.292,
+  "hu": 37,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0027",
+  "x": 322,
+  "y": 335,
+  "idx": 112,
+  "ref": 178.17,
+  "dref": 6.981,
+  "hu": -25,
+  "geo": 57.2357177734375,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.96,
+   "lati": [
+    7,
+    6.9,
+    7
+   ],
+   "diametro": 7,
+   "volume": 178.95915027055975,
+   "secondi": 65.9
+  },
+  "sp": [
+   0.859375,
+   0.859375,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0029",
+  "x": 317,
+  "y": 283,
+  "idx": 179,
+  "ref": 5740.46,
+  "dref": 22.215,
+  "hu": 7,
+  "geo": 9704.226695252248,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.62,
+   "lati": [
+    21.2,
+    22.2,
+    23.6
+   ],
+   "diametro": 22.3,
+   "volume": 5814.543684819374,
+   "secondi": 64.3
+  },
+  "sp": [
+   0.878906,
+   0.878906,
+   1.25
+  ]
+ },
+ {
+  "caso": "caso-lidc-0030",
+  "x": 227,
+  "y": 365,
+  "idx": 82,
+  "ref": 69.21,
+  "dref": 5.094,
+  "hu": -89,
+  "geo": 29.6630859375,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.9,
+   "lati": [
+    4.7,
+    4.8,
+    4.9
+   ],
+   "diametro": 4.8,
+   "volume": 58.2073863095795,
+   "secondi": 66.6
+  },
+  "sp": [
+   0.703125,
+   0.703125,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0030",
+  "x": 412,
+  "y": 306,
+  "idx": 50,
+  "ref": 161.91,
+  "dref": 6.762,
+  "hu": -274,
+  "geo": 38.3148193359375,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.97,
+   "lati": [
+    6.4,
+    6.4,
+    6.7
+   ],
+   "diametro": 6.5,
+   "volume": 142.46722048211987,
+   "secondi": 31.2
+  },
+  "sp": [
+   0.703125,
+   0.703125,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0031",
+  "x": 186,
+  "y": 356,
+  "idx": 113,
+  "ref": 156.01,
+  "dref": 6.679,
+  "hu": -27,
+  "geo": 118.1640625,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    7.1,
+    7,
+    7
+   ],
+   "diametro": 7.1,
+   "volume": 184.88527836860305,
+   "secondi": 74.8
+  },
+  "sp": [
+   0.859375,
+   0.859375,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0031",
+  "x": 172,
+  "y": 392,
+  "idx": 54,
+  "ref": 70.16,
+  "dref": 5.117,
+  "hu": -61,
+  "geo": 225.250244140625,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 0.5,
+   "lati": [
+    5.8,
+    5.8,
+    6.4
+   ],
+   "diametro": 6,
+   "volume": 113.50650813843384,
+   "secondi": 38.7
+  },
+  "sp": [
+   0.859375,
+   0.859375,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0031",
+  "x": 348,
+  "y": 316,
+  "idx": 113,
+  "ref": 1707.84,
+  "dref": 14.83,
+  "hu": 0,
+  "errore": "tempo scaduto (150 s)"
+ },
+ {
+  "caso": "caso-lidc-0031",
+  "x": 367,
+  "y": 334,
+  "idx": 56,
+  "ref": 49.85,
+  "dref": 4.566,
+  "hu": -156,
+  "geo": 9471.588134765625,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": false,
+   "secondi": 67.8
+  },
+  "sp": [
+   0.859375,
+   0.859375,
+   2.5
+  ]
+ },
+ {
+  "caso": "caso-lidc-0031",
+  "x": 155,
+  "y": 356,
+  "idx": 89,
+  "ref": 438.5,
+  "dref": 9.426,
+  "hu": 2,
+  "geo": 258.48388671875,
+  "sconfina": false,
+  "metodo": "",
+  "ia": {
+   "trovato": true,
+   "score": 1,
+   "lati": [
+    8.9,
+    9.1,
+    9.2
+   ],
+   "diametro": 9,
+   "volume": 387.68698187453936,
+   "secondi": 34.3
+  },
+  "sp": [
+   0.859375,
+   0.859375,
+   2.5
+  ]
+ }
+]
