@@ -37,7 +37,7 @@ export async function apriProgramma() {
   const aree = P.aree.map((a) => {
     const righe = a.temi.map((t) => {
       const st = statoTema(t, A.ELENCO, giochi, soglia);
-      if (!st.casi.length) { lacune.push(`${a.nome}: ${t.nome}`); return `<li class="prg-tema vuoto"><span class="prg-nome">${esc(t.nome)}</span><span class="muted small">nessun caso ancora</span></li>`; }
+      if (!st.casi.length) { lacune.push(`${a.nome}: ${t.nome}`); return `<li class="prg-tema prg-vuoto"><span class="prg-nome">${esc(t.nome)}</span><span class="muted small">nessun caso ancora</span></li>`; }
       conCasi++; if (st.fatti.length) affrontati++; if (st.superati.length === st.casi.length) completi++;
       const pc = Math.round(st.superati.length / st.casi.length * 100);
       if (st.proposta.length) avvii[t.id] = { titolo: t.nome, casi: st.proposta };

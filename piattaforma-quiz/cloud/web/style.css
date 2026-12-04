@@ -3053,7 +3053,7 @@ header.top .nav-principale a{flex:none;white-space:nowrap}
 .prg-area h2{font-size:1.05em;margin:0 0 6px}
 .prg-temi{list-style:none;margin:0;padding:0}
 .prg-tema{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--bord)}
-.prg-tema.vuoto .prg-nome{color:var(--mut)}
+.prg-tema.prg-vuoto .prg-nome{color:var(--mut)}
 .prg-dati{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .prg-dati .gioco-barra{width:90px;margin:0}
 .prg-svolti{grid-column:1/-1;font-size:.88em}

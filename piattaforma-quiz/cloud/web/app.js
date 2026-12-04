@@ -5314,6 +5314,8 @@ $('#btn-punta').addEventListener('click', async () => {
   $('#q-loc-testo').textContent = L.modo === 'contorno' ? 'Ora tieni premuto e gira attorno al reperto (puoi scorrere le immagini prima).'
     : L.modo === 'misura' ? 'Ora trascina da un margine all\'altro del reperto, lungo il diametro maggiore (puoi scorrere le immagini prima).'
     : 'Ora clicca sul reperto nell\'immagine (puoi scorrere le immagini prima di cliccare).';
+  // 4/12: con l'immagine sopra le domande (finestre strette) l'immagine da contornare o cliccare va riportata in vista
+  { const r = canvas.getBoundingClientRect(); if (!document.body.classList.contains('foglio-attivo') && (r.top < 0 || r.bottom > innerHeight)) canvas.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
   // 2/12: sul telefono il foglio delle domande copriva l'immagine da toccare: si abbassa, e risale dopo il tocco
   if (document.body.classList.contains('foglio-attivo')) { foglio(0); avvisoBreve(L.modo === 'contorno' ? 'Contorna il reperto sull\'immagine' : L.modo === 'misura' ? 'Misura il reperto sull\'immagine' : 'Tocca il reperto sull\'immagine'); }
 });
@@ -6659,7 +6661,7 @@ $('#btn-conferma').addEventListener('click', async () => {
   const scaduto = leggiSessione('quiz-giro', null)?.scaduto;
   const ck = statoChecklist();
   if (ck && QZ.check?.obbl && ck.fatte < ck.totale && !scaduto) { $('#q-check').open = true; alertInline(`Checklist obbligatoria in questo caso: spunta tutte le zone che hai controllato (ne mancano ${ck.totale - ck.fatte}).`); return; }
-  if (V.caso.localizza && !V.punto && !scaduto && !solo) { alertInline(`${Number.isInteger(V.caso.localizza?.vetrino) ? 'Indica anche sul vetrino dove si trova il reperto principale (pulsante «Indica sul vetrino»).' : 'Indica anche sull\'immagine dove si trova il reperto principale (pulsante «Indica sull\'immagine»).'}`); return; }
+  if (V.caso.localizza && !V.punto && !scaduto && !solo) { alertInline(`${Number.isInteger(V.caso.localizza?.vetrino) ? 'Indica anche sul vetrino dove si trova il reperto principale (pulsante «Indica sul vetrino»).' : V.caso.localizza?.modo === 'contorno' ? 'Contorna anche il reperto principale sull\'immagine (pulsante «Contorna il reperto»).' : V.caso.localizza?.modo === 'misura' ? 'Misura anche il reperto principale sull\'immagine (pulsante «Misura il reperto»).' : 'Indica anche sull\'immagine dove si trova il reperto principale (pulsante «Indica sull\'immagine»).'}`); return; }
   b.disabled = true;
   try {
     const punto = !V.punto ? null : Number.isInteger(V.punto.vt) ? { vt: V.punto.vt, x: V.punto.x, y: V.punto.y } : { serie: V.punto.serie, idx: V.punto.idx, x: V.punto.x, y: V.punto.y,
