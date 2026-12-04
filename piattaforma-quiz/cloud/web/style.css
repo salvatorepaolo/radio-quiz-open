@@ -3060,3 +3060,19 @@ header.top .nav-principale a{flex:none;white-space:nowrap}
 .prg-svolti a.ok{color:var(--ok)} .prg-svolti a.ko{color:var(--ko)}
 .prg-lacune{margin:12px 0;padding:8px 12px;border:1px dashed var(--bord);border-radius:8px}
 @media (max-width:600px){.prg-tema{grid-template-columns:1fr}.prg-dati{justify-content:flex-start}}
+/* 4/12 sera: programma per anno di corso, specializzandi del docente, assegnazione */
+.prg-scelta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.prg-pill{border:1px solid var(--bord);background:transparent;border-radius:16px;padding:4px 12px;font-size:.88em;cursor:pointer;color:inherit}
+.prg-pill.attiva{background:var(--acc,#2563eb);border-color:var(--acc,#2563eb);color:#fff}
+.prg-anno{display:inline-block;min-width:2.2em;text-align:center;font-size:.75em;border:1px solid var(--bord);border-radius:10px;padding:0 5px;color:var(--mut);margin-right:4px}
+.prg-anno.prg-anno-mio{border-color:var(--acc,#2563eb);color:var(--acc,#2563eb);font-weight:600}
+.prg-tema.prg-coperto .prg-nome{font-weight:500}
+.prg-area h2 small{font-weight:400;font-size:.8em;margin-left:6px}
+.prg-anni{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.prg-anni>div{display:flex;flex-direction:column;gap:3px;padding:6px 8px;border:1px solid var(--bord);border-radius:8px}
+.prg-anni>div.mio{border-color:var(--acc,#2563eb)}
+.prg-anni .gioco-barra{width:100%;margin:0}
+.prg-docente{margin:12px 0;padding:8px 12px;border:1px solid var(--bord);border-radius:8px}
+.prg-docente table{width:100%;margin-top:6px}
+.prg-assegna{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;font-size:.9em}
+@media (max-width:600px){.prg-anni{grid-template-columns:repeat(2,minmax(0,1fr))}}

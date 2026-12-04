@@ -1,5 +1,5 @@
 {
- "nota": "Argomenti del programma di radiologia formulati come problemi clinici (non come diagnosi, per non suggerire la risposta). Un caso può stare in più argomenti; quelli senza casi mostrano dove l'archivio è scoperto. Mappa scritta per radio-quiz: aggiornarla quando si aggiungono casi (test/programma.test.mjs). Niente argomento «esame normale»: rivelerebbe la risposta; i casi normali stanno nel loro problema clinico.",
+ "nota": "Argomenti del programma di radiologia formulati come problemi clinici (non come diagnosi, per non suggerire la risposta). Un caso può stare in più argomenti; quelli senza casi mostrano dove l'archivio è scoperto. Mappa scritta per radio-quiz: aggiornarla quando si aggiungono casi (test/programma.test.mjs). Niente argomento «esame normale»: rivelerebbe la risposta; i casi normali stanno nel loro problema clinico. «anno»: anno di corso (1-4) in cui l'argomento va affrontato per la prima volta: proposta da rivedere con i docenti della scuola.",
  "aree": [
   {
    "id": "torace",
@@ -8,6 +8,7 @@
     {
      "id": "nodulo-polmonare",
      "nome": "Nodulo polmonare: trovarlo, misurarlo, decidere il controllo",
+     "anno": 1,
      "casi": [
       "caso-tcia-001",
       "caso-tcia-025",
@@ -26,6 +27,7 @@
     {
      "id": "massa-polmonare",
      "nome": "Massa polmonare: caratterizzare e stadiare",
+     "anno": 2,
      "casi": [
       "caso-tcia-042",
       "caso-tcia-005",
@@ -37,6 +39,7 @@
     {
      "id": "rx-torace",
      "nome": "RX del torace: leggerla con metodo",
+     "anno": 1,
      "casi": [
       "caso-tcia-166",
       "caso-tcia-167",
@@ -50,6 +53,7 @@
     {
      "id": "febbre-tosse",
      "nome": "Febbre, tosse e insufficienza respiratoria",
+     "anno": 1,
      "casi": [
       "caso-tcia-010",
       "caso-tcia-072",
@@ -62,6 +66,7 @@
     {
      "id": "dispnea-cronica",
      "nome": "Dispnea cronica: interstizio e vie aeree",
+     "anno": 3,
      "casi": [
       "caso-tcia-043",
       "caso-tcia-047"
@@ -70,6 +75,7 @@
     {
      "id": "dispnea-acuta",
      "nome": "Dispnea acuta e dolore toracico pleurico",
+     "anno": 2,
      "casi": [
       "caso-tcia-014",
       "caso-tcia-048",
@@ -80,6 +86,7 @@
     {
      "id": "aria-pleura",
      "nome": "Aria e liquido nella pleura",
+     "anno": 1,
      "casi": [
       "caso-tcia-073",
       "caso-tcia-101",
@@ -96,6 +103,7 @@
     {
      "id": "dolore-toracico-dorsale",
      "nome": "Dolore toracico e dorsale acuto",
+     "anno": 2,
      "casi": [
       "caso-tcia-102",
       "caso-tcia-118",
@@ -106,6 +114,7 @@
     {
      "id": "sindrome-coronarica",
      "nome": "Sindrome coronarica acuta: la coronarografia",
+     "anno": 4,
      "casi": [
       "caso-tcia-114",
       "caso-tcia-115",
@@ -115,6 +124,7 @@
     {
      "id": "rm-cardiaca",
      "nome": "Funzione e valvole in RM cardiaca",
+     "anno": 4,
      "casi": [
       "caso-tcia-070",
       "caso-tcia-071"
@@ -123,6 +133,7 @@
     {
      "id": "ferro-t2star",
      "nome": "Talassemia: ferro nel cuore e nel fegato",
+     "anno": 4,
      "casi": [
       "caso-tcia-108",
       "caso-tcia-109",
@@ -134,6 +145,7 @@
     {
      "id": "aneurisma-addominale",
      "nome": "Aorta addominale dilatata",
+     "anno": 2,
      "casi": [
       "caso-tcia-188"
      ]
@@ -141,6 +153,7 @@
     {
      "id": "ictus-vasi",
      "nome": "Vasi del collo e intracranici nell'ictus",
+     "anno": 2,
      "casi": []
     }
    ]
@@ -152,6 +165,7 @@
     {
      "id": "trauma-maggiore",
      "nome": "Trauma maggiore: torace e addome",
+     "anno": 2,
      "casi": [
       "caso-tcia-100",
       "caso-tcia-101"
@@ -160,6 +174,7 @@
     {
      "id": "dolore-addominale-acuto",
      "nome": "Dolore addominale acuto",
+     "anno": 1,
      "casi": [
       "caso-tcia-103"
      ]
@@ -167,21 +182,25 @@
     {
      "id": "occlusione",
      "nome": "Addome disteso e vomito: occlusione",
+     "anno": 1,
      "casi": []
     },
     {
      "id": "fossa-iliaca",
      "nome": "Dolore in fossa iliaca destra",
+     "anno": 1,
      "casi": []
     },
     {
      "id": "colica",
      "nome": "Dolore al fianco: colica renale",
+     "anno": 1,
      "casi": []
     },
     {
      "id": "epigastrio",
      "nome": "Dolore epigastrico e ittero: pancreas e vie biliari in urgenza",
+     "anno": 2,
      "casi": []
     }
    ]
@@ -193,6 +212,7 @@
     {
      "id": "lesione-epatica",
      "nome": "Lesione focale del fegato da caratterizzare",
+     "anno": 2,
      "casi": [
       "caso-tcia-037",
       "caso-tcia-044",
@@ -205,6 +225,7 @@
     {
      "id": "fegato-cirrotico",
      "nome": "Fegato cirrotico: noduli in sorveglianza",
+     "anno": 2,
      "casi": [
       "caso-tcia-004",
       "caso-tcia-044",
@@ -214,6 +235,7 @@
     {
      "id": "fegato-stadiazione",
      "nome": "Fegato nella stadiazione oncologica",
+     "anno": 3,
      "casi": [
       "caso-tcia-021",
       "caso-tcia-038",
@@ -225,6 +247,7 @@
     {
      "id": "massa-pancreatica",
      "nome": "Massa del pancreas e ittero",
+     "anno": 3,
      "casi": [
       "caso-tcia-023",
       "caso-tcia-146"
@@ -233,6 +256,7 @@
     {
      "id": "parete-digerente",
      "nome": "Ispessimento della parete del tubo digerente",
+     "anno": 3,
      "casi": [
       "caso-tcia-024",
       "caso-tcia-126",
@@ -250,6 +274,7 @@
     {
      "id": "massa-renale",
      "nome": "Massa renale: caratterizzare e stadiare",
+     "anno": 2,
      "casi": [
       "caso-tcia-003",
       "caso-tcia-007",
@@ -277,6 +302,7 @@
     {
      "id": "massa-surrenalica",
      "nome": "Massa del surrene",
+     "anno": 2,
      "casi": [
       "caso-tcia-009"
      ]
@@ -284,6 +310,7 @@
     {
      "id": "ematuria",
      "nome": "Ematuria",
+     "anno": 2,
      "casi": [
       "caso-tcia-134"
      ]
@@ -291,6 +318,7 @@
     {
      "id": "psa",
      "nome": "PSA elevato: RM della prostata",
+     "anno": 3,
      "casi": [
       "caso-tcia-022",
       "caso-tcia-030",
@@ -307,6 +335,7 @@
     {
      "id": "cervice",
      "nome": "Tumore della cervice: stadiazione",
+     "anno": 3,
      "casi": [
       "caso-tcia-018",
       "caso-tcia-019",
@@ -317,6 +346,7 @@
     {
      "id": "massa-pelvica",
      "nome": "Massa pelvica o annessiale",
+     "anno": 3,
      "casi": [
       "caso-tcia-013",
       "caso-tcia-082",
@@ -327,6 +357,7 @@
     {
      "id": "biometria",
      "nome": "Ecografia ostetrica: biometria",
+     "anno": 1,
      "casi": [
       "caso-tcia-162",
       "caso-tcia-163",
@@ -336,6 +367,7 @@
     {
      "id": "mammografia",
      "nome": "Mammografia: masse e calcificazioni",
+     "anno": 2,
      "casi": [
       "caso-tcia-002",
       "caso-tcia-006",
@@ -350,6 +382,7 @@
     {
      "id": "eco-mammella",
      "nome": "Nodulo mammario in ecografia",
+     "anno": 1,
      "casi": [
       "caso-tcia-156",
       "caso-tcia-157",
@@ -361,6 +394,7 @@
     {
      "id": "rm-mammella",
      "nome": "RM mammaria: estensione e alto rischio",
+     "anno": 4,
      "casi": [
       "caso-tcia-055",
       "caso-tcia-056",
@@ -376,6 +410,7 @@
     {
      "id": "deficit-acuto",
      "nome": "Deficit neurologico improvviso",
+     "anno": 2,
      "casi": [
       "caso-tcia-177",
       "caso-tcia-181"
@@ -384,6 +419,7 @@
     {
      "id": "trauma-cefalea",
      "nome": "Trauma cranico e cefalea improvvisa",
+     "anno": 1,
      "casi": [
       "caso-tcia-182",
       "caso-tcia-183"
@@ -392,6 +428,7 @@
     {
      "id": "massa-cerebrale",
      "nome": "Massa cerebrale: primitiva o secondaria?",
+     "anno": 3,
      "casi": [
       "caso-tcia-057",
       "caso-tcia-058",
@@ -410,6 +447,7 @@
     {
      "id": "encefalo-controllo",
      "nome": "Encefalo già operato o trattato: il controllo",
+     "anno": 4,
      "casi": [
       "caso-tcia-064",
       "caso-tcia-179",
@@ -419,6 +457,7 @@
     {
      "id": "ipoacusia",
      "nome": "Ipoacusia e angolo ponto-cerebellare",
+     "anno": 3,
      "casi": [
       "caso-tcia-020",
       "caso-tcia-064"
@@ -427,11 +466,13 @@
     {
      "id": "sostanza-bianca",
      "nome": "Lesioni della sostanza bianca e nuove lesioni nei controlli",
+     "anno": 3,
      "casi": []
     },
     {
      "id": "collo",
      "nome": "Massa del collo e tiroide",
+     "anno": 2,
      "casi": [
       "caso-tcia-107",
       "caso-tcia-133"
@@ -440,6 +481,7 @@
     {
      "id": "lombalgia",
      "nome": "Lombalgia",
+     "anno": 1,
      "casi": [
       "caso-tcia-151",
       "caso-tcia-152",
@@ -458,6 +500,7 @@
     {
      "id": "trauma-arti",
      "nome": "Trauma degli arti: c'è una frattura?",
+     "anno": 1,
      "casi": [
       "caso-tcia-094",
       "caso-tcia-095",
@@ -473,6 +516,7 @@
     {
      "id": "massa-tessuti-molli",
      "nome": "Massa dei tessuti molli",
+     "anno": 2,
      "casi": [
       "caso-tcia-015",
       "caso-tcia-016",
@@ -482,6 +526,7 @@
     {
      "id": "osso-oncologico",
      "nome": "Dolore osseo in paziente oncologico",
+     "anno": 3,
      "casi": [
       "caso-tcia-011",
       "caso-tcia-054",
@@ -501,6 +546,7 @@
     {
      "id": "bambino-trauma",
      "nome": "Bambino che non usa un arto dopo una caduta",
+     "anno": 1,
      "casi": [
       "caso-tcia-094",
       "caso-tcia-095",
@@ -512,6 +558,7 @@
     {
      "id": "bambino-respiro",
      "nome": "Bambino con febbre e tosse",
+     "anno": 1,
      "casi": [
       "caso-tcia-176"
      ]
@@ -519,6 +566,7 @@
     {
      "id": "bambino-addome",
      "nome": "Bambino con dolore addominale o vomito",
+     "anno": 2,
      "casi": []
     }
    ]
@@ -530,6 +578,7 @@
     {
      "id": "linfoma",
      "nome": "Linfoma: stadiazione e risposta",
+     "anno": 3,
      "casi": [
       "caso-tcia-045",
       "caso-tcia-050",
@@ -539,6 +588,7 @@
     {
      "id": "risposta-terapia",
      "nome": "Risposta alla terapia: è migliorato?",
+     "anno": 4,
      "casi": [
       "caso-tcia-050",
       "caso-tcia-051",
@@ -548,6 +598,7 @@
     {
      "id": "pet-captazioni",
      "nome": "PET: captazioni da interpretare",
+     "anno": 4,
      "casi": [
       "caso-tcia-046"
      ]
@@ -561,6 +612,7 @@
     {
      "id": "tecnica-dose",
      "nome": "Tecnica, protocollo e dose",
+     "anno": 1,
      "casi": [
       "caso-tcia-090",
       "caso-tcia-091",
@@ -570,6 +622,7 @@
     {
      "id": "patologia",
      "nome": "Correlazione con l'anatomia patologica (vetrini)",
+     "anno": 4,
      "casi": [
       "caso-tcia-136",
       "caso-tcia-137",

@@ -27,3 +27,28 @@ test('programma: stato di un argomento (svolti, superati, prima i nuovi dai più
   assert.deepEqual(st.proposta, ['b', 'a', 'd']);
   assert.deepEqual(m.statoTema({ casi: ['a'] }, elenco, null, 60).proposta, ['a']);
 });
+test('programma: ogni argomento ha un anno di corso da 1 a 4, e ogni anno ha argomenti', () => {
+  for (const t of temi) assert.ok([1, 2, 3, 4].includes(t.anno), `«${t.nome}»: anno ${t.anno}`);
+  for (const n of [1, 2, 3, 4]) assert.ok(temi.some((t) => t.anno === n), `nessun argomento del ${n}° anno`);
+});
+test('programma: coperto, riepilogo per anno e per area, migliori punteggi dai risultati', async () => {
+  const m = await import(pathToFileURL(path.join(WEB, 'programma.js')).href);
+  const elenco = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id }));
+  // coperto: almeno 3 superati, o tutti se i casi sono meno di 3
+  assert.equal(m.statoTema({ casi: ['a', 'b', 'c', 'd'] }, elenco, { casi: { a: 70, b: 80, c: 90 } }, 60).coperto, true);
+  assert.equal(m.statoTema({ casi: ['a', 'b', 'c', 'd'] }, elenco, { casi: { a: 70, b: 80, c: 10 } }, 60).coperto, false);
+  assert.equal(m.statoTema({ casi: ['a', 'b'] }, elenco, { casi: { a: 70, b: 80 } }, 60).coperto, true);
+  assert.equal(m.statoTema({ casi: ['x'] }, elenco, { casi: {} }, 60).coperto, false);
+  const P = { aree: [{ id: 'u', nome: 'U', temi: [{ id: 't1', anno: 1, casi: ['a'] }, { id: 't2', anno: 2, casi: ['b', 'c'] }, { id: 't3', anno: 2, casi: ['z'] }] },
+    { id: 'v', nome: 'V', temi: [{ id: 't4', anno: 3, casi: ['d', 'e'] }] }] };
+  const g = { casi: { a: 100, b: 90, c: 20 } };
+  const R = m.riepilogo(P, elenco, g, 60, 2);
+  assert.deepEqual(R.perAnno[1], { conCasi: 1, coperti: 1 }); assert.deepEqual(R.perAnno[2], { conCasi: 1, coperti: 0 }); assert.deepEqual(R.perAnno[3], { conCasi: 1, coperti: 0 });
+  assert.equal(R.conCasi, 2); assert.equal(R.coperti, 1); assert.equal(R.affrontati, 2);
+  assert.equal(R.aree[1].temi.length, 0, 'fino al 2° anno: niente argomenti del 3°');
+  assert.equal(R.aree[0].completa, false);
+  assert.equal(m.riepilogo(P, elenco, { casi: { a: 100, b: 90, c: 70 } }, 60, 0).aree[0].completa, true, 'area completa: tutti gli argomenti con casi coperti');
+  assert.equal(m.annoDi({ anno: '3' }), 3); assert.equal(m.annoDi({ anno: '5' }), 0); assert.equal(m.annoDi(null), 0);
+  const righe = [{ account: 'p', caso: 'a', punteggio: 40 }, { account: 'p', caso: 'a', punteggio: 85 }, { account: 'q', caso: 'b', punteggio: 99 }];
+  assert.deepEqual(m.migliori(righe, 'p'), { casi: { a: 85 } });
+});

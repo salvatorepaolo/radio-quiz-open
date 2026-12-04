@@ -8495,7 +8495,7 @@ function disegnaPercorsi() {
   if (rb) rb.onclick = () => iniziaGiro({ tipo: 'ripasso', titolo: 'Ripasso degli errori', casi: dovuti.map((r) => r.caso) }, dovuti[0]?.caso);
 }
 // 4/12 programma per problemi clinici (programma.js, scaricato quando si apre la pagina #/programma)
-const PONTE_PRG = { get $() { return $; }, get ADMIN() { return ADMIN; }, get AUTORE() { return AUTORE; }, get ELENCO() { return ELENCO; }, get GIOCO() { return GIOCO; }, get SOGLIA_SUPERATO() { return SOGLIA_SUPERATO; }, get esc() { return esc; }, get iniziaGiro() { return iniziaGiro; } };
+const PONTE_PRG = { get $() { return $; }, get ADMIN() { return ADMIN; }, get AUTORE() { return AUTORE; }, get DOCENTE() { return DOCENTE; }, get ELENCO() { return ELENCO; }, get GIOCO() { return GIOCO; }, get SOGLIA_SUPERATO() { return SOGLIA_SUPERATO; }, get UTENTE() { return UTENTE; }, get bottoneLinkedIn() { return bottoneLinkedIn; }, get codiceAttestato() { return codiceAttestato; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get iniziaGiro() { return iniziaGiro; }, get oggi() { return oggi; }, get postJSON() { return postJSON; }, get stampa() { return stampa; } };
 let caricaProgramma_P = null;
 const caricaProgramma = () => (caricaProgramma_P ||= import('./programma.js').then((m) => { m.collega(PONTE_PRG); return m; }).catch((e) => { caricaProgramma_P = null; throw e; }));
 function iniziaGiro(g, primo) {
