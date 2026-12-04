@@ -27,6 +27,12 @@ for (const v of D) for (const r of v.references) if (!inSez(r.identifier.range))
   if (r.isWrite()) errori.push(`${v.name} assegnato da fuori alla riga ${r.identifier.loc.start.line}`);
   const e = esterni.get(v.name) || []; e.push(r.identifier.loc.start.line + (chiamata ? '()' : '')); esterni.set(v.name, e);
 }
+// 4/12/2026: nel modulo «A» è il ponte con app.js: una variabile o un parametro locale con lo stesso nome lo
+// nasconderebbe (successo con la matrice «A» di «Segui nel tempo»). Si rifiuta: va rinominata prima in app.js.
+for (const s of sez) walk.full(s, (n) => {
+  const p = (x) => x?.type === 'Identifier' && x.name === 'A';
+  if ((n.type === 'VariableDeclarator' && p(n.id)) || (/Function/.test(n.type) && n.params.some(p))) errori.push(`nome locale «A» alla riga ${n.loc.start.line}: rinominalo prima di spostare`);
+});
 if (errori.length) { console.error('NON SI PUÒ:\n  ' + errori.join('\n  ')); process.exit(1); }
 const app = new Map();   // nome di app.js → scritto?
 const sost = [];

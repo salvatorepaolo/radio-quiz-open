@@ -134,7 +134,9 @@
     {
      "id": "aneurisma-addominale",
      "nome": "Aorta addominale dilatata",
-     "casi": []
+     "casi": [
+      "caso-tcia-188"
+     ]
     },
     {
      "id": "ictus-vasi",

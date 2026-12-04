@@ -126,3 +126,7 @@ piattaforma-quiz/onprem/.env
 
 # 4/12 sorgenti scaricate per preparare i nuovi casi (grandi, solo sul Mac)
 /strumenti_claude/fonti_casi/
+/strumenti_claude/nuovi_casi/casi/
+/strumenti_claude/nuovi_casi/ms/
+/strumenti_claude/nuovi_casi/*.log
+/strumenti_claude/nuovi_casi/*.json

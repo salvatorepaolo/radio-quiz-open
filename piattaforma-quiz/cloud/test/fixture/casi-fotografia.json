@@ -10977,5 +10977,65 @@
   "controlli": [
    "nota: da verificare"
   ]
+ },
+ "caso-tcia-188": {
+  "tutteGiuste": {
+   "p": 100,
+   "ok": true,
+   "sez": [
+    100,
+    100
+   ]
+  },
+  "soloPrincipale": {
+   "p": 17,
+   "ok": false,
+   "sez": [
+    0,
+    100
+   ]
+  },
+  "tutte": {
+   "p": 0,
+   "ok": false,
+   "sez": [
+    40,
+    0
+   ]
+  },
+  "nessuna": {
+   "p": 0,
+   "ok": false,
+   "sez": [
+    0,
+    0
+   ]
+  },
+  "conDistrattore": {
+   "p": 83,
+   "ok": false,
+   "sez": [
+    80,
+    100
+   ]
+  },
+  "refertoGiusto": {
+   "p": 100,
+   "citati": 6,
+   "attesi": 6,
+   "errori": 0
+  },
+  "refertoSbagliato": {
+   "p": 0,
+   "citati": 2,
+   "attesi": 6,
+   "errori": 6
+  },
+  "comGiusta": 100,
+  "comAssente": 0,
+  "punto": "centrato",
+  "controlli": [
+   "nota: da verificare"
+  ]
  }
 }
