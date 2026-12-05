@@ -1,14 +1,14 @@
 {
  "id": "caso-tcia-189",
  "visibile": false,
- "titolo": "TC senza mezzo di contrasto: dolore al fianco destro",
- "titolo_interno": "Calcolo di circa 9 mm nella pelvi renale destra e piccolo calcolo renale sinistro, senza ostruzione (TotalSegmentator s0179)",
+ "titolo": "TC senza mezzo di contrasto: dolore al fianco sinistro",
+ "titolo_interno": "Calcolo dell'uretere prossimale sinistro (circa 9 mm) e calcolosi renale bilaterale non ostruente (TotalSegmentator s0179)",
  "distretto": "Addome",
  "modalita": "TC",
- "difficolta": "Base",
- "quesito": "colica renale destra: calcoli? ostruzione?",
- "anamnesi": "Donna di 39 anni. Scenario didattico: dolore al fianco destro a ondate da alcune ore, irradiato in basso; febbre assente. Si esegue una TC dell'addome e della pelvi senza mezzo di contrasto, a bassa dose. La storia clinica vera non è fornita dalla collezione (solo età, sesso e il tipo di esame). Le immagini sono state convertite da un altro formato (NIfTI) in DICOM: densità HU e misure sono conservate.",
- "domanda": "Cerca i calcoli nei reni e lungo gli ureteri fino alla vescica, valuta se c'è ostruzione e concludi.",
+ "difficolta": "Intermedio",
+ "quesito": "colica renale sinistra: calcoli? ostruzione?",
+ "anamnesi": "Donna di 39 anni. Scenario didattico: dolore al fianco sinistro a ondate da alcune ore, irradiato verso l'inguine; febbre assente, funzione renale nella norma. Si esegue una TC dell'addome e della pelvi senza mezzo di contrasto, a bassa dose. La storia clinica vera non è fornita dalla collezione (solo età, sesso e il tipo di esame). Le immagini sono state convertite da un altro formato (NIfTI) in DICOM: densità HU e misure sono conservate.",
+ "domanda": "Cerca i calcoli nei reni e lungo gli ureteri fino alla vescica, indica quale può spiegare il dolore e concludi.",
  "sezioni": [
   {
    "nome": "Reperti",
@@ -22,32 +22,32 @@
  ],
  "opzioni": [
   {
-   "testo": "Calcolo di circa 9 mm nella pelvi del rene destro, molto denso (circa 1400 HU)",
+   "testo": "Calcolo nell'uretere prossimale sinistro, all'altezza di L3, di circa 9 × 6 mm (12 mm in altezza), molto denso (fino a circa 2000 HU)",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Immagini ~51-55: focolaio molto denso nel seno renale destro, circa 7-9 mm nei tre piani. Nel referto: sede, diametro maggiore e densità (orienta il trattamento)."
+   "nota": "Immagini ~68-75: focolaio tondeggiante davanti al margine mediale dello psoas sinistro, medialmente al polo inferiore del rene, staccato dall'apofisi trasversa. Seguilo nelle immagini vicine e nelle ricostruzioni coronali: sta sul decorso dell'uretere."
+  },
+  {
+   "testo": "Calcoli anche nel rene destro: uno nel seno renale (circa 8 mm, immagini ~51-55) e uno più grande al polo inferiore (circa 1 cm, immagini ~64-70)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Sono nelle cavità del rene e non dilatano le vie escretrici destre: non spiegano un dolore a sinistra, ma vanno riferiti (numero, sede, diametro)."
   },
   {
    "testo": "Piccolo calcolo (circa 5 mm) nelle cavità del rene sinistro",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Immagine ~55: calcolo caliceale sinistro di circa 4-7 mm. I calcoli spesso sono più d'uno: si cercano in entrambi i reni."
+   "nota": "Immagine ~55: calcolo caliceale sinistro. I calcoli sono spesso più d'uno: si cercano in entrambi i reni e lungo tutto l'uretere."
   },
   {
-   "testo": "Cavità escretrici non dilatate e grasso intorno ai reni pulito: nessun segno di ostruzione in atto",
-   "corretta": true,
-   "tipo": "secondario",
-   "sezione": 0,
-   "nota": "Pelvi e calici non sono dilatati e manca l'infiltrazione del grasso perirenale: i segni indiretti dell'ostruzione (idronefrosi, edema perirenale, rene ingrandito) vanno cercati sempre, anche quando il calcolo si vede."
-  },
-  {
-   "testo": "Calcolo nell'uretere distale destro con idroureteronefrosi a monte",
+   "testo": "Il focolaio denso lungo lo psoas sinistro è un flebolito della pelvi",
    "corretta": false,
    "tipo": "distrattore",
    "sezione": 0,
-   "nota": "Lungo l'uretere destro fino alla vescica non si vedono calcoli e la pelvi destra non è dilatata. Attenzione ai fleboliti della pelvi: tondeggianti, spesso con centro più chiaro, fuori dal decorso dell'uretere."
+   "nota": "I fleboliti stanno nelle vene della pelvi, sotto il margine superiore del sacro, e spesso hanno il centro più chiaro. Qui il focolaio è all'altezza di L3, sul decorso dell'uretere."
   },
   {
    "testo": "Aria libera nell'addome (pneumoperitoneo)",
@@ -57,36 +57,36 @@
    "nota": "Non c'è aria fuori dalle anse intestinali."
   },
   {
-   "testo": "Calcolosi renale bilaterale, maggiore nella pelvi destra (circa 9 mm), senza ostruzione: terapia del dolore e valutazione urologica programmata",
+   "testo": "Colica renale sinistra da calcolo dell'uretere prossimale di circa 9 mm, con calcolosi renale bilaterale: a questo diametro l'espulsione spontanea è poco probabile, serve la valutazione urologica (ureteroscopia o litotrissia)",
    "corretta": true,
    "tipo": "principale",
    "sezione": 1,
-   "nota": "Un calcolo pielico di circa 1 cm difficilmente passa da solo: l'urologo valuta il trattamento (litotrissia extracorporea, ureteroscopia flessibile). Senza ostruzione né infezione non c'è urgenza."
+   "nota": "Nell'uretere i calcoli fino a circa 5 mm passano spesso da soli, oltre i 10 mm raramente; anche la sede prossimale riduce la probabilità. Senza febbre e con funzione renale normale la gestione è sollecita ma non di emergenza; con febbre o sepsi, rene unico o insufficienza renale serve la decompressione urgente (stent o nefrostomia)."
   },
   {
-   "testo": "Calcolo ureterale ostruente: derivazione urinaria urgente (nefrostomia o stent)",
+   "testo": "Calcolosi renale senza calcoli nelle vie escretrici: il dolore non è di origine urinaria",
    "corretta": false,
    "tipo": "distrattore",
    "sezione": 1,
-   "nota": "La derivazione urgente serve con ostruzione e infezione (febbre, sepsi) o con insufficienza renale: qui non c'è ostruzione."
+   "nota": "Il calcolo nell'uretere sinistro c'è: è facile scambiarlo per osso o non vederlo se non si segue l'uretere fino alla vescica."
   },
   {
-   "testo": "Esame negativo: il dolore è di origine muscoloscheletrica",
+   "testo": "Nefrostomia sinistra in emergenza",
    "corretta": false,
    "tipo": "distrattore",
    "sezione": 1,
-   "nota": "I calcoli ci sono, in entrambi i reni."
+   "nota": "La decompressione urgente serve con ostruzione e infezione (febbre, sepsi), rene unico, insufficienza renale o dolore non controllabile: qui non ci sono questi segni."
   },
   {
    "testo": "Serve subito una TC con mezzo di contrasto per vedere meglio i calcoli",
    "corretta": false,
    "tipo": "distrattore",
    "sezione": 1,
-   "nota": "I calcoli si vedono meglio senza mezzo di contrasto, che anzi li nasconderebbe nelle vie escretrici opacizzate. Il contrasto serve per altri dubbi (per esempio una massa o un'infezione complicata)."
+   "nota": "I calcoli si vedono meglio senza mezzo di contrasto, che anzi li nasconderebbe nelle vie escretrici opacizzate. Una fase tardiva (urografica) si aggiunge solo per dubbi specifici, per esempio se un focolaio sia dentro o fuori dall'uretere."
   }
  ],
- "spiegazione": "Colica renale: l'esame di riferimento nell'adulto è la TC senza mezzo di contrasto a bassa dose (in gravidanza e nei giovani si parte dall'ecografia). Quasi tutti i calcoli sono densi (anche quelli di acido urico, a densità più bassa); il mezzo di contrasto non serve e li nasconderebbe. Nel referto: numero, sede (calice, pelvi, giunto pielo-ureterale, uretere prossimale, medio, distale, giunto uretero-vescicale), diametro maggiore, densità in HU, segni di ostruzione (idronefrosi, edema e liquido perirenale, rene ingrandito), complicanze (raccolte, gas). Un calcolo ureterale fino a circa 5 mm passa spesso da solo; oltre i 10 mm raramente. Urgenza: ostruzione con febbre o sepsi, rene unico, insufficienza renale.",
- "regola": "Colica renale: TC senza mezzo di contrasto a bassa dose; calcolo (sede, mm, HU) e segni di ostruzione, in entrambi i reni e lungo tutto l'uretere.",
+ "spiegazione": "Colica renale: l'esame di riferimento nell'adulto è la TC senza mezzo di contrasto a bassa dose (in gravidanza e nei giovani si parte dall'ecografia). Quasi tutti i calcoli sono densi; il mezzo di contrasto non serve e li nasconderebbe. Si cercano in entrambi i reni e lungo tutto l'uretere, seguendolo immagine per immagine fino alla vescica: il calcolo ureterale è quello che spiega la colica ed è il più facile da perdere (si confonde con osso, vasi calcifici, fleboliti). Nel referto: sede (calice, pelvi, giunto pielo-ureterale, uretere prossimale, medio, distale, giunto uretero-vescicale), diametro maggiore, densità in HU, segni di ostruzione (idronefrosi, edema e liquido perirenale, rene ingrandito), complicanze. Con le immagini rumorose della bassa dose i segni indiretti possono essere sfumati. Urgenza: ostruzione con febbre o sepsi, rene unico, insufficienza renale.",
+ "regola": "Colica renale: TC senza mezzo di contrasto a bassa dose; segui l'uretere dal rene alla vescica in entrambi i lati e riferisci il calcolo che ostruisce (sede, mm, HU) e i segni di ostruzione.",
  "fonte": {
   "archivio": "Zenodo",
   "collezione": "TotalSegmentator dataset v2.0.1 (Wasserthal et al., Ospedale universitario di Basilea)",
@@ -101,7 +101,7 @@
  "riquadri": 1,
  "vista": {
   "serie": 0,
-  "idx": 52,
+  "idx": 70,
   "wc": 40,
   "ww": 400,
   "zoom": 1.6,
@@ -109,28 +109,30 @@
   "panY": 0,
   "segno": {
    "a": {
-    "x": 64,
-    "y": 134
+    "x": 136,
+    "y": 123
    },
    "b": {
-    "x": 100,
-    "y": 170
+    "x": 168,
+    "y": 155
    }
   },
-  "nota": "Calcolo nella pelvi del rene destro"
+  "nota": "Calcolo nell'uretere prossimale sinistro"
  },
  "comunicazione": {
-  "livello": "nessuna",
+  "livello": "differita",
   "accettabili": [
-   "differita"
+   "urgente"
   ],
-  "destinatari": [],
+  "destinatari": [
+   "richiedente"
+  ],
   "parole": [
    "calcolo",
-   "pelvi",
-   "destro"
+   "uretere",
+   "sinistro"
   ],
-  "motivo": "Calcoli senza ostruzione né segni di infezione: nessuna comunicazione urgente, il referto basta."
+  "motivo": "Calcolo ureterale di circa 9 mm, poco probabile che passi da solo: il richiedente va informato perché organizzi la valutazione urologica; senza febbre né insufficienza renale non è un'emergenza."
  },
- "nota_docente": "Caso creato il 4/12/2026 per la lacuna del Programma «Dolore al fianco: colica renale», dal dataset TotalSegmentator v2.0.1 (Zenodo 10.5281/zenodo.10047292, CC BY 4.0; nel meta.csv: donna di 39 anni, «ct abdomen», patologia «other, abdomen»), scelto con lo screening automatico di strumenti_claude/nuovi_casi/ts_scarica.py (TC senza contrasto con densità > 350 HU nei reni). Volume a 1,5 mm convertito con nifti2dcm.py; orientamento controllato (fegato a sinistra nell'immagine, calcolo nel rene destro all'immagine 53). Lo scenario clinico è inventato: la collezione non dà sintomi. Reperti letti da Claude, NON ancora rivisti dal medico: da verificare in particolare l'assenza di idronefrosi e di calcoli lungo gli ureteri (immagini rumorose a bassa dose; vicino all'apofisi trasversa sinistra L3 c'è un focolaio denso attribuito all'osso) e la colecisti, che non è stata segmentata (forse asportata)."
+ "nota_docente": "Caso creato il 4/12/2026 per la lacuna del Programma «Dolore al fianco: colica renale», dal dataset TotalSegmentator v2.0.1 (Zenodo 10.5281/zenodo.10047292, CC BY 4.0; nel meta.csv: donna di 39 anni, «ct abdomen», patologia «other, abdomen»), scelto con lo screening automatico di strumenti_claude/nuovi_casi/ts_scarica.py. Volume a 1,5 mm convertito con nifti2dcm.py; orientamento controllato (fegato a sinistra nell'immagine). RIVISTO DA CLAUDE il 5/12/2026 immagine per immagine: la prima versione parlava di colica destra senza ostruzione, ma all'altezza di L3 a sinistra (immagini 68-75) c'è un focolaio di circa 9 × 6 × 12 mm, fino a 2000 HU, staccato dall'apofisi trasversa e sul decorso dell'uretere: interpretato come calcolo dell'uretere prossimale sinistro; scenario, opzioni e vista riscritti di conseguenza. Altri calcoli: seno renale destro (~8 mm, img 51-55), polo inferiore destro (~10 × 16 mm, img 64-70), calice sinistro (~5 mm, img 55). La pelvi sinistra sembra appena più ampia della destra (img 45-51) ma con il rumore della bassa dose non si può dire con certezza: la dilatazione NON è tra le risposte giuste. NON ancora rivisto dal medico: da confermare la sede ureterale del focolaio a L3 (contro vaso calcifico o linfonodo), il grado di dilatazione a monte e la colecisti, non segmentata (forse asportata). Lo scenario clinico è inventato: la collezione non dà sintomi."
 }

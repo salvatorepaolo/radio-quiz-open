@@ -10988,7 +10988,7 @@
    ]
   },
   "soloPrincipale": {
-   "p": 17,
+   "p": 14,
    "ok": false,
    "sez": [
     0,
@@ -10996,10 +10996,10 @@
    ]
   },
   "tutte": {
-   "p": 0,
+   "p": 14,
    "ok": false,
    "sez": [
-    40,
+    50,
     0
    ]
   },
@@ -11012,23 +11012,23 @@
    ]
   },
   "conDistrattore": {
-   "p": 83,
+   "p": 86,
    "ok": false,
    "sez": [
-    80,
+    83,
     100
    ]
   },
   "refertoGiusto": {
-   "p": 100,
-   "citati": 6,
-   "attesi": 6,
-   "errori": 0
+   "p": 85,
+   "citati": 7,
+   "attesi": 7,
+   "errori": 1
   },
   "refertoSbagliato": {
    "p": 0,
-   "citati": 2,
-   "attesi": 6,
+   "citati": 1,
+   "attesi": 7,
    "errori": 6
   },
   "comGiusta": 100,
@@ -11092,10 +11092,8 @@
    "errori": 4
   },
   "comGiusta": 100,
-  "comAssente": 100,
+  "comAssente": 0,
   "punto": "centrato",
-  "controlli": [
-   "nota: da verificare"
-  ]
+  "controlli": []
  }
 }
