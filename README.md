@@ -7,7 +7,7 @@
 
 **[English version below ↓](#english)**
 
-Piattaforma **open source a scopo educativo** per la formazione in radiologia: oltre 170 casi clinici reali e anonimi, un visualizzatore DICOM completo nel browser e domande a scelta multipla, con la discussione dopo la risposta.
+Piattaforma **open source a scopo educativo** per la formazione in radiologia: oltre 180 casi clinici reali e anonimi, un visualizzatore DICOM completo nel browser e domande a scelta multipla, con la discussione dopo la risposta.
 
 **Prova subito, senza installare nulla:**
 - **https://radio-quiz.it**: i casi, i percorsi tematici, le sfide;
@@ -82,7 +82,7 @@ I file dei modelli non sono nel repository perché troppo grandi; si scaricano q
 <a id="english"></a>
 ## English
 
-**Quiz Radiologia** is a free, **open-source radiology teaching platform**: 170+ real, de-identified cases from public archives, a full DICOM viewer that runs in the browser, and multiple-choice questions followed by a case discussion. The interface and the cases are available in **English**.
+**Quiz Radiologia** is a free, **open-source radiology teaching platform**: 180+ real, de-identified cases from public archives, a full DICOM viewer that runs in the browser, and multiple-choice questions followed by a case discussion. The interface and the cases are available in **English**.
 
 **Try it, nothing to install:**
 - **https://radio-quiz.it/?lang=en**: cases, themed learning paths with a certificate, challenges with colleagues;

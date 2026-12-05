@@ -2,8 +2,10 @@
 usa all'apertura del caso: modalità, frame of reference, piano e posizione. Così il browser non deve scaricare immagini
 intere solo per leggerne l'intestazione (online le immagini sono compresse con brotli e non si possono leggere a pezzi).
 Voci: la prima immagine di ogni serie e tutte le immagini delle serie da 2 a 60 immagini (quelle che il visualizzatore
-divide per piano). Formato: { "v": 1, "f": { "<percorso>": [modalità, frame of reference, piano, posizione] } }.
-Si rifà solo se serie.json o la cartella delle serie sono più recenti del file.
+divide per piano). Formato: { "v": 1, "f": { "<percorso>": [modalità, frame of reference, piano, posizione] },
+"ia": [cartelle delle serie con la segmentazione IA in ia/<cartella>.json] }: così il visualizzatore non la chiede
+(con un 404) per le serie che non l'hanno.
+Si rifà solo se serie.json, la cartella delle serie o la cartella ia sono più recenti del file.
 Uso: python meta_serie.py <cartella dei casi> [--tutti]"""
 import json, os, sys
 import pydicom
@@ -28,7 +30,8 @@ def caso(dir_caso, tutti):
     if not os.path.exists(sj): return None
     if not tutti and os.path.exists(out):
         t = os.path.getmtime(out)
-        if os.path.getmtime(sj) <= t and os.path.getmtime(os.path.join(dir_caso, 'serie')) <= t: return False
+        dia = os.path.join(dir_caso, 'ia')
+        if os.path.getmtime(sj) <= t and os.path.getmtime(os.path.join(dir_caso, 'serie')) <= t and (not os.path.isdir(dia) or os.path.getmtime(dia) <= t): return False
     f = {}
     for s in json.load(open(sj, encoding='utf-8')):
         if s.get('tipo') == 'vetrino' or not s.get('files'): continue
@@ -38,7 +41,9 @@ def caso(dir_caso, tutti):
             if not os.path.exists(p): continue
             try: f[x] = voce(p)
             except Exception as e: print(f'  {os.path.basename(dir_caso)}/{x}: {e}')
-    json.dump({'v': 1, 'f': f}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    dia = os.path.join(dir_caso, 'ia')
+    ia = sorted(x[:-5] for x in os.listdir(dia) if x.endswith('.json')) if os.path.isdir(dia) else []
+    json.dump({'v': 1, 'f': f, 'ia': ia}, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     return len(f)
 
 if __name__ == '__main__':

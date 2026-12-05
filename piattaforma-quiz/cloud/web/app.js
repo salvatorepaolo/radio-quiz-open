@@ -6934,7 +6934,7 @@ async function dopoRispostaGuidata() {
   const card = document.createElement('div'); card.className = 'guida-dopo';
   if (OSPITE) {
     try { const f = provaFatti(); if (!f.includes(V.caso.id)) localStorage.setItem('rq-prova-fatti', JSON.stringify([...f, V.caso.id].slice(-20))); } catch {}
-    card.innerHTML = `<h3>Ti è piaciuto?</h3><p>Con un account gratuito trovi più di 170 casi in tutte le metodiche, percorsi con attestato, i tuoi progressi e gli errori da ripassare.</p><p class="riga"><a class="btn primario" href="#/iscriviti">Iscriviti gratis</a> <button type="button" class="ghost" data-altro>Prova un altro caso</button></p>`;
+    card.innerHTML = `<h3>Ti è piaciuto?</h3><p>Con un account gratuito trovi più di 180 casi in tutte le metodiche, percorsi con attestato, i tuoi progressi e gli errori da ripassare.</p><p class="riga"><a class="btn primario" href="#/iscriviti">Iscriviti gratis</a> <button type="button" class="ghost" data-altro>Prova un altro caso</button></p>`;
     card.querySelector('[data-altro]').onclick = async () => {
       const p = await elencoProva(), f = provaFatti(), c = p.casi.find((x) => !f.includes(x.id) && x.id !== V.caso.id) || p.casi.find((x) => x.id !== V.caso.id);
       if (c) location.hash = '#/caso/' + c.id;
@@ -7501,7 +7501,9 @@ async function apriCaso(id, locale = null) {
   if (CLOUD) { for (const g of RAW.voci.keys()) { g.buf = null; g.promise = null; } RAW.voci.clear(); RAW.tot = 0; }
   // 1.272: intestazioni delle immagini già lette alla pubblicazione (strumenti/meta_serie.py): online le immagini sono
   // compresse e leggerne l'intestazione voleva dire scaricarle intere (per due RX del torace 10 MB, sul telefono quasi un minuto)
-  [V.metaSerie] = await Promise.all([locale ? null : getJSON(`/casi/${id}/serie-meta.json`, { cache: 'no-cache' }).then((m) => (m?.v === 1 ? m.f : null)).catch(() => null),
+  // 1.401: «ia» elenca le serie con la segmentazione IA (meta_serie.py): per le altre non si chiede ia/<serie>.json (404)
+  V.iaSerie = null;
+  [V.metaSerie] = await Promise.all([locale ? null : getJSON(`/casi/${id}/serie-meta.json`, { cache: 'no-cache' }).then((m) => { if (m?.v !== 1) return null; if (Array.isArray(m.ia)) V.iaSerie = new Set(m.ia); return m.f; }).catch(() => null),
     locale ? caricaPacchetti(null) : caricaPacchetti(id)]);
   if (vecchia()) return;
   const divise = await dividiPerPiano(V.serie, id).catch((e) => { console.warn('divisione per piano non riuscita', e); return V.serie; });
@@ -9758,7 +9760,9 @@ async function andamentoAnalisiIA() {
 const GEO_IA = new Map();   // promesse per caso/serie: la geometria si scarica una volta sola, anche in anticipo
 async function geoIA(cart) {
   const k = `${V.caso.id}/${cart}`;
-  if (!GEO_IA.has(k)) GEO_IA.set(k, getJSON(`/casi/${V.caso.id}/ia/${cart}.json`).catch((e) => { GEO_IA.delete(k); throw e; }));
+  if (V.iaSerie && !V.iaSerie.has(cart)) throw new Error('nessuna segmentazione IA per questa serie');
+  // un 404 resta in memoria (la serie non ha la segmentazione); gli altri errori (rete) si riprovano
+  if (!GEO_IA.has(k)) GEO_IA.set(k, getJSON(`/casi/${V.caso.id}/ia/${cart}.json`).catch((e) => { if (!/^404 /.test(e?.message || '')) GEO_IA.delete(k); throw e; }));
   const g = await GEO_IA.get(k); if (g?.scartata) throw new Error('segmentazione IA scartata dai controlli automatici'); return g;
 }
 async function caricaIA(s, mio) {
