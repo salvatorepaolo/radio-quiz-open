@@ -261,6 +261,10 @@ const magazzino = {
   elencoSegnalazioni: async () => (await interroga('SEGNALAZIONE')).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   scriviSegnalazione: (s) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'SEGNALAZIONE' }, sk: { S: s.id }, dati: { S: JSON.stringify(s) } } })),
   eliminaSegnalazione: (id) => db.send(new DeleteItemCommand({ TableName: TABELLA, Key: { pk: { S: 'SEGNALAZIONE' }, sk: { S: id } } })),
+  // 5/12: notifiche della campanella (amministratore e docenti → iscritti)
+  elencoNotifiche: async () => (await interroga('NOTIFICA')).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
+  scriviNotifica: (n) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'NOTIFICA' }, sk: { S: n.id }, dati: { S: JSON.stringify(n) } } })),
+  eliminaNotifica: (id) => db.send(new DeleteItemCommand({ TableName: TABELLA, Key: { pk: { S: 'NOTIFICA' }, sk: { S: id } } })),
   // classi: pk "CLASSE", sk = id, dati JSON
   elencoClassi: async () => (await interroga('CLASSE')).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   scriviClasse: (c) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'CLASSE' }, sk: { S: c.id }, dati: { S: JSON.stringify(c) } } })),

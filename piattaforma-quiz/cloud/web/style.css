@@ -3076,3 +3076,38 @@ header.top .nav-principale a{flex:none;white-space:nowrap}
 .prg-docente table{width:100%;margin-top:6px}
 .prg-assegna{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;font-size:.9em}
 @media (max-width:600px){.prg-anni{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 5/12: campanella delle notifiche */
+.campanella{position:relative;display:inline-flex}
+.btn-campanella{position:relative;font-size:1rem;line-height:1}
+.nt-badge{position:absolute;top:-2px;right:-4px;min-width:1.05rem;height:1.05rem;padding:0 .2rem;box-sizing:border-box;border-radius:999px;background:var(--ko,#d93025);color:#fff;font-size:.68rem;font-weight:700;line-height:1.05rem;text-align:center;pointer-events:none}
+.pannello-notifiche{position:absolute;top:calc(100% + 8px);right:0;z-index:60;width:min(400px,92vw);max-height:min(70vh,560px);overflow:auto;border:1px solid var(--bord);border-radius:14px;background:var(--pan);color:var(--txt);box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:left}
+.nt-testa{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.75rem .9rem .4rem}
+.nt-testa h2{margin:0;font-size:1.05rem}
+.pannello-notifiche .link{background:none;border:0;padding:0;color:var(--acc);cursor:pointer;font:inherit;font-size:.85rem}
+.nt-schede{display:flex;gap:.3rem;padding:0 .9rem .5rem;border-bottom:1px solid var(--bord)}
+.nt-schede button{font-size:.85rem;padding:.25rem .65rem;border-radius:999px}
+.nt-schede button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nt-corpo{padding:.5rem .9rem .9rem}
+.nt-vuoto{color:var(--mut,#888);margin:.6rem 0}
+.nt-lista{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.nt-v{border:1px solid var(--bord);border-radius:10px;padding:.55rem .7rem;cursor:default}
+.nt-v.nuova{border-left:4px solid var(--acc);background:var(--pan2)}
+.nt-riga{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.nt-pallino{width:.55rem;height:.55rem;border-radius:50%;background:var(--acc);flex:none}
+.nt-testo{margin:.3rem 0;white-space:pre-line;overflow-wrap:anywhere;font-size:.92rem}
+.nt-piede{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem .6rem;font-size:.78rem;color:var(--mut,#888)}
+.nt-piede a{font-weight:600}
+.nt-elimina{color:var(--ko)!important}
+.nt-modulo{display:grid;gap:.6rem}
+.nt-campo{display:grid;gap:.2rem;font-weight:600;font-size:.9rem}
+.nt-campo input,.nt-campo select,.nt-campo textarea{font:inherit;font-weight:400;width:100%;box-sizing:border-box}
+.nt-persone{border:1px solid var(--bord);border-radius:10px;padding:.4rem .6rem;margin:0;display:grid;gap:.35rem}
+.nt-elenco-persone{max-height:160px;overflow:auto;display:grid;gap:.15rem}
+.nt-elenco-persone label{display:flex;gap:.4rem;align-items:center;font-size:.88rem}
+.nt-spunta{display:flex;gap:.4rem;align-items:flex-start;font-size:.85rem}
+.nt-msg{margin:0;min-height:1em;color:var(--ko);font-size:.85rem}
+.nt-azioni{display:flex;justify-content:flex-end}
+@media (max-width:600px){.pannello-notifiche{position:fixed;top:56px;left:4vw;right:4vw;width:auto}}
+/* sul telefono, dentro un caso, la barra in alto resta su una riga (come per il visualizzatore 🖥): la campanella torna nell'elenco */
+@media (max-width:700px){body:has(#vista-caso:not([hidden])) header.top .campanella{display:none}}

@@ -118,6 +118,7 @@ export function creaMagazzino({ pool, casi }) {
     elencoSfide: () => lista('SFIDA'), leggiSfida: (c) => leggi('SFIDA', c), scriviSfida: (x) => scrivi('SFIDA', x.codice, x),
     partecipantiSfida: (c) => lista('SFIDA#' + c), scriviPartecipante: (c, p) => scrivi('SFIDA#' + c, p.account, p), eliminaPartecipante: (c, a) => togli('SFIDA#' + c, a),
     elencoSegnalazioni: () => lista('SEGNALAZIONE'), scriviSegnalazione: (s) => scrivi('SEGNALAZIONE', s.id, s), eliminaSegnalazione: (id) => togli('SEGNALAZIONE', id),
+    elencoNotifiche: () => lista('NOTIFICA'), scriviNotifica: (n) => scrivi('NOTIFICA', n.id, n), eliminaNotifica: (id) => togli('NOTIFICA', id),
     // ---- uso interno del server: backup e percorso dei file
     _file: file,
     async _esporta() { return (await q('SELECT pk, sk, dati FROM voci ORDER BY pk, sk')).rows; },

@@ -1079,6 +1079,11 @@ export async function promemoria(cfg, oggi = new Date()) {
     const limite = new Date(oggi.getTime() - 365 * 86400000).toISOString().slice(0, 16).replace('T', ' ');
     for (const s of await M.elencoSegnalazioni().catch(() => [])) if (String(s.data) < limite) await M.eliminaSegnalazione(s.id).catch(() => {});
   }
+  // 5/12: le notifiche della campanella restano 180 giorni
+  if (M.elencoNotifiche && M.eliminaNotifica) {
+    const limite = new Date(oggi.getTime() - 180 * 86400000).toISOString().slice(0, 16).replace('T', ' ');
+    for (const n of await M.elencoNotifiche().catch(() => [])) if (String(n.data) < limite) await M.eliminaNotifica(n.id).catch(() => {});
+  }
   const settimana = await emailSettimana(cfg, oggi).catch((e) => { console.error('settimana', e?.message || e); return 0; });
   const richiami = await emailRichiamo(cfg, oggi).catch((e) => { console.error('richiamo', e?.message || e); return 0; });
   if (!cfg.inviaEmail || !M.elencoClassi) return { inviati: 0, cancellati, settimana, richiami };
@@ -2537,6 +2542,89 @@ export async function gestisci(req, cfg) {
         }
       }
       return json(200, { ...classe, avvisati });
+    }
+    return json(404, { errore: 'percorso non valido' });
+  }
+  // ---------------- notifiche della campanella (5/12): l'amministratore scrive a tutti, ai docenti, agli iscritti, a una
+  // classe o a persone scelte; un docente a chi lo ha scelto come riferimento, a una sua classe o ad alcuni di loro.
+  // Chi riceve le vede nella campanella 🔔; letto/non letto è nell'account (notificheLette). Restano 180 giorni.
+  if (parti[1] === 'notifiche') {
+    if (!M.elencoNotifiche || !M.scriviNotifica) return json(501, { errore: 'notifiche non disponibili' });
+    const ruoloDocente = (a) => a?.ruolo === 'docente' || a?.ruolo === 'referente';
+    const perMe = (n) => n.da?.id !== io.id && (n.a === 'tutti' || (n.a === 'docenti' && ruoloDocente(io)) || (n.a === 'iscritti' && !ruoloDocente(io) && !admin)
+      || (Array.isArray(n.destinatari) && n.destinatari.includes(io.id)));
+    const lette = new Set(Array.isArray(io.notificheLette) ? io.notificheLette : []);
+    const tutte = (await M.elencoNotifiche()).sort((x, y) => String(y.data).localeCompare(String(x.data)));
+    if (metodo === 'GET' && parti.length === 2) {
+      const mie = tutte.filter(perMe).slice(0, 50).map((n) => ({ id: n.id, data: n.data, titolo: n.titolo, testo: n.testo, link: n.link || '', da: n.da?.nome || '', letta: lette.has(n.id) }));
+      const out = { elenco: mie, nonLette: mie.filter((n) => !n.letta).length };
+      if (docente) {
+        // inviate: le proprie (l'amministratore le vede tutte), con quanti le hanno ricevute e lette
+        const acc = await M.elencoAccount(), attivi = acc.filter((a) => a.attivo !== false && a.stato !== 'attesa');
+        const riceve = (n) => attivi.filter((a) => a.id !== n.da?.id && (n.a === 'tutti' || (n.a === 'docenti' && ruoloDocente(a)) || (n.a === 'iscritti' && !ruoloDocente(a)) || (n.destinatari || []).includes(a.id)));
+        out.inviate = tutte.filter((n) => admin || n.da?.id === io.id).slice(0, 50).map((n) => { const r = riceve(n);
+          return { id: n.id, data: n.data, titolo: n.titolo, testo: n.testo, link: n.link || '', da: n.da?.nome || '', a: n.a, classe: n.classe || '', destinatari: r.length,
+            lette: r.filter((a) => (a.notificheLette || []).includes(n.id)).length, email: n.email || 0 }; });
+      }
+      return json(200, out);
+    }
+    if (metodo === 'POST' && parti[2] === 'letto' && parti.length === 3) {
+      if (io.id === 'admin') return json(200, { ok: true, nonLette: 0 });
+      const visibili = tutte.filter(perMe), esistono = new Set(tutte.map((n) => n.id));
+      const nuove = dati?.tutte ? visibili.map((n) => n.id) : (Array.isArray(dati?.ids) ? dati.ids.filter((x) => typeof x === 'string' && esistono.has(x)) : []);
+      const l = [...new Set([...nuove, ...lette])].filter((x) => esistono.has(x)).slice(0, 300);
+      await M.scriviAccount({ ...io, notificheLette: l });
+      return json(200, { ok: true, nonLette: visibili.slice(0, 50).filter((n) => !l.includes(n.id)).length });
+    }
+    if (!docente) return json(403, { errore: 'solo docenti e amministratore' });
+    if (metodo === 'POST' && parti.length === 4 && parti[3] === 'elimina') {
+      const n = tutte.find((x) => x.id === parti[2]);
+      if (!n || !(admin || n.da?.id === io.id)) return json(404, { errore: 'notifica non trovata' });
+      await M.eliminaNotifica(n.id); return json(200, { ok: true });
+    }
+    if (metodo === 'POST' && parti.length === 2) {
+      const titolo = pulisciTesto(dati?.titolo, 120);
+      // il testo tiene gli a capo (si mostra sempre come testo, mai come HTML)
+      const testo = String(dati?.testo ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 2000);
+      if (titolo.length < 2) return json(400, { errore: 'Scrivi il titolo della notifica.' });
+      // collegamento facoltativo: solo pagine del sito (#/… o /…), mai indirizzi esterni
+      const link = String(dati?.link || '').trim();
+      if (link && !/^(#\/|\/(?!\/))[A-Za-z0-9\/#?=&._~%-]{0,200}$/.test(link)) return json(400, { errore: 'Il collegamento deve essere una pagina del sito (comincia con #/ o con /).' });
+      const oggi = ora16().slice(0, 10), diOggi = tutte.filter((n) => n.da?.id === io.id && String(n.data).slice(0, 10) === oggi).length;
+      if (diOggi >= (admin ? 50 : 20)) return json(429, { errore: `Oggi hai già mandato ${diOggi} notifiche: riprova domani.` });
+      const tipo = String(dati?.a || '');
+      let a = '', destinatari = null, classe = '';
+      if (admin && ['tutti', 'docenti', 'iscritti'].includes(tipo)) a = tipo;
+      else if (tipo === 'miei' && !admin) { a = 'persone'; destinatari = (await accountAmbito()).filter((x) => x.id !== io.id && x.attivo !== false).map((x) => x.id); }
+      else if (tipo === 'classe') {
+        const c = M.elencoClassi ? (await M.elencoClassi()).find((x) => x.id === dati?.classe) : null;
+        if (!c || !classeMia(c)) return json(404, { errore: 'classe non trovata' });
+        const acc = Object.fromEntries((await M.elencoAccount()).map((x) => [x.id, x]));
+        a = 'persone'; classe = c.nome || ''; destinatari = (c.membri || []).filter((m) => acc[m] && (admin || segue(acc[m], c)));
+      } else if (tipo === 'persone') {
+        const ok = new Set((admin ? await M.elencoAccount() : await accountAmbito()).filter((x) => x.id !== io.id && x.stato !== 'attesa').map((x) => x.id));
+        a = 'persone'; destinatari = (Array.isArray(dati?.persone) ? dati.persone : []).filter((x) => ok.has(x));
+      } else return json(400, { errore: 'Scegli a chi mandare la notifica.' });
+      if (destinatari && !destinatari.length) return json(400, { errore: 'Nessun destinatario: la classe o l\'elenco sono vuoti.' });
+      const adesso = ora16();
+      const n = { id: adesso.replace(/\D/g, '') + '-' + randomBytes(3).toString('hex'), data: adesso, titolo, testo, ...(link ? { link } : {}),
+        da: { id: io.id, nome: admin ? 'Amministratore' : io.nome || 'Docente' }, a, ...(destinatari ? { destinatari: [...new Set(destinatari)].slice(0, 2000) } : {}), ...(classe ? { classe } : {}) };
+      // anche per email, se chiesto: solo a chi accetta gli avvisi, al più 300 persone per notifica
+      let email = 0;
+      if (dati?.email && cfg.inviaEmail) {
+        const acc = (await M.elencoAccount()).filter((x) => x.id !== io.id && x.email && x.attivo !== false && x.stato !== 'attesa' && x.avvisi !== false
+          && (a === 'tutti' || (a === 'docenti' && ruoloDocente(x)) || (a === 'iscritti' && !ruoloDocente(x)) || (n.destinatari || []).includes(x.id)));
+        if (acc.length > 300) return json(400, { errore: `Per email si scrive al più a 300 persone (qui sono ${acc.length}): togli la spunta «anche per email».` });
+        const vai = radice(cfg.indirizzo) + '/' + (link.startsWith('#') ? link : link ? link.replace(/^\//, '') : '#/notifiche');
+        for (const x of acc) {
+          try { await cfg.inviaEmail(x.email, titolo, corpoEmail([`Ciao ${x.nome},`, `${n.da.nome} ti ha mandato una notifica in Quiz Radiologia:`, '', `«${titolo}»`, ...(testo ? ['', testo] : [])], vai,
+            { pulsante: 'Apri Quiz Radiologia', piede: 'Ricevi questo messaggio perché sei iscritto a Quiz Radiologia. Puoi togliere gli avvisi per email dal tuo profilo.' })); email++; }
+          catch (e) { console.error('email notifica', e?.message || e); }
+        }
+        n.email = email;
+      }
+      await M.scriviNotifica(n);
+      return json(200, { ok: true, id: n.id, email });
     }
     return json(404, { errore: 'percorso non valido' });
   }

@@ -113,7 +113,11 @@ function impostaUtente(d) {
   $('#chi').dataset.ini = ADMIN ? '★' : String(d.nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
   $('#btn-profilo').hidden = ADMIN;
   if (!GIOCO) caricaProgressi().catch(() => {});
+  if (!CLIENT) caricaNotifiche().then((m) => m.attiva()).catch(() => {});   // 5/12: campanella 🔔
 }
+// 5/12: notifiche della campanella (notifiche.js, caricato dopo l'accesso)
+const PONTE_NT = { get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get ADMIN() { return ADMIN; }, get DOCENTE() { return DOCENTE; }, get avvisoBreve() { return avvisoBreve; } };
+function caricaNotifiche() { return (caricaNotifiche.p ||= import('./notifiche.js').then((m) => { m.collega(PONTE_NT); caricaNotifiche.m = m; return m; }).catch((e) => { caricaNotifiche.p = null; throw e; })); }
 
 // ---------------------------------------------------------------- utilità
 class NonAutorizzato extends Error {}
@@ -147,6 +151,7 @@ function pannelloAccesso(nome) {
   if (primo) setTimeout(() => { if (matchMedia('(min-width: 901px)').matches) primo.focus({ preventScroll: true }); else if (accessoToccato) primo.closest('.accesso-scheda')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
 }
 function mostraAccesso(msg = '', pannello = 'entra') {
+  caricaNotifiche.m?.spegni();
   OSPITE = false; barraGuida('');
   segnaVisita(pannello === 'iscriviti' ? 'iscriviti' : 'accesso');
   mostraSponsor($('#sponsor-accesso'), 'accesso');
