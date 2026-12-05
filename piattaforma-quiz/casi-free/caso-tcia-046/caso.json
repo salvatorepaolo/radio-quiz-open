@@ -103,5 +103,13 @@
   ],
   "parole": [],
   "motivo": "PET-TC negativa: nessuna comunicazione."
+ },
+ "vista": {
+  "serie": 0,
+  "idx": 195,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Captazione fisiologica del miocardio del ventricolo sinistro"
  }
 }

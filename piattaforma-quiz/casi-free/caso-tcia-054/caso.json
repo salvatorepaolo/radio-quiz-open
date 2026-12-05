@@ -112,5 +112,15 @@
   ],
   "motivo": "Le metastasi sono note al richiedente (la TC serve alla radioterapia): basta il referto. Se ci fossero segni di compressione midollare o della cauda andrebbe chiamato subito."
  },
- "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificata sulle immagini assiali e sagittali in finestra per l'osso la lisi quasi completa del corpo di S1 con corticale interrotta e l'alterazione litica contigua; testi coerenti, nessuna correzione. Segnalo che le immagini 251-295 della serie sono vuote (solo aria) e che T1-T2 sono al margine superiore del campo.\nSpine-Mets-CT-SEG 14434 (da IDC, CC BY 4.0): TC di simulazione 1,25 mm mediata a 2,5 mm. Lesioni dalla tabella clinica della collezione (litiche T1, T2, L5, S1; «S1 almost completely replaced by tumor»). Polmone non descritto nelle opzioni (da leggere: opacità del polmone destro).\n[verifica 24/10/2026] Rivisto nelle sagittali in finestra per l'osso: S1 con osso trabecolare sostituito e corticale interrotta, alterazione litica di L5. T1-T2 al margine superiore, dalla tabella della collezione. Reso visibile."
+ "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificata sulle immagini assiali e sagittali in finestra per l'osso la lisi quasi completa del corpo di S1 con corticale interrotta e l'alterazione litica contigua; testi coerenti, nessuna correzione. Segnalo che le immagini 251-295 della serie sono vuote (solo aria) e che T1-T2 sono al margine superiore del campo.\nSpine-Mets-CT-SEG 14434 (da IDC, CC BY 4.0): TC di simulazione 1,25 mm mediata a 2,5 mm. Lesioni dalla tabella clinica della collezione (litiche T1, T2, L5, S1; «S1 almost completely replaced by tumor»). Polmone non descritto nelle opzioni (da leggere: opacità del polmone destro).\n[verifica 24/10/2026] Rivisto nelle sagittali in finestra per l'osso: S1 con osso trabecolare sostituito e corticale interrotta, alterazione litica di L5. T1-T2 al margine superiore, dalla tabella della collezione. Reso visibile.",
+ "vista": {
+  "serie": 0,
+  "idx": 49,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Lesione litica del corpo di S1",
+  "wc": 500,
+  "ww": 2000
+ }
 }

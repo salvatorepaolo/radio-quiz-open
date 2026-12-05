@@ -145,5 +145,13 @@
    "caso": "caso-tcia-165",
    "testo": "vetrino: carcinoma infiltrante di tipo non speciale (duttale), lo stesso istotipo"
   }
- ]
+ ],
+ "vista": {
+  "serie": 2,
+  "idx": 76,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Massa captante della mammella sinistra"
+ }
 }
