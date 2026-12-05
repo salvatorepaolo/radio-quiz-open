@@ -1,0 +1,418 @@
+// Strumenti clinici del 5/12/2026: costole srotolate (TC del trauma), perfusione TC (ictus), curve intensità-tempo con
+// giudizio (surrene, fegato, dinamica RM), anca (indice acetabolare, angolo CE, Graf), dismetria degli arti, età ossea
+// con atlante di confronto. I calcoli sono in clinici-calcoli.js (provati in node); qui l'interfaccia.
+// Si carica solo quando serve (app.js, caricaClinici), con i nomi di app.js letti come A.nome (ponte PONTE_CL).
+import * as C from './clinici-calcoli.js';
+let A = null;
+export const collega = (p) => { A = p; };
+const CL = { spessore: 12, perf: null, anca: { modo: 'ai', punti: [], chiave: null, mesi: null, settimane: null }, curve: null, eta: null };
+const v1 = (x, d = 1) => (x == null || !Number.isFinite(x) ? '—' : A.virgola(x, d));
+const box = () => A.$('#clin-pannello');
+function caricamento(t) { const b = A.$('#caricamento'); if (!b) return; if (t == null) { b.hidden = true; return; } b.hidden = false; b.textContent = t; }
+function pannello(titolo, corpo) {
+  const b = box(); b.hidden = false;
+  b.innerHTML = `<div class="riga eco-testa"><b>${titolo}</b><span class="spacer"></span><button class="ghost piccolo" id="clin-chiudi" title="Chiudi" aria-label="Chiudi">✕</button></div><div class="clin-corpo">${corpo}</div>`;
+  A.$('#clin-chiudi').addEventListener('click', () => { b.hidden = true; CL.aperto = null; if (A.V.tool === 'anca') A.$('#barra-2d [data-tool="scroll"]')?.click(); });
+  return b;
+}
+// riquadro dove mostrare un risultato accanto alla serie di partenza: con un solo riquadro se ne apre un secondo
+async function riquadroAccanto(k) {
+  if ((A.V.n || 1) < 2) await A.impostaRiquadri(2);
+  return k === 0 ? 1 : 0;
+}
+async function mettiFrames(kk, si, frames, wc, ww) {
+  const q = A.P(kk); A.stopCine();
+  q.sIdx = si; q.piano = null; q.cache.clear(); q.img = null; q.frames = frames; q.idx = 0;
+  q.zoom = 1; q.panX = q.panY = 0; q.rot = 0; q.fl = false; q.wl0 = true; q.wc = wc; q.ww = ww; q.token = (q.token || 0) + 1;
+  A.V.attivo = kk;
+  const sl = A.$('#slider'); if (sl) { sl.max = frames.length - 1; sl.value = 0; A.posSlider(); }
+  await A.mostraDi(kk, 0, { sincro: false }); q.wc = wc; q.ww = ww; A.evidenziaSerie(); A.disegna(); A.aggiornaPulsantiPiani?.();
+}
+
+// =====================================================================================================================
+// COSTOLE SROTOLATE
+export async function apriCostole(daRiquadro) {
+  const k = daRiquadro ?? A.V.attivo, p = A.P(k);
+  if (A.MPR.attivo) { A.avvisoBreve('Torna al 2D per le costole srotolate'); return; }
+  if (!p?.img || p.img.modalita !== 'CT' || !p.img.iop || p.img.costole) { A.avvisoBreve('Le costole srotolate si fanno su una TC del torace: apri prima la serie assiale (meglio con strato sottile).'); return; }
+  const si = p.sIdx, s = A.V.serie[si];
+  if (s.files.length < 40) { A.avvisoBreve('Servono più immagini: scegli la serie assiale completa del torace (strato sottile).'); return; }
+  let vol, r;
+  try {
+    vol = await A.volumeDi(si, (a, b, fase) => caricamento(`Costole srotolate: ${fase === 'decodifica' ? 'decodifica' : 'lettura'} ${a} / ${b} immagini`));
+    r = await C.costoleSrotolate(vol, { spessore: CL.spessore, avanza: (a, b) => caricamento(`Costole srotolate: calcolo ${Math.round((100 * a) / b)}%`) });
+  } catch (e) { caricamento(null); A.avvisoBreve('Costole srotolate non riuscite: ' + e.message); return; }
+  caricamento(null);
+  const id = Date.now().toString(36);
+  const img = { ...vol.meta, rows: r.rows, cols: r.cols, pix: r.pix, slope: 1, inter: 0, spCol: r.spCol, spRow: r.spRow, spessore: CL.spessore,
+    ipp: [0, 0, 0], iop: [1, 0, 0, 0, 1, 0], posizione: 0, parete: null, box: null, proiezione: true, riformattata: 'costole', rgb: null,
+    tipoImmagine: 'DERIVED\\SECONDARY\\RIB_UNFOLDING', mappa3d: (pt) => r.punto(pt.x, pt.y), daMappa3d: (q) => r.pixel(q), costole: true };
+  const kk = await riquadroAccanto(k);
+  // nel primo riquadro resta (o torna) l'assiale di partenza: il clic sulle costole lo porta al punto
+  if (A.P(k).sIdx !== si || A.P(k).piano || A.P(k).img?.costole) await A.selezionaSerie(si, k);
+  await mettiFrames(kk, si, [{ url: `costole:${si}:${id}`, virt: true, fn: () => img, buf: 1, pos: [0, 0, 0], iop: [1, 0, 0, 0, 1, 0], for: vol.meta.for }], 500, 1800);
+  CL.costole = { kk, k, si, r };
+  pannelloCostole();
+  A.T.costole = (A.T.costole || 0) + 1;
+}
+function pannelloCostole() {
+  CL.aperto = 'costole';
+  pannello('🦴 Costole srotolate', `<p class="small">Tutte le costole in un'immagine: in alto la testa, al centro la colonna, ai lati lo sterno
+    (a sinistra il lato destro del paziente). Fratture: interruzioni o scalini della corticale, callo (osso in più).</p>
+    <p class="small"><b>Clic su un punto</b> dell'immagine: l'altro riquadro va alla stessa costola nell'assiale (punto collegato).</p>
+    <label class="small">Spessore dello strato attorno alle costole <select id="clin-cost-sp">${[8, 12, 16, 20].map((x) => `<option value="${x}"${x === CL.spessore ? ' selected' : ''}>${x} mm</option>`).join('')}</select></label>
+    <p class="small muted">MIP in uno strato che segue la superficie delle costole (la scapola resta fuori). Le distanze in verticale sono in mm;
+    in orizzontale sono approssimate (lunghezza d'arco media). Ricostruzione didattica: le fratture vanno sempre confermate sulle immagini assiali e sulle ricostruzioni.</p>`);
+  A.$('#clin-cost-sp').addEventListener('change', (e) => { CL.spessore = +e.target.value; apriCostole(CL.costole?.k); });
+}
+
+// =====================================================================================================================
+// PERFUSIONE TC
+const NOMI_MAPPE = { cbf: ['CBF', 'mL/100 g/min', 0, 80], cbv: ['CBV', 'mL/100 g', 0, 8], mtt: ['MTT', 's', 0, 16], tmax: ['Tmax', 's', 0, 12], sintesi: ['Sintesi', '', -10, 90] };
+function secondiDi(t) {   // 'HHMMSS.ffffff' → s
+  const m = /^(\d{2})(\d{2})?(\d{2})?(\.\d+)?/.exec(String(t || '').trim()); if (!m) return null;
+  return (+m[1]) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0)) + (m[4] ? parseFloat(m[4]) : 0);
+}
+export async function apriPerfusione() {
+  const k = A.V.attivo, p = A.P(k);
+  if (A.MPR.attivo) { A.avvisoBreve('Torna al 2D per la perfusione'); return; }
+  if (!p?.img || p.img.modalita !== 'CT' || p.img.mappaPerf) { A.avvisoBreve('La perfusione si calcola su una TC di perfusione dell\'encefalo: apri prima quella serie.'); return; }
+  const si = p.sIdx;
+  // le immagini: una serie con più immagini nella stessa posizione (tempi), oppure fasi divise in serie («fase k/N»)
+  const gruppo = A.gruppiFasi().find((g) => g.fasi.includes(si));
+  const urls = gruppo ? gruppo.fasi.flatMap((s) => A.V.serie[s].files.map((f) => `/casi/${A.V.caso.id}/${f}`)) : A.V.serie[si].files.map((f) => `/casi/${A.V.caso.id}/${f}`);
+  const imm = [];
+  try {
+    for (const [j, url] of urls.entries()) {
+      const raw = await A.caricaRaw({ url }), im = A.decodificaDicom(raw);
+      if (!im.ipp || !im.iop || im.rgb) continue;
+      const n = A.normaleDi(im.iop), pos = im.ipp[0] * n[0] + im.ipp[1] * n[1] + im.ipp[2] * n[2];
+      const pix = new Float32Array(im.pix.length); for (let q = 0; q < pix.length; q++) pix[q] = im.pix[q] * im.slope + im.inter;
+      imm.push({ pos, t: secondiDi(im.tempo), n: j, pix, im });
+      if (j % 20 === 19) caricamento(`Perfusione: lettura ${j + 1} / ${urls.length} immagini`);
+    }
+  } catch (e) { caricamento(null); A.avvisoBreve('Perfusione: lettura non riuscita: ' + e.message); return; }
+  // raggruppamento per posizione (0,5 mm)
+  const strati = new Map();
+  for (const x of imm) { const c = Math.round(x.pos * 2) / 2; let g = [...strati.keys()].find((y) => Math.abs(y - c) < 0.6); if (g == null) { g = c; strati.set(g, []); } strati.get(g).push(x); }
+  const lista = [...strati.entries()].sort((a, b) => a[0] - b[0]).map(([pos, v]) => ({ pos, v }));
+  const T = lista.length ? Math.min(...lista.map((x) => x.v.length)) : 0;
+  if (!lista.length || T < 8) { caricamento(null); A.avvisoBreve(`Questa serie non sembra una perfusione: servono almeno 8 tempi per posizione (trovati ${T}).`); return; }
+  const senzaTempo = lista.some((x) => x.v.some((y) => y.t == null));
+  for (const x of lista) { x.v.sort((a, b) => (senzaTempo ? a.n - b.n : a.t - b.t) || a.n - b.n); x.v = x.v.slice(0, T); }
+  const t0 = senzaTempo ? 0 : Math.min(...lista.map((x) => x.v[0].t));
+  const strP = lista.map((x) => ({ frames: x.v.map((y) => y.pix), tempi: x.v.map((y, i) => (senzaTempo ? i : y.t - t0)), im: x.v[0].im }));
+  const avviso = senzaTempo ? 'Le immagini non hanno l\'ora di acquisizione: ho supposto 1 secondo tra un tempo e l\'altro (Tmax e MTT in «tempi», non in secondi).' : '';
+  const im0 = strP[0].im, W = im0.cols, H = im0.rows;
+  if (strP.some((s) => s.im.cols !== W || s.im.rows !== H)) { caricamento(null); A.avvisoBreve('Le immagini della perfusione non hanno tutte la stessa dimensione'); return; }
+  let r;
+  try { r = await C.perfusione(strP, W, H, { sp: [im0.spCol, im0.spRow], spessore: im0.spessore || Math.abs((lista[1]?.pos ?? lista[0].pos + 5) - lista[0].pos) || 5, riduzione: Math.max(1, Math.round(1.6 / (im0.spCol || 0.5))),
+    avanza: (a, b) => caricamento(`Perfusione: mappe ${a} / ${b} strati`) }); }
+  catch (e) { caricamento(null); A.avvisoBreve('Perfusione non riuscita: ' + e.message); return; }
+  caricamento(null);
+  r.avviso = avviso; r.strati = strP; r.si = si; r.W = W; r.H = H;
+  CL.perf = { r, mappa: CL.perf?.mappa || 'tmax', id: Date.now().toString(36), mostraVasi: false };
+  const kk = await riquadroAccanto(k);
+  if (A.P(k).sIdx !== si) await A.selezionaSerie(si, k);
+  CL.perf.kk = kk;
+  await mostraMappaPerf();
+  pannelloPerfusione();
+  A.T.perfusione = (A.T.perfusione || 0) + 1;
+}
+function immaginePerf(s) {
+  const P_ = CL.perf, r = P_.r, st = r.strati[s], im = st.im, rr = r.riduzione, m = r.mappe[s], tipo = P_.mappa;
+  const base = new Float32Array(r.w * r.h);
+  if (tipo === 'sintesi') { const f = st.frames[0]; for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) { let a = 0; for (let dy = 0; dy < rr; dy++) for (let dx = 0; dx < rr; dx++) a += f[(y * rr + dy) * r.W + x * rr + dx]; base[y * r.w + x] = a / (rr * rr); } }
+  else base.set(m[tipo]);
+  const sh = (rr - 1) / 2, ipp = [0, 1, 2].map((q) => im.ipp[q] + sh * (im.iop[q] * im.spCol + im.iop[3 + q] * im.spRow));
+  return { ...im, pix: base, rows: r.h, cols: r.w, spCol: im.spCol * rr, spRow: im.spRow * rr, slope: 1, inter: 0, ipp, rgb: null,
+    tipoImmagine: 'DERIVED\\SECONDARY\\PERFUSION', mappaPerf: { tipo, s, classe: m.classe, tessuto: m.tessuto } };
+}
+async function mostraMappaPerf() {
+  const P_ = CL.perf, r = P_.r, [, , lo, hi] = NOMI_MAPPE[P_.mappa];
+  const frames = r.strati.map((st, s) => ({ url: `perf:${P_.id}:${P_.mappa}:${s}`, virt: true, fn: () => immaginePerf(s), buf: 1, pos: st.im.ipp, iop: st.im.iop, for: st.im.for }));
+  const q = A.P(P_.kk), idx = q.frames?.[0]?.url?.startsWith('perf:') ? q.idx : Math.floor(frames.length / 2);
+  await mettiFrames(P_.kk, r.si, frames, (lo + hi) / 2, hi - lo);
+  if (idx) await A.mostraDi(P_.kk, Math.min(idx, frames.length - 1), { sincro: false });
+}
+// scala di colori «arcobaleno» (blu → ciano → verde → giallo → rosso) come nelle mappe di perfusione
+function arcobaleno(t) { const s = Math.max(0, Math.min(1, t)) * 4, i = Math.min(3, Math.floor(s)), f = s - i;
+  const P_ = [[0, 0, 140], [0, 170, 255], [0, 220, 70], [255, 230, 0], [230, 20, 20]]; return [0, 1, 2].map((c) => P_[i][c] + (P_[i + 1][c] - P_[i][c]) * f); }
+function curvaSvg(serie, W = 300, H = 120, etX = 's', etY = 'HU') {
+  const tutti = serie.flatMap((s) => s.punti); if (!tutti.length) return '';
+  const xs = tutti.map((p) => p[0]), ys = tutti.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(0, ...ys), y1 = Math.max(...ys);
+  const X = (x) => 34 + ((x - x0) / Math.max(1e-9, x1 - x0)) * (W - 44), Y = (y) => H - 18 - ((y - y0) / Math.max(1e-9, y1 - y0)) * (H - 28);
+  return `<svg class="clin-curva" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Curve">
+    <line x1="34" y1="${H - 18}" x2="${W - 8}" y2="${H - 18}" stroke="currentColor" stroke-opacity=".4"/><line x1="34" y1="8" x2="34" y2="${H - 18}" stroke="currentColor" stroke-opacity=".4"/>
+    <text x="${W - 8}" y="${H - 4}" font-size="9" text-anchor="end" fill="currentColor">${A.esc(etX)} (${v1(x1, 0)})</text><text x="2" y="12" font-size="9" fill="currentColor">${v1(y1, 0)}</text><text x="2" y="${H - 20}" font-size="9" fill="currentColor">${v1(y0, 0)} ${A.esc(etY)}</text>
+    ${serie.map((s) => `<polyline fill="none" stroke="${s.colore}" stroke-width="1.8" points="${s.punti.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ')}"/>
+      ${s.punti.length <= 30 ? s.punti.map((p) => `<circle cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2" fill="${s.colore}"><title>${A.esc(s.nome)}: ${v1(p[1], 0)} a ${v1(p[0], 0)} ${A.esc(etX)}</title></circle>`).join('') : ''}`).join('')}
+    ${serie.map((s, i) => `<text x="${40 + i * 80}" y="16" font-size="10" fill="${s.colore}">■ ${A.esc(s.nome)}</text>`).join('')}</svg>`;
+}
+function testoPerfusione() {
+  const v = CL.perf.r.volumi, rap = Number.isFinite(v.rapporto) ? A.virgola(v.rapporto, 1) : 'non calcolabile (core assente)';
+  return `TC perfusione (stima didattica): core ischemico ${v1(v.core, 0)} mL (rCBF < 30% o CBV < 2 mL/100 g con Tmax > 6 s), ipoperfusione (Tmax > 6 s) ${v1(v.ipoperfusione, 0)} mL, volume di mismatch ${v1(v.mismatch, 0)} mL, rapporto di mismatch ${rap}.`;
+}
+function pannelloPerfusione() {
+  CL.aperto = 'perfusione';
+  const P_ = CL.perf, r = P_.r, v = r.volumi, dt = r.tempi;
+  const aif = Array.from(r.aif, (y, i) => [dt[i], y]), vof = r.vof ? Array.from(r.vof, (y, i) => [dt[i], y]) : null;
+  const target = v.core < 70 && Number.isFinite(v.rapporto) && v.rapporto >= 1.8 && v.mismatch >= 15;
+  pannello('🧠 Perfusione TC', `${r.avviso ? `<p class="avviso small">${A.esc(r.avviso)}</p>` : ''}
+    <div class="clin-scelte">${Object.entries(NOMI_MAPPE).map(([k, [n]]) => `<button class="${k === P_.mappa ? 'on' : ''}" data-mappa="${k}">${n}</button>`).join('')}</div>
+    <table class="tab small"><tr><th>Core</th><td><b>${v1(v.core, 0)} mL</b></td><th>Tmax &gt; 6 s</th><td><b>${v1(v.ipoperfusione, 0)} mL</b></td></tr>
+      <tr><th>Mismatch</th><td>${v1(v.mismatch, 0)} mL</td><th>Rapporto</th><td>${Number.isFinite(v.rapporto) ? v1(v.rapporto, 1) : '—'}</td></tr></table>
+    <p class="small">${target ? 'Profilo con <b>mismatch</b> nei criteri di tipo DEFUSE 3 (core &lt; 70 mL, rapporto ≥ 1,8, mismatch ≥ 15 mL).' : 'Profilo <b>senza mismatch</b> nei criteri di tipo DEFUSE 3 (core &lt; 70 mL, rapporto ≥ 1,8, mismatch ≥ 15 mL), oppure perfusione normale.'}</p>
+    <p class="small muted">CBF del tessuto sano (mediana dove Tmax &lt; 4 s): ${v1(r.cbfSano, 0)} mL/100 g/min.</p>
+    <details><summary class="small">Curve arteriosa (AIF) e venosa (VOF)</summary>${curvaSvg([{ nome: 'AIF', colore: '#ff5a5a', punti: aif }, ...(vof ? [{ nome: 'VOF', colore: '#4da3ff', punti: vof }] : [])])}
+      <label class="small"><input type="checkbox" id="clin-perf-vasi"${P_.mostraVasi ? ' checked' : ''}> mostra sulla mappa i pixel scelti per AIF (rossi) e VOF (blu)</label>
+      ${r.scalaAif !== 1 ? `<p class="small muted">AIF riscalata ×${v1(r.scalaAif, 2)} perché la sua area sia uguale a quella della VOF (effetto di volume parziale).</p>` : ''}</details>
+    <p class="small muted">Deconvoluzione circolante (insensibile al ritardo) con regolarizzazione, tarata su un residuo con MTT di 4 s
+    (×${v1(r.taratura, 2)}): i valori assoluti restano indicativi e dipendono dall'algoritmo e dall'apparecchio; contano soprattutto i confronti
+    tra i due emisferi e i volumi. Soglie come nei software degli studi DEFUSE 3 ed EXTEND. Strumento didattico: non per decisioni cliniche.</p>
+    <div class="riga"><button id="clin-perf-ref" class="piccolo">Copia nel referto</button></div>`);
+  box().querySelectorAll('[data-mappa]').forEach((b) => b.addEventListener('click', async () => { P_.mappa = b.dataset.mappa; await mostraMappaPerf(); pannelloPerfusione(); }));
+  A.$('#clin-perf-vasi').addEventListener('change', (e) => { P_.mostraVasi = e.target.checked; A.disegna(); });
+  A.$('#clin-perf-ref').addEventListener('click', () => { A.inserisciNelReferto(testoPerfusione()); A.avvisoBreve('Perfusione copiata nel referto'); });
+}
+function disegnaPerfusione(k, g, img) {
+  const mp = img.mappaPerf; if (!mp || !CL.perf) return;
+  const p = A.P(k), W = img.cols, H = img.rows, off = (CL._off ||= document.createElement('canvas'));
+  if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
+  const oc = off.getContext('2d'), id = oc.createImageData(W, H), d = id.data, px = img.pix, lo = p.wc - p.ww / 2, ww = Math.max(1e-6, p.ww);
+  for (let q = 0, j = 0; q < W * H; q++, j += 4) {
+    if (mp.tipo === 'sintesi') { const c = mp.classe[q]; if (!c) continue; const col = c === 2 ? [235, 40, 40] : [40, 210, 90]; d[j] = col[0]; d[j + 1] = col[1]; d[j + 2] = col[2]; d[j + 3] = 140; continue; }
+    if (!mp.tessuto[q] && px[q] === 0) continue;
+    const c = arcobaleno((px[q] - lo) / ww); d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; d[j + 3] = 255;
+  }
+  oc.putImageData(id, 0, 0);
+  A.ctx.save(); A.ruotaCtx(g); A.ctx.imageSmoothingEnabled = true; A.ctx.drawImage(off, g.x, g.y, g.w, g.h); A.ctx.restore();
+  // pixel di AIF e VOF
+  if (CL.perf.mostraVasi) for (const [lista, col] of [[CL.perf.r.aifVoxel, '#ff3b3b'], [CL.perf.r.vofVoxel, '#3b8bff']]) for (const v of lista) {
+    if (v.s !== mp.s) continue; const q = A.aSchermo(g, { x: v.q % W, y: Math.floor(v.q / W) });
+    A.ctx.save(); A.ctx.strokeStyle = col; A.ctx.lineWidth = 2; A.ctx.beginPath(); A.ctx.arc(q.x, q.y, 5, 0, 2 * Math.PI); A.ctx.stroke(); A.ctx.restore(); }
+  // legenda
+  const [nome, un] = NOMI_MAPPE[mp.tipo], R = g.R, x0 = R.x + R.w - 34, y0 = R.y + 84, h = Math.min(160, R.h - 80);
+  A.ctx.save(); A.ctx.font = '11px system-ui, sans-serif';
+  if (mp.tipo === 'sintesi') {
+    A.testoContorno('■ core', R.x + R.w - 170, y0, '#ff5050'); A.testoContorno('■ penombra (Tmax > 6 s)', R.x + R.w - 170, y0 + 16, '#40d65a');
+  } else {
+    for (let i = 0; i < h; i++) { const c = arcobaleno(1 - i / h); A.ctx.fillStyle = `rgb(${c.map(Math.round).join(',')})`; A.ctx.fillRect(x0, y0 + i, 12, 1); }
+    A.testoContorno(`${v1(p.wc + p.ww / 2, 0)}`, x0 - 22, y0 + 8, '#fff'); A.testoContorno(`${v1(p.wc - p.ww / 2, 0)}`, x0 - 22, y0 + h, '#fff');
+    A.testoContorno(`${nome}${un ? ' (' + un + ')' : ''}`, x0 - 80, y0 - 10, '#fff');
+  }
+  A.ctx.restore();
+}
+
+// =====================================================================================================================
+// CURVE INTENSITÀ-TEMPO (dalla tabella delle ROI attraverso le fasi)
+const COLORI = ['#ffb020', '#4da3ff', '#ff5a8a', '#46d38c', '#c792ff', '#ff7a45'];
+// tempo (s) dal nome della serie quando le immagini non hanno l'ora: «(70 s)», «2 min», arteriosa ≈ 30 s, basale 0
+function tempoDalNome(d) {
+  const t = (d || '').toLowerCase(), s = /(\d+(?:[.,]\d+)?)\s*s\b/.exec(t), m = /(\d+(?:[.,]\d+)?)\s*min/.exec(t), n = (x) => parseFloat(x.replace(',', '.'));
+  if (m) return n(m[1]) * 60; if (s) return n(s[1]);
+  if (/senza|pre\b|basal|nativ|unenh/.test(t)) return 0; if (/arter/.test(t)) return 30; if (/portal|venos/.test(t)) return 70; if (/tardiv|ritard|delay/.test(t)) return 180;
+  return null;
+}
+export async function apriCurve() {
+  const TF = A.TAB_FASI; if (!TF?.righe?.length) { A.avvisoBreve('Disegna prima una ROI su una serie con più fasi'); return; }
+  // RM: solo le fasi della dinamica (T1 prima e dopo il contrasto), non T2, DWI, ADC, in/fuori fase né sottrazioni
+  let fasi = TF.fasiUsate;
+  if (!TF.tc) {
+    const nome = (s) => A.V.serie[s].descrizione || '';
+    const din = fasi.filter((s) => /mdc|gd|post|arter|portal|venos|tardiv|\bmin\b|dyn|dinam|fase \d+\/\d+|senza|pre\b|basal|nativ/i.test(nome(s)) && !/t2|haste|ssfse|stir|flair|fuori fase|in fase|in-phase|opposed|dwi|adc|diff|trace|sottraz|\bsub\b/i.test(nome(s)));
+    if (din.length >= 3) fasi = din;
+  }
+  // ora di acquisizione della prima immagine di ogni fase
+  const tempi = new Map();
+  for (const s of fasi) {
+    try { const raw = await A.caricaRaw({ url: `/casi/${A.V.caso.id}/${A.V.serie[s].files[0]}` }); tempi.set(s, secondiDi(A.decodificaDicom(raw).tempo)); }
+    catch { tempi.set(s, null); }
+  }
+  let conTempo = fasi.every((s) => tempi.get(s) != null) && new Set(fasi.map((s) => tempi.get(s))).size === fasi.length, dalNome = false;
+  if (!conTempo && fasi.every((s) => tempoDalNome(A.V.serie[s].descrizione) != null) && new Set(fasi.map((s) => tempoDalNome(A.V.serie[s].descrizione))).size === fasi.length) {
+    fasi.forEach((s) => tempi.set(s, tempoDalNome(A.V.serie[s].descrizione))); conTempo = true; dalNome = true;
+  }
+  if (conTempo) fasi = [...fasi].sort((a, b) => tempi.get(a) - tempi.get(b));
+  const t0 = conTempo ? Math.min(...fasi.map((s) => tempi.get(s))) : 0;
+  const tDi = (s) => (conTempo ? tempi.get(s) - t0 : fasi.indexOf(s));
+  const testo = `${A.V.caso?.distretto || ''} ${A.V.caso?.titolo || ''} ${A.V.caso?.quesito || ''}`;
+  CL.curve = { TF, fasi, tDi, conTempo, dalNome, modo: CL.curve?.modo || (TF.tc ? (/surren|adrenal/i.test(testo) ? 'surrene' : /fegat|epat|liver|cirros/i.test(testo) ? 'fegato' : 'nessuno') : 'dinamica'), lesione: 0, rif: Math.min(1, TF.righe.length - 1) };
+  pannelloCurve();
+}
+function pannelloCurve() {
+  CL.aperto = 'curve';
+  const C_ = CL.curve, TF = C_.TF, et = (r) => r.m.etichetta;
+  const serie = TF.righe.map((r, i) => ({ nome: et(r), colore: COLORI[i % COLORI.length], punti: C_.fasi.map((s) => { const f = r.fasi.find((x) => x.s === s); return f ? [C_.tDi(s), f.media] : null; }).filter(Boolean) }));
+  let giudizio = '';
+  if (TF.tc && C_.modo === 'surrene') {
+    giudizio = TF.righe.map((r) => {
+      const per = (tipo) => r.fasi.find((f) => C.tipoFase(A.V.serie[f.s].descrizione) === tipo)?.media;
+      let portale = per('portale'); const tard = per('tardiva'), bas = per('basale');
+      if (portale == null) { const altre = r.fasi.filter((f) => !['basale', 'tardiva'].includes(C.tipoFase(A.V.serie[f.s].descrizione))); portale = altre.length ? Math.max(...altre.map((f) => f.media)) : null; }
+      const w = C.washoutSurrene({ basale: bas, portale, tardiva: tard });
+      return `<li><b>${A.esc(et(r))}</b>: basale ${v1(bas, 0)} HU, portale ${v1(portale, 0)}, tardiva ${v1(tard, 0)} → ${w.assoluto != null ? `wash-out assoluto <b>${v1(w.assoluto, 0)}%</b>, ` : ''}${w.relativo != null ? `relativo <b>${v1(w.relativo, 0)}%</b>: ` : ''}${A.esc(w.giudizio)}</li>`;
+    }).join('');
+    giudizio = `<ul class="small">${giudizio}</ul><p class="small muted">Adenoma: basale ≤ 10 HU, oppure wash-out assoluto ≥ 60% o relativo ≥ 40% con la tardiva a 15 minuti. Le fasi si riconoscono dal nome della serie (basale, portale/venosa, tardiva).</p>`;
+  } else if (TF.tc && C_.modo === 'fegato') {
+    if (TF.righe.length < 2) giudizio = '<p class="small">Disegna anche una ROI nel parenchima epatico sano (riferimento), alla stessa fase.</p>';
+    else {
+      const L = TF.righe[C_.lesione], R = TF.righe[C_.rif];
+      const fasi = C_.fasi.map((s) => { const a = L.fasi.find((f) => f.s === s), b = R.fasi.find((f) => f.s === s); return a && b ? { nome: A.V.serie[s].descrizione, tipo: C.tipoFase(A.V.serie[s].descrizione), lesione: a.media, rif: b.media } : null; }).filter(Boolean);
+      const cr = C.confrontoRiferimento(fasi, TF.tc);
+      giudizio = `<div class="riga small">Lesione <select id="clin-cur-les">${TF.righe.map((r, i) => `<option value="${i}"${i === C_.lesione ? ' selected' : ''}>${A.esc(et(r))}</option>`).join('')}</select>
+        riferimento <select id="clin-cur-rif">${TF.righe.map((r, i) => `<option value="${i}"${i === C_.rif ? ' selected' : ''}>${A.esc(et(r))}</option>`).join('')}</select></div>
+        <table class="tab small"><tr><th>Fase</th><th>Lesione</th><th>Fegato</th><th></th></tr>${cr.fasi.map((f) => `<tr><td>${A.esc(f.nome)}</td><td>${v1(f.lesione, 0)}</td><td>${v1(f.rif, 0)}</td><td>${f.rel}</td></tr>`).join('')}</table>
+        <p class="small">Iperenhancement arterioso (APHE): <b>${cr.aphe == null ? 'fase arteriosa non riconosciuta' : cr.aphe ? 'sì' : 'no'}</b> · wash-out: <b>${cr.washout == null ? 'nessuna fase portale o tardiva' : cr.washout ? 'sì' : 'no'}</b></p>
+        <p class="small muted">Confronto con il parenchima fase per fase (margine ±10 HU), come nei criteri maggiori LI-RADS. Il giudizio LI-RADS completo (dimensioni, capsula, crescita) è nella scheda Σ.</p>`;
+    }
+  } else if (!TF.tc) {
+    giudizio = `<ul class="small">${TF.righe.map((r) => { const pts = C_.fasi.map((s) => { const f = r.fasi.find((x) => x.s === s); return f ? [C_.tDi(s), f.media] : null; }).filter(Boolean);
+      const d = C.analizzaDinamica(pts.map((p) => p[0]), pts.map((p) => p[1])); if (!d) return '';
+      return `<li><b>${A.esc(et(r))}</b>: enhancement iniziale ${v1(d.iniziale, 0)}% (${d.velocita}${C_.conTempo ? ` a ${v1(d.tFineIniziale, 0)} s` : ''}), curva di <b>tipo ${d.tipo}</b> (${d.tipo === 'I' ? 'progressiva' : d.tipo === 'II' ? 'plateau' : 'wash-out'}, ${d.variazioneTardiva >= 0 ? '+' : ''}${v1(d.variazioneTardiva, 0)}%), picco ${v1(d.piccoPerc, 0)}%${C_.conTempo ? ` a ${v1(d.ttp, 0)} s, pendenza massima ${v1(d.pendenza, 0)}%/min` : ''}</li>`; }).join('')}</ul>
+      <p class="small muted">Enhancement iniziale rispetto alla prima fase (lenta &lt; 50%, media 50-100%, rapida &gt; 100%), al punto più vicino a 2 minuti; tipo di curva dall'ultima fase rispetto a quel punto (±10%).${C_.dalNome ? ' Le immagini non hanno l\'ora di acquisizione: tempi dedotti dai nomi delle serie (arteriosa ≈ 30 s, portale ≈ 70 s se non indicato).' : C_.conTempo ? '' : ' Le immagini non hanno l\'ora di acquisizione: sull\'asse orizzontale c\'è il numero della fase, e «a 2 minuti» diventa la seconda fase.'}</p>`;
+  }
+  pannello('📈 Curve intensità-tempo', `${curvaSvg(serie, 320, 150, C_.conTempo ? 's' : 'fase', TF.tc ? 'HU' : '')}
+    ${TF.tc ? `<div class="clin-scelte small">Giudizio: ${[['nessuno', 'solo curve'], ['surrene', 'surrene'], ['fegato', 'fegato']].map(([k, n]) => `<button class="${k === C_.modo ? 'on' : ''}" data-modo="${k}">${n}</button>`).join('')}</div>` : ''}
+    ${giudizio}<div class="riga"><button id="clin-cur-ref" class="piccolo"${giudizio ? '' : ' disabled'}>Copia nel referto</button></div>`);
+  box().querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', () => { C_.modo = b.dataset.modo; pannelloCurve(); }));
+  A.$('#clin-cur-les')?.addEventListener('change', (e) => { C_.lesione = +e.target.value; pannelloCurve(); });
+  A.$('#clin-cur-rif')?.addEventListener('change', (e) => { C_.rif = +e.target.value; pannelloCurve(); });
+  A.$('#clin-cur-ref').addEventListener('click', () => {
+    const el = box().querySelector('.clin-corpo ul') || box().querySelector('.clin-corpo table'), extra = box().querySelector('.clin-corpo table + p');
+    const t = [el?.innerText, el?.tagName === 'TABLE' ? extra?.innerText : ''].filter(Boolean).join('\n').replace(/\t/g, ' ').trim();
+    if (t) { A.inserisciNelReferto(t); A.avvisoBreve('Curve copiate nel referto'); }
+  });
+}
+
+// =====================================================================================================================
+// ANCA E ARTI: punti cliccati sull'immagine, calcoli in mm
+const MODI_ANCA = {
+  ai: { nome: 'Indice acetabolare (RX bacino del bambino)', punti: ['cartilagine triradiata (Y) destra', 'cartilagine triradiata (Y) sinistra', 'margine laterale del tetto acetabolare destro', 'margine laterale del tetto acetabolare sinistro'] },
+  ce: { nome: 'Angolo centro-margine di Wiberg (RX bacino)', punti: ['centro della testa femorale destra', 'margine laterale del tetto acetabolare destro', 'centro della testa femorale sinistra', 'margine laterale del tetto acetabolare sinistro'] },
+  graf: { nome: 'Graf (ecografia dell\'anca del lattante)', punti: ['linea di base: punto in alto sull\'ileo', 'linea di base: punto in basso sull\'ileo', 'tetto osseo: bordo inferiore dell\'ileo', 'tetto osseo: promontorio (margine osseo)', 'tetto cartilagineo: promontorio (margine osseo)', 'tetto cartilagineo: centro del labbro acetabolare'] },
+  arti: { nome: 'Lunghezza degli arti e asse meccanico (RX arti inferiori sotto carico)', punti: ['centro della testa femorale destra', 'centro del ginocchio destro (spine tibiali)', 'centro della caviglia destra (pilone tibiale)', 'centro della testa femorale sinistra', 'centro del ginocchio sinistro', 'centro della caviglia sinistra'] },
+};
+export function pannelloAnca() {
+  CL.aperto = 'anca';
+  const S = CL.anca, M = MODI_ANCA[S.modo], n = S.punti.length, img = A.P(A.V.attivo)?.img, cal = img && img.spCol && !(img.spCol === 1 && img.spRow === 1);
+  const prossimo = n < M.punti.length ? `Clic ${n + 1} di ${M.punti.length}: <b>${M.punti[n]}</b>` : 'Fatto: risultati sotto. Un nuovo clic ricomincia.';
+  pannello('📐 Anca e arti', `<select id="clin-anca-modo" aria-label="Misura">${Object.entries(MODI_ANCA).map(([k, x]) => `<option value="${k}"${k === S.modo ? ' selected' : ''}>${x.nome}</option>`).join('')}</select>
+    ${S.modo === 'ai' ? `<label class="small">Età <input id="clin-anca-mesi" type="number" min="0" max="216" step="1" value="${S.mesi ?? ''}" style="width:5em"> mesi</label>` : ''}
+    ${S.modo === 'graf' ? `<label class="small">Età <input id="clin-anca-sett" type="number" min="0" max="60" step="1" value="${S.settimane ?? ''}" style="width:5em"> settimane</label>` : ''}
+    ${cal || S.modo !== 'arti' ? '' : '<p class="avviso small">L\'immagine non ha la calibrazione: le lunghezze non sono in millimetri.</p>'}
+    <p class="small">${prossimo}</p><p class="small muted">Il lato destro del paziente è a sinistra nell'immagine. ⌫ toglie l'ultimo punto, Esc ricomincia.</p>
+    <div id="clin-anca-ris">${risultatoAnca()}</div>
+    <div class="riga"><button id="clin-anca-ref" class="piccolo"${n < M.punti.length ? ' disabled' : ''}>Copia nel referto</button><button id="clin-anca-via" class="ghost piccolo">Ricomincia</button></div>`);
+  A.$('#clin-anca-modo').addEventListener('change', (e) => { S.modo = e.target.value; S.punti = []; pannelloAnca(); A.disegna(); });
+  A.$('#clin-anca-mesi')?.addEventListener('input', (e) => { S.mesi = e.target.value === '' ? null : +e.target.value; A.$('#clin-anca-ris').innerHTML = risultatoAnca(); });
+  A.$('#clin-anca-sett')?.addEventListener('input', (e) => { S.settimane = e.target.value === '' ? null : +e.target.value; A.$('#clin-anca-ris').innerHTML = risultatoAnca(); A.disegna(); });
+  A.$('#clin-anca-via').addEventListener('click', () => { S.punti = []; pannelloAnca(); A.disegna(); });
+  A.$('#clin-anca-ref').addEventListener('click', () => { const t = testoAnca(false); if (t) { A.inserisciNelReferto(t); A.avvisoBreve('Misura copiata nel referto'); } });
+}
+function mm(pt) { const img = A.P(CL.anca.k ?? A.V.attivo)?.img; return [pt.x * (img?.spCol || 1), pt.y * (img?.spRow || 1)]; }
+function calcolaAnca() {
+  const S = CL.anca, M = MODI_ANCA[S.modo]; if (S.punti.length < M.punti.length) return null;
+  const q = S.punti.map((x) => mm(x));
+  if (S.modo === 'ai') { const r = C.indiceAcetabolare(q[0], q[1], q[2], q[3]); return { ...r, limite: C.limiteIndiceAcetabolare(S.mesi) }; }
+  if (S.modo === 'ce') return { dx: C.angoloCE(q[0], q[1], q[2]), sx: C.angoloCE(q[2], q[3], q[0]) };
+  if (S.modo === 'graf') return C.graf([q[0], q[1]], [q[2], q[3]], [q[4], q[5]], S.settimane);
+  if (S.modo === 'arti') return C.dismetria({ testa: q[0], ginocchio: q[1], caviglia: q[2] }, { testa: q[3], ginocchio: q[4], caviglia: q[5] });
+  return null;
+}
+function risultatoAnca() { const t = testoAnca(true); return t ? `<p class="small">${t}</p>` : ''; }
+function testoAnca(html) {
+  const S = CL.anca, r = calcolaAnca(); if (!r) return '';
+  const b = (x) => (html ? `<b>${x}</b>` : x);
+  if (S.modo === 'ai') {
+    const g = (v) => (r.limite == null ? '' : v > r.limite ? ' (sopra il valore indicativo per l\'età)' : ' (nei limiti indicativi per l\'età)');
+    return `Indice acetabolare: destro ${b(v1(r.dx) + '°')}${g(r.dx)}, sinistro ${b(v1(r.sx) + '°')}${g(r.sx)}.${r.limite != null ? ` Valore indicativo per l'età: fino a circa ${r.limite}° (i limiti esatti dipendono da età, sesso e lato: tabelle di Tönnis).` : ' Inserisci l\'età in mesi per il confronto con i valori indicativi.'}`;
+  }
+  if (S.modo === 'ce') return `Angolo CE di Wiberg: destro ${b(v1(r.dx.ce) + '°')} (${r.dx.giudizio}), sinistro ${b(v1(r.sx.ce) + '°')} (${r.sx.giudizio}). Soglie dell'adulto; nel bambino i limiti sono più bassi.`;
+  if (S.modo === 'graf') return `Graf: α ${b(v1(r.alfa) + '°')}, β ${b(v1(r.beta) + '°')} → tipo ${b(r.tipo)} (${r.nota}).`;
+  if (S.modo === 'arti') {
+    const l = (x, n) => `${n}: femore ${v1(x.femore, 0)} mm, tibia ${v1(x.tibia, 0)} mm, totale ${b(v1(x.totale, 0) + ' mm')}; asse meccanico ${x.tipo || '—'} (ginocchio a ${v1(x.deviazione, 0)} mm dalla linea anca-caviglia, deviazione angolare ${v1(x.hka)}°)`;
+    const d = r.differenza;
+    return `${l(r.dx, 'Arto destro')}. ${l(r.sx, 'Arto sinistro')}. Differenza di lunghezza: ${b(v1(Math.abs(d), 0) + ' mm')} (${d > 0 ? 'destro più lungo' : d < 0 ? 'sinistro più lungo' : 'uguali'}; femore ${v1(r.diffFemore, 0)}, tibia ${v1(r.diffTibia, 0)} mm). Misure sulla radiografia: risentono dell'ingrandimento e della rotazione degli arti.`;
+  }
+  return '';
+}
+export function puntoClinico(k, pt) {
+  const S = CL.anca, p = A.P(k), chiave = `${p.sIdx}:${p.idx}`, M = MODI_ANCA[S.modo];
+  if (S.chiave !== chiave || S.punti.length >= M.punti.length) { S.punti = []; S.chiave = chiave; S.k = k; }
+  S.punti.push({ x: pt.x, y: pt.y }); pannelloAnca(); A.disegna();
+}
+export function tastoClinico(e) {
+  if (A.V.tool !== 'anca') return false;
+  if (e.key === 'Backspace' || e.key === 'Delete') { CL.anca.punti.pop(); pannelloAnca(); A.disegna(); return true; }
+  if (e.key === 'Escape' && CL.anca.punti.length) { CL.anca.punti = []; pannelloAnca(); A.disegna(); return true; }
+  return false;
+}
+function disegnaAnca(k, g) {
+  const S = CL.anca, p = A.P(k); if (A.V.tool !== 'anca' || !S.punti.length || S.chiave !== `${p.sIdx}:${p.idx}` || S.k !== k) return;
+  const c = A.ctx, P_ = S.punti.map((t) => A.aSchermo(g, t)), seg = (a, b, col, tr = []) => { if (!P_[a] || !P_[b]) return; c.save(); c.strokeStyle = col; c.lineWidth = 2; c.setLineDash(tr); c.beginPath(); c.moveTo(P_[a].x, P_[a].y); c.lineTo(P_[b].x, P_[b].y); c.stroke(); c.restore(); };
+  // linee prolungate (Hilgenreiner, linee di Graf)
+  const lunga = (a, b, col) => { if (!P_[a] || !P_[b]) return; const dx = P_[b].x - P_[a].x, dy = P_[b].y - P_[a].y, l = Math.hypot(dx, dy) || 1, e = 4000;
+    c.save(); c.strokeStyle = col; c.lineWidth = 1.5; c.setLineDash([6, 4]); c.beginPath(); c.moveTo(P_[a].x - dx / l * e, P_[a].y - dy / l * e); c.lineTo(P_[b].x + dx / l * e, P_[b].y + dy / l * e); c.stroke(); c.restore(); };
+  if (S.modo === 'ai') { lunga(0, 1, '#41d1ff'); seg(0, 2, '#ffd34d'); seg(1, 3, '#ffd34d'); }
+  if (S.modo === 'ce') { seg(0, 1, '#ffd34d'); seg(2, 3, '#ffd34d'); seg(0, 2, '#41d1ff', [6, 4]); }
+  if (S.modo === 'graf') { lunga(0, 1, '#41d1ff'); lunga(2, 3, '#ffd34d'); lunga(4, 5, '#ff7ad9'); }
+  if (S.modo === 'arti') { seg(0, 1, '#ffd34d'); seg(1, 2, '#ffd34d'); seg(0, 2, '#41d1ff', [6, 4]); seg(3, 4, '#ffd34d'); seg(4, 5, '#ffd34d'); seg(3, 5, '#41d1ff', [6, 4]); }
+  P_.forEach((q, i) => { c.save(); c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.beginPath(); c.arc(q.x, q.y, 4, 0, 2 * Math.PI); c.fill(); c.stroke(); c.restore(); c.save(); c.font = 'bold 12px system-ui, sans-serif'; A.testoContorno(String(i + 1), q.x + 7, q.y - 7, '#fff'); c.restore(); });
+  const r = calcolaAnca(); if (!r) return;
+  c.save(); c.font = '13px system-ui, sans-serif';
+  if (S.modo === 'ai') { A.testoContorno(`${v1(r.dx)}°`, P_[2].x - 50, P_[2].y - 8, '#ffd34d'); A.testoContorno(`${v1(r.sx)}°`, P_[3].x + 10, P_[3].y - 8, '#ffd34d'); }
+  if (S.modo === 'ce') { A.testoContorno(`CE ${v1(r.dx.ce)}°`, P_[1].x - 70, P_[1].y - 8, '#ffd34d'); A.testoContorno(`CE ${v1(r.sx.ce)}°`, P_[3].x + 10, P_[3].y - 8, '#ffd34d'); }
+  if (S.modo === 'graf') A.testoContorno(`α ${v1(r.alfa)}° β ${v1(r.beta)}° · ${r.tipo}`, P_[3].x + 10, P_[3].y + 16, '#ffd34d');
+  if (S.modo === 'arti') { A.testoContorno(`${v1(r.dx.totale, 0)} mm`, P_[1].x - 80, P_[1].y, '#ffd34d'); A.testoContorno(`${v1(r.sx.totale, 0)} mm`, P_[4].x + 10, P_[4].y, '#ffd34d'); }
+  c.restore();
+}
+
+// =====================================================================================================================
+// ETÀ OSSEA: atlante di confronto (radiografie del polso senza fratture, per sesso ed età)
+export async function apriEtaOssea() {
+  if (!CL.eta) {
+    try { const r = await fetch('/atlante-eta-ossea/indice.json'); if (!r.ok) throw new Error(String(r.status)); CL.eta = { indice: await r.json(), sesso: 'M', i: 0, eta: null }; }
+    catch { A.avvisoBreve('Atlante dell\'età ossea non disponibile'); return; }
+  }
+  pannelloEta();
+}
+function pannelloEta() {
+  CL.aperto = 'eta';
+  const E = CL.eta, voci = E.indice.immagini.filter((x) => x.sesso === E.sesso).sort((a, b) => a.eta - b.eta);
+  if (!voci.length) return;
+  if (E.i >= voci.length) E.i = voci.length - 1;
+  const v = voci[E.i];
+  pannello('✋ Età ossea: atlante di confronto', `<div class="clin-scelte"><button data-sesso="M" class="${E.sesso === 'M' ? 'on' : ''}">Maschio</button><button data-sesso="F" class="${E.sesso === 'F' ? 'on' : ''}">Femmina</button>
+      <label class="small">età anagrafica <input id="clin-eta-anni" type="number" min="0" max="19" step="0.1" value="${E.eta ?? ''}" style="width:4.5em"> anni</label></div>
+    <div class="clin-atlante"><button class="ghost" id="clin-eta-prec" aria-label="Più giovane" ${E.i === 0 ? 'disabled' : ''}>◀</button>
+      <figure><img src="/atlante-eta-ossea/${encodeURIComponent(v.file)}" alt="Polso di riferimento, ${v1(v.eta, 1)} anni"><figcaption class="small"><b>${v1(v.eta, 1)} anni</b> · ${E.sesso === 'M' ? 'maschio' : 'femmina'} · ${E.i + 1} / ${voci.length}</figcaption></figure>
+      <button class="ghost" id="clin-eta-succ" aria-label="Più grande" ${E.i === voci.length - 1 ? 'disabled' : ''}>▶</button></div>
+    <input type="range" id="clin-eta-scorri" min="0" max="${voci.length - 1}" value="${E.i}" aria-label="Età di riferimento" style="width:100%">
+    <p class="small">Confronta con l'immagine del paziente: nuclei di ossificazione del carpo, epifisi distali di radio e ulna (forma, larghezza rispetto alla metafisi, fusione).</p>
+    <div class="riga"><button id="clin-eta-scegli" class="piccolo">È la più simile</button></div><div id="clin-eta-ris"></div>
+    <p class="small muted">Atlante costruito con radiografie del polso senza fratture di ${A.esc(E.indice.fonte)} (${A.esc(E.indice.licenza)}): non è l'atlante di Greulich e Pyle (mano intera) e serve per allenare l'occhio.</p>`);
+  box().querySelectorAll('[data-sesso]').forEach((b) => b.addEventListener('click', () => { const eta = voci[E.i]?.eta; E.sesso = b.dataset.sesso;
+    const nuove = E.indice.immagini.filter((x) => x.sesso === E.sesso).sort((a, c) => a.eta - c.eta); E.i = Math.max(0, nuove.findIndex((x) => x.eta >= (eta ?? 0))); pannelloEta(); }));
+  A.$('#clin-eta-prec').addEventListener('click', () => { E.i--; pannelloEta(); });
+  A.$('#clin-eta-succ').addEventListener('click', () => { E.i++; pannelloEta(); });
+  A.$('#clin-eta-scorri').addEventListener('input', (e) => { E.i = +e.target.value; pannelloEta(); });
+  A.$('#clin-eta-anni').addEventListener('change', (e) => { E.eta = e.target.value === '' ? null : +e.target.value; });
+  A.$('#clin-eta-scegli').addEventListener('click', () => {
+    const d = E.eta != null ? v.eta - E.eta : null;
+    const t = `Età ossea stimata per confronto con un atlante del polso: circa ${A.virgola(v.eta, 1)} anni${d != null ? ` (età anagrafica ${A.virgola(E.eta, 1)} anni: ${Math.abs(d) < 1 ? 'concordante' : d > 0 ? `avanzata di ${A.virgola(d, 1)} anni` : `ritardata di ${A.virgola(-d, 1)} anni`})` : ''}.`;
+    A.$('#clin-eta-ris').innerHTML = `<p class="small">${A.esc(t)}</p><button id="clin-eta-ref" class="piccolo">Copia nel referto</button>`;
+    A.$('#clin-eta-ref').addEventListener('click', () => { A.inserisciNelReferto(t); A.avvisoBreve('Età ossea copiata nel referto'); });
+  });
+}
+
+// =====================================================================================================================
+// disegno sopra le immagini (chiamato da app.js per ogni riquadro)
+export function disegnaClinici(k, g) {
+  const img = A.P(k)?.img; if (!img) return;
+  if (img.mappaPerf) disegnaPerfusione(k, g, img);
+  if (img.costole) { A.ctx.save(); A.ctx.font = '12px system-ui, sans-serif'; A.testoContorno(`Costole srotolate · MIP ${img.spessore} mm · clic: vai al punto`, g.R.x + 8, g.R.y + 64, '#9fd3ff'); A.ctx.restore(); }
+  disegnaAnca(k, g);
+}
+export function chiudiClinici() { const b = box(); if (b) b.hidden = true; CL.aperto = null; }
+export function apertoClinici() { return CL.aperto; }

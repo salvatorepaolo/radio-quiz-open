@@ -517,7 +517,7 @@ async function immagineDi(p, i) {
   if (p.adc && ADC.mappe.has(k)) return ADC.mappe.get(k);
   if (p.cache.has(k)) { const v = p.cache.get(k); p.cache.delete(k); p.cache.set(k, v); return v; }
   if (p.adc && ADC.mappe.has(k)) return ADC.mappe.get(k);    // mappa ADC calcolata al posto della DWI
-  const img = f.virt ? (f.resl ? await fettaRiallineata(f) : f.obl ? fettaObliqua(f.vol, f.obl, f.t) : fettaPiano(f.vol, f.piano, f.t)) : suvizza(decodificaDicom(await caricaRaw(f)), V.serie[p.sIdx]?.suv);
+  const img = f.virt ? (f.fn ? await f.fn(f) : f.resl ? await fettaRiallineata(f) : f.obl ? fettaObliqua(f.vol, f.obl, f.t) : fettaPiano(f.vol, f.piano, f.t)) : suvizza(decodificaDicom(await caricaRaw(f)), V.serie[p.sIdx]?.suv);
   f.pos = img.ipp; f.iop = img.iop; f.for = img.for;   // posizione nota: serve alla sincronizzazione
   p.cache.set(k, img);
   while (p.cache.size > 60) p.cache.delete(p.cache.keys().next().value);
@@ -1200,10 +1200,12 @@ function pannelloSotto(cx, cy) {
 }
 // pixel (x colonna, y riga) → coordinate paziente in mm, e ritorno
 function aPaziente(img, p) {
+  if (img.mappa3d) return img.mappa3d(p);   // 5/12: immagini non piane (costole srotolate): ogni pixel sa il suo punto 3D
   const [rx, ry, rz, cx, cy, cz] = img.iop;
   return [0, 1, 2].map((i) => img.ipp[i] + [rx, ry, rz][i] * p.x * img.spCol + [cx, cy, cz][i] * p.y * img.spRow);
 }
 function daPaziente(img, q) {
+  if (img.daMappa3d) return img.daMappa3d(q);
   const r = img.iop.slice(0, 3), c = img.iop.slice(3, 6), d = [0, 1, 2].map((i) => q[i] - img.ipp[i]);
   return { x: (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / img.spCol, y: (d[0] * c[0] + d[1] * c[1] + d[2] * c[2]) / img.spRow };
 }
@@ -1512,6 +1514,7 @@ function disegnaPannello(k) {
     disegnaDensita(k, g);
     disegnaEco(k, g);
     disegnaCmr(k, g);
+    disegnaClinici(k, g);
   }
   if (img && !V.senzaScritte) disegnaRiferimento(k);
   if (!V.senzaScritte) disegnaEtichette(k);
@@ -1550,6 +1553,21 @@ function chiudiEco(...a) { return caricaExtra.m ? caricaExtra.m.chiudiEco(...a) 
 function risultatiEco(...a) { return caricaExtra.m ? caricaExtra.m.risultatiEco(...a) : caricaExtra().then((m) => m.risultatiEco(...a)); }
 function pannelloEco(...a) { return caricaExtra.m ? caricaExtra.m.pannelloEco(...a) : caricaExtra().then((m) => m.pannelloEco(...a)); }
 function disegnaEco(...a) { return caricaExtra.m?.disegnaEco(...a); }
+
+// 5/12: strumenti clinici (costole srotolate, perfusione TC, curve nel tempo, anca e arti, età ossea) in strumenti-clinici.js,
+// scaricato la prima volta che serve. Qui il ponte, le funzioni di ingresso e i pulsanti.
+let TAB_FASI = null;   // ultima tabella delle ROI attraverso le fasi (per le curve nel tempo)
+const PONTE_CLIN = { get $() { return $; }, get V() { return V; }, get P() { return P; }, get T() { return T; }, get MPR() { return MPR; }, get ctx() { return ctx; }, get TAB_FASI() { return TAB_FASI; },
+  get aSchermo() { return aSchermo; }, get ruotaCtx() { return ruotaCtx; }, get testoContorno() { return testoContorno; }, get virgola() { return virgola; }, get esc() { return esc; }, get avvisoBreve() { return avvisoBreve; },
+  get disegna() { return disegna; }, get volumeDi() { return volumeDi; }, get mostraDi() { return mostraDi; }, get selezionaSerie() { return selezionaSerie; }, get stopCine() { return stopCine; }, get evidenziaSerie() { return evidenziaSerie; },
+  get posSlider() { return posSlider; }, get aggiornaPulsantiPiani() { return aggiornaPulsantiPiani; }, get impostaRiquadri() { return impostaRiquadri; }, get caricaRaw() { return caricaRaw; }, get decodificaDicom() { return decodificaDicom; },
+  get normaleDi() { return normaleDi; }, get gruppiFasi() { return gruppiFasi; }, get inserisciNelReferto() { return inserisciNelReferto; } };
+function caricaClinici() { return (caricaClinici.p ||= import('./strumenti-clinici.js').then((m) => { m.collega(PONTE_CLIN); caricaClinici.m = m; return m; }).catch((e) => { caricaClinici.p = null; throw e; })); }
+const clinici = (nome) => () => caricaClinici().then((m) => m[nome]()).catch((e) => avvisoBreve('Strumento non disponibile: ' + e.message));
+function disegnaClinici(...a) { return caricaClinici.m?.disegnaClinici(...a); }
+$('#btn-costole')?.addEventListener('click', clinici('apriCostole'));
+$('#btn-perfusione')?.addEventListener('click', clinici('apriPerfusione'));
+$('#btn-eta-ossea')?.addEventListener('click', clinici('apriEtaOssea'));
 
 // ---------------------------------------------------------------- sottrazione tra fasi
 // Immagine del riquadro − immagine della serie di riferimento (di solito la basale) alla stessa posizione:
@@ -3302,11 +3320,12 @@ qsAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
   if (ritorno) { const sc = qs1('#barra-2d [data-tool="scroll"]') || qs1('[data-tool="scroll"]'); if (sc && sc !== b) { sc.click(); return; } }
   V.tool = b.dataset.tool; V.inCorso = null;
   qsAll('[data-tool]').forEach((x) => x.classList.toggle('on', x === b));
-  canvas.style.cursor = V.tool === 'lente' ? 'none' : STRUMENTI_MISURA.includes(V.tool) || V.tool === 'eco' || V.tool === 'cmr' || V.tool === 'calcio' || V.tool === 'collega' ? 'crosshair' : V.tool === 'scroll' ? 'default' : '';
+  canvas.style.cursor = V.tool === 'lente' ? 'none' : STRUMENTI_MISURA.includes(V.tool) || V.tool === 'eco' || V.tool === 'cmr' || V.tool === 'calcio' || V.tool === 'collega' || V.tool === 'anca' ? 'crosshair' : V.tool === 'scroll' ? 'default' : '';
   $('#eco-pannello').hidden = V.tool !== 'eco'; if (V.tool === 'eco') { stopCine(); pannelloEco(); }
   $('#cmr-pannello').hidden = V.tool !== 'cmr' && !FIN_ALTRE.cmr; if (V.tool === 'cmr') { stopCine(); pannelloCmr(); }
   $('#t2s-pannello').hidden = V.tool !== 't2s'; if (V.tool === 't2s') { stopCine(); pannelloT2s(); posizionaPannelloT2s(); }
   $('#calcio-pannello').hidden = V.tool !== 'calcio' && !CAC.lesioni.length; if (V.tool === 'calcio') { stopCine(); pannelloCalcio(); }
+  if (V.tool === 'anca') { stopCine(); caricaClinici().then((m) => m.pannelloAnca()).catch(() => {}); } else if (caricaClinici.m?.apertoClinici() === 'anca') caricaClinici.m.chiudiClinici();   // 5/12: strumenti clinici
   aggiornaMenuBarra(); disegna();
 }));
 // ---- menù a tendina della barra («Altre misure», «Altri strumenti»): la barra scorre in orizzontale e taglierebbe
@@ -4054,6 +4073,7 @@ $('#ws-prec').addEventListener('change', () => { const on = qs1('#ws-mg .on'); i
 window.addEventListener('keydown', (e) => {
   if (vetrinoDavanti()) return;
   if ($('#vista-caso').hidden || [...qsAll('dialog[open]')].some((d) => !d.classList.contains('affiancato'))) return;
+  if (V.tool === 'anca' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') && caricaClinici.m?.tastoClinico(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (e.key === 'F11' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); $('#btn-schermo')?.click(); return; }
   if (e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'j' || e.key === 'J' || e.code === 'KeyJ')) {
     e.preventDefault(); e.stopImmediatePropagation();
@@ -4587,7 +4607,9 @@ canvas.addEventListener('pointerdown', (e) => {
     disegna(); if (document.body.classList.contains('foglio-attivo') && FOGLIO.i === 0) setTimeout(() => foglio(1), 400); return;
   }
   if (V.allinea && e.button === 0 && !e.shiftKey) { puntoAllinea(k, pt); return; }
-  if (e.button === 0 && !e.shiftKey && !e.altKey && !V.inCorso && !ANAT.quiz && !['eco', 'cmr', 'anatomia', 'volume', 'collega', 't2s'].includes(V.tool)) {
+  // 5/12: sulle costole srotolate un clic con «Scorri» porta gli altri riquadri al punto (punto collegato)
+  if (e.button === 0 && !e.shiftKey && !e.altKey && V.tool === 'scroll' && P(k).img?.mappa3d) { collegaPunto(k, pt); drag = { tool: 'collega', x: e.clientX, y: e.clientY, k }; return; }
+  if (e.button === 0 && !e.shiftKey && !e.altKey && !V.inCorso && !ANAT.quiz && !['eco', 'cmr', 'anatomia', 'volume', 'collega', 't2s', 'anca'].includes(V.tool)) {
     const h = misuraSotto(k, e.clientX - r.left, e.clientY - r.top);
     if (h?.cancella) { cancellaMisura(h.m); return; }
     if (h) { V.sel = { k, m: h.m }; drag = { tool: 'modifica', k, m: h.m, maniglia: h.maniglia, prec: pt, x: e.clientX, y: e.clientY }; disegna(); return; }
@@ -4604,6 +4626,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (tool === 'volume') { volumeDa(k, pt); return; }
   if (tool === 'calcio' && e.button === 0 && !e.shiftKey) { calcioDa(k, pt).catch((err) => avvisoBreve(err.message)); return; }
   if (tool === 'eco' && e.button === 0 && !e.shiftKey) { puntoEco(k, pt, g); return; }
+  if (tool === 'anca' && e.button === 0 && !e.shiftKey) { caricaClinici().then((m) => m.puntoClinico(k, pt)); return; }
   if (tool === 'cmr' && e.button === 0 && !e.shiftKey) { puntoCmr(k, pt).catch((err) => avvisoBreve(err.message)); return; }
   // Cobb e indice cardio-toracico: due segmenti, il secondo si traccia dopo il primo
   if ((tool === 'cobb' || tool === 'ict') && V.inCorso?.tipo === tool && V.inCorso.fase === 2 && V.inCorso.k === k) {
@@ -5220,6 +5243,9 @@ async function aggiornaTabellaMisure() {
     in piccolo la variazione rispetto alla basale${tc ? ' (HU)' : ' (%)'}. Passa sopra un valore per min/max.
     Le fasi sono riconosciute dal nome della serie (basale: «basale», «pre», «senza»; tardiva: «tardiva», «ritardata», altrimenti l’ultima).
     Se il paziente si è mosso tra le fasi, controlla la posizione delle ROI a vista.</p>`;
+  TAB_FASI = { righe, fasiUsate, tc };   // 5/12: curve nel tempo e giudizio (strumenti-clinici.js)
+  box.insertAdjacentHTML('beforeend', '<p><button type="button" class="piccolo" id="btn-curve-tempo">📈 Curve nel tempo e giudizio</button></p>');
+  $('#btn-curve-tempo').addEventListener('click', clinici('apriCurve'));
 }
 
 // Basale, picco e fase tardiva di una ROI; per la TC il wash-out, per RM la curva di tipo I, II o III.
@@ -5330,7 +5356,7 @@ $('#btn-punta').addEventListener('click', async () => {
 // allineati vengono prima coregistrati in automatico (come «Allinea automaticamente»).
 const COLL = { q: null, k: null, occupato: false, ancora: null };
 async function collegaPunto(k, pt) {
-  const a = P(k); if (!a.img?.ipp || a.img.proiezione) { avvisoBreve('Il punto collegato funziona con TC, RM e PET (immagini con la posizione nello spazio).'); return; }
+  const a = P(k); if (!a.img?.ipp || (a.img.proiezione && !a.img.mappa3d)) { avvisoBreve('Il punto collegato funziona con TC, RM e PET (immagini con la posizione nello spazio).'); return; }
   if (COLL.occupato) { COLL.ancora = [k, pt]; return; }
   COLL.occupato = true;
   try {
@@ -7427,7 +7453,7 @@ function adattaStrumenti() {
   $('#slab').hidden = via.has('slab'); for (const q of V.pannelli) { q.slabMM = 0; q.slab = null; } $('#slab').value = '0'; $('#slab-modo').hidden = true;
   $('#btn-auto-allinea').hidden = via.has('auto');
   $('#btn-aspects').hidden = !(metodicaDi(V.caso || {}) === 'TC' && /encefal/i.test(`${V.caso?.distretto} ${V.caso?.titolo}`));
-  $('#aspects').hidden = true; chiudiScaleFinestra(); $('#scale').hidden = true; V.ultimaLinea = null; V.volumi = []; CAC.lesioni = []; CAC.visivo = { TCS: 0, IVA: 0, CX: 0, CD: 0 }; $('#calcio-pannello').hidden = true; V.traccia = null; disegnaVolumiLista(); disegnaTraccia();
+  $('#aspects').hidden = true; chiudiScaleFinestra(); $('#scale').hidden = true; V.ultimaLinea = null; V.volumi = []; CAC.lesioni = []; CAC.visivo = { TCS: 0, IVA: 0, CX: 0, CD: 0 }; caricaClinici.m?.chiudiClinici(); $('#calcio-pannello').hidden = true; V.traccia = null; disegnaVolumiLista(); disegnaTraccia();
   $('#modo-mpr').hidden = via.has('mpr');
   $('#btn-densita').hidden = met !== 'Mammografia'; DENS.attiva = false; $('#btn-densita').classList.remove('on');
   $('#btn-vertebre').hidden = !['TC', 'RM'].includes(met); VERT.attivo = false; $('#btn-vertebre').classList.remove('on');
@@ -9171,7 +9197,7 @@ function resa3d(avvisa = false) {
   if (avvisa) $('#mpr-info').textContent = v && r && !r.applicabile ? '3D: la resa cinematic non vale per la MIP: vale per gli altri preset' : v ? RESA_3D_INFO : '';
 }
 $('#mpr-preset').addEventListener('change', (e) => {
-  MPR.presetScelto = true; const tre = e.target.value !== 'mpr';
+  esciEndo(); MPR.presetScelto = true; const tre = e.target.value !== 'mpr';
   mostra3D(tre); if (tre) { T.vr = true; aggiorna3d(); }
 });
 function mostra3D(on) {
@@ -10061,8 +10087,8 @@ $('#btn-pannello').addEventListener('click', () => pannelloQuiz(!$('#vista-caso'
 try { if (localStorage.getItem('quiz-pannello-chiuso')) pannelloQuiz(true); } catch {}
 // ---- CPR
 const CPRS = { attivo: false, ris: null };
-function testoCPR(n) { $('#cpr-testo').textContent = n ? `${n} ${n === 1 ? 'punto' : 'punti'} sulla linea centrale` : 'Clicca i punti lungo il vaso, dall\'inizio alla fine (anche cambiando vista o strato); per l\'analisi del vaso bastano inizio e fine'; $('#cpr-crea').disabled = $('#cpr-vaso').disabled = $('#cpr-diametri').disabled = n < 2; }
-function esciCPR() { CPRS.vaso = null; CPRS.diam = null; CPRS.nomeIA = null; CPRS.attivo = false; $('#cpr-guida').hidden = true; $('#btn-cpr').classList.remove('on'); MPR.modulo?.modoCPR?.(false); }
+function testoCPR(n) { $('#cpr-testo').textContent = n ? `${n} ${n === 1 ? 'punto' : 'punti'} sulla linea centrale` : 'Clicca i punti lungo il vaso, dall\'inizio alla fine (anche cambiando vista o strato); per l\'analisi del vaso bastano inizio e fine'; $('#cpr-crea').disabled = $('#cpr-vaso').disabled = $('#cpr-diametri').disabled = n < 2; const e = $('#cpr-endo'); if (e) e.disabled = n < 2; }
+function esciCPR() { esciEndo(); CPRS.vaso = null; CPRS.diam = null; CPRS.nomeIA = null; CPRS.attivo = false; $('#cpr-guida').hidden = true; $('#btn-cpr').classList.remove('on'); MPR.modulo?.modoCPR?.(false); }
 $('#btn-cpr').addEventListener('click', () => {
   if (!MPR.modulo?.modoCPR) return;
   if (CPRS.attivo) { esciCPR(); return; }
@@ -10159,6 +10185,35 @@ function disegnaDiametri() {
 $('#cpr-pos').addEventListener('input', () => { CPRS.pos = +$('#cpr-pos').value; disegnaDiametri(); disegnaCPR(); });
 $('#cpr-annulla').addEventListener('click', () => MPR.modulo?.annullaPuntoCPR?.());
 $('#cpr-esci').addEventListener('click', esciCPR);
+// 5/12: endoscopia virtuale lungo i punti della CPR (vie aeree, colon): il riquadro grande passa al 3D con la camera dentro il lume
+const ENDO = { attivo: false };
+function testoEndo(s) { if (!s) return; $('#endo-pos').value = s.i; $('#endo-testo').textContent = `${virgola(s.mm ?? s.i * 2, 0)} mm di ${virgola((+$('#endo-pos').max) * 2, 0)}`; }
+function esciEndo() { if (!ENDO.attivo) return; ENDO.attivo = false; MPR.modulo?.esciEndoscopia?.(); $('#endo-barra').hidden = true; $('#endo-vola').textContent = '▶ Vola'; }
+$('#cpr-endo').addEventListener('click', async () => {
+  if (!MPR.modulo?.endoscopia) { avvisoBreve('Endoscopia non disponibile: ricarica la pagina'); return; }
+  statoMPR('Endoscopia: centro il percorso nel lume…'); await pausa(30);
+  mostra3D(true);
+  let r; try { r = await MPR.modulo.endoscopia({}); } catch (e) { r = { ok: false, motivo: e.message }; }
+  statoMPR('');
+  if (!r?.ok) { avvisoBreve('Endoscopia: ' + (r?.motivo || 'non riuscita')); return; }
+  ENDO.attivo = true; T.endoscopia = (T.endoscopia || 0) + 1;
+  const pos = $('#endo-pos'); pos.max = r.n - 1; pos.value = 0; $('#endo-barra').hidden = false; testoEndo({ i: 0, mm: 0 });
+  avvisoBreve(r.fuoriAria > r.n * 0.2 ? `Percorso di ${virgola(r.lunghezza / 10, 1)} cm: in alcuni tratti non è nell'aria del lume (lume collassato o punti fuori): aggiungi punti dentro il lume`
+    : `Endoscopia virtuale: percorso di ${virgola(r.lunghezza / 10, 1)} cm. ▶ per volare, frecce ◀ ▶ per un passo`);
+});
+$('#cpr-trachea').addEventListener('click', () => {
+  const r = MPR.modulo?.percorsoTrachea?.(); if (!r) return;
+  avvisoBreve(r.ok ? `Trachea: ${r.n} punti, circa ${virgola(r.lunghezza / 10, 1)} cm fino alla carena. Correggi o aggiungi punti, poi 🔭 Endoscopia` : 'Trachea: ' + r.motivo);
+});
+$('#endo-pos').addEventListener('input', (e) => testoEndo(MPR.modulo?.vaiEndo?.(+e.target.value)));
+$('#endo-prec').addEventListener('click', () => testoEndo(MPR.modulo?.vaiEndo?.(+$('#endo-pos').value - 5)));
+$('#endo-succ').addEventListener('click', () => testoEndo(MPR.modulo?.vaiEndo?.(+$('#endo-pos').value + 5)));
+$('#endo-vola').addEventListener('click', () => {
+  const b = $('#endo-vola'), on = !MPR.modulo?.statoEndo?.()?.volo;
+  MPR.modulo?.voloEndo?.(on, +$('#endo-vel').value || 10, (i, fine) => { if (i != null) testoEndo({ i }); if (fine) b.textContent = '▶ Vola'; });
+  b.textContent = on ? '⏸ Ferma' : '▶ Vola';
+});
+$('#endo-esci').addEventListener('click', () => { esciEndo(); mostra3D(false); });
 function disegnaCPR() {
   const r = MPR.modulo?.calcolaCPR?.({ angolo: +$('#cpr-angolo').value, larghezza: +$('#cpr-larg').value });
   if (!r) return;
@@ -12185,7 +12240,7 @@ if (document.documentElement.lang === 'en') {
   for (const [c, h] of [['bold', '<b>B</b>'], ['italic', '<i>I</i>'], ['underline', '<u>U</u>']]) { const b = qs1(`.ref-barra [data-cmd="${c}"]`); if (b) { b.innerHTML = h; b.classList.add('no-tr'); } }
 }
 
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.includes('prova') || CLIENT)) window.__dbg = { apriVetrinoClient, get VT() { return VT_APERTO; }, LES, mostraCorrispondenza, vistaRadiologica, mostraZonaVetrino, preparaLocalizza, IC, vaiIC, didascaliaBase, vaiChiaveDoc, dettagliTraccia, salvaAnnotazioni, misureMPREsporta, pixelDa, risultatiEco, immagineDi, normaleDi, ETICHETTE, statisticheROI, vistaDi, misureSR, graficiMisura, sommaMisureRecist, GPU2D, CPRS, CAC, CFIA, FIN_REF, vaiNoduloIA, calcioDa, mostraDi, anteprimaDi, esportaSEG, RAW, disegna, ricordaManiglie, fileDaManiglie, riapriUltimo, esportaGSPS, datiSessione, applicaSessione, CL, caricaClient, esportaClient, decodificaDicom, caricaCodec, misuraSotto, V, P, FUS, MPR, htmlSchede, elencoProfilo, impostaRiquadri, selezionaSerie, sincronizzaDa, collegaPunto, COLL, geometriaDi, aSchermo, aImmagine, volumeDa, seguiNelTempo, ANAT, cheStruttura, rispostaAnatomia, vaiAllaStruttura, etichetteImmagine, ECO, puntoEco, chiudiEco, geometria, mostra, isMultiEco, isCine, verificaEco, ME, CMR, autoCmr, puntoCmr, cifreCmr, recistDaMaschere, registraArchivio, ULTIMO, NOD, NODC, rett: rettangolo, puntiOMP, raddrizzaEncefalo, volumeDi, vaiPunto: async (w, k = V.attivo) => { const p = P(k); const t = await fettaVicina(p.frames, w, null).catch(() => null); if (t) await mostraDi(k, t.i); }, attiva: (k) => { V.attivo = k; } };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.includes('prova') || CLIENT)) window.__dbg = { geo: (k) => geometriaDi(k), apriVetrinoClient, get VT() { return VT_APERTO; }, LES, mostraCorrispondenza, vistaRadiologica, mostraZonaVetrino, preparaLocalizza, IC, vaiIC, didascaliaBase, vaiChiaveDoc, dettagliTraccia, salvaAnnotazioni, misureMPREsporta, pixelDa, risultatiEco, immagineDi, normaleDi, ETICHETTE, statisticheROI, vistaDi, misureSR, graficiMisura, sommaMisureRecist, GPU2D, CPRS, CAC, CFIA, FIN_REF, vaiNoduloIA, calcioDa, mostraDi, anteprimaDi, esportaSEG, RAW, disegna, ricordaManiglie, fileDaManiglie, riapriUltimo, esportaGSPS, datiSessione, applicaSessione, CL, caricaClient, esportaClient, decodificaDicom, caricaCodec, misuraSotto, V, P, FUS, MPR, htmlSchede, elencoProfilo, impostaRiquadri, selezionaSerie, sincronizzaDa, collegaPunto, COLL, geometriaDi, aSchermo, aImmagine, volumeDa, seguiNelTempo, ANAT, cheStruttura, rispostaAnatomia, vaiAllaStruttura, etichetteImmagine, ECO, puntoEco, chiudiEco, geometria, mostra, isMultiEco, isCine, verificaEco, ME, CMR, autoCmr, puntoCmr, cifreCmr, recistDaMaschere, registraArchivio, ULTIMO, NOD, NODC, rett: rettangolo, puntiOMP, raddrizzaEncefalo, volumeDi, vaiPunto: async (w, k = V.attivo) => { const p = P(k); const t = await fettaVicina(p.frames, w, null).catch(() => null); if (t) await mostraDi(k, t.i); }, attiva: (k) => { V.attivo = k; } };
 
 $('#btn-vertebre')?.addEventListener('click', () => attivaVertebre(!VERT.attivo));
 $('#mpr-vertebre')?.addEventListener('click', () => attivaVertebre(!VERT.attivo));

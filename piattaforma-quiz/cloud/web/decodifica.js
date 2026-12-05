@@ -454,7 +454,7 @@ function decodificaDicom(buf, { grezzo = false, frame = 0 } = {}) {
     spessore: num('x00180050'), posizione: num('x00201041'),
     ipp, iop,
     modalita,
-    trigger: num('x00181060'), te: num('x00180081'), b: valoreB(ds), bitsSt, conSegno: signed, tipoImmagine: ds.string('x00080008') || '', sequenza: ds.string('x00180024') || '',
+    trigger: num('x00181060'), te: num('x00180081'), tempo: (ds.string('x00080032') || ds.string('x00080033') || '').trim(), b: valoreB(ds), bitsSt, conSegno: signed, tipoImmagine: ds.string('x00080008') || '', sequenza: ds.string('x00180024') || '',
     for: ds.string('x00200052') || '',
     // dati dell'esame per l'etichetta della serie: solo campi non identificativi (niente nome, codici, struttura)
     esame: (() => { const st = (t) => (ds.string(t) || '').trim(), n = (t) => num(t);

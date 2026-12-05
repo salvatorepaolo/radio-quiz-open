@@ -3119,3 +3119,19 @@ header.top .nav-principale a{flex:none;white-space:nowrap}
 /* 5/12: centro del mirino MPR nascosto a scelta (restano le linee) */
 #vista-caso.mpr-senza-centro .mpr-centro{display:none!important}
 body.azienda .home-foto{display:none!important}   /* 5/12: on premise e aziende: niente immagini dei dataset pubblici */
+
+/* 5/12: strumenti clinici (strumenti-clinici.js) */
+.clin-pannello{width:min(380px,92vw);max-height:78vh;overflow:auto}
+.clin-pannello .clin-corpo>*{margin:.35rem 0}
+.clin-scelte{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+.clin-scelte button{padding:.15rem .5rem;font-size:.82rem}
+.clin-scelte button.on{background:var(--accento,#2563eb);color:#fff}
+.clin-curva{display:block;max-width:100%;color:inherit}
+.clin-atlante{display:flex;align-items:center;gap:.3rem}
+.clin-atlante figure{margin:0;flex:1;text-align:center}
+.clin-atlante img{max-width:100%;max-height:46vh;background:#000;border-radius:4px}
+#misure-roi #btn-curve-tempo{margin-top:.3rem}
+
+/* 5/12: endoscopia virtuale */
+.endo-barra{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.endo-barra input[type=range]{flex:1;min-width:120px}

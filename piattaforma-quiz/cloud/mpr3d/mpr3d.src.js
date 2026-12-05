@@ -2500,3 +2500,113 @@ export function vaiAlPunto(w) {
   try { motore.render(); } catch {}
   return ok;
 }
+
+// ---- endoscopia virtuale (5/12/2026): camera prospettica dentro il lume (vie aeree, colon), lungo il percorso dei punti
+// cliccati come per la CPR. Il percorso (Catmull-Rom, un punto ogni 2 mm) viene centrato nel lume: in ogni punto, nel
+// piano perpendicolare, il punto più lontano dalla parete entro 6 mm; poi una media mobile toglie i salti. L'aria è
+// trasparente, la parete opaca con luce e riflessi (preset QR-Endo). Il «su» della camera segue il precedente, senza
+// rotazioni brusche. I piani dell'MPR seguono la posizione della camera.
+let endo = null;
+const PRESET_ENDO = { name: 'QR-Endo', gradientOpacity: '4 0 1 255 1', specularPower: '20', specular: '0.35', shade: '1', ambient: '0.25', diffuse: '0.8', interpolation: '1',
+  scalarOpacity: '8 -3024 0 -650 0 -420 1 3071 1', colorTransfer: '16 -3024 0.85 0.5 0.45 -450 0.85 0.5 0.45 80 0.95 0.72 0.66 3071 1 0.95 0.9' };
+const unitario = (v) => { const l = lung(v) || 1; return v.map((x) => x / l); };
+function centraLume(p, dir, soglia) {
+  const a = Math.abs(dir[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0], u = unitario(croce(dir, a)), v = croce(dir, u);
+  const raggi = Array.from({ length: 12 }, (_, k) => { const t = (k * Math.PI) / 6; return [0, 1, 2].map((i) => u[i] * Math.cos(t) + v[i] * Math.sin(t)); });
+  const distParete = (q) => { const x = campiona(q); if (x == null || x >= soglia) return 0; let m = 99;
+    for (const d of raggi) { let r = 0.5; while (r < 30) { const y = campiona([q[0] + d[0] * r, q[1] + d[1] * r, q[2] + d[2] * r]); if (y == null || y >= soglia) break; r += 0.5; } if (r < m) m = r; }
+    return m; };
+  let best = p, bd = distParete(p);
+  for (let i = -6; i <= 6; i += 1.5) for (let j = -6; j <= 6; j += 1.5) {
+    if (i * i + j * j > 36) continue; const q = [0, 1, 2].map((k) => p[k] + u[k] * i + v[k] * j), d = distParete(q); if (d > bd) { bd = d; best = q; } }
+  return best;
+}
+export async function endoscopia({ soglia = -500 } = {}) {
+  if (!motore || !VOL) return { ok: false, motivo: 'apri prima l\'MPR' };
+  if (VOL.unita !== 'HU') return { ok: false, motivo: 'serve una TC (vie aeree o colon)' };
+  if (!cpr || cpr.punti.length < 2) return { ok: false, motivo: 'clicca prima almeno due punti lungo il lume, dall\'inizio alla fine' };
+  const curva = curvaCPR(2); if (curva.length < 3) return { ok: false, motivo: 'percorso troppo corto' };
+  const tang = (i) => unitario(sotto(curva[Math.min(curva.length - 1, i + 2)], curva[Math.max(0, i - 2)]));
+  let c = curva.map((p, i) => centraLume(p, tang(i), soglia));
+  c = c.map((p, i) => { const s = [0, 0, 0]; let n = 0; for (let d = -2; d <= 2; d++) { const q = c[i + d]; if (!q) continue; s[0] += q[0]; s[1] += q[1]; s[2] += q[2]; n++; } return s.map((x) => x / n); });
+  const fuoriAria = c.filter((p) => !((campiona(p) ?? 0) < soglia)).length;
+  registraPresetQR(); try { if (!CONSTANTS.VIEWPORT_PRESETS.some((x) => x.name === 'QR-Endo')) CONSTANTS.VIEWPORT_PRESETS.push(PRESET_ENDO); } catch {}
+  const dati = new Int16Array(VOL.dati.length); dati.set(VOL.dati);
+  baseVR = VOL.dim[0] * VOL.dim[1] * VOL.dim[2] > 30e6 ? dimezzaVR(dati) : { dati, dim: VOL.dim, sp: VOL.sp, origine: VOL.origine };
+  mipVR = false; presetVR = 'QR-Endo'; tagli = []; vistaCorrente = { tipo: 'QR-Endo' };
+  await carica3d();
+  endo = { curva: c, i: 0, timer: null, su: null, dir: null };
+  vaiEndo(0);
+  return { ok: true, n: c.length, lunghezza: (c.length - 1) * 2, fuoriAria };
+}
+export function vaiEndo(i) {
+  if (!endo || !motore) return null;
+  const c = endo.curva; i = Math.max(0, Math.min(c.length - 1, Math.round(i))); endo.i = i;
+  const p = c[i], q = c[Math.min(c.length - 1, i + 3)], dir = i < c.length - 1 ? unitario(sotto(q, p)) : endo.dir || [0, 0, 1]; endo.dir = dir;
+  let su = endo.su || (Math.abs(dir[2]) < 0.9 ? [0, 0, 1] : [0, -1, 0]);
+  su = sotto(su, dir.map((x) => x * punto(su, dir))); if (lung(su) < 1e-3) su = Math.abs(dir[2]) < 0.9 ? [0, 0, 1] : [0, -1, 0];
+  su = unitario(su); endo.su = su;
+  // camera di vtk.js direttamente: setCamera di Cornerstone tiene la proiezione parallela e aggiunge piani di taglio
+  // attorno al punto focale (la vista diventerebbe una sezione vista da fuori)
+  const vp = motore.getViewport(VP.vr), cam = vp.getRenderer().getActiveCamera(), f = [0, 1, 2].map((k) => p[k] + dir[k] * 20);
+  vaiAlPunto(p);
+  cam.setParallelProjection(false); cam.setViewAngle(75);
+  cam.setPosition(...p); cam.setFocalPoint(...f); cam.setViewUp(...su); cam.setClippingRange(0.2, 800);
+  for (const a of vp.getActors()) { try { a.actor.getMapper().removeAllClippingPlanes?.(); } catch {} }
+  vp.render();
+  return { i, n: c.length, mm: i * 2, hu: campiona(p) };
+}
+export function voloEndo(on, mmAlSecondo = 10, suPasso) {
+  if (!endo) return false; clearInterval(endo.timer); endo.timer = null; if (!on) return false;
+  endo.timer = setInterval(() => {
+    if (!endo) return;
+    if (endo.i >= endo.curva.length - 1) { clearInterval(endo.timer); endo.timer = null; suPasso?.(endo.i, true); return; }
+    suPasso?.(vaiEndo(endo.i + 1)?.i, false);
+  }, Math.max(30, 2000 / mmAlSecondo));
+  return true;
+}
+export function esciEndoscopia() {
+  if (!endo) return false; clearInterval(endo.timer); endo = null;
+  try { const vp = motore.getViewport(VP.vr); vp.getRenderer().getActiveCamera().setParallelProjection(true); vp.resetCamera(); vp.render(); } catch {}
+  return true;
+}
+export const statoEndo = () => (endo ? { i: endo.i, n: endo.curva.length, volo: !!endo.timer } : null);
+
+// percorso automatico della trachea: dall'alto in basso, strato per strato, la componente d'aria (< −900 HU) chiusa
+// (non l'aria esterna) di 60-600 mm² più vicina alla linea mediana, poi quella più vicina alla precedente; ci si ferma
+// alla carena (due componenti vicine) o quando la sezione cambia troppo. Punti ogni 10 mm come quelli della CPR.
+export function percorsoTrachea() {
+  if (!VOL || VOL.unita !== 'HU') return { ok: false, motivo: 'serve una TC del torace' };
+  if (!cpr) return { ok: false, motivo: 'apri prima lo strumento CPR' };
+  const { dati, dim: [W, H, N], sp, origine, assi } = VOL, f = Math.max(1, Math.round(1 / Math.min(sp[0], sp[1]))), w = Math.floor(W / f), h = Math.floor(H / f);
+  const zk = (k) => origine[2] + k * sp[2] * assi[2][2], ordine = [...Array(N).keys()].sort((a, b) => zk(b) - zk(a));
+  const mm2 = f * f * sp[0] * sp[1], mondo = (i, j, k) => [0, 1, 2].map((q) => origine[q] + i * f * sp[0] * assi[0][q] + j * f * sp[1] * assi[1][q] + k * sp[2] * assi[2][q]);
+  const centri = []; let prec = null, area0 = null;
+  for (const k of ordine) {
+    const o = k * W * H, aria = new Uint8Array(w * h), lab = new Int32Array(w * h), comp = [];
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) aria[j * w + i] = dati[o + j * f * W + i * f] < -900 ? 1 : 0;
+    let n = 0;
+    for (let q = 0; q < w * h; q++) {
+      if (!aria[q] || lab[q]) continue; n++; const pila = [q]; lab[q] = n; let a = 0, sx = 0, sy = 0, bordo = false;
+      while (pila.length) { const c = pila.pop(), x = c % w, y = (c / w) | 0; a++; sx += x; sy += y; if (x === 0 || y === 0 || x === w - 1 || y === h - 1) bordo = true;
+        for (const d of [1, -1, w, -w]) { const e = c + d; if (e < 0 || e >= w * h || (d === 1 && x === w - 1) || (d === -1 && x === 0)) continue; if (aria[e] && !lab[e]) { lab[e] = n; pila.push(e); } } }
+      if (!bordo && a * mm2 >= 30 && a * mm2 <= 900) comp.push({ a: a * mm2, x: sx / a, y: sy / a });
+    }
+    if (!prec) {   // inizio: vicino alla linea mediana (centro dell'immagine in x), 60-600 mm²
+      const c = comp.filter((c) => c.a >= 60 && c.a <= 600 && Math.abs(c.x - w / 2) * f * sp[0] < 30).sort((a, b) => Math.abs(a.x - w / 2) - Math.abs(b.x - w / 2))[0];
+      if (c) { prec = c; area0 = c.a; centri.push(mondo(c.x, c.y, k)); }
+      continue;
+    }
+    const vicine = comp.filter((c) => Math.hypot((c.x - prec.x) * f * sp[0], (c.y - prec.y) * f * sp[1]) < 12).sort((a, b) => Math.hypot(a.x - prec.x, a.y - prec.y) - Math.hypot(b.x - prec.x, b.y - prec.y));
+    if (!vicine.length) break;
+    if (vicine.length >= 2 && vicine[1].a > 20) break;   // carena: due bronchi
+    const c = vicine[0]; if (c.a > 2.5 * area0 || c.a < 0.3 * area0) break;
+    prec = c; centri.push(mondo(c.x, c.y, k));
+  }
+  if (centri.length < 5) return { ok: false, motivo: 'trachea non trovata in questa serie' };
+  const punti = [centri[0]]; let acc = 0;
+  for (let i = 1; i < centri.length; i++) { acc += lung(sotto(centri[i], centri[i - 1])); if (acc >= 10) { punti.push(centri[i]); acc = 0; } }
+  if (punti[punti.length - 1] !== centri[centri.length - 1]) punti.push(centri[centri.length - 1]);
+  cpr.punti = punti; disegnaPuntiCPR(); cpr.suPunti?.(cpr.punti.length);
+  return { ok: true, n: punti.length, lunghezza: Math.round(centri.slice(1).reduce((t, p, i) => t + lung(sotto(p, centri[i])), 0)) };
+}
