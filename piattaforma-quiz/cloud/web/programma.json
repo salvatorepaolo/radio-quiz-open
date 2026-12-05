@@ -183,7 +183,9 @@
      "id": "occlusione",
      "nome": "Addome disteso e vomito: occlusione",
      "anno": 1,
-     "casi": []
+     "casi": [
+      "caso-tcia-192"
+     ]
     },
     {
      "id": "fossa-iliaca",
@@ -203,7 +205,10 @@
      "id": "epigastrio",
      "nome": "Dolore epigastrico e ittero: pancreas e vie biliari in urgenza",
      "anno": 2,
-     "casi": []
+     "casi": [
+      "caso-tcia-190",
+      "caso-tcia-191"
+     ]
     }
    ]
   },

@@ -1,0 +1,137 @@
+{
+ "id": "caso-tcia-190",
+ "visibile": false,
+ "titolo": "Dolore epigastrico a sbarra e vomito",
+ "titolo_interno": "Pancreas aumentato di volume e disomogeneo con raccolte e liquido peripancreatico: quadro da pancreatite acuta (TotalSegmentator s0059) — DA CONFERMARE",
+ "distretto": "Addome",
+ "modalita": "TC",
+ "difficolta": "Intermedio",
+ "quesito": "dolore epigastrico, lipasi elevata: pancreatite? complicanze?",
+ "anamnesi": "Donna di 48 anni. Scenario didattico: dolore epigastrico intenso irradiato al dorso da tre giorni, vomito, lipasi molto aumentata. Si esegue una TC dell'addome con mezzo di contrasto in fase venosa per valutare le complicanze. La storia clinica vera non è fornita dalla collezione (solo età, sesso, tipo di esame e la voce «infiammazione»). Le immagini sono state convertite da un altro formato (NIfTI) in DICOM: densità HU e misure sono conservate.",
+ "domanda": "Valuta il pancreas e lo spazio intorno, cerca le complicanze e concludi.",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi nel pancreas e intorno?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Pancreas aumentato di volume, a margini sfumati, con struttura disomogenea",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini ~74-113: la ghiandola è grossa e mal delimitata dal grasso intorno. Le zone meno impregnate vanno descritte: in una TC precoce possono essere edema, dopo 72 ore fanno pensare a necrosi."
+  },
+  {
+   "testo": "Raccolte di liquido e imbibizione del grasso intorno al pancreas, verso lo stomaco e lo spazio pararenale anteriore",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini ~91-106: tessuto e liquido davanti e intorno al pancreas. Nel referto: sede, dimensioni, se hanno parete o contengono parti non liquide (necrosi), se c'è aria (infezione)."
+  },
+  {
+   "testo": "Stomaco molto disteso da liquido",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini ~66-91: lo stomaco pieno di liquido spiega il vomito; può essere compresso o paralizzato dall'infiammazione vicina."
+  },
+  {
+   "testo": "Aria libera nell'addome (pneumoperitoneo)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non c'è aria fuori dalle anse. Aria nelle raccolte farebbe pensare a infezione o fistola."
+  },
+  {
+   "testo": "Massa solida del pancreas che dilata il dotto di Wirsung",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il pancreas è grosso in modo diffuso, con liquido intorno, senza una massa delimitata né un dotto dilatato a monte. Una massa va però cercata nei controlli, a infiammazione risolta, soprattutto se la causa non si trova."
+  },
+  {
+   "testo": "Pancreatite acuta con raccolte peripancreatiche: va cercata la causa (calcoli della colecisti, alcol) e seguita l'evoluzione delle raccolte e della necrosi con un controllo",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "La diagnosi di pancreatite si fa con clinica ed enzimi; la TC serve soprattutto per le complicanze e si fa idealmente dopo 72-96 ore. Si descrivono necrosi (percentuale della ghiandola), raccolte (classificazione di Atlanta), trombosi venose, pseudoaneurismi."
+  },
+  {
+   "testo": "Quadro compatibile con un tumore del pancreas: serve subito la biopsia",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "L'aumento diffuso con liquido intorno è il quadro della pancreatite acuta; la biopsia non è indicata in fase acuta."
+  },
+  {
+   "testo": "TC normale: il dolore non è di origine pancreatica",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Il pancreas non è normale: è grosso, disomogeneo e circondato da liquido."
+  },
+  {
+   "testo": "Intervento chirurgico urgente per drenare le raccolte",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Le raccolte delle prime settimane di solito si riassorbono o si organizzano; il drenaggio si valuta più tardi e soprattutto se infette o sintomatiche, preferendo le tecniche mini-invasive."
+  }
+ ],
+ "spiegazione": "Pancreatite acuta: la diagnosi richiede due tra dolore tipico, lipasi o amilasi oltre tre volte il normale e immagini compatibili. La TC con mezzo di contrasto non serve per la diagnosi quando clinica ed enzimi sono chiari: si fa dopo 72-96 ore, o prima se la diagnosi è dubbia o il paziente peggiora, per le complicanze. Classificazione di Atlanta rivista: pancreatite edematosa interstiziale o necrotizzante; raccolte fluide acute e pseudocisti (edematosa), raccolte necrotiche acute e necrosi organizzata (necrotizzante); prima e dopo 4 settimane. Nel referto: dimensioni e impregnazione della ghiandola (percentuale di necrosi), raccolte (sede, dimensioni, contenuto, aria), vasi (trombosi della splenica o della porta, pseudoaneurismi), causa (calcoli, dotto biliare dilatato). L'ecografia cerca i calcoli della colecisti.",
+ "regola": "Pancreatite acuta: la TC serve per le complicanze, non per la diagnosi; descrivi necrosi, raccolte (Atlanta), vasi e la causa.",
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "vista": {
+  "serie": 0,
+  "idx": 99,
+  "wc": 40,
+  "ww": 400,
+  "zoom": 1.6,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 85,
+    "y": 105
+   },
+   "b": {
+    "x": 175,
+    "y": 160
+   }
+  },
+  "nota": "Pancreas grosso e disomogeneo con liquido intorno"
+ },
+ "comunicazione": {
+  "livello": "differita",
+  "accettabili": [
+   "urgente"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "pancreatite",
+   "raccolte"
+  ],
+  "motivo": "Il quadro conferma la pancreatite e ne descrive le complicanze: il richiedente lo usa per la gestione. Diventa urgente con aria nelle raccolte, sanguinamento o pseudoaneurisma."
+ },
+ "nota_docente": "Caso creato da Claude il 5/12/2026 per la lacuna del Programma «Dolore epigastrico e ittero: pancreas e vie biliari in urgenza», dal dataset TotalSegmentator v2.0.1 (CC BY 4.0; meta.csv: donna di 48 anni, «ct thorax-abdomen-pelvis», patologia «inflammation, abdomen»). Volume 1,5 mm convertito con nifti2dcm.py, fette 28-329 (dalla vescica al fegato); orientamento controllato (fegato a sinistra nell'immagine). Volume del pancreas segmentato 85 mL, densità media 70 HU. NON RIVISTO DAL MEDICO: Claude non è un medico e la diagnosi di pancreatite acuta con raccolte è una sua lettura delle immagini (la collezione dice solo «infiammazione»). Da confermare: la diagnosi (contro tumore o altra flogosi), se ci sono zone di necrosi, la natura delle raccolte, lo stato delle vie biliari e della colecisti, e se lo stomaco disteso va nelle risposte giuste. Lo scenario clinico è inventato.",
+ "fonte": {
+  "archivio": "Zenodo",
+  "collezione": "TotalSegmentator dataset v2.0.1 (Wasserthal et al., Ospedale universitario di Basilea)",
+  "soggetto": "s0059 (immagini convertite da NIfTI in DICOM: non sono DICOM originali)",
+  "doi": "10.5281/zenodo.10047292",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Wasserthal J., Breit H.-C., Meyer M.T., et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 2023;5(5):e230024. Dataset: Zenodo, doi:10.5281/zenodo.10047292 (CC BY 4.0). Immagini convertite dal formato NIfTI in DICOM per il visualizzatore (geometria e densità HU conservate).",
+  "url": "https://doi.org/10.5281/zenodo.10047292"
+ }
+}

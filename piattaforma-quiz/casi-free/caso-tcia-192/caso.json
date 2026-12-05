@@ -1,0 +1,124 @@
+{
+ "id": "caso-tcia-192",
+ "visibile": false,
+ "titolo": "Addome disteso, vomito, alvo chiuso",
+ "titolo_interno": "Anse del tenue distese con livelli idroaerei: occlusione o subocclusione del tenue (TotalSegmentator s0078) — DA CONFERMARE",
+ "distretto": "Addome",
+ "modalita": "TC",
+ "difficolta": "Base",
+ "quesito": "addome disteso e vomito: occlusione? sede? complicanze?",
+ "anamnesi": "Uomo di 75 anni. Scenario didattico: addome disteso e dolente, vomito, chiusura dell'alvo a feci e gas da due giorni. Si esegue una TC dell'addome e della pelvi con mezzo di contrasto. La storia clinica vera non è fornita dalla collezione (solo età, sesso, tipo di esame e la voce «infiammazione»). Le immagini sono state convertite da un altro formato (NIfTI) in DICOM: densità HU e misure sono conservate.",
+ "domanda": "Valuta le anse intestinali, cerca il punto di passaggio e i segni di sofferenza, e concludi.",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi nell'intestino?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Anse del tenue distese da liquido e gas, con livelli idroaerei, oltre i 3 cm di diametro",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini ~60-140: anse piene di liquido con l'aria in alto. Il tenue si considera dilatato oltre 2,5-3 cm. Seguile fino a dove tornano di calibro normale: lì c'è il punto di passaggio."
+  },
+  {
+   "testo": "Pneumoperitoneo",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "L'aria è dentro le anse (livelli idroaerei), non libera sotto la parete o il diaframma: confrontala con finestra da polmone."
+  },
+  {
+   "testo": "Aria nella parete delle anse e nelle vene del mesentere (pneumatosi)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non si vede aria nella parete né nei vasi del mesentere: sono segni di ischemia avanzata da cercare sempre."
+  },
+  {
+   "testo": "Colon disteso fino al retto senza punto di passaggio (ileo paralitico del colon)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La distensione riguarda soprattutto il tenue. Nell'ileo paralitico tenue e colon sono distesi insieme fino al retto, senza un punto di passaggio."
+  },
+  {
+   "testo": "Occlusione o subocclusione del tenue: cerca il punto di passaggio e la causa (aderenze, ernie) e i segni di ischemia; avvisa il chirurgo",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "Nel referto: sede del punto di passaggio, causa (aderenze nei pazienti operati, ernie della parete, tumori), segni di strangolamento (parete che non si impregna o ispessita, liquido nel mesentere, ansa chiusa, vortice dei vasi)."
+  },
+  {
+   "testo": "Gastroenterite: anse con liquido senza significato",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Anse oltre 3 cm con livelli idroaerei e alvo chiuso non sono una gastroenterite."
+  },
+  {
+   "testo": "Serve una risonanza dell'addome prima di decidere",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La TC con mezzo di contrasto è l'esame di riferimento per l'occlusione: dà sede, causa e complicanze."
+  }
+ ],
+ "spiegazione": "Occlusione del tenue: TC con mezzo di contrasto in fase venosa. Domande del referto: c'è un'occlusione (tenue oltre 2,5-3 cm, colon a valle collassato)? dove è il punto di passaggio? quale la causa (aderenze nella maggior parte dei casi, ernie, tumori, invaginazione, calcolo biliare)? ci sono segni di strangolamento o ischemia (parete che non si impregna o ispessita, edema e liquido del mesentere, ansa chiusa, vortice dei vasi, pneumatosi, aria nelle vene portali)? Il «segno delle feci nel tenue» aiuta a trovare il punto di passaggio. Distingui dall'ileo paralitico: tenue e colon distesi insieme, nessun punto di passaggio.",
+ "regola": "Occlusione: trova il punto di passaggio, dì la causa e cerca i segni di strangolamento; con quelli il chirurgo va avvisato subito.",
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "vista": {
+  "serie": 0,
+  "idx": 90,
+  "wc": 40,
+  "ww": 400,
+  "zoom": 1.4,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 81,
+    "y": 82
+   },
+   "b": {
+    "x": 121,
+    "y": 122
+   }
+  },
+  "nota": "Anse distese con livelli idroaerei"
+ },
+ "comunicazione": {
+  "livello": "urgente",
+  "accettabili": [
+   "immediata"
+  ],
+  "destinatari": [
+   "richiedente",
+   "chirurgo"
+  ],
+  "parole": [
+   "occlusione",
+   "tenue"
+  ],
+  "motivo": "L'occlusione del tenue richiede la valutazione chirurgica in giornata; con segni di strangolamento la comunicazione è immediata."
+ },
+ "nota_docente": "Caso creato da Claude il 5/12/2026 per la lacuna del Programma «Addome disteso e vomito: occlusione», dal dataset TotalSegmentator v2.0.1 (CC BY 4.0; meta.csv: uomo di 75 anni, «ct abdomen-pelvis», patologia «inflammation, abdomen»). Volume 1,5 mm convertito con nifti2dcm.py, fette 20-265; orientamento controllato. Tenue segmentato 2003 mL, diametro massimo misurato sulla segmentazione circa 48 mm (immagine ~90). NON RIVISTO DAL MEDICO: Claude non è un medico e nelle note di screening del 4/12 era già scritto «occlusione o ileo, non chiaro». Da confermare: occlusione meccanica contro ileo paralitico, il punto di passaggio e la causa, se il colon è collassato, i segni di sofferenza; le anse nella vista potrebbero essere colon trasverso. Il rene sinistro nelle immagini ~85-100 sembra avere le cavità dilatate e opacizzate (fase tardiva?): da valutare, non è tra le risposte. Lo scenario clinico è inventato.",
+ "fonte": {
+  "archivio": "Zenodo",
+  "collezione": "TotalSegmentator dataset v2.0.1 (Wasserthal et al., Ospedale universitario di Basilea)",
+  "soggetto": "s0078 (immagini convertite da NIfTI in DICOM: non sono DICOM originali)",
+  "doi": "10.5281/zenodo.10047292",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Wasserthal J., Breit H.-C., Meyer M.T., et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 2023;5(5):e230024. Dataset: Zenodo, doi:10.5281/zenodo.10047292 (CC BY 4.0). Immagini convertite dal formato NIfTI in DICOM per il visualizzatore (geometria e densità HU conservate).",
+  "url": "https://doi.org/10.5281/zenodo.10047292"
+ }
+}

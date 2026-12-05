@@ -1,0 +1,135 @@
+{
+ "id": "caso-tcia-191",
+ "visibile": false,
+ "titolo": "Dolore in ipocondrio destro in un uomo anziano",
+ "titolo_interno": "Calcoli densi nell'infundibolo della colecisti (TotalSegmentator s0904) — DA CONFERMARE",
+ "distretto": "Addome",
+ "modalita": "TC",
+ "difficolta": "Base",
+ "quesito": "dolore in ipocondrio destro: colecisti? vie biliari?",
+ "anamnesi": "Uomo di 82 anni. Scenario didattico: dolore in ipocondrio destro dopo i pasti, nausea, febbre assente. L'ecografia non è disponibile in urgenza e si esegue una TC dell'addome con mezzo di contrasto. La storia clinica vera non è fornita dalla collezione (solo età, sesso, tipo di esame e la voce «infiammazione»). Le immagini sono state convertite da un altro formato (NIfTI) in DICOM: densità HU e misure sono conservate.",
+ "domanda": "Valuta la colecisti e le vie biliari e concludi.",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi nella colecisti?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Calcoli densi (calcifici) raccolti nell'infundibolo, il collo della colecisti",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini ~85-97: focolai molto densi (circa 300 HU) all'estremità della colecisti verso l'ilo del fegato. In TC si vedono solo i calcoli calcifici: quelli di colesterolo possono avere la densità della bile ed essere invisibili."
+  },
+  {
+   "testo": "Colecisti distesa, a contenuto liquido",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini ~76-99: la colecisti è piena di bile. Valuta la parete (spessore oltre 3 mm), il grasso intorno (imbibito?) e il liquido pericolecistico: sono i segni di colecistite."
+  },
+  {
+   "testo": "Aria nella parete della colecisti (colecistite enfisematosa)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non c'è aria nella colecisti né nella sua parete; i focolai sono densi, non neri."
+  },
+  {
+   "testo": "I focolai densi sono il mezzo di contrasto eliminato con la bile",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il mezzo di contrasto iodato per via venosa passa nella bile solo in minima parte; focolai così densi nel collo della colecisti sono calcoli."
+  },
+  {
+   "testo": "Vie biliari dentro e fuori dal fegato molto dilatate",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non si vedono vie biliari dilatate. Se ci fossero, bisognerebbe cercare un calcolo nel coledoco."
+  },
+  {
+   "testo": "Calcolosi della colecisti con calcoli nell'infundibolo; segni di colecistite da valutare in ecografia (parete, liquido, Murphy ecografico)",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "La TC vede i calcoli calcifici ma è meno sensibile dell'ecografia per calcoli e colecistite. Con febbre, leucocitosi e parete ispessita si parla di colecistite acuta; un calcolo incuneato nel collo è la causa più frequente."
+  },
+  {
+   "testo": "Colecistite acuta perforata con ascesso: intervento in emergenza",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Non ci sono raccolte né aria intorno alla colecisti."
+  },
+  {
+   "testo": "Colecisti normale: il dolore non è biliare",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "I calcoli nel collo della colecisti ci sono e possono spiegare il dolore dopo i pasti (colica biliare)."
+  },
+  {
+   "testo": "Serve una colangio-RM in urgenza prima di qualsiasi altra valutazione",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La colangio-RM serve se si sospetta un calcolo nel coledoco (ittero, vie biliari dilatate, enzimi di colestasi alti); qui il primo passo è l'ecografia."
+  }
+ ],
+ "spiegazione": "Dolore in ipocondrio destro: il primo esame è l'ecografia, che vede quasi tutti i calcoli (anche quelli non calcifici) e i segni di colecistite (parete ispessita, liquido pericolecistico, Murphy ecografico). La TC vede solo i calcoli calcifici o con gas; serve quando la diagnosi è incerta o si temono complicanze (perforazione, ascesso, colecistite enfisematosa, pancreatite). Nel referto: calcoli (sede, dimensione), parete, grasso e liquido intorno, dilatazione delle vie biliari, calcoli nel coledoco.",
+ "regola": "Colecisti: in TC i calcoli non calcifici possono essere invisibili; descrivi parete, grasso e liquido intorno e le vie biliari, e indica l'ecografia.",
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "vista": {
+  "serie": 0,
+  "idx": 90,
+  "wc": 40,
+  "ww": 400,
+  "zoom": 1.8,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 89,
+    "y": 86
+   },
+   "b": {
+    "x": 109,
+    "y": 106
+   }
+  },
+  "nota": "Calcoli nell'infundibolo della colecisti"
+ },
+ "comunicazione": {
+  "livello": "nessuna",
+  "accettabili": [
+   "differita"
+  ],
+  "destinatari": [],
+  "parole": [
+   "calcoli",
+   "colecisti"
+  ],
+  "motivo": "Senza segni di complicanza il referto segue la via ordinaria."
+ },
+ "nota_docente": "Caso creato da Claude il 5/12/2026 per la lacuna del Programma «Dolore epigastrico e ittero: pancreas e vie biliari in urgenza», dal dataset TotalSegmentator v2.0.1 (CC BY 4.0; meta.csv: uomo di 82 anni, «ct thorax-abdomen-pelvis», patologia «inflammation, abdomen»). Volume 1,5 mm convertito con nifti2dcm.py, fette 50-289; orientamento controllato. Foci di 300-360 HU attorno al collo della colecisti nelle fette 85-97, colecisti segmentata di 57 mL. NON RIVISTO DAL MEDICO: Claude non è un medico. Da confermare: che i focolai siano calcoli nell'infundibolo (contro calcificazioni vascolari o del dotto cistico), se ci sono segni di colecistite (parete, grasso, liquido) — la versione attuale non li dà per presenti — e gli altri reperti (la milza sembra molto grande: non è tra le risposte). Lo scenario clinico è inventato.",
+ "fonte": {
+  "archivio": "Zenodo",
+  "collezione": "TotalSegmentator dataset v2.0.1 (Wasserthal et al., Ospedale universitario di Basilea)",
+  "soggetto": "s0904 (immagini convertite da NIfTI in DICOM: non sono DICOM originali)",
+  "doi": "10.5281/zenodo.10047292",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Wasserthal J., Breit H.-C., Meyer M.T., et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 2023;5(5):e230024. Dataset: Zenodo, doi:10.5281/zenodo.10047292 (CC BY 4.0). Immagini convertite dal formato NIfTI in DICOM per il visualizzatore (geometria e densità HU conservate).",
+  "url": "https://doi.org/10.5281/zenodo.10047292"
+ }
+}
