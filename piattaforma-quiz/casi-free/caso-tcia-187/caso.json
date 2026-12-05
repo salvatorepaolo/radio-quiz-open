@@ -108,7 +108,7 @@
  "regola": "ER si legge sui nuclei del tumore; prima di dire «negativo» cerca il controllo interno positivo nell'epitelio normale.",
  "fonte": {
   "archivio": "ACROBAT (AutomatiC Registration Of Breast cAncer Tissue), Karolinska Institutet, tramite Swedish National Data Service",
-  "collezione": "ACROBAT, set di validazione",
+  "collezione": "ACROBAT (set di validazione)",
   "soggetto": "47",
   "licenza": "CC BY 4.0",
   "licenza_url": "https://creativecommons.org/licenses/by/4.0/",

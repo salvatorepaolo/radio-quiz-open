@@ -114,7 +114,7 @@
  "regola": "Il Ki-67 si legge solo se il controllo positivo si colora; la diagnosi di carcinoma viene dalla morfologia, non dal Ki-67.",
  "fonte": {
   "archivio": "ACROBAT (AutomatiC Registration Of Breast cAncer Tissue), Karolinska Institutet, tramite Swedish National Data Service",
-  "collezione": "ACROBAT, set di validazione",
+  "collezione": "ACROBAT (set di validazione)",
   "soggetto": "95",
   "licenza": "CC BY 4.0",
   "licenza_url": "https://creativecommons.org/licenses/by/4.0/",

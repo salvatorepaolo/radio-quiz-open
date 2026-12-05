@@ -71,7 +71,7 @@ caso = {
  "sezioni": sez, "opzioni": op, "spiegazione": spieg,
  "regola": t("Il Ki-67 si legge solo se il controllo positivo si colora; la diagnosi di carcinoma viene dalla morfologia, non dal Ki-67.",
              "Ki-67 is read only if the positive control stains; the diagnosis of carcinoma comes from the morphology, not from Ki-67."),
- "fonte": {"archivio": "ACROBAT (AutomatiC Registration Of Breast cAncer Tissue), Karolinska Institutet, tramite Swedish National Data Service", "collezione": "ACROBAT, set di validazione", "soggetto": "95",
+ "fonte": {"archivio": "ACROBAT (AutomatiC Registration Of Breast cAncer Tissue), Karolinska Institutet, tramite Swedish National Data Service", "collezione": "ACROBAT (set di validazione)", "soggetto": "95",
            "licenza": "CC BY 4.0", "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
            "citazione": "Rantalainen M, Hartman J. ACROBAT – a multi-stain breast cancer histological whole-slide-image data set from routine diagnostics for computational pathology (2023), Karolinska Institutet, doi:10.48723/w728-p041; descritto in Weitz P. et al., Sci Data 10:562 (2023). Metadati di scansione tolti da radio-quiz.it (prepara_vetrino.py); tessere non modificate.",
            "url": "https://doi.org/10.48723/w728-p041"},

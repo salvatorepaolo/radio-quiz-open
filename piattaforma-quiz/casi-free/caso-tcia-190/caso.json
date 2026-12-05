@@ -1,8 +1,8 @@
 {
  "id": "caso-tcia-190",
- "visibile": false,
+ "visibile": true,
  "titolo": "Dolore epigastrico a sbarra e vomito",
- "titolo_interno": "Pancreas aumentato di volume e disomogeneo con raccolte e liquido peripancreatico: quadro da pancreatite acuta (TotalSegmentator s0059) — DA CONFERMARE",
+ "titolo_interno": "Pancreas aumentato di volume e disomogeneo con raccolte e liquido peripancreatico: pancreatite acuta (TotalSegmentator s0059)",
  "distretto": "Addome",
  "modalita": "TC",
  "difficolta": "Intermedio",
@@ -33,21 +33,21 @@
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Immagini ~91-106: tessuto e liquido davanti e intorno al pancreas. Nel referto: sede, dimensioni, se hanno parete o contengono parti non liquide (necrosi), se c'è aria (infezione)."
+   "nota": "Immagini ~91-130: tessuto e liquido davanti e intorno al pancreas, fino a una raccolta con parete sottile che si impregna, davanti alla ghiandola. Nel referto: sede, dimensioni, se hanno parete o contengono parti non liquide (necrosi), se c'è aria (infezione)."
   },
   {
    "testo": "Stomaco molto disteso da liquido",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Immagini ~66-91: lo stomaco pieno di liquido spiega il vomito; può essere compresso o paralizzato dall'infiammazione vicina."
+   "nota": "Immagini ~20-100: lo stomaco pieno di liquido spiega il vomito; può essere compresso o paralizzato dall'infiammazione vicina."
   },
   {
    "testo": "Aria libera nell'addome (pneumoperitoneo)",
    "corretta": false,
    "tipo": "distrattore",
    "sezione": 0,
-   "nota": "Non c'è aria fuori dalle anse. Aria nelle raccolte farebbe pensare a infezione o fistola."
+   "nota": "Non c'è aria fuori dalle anse, nemmeno in finestra da polmone. Aria nelle raccolte farebbe pensare a infezione o fistola."
   },
   {
    "testo": "Massa solida del pancreas che dilata il dotto di Wirsung",
@@ -123,7 +123,7 @@
   ],
   "motivo": "Il quadro conferma la pancreatite e ne descrive le complicanze: il richiedente lo usa per la gestione. Diventa urgente con aria nelle raccolte, sanguinamento o pseudoaneurisma."
  },
- "nota_docente": "Caso creato da Claude il 5/12/2026 per la lacuna del Programma «Dolore epigastrico e ittero: pancreas e vie biliari in urgenza», dal dataset TotalSegmentator v2.0.1 (CC BY 4.0; meta.csv: donna di 48 anni, «ct thorax-abdomen-pelvis», patologia «inflammation, abdomen»). Volume 1,5 mm convertito con nifti2dcm.py, fette 28-329 (dalla vescica al fegato); orientamento controllato (fegato a sinistra nell'immagine). Volume del pancreas segmentato 85 mL, densità media 70 HU. NON RIVISTO DAL MEDICO: Claude non è un medico e la diagnosi di pancreatite acuta con raccolte è una sua lettura delle immagini (la collezione dice solo «infiammazione»). Da confermare: la diagnosi (contro tumore o altra flogosi), se ci sono zone di necrosi, la natura delle raccolte, lo stato delle vie biliari e della colecisti, e se lo stomaco disteso va nelle risposte giuste. Lo scenario clinico è inventato.",
+ "nota_docente": "Caso creato da Claude il 5/12/2026 per la lacuna del Programma «Dolore epigastrico e ittero: pancreas e vie biliari in urgenza», dal dataset TotalSegmentator v2.0.1 (CC BY 4.0; meta.csv: donna di 48 anni, «ct thorax-abdomen-pelvis», patologia «inflammation, abdomen»). Volume 1,5 mm convertito con nifti2dcm.py, fette 28-329 (dalla vescica al fegato); orientamento controllato (fegato a sinistra nell'immagine). Volume del pancreas segmentato 85 mL, densità media 70 HU. RIVISTO DA CLAUDE il 5/12/2026 immagine per immagine (finestre addome e polmone, ricostruzioni coronali) e reso visibile su richiesta dell'utente; resta da confermare dal revisore medico. Visti: pancreas grosso e disomogeneo (img 75-114), raccolte e imbibizione peripancreatiche fino a una raccolta a parete sottile anteriore (img 91-130), stomaco disteso da liquido con un punto molto denso nel lume (img ~51-75, forse l'estremità di un sondino naso-gastrico), nessuna aria libera in finestra da polmone. Da confermare: la diagnosi (contro tumore o altra flogosi), zone di necrosi, natura delle raccolte, stato delle vie biliari e della colecisti, piccoli versamenti pleurici alle basi (img 1-9?) e parete del colon destro. Lo scenario clinico è inventato.",
  "fonte": {
   "archivio": "Zenodo",
   "collezione": "TotalSegmentator dataset v2.0.1 (Wasserthal et al., Ospedale universitario di Basilea)",

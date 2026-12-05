@@ -3,7 +3,6 @@
   "descrizione": "TC addome-pelvi con mdc (1,5 mm, convertita da NIfTI)",
   "numero": 1,
   "files": [
-   "serie/0001_TC_addome/img_00001.dcm",
    "serie/0001_TC_addome/img_00002.dcm",
    "serie/0001_TC_addome/img_00003.dcm",
    "serie/0001_TC_addome/img_00004.dcm",

@@ -1,14 +1,14 @@
 {
  "id": "caso-tcia-192",
- "visibile": false,
- "titolo": "Addome disteso, vomito, alvo chiuso",
- "titolo_interno": "Anse del tenue distese con livelli idroaerei: occlusione o subocclusione del tenue (TotalSegmentator s0078) — DA CONFERMARE",
+ "visibile": true,
+ "titolo": "Addome disteso e vomito",
+ "titolo_interno": "Anse del tenue e stomaco distesi da liquido, colon ancora con gas e feci: subocclusione del tenue o ileo (TotalSegmentator s0078)",
  "distretto": "Addome",
  "modalita": "TC",
- "difficolta": "Base",
- "quesito": "addome disteso e vomito: occlusione? sede? complicanze?",
- "anamnesi": "Uomo di 75 anni. Scenario didattico: addome disteso e dolente, vomito, chiusura dell'alvo a feci e gas da due giorni. Si esegue una TC dell'addome e della pelvi con mezzo di contrasto. La storia clinica vera non è fornita dalla collezione (solo età, sesso, tipo di esame e la voce «infiammazione»). Le immagini sono state convertite da un altro formato (NIfTI) in DICOM: densità HU e misure sono conservate.",
- "domanda": "Valuta le anse intestinali, cerca il punto di passaggio e i segni di sofferenza, e concludi.",
+ "difficolta": "Intermedio",
+ "quesito": "addome disteso e vomito: occlusione o ileo?",
+ "anamnesi": "Uomo di 75 anni. Scenario didattico: addome disteso e dolente, nausea e vomito da due giorni, alvo rallentato. Si esegue una TC dell'addome e della pelvi con mezzo di contrasto. La storia clinica vera non è fornita dalla collezione (solo età, sesso, tipo di esame e la voce «infiammazione»). Le immagini sono state convertite da un altro formato (NIfTI) in DICOM: densità HU e misure sono conservate.",
+ "domanda": "Valuta stomaco, tenue e colon, cerca un punto di passaggio e i segni di sofferenza, e concludi.",
  "sezioni": [
   {
    "nome": "Reperti",
@@ -22,18 +22,32 @@
  ],
  "opzioni": [
   {
-   "testo": "Anse del tenue distese da liquido e gas, con livelli idroaerei, oltre i 3 cm di diametro",
+   "testo": "Anse del tenue distese da liquido, fino a circa 4 cm di diametro, con alcuni livelli idroaerei",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Immagini ~60-140: anse piene di liquido con l'aria in alto. Il tenue si considera dilatato oltre 2,5-3 cm. Seguile fino a dove tornano di calibro normale: lì c'è il punto di passaggio."
+   "nota": "Immagini ~70-200: anse piene di liquido, alcune con l'aria in alto. Il tenue si considera dilatato oltre 2,5-3 cm. Seguile fino a dove tornano di calibro normale: lì ci sarebbe il punto di passaggio."
+  },
+  {
+   "testo": "Stomaco disteso da liquido",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini ~15-70: il contenuto non procede; spiega il vomito."
+  },
+  {
+   "testo": "Colon collassato, senza gas né feci fino al retto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il colon contiene ancora gas e feci, anche nel sigma e nel retto (immagini ~180-225). Nell'occlusione completa e stabilita il colon a valle si svuota: qui il quadro è più vicino a una subocclusione o a un ileo."
   },
   {
    "testo": "Pneumoperitoneo",
    "corretta": false,
    "tipo": "distrattore",
    "sezione": 0,
-   "nota": "L'aria è dentro le anse (livelli idroaerei), non libera sotto la parete o il diaframma: confrontala con finestra da polmone."
+   "nota": "L'aria è dentro le anse, non libera sotto la parete o il diaframma: controlla in finestra da polmone."
   },
   {
    "testo": "Aria nella parete delle anse e nelle vene del mesentere (pneumatosi)",
@@ -43,41 +57,41 @@
    "nota": "Non si vede aria nella parete né nei vasi del mesentere: sono segni di ischemia avanzata da cercare sempre."
   },
   {
-   "testo": "Colon disteso fino al retto senza punto di passaggio (ileo paralitico del colon)",
-   "corretta": false,
-   "tipo": "distrattore",
-   "sezione": 0,
-   "nota": "La distensione riguarda soprattutto il tenue. Nell'ileo paralitico tenue e colon sono distesi insieme fino al retto, senza un punto di passaggio."
-  },
-  {
-   "testo": "Occlusione o subocclusione del tenue: cerca il punto di passaggio e la causa (aderenze, ernie) e i segni di ischemia; avvisa il chirurgo",
+   "testo": "Distensione del tenue e dello stomaco con gas e feci ancora nel colon: subocclusione del tenue o ileo; cerca un punto di passaggio (aderenze, ernie) e i segni di sofferenza, e segui il quadro con la clinica",
    "corretta": true,
    "tipo": "principale",
    "sezione": 1,
-   "nota": "Nel referto: sede del punto di passaggio, causa (aderenze nei pazienti operati, ernie della parete, tumori), segni di strangolamento (parete che non si impregna o ispessita, liquido nel mesentere, ansa chiusa, vortice dei vasi)."
+   "nota": "Il punto di passaggio distingue l'ostacolo meccanico dall'ileo, in cui tenue e colon sono distesi insieme. Nel referto: sede del punto di passaggio se c'è, causa, segni di strangolamento (parete che non si impregna o ispessita, liquido nel mesentere, ansa chiusa, vortice dei vasi)."
+  },
+  {
+   "testo": "Occlusione completa del tenue con colon vuoto: intervento chirurgico immediato",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Il colon non è vuoto e non ci sono segni di strangolamento: la gestione iniziale è di solito conservativa (digiuno, sondino naso-gastrico, liquidi) con controllo clinico e radiologico."
   },
   {
    "testo": "Gastroenterite: anse con liquido senza significato",
    "corretta": false,
    "tipo": "distrattore",
    "sezione": 1,
-   "nota": "Anse oltre 3 cm con livelli idroaerei e alvo chiuso non sono una gastroenterite."
+   "nota": "Anse del tenue fino a 4 cm e stomaco pieno di liquido in un paziente che vomita non sono una gastroenterite banale."
   },
   {
    "testo": "Serve una risonanza dell'addome prima di decidere",
    "corretta": false,
    "tipo": "distrattore",
    "sezione": 1,
-   "nota": "La TC con mezzo di contrasto è l'esame di riferimento per l'occlusione: dà sede, causa e complicanze."
+   "nota": "La TC con mezzo di contrasto è l'esame di riferimento: dà sede, causa e complicanze."
   }
  ],
- "spiegazione": "Occlusione del tenue: TC con mezzo di contrasto in fase venosa. Domande del referto: c'è un'occlusione (tenue oltre 2,5-3 cm, colon a valle collassato)? dove è il punto di passaggio? quale la causa (aderenze nella maggior parte dei casi, ernie, tumori, invaginazione, calcolo biliare)? ci sono segni di strangolamento o ischemia (parete che non si impregna o ispessita, edema e liquido del mesentere, ansa chiusa, vortice dei vasi, pneumatosi, aria nelle vene portali)? Il «segno delle feci nel tenue» aiuta a trovare il punto di passaggio. Distingui dall'ileo paralitico: tenue e colon distesi insieme, nessun punto di passaggio.",
+ "spiegazione": "Occlusione del tenue: TC con mezzo di contrasto in fase venosa. Domande del referto: c'è un'occlusione (tenue oltre 2,5-3 cm, colon a valle collassato)? dove è il punto di passaggio? quale la causa (aderenze nella maggior parte dei casi, ernie, tumori, invaginazione, calcolo biliare)? ci sono segni di strangolamento o ischemia (parete che non si impregna o ispessita, edema e liquido del mesentere, ansa chiusa, vortice dei vasi, pneumatosi, aria nelle vene portali)? Il «segno delle feci nel tenue» aiuta a trovare il punto di passaggio. Distingui dall'ileo paralitico: tenue e colon distesi insieme, nessun punto di passaggio. Gas e feci ancora nel colon fanno pensare a un'occlusione incompleta (subocclusione) o a un ileo; il quadro si rivaluta con la clinica e, se serve, con un controllo.",
  "regola": "Occlusione: trova il punto di passaggio, dì la causa e cerca i segni di strangolamento; con quelli il chirurgo va avvisato subito.",
  "serie_iniziale": 0,
  "riquadri": 1,
  "vista": {
   "serie": 0,
-  "idx": 90,
+  "idx": 89,
   "wc": 40,
   "ww": 400,
   "zoom": 1.4,
@@ -98,19 +112,19 @@
  "comunicazione": {
   "livello": "urgente",
   "accettabili": [
-   "immediata"
+   "immediata",
+   "differita"
   ],
   "destinatari": [
-   "richiedente",
-   "chirurgo"
+   "richiedente"
   ],
   "parole": [
-   "occlusione",
-   "tenue"
+   "tenue",
+   "subocclusione"
   ],
-  "motivo": "L'occlusione del tenue richiede la valutazione chirurgica in giornata; con segni di strangolamento la comunicazione è immediata."
+  "motivo": "Il richiedente deve saperlo in giornata per impostare la terapia e coinvolgere il chirurgo; con segni di strangolamento la comunicazione è immediata."
  },
- "nota_docente": "Caso creato da Claude il 5/12/2026 per la lacuna del Programma «Addome disteso e vomito: occlusione», dal dataset TotalSegmentator v2.0.1 (CC BY 4.0; meta.csv: uomo di 75 anni, «ct abdomen-pelvis», patologia «inflammation, abdomen»). Volume 1,5 mm convertito con nifti2dcm.py, fette 20-265; orientamento controllato. Tenue segmentato 2003 mL, diametro massimo misurato sulla segmentazione circa 48 mm (immagine ~90). NON RIVISTO DAL MEDICO: Claude non è un medico e nelle note di screening del 4/12 era già scritto «occlusione o ileo, non chiaro». Da confermare: occlusione meccanica contro ileo paralitico, il punto di passaggio e la causa, se il colon è collassato, i segni di sofferenza; le anse nella vista potrebbero essere colon trasverso. Il rene sinistro nelle immagini ~85-100 sembra avere le cavità dilatate e opacizzate (fase tardiva?): da valutare, non è tra le risposte. Lo scenario clinico è inventato.",
+ "nota_docente": "Caso creato da Claude il 5/12/2026 per la lacuna del Programma «Addome disteso e vomito: occlusione», dal dataset TotalSegmentator v2.0.1 (CC BY 4.0; meta.csv: uomo di 75 anni, «ct abdomen-pelvis», patologia «inflammation, abdomen»). Volume 1,5 mm convertito con nifti2dcm.py, fette 20-265; orientamento controllato. Tenue segmentato 2003 mL, diametro massimo misurato sulla segmentazione circa 48 mm (immagine ~90). RIVISTO DA CLAUDE il 5/12/2026 immagine per immagine (finestre addome e polmone, ricostruzioni coronali) e reso visibile su richiesta dell'utente; resta da confermare dal revisore medico. Visti: anse del tenue distese da liquido fino a circa 4 cm (img ~70-200), alcune con livelli idroaerei in alto a destra (img ~73-95), stomaco disteso da liquido (img ~15-70), colon con gas e feci fino al sigma e al retto (img ~180-225), nessuna aria libera in finestra da polmone, mezzo di contrasto già nelle cavità di entrambi i reni (fase tardiva, non idronefrosi come scritto nella prima versione), lesioni ipodense nel fegato (img ~45-60, cisti?). La prima immagine era vuota ed è stata tolta. La prima versione parlava di occlusione con alvo chiuso: corretta in subocclusione o ileo perché il colon non è vuoto. Da confermare: che le anse con livelli nella vista siano tenue e non colon trasverso, l'eventuale punto di passaggio e la causa. Lo scenario clinico è inventato.",
  "fonte": {
   "archivio": "Zenodo",
   "collezione": "TotalSegmentator dataset v2.0.1 (Wasserthal et al., Ospedale universitario di Basilea)",

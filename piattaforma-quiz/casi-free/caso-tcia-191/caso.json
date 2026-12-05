@@ -1,8 +1,8 @@
 {
  "id": "caso-tcia-191",
- "visibile": false,
+ "visibile": true,
  "titolo": "Dolore in ipocondrio destro in un uomo anziano",
- "titolo_interno": "Calcoli densi nell'infundibolo della colecisti (TotalSegmentator s0904) — DA CONFERMARE",
+ "titolo_interno": "Calcoli calcifici nell'infundibolo della colecisti, senza segni TC di colecistite; splenomegalia (TotalSegmentator s0904)",
  "distretto": "Addome",
  "modalita": "TC",
  "difficolta": "Base",
@@ -26,14 +26,21 @@
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Immagini ~85-97: focolai molto densi (circa 300 HU) all'estremità della colecisti verso l'ilo del fegato. In TC si vedono solo i calcoli calcifici: quelli di colesterolo possono avere la densità della bile ed essere invisibili."
+   "nota": "Immagini ~84-96: un grappolo di focolai molto densi (circa 300 HU), alcuni a strati, all'estremità della colecisti verso l'ilo del fegato. In TC si vedono solo i calcoli calcifici: quelli di colesterolo possono avere la densità della bile ed essere invisibili."
   },
   {
-   "testo": "Colecisti distesa, a contenuto liquido",
+   "testo": "Parete della colecisti sottile, senza imbibizione del grasso né liquido intorno",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Immagini ~76-99: la colecisti è piena di bile. Valuta la parete (spessore oltre 3 mm), il grasso intorno (imbibito?) e il liquido pericolecistico: sono i segni di colecistite."
+   "nota": "Immagini ~77-97: la colecisti ha dimensioni normali e parete sottile. Parete oltre 3 mm, grasso imbibito e liquido pericolecistico sarebbero i segni TC di colecistite; l'ecografia resta più sensibile."
+  },
+  {
+   "testo": "Milza molto aumentata di volume (splenomegalia)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Nelle immagini assiali e nelle ricostruzioni coronali la milza arriva sotto il polo inferiore del rene sinistro. Non spiega il dolore a destra ma va riferita: la causa va cercata (malattie del fegato con ipertensione portale, malattie del sangue)."
   },
   {
    "testo": "Aria nella parete della colecisti (colecistite enfisematosa)",
@@ -57,11 +64,11 @@
    "nota": "Non si vedono vie biliari dilatate. Se ci fossero, bisognerebbe cercare un calcolo nel coledoco."
   },
   {
-   "testo": "Calcolosi della colecisti con calcoli nell'infundibolo; segni di colecistite da valutare in ecografia (parete, liquido, Murphy ecografico)",
+   "testo": "Calcolosi della colecisti con calcoli nell'infundibolo, senza segni TC di colecistite; l'ecografia completa la valutazione (parete, Murphy ecografico)",
    "corretta": true,
    "tipo": "principale",
    "sezione": 1,
-   "nota": "La TC vede i calcoli calcifici ma è meno sensibile dell'ecografia per calcoli e colecistite. Con febbre, leucocitosi e parete ispessita si parla di colecistite acuta; un calcolo incuneato nel collo è la causa più frequente."
+   "nota": "La TC vede i calcoli calcifici ma è meno sensibile dell'ecografia per calcoli e colecistite. Un calcolo nel collo può dare coliche biliari; con febbre, leucocitosi e parete ispessita si parlerebbe di colecistite acuta."
   },
   {
    "testo": "Colecistite acuta perforata con ascesso: intervento in emergenza",
@@ -121,7 +128,7 @@
   ],
   "motivo": "Senza segni di complicanza il referto segue la via ordinaria."
  },
- "nota_docente": "Caso creato da Claude il 5/12/2026 per la lacuna del Programma «Dolore epigastrico e ittero: pancreas e vie biliari in urgenza», dal dataset TotalSegmentator v2.0.1 (CC BY 4.0; meta.csv: uomo di 82 anni, «ct thorax-abdomen-pelvis», patologia «inflammation, abdomen»). Volume 1,5 mm convertito con nifti2dcm.py, fette 50-289; orientamento controllato. Foci di 300-360 HU attorno al collo della colecisti nelle fette 85-97, colecisti segmentata di 57 mL. NON RIVISTO DAL MEDICO: Claude non è un medico. Da confermare: che i focolai siano calcoli nell'infundibolo (contro calcificazioni vascolari o del dotto cistico), se ci sono segni di colecistite (parete, grasso, liquido) — la versione attuale non li dà per presenti — e gli altri reperti (la milza sembra molto grande: non è tra le risposte). Lo scenario clinico è inventato.",
+ "nota_docente": "Caso creato da Claude il 5/12/2026 per la lacuna del Programma «Dolore epigastrico e ittero: pancreas e vie biliari in urgenza», dal dataset TotalSegmentator v2.0.1 (CC BY 4.0; meta.csv: uomo di 82 anni, «ct thorax-abdomen-pelvis», patologia «inflammation, abdomen»). Volume 1,5 mm convertito con nifti2dcm.py, fette 50-289; orientamento controllato. Foci di 300-360 HU attorno al collo della colecisti nelle fette 85-97, colecisti segmentata di 57 mL. RIVISTO DA CLAUDE il 5/12/2026 immagine per immagine (finestre addome e polmone, ricostruzioni coronali) e reso visibile su richiesta dell'utente; resta da confermare dal revisore medico. Visti: grappolo di calcoli calcifici (alcuni a strati) nell'infundibolo (img 84-96), colecisti di dimensioni normali a parete sottile senza imbibizione (img 77-97), vie biliari non dilatate, milza molto grande (fino sotto il polo inferiore del rene sinistro). La prima versione diceva «colecisti distesa»: corretto. Da confermare: che i focolai siano calcoli (contro calcificazioni del dotto cistico) e la splenomegalia tra le risposte giuste. Lo scenario clinico è inventato.",
  "fonte": {
   "archivio": "Zenodo",
   "collezione": "TotalSegmentator dataset v2.0.1 (Wasserthal et al., Ospedale universitario di Basilea)",

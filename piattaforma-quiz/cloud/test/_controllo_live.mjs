@@ -28,7 +28,7 @@ for(const c of casi){
   if(JSON.stringify(S.map(s=>s.files.length))!==JSON.stringify(Sl.map(s=>s.files.length))) prob('serie diverse da locale',c.id);
   const v=loc.vista; if(v && (v.serie>=S.length || v.idx>=S[v.serie].files.length)) prob('vista fuori serie',c.id,JSON.stringify({s:v.serie,i:v.idx}));
   for(const s of S){ for(const fi of [s.files[0],s.files[Math.floor(s.files.length/2)],s.files.at(-1)]){
-      const dcm=/\.dcm$/i.test(fi), ri=await f(`/casi/${c.id}/${fi}`, dcm?{}:{headers:{range:'bytes=0-4095'}});   /* vetrini e altri file grandi: solo l'inizio */ nimg++; const b=Buffer.from(await ri.arrayBuffer());
+      const dcm=/\.dcm$/i.test(fi); let ri=await f(`/casi/${c.id}/${fi}`, {headers:{range:'bytes=0-4095','accept-encoding':'identity'}}); if(ri.headers.get('content-encoding')){ await ri.arrayBuffer(); ri=await f(`/casi/${c.id}/${fi}`); }   /* salvati già compressi (br): un pezzo non si decomprime, si scarica intero (sono piccoli) */   /* solo i primi 4 kB, non compressi: bastano per «DICM»; prima i DICOM si scaricavano interi (vetrini: oltre 25 minuti) */ nimg++; const b=Buffer.from(await ri.arrayBuffer());
       if(![200,206].includes(ri.status)||b.length<1000||(dcm&&b.toString('latin1',128,132)!=='DICM')) prob('immagine',c.id,fi,ri.status,b.length);} }
 }
 // percorsi
