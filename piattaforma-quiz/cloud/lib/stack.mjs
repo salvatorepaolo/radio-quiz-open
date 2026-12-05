@@ -116,6 +116,8 @@ export class QuizStack extends Stack {
         GOOGLE_SEGRETO: props.googleSegreto || '',
         LINKEDIN_ID: props.linkedinId || '',
         LINKEDIN_SEGRETO: props.linkedinSegreto || '',
+        VAPID_PUBBLICA: props.vapidPubblica || '',   // 5/12: notifiche push
+        VAPID_PRIVATA: props.vapidPrivata || '',
         SPONSOR: props.sponsor ? '1' : '0',      // sponsor nella vetrina: spenti salvo SPONSOR=1 (21/11/2026)
       },
     });

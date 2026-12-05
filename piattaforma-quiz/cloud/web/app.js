@@ -116,7 +116,7 @@ function impostaUtente(d) {
   if (!CLIENT) caricaNotifiche().then((m) => m.attiva()).catch(() => {});   // 5/12: campanella 🔔
 }
 // 5/12: notifiche della campanella (notifiche.js, caricato dopo l'accesso)
-const PONTE_NT = { get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get ADMIN() { return ADMIN; }, get DOCENTE() { return DOCENTE; }, get avvisoBreve() { return avvisoBreve; } };
+const PONTE_NT = { get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get ADMIN() { return ADMIN; }, get DOCENTE() { return DOCENTE; }, get UTENTE() { return UTENTE; }, get avvisoBreve() { return avvisoBreve; } };
 function caricaNotifiche() { return (caricaNotifiche.p ||= import('./notifiche.js').then((m) => { m.collega(PONTE_NT); caricaNotifiche.m = m; return m; }).catch((e) => { caricaNotifiche.p = null; throw e; })); }
 
 // ---------------------------------------------------------------- utilità

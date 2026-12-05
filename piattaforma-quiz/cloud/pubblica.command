@@ -115,6 +115,12 @@ NUOVI=""
 manca CODICE_AMMINISTRATORE && printf 'CODICE_AMMINISTRATORE="%s"\n' "$(genera_codice)" >> "${SEGRETI}" && NUOVI=" amministratore"
 manca SEGRETO         && printf 'SEGRETO="%s"\n'         "$(genera_segreto)" >> "${SEGRETI}"
 manca SEGRETO_ORIGINE && printf 'SEGRETO_ORIGINE="%s"\n' "$(genera_segreto)" >> "${SEGRETI}"
+# 5/12: chiavi VAPID delle notifiche push (Web Push). Generate una volta sola: se cambiano, i dispositivi già iscritti
+# non ricevono più finché l'utente non riattiva le notifiche. Da GitHub non si generano (arrivano da Parameter Store).
+if [ -z "${CLOUD}" ] && manca VAPID_PRIVATA; then
+  node --input-type=module -e "import('./api/webpush.mjs').then(({nuoveChiavi})=>{const k=nuoveChiavi();console.log('VAPID_PUBBLICA=\"'+k.pubblica+'\"\nVAPID_PRIVATA=\"'+k.privata+'\"')})" >> "${SEGRETI}" \
+    && ok "generate le chiavi delle notifiche push (VAPID, in .segreti)"
+fi
 [ "${MODO}" = "azienda" ] || { manca DOMINIO && printf 'DOMINIO="quiz.turniradiologia.it"\nZONA="turniradiologia.it"\n' >> "${SEGRETI}"; }
 if [ -n "${NUOVI}" ]; then ok "generato il codice dell'amministratore (in .segreti, leggibile solo da te)"
 else ok "codice dell'amministratore già presente in .segreti"; fi
@@ -138,6 +144,8 @@ if [ "${MODO}" = "vetrina" ]; then
 fi
 # sponsor nella vetrina: spenti; SPONSOR="1" in .segreti per riaccenderli (21/11/2026)
 export SPONSOR
+# notifiche push (5/12/2026): vuote = solo la campanella nel sito
+export VAPID_PUBBLICA VAPID_PRIVATA
 # accesso con Google, solo nella vetrina (22/11/2026): GOOGLE_ID e GOOGLE_SEGRETO in .segreti (console di Google Cloud)
 # accesso con LinkedIn, solo nella vetrina (22/11/2026): LINKEDIN_ID e LINKEDIN_SEGRETO in .segreti (portale sviluppatori LinkedIn)
 if [ "${MODO}" = "vetrina" ]; then export GOOGLE_ID GOOGLE_SEGRETO LINKEDIN_ID LINKEDIN_SEGRETO; else unset GOOGLE_ID GOOGLE_SEGRETO LINKEDIN_ID LINKEDIN_SEGRETO; fi

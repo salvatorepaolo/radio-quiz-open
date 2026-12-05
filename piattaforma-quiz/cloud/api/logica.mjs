@@ -24,7 +24,8 @@
    Gettone (cookie "quiz"):  ruolo.id.scadenza.firmaHMAC
    ============================================================ */
 import { createHash, createHmac, timingSafeEqual, randomBytes, randomInt, scryptSync } from 'node:crypto';
-import { problemiInsieme as problemiVetrino } from './vetrino-tiff.mjs';   // 1.326: secondo controllo dei vetrini caricati dal pannello
+import { problemiInsieme as problemiVetrino } from './vetrino-tiff.mjs';
+import { iscrizioneValida, mandaTutti } from './webpush.mjs';   // 5/12: notifiche push a sito chiuso (Web Push, RFC 8291/8292)   // 1.326: secondo controllo dei vetrini caricati dal pannello
 import { nuovaSfida, dominioDi as dominioPk, verificaCreazione, verificaAccesso } from './passkey.mjs';
 import { LIMITI, ipDi, oraChiave, nuovaProva, controllaProva } from './prova-lavoro.mjs';   // 29/11: freno ai robot sulle iscrizioni   // 29/11: accesso con passkey (WebAuthn)
 import { FORNITORI, inizio as inizioEsterno, scambia as scambiaEsterno, controllaAffermazioni, emailAutorevole, firmato as firmatoEsterno, leggiFirmato, leggiCookie } from './google.mjs';
@@ -2564,7 +2565,7 @@ export async function gestisci(req, cfg) {
         const riceve = (n) => attivi.filter((a) => a.id !== n.da?.id && (n.a === 'tutti' || (n.a === 'docenti' && ruoloDocente(a)) || (n.a === 'iscritti' && !ruoloDocente(a)) || (n.destinatari || []).includes(a.id)));
         out.inviate = tutte.filter((n) => admin || n.da?.id === io.id).slice(0, 50).map((n) => { const r = riceve(n);
           return { id: n.id, data: n.data, titolo: n.titolo, testo: n.testo, link: n.link || '', da: n.da?.nome || '', a: n.a, classe: n.classe || '', destinatari: r.length,
-            lette: r.filter((a) => (a.notificheLette || []).includes(n.id)).length, email: n.email || 0 }; });
+            lette: r.filter((a) => (a.notificheLette || []).includes(n.id)).length, email: n.email || 0, push: n.push || 0 }; });
       }
       return json(200, out);
     }
@@ -2575,6 +2576,24 @@ export async function gestisci(req, cfg) {
       const l = [...new Set([...nuove, ...lette])].filter((x) => esistono.has(x)).slice(0, 300);
       await M.scriviAccount({ ...io, notificheLette: l });
       return json(200, { ok: true, nonLette: visibili.slice(0, 50).filter((n) => !l.includes(n.id)).length });
+    }
+    // notifiche push sul dispositivo (anche a sito chiuso): la chiave pubblica VAPID e le iscrizioni dei browser dell'account
+    if (parti[2] === 'push') {
+      if (metodo === 'GET' && parti.length === 3) return json(200, { chiave: cfg.push?.pubblica || '', dispositivi: (io.push || []).length });
+      if (!cfg.push?.pubblica) return json(501, { errore: 'notifiche push non configurate' });
+      if (io.id === 'admin') return json(400, { errore: 'Per ricevere le notifiche sul dispositivo serve un account personale.' });
+      if (metodo === 'POST' && parti.length === 3) {
+        const x = dati?.iscrizione;
+        if (!iscrizioneValida(x, cfg.pushPermessi || [])) return json(400, { errore: 'iscrizione del browser non valida' });
+        const nuova = { endpoint: String(x.endpoint), keys: { p256dh: String(x.keys.p256dh), auth: String(x.keys.auth) }, dal: ora16(), browser: String(req.headers?.['user-agent'] || '').slice(0, 120) };
+        const l = [nuova, ...(io.push || []).filter((s) => s.endpoint !== nuova.endpoint)].slice(0, 5);   // al più 5 dispositivi
+        await M.scriviAccount({ ...io, push: l }); return json(200, { ok: true, dispositivi: l.length });
+      }
+      if (metodo === 'POST' && parti[3] === 'togli' && parti.length === 4) {
+        const l = (io.push || []).filter((s) => s.endpoint !== String(dati?.endpoint || ''));
+        await M.scriviAccount({ ...io, push: l }); return json(200, { ok: true, dispositivi: l.length });
+      }
+      return json(404, { errore: 'percorso non valido' });
     }
     if (!docente) return json(403, { errore: 'solo docenti e amministratore' });
     if (metodo === 'POST' && parti.length === 4 && parti[3] === 'elimina') {
@@ -2623,8 +2642,22 @@ export async function gestisci(req, cfg) {
         }
         n.email = email;
       }
+      // push sui dispositivi di chi l'ha chiesto: titolo, inizio del testo e pagina da aprire (cifrati, RFC 8291)
+      let push = 0;
+      if (cfg.push?.pubblica && cfg.push?.privata) {
+        const ricevono = (await M.elencoAccount()).filter((x) => x.id !== io.id && (x.push || []).length && x.attivo !== false && x.stato !== 'attesa'
+          && (a === 'tutti' || (a === 'docenti' && ruoloDocente(x)) || (a === 'iscritti' && !ruoloDocente(x)) || (n.destinatari || []).includes(x.id)));
+        const lista = ricevono.flatMap((x) => x.push.map((s) => ({ ...s, account: x.id }))).slice(0, 1000);
+        if (lista.length) {
+          const r = await mandaTutti(lista, { titolo, testo: testo.slice(0, 180), link: link || '#/notifiche', id: n.id, da: n.da.nome }, cfg.push).catch(() => ({ ok: 0, scadute: [] }));
+          push = r.ok;
+          // iscrizioni scadute (browser disinstallato, permesso tolto): via dall'account
+          for (const x of ricevono) { const via = x.push.filter((s) => r.scadute.includes(s.endpoint)); if (via.length) await M.scriviAccount({ ...x, push: x.push.filter((s) => !via.includes(s)) }).catch(() => {}); }
+        }
+        n.push = push;
+      }
       await M.scriviNotifica(n);
-      return json(200, { ok: true, id: n.id, email });
+      return json(200, { ok: true, id: n.id, email, push });
     }
     return json(404, { errore: 'percorso non valido' });
   }

@@ -62,7 +62,9 @@ try { ldap = creaAD(E); } catch (e) { console.error('Active Directory:', e.messa
 // ---- PACS (facoltativo): ricerca e recupero DICOMweb, solo per i docenti autori, nulla salvato sul server
 let pacs = null;
 try { pacs = creaPACS(E); } catch (e) { console.error('PACS:', e.message); process.exit(1); }
-const cfg = { ldap, pacs: pacs ? { etichetta: pacs.etichetta } : null, hashAdmin: HASH_ADMIN, segreto: E.SEGRETO, magazzino, sicuro: SICURO, indirizzo: INDIRIZZO, inviaEmail, firmaCaricamento, istanza,
+// 5/12: notifiche push (Web Push) se in .env ci sono VAPID_PUBBLICA e VAPID_PRIVATA (serve l'accesso a Internet verso i servizi push)
+const PUSH = E.VAPID_PUBBLICA && E.VAPID_PRIVATA ? { pubblica: E.VAPID_PUBBLICA, privata: E.VAPID_PRIVATA, contatto: 'mailto:' + (E.EMAIL_AMMINISTRATORE || E.MITTENTE || 'info@radio-quiz.it') } : null;
+const cfg = { push: PUSH, ldap, pacs: pacs ? { etichetta: pacs.etichetta } : null, hashAdmin: HASH_ADMIN, segreto: E.SEGRETO, magazzino, sicuro: SICURO, indirizzo: INDIRIZZO, inviaEmail, firmaCaricamento, istanza,
   avvisiA: E.RISPONDI_A || '', google: null, linkedin: null, traffico: null, creazione: null };
 
 // ---- guardia delle immagini: la stessa funzione di CloudFront (cookie del caso, serie nascoste, alias)

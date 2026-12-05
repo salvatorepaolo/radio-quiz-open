@@ -33,7 +33,9 @@ await pa.screenshot({ path: '/tmp/notifiche_admin.png' });
 
 // 2. l'iscritto la riceve, su computer (chiaro) e telefono (scuro)
 for (const [w, h, scuro] of [[1280, 800, false], [390, 844, true]]) {
-  const ctx = await b.newContext({ locale: 'it-IT', viewport: { width: w, height: h }, colorScheme: scuro ? 'dark' : 'light' }); const p = await ctx.newPage(); p.on('pageerror', (e) => err.push(e.message));
+  const ctx = await b.newContext({ locale: 'it-IT', viewport: { width: w, height: h }, colorScheme: scuro ? 'dark' : 'light', permissions: ['notifications'] }); const p = await ctx.newPage(); p.on('pageerror', (e) => err.push(e.message));
+  // Chromium senza finestra risponde sempre «denied»: qui il permesso è «da chiedere», come in un browser vero
+  await p.addInitScript(() => { Object.defineProperty(Notification, 'permission', { get: () => 'default' }); });
   await entra(p, spe.codice);
   await p.waitForSelector('#btn-campanella', { state: 'visible', timeout: 10000 }); await p.waitForTimeout(800);
   const n = await p.evaluate(() => { const x = document.querySelector('#campanella .nt-badge'); return x.hidden ? '' : x.textContent; });
@@ -43,6 +45,15 @@ for (const [w, h, scuro] of [[1280, 800, false], [390, 844, true]]) {
   verifica(box.x >= 0 && box.x + box.width <= w + 1 && box.y + Math.min(box.height, 200) <= h, `${w}px: pannello dentro lo schermo (${Math.round(box.x)}–${Math.round(box.x + box.width)})`);
   const t = await p.textContent('#pannello-notifiche .nt-v'); verifica(/Sono online due casi/.test(t) && /Amministratore/.test(t), `${w}px: titolo, testo e mittente`);
   await p.screenshot({ path: `/tmp/notifiche_${w}.png` });
+  if (w > 600) {   // notifiche sul dispositivo: il riquadro c'è; con il permesso negato lo dice
+    const blocco = await p.textContent('#pannello-notifiche .nt-push').catch(() => '');
+    verifica(/Attiva su questo dispositivo/.test(blocco), `${w}px: riquadro delle notifiche sul dispositivo («${blocco.trim().slice(0, 60)}»)`);
+    const ctx2 = await b.newContext({ locale: 'it-IT', viewport: { width: w, height: h } }); const p2 = await ctx2.newPage(); p2.on('pageerror', (e) => err.push(e.message));
+    await p2.addInitScript(() => { Object.defineProperty(Notification, 'permission', { get: () => 'denied' }); });
+    await entra(p2, spe.codice); await p2.click('#btn-campanella'); await p2.waitForSelector('#pannello-notifiche .nt-push', { timeout: 8000 });
+    verifica(/bloccate/.test(await p2.textContent('#pannello-notifiche .nt-push')), `${w}px: permesso negato → spiega come sbloccarle`); await ctx2.close();
+    const sw = await (await fetch(B + '/sw.js')).text(); verifica(/addEventListener\('push'/.test(sw) && !/addEventListener\('fetch'/.test(sw), 'sw.js: solo push e clic, nessuna intercettazione delle pagine');
+  }
   if (w > 600) {   // sul computer: «Apri →» segna letta e porta all'allenamento
     await p.click('#pannello-notifiche a.nt-apri'); await p.waitForTimeout(600);
 const h2 = await p.evaluate(() => location.hash); verifica(h2 === '#/allenamento', `porta a ${h2}`);

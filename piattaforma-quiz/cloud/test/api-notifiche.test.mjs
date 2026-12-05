@@ -7,6 +7,7 @@ import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { portaLibera } from './porta.mjs';
+import { createECDH, randomBytes, hkdfSync, createDecipheriv, createPublicKey, verify } from 'node:crypto';
 const QUI = path.dirname(fileURLToPath(import.meta.url));
 const PORTA = await portaLibera(), BASE = `http://localhost:${PORTA}`;
 let sim; const ck = {}, id = {};
@@ -94,4 +95,48 @@ test('notifiche: chi può scrivere a chi, campanella con letto/non letto, elimin
   assert.equal(nuove[0].o, 'Esame rinviato');
   // senza accesso: 401
   assert.equal((await fetch(BASE + '/api/notifiche')).status, 401);
+});
+
+// un «browser» finto: chiavi dell'iscrizione push e decifratura del messaggio (RFC 8291, lato ricevente)
+function browserFinto(nome) {
+  const ua = createECDH('prime256v1'); ua.generateKeys(); const auth = randomBytes(16);
+  const iscrizione = { endpoint: `${BASE}/__push/${nome}`, keys: { p256dh: ua.getPublicKey().toString('base64url'), auth: auth.toString('base64url') } };
+  const leggi = (corpoB64) => {
+    const b = Buffer.from(corpoB64, 'base64url'), sale = b.subarray(0, 16), n = b[20], asPub = b.subarray(21, 21 + n), cifrato = b.subarray(21 + n);
+    const ikm = Buffer.from(hkdfSync('sha256', ua.computeSecret(asPub), auth, Buffer.concat([Buffer.from('WebPush: info\0'), ua.getPublicKey(), asPub]), 32));
+    const cek = Buffer.from(hkdfSync('sha256', ikm, sale, Buffer.from('Content-Encoding: aes128gcm\0'), 16)), nonce = Buffer.from(hkdfSync('sha256', ikm, sale, Buffer.from('Content-Encoding: nonce\0'), 12));
+    const d = createDecipheriv('aes-128-gcm', cek, nonce); d.setAuthTag(cifrato.subarray(-16));
+    const chiaro = Buffer.concat([d.update(cifrato.subarray(0, -16)), d.final()]); assert.equal(chiaro.at(-1), 2, 'delimitatore dell\'ultimo blocco');
+    return JSON.parse(chiaro.subarray(0, -1).toString('utf8'));
+  };
+  return { iscrizione, leggi };
+}
+test('notifiche push: iscrizione del dispositivo, messaggio cifrato e firmato, iscrizioni scadute tolte', async () => {
+  const k = (await chiama('s2', '/api/notifiche/push')).j; assert.match(k.chiave, /^B[A-Za-z0-9_-]{86}$/, 'chiave pubblica VAPID'); assert.equal(k.dispositivi, 0);
+  const b2 = browserFinto('silvio'), morto = browserFinto('scaduta');
+  // solo i servizi push dei browser: niente indirizzi qualsiasi (il server non deve chiamare siti a caso)
+  assert.equal((await chiama('s2', '/api/notifiche/push', { iscrizione: { ...b2.iscrizione, endpoint: 'https://sito-qualsiasi.example/x' } })).stato, 400);
+  assert.equal((await chiama('s2', '/api/notifiche/push', { iscrizione: { ...b2.iscrizione, keys: { p256dh: 'corta', auth: 'x' } } })).stato, 400);
+  assert.equal((await chiama('admin', '/api/notifiche/push', { iscrizione: b2.iscrizione })).stato, 400, 'l\'amministratore non ha un account personale');
+  await ok('s2', '/api/notifiche/push', { iscrizione: b2.iscrizione });
+  assert.equal((await ok('s1', '/api/notifiche/push', { iscrizione: morto.iscrizione })).j.dispositivi, 1);
+  assert.equal((await chiama('s2', '/api/notifiche/push')).j.dispositivi, 1);
+  const prima = (await (await fetch(BASE + '/__pushricevuti')).json()).messaggi.length;
+  const r = await ok('doc', '/api/notifiche', { titolo: 'Aula cambiata', testo: 'Ci vediamo in aula 3.', a: 'miei', link: '#/allenamento' });
+  assert.equal(r.j.push, 1, 'arriva a Silvio; quella di Sara è scaduta');
+  const { chiave, messaggi } = await (await fetch(BASE + '/__pushricevuti')).json(); const nuovi = messaggi.slice(prima);
+  assert.deepEqual(nuovi.map((m) => m.nome).sort(), ['scaduta', 'silvio']);
+  const m = nuovi.find((x) => x.nome === 'silvio'); assert.equal(m.enc, 'aes128gcm'); assert.ok(+m.ttl > 0);
+  assert.ok(!Buffer.from(m.corpo, 'base64url').toString('latin1').includes('Aula cambiata'), 'il testo non viaggia in chiaro');
+  const d = b2.leggi(m.corpo); assert.equal(d.titolo, 'Aula cambiata'); assert.equal(d.testo, 'Ci vediamo in aula 3.'); assert.equal(d.link, '#/allenamento'); assert.equal(d.da, 'Dario Docente');
+  // firma VAPID: JWT ES256 per l'origine del servizio push, verificabile con la chiave pubblica del sito
+  const [, t, kk] = m.auth.match(/^vapid t=([^,]+), k=(\S+)$/); assert.equal(kk, chiave);
+  const [h, c, f] = t.split('.'), pub = Buffer.from(chiave, 'base64url');
+  const key = createPublicKey({ key: { kty: 'EC', crv: 'P-256', x: pub.subarray(1, 33).toString('base64url'), y: pub.subarray(33).toString('base64url') }, format: 'jwk' });
+  assert.ok(verify('sha256', Buffer.from(`${h}.${c}`), { key, dsaEncoding: 'ieee-p1363' }, Buffer.from(f, 'base64url')), 'firma VAPID valida');
+  assert.equal(JSON.parse(Buffer.from(c, 'base64url')).aud, BASE);
+  // l'iscrizione scaduta (410) sparisce dall'account; disattivare toglie il dispositivo
+  assert.equal((await chiama('s1', '/api/notifiche/push')).j.dispositivi, 0);
+  assert.equal((await ok('s2', '/api/notifiche/push/togli', { endpoint: b2.iscrizione.endpoint })).j.dispositivi, 0);
+  assert.equal((await chiama('doc', '/api/notifiche', { titolo: 'Dopo', a: 'miei' })).j.push, 0);
 });

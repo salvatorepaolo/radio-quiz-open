@@ -3109,5 +3109,9 @@ header.top .nav-principale a{flex:none;white-space:nowrap}
 .nt-msg{margin:0;min-height:1em;color:var(--ko);font-size:.85rem}
 .nt-azioni{display:flex;justify-content:flex-end}
 @media (max-width:600px){.pannello-notifiche{position:fixed;top:56px;left:4vw;right:4vw;width:auto}}
-/* sul telefono, dentro un caso, la barra in alto resta su una riga (come per il visualizzatore 🖥): la campanella torna nell'elenco */
-@media (max-width:700px){body:has(#vista-caso:not([hidden])) header.top .campanella{display:none}}
+/* sul telefono, dentro un caso, la campanella resta e la barra in alto su una riga: lascia il posto il chip del livello
+   (punti e livello si vedono nell'elenco e in «I miei progressi») */
+@media (max-width:700px){body:has(#vista-caso:not([hidden])) header.top .gioco-chip{display:none!important}}
+
+.nt-push{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .6rem;margin-top:.7rem;padding:.55rem .7rem;border:1px dashed var(--bord);border-radius:10px;font-size:.85rem}
+.nt-push .nt-push-si{font-size:.85rem;padding:.3rem .7rem}

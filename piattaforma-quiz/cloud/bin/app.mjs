@@ -38,6 +38,9 @@ new QuizStack(app, process.env.STACK || 'QuizRadiologia', {
   // accesso con Google (22/11/2026): client OAuth in .segreti (GOOGLE_ID, GOOGLE_SEGRETO); vuoti = pulsante nascosto
   googleId: process.env.GOOGLE_ID || '',
   googleSegreto: process.env.GOOGLE_SEGRETO || '',
+  // notifiche push (5/12/2026): chiavi VAPID in .segreti (VAPID_PUBBLICA, VAPID_PRIVATA), generate da pubblica.command
+  vapidPubblica: process.env.VAPID_PUBBLICA || '',
+  vapidPrivata: process.env.VAPID_PRIVATA || '',
   linkedinId: process.env.LINKEDIN_ID || '',
   linkedinSegreto: process.env.LINKEDIN_SEGRETO || '',   // sponsor nella vetrina: spenti salvo SPONSOR="1" in .segreti (21/11/2026)
   emailCondivisa: process.env.EMAIL_CONDIVISA === '1',

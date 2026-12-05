@@ -4,7 +4,7 @@
 // con la pagina in primo piano e quando si torna sulla pagina. API: /api/notifiche (logica.mjs).
 let A = null;
 export const collega = (p) => { A = p; };
-export const NOMI_APP = ["getJSON","postJSON","ADMIN","DOCENTE","avvisoBreve"];
+export const NOMI_APP = ["getJSON","postJSON","ADMIN","DOCENTE","UTENTE","avvisoBreve"];
 
 const OGNI = 3 * 60 * 1000;
 let attivo = false, timer = null, dati = { elenco: [], nonLette: 0 }, scheda = 'ricevute', classi = null, persone = null, aperto = false;
@@ -28,12 +28,15 @@ export function attiva() {
     document.addEventListener('keydown', (e) => { if (aperto && e.key === 'Escape') { chiudi(); $('#btn-campanella').focus(); } });
     document.addEventListener('visibilitychange', () => { if (attivo && !document.hidden) aggiorna(); });
     addEventListener('hashchange', daIndirizzo);
+    navigator.serviceWorker?.addEventListener('message', messaggioSW);
   }
   scheda = 'ricevute'; classi = persone = null;
   clearInterval(timer); timer = setInterval(() => { if (!document.hidden) aggiorna(); }, OGNI);
-  aggiorna().then(daIndirizzo);
+  aggiorna().then(() => { daIndirizzo(); daNotificaSistema(); });
+  riprendiPush().catch(() => {});
 }
 export function spegni() {
+  fermaPush();
   clearInterval(timer); timer = null; chiudi(); dati = { elenco: [], nonLette: 0 }; classi = persone = null;
   const box = $('#campanella'); if (box) box.hidden = true; contatore();
 }
@@ -69,7 +72,7 @@ function disegna() {
   const schede = doc ? `<div class="nt-schede" role="tablist">${[['ricevute', 'Ricevute'], ['scrivi', '✉ Scrivi'], ['inviate', 'Inviate']].map(([k, t]) =>
     `<button type="button" role="tab" data-scheda="${k}" aria-selected="${scheda === k}" class="${scheda === k ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
   let corpo = '';
-  if (scheda === 'ricevute' || !doc) corpo = ricevute();
+  if (scheda === 'ricevute' || !doc) corpo = ricevute() + bloccoPush();
   else if (scheda === 'scrivi') corpo = modulo();
   else corpo = inviate();
   p.innerHTML = `<div class="nt-testa"><h2>🔔 Notifiche</h2>${(scheda === 'ricevute' || !doc) && dati.nonLette ? '<button type="button" class="link nt-tutte">Segna tutte come lette</button>' : ''}</div>${schede}<div class="nt-corpo">${corpo}</div>`;
@@ -84,6 +87,8 @@ function disegna() {
     if (!confirm('Eliminare questa notifica? Sparisce anche per chi l\'ha ricevuta.')) return;
     try { await A.postJSON(`/api/notifiche/${b.dataset.elimina}/elimina`); await aggiorna(); } catch (e) { alert(e.message); }
   });
+  p.querySelector('.nt-push-si')?.addEventListener('click', (e) => { e.stopPropagation(); attivaPush(); });
+  p.querySelector('.nt-push-no')?.addEventListener('click', (e) => { e.stopPropagation(); disattivaPush(); });
   if (scheda === 'scrivi' && doc) legaModulo();
 }
 function ricevute() {
@@ -147,4 +152,78 @@ function legaModulo() {
     try { const r = await A.postJSON('/api/notifiche', corpo); A.avvisoBreve?.(r.email ? `Notifica inviata (e ${r.email} email).` : 'Notifica inviata.'); scheda = 'inviate'; await aggiorna(); disegna(); }
     catch (err) { msg.textContent = err.message; btn.disabled = false; }
   };
+}
+
+// ---- notifiche push sul dispositivo (5/12): anche a sito chiuso, con il service worker /sw.js e la chiave VAPID del sito.
+// Si attivano per account e per dispositivo, solo con un clic dell'utente; il permesso del browser resta suo.
+// All'uscita il dispositivo smette di riceverle; rientrando con lo stesso account si riattivano da sole.
+let push = { chiave: '', stato: 'controllo' };   // stato: assenti | ios | bloccate | attive | spente | controllo
+const pushChiave = () => `rq-push-${A?.UTENTE?.id || ''}`;
+const pushVoluto = () => { try { return localStorage.getItem(pushChiave()) === '1'; } catch { return false; } };
+const pushSegna = (on) => { try { on ? localStorage.setItem(pushChiave(), '1') : localStorage.removeItem(pushChiave()); } catch {} };
+const supportaPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const iPhoneNonInstallato = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !(navigator.standalone || matchMedia('(display-mode: standalone)').matches);
+const chiaveBin = (s) => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(b, (c) => c.charCodeAt(0)); };
+async function registrazione() { return navigator.serviceWorker.getRegistration('/') .then((r) => r || navigator.serviceWorker.register('/sw.js', { scope: '/' })); }
+async function statoPush() {
+  if (!A?.UTENTE?.id || A.ADMIN) return (push.stato = 'assenti');
+  if (!push.chiave) { try { push.chiave = (await A.getJSON('/api/notifiche/push')).chiave || ''; } catch { push.chiave = ''; } }
+  if (!push.chiave) return (push.stato = 'assenti');
+  if (!supportaPush()) return (push.stato = iPhoneNonInstallato() ? 'ios' : 'assenti');
+  if (Notification.permission === 'denied') return (push.stato = 'bloccate');
+  const r = await navigator.serviceWorker.getRegistration('/').catch(() => null), s = await r?.pushManager.getSubscription().catch(() => null);
+  return (push.stato = s && Notification.permission === 'granted' && pushVoluto() ? 'attive' : 'spente');
+}
+async function iscrivi() {
+  const r = await registrazione(); await navigator.serviceWorker.ready;
+  const s = (await r.pushManager.getSubscription()) || await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chiaveBin(push.chiave) });
+  await A.postJSON('/api/notifiche/push', { iscrizione: s.toJSON() });
+}
+async function attivaPush() {
+  // il permesso va chiesto subito, dentro il clic (Safari non lo concede dopo un'attesa)
+  const permesso = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+  if (permesso !== 'granted') { push.stato = permesso === 'denied' ? 'bloccate' : 'spente'; return disegna(); }
+  try { await iscrivi(); pushSegna(true); push.stato = 'attive'; A.avvisoBreve?.('Notifiche attive su questo dispositivo.'); }
+  catch (e) { push.stato = 'spente'; alert('Non riesco ad attivare le notifiche: ' + (e?.message || e)); }
+  disegna();
+}
+async function disattivaPush(silenzioso = false) {
+  pushSegna(false);
+  try { const r = await navigator.serviceWorker.getRegistration('/'), s = await r?.pushManager.getSubscription();
+    if (s) { if (!silenzioso) await A.postJSON('/api/notifiche/push/togli', { endpoint: s.endpoint }).catch(() => {}); await s.unsubscribe(); } } catch {}
+  push.stato = 'spente'; if (!silenzioso) disegna();
+}
+// all'accesso: se l'account aveva attivato le notifiche su questo dispositivo, si riattivano senza chiedere di nuovo
+async function riprendiPush() {
+  await statoPush();
+  if (push.stato === 'spente' && pushVoluto() && Notification.permission === 'granted') { try { await iscrivi(); push.stato = 'attive'; } catch {} }
+  else if (push.stato === 'attive') iscrivi().catch(() => {});   // il server potrebbe non averla più (dispositivo tolto altrove)
+  if (aperto) disegna();
+}
+// all'uscita: il dispositivo non riceve più le notifiche di questo account (un altro potrebbe entrare dallo stesso browser)
+function fermaPush() {
+  if (!supportaPush()) return;
+  navigator.serviceWorker.getRegistration('/').then((r) => r?.pushManager.getSubscription()).then((s) => s?.unsubscribe()).catch(() => {});
+  push = { chiave: '', stato: 'controllo' };
+}
+function bloccoPush() {
+  const t = {
+    attive: '<span>📲 Notifiche attive su questo dispositivo, anche a sito chiuso.</span><button type="button" class="link nt-push-no">Disattiva</button>',
+    spente: '<span>📲 Vuoi riceverle anche a sito chiuso, come un messaggio?</span><button type="button" class="nt-push-si">Attiva su questo dispositivo</button>',
+    bloccate: '<span>📲 Le notifiche di questo sito sono bloccate nelle impostazioni del browser: sbloccale da lì per riceverle a sito chiuso.</span>',
+    ios: '<span>📲 Su iPhone e iPad le notifiche arrivano dopo aver aggiunto il sito alla schermata Home (Condividi → «Aggiungi alla schermata Home»): aprilo da lì e attivale.</span>',
+  }[push.stato];
+  return t ? `<div class="nt-push">${t}</div>` : '';
+}
+// clic su una notifica del sistema: la scheda già aperta riceve il messaggio dal service worker
+function messaggioSW(e) {
+  const d = e.data || {}; if (d.tipo !== 'notifica') return;
+  if (d.id) segna([d.id]);
+  if (d.link && d.link !== '#/notifiche') location.hash = d.link; else apri();
+}
+// scheda aperta dal clic su una notifica del sistema: ?nt=<id> nell'indirizzo
+function daNotificaSistema() {
+  const q = new URLSearchParams(location.search), id = q.get('nt'); if (!id) return;
+  q.delete('nt'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+  segna([id]);
 }

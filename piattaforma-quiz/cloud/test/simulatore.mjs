@@ -6,6 +6,8 @@ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:p
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const QUI = path.dirname(fileURLToPath(import.meta.url));
 const { gestisci, impronta } = await import(pathToFileURL(path.join(QUI, '../api/logica.mjs')).href);
+const { nuoveChiavi } = await import(pathToFileURL(path.join(QUI, '../api/webpush.mjs')).href);
+const PUSH = nuoveChiavi(), pushRicevuti = [];   // 5/12: chiavi VAPID di prova e messaggi arrivati al servizio push finto
 const CASI = path.resolve(process.env.CASI || path.join(QUI, '../../casi-free'));
 // pacchetti di immagini preparati da pacchetti-casi.mjs (PACCHETTI=nessuno per provarne l'assenza)
 const PACCHETTI = path.resolve(process.env.PACCHETTI || path.join(QUI, '../.casi-pk'));
@@ -67,6 +69,7 @@ const cfg = { hashAdmin: impronta(CODICE_ADMIN), segreto: SEG, magazzino, sicuro
   creazione: process.env.CREAZIONE_FINTA ? { avvia: async (x) => { LAVORI.set(x.id, { ...x, stato: 'IN_PROGRESS' }); return 'lavoro:' + x.id; },
     stato: async (ids) => Object.fromEntries(ids.map((i) => [i, LAVORI.get(i.replace(/^lavoro:/, ''))?.stato || 'IN_PROGRESS'])) } : null,
   avvisiA: 'info@prova.example',
+  push: { ...PUSH, contatto: 'mailto:info@prova.example' }, pushPermessi: [/^http:\/\/localhost:\d+$/],
   // accesso con Google finto (22/11/2026): /__google fa la parte di accounts.google.com e rimanda indietro con un codice che
   // contiene le affermazioni (email da ?email=, altrimenti un indirizzo Gmail inventato); GOOGLE=0 lo spegne;
   // nelle piattaforme delle aziende è spento, come online (pubblica.command passa GOOGLE_ID solo alla vetrina)
@@ -130,6 +133,11 @@ const server = http.createServer(async (q, s) => {
         name: p.get('nome') ?? 'Mario Rossi', ...(p.get('hd') ? { hd: p.get('hd') } : {}) };
       s.writeHead(302, { location: `${p.get('redirect_uri')}?code=${Buffer.from(JSON.stringify(c)).toString('base64url')}&state=${p.get('state')}` }); return s.end();
     }
+    if (u.pathname.startsWith('/__push/') && q.method === 'POST') {   // servizio push finto: conserva intestazioni e corpo cifrato
+      const nome = u.pathname.slice(8); pushRicevuti.push({ nome, auth: q.headers.authorization || '', enc: q.headers['content-encoding'] || '', ttl: q.headers.ttl || '', corpo: corpoB.toString('base64url') });
+      s.writeHead(nome === 'scaduta' ? 410 : 201); return s.end();
+    }
+    if (u.pathname === '/__pushricevuti') { s.writeHead(200, { 'content-type': 'application/json' }); return s.end(JSON.stringify({ chiave: PUSH.pubblica, messaggi: pushRicevuti })); }
     if (u.pathname === '/__posta') { s.writeHead(200, { 'content-type': 'application/json' }); return s.end(JSON.stringify(posta)); }
     if (u.pathname.startsWith('/api/') || /^\/[sc]\/[^/]+$/.test(u.pathname)) { const r = await gestisci({ metodo: q.method, percorso: u.pathname, query: Object.fromEntries(u.searchParams), headers: q.headers, corpo }, cfg); s.writeHead(r.stato, r.headers); return s.end(r.corpo); }
     if (u.pathname.startsWith('/s3put/')) {                    // caricamenti: solo serie.json in memoria (niente scritture su disco)
