@@ -190,4 +190,4 @@ setInterval(async () => {
 }, 60 * 1000).unref();
 if (E.BACKUP_ORA === '1') backup().then((r) => console.log('backup', r)).catch((e) => console.error('backup', e.message));
 
-for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { server.close(); pool.end().finally(() => process.exit(0)); });
+for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { server.close(); pacs?.chiudi(); pool.end().finally(() => process.exit(0)); });

@@ -26,6 +26,7 @@ services:
         condition: service_healthy
     ports:
       - "${PORTA_ESTERNA:-8080}:8080"
+      - "${PORTA_DICOM_ESTERNA:-11112}:11112"   # nodo DICOM per il C-MOVE dal PACS (solo se PACS_DIMSE; dentro il contenitore sempre 11112)
     volumes:
       - quizdati:/dati    # casi, backup e certificati
     restart: unless-stopped

@@ -12,6 +12,7 @@ p = argparse.ArgumentParser(); p.add_argument('nii'); p.add_argument('caso'); p.
 p.add_argument('--modalita', default='CT'); p.add_argument('--descrizione', required=True); p.add_argument('--fonte', required=True)
 p.add_argument('--strato', type=int, default=1); p.add_argument('--studio'); p.add_argument('--for_', dest='for_'); p.add_argument('--numero', type=int, default=1)
 p.add_argument('--z0', type=int); p.add_argument('--z1', type=int); p.add_argument('--finestra'); p.add_argument('--studio_descr', default=''); p.add_argument('--inverti_z', action='store_true')
+p.add_argument('--scala', type=float, help='RM: fattore fisso al posto del riscalamento automatico (ADC in mm²/s: 1e6 → valori in 10⁻⁶ mm²/s)')
 a = p.parse_args()
 im = nib.as_closest_canonical(nib.load(a.nii)); A = im.affine
 d = np.asarray(im.dataobj).astype(np.float32)
@@ -27,7 +28,7 @@ gruppi = [list(range(k, min(k + a.strato, z1))) for k in range(z0, z1, a.strato)
 gruppi = [g for g in gruppi if len(g) == a.strato or len(gruppi) == 1][::-1]          # dalla testa ai piedi
 ct = a.modalita == 'CT'
 if not ct:
-    alto = np.percentile(d[d > 0], 99.9) if (d > 0).any() else 1; scala = 3000 / max(alto, 1e-6)
+    alto = np.percentile(d[d > 0], 99.9) if (d > 0).any() else 1; scala = a.scala or 3000 / max(alto, 1e-6)
 out = os.path.join(a.caso, 'serie', a.cartella); os.makedirs(out, exist_ok=True)
 studio, serie, fr = a.studio or generate_uid(), generate_uid(), a.for_ or generate_uid()
 classe = '1.2.840.10008.5.1.4.1.1.2' if ct else '1.2.840.10008.5.1.4.1.1.4'

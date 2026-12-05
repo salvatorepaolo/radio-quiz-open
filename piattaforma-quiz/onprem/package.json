@@ -13,6 +13,8 @@
     "node": ">=20"
   },
   "dependencies": {
+    "dcmjs": "^0.50.3",
+    "dcmjs-dimse": "^0.4.0",
     "ldapts": "^9.3.6",
     "nodemailer": "^10.6.1",
     "pg": "^8.16.0"

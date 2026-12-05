@@ -3115,3 +3115,7 @@ header.top .nav-principale a{flex:none;white-space:nowrap}
 
 .nt-push{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem .6rem;margin-top:.7rem;padding:.55rem .7rem;border:1px dashed var(--bord);border-radius:10px;font-size:.85rem}
 .nt-push .nt-push-si{font-size:.85rem;padding:.3rem .7rem}
+
+/* 5/12: centro del mirino MPR nascosto a scelta (restano le linee) */
+#vista-caso.mpr-senza-centro .mpr-centro{display:none!important}
+body.azienda .home-foto{display:none!important}   /* 5/12: on premise e aziende: niente immagini dei dataset pubblici */

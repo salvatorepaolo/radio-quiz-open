@@ -4073,6 +4073,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (MPR.attivo) {
     if ((e.key === 'i' || e.key === 'I') && !e.ctrlKey && !e.metaKey && !e.altKey) { misureMPRAlReferto(); e.preventDefault(); }
+    if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey) { scambiaCentroMirino(); e.preventDefault(); return; }   // 5/12: centro del mirino sì/no
     const fm = /^[0-7]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && TASTI_FINESTRA.TC[e.key];
     if (fm && fm !== 'auto' && MPR.modulo?.unita?.() === 'HU') { const [c, w] = fm.split(',').map(Number); MPR.modulo.finestra(c, w); avvisoBreve(`Finestra: ${c}/${w}`); e.preventDefault(); }
     return;
@@ -9193,6 +9194,17 @@ async function aggiorna3d() {
   statoMPR(''); aggiornaTagli();
 }
 $('#vr-lettino').addEventListener('change', aggiorna3d);
+// 5/12: centro del mirino MPR (pallino giallo) a scelta: nascosto restano le linee di riferimento, che si trascinano
+// lo stesso, con lo spazio libero attorno al centro. Scelta ricordata nel browser; tasto C nell'MPR
+function centroMirinoVisibile(on, salva = true) {
+  $('#vista-caso')?.classList.toggle('mpr-senza-centro', !on); const c = $('#mpr-centro-vedi'); if (c) c.checked = on;
+  if (salva) try { localStorage.setItem('rq-mpr-centro', on ? '1' : '0'); } catch {}
+}
+try { centroMirinoVisibile(localStorage.getItem('rq-mpr-centro') !== '0', false); } catch { centroMirinoVisibile(true, false); }
+$('#mpr-centro-vedi').addEventListener('change', (e) => { centroMirinoVisibile(e.target.checked); avvisoBreve(e.target.checked ? 'Centro del mirino visibile' : 'Centro del mirino nascosto: restano le linee (tasto C per rimetterlo)'); });
+function scambiaCentroMirino() {
+  const on = !$('#mpr-centro-vedi').checked; centroMirinoVisibile(on); avvisoBreve(on ? 'Centro del mirino visibile' : 'Centro del mirino nascosto: restano le linee (tasto C per rimetterlo)');
+}
 $('#vr-osso').addEventListener('change', aggiorna3d);
 $('#vr-gabbia').addEventListener('change', aggiorna3d);
 // ---- segmentazione automatica (polmoni, fegato)

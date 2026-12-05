@@ -79,6 +79,8 @@
   "three_phase__abdomen_pelvis",
   "RM rachide lombare",
   "Ecografia mammaria",
-  "Ecografia ostetrica"
+  "Ecografia ostetrica",
+  "RM encefalo",
+  "RX torace"
  ]
 }

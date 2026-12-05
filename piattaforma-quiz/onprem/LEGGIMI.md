@@ -69,9 +69,36 @@ pagina «Nuovo caso» compare **«Importa dal PACS»**, solo per i docenti autor
    anonimizzazione con lista bianca, OCR, checklist, bozza «da controllare», controllo prima della pubblicazione;
    nel registro dei caricamenti la voce porta «origine: pacs».
 Il server fa solo da tramite (le credenziali del PACS restano sul server, il browser non le vede): accetta solo richieste
-GET di ricerca (QIDO-RS) e recupero di singole immagini (WADO-RS), con filtri ammessi; non salva e non registra le
-immagini originali né i dati letti. Variabili: `PACS_URL`, `PACS_UTENTE`/`PACS_PASSWORD` (Basic) o `PACS_TOKEN` (Bearer),
-`PACS_CA` (CA interna, in `/dati`), `PACS_ETICHETTA`, `PACS_TIMEOUT_MS` (60000). Sul PACS basta un utente in sola lettura.
+GET di ricerca (QIDO-RS) e di recupero delle immagini, con filtri ammessi; non salva e non registra le immagini
+originali né i dati letti. Variabili: `PACS_URL`, `PACS_UTENTE`/`PACS_PASSWORD` (Basic) o `PACS_TOKEN` (Bearer),
+`PACS_CA` (CA interna, in `/dati`), `PACS_ETICHETTA`, `PACS_TIMEOUT_MS` (60000), `PACS_WADO_URI` (facoltativa). Sul PACS
+basta un utente in sola lettura.
+
+Recupero delle immagini (5/12/2026), dal modo più veloce; il browser passa da solo al successivo se il PACS risponde
+che un modo non c'è (404, 406, 501) e per il resto della pagina resta su quello che funziona:
+1. **WADO-RS della serie intera** (`/studies/{studio}/series/{serie}`): una sola richiesta per serie, letta a flusso
+   (ogni immagine è pronta appena arriva, la memoria del browser tiene solo quella in corso);
+2. **WADO-RS immagine per immagine** (`…/instances/{immagine}`), 6 in parallelo;
+3. **WADO-URI** (`?requestType=WADO&studyUID=…&seriesUID=…&objectUID=…&contentType=application/dicom`), solo se è
+   impostata `PACS_WADO_URI` con l'indirizzo WADO-URI del PACS (es. `http://pacs.ospedale.local/wado`; stesse credenziali
+   di `PACS_URL`). Il server accetta solo i tre UID e chiede sempre l'oggetto DICOM originale (mai JPEG). La ricerca resta
+   QIDO-RS: serve comunque `PACS_URL`.
+
+**Query/Retrieve DIMSE** (5/12/2026), per i PACS senza DICOMweb o quando l'ospedale preferisce il protocollo classico:
+- `PACS_DIMSE=host:porta` e `PACS_AET` (AE title del PACS); la piattaforma si presenta come `QUIZ_AET` (`RADIOQUIZ`);
+- ricerca con **C-FIND** (Study Root: studi, serie, immagini), solo per codice paziente, numero di accettazione, data,
+  metodica e UID; le chiavi chieste sono scritte nel codice (mai nome, sesso o data di nascita) e nella risposta passano
+  solo i campi della lista bianca;
+- recupero con **C-MOVE** (predefinito): il PACS manda le immagini con C-STORE al nodo DICOM della piattaforma, porta
+  11112 nel contenitore (`PORTA_DICOM_ESTERNA` fuori). Sul PACS va registrato il nodo: AE `QUIZ_AET`, indirizzo del server,
+  porta `PORTA_DICOM_ESTERNA`. Il nodo accetta solo associazioni dal PACS (`PACS_AET_INVIO`, predefinito `PACS_AET`; in
+  più, facoltativo, gli indirizzi `PACS_IP_INVIO`) e solo le immagini di un recupero in corso; le tiene in memoria e le
+  passa subito al browser, mai sul disco. Se il PACS non conosce la destinazione l'errore lo dice;
+- oppure **C-GET** (`PACS_RECUPERO=get`): le immagini arrivano sulla stessa associazione, nessuna porta in ingresso;
+- `PACS_RICERCA` (`dicomweb` | `dimse`) e `PACS_RECUPERO` (`dicomweb` | `move` | `get`) permettono di mescolare, per
+  esempio ricerca QIDO-RS e recupero C-MOVE. Senza `PACS_URL` si usano C-FIND e C-MOVE;
+- verifica del collegamento: `/pacs/eco` (C-ECHO, da amministratore o docente autore).
+Libreria: dcmjs-dimse (MIT) con dcmjs (MIT). Il browser non cambia: risponde agli stessi indirizzi `/pacs/…`.
 
 ## Backup e ripristino
 I dati stanno in due volumi di Docker: `pgdati` (PostgreSQL) e `quizdati` (`/dati`: casi, backup, certificati).

@@ -26,7 +26,7 @@ Il servizio ascolta sulla porta 8080 (`PORTA_ESTERNA` per cambiarla). **HTTPS**:
 4 GB (vetrini): per nginx `client_max_body_size 4g; proxy_request_buffering off;`.
 
 Primo accesso: «Accedi con il codice» con `CODICE_ADMIN`; poi Gestione → Iscritti e docenti → «Invia invito» (serve lo
-SMTP) oppure account con codice d'accesso. Active Directory (LDAPS) e PACS DICOMweb sono facoltativi: variabili `AD_*` e
+SMTP) oppure account con codice d'accesso. Active Directory (LDAPS) e PACS (DICOMweb oppure DIMSE C-FIND/C-MOVE/C-GET; con C-MOVE aprire la porta 11112 verso il PACS) sono facoltativi: variabili `AD_*` e
 `PACS_*` in `.env`, spiegate nel `LEGGIMI.md` del repository (cartella `piattaforma-quiz/onprem`).
 
 ## Verifica

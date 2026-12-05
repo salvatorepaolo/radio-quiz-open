@@ -14,3 +14,15 @@ cloud/web/**/*.bak*
 cloud/web/backup_vista
 cloud/web/esempi/vetrini
 cloud/api/*.bak*
+# 5/12/2026: nessuna immagine dei dataset pubblici nella piattaforma on premise (decisione dell'utente). Fuori: esempi
+# scaricabili (vetrini, TC, zip), immagini della vetrina (eroe, galleria, caso della settimana, anteprime per la
+# condivisione) e le pagine dei casi della vetrina. Nelle istanze aziendali queste parti sono comunque nascoste.
+cloud/web/esempi
+cloud/web/casi-clinici
+cloud/web/img/eroe
+cloud/web/img/galleria
+cloud/web/img/settimana
+cloud/web/img/condividi
+cloud/web/img/anteprima-caso*
+cloud/web/img/condivisione.jpg
+cloud/web/img/sfida.jpg
