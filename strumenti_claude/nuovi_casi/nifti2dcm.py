@@ -12,12 +12,18 @@ p = argparse.ArgumentParser(); p.add_argument('nii'); p.add_argument('caso'); p.
 p.add_argument('--modalita', default='CT'); p.add_argument('--descrizione', required=True); p.add_argument('--fonte', required=True)
 p.add_argument('--strato', type=int, default=1); p.add_argument('--studio'); p.add_argument('--for_', dest='for_'); p.add_argument('--numero', type=int, default=1)
 p.add_argument('--z0', type=int); p.add_argument('--z1', type=int); p.add_argument('--finestra'); p.add_argument('--studio_descr', default=''); p.add_argument('--inverti_z', action='store_true')
+p.add_argument('--mappa', action='store_true', help='mappa parametrica (es. perfusione TC): classe della --modalita, valore = pixel / --scala (RescaleSlope)')
+p.add_argument('--riduci', type=int, default=1, help='riduce la matrice nel piano di questo fattore (media a blocchi), per serie leggere')
 p.add_argument('--scala', type=float, help='RM: fattore fisso al posto del riscalamento automatico (ADC in mm²/s: 1e6 → valori in 10⁻⁶ mm²/s)')
 a = p.parse_args()
 im = nib.as_closest_canonical(nib.load(a.nii)); A = im.affine
 d = np.asarray(im.dataobj).astype(np.float32)
 # alcune collezioni hanno l'asse z dell'intestazione rovesciato rispetto all'anatomia (cuore sotto i reni): --inverti_z
 if a.inverti_z: d = d[:, :, ::-1]
+if a.riduci > 1:
+    r = a.riduci; d = d[:d.shape[0] // r * r, :d.shape[1] // r * r]
+    d = d.reshape(d.shape[0] // r, r, d.shape[1] // r, r, d.shape[2]).mean(axis=(1, 3))
+    A = A.copy(); A[:3, 3] += (r - 1) / 2 * (A[:3, 0] + A[:3, 1]); A[:3, 0] *= r; A[:3, 1] *= r
 nx, ny, nz = d.shape
 # direzioni degli assi del volume nello spazio del paziente (LPS); anche i volumi obliqui
 M = np.diag([-1.0, -1.0, 1.0]); vi, vj, vk = (M @ A[:3, 0], M @ A[:3, 1], M @ A[:3, 2])
@@ -26,12 +32,13 @@ IOP = [*(-vi / dx), *(-vj / dy)]
 z0 = a.z0 if a.z0 is not None else 0; z1 = a.z1 if a.z1 is not None else nz
 gruppi = [list(range(k, min(k + a.strato, z1))) for k in range(z0, z1, a.strato)]
 gruppi = [g for g in gruppi if len(g) == a.strato or len(gruppi) == 1][::-1]          # dalla testa ai piedi
-ct = a.modalita == 'CT'
-if not ct:
+ct = a.modalita == 'CT' and not a.mappa
+if a.mappa: scala = a.scala or 10
+elif not ct:
     alto = np.percentile(d[d > 0], 99.9) if (d > 0).any() else 1; scala = a.scala or 3000 / max(alto, 1e-6)
 out = os.path.join(a.caso, 'serie', a.cartella); os.makedirs(out, exist_ok=True)
 studio, serie, fr = a.studio or generate_uid(), generate_uid(), a.for_ or generate_uid()
-classe = '1.2.840.10008.5.1.4.1.1.2' if ct else '1.2.840.10008.5.1.4.1.1.4'
+classe = '1.2.840.10008.5.1.4.1.1.2' if a.modalita == 'CT' else '1.2.840.10008.5.1.4.1.1.4'
 files = []
 for n, g in enumerate(gruppi, 1):
     sl = d[:, :, g].mean(axis=2)
@@ -58,6 +65,7 @@ for n, g in enumerate(gruppi, 1):
     ds.PixelSpacing = [f'{dy:.6f}', f'{dx:.6f}']
     ds.BitsAllocated = 16; ds.BitsStored = 16; ds.HighBit = 15; ds.PixelRepresentation = 0
     if ct: ds.RescaleIntercept = -1024; ds.RescaleSlope = 1; ds.RescaleType = 'HU'
+    if a.mappa: ds.RescaleIntercept = 0; ds.RescaleSlope = f'{1 / scala:.10g}'; ds.RescaleType = 'US'
     if a.finestra: wc, ww = a.finestra.split(','); ds.WindowCenter = wc; ds.WindowWidth = ww
     ds.PixelData = px.tobytes()
     fn = f'img_{n:05d}.dcm'; ds.save_as(os.path.join(out, fn), enforce_file_format=True); files.append(f'serie/{a.cartella}/{fn}')

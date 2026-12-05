@@ -14,7 +14,7 @@ try {
   for (let i = 0; i < 6; i++) await p.click('#clin-eta-succ');
   const cap = await p.evaluate(() => document.querySelector('#clin-pannello figcaption').innerText);
   es(/femmina/.test(cap), 'femmina, scorrendo avanti', cap);
-  await p.click('#clin-eta-scegli'); const t = await p.evaluate(() => document.querySelector('#clin-eta-ris').innerText);
+  await p.click('#clin-eta-meta'); const t = await p.evaluate(() => document.querySelector('#clin-eta-ris').innerText);
   es(/Età ossea stimata/.test(t) && /anagrafica 10/.test(t), 'stima con il confronto con l\'età anagrafica', t);
   await p.screenshot({ path: D + '/eta-ossea.png' });
   es(!err.length, 'nessun errore JS', err.join(' | '));

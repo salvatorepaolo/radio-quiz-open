@@ -136,6 +136,9 @@ if (EN) {
     // pagina sulla qualità del software in inglese
     document.querySelectorAll('a[href="/qualita.html"]').forEach((a) => { a.href = '/qualita.en.html'; });
     document.querySelectorAll('a[href="/vetrini-aperti.html"]').forEach((a) => { a.href = '/vetrini-aperti.en.html'; });
+    // riferimenti scientifici in inglese (5/12/2026); anche i collegamenti dei pannelli, creati dopo: al clic
+    document.querySelectorAll('a[href^="/riferimenti.html"]').forEach((a) => { a.href = a.getAttribute('href').replace('/riferimenti.html', '/riferimenti.en.html'); });
+    document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="/riferimenti.html"]'); if (a) a.href = a.getAttribute('href').replace('/riferimenti.html', '/riferimenti.en.html'); }, true);
     traduciAlbero(document.body); document.title = tr(document.title) || document.title;
     new MutationObserver((ms) => {
       for (const m of ms) {

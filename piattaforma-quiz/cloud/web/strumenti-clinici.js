@@ -9,9 +9,12 @@ const CL = { spessore: 12, perf: null, anca: { modo: 'ai', punti: [], chiave: nu
 const v1 = (x, d = 1) => (x == null || !Number.isFinite(x) ? '—' : A.virgola(x, d));
 const box = () => A.$('#clin-pannello');
 function caricamento(t) { const b = A.$('#caricamento'); if (!b) return; if (t == null) { b.hidden = true; return; } b.hidden = false; b.textContent = t; }
+// 5/12/2026: collegamento ai riferimenti scientifici dello strumento (riferimenti.html)
+const RIF_CLIN = [[/Perfusione/, 'perfusione'], [/Curve/, 'surrene'], [/Anca/, 'anca'], [/Costole/, 'costole'], [/Età ossea/, 'eta-ossea']];
 function pannello(titolo, corpo) {
   const b = box(); b.hidden = false;
-  b.innerHTML = `<div class="riga eco-testa"><b>${titolo}</b><span class="spacer"></span><button class="ghost piccolo" id="clin-chiudi" title="Chiudi" aria-label="Chiudi">✕</button></div><div class="clin-corpo">${corpo}</div>`;
+  const rif = RIF_CLIN.find(([re]) => re.test(titolo))?.[1];
+  b.innerHTML = `<div class="riga eco-testa"><b>${titolo}</b><span class="spacer"></span>${rif ? `<a class="small" href="/riferimenti.html#${rif}" target="_blank" rel="noopener" title="Formule e articoli di riferimento">📚 Riferimenti</a>` : ''}<button class="ghost piccolo" id="clin-chiudi" title="Chiudi" aria-label="Chiudi">✕</button></div><div class="clin-corpo">${corpo}</div>`;
   A.$('#clin-chiudi').addEventListener('click', () => { b.hidden = true; CL.aperto = null; if (A.V.tool === 'anca') A.$('#barra-2d [data-tool="scroll"]')?.click(); });
   return b;
 }
@@ -270,7 +273,7 @@ function pannelloCurve() {
     giudizio = `<ul class="small">${TF.righe.map((r) => { const pts = C_.fasi.map((s) => { const f = r.fasi.find((x) => x.s === s); return f ? [C_.tDi(s), f.media] : null; }).filter(Boolean);
       const d = C.analizzaDinamica(pts.map((p) => p[0]), pts.map((p) => p[1])); if (!d) return '';
       return `<li><b>${A.esc(et(r))}</b>: enhancement iniziale ${v1(d.iniziale, 0)}% (${d.velocita}${C_.conTempo ? ` a ${v1(d.tFineIniziale, 0)} s` : ''}), curva di <b>tipo ${d.tipo}</b> (${d.tipo === 'I' ? 'progressiva' : d.tipo === 'II' ? 'plateau' : 'wash-out'}, ${d.variazioneTardiva >= 0 ? '+' : ''}${v1(d.variazioneTardiva, 0)}%), picco ${v1(d.piccoPerc, 0)}%${C_.conTempo ? ` a ${v1(d.ttp, 0)} s, pendenza massima ${v1(d.pendenza, 0)}%/min` : ''}</li>`; }).join('')}</ul>
-      <p class="small muted">Enhancement iniziale rispetto alla prima fase (lenta &lt; 50%, media 50-100%, rapida &gt; 100%), al punto più vicino a 2 minuti; tipo di curva dall'ultima fase rispetto a quel punto (±10%).${C_.dalNome ? ' Le immagini non hanno l\'ora di acquisizione: tempi dedotti dai nomi delle serie (arteriosa ≈ 30 s, portale ≈ 70 s se non indicato).' : C_.conTempo ? '' : ' Le immagini non hanno l\'ora di acquisizione: sull\'asse orizzontale c\'è il numero della fase, e «a 2 minuti» diventa la seconda fase.'}</p>`;
+      <p class="small muted">Enhancement iniziale rispetto alla prima fase (lenta &lt; 50%, media 50-100%, rapida &gt; 100%), al punto più vicino a 2 minuti; tipo di curva dall'ultima fase rispetto a quel punto (±10%).${C_.dalNome ? ' Le immagini non hanno l\'ora di acquisizione: tempi dedotti dai nomi delle serie (arteriosa ≈ 30 s, portale ≈ 70 s se non indicato).' : C_.conTempo ? '' : ' Le immagini non hanno l\'ora di acquisizione: sull\'asse orizzontale c\'è il numero della fase, e «a 2 minuti» diventa la prima fase dopo l\'arrivo del mezzo di contrasto (il salto di segnale più grande).'}</p>`;
   }
   pannello('📈 Curve intensità-tempo', `${curvaSvg(serie, 320, 150, C_.conTempo ? 's' : 'fase', TF.tc ? 'HU' : '')}
     ${TF.tc ? `<div class="clin-scelte small">Giudizio: ${[['nessuno', 'solo curve'], ['surrene', 'surrene'], ['fegato', 'fegato']].map(([k, n]) => `<button class="${k === C_.modo ? 'on' : ''}" data-modo="${k}">${n}</button>`).join('')}</div>` : ''}
@@ -370,11 +373,51 @@ function disegnaAnca(k, g) {
 
 // =====================================================================================================================
 // ETÀ OSSEA: atlante di confronto (radiografie del polso senza fratture, per sesso ed età)
+// età anagrafica in anni (con decimali) e sesso dall'immagine: nel client data di nascita e data dell'esame (0010,0030 e
+// 0008,0020); altrimenti l'età DICOM (0010,1010, «010Y», «030M») e il sesso (0010,0040), che restano nei casi anonimizzati
+export function datiEtaImmagine(img) {
+  const p = img?.paziente, e = img?.esame, r = { sesso: '', eta: null, fonte: '' };
+  const sx = String(p?.sesso || e?.sesso || '').toUpperCase(); if (sx === 'M' || sx === 'F') r.sesso = sx;
+  const data = (s) => (/^\d{8}$/.test(s || '') ? Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)) : null);
+  const n = data(p?.nascita), d = data(p?.esame || e?.data);
+  if (n != null && d != null && d >= n) { r.eta = Math.round((d - n) / (365.25 * 864e5) * 10) / 10; r.fonte = 'data di nascita e data dell\'esame'; return r; }
+  const m = /^(\d{1,3})([YMWD])$/i.exec(String(e?.eta || '').trim());
+  if (m) { const x = +m[1], u = m[2].toUpperCase(); r.eta = Math.round((u === 'Y' ? x : u === 'M' ? x / 12 : u === 'W' ? x / 52.18 : x / 365.25) * 10) / 10; r.fonte = 'età scritta nell\'immagine'; }
+  return r;
+}
+// stima: un riferimento (il più simile) o la media di due vicini (a metà tra i due); differenza con l'età anagrafica.
+// Giudizio indicativo: nell'età scolare una deviazione standard dell'età ossea è di circa 1 anno, quindi sotto 1 anno
+// di differenza è nella norma e oltre 2 anni è significativa (oltre 2 deviazioni standard); in mezzo va valutata.
+export function stimaEtaOssea(etaRif, etaAnagrafica) {
+  const v = etaRif.filter((x) => Number.isFinite(x)); if (!v.length) return null;
+  const stima = v.reduce((a, b) => a + b, 0) / v.length;
+  const r = { stima: Math.round(stima * 10) / 10, intervallo: v.length > 1 ? Math.abs(v[1] - v[0]) / 2 : null, diff: null, giudizio: '' };
+  if (Number.isFinite(etaAnagrafica)) {
+    r.diff = Math.round((stima - etaAnagrafica) * 10) / 10; const a = Math.abs(r.diff);
+    r.giudizio = a < 1 ? 'concordante con l\'età anagrafica' : a <= 2 ? `${r.diff > 0 ? 'avanzata' : 'ritardata'} di ${String(a).replace('.', ',')} anni: al limite, da valutare con l'atlante completo e la clinica`
+      : `${r.diff > 0 ? 'avanzata' : 'ritardata'} di ${String(a).replace('.', ',')} anni: differenza probabilmente significativa (oltre circa 2 deviazioni standard; Zhang et al. 2013)`;
+  }
+  return r;
+}
+// bibliografia mostrata nel pannello (testo, DOI): il metodo di riferimento, l'atlante usato, l'uso clinico e i limiti
+export const BIBLIO_ETA = [
+  ['Greulich W.W., Pyle S.I. Radiographic Atlas of Skeletal Development of the Hand and Wrist. 2ª ed. Stanford University Press, 1959 (metodo di riferimento, mano intera).', ''],
+  ['Nagy E. et al. A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX) for machine learning. Sci Data 2022;9:222 (immagini dell\'atlante del polso).', '10.1038/s41597-022-01328-z'],
+  ['Martin D.D. et al. The use of bone age in clinical practice – part 1. Horm Res Paediatr 2011;76:1-9 (uso clinico, metodi e limiti).', '10.1159/000329372'],
+  ['Zhang S.Y. et al. Automated determination of bone age in a modern Chinese population. ISRN Radiol 2013:874570 (deviazione standard tra età ossea di Greulich e Pyle ed età anagrafica: circa 1 anno nell\'età scolare).', '10.5402/2013/874570'],
+];
+export const METODO_ETA = 'confronto visivo con un atlante di radiografie del polso (GRAZPEDWRI-DX, bambini senza fratture), non l\'atlante di Greulich e Pyle della mano intera';
 export async function apriEtaOssea() {
   if (!CL.eta) {
     try { const r = await fetch('/atlante-eta-ossea/indice.json'); if (!r.ok) throw new Error(String(r.status)); CL.eta = { indice: await r.json(), sesso: 'M', i: 0, eta: null }; }
     catch { A.avvisoBreve('Atlante dell\'età ossea non disponibile'); return; }
   }
+  const d = datiEtaImmagine(A.P()?.img);
+  if (d.sesso) CL.eta.sesso = d.sesso;
+  if (d.eta != null) { CL.eta.eta = d.eta; CL.eta.fonteEta = d.fonte;
+    const voci = CL.eta.indice.immagini.filter((x) => x.sesso === CL.eta.sesso).sort((a, b) => a.eta - b.eta);
+    CL.eta.i = Math.max(0, voci.findIndex((x) => x.eta >= d.eta - 0.25)); }   // si parte dal riferimento dell'età anagrafica
+  CL.eta.ris = null;
   pannelloEta();
 }
 function pannelloEta() {
@@ -384,13 +427,15 @@ function pannelloEta() {
   if (E.i >= voci.length) E.i = voci.length - 1;
   const v = voci[E.i];
   pannello('✋ Età ossea: atlante di confronto', `<div class="clin-scelte"><button data-sesso="M" class="${E.sesso === 'M' ? 'on' : ''}">Maschio</button><button data-sesso="F" class="${E.sesso === 'F' ? 'on' : ''}">Femmina</button>
-      <label class="small">età anagrafica <input id="clin-eta-anni" type="number" min="0" max="19" step="0.1" value="${E.eta ?? ''}" style="width:4.5em"> anni</label></div>
+      <label class="small">età anagrafica <input id="clin-eta-anni" type="number" min="0" max="19" step="0.1" value="${E.eta ?? ''}" style="width:4.5em"> anni</label>${E.fonteEta ? ` <span class="small muted">(dalla ${A.esc(E.fonteEta)})</span>` : ''}</div>
+    <p class="clin-metodo small"><b>Metodo:</b> ${A.esc(METODO_ETA)}. Precisione limitata dal passo dell'atlante (circa 6 mesi) e dal giudizio di chi legge.</p>
     <div class="clin-atlante"><button class="ghost" id="clin-eta-prec" aria-label="Più giovane" ${E.i === 0 ? 'disabled' : ''}>◀</button>
       <figure><img src="/atlante-eta-ossea/${encodeURIComponent(v.file)}" alt="Polso di riferimento, ${v1(v.eta, 1)} anni"><figcaption class="small"><b>${v1(v.eta, 1)} anni</b> · ${E.sesso === 'M' ? 'maschio' : 'femmina'} · ${E.i + 1} / ${voci.length}</figcaption></figure>
       <button class="ghost" id="clin-eta-succ" aria-label="Più grande" ${E.i === voci.length - 1 ? 'disabled' : ''}>▶</button></div>
     <input type="range" id="clin-eta-scorri" min="0" max="${voci.length - 1}" value="${E.i}" aria-label="Età di riferimento" style="width:100%">
     <p class="small">Confronta con l'immagine del paziente: nuclei di ossificazione del carpo, epifisi distali di radio e ulna (forma, larghezza rispetto alla metafisi, fusione).</p>
-    <div class="riga"><button id="clin-eta-scegli" class="piccolo">È la più simile</button></div><div id="clin-eta-ris"></div>
+    <div class="riga"><button id="clin-eta-scegli" class="piccolo">È la più simile</button>${E.i < voci.length - 1 ? ` <button id="clin-eta-meta" class="piccolo ghost">A metà tra questa e la successiva (${A.virgola(voci[E.i + 1].eta, 1)} anni)</button>` : ''}</div><div id="clin-eta-ris"></div>
+    <details class="small"><summary>Bibliografia</summary><ol>${BIBLIO_ETA.map(([t, d]) => `<li>${A.esc(t)}${d ? ` <a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${d}</a>` : ''}</li>`).join('')}</ol></details>
     <p class="small muted">Atlante costruito con radiografie del polso senza fratture di ${A.esc(E.indice.fonte)} (${A.esc(E.indice.licenza)}): non è l'atlante di Greulich e Pyle (mano intera) e serve per allenare l'occhio.</p>`);
   box().querySelectorAll('[data-sesso]').forEach((b) => b.addEventListener('click', () => { const eta = voci[E.i]?.eta; E.sesso = b.dataset.sesso;
     const nuove = E.indice.immagini.filter((x) => x.sesso === E.sesso).sort((a, c) => a.eta - c.eta); E.i = Math.max(0, nuove.findIndex((x) => x.eta >= (eta ?? 0))); pannelloEta(); }));
@@ -398,12 +443,15 @@ function pannelloEta() {
   A.$('#clin-eta-succ').addEventListener('click', () => { E.i++; pannelloEta(); });
   A.$('#clin-eta-scorri').addEventListener('input', (e) => { E.i = +e.target.value; pannelloEta(); });
   A.$('#clin-eta-anni').addEventListener('change', (e) => { E.eta = e.target.value === '' ? null : +e.target.value; });
-  A.$('#clin-eta-scegli').addEventListener('click', () => {
-    const d = E.eta != null ? v.eta - E.eta : null;
-    const t = `Età ossea stimata per confronto con un atlante del polso: circa ${A.virgola(v.eta, 1)} anni${d != null ? ` (età anagrafica ${A.virgola(E.eta, 1)} anni: ${Math.abs(d) < 1 ? 'concordante' : d > 0 ? `avanzata di ${A.virgola(d, 1)} anni` : `ritardata di ${A.virgola(-d, 1)} anni`})` : ''}.`;
-    A.$('#clin-eta-ris').innerHTML = `<p class="small">${A.esc(t)}</p><button id="clin-eta-ref" class="piccolo">Copia nel referto</button>`;
+  const risultato = (rif) => {
+    const r = stimaEtaOssea(rif, E.eta); if (!r) return;
+    const t = `Età ossea stimata: circa ${A.virgola(r.stima, 1)} anni${r.intervallo ? ` (tra i riferimenti di ${A.virgola(rif[0], 1)} e ${A.virgola(rif[1], 1)} anni)` : ''}`
+      + `${r.diff != null ? `; età anagrafica ${A.virgola(E.eta, 1)} anni: ${r.giudizio}` : ''}. Metodo: ${METODO_ETA}.`;
+    A.$('#clin-eta-ris').innerHTML = `<p class="small"><b>${A.virgola(r.stima, 1)} anni</b>${r.diff != null ? ` · differenza ${r.diff > 0 ? '+' : ''}${A.virgola(r.diff, 1)} anni` : ''}</p><p class="small">${A.esc(t)}</p><button id="clin-eta-ref" class="piccolo">Copia nel referto</button>`;
     A.$('#clin-eta-ref').addEventListener('click', () => { A.inserisciNelReferto(t); A.avvisoBreve('Età ossea copiata nel referto'); });
-  });
+  };
+  A.$('#clin-eta-scegli').addEventListener('click', () => risultato([v.eta]));
+  A.$('#clin-eta-meta')?.addEventListener('click', () => risultato([v.eta, voci[E.i + 1].eta]));
 }
 
 // =====================================================================================================================

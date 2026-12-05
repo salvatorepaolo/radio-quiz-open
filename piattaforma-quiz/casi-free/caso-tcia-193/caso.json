@@ -85,7 +85,7 @@
    "nota": "Dopo circa 1-2 settimane l'ADC torna normale e poi aumenta (pseudo-normalizzazione); qui l'ADC è ancora basso, quindi l'infarto è acuto o subacuto recente."
   }
  ],
- "spiegazione": "Deficit neurologico improvviso: prima la TC senza mezzo di contrasto per escludere l'emorragia; poi i vasi (angio-TC) per cercare un'occlusione da trattare. La RM con diffusione è l'esame più sensibile per l'ischemia acuta: l'infarto è chiaro in DWI e scuro nella mappa ADC (diffusione ridotta per l'edema citotossico) già pochi minuti dopo l'esordio. La FLAIR diventa positiva più tardi: il «mismatch DWI-FLAIR» (DWI positiva, FLAIR normale) indica un esordio probabilmente entro 4,5 ore ed è usato negli ictus al risveglio per decidere la trombolisi (studio WAKE-UP). Nel referto: sede e territorio vascolare, estensione (ASPECTS sulla diffusione), segni di trasformazione emorragica, stato dei vasi. Più focolai corticali in un territorio fanno pensare a un'embolia (cuore, carotide). Nota: queste immagini vengono da una collezione pubblica di ricerca, già senza la teca cranica e convertite in DICOM; la storia clinica è uno scenario didattico (della paziente sono noti solo età e sesso).",
+ "spiegazione": "Deficit neurologico improvviso: prima la TC senza mezzo di contrasto per escludere l'emorragia; poi i vasi (angio-TC) per cercare un'occlusione da trattare. La RM con diffusione è l'esame più sensibile per l'ischemia acuta: l'infarto è chiaro in DWI e scuro nella mappa ADC (diffusione ridotta per l'edema citotossico) già pochi minuti dopo l'esordio. La FLAIR diventa positiva più tardi: il «mismatch DWI-FLAIR» (DWI positiva, FLAIR normale) indica un esordio probabilmente entro 4,5 ore ed è usato negli ictus al risveglio per decidere la trombolisi (studio WAKE-UP). Nel referto: sede e territorio vascolare, estensione (ASPECTS sulla diffusione), segni di trasformazione emorragica, stato dei vasi. Più focolai corticali in un territorio fanno pensare a un'embolia (cuore, carotide). In una paziente di 40 anni l'ictus è «giovanile»: oltre alla causa cardiaca (fibrillazione atriale, forame ovale pervio) va cercata una dissezione della carotide o della vertebrale (angio-TC o angio-RM del collo, T1 con soppressione del grasso). Nota: queste immagini vengono da una collezione pubblica di ricerca, già senza la teca cranica e convertite in DICOM; la storia clinica è uno scenario didattico (della paziente sono noti solo età e sesso).",
  "regola": "Ictus: DWI chiara + ADC scuro = ischemia acuta; FLAIR ancora normale = esordio probabilmente entro 4,5 ore. Avvisa subito lo stroke team.",
  "serie_iniziale": 0,
  "riquadri": 3,
@@ -118,8 +118,8 @@
    "urgente"
   ],
   "destinatari": [
-   "richiedente",
-   "neurologo"
+   "ps",
+   "richiedente"
   ],
   "parole": [
    "ischemia",

@@ -264,7 +264,7 @@ function testoCalcio() {
 function pannelloCalcio() {
   const box = A.$('#calcio-pannello'); if (!box || box.hidden) return;
   const r = riassuntoCalcio(), passo = A.CAC.lesioni[0]?.passo, img = A.P(A.V.attivo).img, gated = /cardi|coronar|calcium|score|gat/i.test(A.V.serie[A.P(A.V.attivo).sIdx]?.descrizione || '');
-  box.innerHTML = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>Calcio coronarico</b><span class="eco-breve small muted">${A.CAC.modo === 'visivo' ? `CAC-DRS ${r.vis[0]}` : `Agatston ${A.virgola(r.totale, 0)} · ${r.cat[0]}`}</span><span class="spacer"></span><button class="ghost piccolo" id="cac-chiudi" title="Chiudi">✕</button></div>
+  box.innerHTML = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>Calcio coronarico</b> <a class="small" href="/riferimenti.html#agatston" target="_blank" rel="noopener" title="Formule e articoli di riferimento">📚</a><span class="eco-breve small muted">${A.CAC.modo === 'visivo' ? `CAC-DRS ${r.vis[0]}` : `Agatston ${A.virgola(r.totale, 0)} · ${r.cat[0]}`}</span><span class="spacer"></span><button class="ghost piccolo" id="cac-chiudi" title="Chiudi">✕</button></div>
     <div class="cac-modi"><button type="button" class="${A.CAC.modo === 'agatston' ? 'on' : ''}" data-cac-modo="agatston">Agatston (clic)</button><button type="button" class="${A.CAC.modo === 'visivo' ? 'on' : ''}" data-cac-modo="visivo">Visiva (TC torace)</button></div>
     ${A.CAC.modo === 'agatston' ? `<p class="small muted">Scegli l'arteria, poi clicca su ogni calcificazione (sopra 130 HU): la piattaforma la segue nelle immagini vicine. ${img && !gated ? 'Su una TC del torace non sincronizzata con l\'ECG il punteggio è una stima: le linee guida suggeriscono di riportare anche la categoria visiva.' : ''}</p>
       <div class="cac-vasi">${VASI_CAC.map(([v, nome, col]) => `<button type="button" data-cac-vaso="${v}" class="${A.CAC.vaso === v ? 'on' : ''}" style="--c:${col}" title="${nome}">${v}</button>`).join('')}</div>
@@ -334,7 +334,7 @@ async function geoNoduli(cart) {
 function pannelloConfrontoIA() {
   const box = A.$('#cfia-pannello'), d = A.CFIA.dati; if (!box || !d) return;
   box.hidden = false;
-  const testa = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>🤖 Confronto IA con il precedente</b><span class="spacer"></span><button type="button" class="ghost piccolo" id="cfia-chiudi" aria-label="Chiudi">✕</button></div>`;
+  const testa = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>🤖 Confronto IA con il precedente</b> <a class="small" href="/riferimenti.html#tempo-raddoppio" target="_blank" rel="noopener" title="Formule e articoli di riferimento">📚</a><span class="spacer"></span><button type="button" class="ghost piccolo" id="cfia-chiudi" aria-label="Chiudi">✕</button></div>`;
   if (!A.repertiIAConsentiti()) { box.innerHTML = testa + '<p class="small muted">Il confronto automatico con il precedente si vede dopo la risposta: prima prova da solo a confrontare i due esami.</p>'; legaPannelloCfia(box); return; }
   const mesi = d.intervallo_giorni ? Math.round(d.intervallo_giorni / 30.44) : null, al = d.allineamento || {};
   const LR = (x) => (x ? `<span class="cfia-lr lr-${String(x).toLowerCase()}">${A.esc(x)}</span>` : '<span class="muted small">da valutare</span>');
@@ -359,7 +359,7 @@ function pannelloConfrontoIA() {
 function legaPannelloCfia(box) {
   A.$('#cfia-chiudi').onclick = () => { box.hidden = true; };
   box.querySelector('.eco-testa').onpointerdown = (e) => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, a')) return;
     const r0 = box.getBoundingClientRect(), dx = e.clientX - r0.left, dy = e.clientY - r0.top;
     const muovi = (ev) => { Object.assign(box.style, { left: Math.max(0, Math.min(innerWidth - r0.width, ev.clientX - dx)) + 'px', top: Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy)) + 'px', bottom: 'auto' }); };
     const fine = () => { removeEventListener('pointermove', muovi); removeEventListener('pointerup', fine); };
@@ -417,7 +417,7 @@ function pannelloAssistito() {
     ? `<tr class="muted"><td>${i + 1}</td><td colspan="${tor ? 5 : 4}">non ritrovata nell'altro esame: apri «Segui nel tempo» dalla lista dei volumi e misurala a mano</td><td><button type="button" class="ghost piccolo" data-cfia-via="${i}">✕</button></td></tr>`
     : `<tr><td>${i + 1}</td><td>${mmV(d.prec.diam)} → <b>${mmV(d.att.diam)}</b>${d.ok.some((p) => p.stato === 'da verificare') ? ' <span class="muted small" title="ritrovata con poca sicurezza: controlla">(da verificare)</span>' : ''}</td><td>${pct(d.dv)}</td><td>${d.vdt ? `${d.vdt} gg${d.vdt < 400 ? ' <b title="Sotto 400 giorni: crescita sospetta">!</b>' : ''}` : '—'}</td><td>${and(d)}</td>${tor ? `<td>${lungRadsCrescita(d) ? `<span class="cfia-lr lr-${lungRadsCrescita(d).toLowerCase()}">${lungRadsCrescita(d)}</span>` : '<span class="muted small">da valutare</span>'}</td>` : ''}<td><button type="button" class="ghost piccolo" data-cfia-vai="${i}">vai</button> <button type="button" class="ghost piccolo" data-cfia-via="${i}" title="Togli dal confronto">✕</button></td></tr>`).join('');
   const rc = sommaRecist(L.map(({ d }) => d).filter((d) => d.att && d.prec));
-  box.innerHTML = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>🤖 Confronto con l'esame precedente</b><span class="spacer"></span><button type="button" class="ghost piccolo" id="cfia-chiudi" aria-label="Chiudi">✕</button></div>
+  box.innerHTML = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>🤖 Confronto con l'esame precedente</b> <a class="small" href="/riferimenti.html#tempo-raddoppio" target="_blank" rel="noopener" title="Formule e articoli di riferimento">📚</a><span class="spacer"></span><button type="button" class="ghost piccolo" id="cfia-chiudi" aria-label="Chiudi">✕</button></div>
     <p class="small">Clicca <b>＋ Aggiungi lesione</b>, poi clicca la lesione (nodulo, massa, linfonodo) nell'<b>esame attuale</b>: il programma ne misura il volume, la ritrova negli altri esami (allineamento automatico) e la misura anche lì. Ripeti per ogni lesione.</p>
     <p><button type="button" class="primary piccolo" id="cfia-aggiungi"${A.CFIA.attesa ? ' disabled' : ''}>${A.CFIA.attesa ? 'Clicca la lesione nell\'immagine…' : '＋ Aggiungi lesione'}</button></p>
     ${L.length ? `<table class="tab eco-tab cfia-tab"><thead><tr><th>#</th><th>Diametro</th><th>Volume</th><th>VDT</th><th>Andamento</th>${tor ? '<th>Lung-RADS</th>' : ''}<th></th></tr></thead><tbody>${righe}</tbody></table>` : ''}
@@ -565,7 +565,7 @@ function pannelloEco() {
   const ris = risultatiEco();
   const breve = A.ECO.semi ? `clic ${A.ECO.semiPunti.length + 1}/3: ${SEMI_AIUTO[A.ECO.semiPunti.length]}` : A.ECO.punti.length ? `${A.ECO.punti.length} punti` : ris.fe != null ? `FE ${A.virgola(ris.fe, 0)}%` : '';
   box.classList.toggle('ridotto', !!A.ECO.ridotto);
-  box.innerHTML = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>❤ Misure cardiache</b><span class="eco-breve small muted">${A.esc(breve)}</span><span class="spacer"></span><button class="ghost piccolo" id="eco-riduci" title="${A.ECO.ridotto ? 'Mostra il pannello' : 'Riduci il pannello (lascia vedere l\'immagine)'}">${A.ECO.ridotto ? '▴' : '▾'}</button><button class="ghost piccolo" id="eco-chiudi" title="Chiudi">✕</button></div>
+  box.innerHTML = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>❤ Misure cardiache</b> <a class="small" href="/riferimenti.html#eco" target="_blank" rel="noopener" title="Formule e articoli di riferimento">📚</a><span class="eco-breve small muted">${A.esc(breve)}</span><span class="spacer"></span><button class="ghost piccolo" id="eco-riduci" title="${A.ECO.ridotto ? 'Mostra il pannello' : 'Riduci il pannello (lascia vedere l\'immagine)'}">${A.ECO.ridotto ? '▴' : '▾'}</button><button class="ghost piccolo" id="eco-chiudi" title="Chiudi">✕</button></div>
     ${cal ? '' : '<p class="avviso small">Questa immagine non ha la calibrazione dell\'ecografo: aree e volumi non sono in millimetri.</p>'}
     <div class="eco-scelte"><select id="eco-vista">${Object.entries(VISTE_ECO).map(([k, n]) => `<option value="${k}"${k === A.ECO.vista ? ' selected' : ''}>${n}</option>`).join('')}</select>
       <span class="eco-fase"><button class="${A.ECO.fase === 'd' ? 'on' : ''}" data-fase="d">Fine diastole</button><button class="${A.ECO.fase === 's' ? 'on' : ''}" data-fase="s">Fine sistole</button></span></div>
@@ -580,7 +580,7 @@ function pannelloEco() {
   A.$('#eco-chiudi').onclick = () => { box.hidden = true; A.scegliStrumento('wl'); };
   // il pannello si sposta trascinando l'intestazione (resta dove lo si lascia)
   box.querySelector('.eco-testa').onpointerdown = (e) => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, a')) return;
     const r0 = box.getBoundingClientRect(), dx = e.clientX - r0.left, dy = e.clientY - r0.top;
     const muovi = (ev) => { const x = Math.max(0, Math.min(innerWidth - r0.width, ev.clientX - dx)), y = Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy));
       Object.assign(box.style, { left: x + 'px', top: y + 'px', bottom: 'auto' }); };

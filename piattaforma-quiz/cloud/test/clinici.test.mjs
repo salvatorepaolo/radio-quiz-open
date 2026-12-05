@@ -156,6 +156,9 @@ test('dinamica RM: tipo III rapido, tipo I lento; surrene; fegato rispetto al pa
   const a = C.analizzaDinamica(t, III), b = C.analizzaDinamica(t, I);
   assert.equal(a.tipo, 'III'); assert.equal(a.velocita, 'rapida'); assert.equal(a.ttp, 120);
   assert.equal(b.tipo, 'I'); assert.equal(b.velocita, 'lenta');
+  // fasi senza ora (numero della fase), primo tempo della dinamica ancora senza mdc (caso 055): tipo III, rapido
+  const n055 = C.analizzaDinamica([0, 1, 2, 3, 4, 5, 6], [107, 130, 337, 298, 252, 217, 192]);
+  assert.equal(n055.tipo, 'III'); assert.equal(n055.velocita, 'rapida'); assert.equal(n055.tFineIniziale, 2);
   assert.match(C.washoutSurrene({ basale: 5, portale: 80, tardiva: 40 }).giudizio, /lipidi/);
   const ad = C.washoutSurrene({ basale: 25, portale: 95, tardiva: 40 }); assert.ok(Math.abs(ad.assoluto - 78.6) < 0.1 && ad.adenoma);
   const no = C.washoutSurrene({ basale: 35, portale: 100, tardiva: 85 }); assert.equal(no.adenoma, false);
@@ -201,4 +204,22 @@ test('endoscopia: percorso a passo costante e centratura nel lume', () => {
   const valore = (q) => (Math.hypot(q[0] - 20, q[1] - 10) < 8 ? -900 : 40);
   const c = C.centraNelLume(valore, [15, 13, 0], { raggio: 8, passo: 1 });
   assert.ok(Math.hypot(c.punto[0] - 20, c.punto[1] - 10) < 1.6, JSON.stringify(c));
+});
+
+// ---------------------------------------------------------------- età ossea: dati dall'immagine e stima con l'atlante
+test('età ossea: età anagrafica dal DICOM e stima tra due riferimenti', async () => {
+  const S = await import('../web/strumenti-clinici.js');
+  // client: data di nascita e data dell'esame
+  let d = S.datiEtaImmagine({ paziente: { nascita: '20150310', esame: '20260310', sesso: 'F' }, esame: {} });
+  assert.equal(d.sesso, 'F'); assert.ok(Math.abs(d.eta - 11) < 0.05); assert.match(d.fonte, /nascita/);
+  // casi anonimizzati: età DICOM «009Y» o «030M»
+  d = S.datiEtaImmagine({ esame: { eta: '009Y', sesso: 'M' } }); assert.equal(d.eta, 9); assert.equal(d.sesso, 'M');
+  assert.equal(S.datiEtaImmagine({ esame: { eta: '030M' } }).eta, 2.5);
+  assert.equal(S.datiEtaImmagine({ esame: {} }).eta, null);
+  // una scelta: concordante; due riferimenti: la media; differenze grandi: significative
+  assert.match(S.stimaEtaOssea([10], 10.4).giudizio, /concordante/);
+  const r = S.stimaEtaOssea([12, 13], 10); assert.equal(r.stima, 12.5); assert.equal(r.intervallo, 0.5); assert.equal(r.diff, 2.5); assert.match(r.giudizio, /avanzata.*significativa/);
+  assert.match(S.stimaEtaOssea([8], 9.5).giudizio, /ritardata.*al limite/);
+  assert.equal(S.stimaEtaOssea([NaN], 9), null);
+  assert.ok(S.BIBLIO_ETA.length >= 3 && S.METODO_ETA.includes('Greulich'));
 });

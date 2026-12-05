@@ -347,6 +347,10 @@ export function analizzaDinamica(t, s) {
   let ip = 0; for (let i = 1; i < n; i++) if (s[i] > s[ip]) ip = i;
   // valore iniziale: il punto più vicino a 2 minuti dal primo (o il picco se arriva prima)
   let i2 = 1; for (let i = 1; i < n; i++) if (Math.abs(t[i] - t0 - 120) < Math.abs(t[i2] - t0 - 120)) i2 = i;
+  // senza ora di acquisizione t è il numero della fase (0, 1, 2…): il punto «a 2 minuti» è la prima fase dopo l'arrivo
+  // del mdc, cioè quella con il salto di segnale più grande (5/12/2026: prima si prendeva l'ultima fase, la più vicina a
+  // «120», e la curva risultava sempre di tipo II; anche quando il primo tempo della dinamica è ancora senza mdc)
+  if (t.every((v, i) => v === t0 + i)) { i2 = 1; for (let i = 2; i < n; i++) if (s[i] - s[i - 1] > s[i2] - s[i2 - 1]) i2 = i; }
   const iniz = rel[i2], fine = rel[n - 1], vs = s[i2] ? ((s[n - 1] - s[i2]) / Math.abs(s[i2])) * 100 : 0;
   let pend = 0; for (let i = 1; i < n; i++) { const d = (rel[i] - rel[i - 1]) / Math.max(1e-6, (t[i] - t[i - 1]) / 60); if (d > pend) pend = d; }
   return { ttp: t[ip] - t0, piccoPerc: rel[ip], iniziale: iniz, velocita: iniz < 50 ? 'lenta' : iniz <= 100 ? 'media' : 'rapida',

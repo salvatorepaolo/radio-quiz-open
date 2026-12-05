@@ -1,6 +1,6 @@
 // Piattaforma quiz di radiologia - visualizzatore DICOM + quiz a scelta multipla
 // Librerie open source: dicomParser (MIT), jpeg-lossless-decoder-js (MIT)
-import { tr as trLingua } from './i18n.js';   // lingua (italiano / inglese): prima di tutto il resto
+import { tr as trLingua, EN as IN_INGLESE } from './i18n.js';   // lingua (italiano / inglese): prima di tutto il resto
 import { SOP_VETRINO } from './vetrini-sop.js';
 import { TS_DEFLATE, sgonfiaDeflate, TS_LOSSLESS, TS_NATIVI, isAB, isBlob, TS_RLE, TS_CODEC, NOMI_TS, CODEC, CODEC_FILE, caricaCodec, decodificaCodec, TS_VISTI, assicuraCodec, decodificaRLE, frameIncapsulato, FG, fgFloat, DS_CACHE, FILE_CACHE, daFile, bufDi, slopeDi, interDi, latoParete, riquadroTessuto, finestraRX, contrastoLocale, decodificaDicom, impostaPaziente, VIDEO_CACHE, TS_VIDEO } from './decodifica.js';
 // Moduli usati da pochi (anonimizzazione, analisi, eco, RM cardiaca, T2*, referto IA): scaricati la prima volta che servono (1.272).
@@ -1019,23 +1019,29 @@ function testoOre(h) {
   if (h < 0.05) return 'T0';
   if (h < 1) return `+${Math.round(h * 60)} min`;
   const g = Math.floor(h / 24), o = Math.round(h - g * 24);
-  return g ? `+${g} g${o ? ` ${o} h` : ''}` : `+${o} h`;
+  return g ? `+${g} ${IN_INGLESE ? 'd' : 'g'}${o ? ` ${o} h` : ''}` : `+${o} h`;
 }
-const testoEta = (e) => (e == null ? '' : e >= 90 ? '90+ anni' : `${e} ${e === 1 ? 'anno' : 'anni'}`);
+const testoEta = (e) => (e == null ? '' : IN_INGLESE ? (e >= 90 ? '90+ years' : `${e} ${e === 1 ? 'year' : 'years'}`)
+  : e >= 90 ? '90+ anni' : `${e} ${e === 1 ? 'anno' : 'anni'}`);
+// data «mag 2003» degli esami: in inglese il mese in inglese (5/12/2026)
+const MESI_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dataInLingua = (d) => { if (!IN_INGLESE || !d) return d; const m = /^([a-z]{3}) (\d{4})$/.exec(d); const i = m ? MESI_IT.indexOf(m[1]) : -1; return i >= 0 ? `${MESI_EN[i]} ${m[2]}` : d; };
 // 1.246: nei casi della piattaforma la data è quella spostata dall'anonimizzazione («dic 1982» confondeva): non si mostra.
 // Con più esami dello stesso distretto si indica solo quanto prima dell'ultimo («14 mesi prima»). Nel client resta la data vera.
 function dataStudioVisibile(st, stessi) {
-  if (CLIENT) return st.data;
+  if (CLIENT) return dataInLingua(st.data);
   if (st.ore != null || stessi.length < 2) return '';
   const ultimo = stessi[stessi.length - 1], a = mesiDa(st.data), b = mesiDa(ultimo.data);
   if (st === ultimo || a == null || b == null || b <= a) return '';
-  const m = b - a; return m < 24 ? `${m} ${m === 1 ? 'mese' : 'mesi'} prima` : `${Math.round(m / 12)} anni prima`;
+  const m = b - a;
+  if (IN_INGLESE) return m < 24 ? `${m} ${m === 1 ? 'month' : 'months'} earlier` : `${Math.round(m / 12)} years earlier`;
+  return m < 24 ? `${m} ${m === 1 ? 'mese' : 'mesi'} prima` : `${Math.round(m / 12)} anni prima`;
 }
 function etichettaStudio(id) {
   const st = V.studi.find((x) => x.id === id);
   if (!st) return '';
   const stessi = V.studi.filter((x) => x.regione === st.regione), regioni = new Set(V.studi.map((x) => x.regione)).size;
-  const tipo = stessi.length === 1 ? (regioni > 1 ? '' : 'Esame') : st === stessi[stessi.length - 1] ? 'Attuale' : 'Pregresso';
+  const tipo = trLingua(stessi.length === 1 ? (regioni > 1 ? '' : 'Esame') : st === stessi[stessi.length - 1] ? 'Attuale' : 'Pregresso');
   // con molti controlli: numero d'ordine (1 = il più vecchio) e intervallo dal primo esame, se noto
   const ord = stessi.length > 2 ? `${stessi.indexOf(st) + 1}/${stessi.length}` : '';
   return [regioni > 1 ? st.regione : '', [tipo, ord].filter(Boolean).join(' '), testoOre(st.ore), dataStudioVisibile(st, stessi), stessi.some((x) => x.eta !== st.eta) ? testoEta(st.eta) : (st === stessi[stessi.length - 1] || stessi.length === 1 ? testoEta(st.eta) : '')].filter(Boolean).join(' · ');
@@ -4314,7 +4320,7 @@ function pannelloT2s() {
   const r = T2SS.ris, p = P(V.attivo), org = r ? T2SS.organo : organoT2sDi(p);
   const riga = (n, m) => (m ? `<tr><td>${n}</td><td><b>${msT2s(m.t2)}</b></td><td>${Number.isFinite(m.r2star) ? Math.round(m.r2star) : '—'} s⁻¹</td><td>${virgola(m.r2, 3)}</td></tr>` : '');
   box.classList.toggle('ridotto', !!T2SS.ridotto);
-  box.innerHTML = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>T2* · ferro</b><span class="eco-breve small muted">${r ? esc(msT2s(r.principale.t2)) : ''}</span><span class="spacer"></span><button class="ghost piccolo" id="t2s-riduci">${T2SS.ridotto ? '▴' : '▾'}</button><button class="ghost piccolo" id="t2s-chiudi" title="Chiudi">✕</button></div>
+  box.innerHTML = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>T2* · ferro</b> <a class="small" href="/riferimenti.html#t2star" target="_blank" rel="noopener" title="Formule e articoli di riferimento">📚</a><span class="eco-breve small muted">${r ? esc(msT2s(r.principale.t2)) : ''}</span><span class="spacer"></span><button class="ghost piccolo" id="t2s-riduci">${T2SS.ridotto ? '▴' : '▾'}</button><button class="ghost piccolo" id="t2s-chiudi" title="Chiudi">✕</button></div>
     <div class="eco-scelte"><select id="t2s-organo"><option value="cuore"${org === 'cuore' ? ' selected' : ''}>Cuore (setto interventricolare)</option><option value="fegato"${org === 'fegato' ? ' selected' : ''}>Fegato</option></select></div>
     <p class="small muted">${org === 'cuore' ? 'Apri la fetta medio-ventricolare in asse corto e disegna una ROI a tutto spessore nel setto, lontano dalle vene e dai bordi con il sangue.' : 'Apri una fetta del fegato e disegna una ROI ampia nel parenchima, lontano dai vasi e dai bordi.'} La ROI si riporta su tutti gli echi della stessa fetta.</p>
     ${T2SS.lavoro ? '<p class="small">Calcolo sugli echi…</p>' : ''}${T2SS.errore ? `<p class="small avviso">${esc(T2SS.errore)}</p>` : ''}
@@ -4329,7 +4335,7 @@ function pannelloT2s() {
   $('#t2s-organo').onchange = (e) => { const si = r ? T2SS.sIdx : P(V.attivo)?.sIdx; if (si != null) T2SS.manuale[si] = e.target.value; T2SS.organo = e.target.value; if (T2SS.ris) T2SS.ris = modT2s.m.analizza(T2SS.ris.te, T2SS.ris.s, T2SS.organo); pannelloT2s(); };
   $('#t2s-referto')?.addEventListener('click', () => { if (inserisciNelReferto(fraseT2s(T2SS.ris) + '.')) avvisoBreve('Misura T2* inserita nel referto'); else avvisoBreve('Apri il referto per inserire la misura.'); });
   box.querySelector('.eco-testa').onpointerdown = (e) => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button, a')) return;
     const r0 = box.getBoundingClientRect(), dx = e.clientX - r0.left, dy = e.clientY - r0.top;
     const muovi = (ev) => (T2SS.spostato = true, Object.assign(box.style, { left: Math.max(0, Math.min(innerWidth - r0.width, ev.clientX - dx)) + 'px', top: Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy)) + 'px', bottom: 'auto' }));
     const fine = () => { removeEventListener('pointermove', muovi); removeEventListener('pointerup', fine); };
@@ -9286,6 +9292,10 @@ const IA_NOMI = { spleen: 'milza', kidney: 'rene', gallbladder: 'colecisti', liv
 function nomeIA(n) {
   if (AE.eAtlanteEncefalo(n)) return AE.nomeStruttura(n);
   let m; if ((m = n.match(/^vertebrae_([A-Z]\d+)$/))) return `vertebra ${m[1]}`;
+  if (IN_INGLESE) {   // in inglese: il nome della struttura di TotalSegmentator, leggibile (5/12/2026)
+    if ((m = n.match(/^rib_(left|right)_(\d+)$/))) return `${m[1]} rib ${m[2]}`;
+    const l = n.match(/_(left|right)$/); return (l ? l[1] + ' ' : '') + n.replace(/_(left|right)$/, '').replace(/^iliac_vena$/, 'iliac_vein').replace(/_/g, ' ');
+  }
   if ((m = n.match(/^rib_(left|right)_(\d+)$/))) return `${m[2]}ª costa ${m[1] === 'left' ? 'sin.' : 'dx'}`;
   const lato = /_left$/.test(n) ? ' sin.' : /_right$/.test(n) ? ' dx' : ''; const b = n.replace(/_(left|right)$/, '');
   return (IA_NOMI[b] || b.replace(/_/g, ' ')) + lato;
@@ -10611,6 +10621,7 @@ async function clientRicevi(m) {
 function etaLeggibile(v) {
   const m = /^(\d{1,3})([YMWD])$/i.exec(v || ''); if (!m) return '';
   const x = +m[1], u = m[2].toUpperCase();
+  if (IN_INGLESE) return u === 'Y' ? `${x} years` : u === 'M' ? `${x} ${x === 1 ? 'month' : 'months'}` : u === 'W' ? `${x} ${x === 1 ? 'week' : 'weeks'}` : `${x} ${x === 1 ? 'day' : 'days'}`;
   return u === 'Y' ? `${x} anni` : u === 'M' ? `${x} ${x === 1 ? 'mese' : 'mesi'}` : u === 'W' ? `${x} ${x === 1 ? 'settimana' : 'settimane'}` : `${x} ${x === 1 ? 'giorno' : 'giorni'}`;
 }
 function righeEsame(img, gia = '', largo = true) {
@@ -10629,7 +10640,7 @@ function righeEsame(img, gia = '', largo = true) {
   const t = img.modalita === 'CT' ? [e.kv ? `${v(e.kv)} kV` : '', e.mas ? `${v(e.mas)} mAs` : e.ma ? `${v(e.ma)} mA` : '', e.ctdi ? `CTDIvol ${v(e.ctdi, 1)} mGy` : '']
     : img.modalita === 'MR' ? [e.tesla ? `${v(e.tesla, 1)} T` : '', e.tr ? `TR ${v(e.tr)}` : '', img.te != null ? `TE ${v(img.te, img.te < 10 ? 1 : 0)}` : '', e.ti ? `TI ${v(e.ti)}` : '', e.flip ? `${v(e.flip)}°` : '']
     : ['CR', 'DX', 'MG', 'RF', 'XA'].includes(img.modalita) ? [e.kv ? `${v(e.kv)} kV` : '', e.mas ? `${v(e.mas, 1)} mAs` : ''] : [];
-  if (e.mdc) t.push(/^(contrast[oe]?|yes|si|sì|c\+?|\+c|iv|mdc|y|applied|given|ce)$/i.test(e.mdc) ? 'con mdc' : /^(no|none|nessuno|n|-)$/i.test(e.mdc) ? '' : `mdc: ${e.mdc}`);
+  if (e.mdc) t.push(/^(contrast[oe]?|yes|si|sì|c\+?|\+c|iv|mdc|y|applied|given|ce)$/i.test(e.mdc) ? (IN_INGLESE ? 'with contrast' : 'con mdc') : /^(no|none|nessuno|n|-)$/i.test(e.mdc) ? '' : `${IN_INGLESE ? 'contrast' : 'mdc'}: ${e.mdc}`);
   const t2 = t.filter(Boolean); if (t2.length) r.push(t2.join(' · '));
   const app = [e.produttore, e.modello].filter(Boolean).join(' ');
   if (app) r.push(app);
@@ -10642,7 +10653,7 @@ const pazTabAttivi = () => { try { return localStorage.getItem('rq-cl-paz-tab') 
 function rigaPazienteBreve(d) {
   if (!d) return '';
   const eta = (() => { const n = /^\d{8}$/.test(d.nascita || '') ? d.nascita : null, e = /^\d{8}$/.test(d.esame || '') ? d.esame : null; if (!n || !e) return '';
-    let a = +e.slice(0, 4) - +n.slice(0, 4); if (e.slice(4) < n.slice(4)) a--; return a >= 0 && a < 130 ? `${a} anni` : ''; })();
+    let a = +e.slice(0, 4) - +n.slice(0, 4); if (e.slice(4) < n.slice(4)) a--; return a >= 0 && a < 130 ? `${a} ${IN_INGLESE ? 'years' : 'anni'}` : ''; })();
   return [d.nome, d.nascita ? `${dataLeggibile(d.nascita)}${eta ? ` (${eta})` : ''}` : '', d.sesso].filter(Boolean).join(' · ');   // il codice del paziente non serve sulla linguetta
 }
 // sulla linguetta di ogni esame (sopra l'elenco delle serie): nome, data di nascita con l'età all'esame, sesso, codice

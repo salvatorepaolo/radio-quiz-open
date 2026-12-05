@@ -57,7 +57,7 @@
    "nota": "È la cisti epidermoide (molto chiara in diffusione). Qui la massa si impregna."
   },
   {
-   "testo": "Schwannoma vestibolare (neurinoma dell'acustico) destro di grandi dimensioni, che comprime il tronco: valutazione neurochirurgica e radiochirurgica",
+   "testo": "Schwannoma vestibolare (neurinoma dell'acustico) destro voluminoso, a contatto con il tronco: valutazione per radiochirurgia o intervento",
    "corretta": true,
    "tipo": "principale",
    "sezione": 1,
@@ -135,5 +135,9 @@
   "url": "https://doi.org/10.7937/TCIA.9YTJ-5Q73",
   "citazione": "Shapey J., Kujawa A., Dorent R. et al. (2021). Segmentation of vestibular schwannoma from MRI, an open annotated dataset and baseline algorithm. Scientific Data 8:286. Dati: The Cancer Imaging Archive, doi:10.7937/TCIA.9YTJ-5Q73."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per la lacuna del Programma «Ipoacusia e angolo ponto-cerebellare», da TCIA Vestibular-Schwannoma-SEG (CC BY 4.0), paziente VS-SEG-010 (uomo di 70 anni, Siemens Avanto 1,5 T; T1 3D dopo gadolinio e T2 CISS). Da confermare: lato destro, dimensioni (stimate a occhio circa 2,5-3 cm), componente nel condotto uditivo, compressione del ponte e del peduncolo cerebellare medio, grado di Koos, assenza di idrocefalo. La storia clinica è inventata (scenario didattico). La collezione fornisce anche la segmentazione del tumore (RTSTRUCT), non usata."
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per la lacuna del Programma «Ipoacusia e angolo ponto-cerebellare», da TCIA Vestibular-Schwannoma-SEG (CC BY 4.0), paziente VS-SEG-010 (uomo di 70 anni, Siemens Avanto 1,5 T; T1 3D dopo gadolinio e T2 CISS). Da confermare: lato destro, dimensioni (stimate a occhio circa 2,5-3 cm), componente nel condotto uditivo, compressione del ponte e del peduncolo cerebellare medio, grado di Koos, assenza di idrocefalo. La storia clinica è inventata (scenario didattico). La collezione fornisce anche la segmentazione del tumore (RTSTRUCT), non usata.",
+ "esito_clinico": {
+  "tipo": "intervento",
+  "testo": "Le immagini della collezione sono state acquisite per pianificare la radiochirurgia con Gamma Knife: tutti i pazienti della collezione sono stati trattati così (National Hospital for Neurology and Neurosurgery, Londra)."
+ }
 }

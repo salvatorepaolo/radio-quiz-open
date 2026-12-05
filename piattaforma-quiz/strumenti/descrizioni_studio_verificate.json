@@ -81,6 +81,8 @@
   "Ecografia mammaria",
   "Ecografia ostetrica",
   "RM encefalo",
-  "RX torace"
+  "RX torace",
+  "Ecografia addome",
+  "TC encefalo"
  ]
 }
