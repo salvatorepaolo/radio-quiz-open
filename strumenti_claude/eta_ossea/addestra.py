@@ -3,7 +3,7 @@
 # radio-quiz sul dataset RSNA Pediatric Bone Age (Halabi et al., Radiology 2019), che usa le età ossee di Greulich e Pyle.
 # Differenze da Deeplasia: niente maschera della mano (deve girare nel browser), EfficientNet-B0 invece di B4, 512 px.
 # Uso: python addestra.py <cartella di prepara.py> <uscita> [epoche]   (LAVORATORI, RIPRENDI=<.pt>, LR nell'ambiente)
-# Copia di lavoro su Z Slim (5/12 sera: il disco Caloggero si era scollegato); l'originale è in strumenti_claude/eta_ossea.
+# Copia di lavoro su Disco_dati/_eta_ossea (prima su Z Slim); l'originale è in strumenti_claude/eta_ossea.
 import sys, os, csv, time, math, random, numpy as np, torch, torch.nn as nn, torchvision
 from PIL import Image
 D, O = sys.argv[1], sys.argv[2]; EP = int(sys.argv[3]) if len(sys.argv) > 3 else 30; os.makedirs(O, exist_ok=True)
@@ -70,4 +70,5 @@ if __name__ == '__main__':
             if b_ % 100 == 99: print(f'  lotto {b_ + 1} · {n / (time.time() - t0):.1f} immagini/s · perdita {tot / n * SD:.1f} mesi', flush=True)
         mae = valuta(); print(f'epoca {ep + 1}/{EP} perdita {tot / n * SD:.2f} mesi · errore medio sulle 1000 di scelta {mae:.2f} mesi · {time.time() - t0:.0f} s', flush=True)
         if mae < best: best = mae; torch.save({'stato': net.state_dict(), 'mu': MU, 'sd': SD, 'mae': mae, 'epoca': ep + 1}, f'{O}/migliore.pt')
+        torch.save({'stato': net.state_dict(), 'mu': MU, 'sd': SD, 'mae': mae, 'epoca': ep + 1}, f'{O}/ultimo.pt')   # per riprendere dopo un'interruzione
     print('FINE migliore', best)

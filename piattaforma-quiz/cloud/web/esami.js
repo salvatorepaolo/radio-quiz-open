@@ -4,10 +4,10 @@
 // Si carica solo quando serve (app.js, caricaEsami): chi non lo usa non lo scarica. Niente import './app.js'.
 let A = null;
 export const collega = (p) => { A = p; };
-export const NOMI_APP = ["$","ADMIN","CLOUD","ELENCO","ESAME_MIN","ESAME_N","ESAMI_MIEI","GIOCO","LIVELLI_ESAME","PERCORSI","PERCORSI_FISSI","SOGLIA_SUPERATO","UTENTE","V","apriAttestatoEsame","areaDi","avvisoBreve","caricaPercorsi","caricaSfide","cercaTesto","corrisponde","corrispondeCorpo","corrispondeDiff","cronoEsame","eVetrini","elencoProfilo","esameDelCaso","esc","filtroArea","filtroCorpo","filtroDiff","filtroDistretto","filtroMetodica","filtroOrigine","getJSON","leggiProtocollo","leggiSessione","metodicaDi","mmss","nomeParte","origineBase","origineDi","postJSON","qs1","qsAll","scriviSessione","statProtocollo","storicoEsami"];
+export const NOMI_APP = ["$","ADMIN","CLOUD","ELENCO","ESAME_MIN","ESAME_N","ESAMI_MIEI","GIOCO","LIVELLI_ESAME","PERCORSI","PERCORSI_FISSI","SOGLIA_SUPERATO","UTENTE","V","apriAttestatoEsame","areaDi","avvisoBreve","caricaPercorsi","caricaSfide","cercaTesto","corrisponde","corrispondeCorpo","corrispondeDiff","cronoEsame","eScreening","eVetrini","elencoProfilo","esameDelCaso","esc","filtroArea","filtroCorpo","filtroDiff","filtroDistretto","filtroMetodica","filtroOrigine","getJSON","leggiProtocollo","leggiSessione","metodicaDi","mmss","nomeParte","origineBase","origineDi","postJSON","qs1","qsAll","scriviSessione","statProtocollo","storicoEsami"];
 
 function casiFiltrati() {
-  return A.ELENCO.filter((c) => c.visibile !== false && !A.eVetrini(c) && A.origineDi(c) === A.filtroOrigine && A.corrisponde(c) && A.corrispondeDiff(c)
+  return A.ELENCO.filter((c) => c.visibile !== false && !A.eVetrini(c) && !A.eScreening(c) && A.origineDi(c) === A.filtroOrigine && A.corrisponde(c) && A.corrispondeDiff(c)
     && (A.filtroArea === 'Tutte' || A.areaDi(c) === A.filtroArea) && (A.filtroMetodica === 'Tutte' || A.metodicaDi(c) === A.filtroMetodica) && A.corrispondeCorpo(c));
 }
 // turno di guardia simulato: casi urgenti misti dai percorsi delle urgenze, tempo complessivo, solo referto
@@ -18,7 +18,7 @@ let MET_PS, MET_PS_REPARTI;   // valore in avvio()
 function casiGuardia(n, reparti = false) {
   const ids = new Set([...A.PERCORSI_FISSI, ...A.PERCORSI].filter((p) => GUARDIA_PERCORSI.includes(p.id)).flatMap((p) => p.casi || []));
   const met = reparti ? MET_PS_REPARTI : MET_PS;
-  const pool = A.ELENCO.filter((c) => ids.has(c.id) && c.visibile !== false && !A.eVetrini(c) && !/fantoccio/i.test(c.distretto || '') && met.includes(A.metodicaDi(c)));
+  const pool = A.ELENCO.filter((c) => ids.has(c.id) && c.visibile !== false && !A.eVetrini(c) && !A.eScreening(c) && !/fantoccio/i.test(c.distretto || '') && met.includes(A.metodicaDi(c)));
   const per = {}; for (const c of pool.sort(() => Math.random() - 0.5)) (per[A.metodicaDi(c)] ||= []).push(c.id);
   const code = Object.values(per), scelti = [];
   while (scelti.length < n && code.some((q) => q.length)) for (const q of code) if (q.length && scelti.length < n) scelti.push(q.shift());
@@ -42,7 +42,7 @@ function prioritaDi(c, urgenti) {
 function casiLista(n, tipo = 'reparto') {
   const T = TIPI_LISTA[tipo] || TIPI_LISTA.reparto;
   const urgenti = new Set([...A.PERCORSI_FISSI, ...A.PERCORSI].filter((p) => GUARDIA_PERCORSI.includes(p.id)).flatMap((p) => p.casi || []));
-  const pool = A.elencoProfilo().filter((c) => T.met.includes(A.metodicaDi(c)) && (c.visibile !== false && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/.test(c.titolo || '') || (c.visibile !== false && /SIMULATO/.test(c.titolo || '') && Math.random() < 0.3)));
+  const pool = A.elencoProfilo().filter((c) => !A.eScreening(c) && T.met.includes(A.metodicaDi(c)) && (c.visibile !== false && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/.test(c.titolo || '') || (c.visibile !== false && /SIMULATO/.test(c.titolo || '') && Math.random() < 0.3)));
   const per = {}; for (const c of pool.sort(() => Math.random() - 0.5)) (per[prioritaDi(c, urgenti)] ||= []).push(c);
   // circa un terzo urgenti, poi prioritarie e ordinarie, a rotazione tra le metodiche
   const quote = { urgente: Math.max(1, Math.round(n * 0.3)), prioritaria: Math.round(n * 0.4) }; quote.ordinaria = n - quote.urgente - quote.prioritaria;
@@ -181,7 +181,7 @@ function htmlStoricoGuardia(lista) {
 }
 function casiLivello(liv) {
   // esami di livello: solo casi dell'origine di base (regole fisse, risultati confrontabili nel tempo)
-  const pool = (d) => A.elencoProfilo().filter((c) => c.visibile !== false && A.origineDi(c) === A.origineBase() && (c.difficolta || 'Intermedio') === d);
+  const pool = (d) => A.elencoProfilo().filter((c) => c.visibile !== false && !A.eScreening(c) && A.origineDi(c) === A.origineBase() && (c.difficolta || 'Intermedio') === d);
   const scelti = [];
   for (const [d, n] of Object.entries(A.LIVELLI_ESAME[liv])) {
     // a rotazione tra le metodiche, per non avere 10 mammografie
@@ -201,7 +201,7 @@ let PROG = null;
 async function programma() { if (!PROG) PROG = await (await fetch('programma.json', { cache: 'no-store' })).json(); return PROG; }
 const mescola = (l) => [...l].sort(() => Math.random() - 0.5);
 function temiDisponibili(prog, anno) {
-  const vis = new Set(A.elencoProfilo().filter((c) => c.visibile !== false && !A.eVetrini(c)).map((c) => c.id)), out = [];
+  const vis = new Set(A.elencoProfilo().filter((c) => c.visibile !== false && !A.eVetrini(c) && !A.eScreening(c)).map((c) => c.id)), out = [];
   for (const a of prog.aree || []) for (const t of a.temi || []) {
     if (anno && t.anno !== anno) continue;
     const casi = (t.casi || []).filter((id) => vis.has(id));
@@ -291,7 +291,7 @@ async function apriImpostaEsame() {
   if (!A.PERCORSI_FISSI.length) await A.caricaPercorsi();
   if (!A.ELENCO.length) A.ELENCO = await A.getJSON('/api/casi');
   const casi = casiFiltrati();
-  const nLiv = (l) => Object.entries(A.LIVELLI_ESAME[l]).reduce((t, [d]) => t + A.elencoProfilo().filter((c) => c.visibile !== false && A.origineDi(c) === A.origineBase() && (c.difficolta || 'Intermedio') === d).length, 0);
+  const nLiv = (l) => Object.entries(A.LIVELLI_ESAME[l]).reduce((t, [d]) => t + A.elencoProfilo().filter((c) => c.visibile !== false && !A.eScreening(c) && A.origineDi(c) === A.origineBase() && (c.difficolta || 'Intermedio') === d).length, 0);
   const ambito = [A.filtroArea !== 'Tutte' ? A.filtroArea : '', A.filtroMetodica !== 'Tutte' ? A.filtroMetodica : '', A.filtroDistretto || A.nomeParte(A.filtroCorpo), A.filtroDiff, A.cercaTesto.trim() ? `«${A.cercaTesto.trim()}»` : ''].filter(Boolean).join(' · ') || 'tutti i casi';
   const ultimo = A.leggiSessione('quiz-esame-ultimo', null);
   const livelli = Object.keys(A.LIVELLI_ESAME).map((l) => ({ l, n: nLiv(l) }));
@@ -424,7 +424,7 @@ function mostraEsame(g, pos) {
   const aggiorna = () => {
     const resta = g.scadenza - Date.now(), el = A.$('#q-casuale');
     if (!el || !A.esameDelCaso()) { clearInterval(A.cronoEsame); A.cronoEsame = null; return; }
-    el.innerHTML = `<b>${g.livello === 'guardia' ? '🚑 Turno di guardia' : ['anno', 'finale'].includes(g.livello) ? '🎓 ' + A.esc(g.titolo) : 'Esame simulato'}</b>: caso ${pos} di ${g.casi.length}${(g.referto || []).includes(A.V.caso.id) ? ' · ✍ <b>in questo caso scrivi il referto</b>' : ''} · <span class="crono${resta < 60e3 ? ' poco' : ''}">⏱ ${A.mmss(resta)}</span> · <span class="senza-aiuti" title="Durante la prova scale, calcolatori, analisi IA e schede sono spenti">🔒 senza aiuti</span> · <a href="#/esame/esito" id="esci-giro">termina e correggi</a>`;
+    el.innerHTML = `<b>${g.livello === 'guardia' ? '🚑 Turno di guardia' : g.livello === 'screening' ? '◐ Screening mammografico' : ['anno', 'finale'].includes(g.livello) ? '🎓 ' + A.esc(g.titolo) : 'Esame simulato'}</b>: caso ${pos} di ${g.casi.length}${(g.referto || []).includes(A.V.caso.id) ? ' · ✍ <b>in questo caso scrivi il referto</b>' : ''} · <span class="crono${resta < 60e3 ? ' poco' : ''}">⏱ ${A.mmss(resta)}</span> · <span class="senza-aiuti" title="Durante la prova scale, calcolatori, analisi IA e schede sono spenti">🔒 senza aiuti</span> · <a href="#/esame/esito" id="esci-giro">termina e correggi</a>`;
     A.$('#esci-giro').onclick = (e) => { e.preventDefault(); if (confirm('Terminare l\'esame? I casi non svolti valgono 0.')) chiudiEsame(); };
     if (resta <= 0) { clearInterval(A.cronoEsame); A.cronoEsame = null; tempoScaduto(); }
   };
@@ -460,7 +460,8 @@ function registraEsame(r, scelte) {
   const opz = A.V.caso.opzioni || [];
   g.risultati[A.V.caso.id] = { punteggio: r.punteggio, perfetta: r.perfetta, sezioni: r.sezioni || null,
     spiegazione: String(r.spiegazione || '').slice(0, 4000), ...(r.localizzazione ? { loc: r.localizzazione.esito } : {}),
-    opzioni: r.esito.filter((e) => e.stato !== 'neutra').map((e) => ({ t: opz[e.indice]?.testo || '', s: e.stato })) };
+    opzioni: r.esito.filter((e) => e.stato !== 'neutra').map((e) => ({ t: opz[e.indice]?.testo || '', s: e.stato })),
+    ...(g.livello === 'screening' ? { scr: datiScreening(r, opz) } : {}) };
   if (g.livello === 'lista') { g.tempi ||= {}; if (g.corrente?.id === A.V.caso.id) { g.tempi[A.V.caso.id] = (g.tempi[A.V.caso.id] || 0) + (Date.now() - g.corrente.da); g.corrente = null; } }
   A.scriviSessione('quiz-giro', g);
   if (A.GIOCO) { if (A.GIOCO.casi[A.V.caso.id] == null) A.GIOCO.casiRisolti = (A.GIOCO.casiRisolti || 0) + 1; A.GIOCO.casi = { ...A.GIOCO.casi, [A.V.caso.id]: Math.max(A.GIOCO.casi[A.V.caso.id] ?? 0, r.punteggio) }; }
@@ -499,6 +500,7 @@ function chiudiEsame() {
 function apriEsitoEsame() {
   const e = A.leggiSessione('quiz-esame-ultimo', null);
   if (!e) { location.hash = '#/esame'; return; }
+  if (e.livello === 'screening') { esitoScreening(e); return; }
   const n = e.casi.length, tuo = Math.round(e.casi.reduce((t, c) => t + c.punteggio, 0) / n);
   const conf = e.casi.filter((c) => c.media != null), mediaAltri = conf.length ? Math.round(conf.reduce((t, c) => t + c.media, 0) / conf.length) : null;
   const tuoConf = conf.length ? Math.round(conf.reduce((t, c) => t + c.punteggio, 0) / conf.length) : null;
@@ -559,4 +561,114 @@ export function avvio() {
   cronoLista = null;
   PROTOCOLLI = null;
 }
-export { apriListaLavoro, apriProtocollo, apriImpostaEsame, mostraEsame, registraEsame, prossimoEsame, apriEsitoEsame };
+export { apriListaLavoro, apriProtocollo, apriImpostaEsame, mostraEsame, registraEsame, prossimoEsame, apriEsitoEsame, apriScreening };
+
+// ---------------------------------------------------------------- screening mammografico di primo livello (6/12/2026)
+// Sessione di lettura come al primo livello di un programma di screening: per ogni esame si decide «negativo» o «richiamo»
+// (e, se si richiama, la sede del reperto), senza correzione fino alla fine. È un «giro» d'esame con livello «screening»:
+// tempo, consegna e salvataggio sono quelli dell'esame simulato. Alla fine: sensibilità, specificità, tasso di richiamo, VPP
+// mammella e tipo di reperto. Esami bilaterali in 4 proiezioni: normali da EA1141, tumori da CMMD (TCIA, CC BY 4.0).
+// Dal server: c.screening nell'elenco è solo un segno; classe e lesioni arrivano con la correzione (r.screening).
+const SCR_RIF = [
+  'Giordano L, Giorgi D, Frigerio A, et al. Indicatori e standard per la valutazione di processo dei programmi di screening del cancro della mammella. Manuale operativo GISMa. Epidemiol Prev 2012;36(6 Suppl 1):1-48.',
+  'Perry N, Broeders M, de Wolf C, et al. European guidelines for quality assurance in breast cancer screening and diagnosis, 4th ed. Luxembourg: European Commission, 2006.',
+  'Comstock CE, Gatsonis C, Newstead GM, et al. Comparison of abbreviated breast MRI vs digital breast tomosynthesis for breast cancer detection among women with dense breasts undergoing screening. JAMA 2020;323(8):746-756. Dati: ECOG-ACRIN EA1141, The Cancer Imaging Archive, doi:10.7937/2BAS-HR33 (licenza CC BY 4.0).',
+  'Cui C, Li L, Cai H, et al. The Chinese Mammography Database (CMMD): an online mammography database with biopsy confirmed types for machine diagnosis of breast. The Cancer Imaging Archive, 2021. doi:10.7937/tcia.eqde-4b16 (licenza CC BY 4.0).',
+  'Sickles EA, D\'Orsi CJ, Bassett LW, et al. ACR BI-RADS Mammography. In: ACR BI-RADS Atlas, Breast Imaging Reporting and Data System, 5th ed. Reston, VA: American College of Radiology, 2013.',
+  'Ministero della Salute. Screening oncologici: raccomandazioni per la pianificazione e l\'esecuzione degli screening di popolazione per la prevenzione del cancro della mammella, del cancro della cervice uterina e del cancro del colon retto. Roma, 2006.',
+];
+function datiScreening(r, opz) {
+  const scelte = (r.esito || []).filter((e) => e.stato === 'corretta' || e.stato === 'errata').map((e) => ({ t: opz[e.indice]?.testo || '', z: opz[e.indice]?.sezione, ok: e.stato === 'corretta' }));
+  // positivo e incerto mandano entrambi al richiamo (l'incerto, in un programma, va a consenso o terzo lettore)
+  const incerto = scelte.some((x) => /^Incerto/.test(x.t)), richiamo = incerto || scelte.some((x) => /^(Positivo|Richiamo)/.test(x.t));
+  const tipo = scelte.filter((x) => x.z >= 1);   // mammella e tipo di reperto
+  const classe = r.screening?.classe || '';
+  return { classe, richiamo, incerto, sede: tipo.map((x) => x.t).join('; '),
+    sedeOk: classe && classe !== 'normale' && richiamo ? tipo.length > 0 && tipo.every((x) => x.ok) : null,
+    attesa: (r.screening?.lesioni || []).map((l) => [l.sede, l.tipo].filter(Boolean).join(': ')).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join('; ') };
+}
+const casiScreening = () => A.ELENCO.filter((c) => A.eScreening(c) && (c.visibile !== false || A.ADMIN));   // l'amministratore vede anche le bozze
+const pct = (a, b) => (b ? `${Math.round(a / b * 1000) / 10}`.replace('.', ',') + '%' : '—');
+function storicoScreening() { try { return JSON.parse(localStorage.getItem('quiz-screening-storico') || '[]'); } catch { return []; } }
+function avviaScreening(n, min) {
+  const tutti = casiScreening().map((c) => c.id).sort(() => Math.random() - 0.5), casi = tutti.slice(0, Math.max(1, Math.min(n, tutti.length, 40)));
+  if (!casi.length) return;
+  const ora = Date.now();
+  A.scriviSessione('quiz-casuale', null);
+  A.scriviSessione('quiz-giro', { tipo: 'esame', livello: 'screening', id: `screening-${ora}`, titolo: 'Screening mammografico', casi, visti: [], inizio: ora,
+    scadenza: ora + casi.length * min * 60e3, minuti: min, ambito: 'screening mammografico di primo livello', risultati: {} });
+  location.hash = `#/caso/${casi[0]}`;
+}
+async function apriScreening() {
+  const box = A.$('#screening-corpo'); if (!box) return;
+  const tutti = casiScreening(), N = tutti.length, svolto = (c) => A.GIOCO?.casi?.[c.id] != null, st = storicoScreening();
+  const opzN = [10, 20, N].filter((x, i, a) => x <= N && a.indexOf(x) === i);
+  box.innerHTML = `<section class="acc-hero"><span class="acc-hero-ico" aria-hidden="true">◐</span><div class="acc-hero-testo"><h1>Screening mammografico di primo livello</h1>
+    <p>Leggi una serie di mammografie come al primo livello di un programma di screening: per ognuna rispondi <b>positivo</b> (richiamo per gli approfondimenti di secondo livello), <b>negativo</b> (nuovo invito al prossimo round) o <b>incerto</b> (da discutere con un altro lettore) e, se non è negativa, indica la mammella e il tipo di reperto. Le correzioni arrivano alla fine, con sensibilità, specificità, tasso di richiamo e valore predittivo positivo. ${N ? `<span class="muted">${N} esami disponibili${A.GIOCO ? ` · ${tutti.filter(svolto).length} svolti` : ''}</span>` : ''}</p></div></section>
+  ${N ? `<div class="scr-avvio esame-sintesi" style="text-align:left">
+    <div><h2 style="margin-top:0">Inizia una sessione</h2>
+      <p><label>Esami <select id="scr-n" class="compatto">${opzN.map((x) => `<option value="${x}"${x === Math.min(20, N) ? ' selected' : ''}>${x === N ? `tutti (${N})` : x}</option>`).join('')}</select></label>
+      <label style="margin-left:10px">Minuti per esame <select id="scr-min" class="compatto"><option>2</option><option selected>3</option><option>5</option></select></label></p>
+      <p><button id="scr-inizia" class="primary">Inizia la sessione</button></p>
+      <p class="muted small">Gli esami sono scelti a caso. Durante la sessione scale, calcolatori e IA sono spenti, come in un esame.</p></div>
+    <div><h2 style="margin-top:0">Come si legge</h2><ul class="small" style="padding-left:18px;margin:0">
+      <li>Ogni esame è una mammografia bilaterale in 4 proiezioni: in alto RCC e LCC, in basso RMLO e LMLO, le due mammelle affiancate «schiena contro schiena».</li>
+      <li>Confronta le due mammelle nella stessa proiezione: una massa o un'asimmetria senza corrispondente nell'altra mammella è il segno da cercare.</li>
+      <li>Confronta le due proiezioni: un reperto vero si ritrova in entrambe, a una distanza simile dal capezzolo; un'«immagine» vista in una sola proiezione è spesso sovrapposizione di tessuto.</li>
+      <li>Cerca masse, asimmetrie, distorsioni e gruppi di microcalcificazioni: usa lo zoom e la lente per le calcificazioni.</li>
+      <li>Rispondi «positivo» solo per ciò che merita un approfondimento: ogni richiamo inutile è un falso positivo per una donna sana. «Incerto» conta come richiamo: usalo poco.</li></ul></div>
+  </div>` : '<p class="muted">Nessun esame di screening disponibile.</p>'}
+  ${st.length ? `<h2>Le tue sessioni</h2><table class="tab-esame"><thead><tr><th>Data</th><th>Esami</th><th>Sensibilità</th><th>Specificità</th><th>Tasso di richiamo</th><th>VPP</th></tr></thead><tbody>
+    ${st.slice(-10).reverse().map((x) => `<tr><td>${A.esc(x.data)}</td><td>${x.n}</td><td>${A.esc(x.sens)}</td><td>${A.esc(x.spec)}</td><td>${A.esc(x.rr)}</td><td>${A.esc(x.vpp)}</td></tr>`).join('')}</tbody></table>
+    <p class="muted small">Salvate solo in questo browser.</p>` : ''}
+  <details class="sezione-home"><summary><h2>Il primo livello dello screening in Italia</h2></summary>
+    <p>Il programma organizzato invita ogni due anni le donne tra 50 e 69 anni (in alcune regioni l'invito è esteso da 45 a 74 anni) a una mammografia bilaterale in due proiezioni. Ogni esame è letto in modo indipendente da due radiologi (doppia lettura); in caso di disaccordo decide un terzo lettore o una lettura in consenso. L'esito del primo livello è uno solo: <b>negativo</b>, con lettera e nuovo invito al round successivo, oppure <b>richiamo</b> al secondo livello (proiezioni aggiuntive, ingrandimenti, ecografia, tomosintesi e, se serve, agobiopsia). La categoria BI-RADS e la diagnosi appartengono al secondo livello.</p>
+    <p>Il Gruppo Italiano per lo Screening Mammografico (GISMa) fissa gli standard di qualità. Per il <b>tasso di richiamo</b> (donne richiamate su donne esaminate) lo standard accettabile è sotto il 7% ai primi esami e sotto il 5% agli esami successivi; quello desiderabile sotto il 5% e sotto il 3%. Il tasso di identificazione dei tumori nello screening reale è di pochi casi ogni mille donne esaminate.</p>
+    <p><b>Attenzione:</b> questi esami sono arricchiti di tumori (una parte molto maggiore che nello screening reale), come nei test di lettura per i radiologi dello screening. Il tasso di richiamo della tua sessione quindi non si confronta direttamente con lo standard GISMa: guarda soprattutto la specificità sulle mammelle sane e la sensibilità sui tumori.</p></details>
+  <details class="sezione-home"><summary><h2>Da dove vengono questi esami</h2></summary>
+    <p>Non esiste una raccolta pubblica con licenza aperta che abbia, nella stessa fonte, abbastanza esami di screening completi sia normali sia con tumore. Gli esami vengono quindi da due collezioni di The Cancer Imaging Archive, entrambe con licenza CC BY 4.0:</p>
+    <ul><li><b>esami negativi</b>: studio ECOG-ACRIN <b>EA1141</b> (Stati Uniti), screening di donne con mammelle dense; la tomosintesi di screening è stata classificata BI-RADS 1 o 2 e nei 12 mesi successivi non è stato diagnosticato alcun tumore. Si usa la mammografia 2D dello stesso esame;</li>
+    <li><b>tumori</b>: <b>Chinese Mammography Database (CMMD)</b>, donne con mammografia bilaterale e carcinoma confermato con la biopsia in una mammella (lato e tipo di lesione dalla tabella clinica, non la sede precisa).</li></ul>
+    <p>Le due fonti hanno apparecchi e popolazioni diversi: per non far riconoscere l'esito dall'aspetto delle immagini sono stati uniformati pixel (0,094 mm), contrasto (8 bit, stesso stiramento) ed è stato annerito tutto ciò che sta fuori dalla mammella (marcatori, etichette). Qualche differenza resta: gli esami EA1141 sono tutti di mammelle dense. Sono scelte donne tra 45 e 74 anni dove l'età è nota.</p></details>
+  ${N ? `<details class="sezione-home"><summary><h2>Studia esame per esame <small class="muted">correzione subito</small></h2></summary><div class="lista">${tutti.map((c, i) => `<div class="card caso-c" data-id="${A.esc(c.id)}"><h3>Esame ${i + 1}${svolto(c) ? ` <span class="badge fatto">${A.GIOCO.casi[c.id]}%</span>` : ''}</h3><div class="tag">${A.esc(c.titolo || '')}</div></div>`).join('')}</div></details>` : ''}
+  <details class="sezione-home"><summary><h2>Riferimenti bibliografici</h2></summary><ol class="small">${SCR_RIF.map((r) => `<li>${A.esc(r)}</li>`).join('')}</ol></details>`;
+  A.$('#scr-inizia')?.addEventListener('click', () => avviaScreening(+A.$('#scr-n').value, +A.$('#scr-min').value));
+  box.querySelectorAll('.card[data-id]').forEach((c) => c.onclick = () => { A.scriviSessione('quiz-casuale', null); A.scriviSessione('quiz-giro', null); location.hash = `#/caso/${c.dataset.id}`; });
+}
+function esitoScreening(e) {
+  const fatti = e.casi.filter((c) => !c.nonSvolto && c.scr), m = { tp: 0, fn: 0, fp: 0, tn: 0, fpBen: 0, tnBen: 0, loc: 0 }, nInc = fatti.filter((c) => c.scr.incerto).length;
+  for (const c of fatti) {
+    const k = c.scr.classe;
+    if (k === 'cancro') { if (c.scr.richiamo) { m.tp++; if (c.scr.sedeOk) m.loc++; } else m.fn++; }
+    else if (k === 'benigno') { if (c.scr.richiamo) m.fpBen++; else m.tnBen++; }
+    else if (c.scr.richiamo) m.fp++; else m.tn++;
+  }
+  const ric = m.tp + m.fp + m.fpBen, nCa = m.tp + m.fn, nNo = m.tn + m.fp, nBen = m.fpBen + m.tnBen, n = fatti.length;
+  const R = { sens: pct(m.tp, nCa), spec: pct(m.tn, nNo), rr: pct(ric, n), vpp: pct(m.tp, ric) };
+  const st = storicoScreening(); if (!st.some((x) => x.data === e.data)) { st.push({ data: e.data, n, ...R }); try { localStorage.setItem('quiz-screening-storico', JSON.stringify(st.slice(-50))); } catch {} }
+  const nomeCl = { cancro: 'Tumore (biopsia)', benigno: 'Lesione benigna (biopsia)', normale: 'Normale' };
+  const esitoRiga = (c) => { const s = c.scr; if (!s) return '—';
+    if (s.classe === 'cancro') return s.richiamo ? `<span class="ok">✓ richiamo giusto</span>${s.sedeOk === false ? ' <small class="ko">(mammella o reperto sbagliati)</small>' : ''}` : '<span class="ko">✗ tumore non richiamato (falso negativo)</span>';
+    if (s.classe === 'benigno') return s.richiamo ? '<span class="ok">richiamo: la lesione fu biopsiata (benigna)</span>' : '<span class="muted">non richiamata: lesione poi risultata benigna</span>';
+    return s.richiamo ? '<span class="ko">✗ richiamo di una mammella sana (falso positivo)</span>' : '<span class="ok">✓ negativo</span>'; };
+  const nomi = { corretta: '✓', errata: '✗', mancata: '!' };
+  A.$('#esame-corpo').innerHTML = `<h1>Esito della sessione di screening</h1>
+    <p class="muted">${A.esc(e.data)} · ${n} esami letti su ${e.casi.length} · tempo usato ${A.mmss(e.durata)} su ${A.mmss(e.tempo)}</p>
+    <div class="esame-sintesi">
+      <div><div class="grande">${R.sens}</div><small>sensibilità: tumori richiamati ${m.tp}/${nCa}</small></div>
+      <div><div class="grande">${R.spec}</div><small>specificità: mammelle sane non richiamate ${m.tn}/${nNo}</small></div>
+      <div><div class="grande">${R.rr}</div><small>tasso di richiamo: ${ric}/${n} esami</small></div>
+      <div><div class="grande">${R.vpp}</div><small>valore predittivo positivo: tumori tra i richiami ${m.tp}/${ric}</small></div>
+    </div>
+    <p>${m.tp ? `Mammella e tipo di reperto giusti in ${m.loc} dei ${m.tp} tumori richiamati. ` : ''}${nBen ? `Lesioni benigne biopsiate: ${m.fpBen} richiamate su ${nBen} (sono richiami appropriati al primo livello, ma abbassano il valore predittivo positivo). ` : ''}${nInc ? `Risposte «incerto»: ${nInc} su ${n} (contano come richiamo; in un programma andrebbero al terzo lettore o al consenso: se sono molte, prova a decidere). ` : ''}${m.fn ? `<b>${m.fn} ${m.fn === 1 ? 'tumore non richiamato' : 'tumori non richiamati'}</b>: rivedili qui sotto, sono gli errori più importanti.` : nCa ? 'Nessun tumore perso.' : ''}</p>
+    <p class="muted small">Gli esami sono arricchiti di tumori rispetto allo screening reale, dove ne trova pochi ogni mille donne: il tasso di richiamo non si confronta direttamente con lo standard GISMa (accettabile sotto il 7% ai primi esami e sotto il 5% ai successivi). Con pochi esami le percentuali cambiano molto da una sessione all'altra.</p>
+    <table class="tab-esame"><thead><tr><th>#</th><th>Esito di riferimento</th><th>La tua lettura</th><th>Reperto atteso</th><th></th></tr></thead><tbody>
+    ${e.casi.map((c, i) => `<tr><td>${i + 1}</td><td>${c.nonSvolto ? '—' : A.esc(nomeCl[c.scr?.classe] || '')}</td><td>${c.nonSvolto ? 'non letto' : `${c.scr?.incerto ? 'Incerto' : c.scr?.richiamo ? 'Positivo' : 'Negativo'}${c.scr?.sede && c.scr.richiamo ? `<br><small>${A.esc(c.scr.sede)}</small>` : ''}<br>${esitoRiga(c)}`}</td>
+      <td><small>${A.esc(c.scr?.attesa || '')}</small></td><td>${c.nonSvolto ? `<a href="#/caso/${A.esc(c.id)}">apri</a>` : `<button class="ghost" data-i="${i}">Correzione</button>`}</td></tr>
+      <tr class="corr" data-i="${i}" hidden><td colspan="5">${c.opzioni ? `<ul class="corr-opz">${c.opzioni.map((o) => `<li class="${o.s}">${nomi[o.s] || ''} ${A.esc(o.t)}${o.s === 'mancata' ? ' <small>(era corretta, non scelta)</small>' : o.s === 'errata' ? ' <small>(non corretta)</small>' : ''}</li>`).join('')}</ul>` : ''}
+        ${c.spiegazione ? `<div class="spiegazione">${A.esc(c.spiegazione)}</div>` : ''}<p><a href="#/caso/${A.esc(c.id)}">Riapri l'esame con il reperto segnato</a></p></td></tr>`).join('')}
+    </tbody></table>
+    <p><button id="scr-nuova" class="primary">Nuova sessione</button> <a href="#/screening">Pagina dello screening</a></p>`;
+  A.qsAll('.tab-esame button[data-i]').forEach((b) => b.onclick = () => { const r = A.qs1(`tr.corr[data-i="${b.dataset.i}"]`); r.hidden = !r.hidden; });
+  A.$('#scr-nuova').onclick = () => { location.hash = '#/screening'; };
+}

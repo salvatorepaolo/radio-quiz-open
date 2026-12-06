@@ -1,0 +1,38 @@
+{
+ "caso-scr-002": {
+  "Lettura delle immagini (Claude): il reperto è nella mammella sinistra, quadrante supero-esterno; il segno giallo nella LCC lo indica.": "Image reading (Claude): the finding is in the left breast, upper outer quadrant; the yellow mark on the LCC shows it.",
+  "Mammella sinistra: quadrante supero-esterno (lettura di Claude, da confermare)": "Left breast: upper outer quadrant (read by Claude, to be confirmed)"
+ },
+ "caso-scr-004": {
+  "Lettura delle immagini (Claude): il reperto è nella mammella sinistra, all'altezza del capezzolo (sede in CC non certa); il segno giallo nella LMLO lo indica.": "Image reading (Claude): the finding is in the left breast, at nipple level (location on CC not certain); the yellow mark on the LMLO shows it.",
+  "Mammella sinistra: all'altezza del capezzolo (sede in CC non certa) (lettura di Claude, da confermare)": "Left breast: at nipple level (location on CC not certain) (read by Claude, to be confirmed)"
+ },
+ "caso-scr-008": {
+  "Lettura delle immagini (Claude): il reperto è nella mammella sinistra, quadrante supero-esterno, terzo posteriore; il segno giallo nella LCC lo indica.": "Image reading (Claude): the finding is in the left breast, upper outer quadrant, posterior third; the yellow mark on the LCC shows it.",
+  "Mammella sinistra: quadrante supero-esterno, terzo posteriore (lettura di Claude, da confermare)": "Left breast: upper outer quadrant, posterior third (read by Claude, to be confirmed)"
+ },
+ "caso-scr-019": {
+  "Lettura delle immagini (Claude): il reperto è nella mammella destra, quadrante supero-interno, terzo posteriore; il segno giallo nella RCC lo indica.": "Image reading (Claude): the finding is in the right breast, upper inner quadrant, posterior third; the yellow mark on the RCC shows it.",
+  "Mammella destra: quadrante supero-interno, terzo posteriore (lettura di Claude, da confermare)": "Right breast: upper inner quadrant, posterior third (read by Claude, to be confirmed)"
+ },
+ "caso-scr-020": {
+  "Lettura delle immagini (Claude): il reperto è nella mammella sinistra, regione centrale, terzo medio-posteriore; il segno giallo nella LCC lo indica.": "Image reading (Claude): the finding is in the left breast, central region, middle-posterior third; the yellow mark on the LCC shows it.",
+  "Mammella sinistra: regione centrale, terzo medio-posteriore (lettura di Claude, da confermare)": "Left breast: central region, middle-posterior third (read by Claude, to be confirmed)"
+ },
+ "caso-scr-022": {
+  "Lettura delle immagini (Claude): il reperto è nella mammella destra, quadranti interni, terzo posteriore (sede in MLO non certa); il segno giallo nella RCC lo indica.": "Image reading (Claude): the finding is in the right breast, inner quadrants, posterior third (location on MLO not certain); the yellow mark on the RCC shows it.",
+  "Mammella destra: quadranti interni, terzo posteriore (sede in MLO non certa) (lettura di Claude, da confermare)": "Right breast: inner quadrants, posterior third (location on MLO not certain) (read by Claude, to be confirmed)"
+ },
+ "caso-scr-024": {
+  "Lettura delle immagini (Claude): il reperto è nella mammella sinistra, quadrante supero-interno; il segno giallo nella LCC lo indica.": "Image reading (Claude): the finding is in the left breast, upper inner quadrant; the yellow mark on the LCC shows it.",
+  "Mammella sinistra: quadrante supero-interno (lettura di Claude, da confermare)": "Left breast: upper inner quadrant (read by Claude, to be confirmed)"
+ },
+ "caso-scr-027": {
+  "Lettura delle immagini (Claude): il reperto è nella mammella destra, quadranti superiori, terzo posteriore (sede in CC non certa); il segno giallo nella RMLO lo indica.": "Image reading (Claude): the finding is in the right breast, upper quadrants, posterior third (location on CC not certain); the yellow mark on the RMLO shows it.",
+  "Mammella destra: quadranti superiori, terzo posteriore (sede in CC non certa) (lettura di Claude, da confermare)": "Right breast: upper quadrants, posterior third (location on CC not certain) (read by Claude, to be confirmed)"
+ },
+ "caso-scr-001": {
+  "Lettura delle immagini (Claude): il reperto è nella mammella sinistra, asimmetria globale della mammella sinistra, più evidente nella regione centrale; il segno giallo nella LMLO lo indica.": "Image reading (Claude): the finding is in the left breast, global asymmetry of the left breast, most evident in the central region; the yellow mark on the LMLO shows it.",
+  "Mammella sinistra: asimmetria globale della mammella sinistra, più evidente nella regione centrale (lettura di Claude, da confermare)": "Left breast: global asymmetry of the left breast, most evident in the central region (read by Claude, to be confirmed)"
+ }
+}

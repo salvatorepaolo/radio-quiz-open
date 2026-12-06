@@ -4,6 +4,9 @@ import { tr as trLingua, EN as IN_INGLESE } from './i18n.js';   // lingua (itali
 // 6/12/2026: in inglese il saluto dell'avatar nella pagina iniziale porta al video «How to use it, in one minute»
 if (IN_INGLESE) document.getElementById('hv-avatar-yt')?.setAttribute('href', 'https://youtube.com/shorts/VXh2bw_lass');
 if (IN_INGLESE) document.getElementById('cl-avatar-yt')?.setAttribute('href', 'https://youtube.com/shorts/r_b5Aw4XUsw');   // visualizzatore: «The free DICOM viewer that opens your own studies»
+// 6/12: i suggerimenti dentro le caselle di testo (i18n.js non tocca le textarea): tradotti una volta all'avvio
+if (IN_INGLESE) for (const t of document.querySelectorAll('textarea[placeholder]')) { const x = trLingua(t.placeholder); if (x) t.placeholder = x; }
+if (IN_INGLESE) for (const t of document.querySelectorAll('[contenteditable="true"][aria-label]')) { const x = trLingua(t.getAttribute('aria-label')); if (x) t.setAttribute('aria-label', x); }
 import { SOP_VETRINO } from './vetrini-sop.js';
 import { TS_DEFLATE, sgonfiaDeflate, TS_LOSSLESS, TS_NATIVI, isAB, isBlob, TS_RLE, TS_CODEC, NOMI_TS, CODEC, CODEC_FILE, caricaCodec, decodificaCodec, TS_VISTI, assicuraCodec, decodificaRLE, frameIncapsulato, FG, fgFloat, DS_CACHE, FILE_CACHE, daFile, bufDi, slopeDi, interDi, latoParete, riquadroTessuto, finestraRX, contrastoLocale, decodificaDicom, impostaPaziente, VIDEO_CACHE, TS_VIDEO } from './decodifica.js';
 // Moduli usati da pochi (anonimizzazione, analisi, eco, RM cardiaca, T2*, referto IA): scaricati la prima volta che servono (1.272).
@@ -2113,7 +2116,7 @@ function disegnaSchema() {
   const { voci, fatto } = statoSchema();
   box.hidden = !voci.length || !TR.attivo && !TR.tot;
   if (box.hidden) return;
-  const html = `<b>Schema di lettura</b> ${voci.map((v) => `<span class="sl-voce${fatto[v.id] ? ' fatta' : ''}" title="${fatto[v.id] ? 'Fatto' : v.id === 'tutte' ? 'Scorri tutte le immagini di ogni serie' : 'Scorri almeno il 70% di una serie TC con questa finestra'}">${fatto[v.id] ? '✓' : '○'} ${esc(v.nome)}</span>`).join('')}`;
+  const html = `<b>Schema di lettura</b> ${voci.map((v) => `<span class="sl-voce${fatto[v.id] ? ' fatta' : ''}" title="${fatto[v.id] ? 'Fatto' : v.id === 'tutte' ? 'Scorri tutte le immagini di ogni serie' : 'Scorri almeno il 70% di una serie TC con questa finestra'}">${fatto[v.id] ? '✓' : '○'} <span>${esc(v.nome)}</span></span>`).join('')}`;
   if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
 }
 function htmlTraccia(r) {
@@ -6686,7 +6689,8 @@ $('#btn-conferma').addEventListener('click', async () => {
   // comunicazione dell'esito: senza una scelta si avvisa una volta (riquadro evidenziato); al secondo «Conferma» si
   // procede come «nessuna comunicazione indicata». Così non si allunga il caso quando non c'è niente da comunicare
   // e il blocco non rivela quali casi la richiedono.
-  if (!T.comunicazione?.livello && !T.comAvvisato) {
+  // 6/12/2026: nei casi dello screening di primo livello l'esito si comunica con la lettera o il richiamo: niente blocco
+  if (!T.comunicazione?.livello && !T.comAvvisato && !V.caso?.screening) {
     T.comAvvisato = true;
     const bl = $('#q-com-blocco'); bl.hidden = false; bl.classList.add('manca'); bl.scrollIntoView({ block: 'center', behavior: 'smooth' });
     $('#q-esito').hidden = true; $('#com-stato').textContent = 'Va comunicato a qualcuno oltre al referto? Scegli qui; se basta il referto, premi di nuovo «Conferma».'; return;
@@ -7402,7 +7406,7 @@ function vista(nome) {
   // tablet: il promemoria della domanda occupa il suo spazio subito, non quando arriva il testo del caso
   if (nome === 'caso' && !CLIENT && matchMedia('(max-width:1100px)').matches) { const pr = $('#q-promemoria'); if (pr && pr.hidden && !$('#q-prom-domanda').textContent) { $('#q-prom-domanda').textContent = '…'; pr.hidden = false; } }
   $('#btn-indietro').hidden = nome === 'elenco' || nome === 'accesso';
-  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe']) $(`#vista-${v}`).hidden = v !== nome;
+  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening']) $(`#vista-${v}`).hidden = v !== nome;
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
   // menù «Gestione»: amministratori (casi, aziende, account), referenti (account), docenti (classi, specializzandi, risultati)
   $('#mg-casi').hidden = !(AUTORE && CLOUD); $('#btn-nuovo-menu').hidden = !(AUTORE && CLOUD);
@@ -7715,6 +7719,8 @@ const AREE = ['Radiologia', 'Medicina nucleare', 'Cardiologia'];
 // 1.275: i casi di soli vetrini hanno una pagina loro (#/vetrini, pulsante «Vetrini» in alto): non stanno nella pagina
 // iniziale, nei filtri, nell'allenamento casuale né nell'esame simulato
 const eVetrini = (c) => metodicaDi(c) === 'Vetrini';
+// 6/12/2026 casi dello screening mammografico (tomosintesi di una o due mammelle): stanno nella pagina «Screening», non nell'elenco
+const eScreening = (c) => !!c?.screening;
 const areaDi = (c) => (AREE.includes(c.area) ? c.area : metodicaDi(c) === 'Ecocardio' ? 'Cardiologia' : metodicaDi(c) === 'Medicina nucleare' ? 'Medicina nucleare' : 'Radiologia');
 let filtroArea = leggiSessione('quiz-area', 'Tutte');
 // origine dei casi, tenuta nettamente separata: casi del Polime e casi da archivi pubblici (TCIA). Non si mescolano
@@ -7801,7 +7807,7 @@ function sceltaCorpo(p, d = '') {
 const INFO_METODICHE = { TC: { nome: 'Tomografia computerizzata', ico: '◎' }, RM: { nome: 'Risonanza magnetica', ico: '◍' }, RX: { nome: 'Radiografia', ico: '☢' },
   Ecografia: { nome: 'Ultrasuoni', ico: '〰' }, Mammografia: { nome: 'Senologia', ico: '◐' }, 'Medicina nucleare': { nome: 'PET e scintigrafia', ico: '✺' }, Angiografia: { nome: 'Angiografia e coronarografia', ico: '⟟' }, Vetrini: { nome: 'Anatomia patologica (vetrini digitali)', ico: '🔬' }, Altro: { nome: 'Altre metodiche', ico: '▦' } };
 function disegnaElenco() {
-  const trovati = ELENCO.filter((c) => !eVetrini(c) && corrisponde(c) && corrispondeDiff(c));
+  const trovati = ELENCO.filter((c) => !eVetrini(c) && !eScreening(c) && corrisponde(c) && corrispondeDiff(c));
   const origini = ORIGINI.filter((o) => ELENCO.some((c) => origineDi(c) === o));
   if (!origini.includes(filtroOrigine)) filtroOrigine = origini[0] || 'Polime';
   $('#filtro-origine').hidden = origini.length < 2;
@@ -7899,7 +7905,7 @@ async function apriVetriniPagina() {
 function aggiornaMenuVetrini() {
   const nav = $('#nav-principale'); if (!nav) return;
   const dentro = !CLOUD || !ELENCO.length || location.hash.startsWith('#/caso/') || $('#vista-accesso') && !$('#vista-accesso').hidden;
-  nav.hidden = dentro; $('#btn-vetrini-pagina').hidden = !ELENCO.some(eVetrini);
+  nav.hidden = dentro; $('#btn-vetrini-pagina').hidden = !ELENCO.some(eVetrini); $('#btn-screening-pagina').hidden = !ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE));
   { const sf = qs1('a[data-nav="sfide"]'); if (sf) sf.hidden = ADMIN; }   // le sfide si giocano con un account personale
   const att = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'elenco';
   nav.querySelectorAll('a[data-nav]').forEach((a) => { a.classList.toggle('on', a.dataset.nav === att); if (a.dataset.nav === att) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -7991,7 +7997,7 @@ function caricaProgressi() {
 }
 function barraLivello(l, punti) {
   const pc = l.a ? Math.min(100, Math.round((punti - l.da) / (l.a - l.da) * 100)) : 100;
-  return `<div class="gioco-barra" title="${l.a ? `${punti - l.da} / ${l.a - l.da} punti per il livello ${l.n + 1}` : 'Livello massimo'}"><span style="width:${pc}%"></span></div>`;
+  return `<div class="gioco-barra" title="${l.a ? `Livello ${l.n + 1}: ${punti - l.da} / ${l.a - l.da} punti` : 'Livello massimo'}"><span style="width:${pc}%"></span></div>`;
 }
 // ---------------------------------------------------------------- logbook e attestati (pagine da stampare / salvare in PDF)
 function stampa(titolo, corpo) {
@@ -8011,7 +8017,7 @@ function stampa(titolo, corpo) {
     <button id="stampa" style="float:right;padding:8px 14px">Stampa / salva in PDF</button>${corpo}</body></html>`);
   w.document.close(); const bs = w.document.getElementById('stampa'); if (bs) bs.onclick = () => w.print();   // niente script in linea (CSP)
 }
-const oggi = () => new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+const oggi = () => new Date().toLocaleDateString((document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'), { day: '2-digit', month: 'long', year: 'numeric' });
 const dataIt = (d) => String(d || '').slice(0, 10).split('-').reverse().join('/');
 // ---------------------------------------------------------------- schede di teoria (12)
 // schede.json: per argomento segni, classificazioni e insidie. Il caso le sceglie nell'editor; se non le ha, si
@@ -8278,7 +8284,7 @@ function disegnaAllenamento() {
   let tot = 0;
   for (let s = 11; s >= 0; s--) for (let d = 0; d < 7; d++) {
     const t = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() - s * 7 + d), k = giornoLocale(t.getTime()), n = a.perGiorno.get(k)?.size || 0, futuro = t > oggi;
-    tot += n; celle.push(`<i class="${futuro ? 'fut' : n >= 5 ? 'l4' : n >= 3 ? 'l3' : n === 2 ? 'l2' : n === 1 ? 'l1' : ''}" title="${esc(t.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }))}: ${n} ${n === 1 ? 'caso' : 'casi'}"></i>`);
+    tot += n; celle.push(`<i class="${futuro ? 'fut' : n >= 5 ? 'l4' : n >= 3 ? 'l3' : n === 2 ? 'l2' : n === 1 ? 'l1' : ''}" title="${esc(t.toLocaleDateString((document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'), { day: 'numeric', month: 'short' }))}: ${n} ${n === 1 ? 'caso' : 'casi'}"></i>`);
   }
   const TUTTE = ['TC', 'RM', 'RX', 'Mammografia', 'Ecografia', 'Medicina nucleare'], nM = TUTTE.filter((m) => a.metodiche.has(m)).length;
   const traguardi = [
@@ -8294,7 +8300,7 @@ function disegnaAllenamento() {
       <p class="muted small">${a.attuale ? (a.oggi ? 'Anche oggi ci sei.' : 'Fai un caso oggi per non interrompere la serie.') : 'Fai un caso oggi per iniziare una serie.'} Record: ${a.record}.</p></div></div>
     <div class="all-blocco all-cal"><h3>Ultime 12 settimane <span class="muted small">· ${tot} ${tot === 1 ? 'caso' : 'casi'}</span></h3><div class="all-griglia" role="img" aria-label="Casi svolti ogni giorno nelle ultime 12 settimane">${celle.join('')}</div>
       <p class="all-legenda muted small">meno <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> più</p></div>
-    <div class="all-blocco all-traguardi"><h3>Traguardi <span class="muted small">· ${presi} di ${traguardi.length}</span></h3><ul>${traguardi.map(([n, v, s]) => `<li class="${v >= s ? 'preso' : ''}" title="${esc(n)}: ${Math.min(v, s)} / ${s}">${ICO_MEDAGLIA}<span>${esc(n)}</span>${v >= s ? '' : `<small>${Math.min(v, s)}/${s}</small>`}</li>`).join('')}</ul></div>`;
+    <div class="all-blocco all-traguardi"><h3>Traguardi <span class="muted small">· ${presi} di ${traguardi.length}</span></h3><ul>${traguardi.map(([n, v, s]) => `<li class="${v >= s ? 'preso' : ''}" title="${esc(trLingua(n) || n)}: ${Math.min(v, s)} / ${s}">${ICO_MEDAGLIA}<span>${esc(n)}</span>${v >= s ? '' : `<small>${Math.min(v, s)}/${s}</small>`}</li>`).join('')}</ul></div>`;
   $('#all-ob').onchange = (e) => { try { localStorage.setItem('rq-obiettivo', e.target.value); } catch {} disegnaAllenamento(); };
 }
 const ICO_FIAMMA = '<svg class="all-ico" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 2-5 5-5 8 0 4 3 7 7 7z"/></svg>', ICO_MEDAGLIA = '<svg class="all-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="6"/><path d="M8.5 9.5 6 3h4l2 4 2-4h4l-2.5 6.5"/><path d="m10 14 1.5 1.5L14.5 12"/></svg>';
@@ -8340,7 +8346,7 @@ async function apriElenco() {
 }
 // numeri in testa alla home: casi, metodiche, percorsi e (se c'è) i casi già svolti
 function numeriHome() {
-  const vis = ELENCO.filter((c) => c.visibile !== false && !eVetrini(c)), met = new Set(vis.map(metodicaDi).filter(Boolean));
+  const vis = ELENCO.filter((c) => c.visibile !== false && !eVetrini(c) && !eScreening(c)), met = new Set(vis.map(metodicaDi).filter(Boolean));
   const svolti = GIOCO ? vis.filter((c) => GIOCO.casi[c.id] != null).length : 0;
   const v = [[vis.length, 'casi'], [met.size, met.size === 1 ? 'metodica' : 'metodiche'], [(() => { try { return PERCORSI.filter((p) => percorsoPerMe(p) && statoPercorso(p).casi.length).length; } catch { return PERCORSI.length; } })(), 'percorsi']];   // stesso conteggio della sezione «Percorsi tematici»
   const nVt = ELENCO.filter((c) => c.visibile !== false && eVetrini(c)).length; if (nVt) v.splice(1, 0, [nVt, nVt === 1 ? 'vetrino' : 'vetrini']);   // 1.299
@@ -8351,7 +8357,7 @@ function numeriHome() {
 async function casoCasuale() {
   const stato = leggiSessione('quiz-casuale', null) || { metodica: filtroMetodica, origine: filtroOrigine, visti: [] };
   if (!ELENCO.length) ELENCO = await getJSON('/api/casi');
-  const pool = ELENCO.filter((c) => !eVetrini(c) && (!stato.origine || origineDi(c) === stato.origine) && (stato.metodica === 'Tutte' || metodicaDi(c) === stato.metodica) && (!stato.area || stato.area === 'Tutte' || areaDi(c) === stato.area) && (!stato.corpo || parteDi(c) === stato.corpo) && (!stato.distretto || c.distretto === stato.distretto) && corrisponde(c) && (!AUTORE || c.visibile !== false || ELENCO.every((x) => x.visibile === false)));
+  const pool = ELENCO.filter((c) => !eVetrini(c) && !eScreening(c) && (!stato.origine || origineDi(c) === stato.origine) && (stato.metodica === 'Tutte' || metodicaDi(c) === stato.metodica) && (!stato.area || stato.area === 'Tutte' || areaDi(c) === stato.area) && (!stato.corpo || parteDi(c) === stato.corpo) && (!stato.distretto || c.distretto === stato.distretto) && corrisponde(c) && (!AUTORE || c.visibile !== false || ELENCO.every((x) => x.visibile === false)));
   if (!pool.length) { location.hash = '#/'; return; }
   let liberi = pool.filter((c) => !stato.visti.includes(c.id));
   if (!liberi.length) { stato.visti = []; stato.giro = (stato.giro || 1) + 1; liberi = pool.filter((c) => c.id !== V.caso?.id); if (!liberi.length) liberi = pool; }
@@ -8579,7 +8585,7 @@ let cronoEsame = null;
 const esameDelCaso = () => { const g = leggiSessione('quiz-giro', null); return g?.tipo === 'esame' && V.caso && g.casi.includes(V.caso.id) ? g : null; };
 const mmss = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 // Esame simulato, liste di lavoro e protocolli: prove a tempo senza correzione durante la prova: in esami.js, scaricato la prima volta che serve (4/12/2026). Qui il ponte e le funzioni di ingresso.
-const PONTE_ES = { get $() { return $; }, get ADMIN() { return ADMIN; }, get CLOUD() { return CLOUD; }, get ELENCO() { return ELENCO; }, set ELENCO(v) { ELENCO = v; }, get ESAME_MIN() { return ESAME_MIN; }, get ESAME_N() { return ESAME_N; }, get ESAMI_MIEI() { return ESAMI_MIEI; }, set ESAMI_MIEI(v) { ESAMI_MIEI = v; }, get GIOCO() { return GIOCO; }, get LIVELLI_ESAME() { return LIVELLI_ESAME; }, get PERCORSI() { return PERCORSI; }, get PERCORSI_FISSI() { return PERCORSI_FISSI; }, get SOGLIA_SUPERATO() { return SOGLIA_SUPERATO; }, get UTENTE() { return UTENTE; }, get V() { return V; }, get apriAttestatoEsame() { return apriAttestatoEsame; }, get areaDi() { return areaDi; }, get avvisoBreve() { return avvisoBreve; }, get caricaPercorsi() { return caricaPercorsi; }, get caricaSfide() { return caricaSfide; }, get cercaTesto() { return cercaTesto; }, get corrisponde() { return corrisponde; }, get corrispondeCorpo() { return corrispondeCorpo; }, get corrispondeDiff() { return corrispondeDiff; }, get cronoEsame() { return cronoEsame; }, set cronoEsame(v) { cronoEsame = v; }, get eVetrini() { return eVetrini; }, get elencoProfilo() { return elencoProfilo; }, get esameDelCaso() { return esameDelCaso; }, get esc() { return esc; }, get filtroArea() { return filtroArea; }, get filtroCorpo() { return filtroCorpo; }, get filtroDiff() { return filtroDiff; }, get filtroDistretto() { return filtroDistretto; }, get filtroMetodica() { return filtroMetodica; }, get filtroOrigine() { return filtroOrigine; }, get getJSON() { return getJSON; }, get leggiProtocollo() { return leggiProtocollo; }, get leggiSessione() { return leggiSessione; }, get metodicaDi() { return metodicaDi; }, get mmss() { return mmss; }, get nomeParte() { return nomeParte; }, get origineBase() { return origineBase; }, get origineDi() { return origineDi; }, get postJSON() { return postJSON; }, get qs1() { return qs1; }, get qsAll() { return qsAll; }, get scriviSessione() { return scriviSessione; }, get statProtocollo() { return statProtocollo; }, get storicoEsami() { return storicoEsami; } };
+const PONTE_ES = { get $() { return $; }, get ADMIN() { return ADMIN; }, get CLOUD() { return CLOUD; }, get ELENCO() { return ELENCO; }, set ELENCO(v) { ELENCO = v; }, get ESAME_MIN() { return ESAME_MIN; }, get ESAME_N() { return ESAME_N; }, get ESAMI_MIEI() { return ESAMI_MIEI; }, set ESAMI_MIEI(v) { ESAMI_MIEI = v; }, get GIOCO() { return GIOCO; }, get LIVELLI_ESAME() { return LIVELLI_ESAME; }, get PERCORSI() { return PERCORSI; }, get PERCORSI_FISSI() { return PERCORSI_FISSI; }, get SOGLIA_SUPERATO() { return SOGLIA_SUPERATO; }, get UTENTE() { return UTENTE; }, get V() { return V; }, get apriAttestatoEsame() { return apriAttestatoEsame; }, get areaDi() { return areaDi; }, get avvisoBreve() { return avvisoBreve; }, get caricaPercorsi() { return caricaPercorsi; }, get caricaSfide() { return caricaSfide; }, get cercaTesto() { return cercaTesto; }, get corrisponde() { return corrisponde; }, get corrispondeCorpo() { return corrispondeCorpo; }, get corrispondeDiff() { return corrispondeDiff; }, get cronoEsame() { return cronoEsame; }, set cronoEsame(v) { cronoEsame = v; }, get eVetrini() { return eVetrini; }, get eScreening() { return eScreening; }, get elencoProfilo() { return elencoProfilo; }, get esameDelCaso() { return esameDelCaso; }, get esc() { return esc; }, get filtroArea() { return filtroArea; }, get filtroCorpo() { return filtroCorpo; }, get filtroDiff() { return filtroDiff; }, get filtroDistretto() { return filtroDistretto; }, get filtroMetodica() { return filtroMetodica; }, get filtroOrigine() { return filtroOrigine; }, get getJSON() { return getJSON; }, get leggiProtocollo() { return leggiProtocollo; }, get leggiSessione() { return leggiSessione; }, get metodicaDi() { return metodicaDi; }, get mmss() { return mmss; }, get nomeParte() { return nomeParte; }, get origineBase() { return origineBase; }, get origineDi() { return origineDi; }, get postJSON() { return postJSON; }, get qs1() { return qs1; }, get qsAll() { return qsAll; }, get scriviSessione() { return scriviSessione; }, get statProtocollo() { return statProtocollo; }, get storicoEsami() { return storicoEsami; } };
 // funzione dichiarata (non const): le funzioni di ingresso possono essere chiamate prima che app.js arrivi a questa riga
 function caricaEsami() { return (caricaEsami.p ||= import('./esami.js').then((m) => { m.collega(PONTE_ES); m.avvio(); caricaEsami.m = m; return m; }).catch((e) => { caricaEsami.p = null; throw e; })); }
 function apriListaLavoro(...a) { return caricaEsami.m ? caricaEsami.m.apriListaLavoro(...a) : caricaEsami().then((m) => m.apriListaLavoro(...a)); }
@@ -8588,6 +8594,7 @@ function apriImpostaEsame(...a) { return caricaEsami.m ? caricaEsami.m.apriImpos
 function mostraEsame(...a) { return caricaEsami.m ? caricaEsami.m.mostraEsame(...a) : caricaEsami().then((m) => m.mostraEsame(...a)); }
 function registraEsame(...a) { return caricaEsami.m ? caricaEsami.m.registraEsame(...a) : caricaEsami().then((m) => m.registraEsame(...a)); }
 function prossimoEsame(...a) { return caricaEsami.m ? caricaEsami.m.prossimoEsame(...a) : caricaEsami().then((m) => m.prossimoEsame(...a)); }
+function apriScreening(...a) { return caricaEsami.m ? caricaEsami.m.apriScreening(...a) : caricaEsami().then((m) => m.apriScreening(...a)); }
 function apriEsitoEsame(...a) { return caricaEsami.m ? caricaEsami.m.apriEsitoEsame(...a) : caricaEsami().then((m) => m.apriEsitoEsame(...a)); }
 // esame di livello: regole fisse (10 casi, 3 minuti a caso, casi di tutte le metodiche a rotazione) così i risultati
 // si confrontano nel tempo; lo storico è salvato sul server e il docente lo vede in Analisi → Esami.
@@ -8711,6 +8718,7 @@ async function router() {
     else if (tipo === 'analisi' && DOCENTE && CLOUD) { vista('analisi'); if (['persone', 'mensile', 'referti'].includes(id)) AN.scheda = id; await apriAnalisi(); }
     else if (tipo === 'cruscotto' && DOCENTE && CLOUD) { vista('cruscotto'); await apriCruscotto(); }
     else if (tipo === 'vetrini' && CLOUD) { vista('vetrini'); await apriVetriniPagina(); }
+    else if (tipo === 'screening' && CLOUD) { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('screening'); aggiornaMenuVetrini(); await apriScreening(id || ''); }
     else if ((tipo === 'allenamento' || tipo === 'progressi') && CLOUD) await apriSezioneStudente(tipo);
     else if (tipo === 'esame') { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('esame'); if (id === 'esito') apriEsitoEsame(); else if (id === 'lista') apriListaLavoro(); else if (id === 'protocollo') apriProtocollo(); else apriImpostaEsame(); }
     else if (tipo === 'sfida' && id && CLOUD) { vista('sfida'); if (!ELENCO.length) await caricaElencoDati().catch(() => {}); aggiornaMenuVetrini(); await (await caricaSfide()).apriSfida(decodeURIComponent(id)); }

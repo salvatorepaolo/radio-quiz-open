@@ -329,7 +329,7 @@ export async function apriNuova(esame = false) {
   }
   const chiude = () => { const n = +A.$('#sf-durata').value, u = A.$('#sf-unita').value, ok = Number.isInteger(n) && n >= 1 && n * (u === 'ore' ? 1 : 24) <= 90 * 24;
     A.$('#sf-durata').max = u === 'ore' ? 2160 : 90;
-    A.$('#sf-chiude').textContent = ok ? 'chiude ' + new Date(Date.now() + n * (u === 'ore' ? 36e5 : 864e5)).toLocaleString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'da 1 ora a 90 giorni';
+    A.$('#sf-chiude').textContent = ok ? 'chiude ' + new Date(Date.now() + n * (u === 'ore' ? 36e5 : 864e5)).toLocaleString((document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'), { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'da 1 ora a 90 giorni';
     A.$('#sf-durata').classList.toggle('errore', !ok); return ok; };
   A.$('#sf-durata').oninput = () => { A.$('.sf-chip').querySelectorAll('button').forEach((b) => b.classList.remove('on')); chiude(); };
   A.$('#sf-unita').onchange = A.$('#sf-durata').oninput;

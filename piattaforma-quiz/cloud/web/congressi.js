@@ -107,7 +107,7 @@ export async function apriElenco() {
     const f = A.normal(A.$('#cg-cerca').value);
     const l = casi.filter((c) => !f || A.normal(`${c.id} ${c.titolo} ${c.distretto} ${c.modalita} ${c.quesito || ''}`).includes(f)).slice(0, 300);
     A.$('#cg-lista').innerHTML = l.map((c) => `<label><input type="checkbox" data-id="${e(c.id)}" ${scelti.includes(c.id) ? 'checked' : ''}>
-      <span>${scelti.includes(c.id) ? `<b>${scelti.indexOf(c.id) + 1}.</b> ` : ''}${e(c.titolo)} <span class="small muted">· ${e(c.modalita || '')} ${e(c.distretto || '')}${c.visibile === false ? ' · bozza' : ''}</span></span></label>`).join('') || '<p class="muted small">Nessun caso.</p>';
+      <span>${scelti.includes(c.id) ? `<b>${scelti.indexOf(c.id) + 1}.</b> ` : ''}${e(c.titolo)} <span class="small muted">· <span>${e(c.modalita || '')}</span> <span>${e(c.distretto || '')}</span>${c.visibile === false ? ' · <span>bozza</span>' : ''}</span></span></label>`).join('') || '<p class="muted small">Nessun caso.</p>';
     A.$('#cg-n').textContent = scelti.length;
     A.$('#cg-lista').querySelectorAll('input').forEach((x) => { x.onchange = () => { const id = x.dataset.id, i = scelti.indexOf(id); if (x.checked && i < 0) scelti.push(id); if (!x.checked && i >= 0) scelti.splice(i, 1); disegna(); }; });
   };

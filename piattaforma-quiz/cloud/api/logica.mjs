@@ -443,6 +443,8 @@ const pulisciCaso = (id, d) => ({
   // 1.303 zona del reperto sul vetrino (rettangolo in pixel della scansione): domanda sul vetrino e correzione
   ...(pulisciZonaVetrino(d.zona_vetrino) ? { zona_vetrino: pulisciZonaVetrino(d.zona_vetrino) } : {}),
   ...(pulisciSchedaVetrino(d.scheda_vetrino) ? { scheda_vetrino: pulisciSchedaVetrino(d.scheda_vetrino) } : {}),
+  // 6/12/2026 screening mammografico di primo livello: mammelle lette ed esito di riferimento (dato solo dopo la risposta)
+  ...(pulisciScreening(d.screening) ? { screening: pulisciScreening(d.screening) } : {}),
   // segmentazione con IA (TotalSegmentator) già calcolata: si può nascondere caso per caso
   ...(d.ia === false ? { ia: false } : {}),
   // funzioni per gli studenti scelte dall'amministratore caso per caso (assenti = attive)
@@ -618,6 +620,18 @@ function casoAtteso(caso) {
 // domanda: true → la domanda sulla figura del caso si fa sul vetrino (casi di solo vetrino); altrimenti la zona si mostra solo nella correzione.
 // «centrato» dentro la zona allargata del 15% del lato maggiore per parte, «vicino» entro un lato maggiore, altrimenti «mancato».
 // 1.323 scheda del vetrino per la pagina «Vetrini» (organo, colorazione, ingrandimento, formato del file, campione)
+// screening mammografico (6/12/2026): { mammelle: ['dx'|'sn'], classe: normale|benigno|cancro, lesioni: [{ lato, tipo, sede, e se noti vista, serie, img, x, y, w, h, distorsione }] }
+const CLASSI_SCREENING = ['normale', 'benigno', 'cancro'];
+export function pulisciScreening(s) {
+  if (!s || typeof s !== 'object' || !CLASSI_SCREENING.includes(s.classe)) return null;
+  const mammelle = (Array.isArray(s.mammelle) ? s.mammelle : []).filter((m) => m === 'dx' || m === 'sn').slice(0, 2);
+  if (!mammelle.length) return null;
+  const num = (v) => (Number.isFinite(+v) ? Math.round(+v * 10) / 10 : 0);
+  const lesioni = (Array.isArray(s.lesioni) ? s.lesioni : []).slice(0, 8).map((l) => ({ lato: l?.lato === 'sn' ? 'sn' : 'dx', vista: String(l?.vista || '').slice(0, 8),
+    serie: Math.max(0, Math.round(+l?.serie || 0)), img: Math.max(0, Math.round(+l?.img || 0)), x: num(l?.x), y: num(l?.y), w: num(l?.w), h: num(l?.h),
+    ...(l?.distorsione ? { distorsione: true } : {}), ...(l?.sede ? { sede: String(l.sede).slice(0, 160) } : {}), ...(l?.tipo ? { tipo: String(l.tipo).slice(0, 60) } : {}) }));
+  return { mammelle, classe: s.classe, lesioni, ...(s.fonte ? { fonte: String(s.fonte).slice(0, 120) } : {}) };
+}
 export function pulisciSchedaVetrino(s) {
   if (!s || typeof s !== 'object') return null;
   const o = {}; for (const k of ['organo', 'colorazione', 'ingrandimento', 'formato', 'campione']) { const v = String(s[k] || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (v) o[k] = v; }
@@ -798,7 +812,7 @@ export function controlliCaso(c) {
   const pr = o.filter((_, i) => tipoOpzione(o, i) === 'principale').length;
   if (o.length && pr !== 1) out.push(pr ? `${pr} reperti principali` : 'nessun reperto principale');
   z.forEach((x, k) => { const ops = o.filter((y) => y.sezione === k); if (ops.length && !ops.some((y) => y.corretta)) out.push(`«${x.nome}» senza risposta corretta`); });
-  if (z.length && !z.some((x) => /conclusion/i.test(x.nome))) out.push('manca la sezione Conclusioni');
+  if (z.length && !c.screening && !z.some((x) => /conclusion/i.test(x.nome))) out.push('manca la sezione Conclusioni');
   if (!String(c.spiegazione || '').trim()) out.push('manca la spiegazione');
   // nota del docente: «DA CONTROLLARE» (per es. dall'analisi IA) o un «verificare» non ancora chiuso dalla conferma del docente
   const nota = c.nota_docente || '';
@@ -2180,7 +2194,7 @@ export async function gestisci(req, cfg) {
       const prio = (id) => (['urgente', 'prioritaria', 'ordinaria'].includes(dati.priorita?.[id]) ? { prio: dati.priorita[id] } : {});
       const casi = ids.map((id) => { const r = mie.find((x) => x.caso === id); return { id, p: r ? Math.round(r.punteggio) : 0, ...(r ? {} : { ns: true }), ...(r?.perfetta ? { perf: true } : {}),
         ...(dati.livello === 'lista' ? { ...tempo(id), ...prio(id) } : {}) }; });
-      const e = { account: io.id, nome: io.nome || '', livello: ['Base', 'Intermedio', 'Avanzato', 'Misto', 'pre', 'post', 'guardia', 'lista', 'anno', 'finale'].includes(dati.livello) ? dati.livello : 'libero',
+      const e = { account: io.id, nome: io.nome || '', livello: ['Base', 'Intermedio', 'Avanzato', 'Misto', 'pre', 'post', 'guardia', 'lista', 'anno', 'finale', 'screening'].includes(dati.livello) ? dati.livello : 'libero',
         // esame per anno di specializzazione (1-4) ed esame finale (6/12/2026): con l'anno e i casi a referto scritto
         ...(dati.livello === 'anno' && [1, 2, 3, 4].includes(+dati.anno) ? { anno: +dati.anno } : {}),
         ...(dati.livello === 'finale' && Array.isArray(dati.referto) ? { referto: dati.referto.filter((x) => ids.includes(x)).slice(0, 10) } : {}),
@@ -2939,6 +2953,7 @@ export async function gestisci(req, cfg) {
         ...(c.fonte?.archivio ? { origine: /TCIA|Cancer Imaging Archive/i.test(c.fonte.archivio) ? 'TCIA' : 'Archivio pubblico' } : {}),
         ...(c.area ? { area: c.area } : {}),
         ...(c.scheda_vetrino ? { schedaVetrino: c.scheda_vetrino } : {}),   // 1.323 pagina «Vetrini»
+        ...(c.screening ? { screening: true } : {}),   // 6/12/2026 pagina «Screening»: solo il segno, mai l'esito
         ...(autore ? { visibile: visibile(c), difficoltaDocente: c.difficolta || '', ...(s ? { media: s.media, risposte: s.n } : {}),
           ...(indice ? {} : { aggiornato: c.aggiornato || '', controlli: controlliCaso(c), nOpzioni: (c.opzioni || []).length, nSezioni: (c.sezioni || []).length,
             ...(c.proposta ? { proposta: { stato: c.proposta.stato, nome: c.proposta.nome, data: c.proposta.data } } : {}) }) } : {}) };
@@ -3112,8 +3127,10 @@ export async function gestisci(req, cfg) {
   };
   if (metodo === 'GET' && azione === '') {
     if (ospite) await conta('_provaApri');
-    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, anonimato, ...resto } = caso;
+    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, anonimato, screening, ...resto } = caso;
     if (zona_vetrino && (autore || docente)) resto.zona_vetrino = zona_vetrino;   // agli studenti con la correzione
+    // screening: prima della risposta solo quali mammelle si leggono; classe e lesioni con la correzione (autori e docenti subito)
+    if (screening) resto.screening = autore || docente ? screening : { mammelle: screening.mammelle || [] };
     if (comunicazione && (autore || docente)) resto.comunicazione = comunicazione;
     if (correlazioni?.length && (autore || docente)) resto.correlazioni = correlazioni;   // agli studenti con la correzione
     // fonte delle immagini: prima della risposta solo archivio e licenza (agli autori e ai docenti tutto)
@@ -3239,6 +3256,7 @@ export async function gestisci(req, cfg) {
       pubblico.rassegna = caso.rassegna.map((x, k) => (altri[k] && altri[k].visibile !== false ? { ...x, titolo: altri[k].titolo || x.caso, ...(altri[k].modalita === 'Vetrini' ? { vetrino: true } : {}) } : null)).filter(Boolean);
     }
     if (caso.esito_clinico) pubblico.esitoClinico = caso.esito_clinico;
+    if (caso.screening) pubblico.screening = caso.screening;
     if (caso.fonte) pubblico.fonte = caso.fonte;
     if (Array.isArray(caso.scale) && caso.scale.length) pubblico.scale = caso.scale;
     if (prima) {

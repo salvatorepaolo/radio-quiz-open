@@ -1,7 +1,7 @@
 # parità: 5 radiografie originali RSNA (dallo zip) → grezze per node + stima in Python con lo stesso percorso dell'addestramento
 import zipfile, io, json, numpy as np, onnxruntime as ort
 from PIL import Image
-z = zipfile.ZipFile('/Volumes/Z Slim/_grezzi_rsna_boneage/Bone+Age+Training+Set.zip'); nomi = [n for n in z.namelist() if n.endswith('.png')][:5]
+z = zipfile.ZipFile('/Volumes/Disco_dati/_grezzi_rsna_boneage/Bone+Age+Training+Set.zip'); nomi = [n for n in z.namelist() if n.endswith('.png')][:5]
 s = ort.InferenceSession('/Volumes/Caloggero/piattaforma-quiz/cloud/web/lib/eta-ossea/eta-ossea.onnx'); out = []
 for k, n in enumerate(nomi):
     im = Image.open(io.BytesIO(z.read(n))).convert('L'); W, H = im.size

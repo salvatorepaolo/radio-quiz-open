@@ -1,0 +1,51 @@
+# traduci_screening.py (6/12/2026): traduzioni inglesi dei casi caso-scr-NNN (4 proiezioni), stessi modelli di screening_4viste.py
+import os,json,glob
+H=os.path.expanduser('~/mnt/Volumes--Caloggero'); CF=H+'/piattaforma-quiz/casi-free/'; L=H+'/piattaforma-quiz/cloud/web/lingua/casi/'
+sel={x['pz']:x for x in json.load(open(H+'/_tcia_grezzi/screening_4viste.json'))}
+F={"Positivo: richiamo per approfondimento di secondo livello":"Positive: recall for second-level assessment",
+ "Negativo: nessun reperto da approfondire, nuovo invito al prossimo round (2 anni)":"Negative: no finding needing work-up, new invitation at the next round (2 years)",
+ "Incerto: reperto dubbio da discutere (terzo lettore o consenso)":"Uncertain: doubtful finding to be discussed (third reader or consensus)",
+ "Mammella destra":"Right breast","Mammella sinistra":"Left breast","Entrambe le mammelle":"Both breasts","Nessuna mammella (esame negativo)":"No breast (negative examination)",
+ "Nessun reperto da segnalare (esame negativo)":"No finding to report (negative examination)","Massa o asimmetria":"Mass or asymmetry","Microcalcificazioni":"Microcalcifications","Massa con microcalcificazioni":"Mass with microcalcifications","Distorsione architetturale":"Architectural distortion",
+ "Esito":"Outcome","Esito della lettura di primo livello":"Outcome of the first-level reading","Mammella":"Breast","Reperto":"Finding",
+ "Se positivo o incerto: in quale mammella? Se l'esame è negativo scegli «Nessuna».":"If positive or uncertain: which breast? If the examination is negative choose “No breast”.",
+ "Se positivo o incerto: che reperto hai visto? Se l'esame è negativo scegli «Nessun reperto».":"If positive or uncertain: what finding did you see? If the examination is negative choose “No finding”.",
+ "Lettura di primo livello: positivo, negativo o incerto? Se non è negativo, indica la mammella e il tipo di reperto.":"First-level reading: positive, negative or uncertain? If it is not negative, state the breast and the type of finding.",
+ "Al primo livello si decide solo negativo o positivo (richiamo): confronta le due mammelle e richiama ciò che si ritrova nelle due proiezioni e non è chiaramente benigno.":"At the first level you only decide negative or positive (recall): compare the two breasts and recall what is seen in both views and is not clearly benign.",
+ "Reperto da approfondire al secondo livello.":"Finding to be assessed at the second level.",
+ "Esame senza reperti da approfondire: il richiamo sarebbe un falso positivo (ansia, esami in più, costi).":"Examination without findings needing work-up: a recall would be a false positive (anxiety, extra tests, costs).",
+ "Nessun reperto richiedeva approfondimenti: è la risposta giusta per la grande maggioranza delle donne esaminate.":"No finding needed work-up: this is the right answer for the vast majority of women screened.",
+ "Era un tumore: un esito negativo è un falso negativo, l'errore più grave del primo livello.":"It was a cancer: a negative outcome is a false negative, the most serious error at the first level.",
+ "«Incerto» rimanda la decisione: in un programma l'esame va in discussione (terzo lettore o consenso) e spesso diventa un richiamo. Nelle statistiche della sessione conta come richiamo. Qui il reperto andava richiamato con decisione: la risposta attesa era «positivo».":"“Uncertain” postpones the decision: in a programme the examination goes to discussion (third reader or consensus) and often becomes a recall. In the session statistics it counts as a recall. Here the finding had to be recalled decisively: the expected answer was “positive”.",
+ "«Incerto» rimanda la decisione: in un programma l'esame va in discussione (terzo lettore o consenso) e spesso diventa un richiamo. Nelle statistiche della sessione conta come richiamo. Qui non c'era niente da approfondire: la risposta attesa era «negativo».":"“Uncertain” postpones the decision: in a programme the examination goes to discussion (third reader or consensus) and often becomes a recall. In the session statistics it counts as a recall. Here there was nothing to assess: the expected answer was “negative”.",
+ "Nessun tumore nei 12 mesi successivi (EA1141); tomosintesi di screening BI-RADS 1-2. Mammelle dense.":"No cancer in the following 12 months (EA1141); screening tomosynthesis BI-RADS 1-2. Dense breasts.",
+ ("Esame negativo: nello studio EA1141 la tomosintesi di screening di questa donna è stata classificata BI-RADS 1 o 2 e nei 12 mesi successivi non è stato diagnosticato alcun tumore. Al primo livello la risposta giusta è «negativo».\n"
+  "Le mammelle sono dense (criterio di ingresso dello studio): il tessuto fibroghiandolare abbondante e disomogeneo non è di per sé un reperto. Un'«opacità» vista in una sola proiezione, che si confonde con il tessuto intorno e ha un corrispondente simile nell'altra mammella, è quasi sempre tessuto normale.\n"
+  "Ogni richiamo inutile è un falso positivo: la specificità del lettore pesa quanto la sensibilità."):
+ ("Negative examination: in the EA1141 study this woman's screening tomosynthesis was classified BI-RADS 1 or 2 and no cancer was diagnosed in the following 12 months. At the first level the right answer is “negative”.\n"
+  "The breasts are dense (an entry criterion of the study): abundant, heterogeneous fibroglandular tissue is not a finding in itself. An “opacity” seen in one view only, blending with the surrounding tissue and with a similar counterpart in the other breast, is almost always normal tissue.\n"
+  "Every unnecessary recall is a false positive: the reader's specificity matters as much as sensitivity."),
+}
+NOME={'R':'right','L':'left'}; TL={'mass':'mass or asymmetry','calcification':'microcalcifications','both':'mass with microcalcifications'}
+T={'mass':"A mass, or an asymmetry seen in both views with no counterpart in the other breast, must be recalled unless it has the typical appearance of a benign finding: spiculated, indistinct or microlobulated margins increase suspicion.",
+   'calcification':"Microcalcifications are searched for with zoom and the magnifier: a group of fine calcifications of varying shape and size (pleomorphic), or arranged along a duct, must be recalled.",
+   'both':"A mass with microcalcifications within or around it is a finding to recall: calcifications associated with a mass increase suspicion."}
+TIT=json.load(open(L+'_titoli.json'))
+for f in sorted(glob.glob(CF+'caso-scr-*/caso.json')):
+    c=json.load(open(f)); x=sel[c['fonte']['soggetto']]; d=dict(F); eta=x['eta']
+    d[c['titolo']]=f"Screening: {eta}-year-old woman"; TIT[c['titolo']]=d[c['titolo']]
+    d[c['anamnesi']]=f"{eta}-year-old woman invited to the breast screening programme. Bilateral mammography in 4 views (RCC, LCC, RMLO, LMLO). No previous examination for comparison."
+    if x['classe']=='cancro':
+        ne=NOME[x['lato']]; tl=TL[x['abn']]
+        d[c['titolo_interno']]=f"Screening: carcinoma of the {ne} breast, {tl} (CMMD {x['pz']}{', ' + x['sub'] if x.get('sub') else ''})"
+        d[c['spiegazione']]=(f"In the {ne} breast there is a carcinoma confirmed by biopsy ({tl}); in the other breast the collection reports no lesions. At the first level the right answer is “positive”: the nature of the finding is clarified at the second level.\n{T[x['abn']]}\n"
+            "Comparing the two breasts in the same view (RCC with LCC, RMLO with LMLO) is the quickest way to notice a mass or an asymmetry." + (f"\nMolecular subtype: {x['sub']}." if x.get('sub') else ''))
+        d[c['esito_clinico']['testo']]=f"Carcinoma of the {ne} breast confirmed by biopsy ({tl}; CMMD clinical data); no lesion reported in the other breast."
+    else:
+        d[c['titolo_interno']]=f"Screening: negative examination, dense breasts (EA1141 {x['pz']}: BI-RADS {x.get('br','1-2')} on tomosynthesis, no cancer at 12 months)"
+    testi=[c['titolo'],c['titolo_interno'],c['anamnesi'],c['domanda'],c['spiegazione'],c['regola'],c['esito_clinico']['testo']]+[z[k] for z in c['sezioni'] for k in ('nome','domanda')]+[o['testo'] for o in c['opzioni']]+[o['nota'] for o in c['opzioni'] if o['nota']]
+    manca=[t for t in testi if t not in d]; assert not manca,(f,manca)
+    json.dump({k:d[k] for k in dict.fromkeys(testi)},open(L+c['id']+'.json','w'),ensure_ascii=False)
+s=json.dumps(TIT,ensure_ascii=False); open(L+'_titoli.json','w').write(s)
+print('ok')
+# 6/12: frasi dei segni (segni_4viste.py): da riapplicare dopo una rigenerazione con lo snippet in LEGGIMI.md

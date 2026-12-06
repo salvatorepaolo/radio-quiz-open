@@ -13,7 +13,7 @@ let TR_GIORNI;   // valore in avvio()
 const trNum = (n, dec = 0) => Number(n || 0).toLocaleString('it-IT', { maximumFractionDigits: dec });
 const trByte = (b) => { b = Number(b || 0); const u = ['B', 'kB', 'MB', 'GB', 'TB']; let i = 0; while (b >= 1000 && i < u.length - 1) { b /= 1000; i++; } return `${trNum(b, b < 10 && i ? 1 : 0)} ${u[i]}`; };
 const trBreve = (v, f) => (v >= 1e6 ? trNum(v / 1e6, 1) + ' M' : v >= 1e4 ? trNum(v / 1e3, 0) + ' k' : f(v));
-const trData = (g, lungo) => new Date(g + 'T12:00:00Z').toLocaleDateString('it-IT', lungo ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short' });
+const trData = (g, lungo) => new Date(g + 'T12:00:00Z').toLocaleDateString((document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'), lungo ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short' });
 // grafico per giorno: la prima serie a barre, le altre a linee; ogni serie con la sua scala se `asse2`
 function graficoGiorni(giorni, serie, { alto = 190, formato = trNum } = {}) {
   const W = 640, H = alto, sx = 42, dx = 8, su = 10, giu = 22, L = W - sx - dx, ALT = H - su - giu, n = giorni.length || 1;   // 27/11: ALT (altezza utile) e non A, che è il ponte con app.js (con «A» il grafico dava «A.esc is not a function» dalla 1.272)
@@ -120,7 +120,7 @@ function trAws(a) {
   const giorni = []; for (let k = TR_GIORNI - 1; k >= 0; k--) { const g = new Date(Date.now() - k * 864e5).toISOString().slice(0, 10); giorni.push({ giorno: g, richieste: R[g] || 0, gb: B[g] || 0, api: I[g] || 0 }); }
   const err5 = (a.err5 || []).filter(([g]) => g.startsWith(mese)).map(([, v]) => v), e5 = err5.length ? err5.reduce((t, v) => t + v, 0) / err5.length : 0;
   const rischio = [req / SOGLIE_AWS.richieste, by / SOGLIE_AWS.byte, inv / SOGLIE_AWS.invocazioni, gb / SOGLIE_AWS.gbs].map((f) => f * dm / gm);
-  return `<div class="tr-box" style="margin-bottom:14px"><h3>Traffico dei server (AWS) — ${A.esc(oggi.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' }))}</h3>
+  return `<div class="tr-box" style="margin-bottom:14px"><h3>Traffico dei server (AWS) — ${A.esc(oggi.toLocaleDateString((document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'), { month: 'long', year: 'numeric' }))}</h3>
     ${Math.max(...rischio) >= 0.85 ? '<p class="tr-avviso">⚠ A questo ritmo, entro fine mese si supera almeno una soglia gratuita: è il momento di valutare un budget o un piano commerciale AWS.</p>' : ''}
     ${a.distribuzione ? '' : '<p class="muted small">Distribuzione CloudFront non trovata: mancano richieste e dati trasferiti.</p>'}
     <div class="tr-metri">
@@ -269,7 +269,7 @@ function quandoFa(t) {
   const d = new Date(t.length > 10 ? t : t + 'T12:00:00'), g = Math.floor((Date.now() - d) / 864e5);
   return g <= 0 ? 'oggi' : g === 1 ? 'ieri' : g < 30 ? `${g} giorni fa` : g < 365 ? (Math.round(g / 30.4) <= 1 ? '1 mese fa' : `${Math.round(g / 30.4)} mesi fa`) : (Math.round(g / 365) <= 1 ? '1 anno fa' : `${Math.round(g / 365)} anni fa`);
 }
-const dataLunga = (t) => (t && /^\d{4}-\d{2}-\d{2}/.test(t) ? new Date(t.slice(0, 10) + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) + (t.length > 10 ? ' ' + t.slice(11, 16) : '') : '');
+const dataLunga = (t) => (t && /^\d{4}-\d{2}-\d{2}/.test(t) ? new Date(t.slice(0, 10) + 'T12:00:00').toLocaleDateString((document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'), { day: 'numeric', month: 'long', year: 'numeric' }) + (t.length > 10 ? ' ' + t.slice(11, 16) : '') : '');
 // menù «Azioni» di ogni persona: si apre in posizione fissa (la tabella scorre in orizzontale e lo taglierebbe)
 function posizionaMenuAcc(d) {
   const r = d.querySelector('summary').getBoundingClientRect(), pop = d.querySelector('.acc-menu-pop');
@@ -325,7 +325,7 @@ function disegnaAccount() {
   const ruolo = (a) => (a.ruolo === 'admin' ? '<span class="acc-ruolo admin">Amministratore</span>' : a.ruolo === 'docente' ? `<span class="acc-ruolo docente">Docente</span>${a.autore ? ' <span class="acc-ruolo autore" title="Può scrivere e modificare i casi">✎ autore</span>' : ''}` : a.noDocente ? '<span class="acc-ruolo">Iscritto</span> <span class="acc-ruolo bloccato">docente bloccato</span>' : '<span class="acc-ruolo">Iscritto</span>');
   const iniziali = (n) => A.esc(String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase());
   const tinta = (id) => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
-  const dataBreveVecchia = (t) => (t && /^\d{4}-\d{2}-\d{2}/.test(t) ? `${new Date(t.slice(0, 10) + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: '2-digit' })}${t.length > 10 ? `<br><span class="muted">${A.esc(t.slice(11, 16))}</span>` : ''}` : '—');
+  const dataBreveVecchia = (t) => (t && /^\d{4}-\d{2}-\d{2}/.test(t) ? `${new Date(t.slice(0, 10) + 'T12:00:00').toLocaleDateString((document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'), { day: 'numeric', month: 'short', year: '2-digit' })}${t.length > 10 ? `<br><span class="muted">${A.esc(t.slice(11, 16))}</span>` : ''}` : '—');
   const accesso = (a) => [a.conPassword ? 'password' : '', a.conCodice ? 'codice' : ''].filter(Boolean).join(' + ') || (a.invitoInAttesa ? 'invitato' : '—');
   const studenti = (a) => ACCOUNT.filter((x) => (x.docenti || []).includes(a.id));
   const colDocenti = (a) => {
@@ -454,7 +454,7 @@ export function avvio() {
         return { t: p.titolo, n: casi.length ? d.migliori.filter((m) => casi.every((id) => (m[id] ?? -1) >= A.SOGLIA_SUPERATO)).length : 0 }; })
         .filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
       const it = (n) => Number(n || 0).toLocaleString('it-IT');
-      const nomeMese = (m) => new Date(m + '-15').toLocaleDateString('it-IT', { month: 'short', year: 'numeric' });
+      const nomeMese = (m) => new Date(m + '-15').toLocaleDateString((document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'), { month: 'short', year: 'numeric' });
       const tile = (v, t) => `<div class="sp-tile"><div class="grande">${v}</div><small>${t}</small></div>`;
       box.innerHTML = `<div class="sp-rapporto"><h3>${A.esc(A.ISTANZA.nome || location.host)} — statistiche d'uso al ${A.esc(d.generato.slice(0, 10).split('-').reverse().join('/'))}</h3>
         <div class="sp-tiles">${tile(it(d.iscritti.totale), 'iscritti')}${tile(it(d.iscritti.attivi30), 'attivi negli ultimi 30 giorni')}${tile(it(d.iscritti.docenti), 'docenti')}

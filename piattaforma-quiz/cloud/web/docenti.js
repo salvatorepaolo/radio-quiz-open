@@ -883,7 +883,7 @@ function htmlPersone(a) {
 // si risolve. Solo dati che il server già fornisce (riepilogo mensile, classi, analisi, proposte; per l'amministratore
 // statistiche, traffico, account e piattaforme): nessuna rotta nuova, nessun dato nuovo salvato.
 const crNum = (v) => (v == null ? '—' : Number(v).toLocaleString('it-IT'));
-const crGiorno = (s) => { const d = new Date(String(s).replace(' ', 'T') + (String(s).length <= 10 ? 'T12:00' : '')); return isNaN(d) ? '' : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }); };
+const crGiorno = (s) => { const d = new Date(String(s).replace(' ', 'T') + (String(s).length <= 10 ? 'T12:00' : '')); return isNaN(d) ? '' : d.toLocaleDateString((document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'), { day: 'numeric', month: 'short' }); };
 function crTile(v, t, c, href) {
   const dentro = `<div class="v">${v}</div><small>${A.esc(t)}</small>`;
   return href ? `<a class="tr-tile cr-tile" style="--c:${c}" href="${href}">${dentro}</a>` : `<div class="tr-tile" style="--c:${c}">${dentro}</div>`;
