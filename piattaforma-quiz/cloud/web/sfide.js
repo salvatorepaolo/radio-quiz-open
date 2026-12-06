@@ -5,9 +5,13 @@
 let A = null;
 export const collega = (p) => { A = p; };
 const MIN = 3, MAX = 10;
+// esame preparato dal docente (6/12/2026): una sfida con «esame: { minuti }», da 5 a 40 casi, apertura e chiusura a date
+const ES_MIN = 5, ES_MAX = 40;
+const daOra16 = (o16) => Date.parse(String(o16).replace(' ', 'T') + ':00Z');
+const ora16 = () => new Date().toISOString().slice(0, 16).replace('T', ' ');
 const mmss = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
 const corpo = () => A.$('#sfida-corpo');
-const dataOra = (o16) => { const d = new Date(String(o16).replace(' ', 'T') + ':00Z'); return isNaN(d) ? '' : d.toLocaleString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); };
+const dataOra = (o16) => { const d = new Date(String(o16).replace(' ', 'T') + ':00Z'); return isNaN(d) ? '' : d.toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); };
 // «chiude tra 5 ore e 20 minuti», «chiude tra 3 giorni»
 function traQuanto(o16) {
   const ms = new Date(String(o16).replace(' ', 'T') + ':00Z') - Date.now(); if (!(ms > 0)) return 'chiusa';
@@ -93,6 +97,7 @@ export async function apriSfida(codice) {
   try { d = await A.getJSON('/api/sfide/' + encodeURIComponent(c)); }
   catch (e) { if (e instanceof A.NonAutorizzato) throw e; corpo().innerHTML = `<section class="sf-testa"><h1>🏁 Sfida</h1><p class="stato errore">${A.esc(e.message)}</p><p><a href="#/sfide">Le mie sfide</a></p></section>`; return; }
   A.$('#titolo-caso').textContent = '';
+  if (d.esame) { paginaEsame(c, d); return; }
   const io = d.io, n = d.casi.length, daFare = io ? d.casi.filter((x) => io.casi[x.id] == null) : d.casi;
   const corr = leggiLocale('rq-sfida-corr-' + c);
   // chi ha appena creato la sfida (e non gioca ancora): l'invito agli amici viene per primo
@@ -170,6 +175,60 @@ export async function apriSfida(codice) {
   if (leggiLocale('rq-sfida-nuova') === c) { scriviLocale('rq-sfida-nuova', null); const inv = A.$('#sf-testo'); if (inv) { inv.closest('.sf-scheda').classList.add('sf-evidenza'); inv.closest('.sf-scheda').scrollIntoView({ block: 'start', behavior: 'smooth' }); A.avvisoBreve('Sfida creata: ora invita gli amici.'); } }
   if (leggiLocale('rq-sfida-fine') === c) { scriviLocale('rq-sfida-fine', null); A.avvisoBreve(io?.finito ? '🏁 Sfida completata: guarda la classifica e le correzioni.' : 'Risposte salvate: puoi continuare quando vuoi.'); }
 }
+// ---------------------------------------------------------------- esame preparato dal docente
+function paginaEsame(c, d) {
+  const io = d.io, n = d.casi.length, min = d.esame.minuti, corr = leggiLocale('rq-sfida-corr-' + c);
+  const finePr = io ? Math.min(daOra16(io.dal) + min * 60e3, daOra16(d.fine)) : 0, resta = io ? finePr - Date.now() : 0;
+  const daFare = io ? d.casi.filter((x) => io.casi[x.id] == null) : d.casi, prima = d.apre && ora16() < d.apre;
+  const stato = prima ? `Apre ${dataOra(d.apre)}` : !d.aperta ? 'Esame chiuso' : io?.finito ? 'Hai consegnato tutti i casi' : io && resta <= 0 ? 'Il tempo della tua prova è finito' : io ? `Prova in corso: svolti ${io.fatti} su ${n}` : '';
+  const csv = () => {
+    const q = (x) => `"${String(x ?? '').replace(/"/g, '""')}"`;
+    const righe = [['Nome', 'Inizio (UTC)', 'Casi svolti', 'Punteggio medio %', 'Tempo (s)', ...d.casi.map((x) => x.titolo)], ...d.risultati.map((p) => [p.nome, p.dal, p.fatti, p.media, p.tempo, ...d.casi.map((x) => p.casi[x.id] ?? '')])];
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + righe.map((r) => r.map(q).join(';')).join('\n')], { type: 'text/csv' })); a.download = `esame-${c}.csv`; a.click();
+  };
+  corpo().innerHTML = `<section class="sf-testa"><span class="sf-ico" aria-hidden="true">👩‍🏫</span><div>
+      <p class="sf-sopra">Esame preparato dal docente${d.creatore ? ' · l\'hai preparato tu' : ''}</p><h1>${A.esc(d.titolo)}</h1>
+      <p class="muted"><span>${n} casi</span> · <span>${min} minuti per la prova</span> · ${prima ? `<span>apre ${dataOra(d.apre)}</span> · ` : ''}<span>${d.aperta || prima ? `chiude ${dataOra(d.fine)}` : 'chiuso'}</span> · <span>${d.partecipanti} ${d.partecipanti === 1 ? 'specializzando' : 'specializzandi'}</span></p>
+      ${stato ? `<p class="sf-stato"><span>${A.esc(stato)}</span>${io ? ` · <span>punteggio medio</span> <b>${io.media}%</b>` : ''}</p>` : ''}</div></section>
+    ${!io && d.aperta && !d.creatore ? `<section class="sf-scheda sf-accetta"><h2>Pronto a iniziare?</h2>
+      <p>Hai <b>${min} minuti</b> da quando premi «Inizia»: il tempo non si ferma, anche se chiudi la pagina. Conta la prima risposta che dai a ogni caso; le correzioni le vedi alla fine.</p>
+      <p class="muted small">Il docente che ha preparato l'esame vede il tuo nome, i casi svolti, il punteggio di ogni caso e il tempo. Gli altri specializzandi non vedono i tuoi risultati.</p>
+      <div class="sf-azioni"><button type="button" class="primary" id="es-inizia">▶ Inizia l'esame</button></div><p class="stato" id="sf-msg"></p></section>` : ''}
+    ${io && d.aperta && resta > 0 && daFare.length ? `<div class="sf-azioni"><button type="button" class="primary" id="es-continua">▶ Continua l'esame</button> <span class="muted">${daFare.length} ${daFare.length === 1 ? 'caso' : 'casi'} · ⏱ ${mmss(resta / 1000)}</span></div>` : ''}
+    <section class="sf-scheda"><h2>Casi</h2><ol class="sf-casi">${d.casi.map((x) => { const p = io?.casi[x.id];
+      return `<li><b>${A.esc(x.titolo)}</b> <span class="muted small">${A.esc([x.modalita, x.distretto].filter(Boolean).join(' · '))}</span>${p != null ? `<span class="sf-punti ${p >= 75 ? 'ok' : p >= 50 ? 'medio' : 'ko'}">${p}%</span>` : ''}</li>`; }).join('')}</ol>
+      ${io && (io.finito || resta <= 0) && corr ? '<p><button type="button" class="ghost" id="sf-corr">Mostra le correzioni</button></p>' : ''}<div id="sf-corr-box" hidden></div></section>
+    ${d.creatore ? `<section class="sf-scheda"><h2>Risultati degli specializzandi</h2>
+      ${d.risultati.length ? `<div class="tab-scorre"><table class="sf-classifica"><thead><tr><th>Nome</th><th>Inizio</th><th>Casi</th><th>Punteggio medio</th><th>Tempo</th>${d.casi.map((x, i) => `<th title="${A.esc(x.titolo)}">${i + 1}</th>`).join('')}</tr></thead><tbody>
+        ${d.risultati.map((p) => `<tr><td>${A.esc(p.nome)}</td><td>${A.esc(dataOra(p.dal))}</td><td>${p.fatti}/${n}</td><td><b>${p.media}%</b></td><td>${mmss(p.tempo)}</td>${d.casi.map((x) => `<td>${p.casi[x.id] ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <p class="muted small">Punteggio medio sui ${n} casi (i non svolti valgono 0). Contano le risposte date entro ${min} minuti dall'inizio di ognuno. Le colonne numerate sono i casi, nell'ordine dell'elenco.</p>
+        <p><button type="button" class="ghost" id="es-csv">⬇ Scarica i risultati (CSV)</button></p>` : '<p class="muted">Nessuno ha ancora iniziato.</p>'}</section>
+      <section class="sf-scheda"><h2>Link per gli specializzandi</h2><p>Chi ti ha come docente di riferimento trova l'esame nella pagina «Esame»; agli altri manda questo link.</p>
+        <p><input id="es-link" readonly value="${A.esc(d.link)}" style="width:100%"> <button type="button" class="ghost" id="es-copia">Copia il link</button></p></section>
+      ${d.aperta || prima ? '<p><button type="button" class="ghost" id="sf-chiudi">Chiudi l\'esame</button> <span class="muted small">Nessuno potrà più iniziarlo; i risultati restano.</span></p>' : ''}` : ''}
+    <p><a href="#/esame">← Esame</a></p>`;
+  const gioca = (casi, fine) => {
+    const ora = Date.now();
+    A.scriviSessione('quiz-casuale', null);
+    A.scriviSessione('quiz-giro', { tipo: 'esame', livello: 'sfida', esameDoc: true, sfida: c, id: 'sfida-' + c, titolo: d.titolo, casi: casi.map((x) => x.id), visti: [], inizio: ora,
+      scadenza: fine, minuti: min, ambito: `esame «${d.titolo}»`, risultati: {}, totale: n, giaFatti: io?.fatti || 0 });
+    location.hash = '#/caso/' + encodeURIComponent(casi[0].id);
+  };
+  const b = A.$('#es-inizia');
+  if (b) b.onclick = async () => {
+    b.disabled = true;
+    try { const r = await A.postJSON(`/api/sfide/${c}/partecipa`, {}); gioca(d.casi, Math.min(daOra16(r.dal) + min * 60e3, daOra16(d.fine))); }
+    catch (e) { if (!(e instanceof A.NonAutorizzato)) A.$('#sf-msg').textContent = e.message; b.disabled = false; }
+  };
+  const k = A.$('#es-continua'); if (k) k.onclick = () => gioca(daFare, finePr);
+  const cb = A.$('#sf-corr'); if (cb) cb.onclick = () => { const box = A.$('#sf-corr-box'); box.hidden = !box.hidden; if (!box.hidden) box.innerHTML = htmlCorrezioni(corr); };
+  const cs = A.$('#es-csv'); if (cs) cs.onclick = csv;
+  const cp = A.$('#es-copia'); if (cp) cp.onclick = () => { navigator.clipboard?.writeText(d.link).then(() => A.avvisoBreve('Link copiato.'), () => A.$('#es-link').select()); };
+  const ch = A.$('#sf-chiudi');
+  if (ch) ch.onclick = async () => { if (!confirm('Chiudere l\'esame? Nessuno potrà più iniziarlo.')) return; try { await A.postJSON(`/api/sfide/${c}/chiudi`, {}); apriSfida(c); } catch (e) { if (!(e instanceof A.NonAutorizzato)) alert(e.message); } };
+  if (leggiLocale('rq-sfida-fine') === c) { scriviLocale('rq-sfida-fine', null); A.avvisoBreve(io?.finito ? 'Esame consegnato: guarda le correzioni.' : 'Risposte salvate.'); }
+  if (leggiLocale('rq-sfida-nuova') === c) { scriviLocale('rq-sfida-nuova', null); A.avvisoBreve('Esame creato: gli specializzandi che ti hanno come docente lo trovano nella pagina «Esame».'); }
+}
 function htmlCorrezioni(corr) {
   const nomi = { corretta: '✓', errata: '✗', mancata: '!' };
   return (corr?.casi || []).map((x) => `<div class="sf-corr"><h3>${A.esc(x.titolo)} <span class="sf-punti ${x.punteggio >= 75 ? 'ok' : x.punteggio >= 50 ? 'medio' : 'ko'}">${x.punteggio}%</span></h3>
@@ -194,16 +253,38 @@ export async function apriElencoSfide() {
       <p>Scegli da ${MIN} a ${MAX} casi, condividi il link sui social o in chat e vedi chi legge meglio. Le correzioni arrivano alla fine; in classifica solo chi lo sceglie.</p></div></section>
     <div class="sf-azioni"><a class="btn primary" href="#/sfide/nuova">＋ Crea una sfida</a></div>
     <section class="sf-scheda"><h2>Le mie sfide</h2>${l.length ? `<ul class="sf-elenco">${l.map((s) => `<li><a href="#/sfida/${A.esc(s.codice)}"><b>${A.esc(s.titolo)}</b></a>
-      <span class="muted small">${s.n} casi · ${s.partecipanti} ${s.partecipanti === 1 ? 'partecipante' : 'partecipanti'} · ${s.aperta ? traQuanto(s.fine) : 'chiusa'}${s.creatore ? ' · creata da te' : ''}</span>
+      <span class="muted small">${s.n} casi · ${s.partecipanti} ${s.partecipanti === 1 ? 'partecipante' : 'partecipanti'} · ${s.aperta ? traQuanto(s.fine) : 'chiusa'}${s.esame ? ' · 👩‍🏫 esame' : ''}${s.creatore ? (s.esame ? ' · preparato da te' : ' · creata da te') : ''}</span>
       ${s.mio ? `<span class="sf-punti ${s.mio.finito ? 'ok' : 'medio'}">${s.mio.finito ? 'completata' : `${s.mio.fatti}/${s.n}`} · ${s.mio.media}%</span>` : ''}</li>`).join('')}</ul>`
       : '<p class="muted">Non hai ancora sfide: creane una o apri il link che ti hanno mandato.</p>'}</section>`;
 }
-export async function apriNuova() {
+export async function apriNuova(esame = false) {
   if (!A.ELENCO.length) await A.caricaElencoDati();
-  const casi = A.ELENCO.filter((x) => x.titolo);
+  if (esame && !['docente', 'referente'].includes(A.UTENTE?.ruolo)) { corpo().innerHTML = '<section class="sf-testa"><h1>👩‍🏫 Prepara un esame</h1><p class="stato errore">Solo i docenti preparano gli esami.</p><p><a href="#/esame">← Esame</a></p></section>'; return; }
+  const MIN = esame ? ES_MIN : 3, MAX = esame ? ES_MAX : 10;
+  const prog = esame ? await (await fetch('programma.json', { cache: 'no-store' })).json().catch(() => null) : null;
+  const perAnno = {}; for (const a of prog?.aree || []) for (const t of a.temi || []) for (const id of t.casi || []) (perAnno[t.anno] ||= new Set()).add(id);
+  const casi = A.ELENCO.filter((x) => x.titolo && x.visibile !== false);
   const metodiche = [...new Set(casi.map((x) => x.modalita).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'it'));
   const scelti = new Set();
-  corpo().innerHTML = `<section class="sf-testa"><span class="sf-ico" aria-hidden="true">🏁</span><div><h1>Crea una sfida</h1>
+  const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }), traGiorni = (g) => new Date(Date.parse(oggi + 'T12:00:00Z') + g * 864e5).toISOString().slice(0, 10);
+  const campiEsame = `<div class="sf-durata"><label>Apre il <input id="es-apre" type="date" min="${oggi}" value="${oggi}"></label>
+      <label>Chiude il <input id="es-chiude" type="date" min="${oggi}" max="${traGiorni(90)}" value="${traGiorni(7)}"></label>
+      <label>Tempo per la prova <select id="es-minuti">${[20, 30, 45, 60, 90, 120].map((m) => `<option value="${m}" ${m === 60 ? 'selected' : ''}>${m} minuti</option>`).join('')}</select></label>
+      <p class="muted small">L'esame si può iniziare dal giorno di apertura (dalla mezzanotte) fino alla fine del giorno di chiusura; il tempo parte quando lo specializzando preme «Inizia».</p></div>`;
+  if (esame) corpo().innerHTML = `<section class="sf-testa"><span class="sf-ico" aria-hidden="true">👩‍🏫</span><div><h1>Prepara un esame</h1>
+      <p>Scegli da ${MIN} a ${MAX} casi, le date e il tempo della prova. Lo trovano nella pagina «Esame» gli specializzandi che ti hanno come docente di riferimento; agli altri mandi il link. Vedi nome e risultati di ognuno.</p></div></section>
+    <section class="sf-scheda sf-nuova">
+      <label>Titolo <input id="sf-titolo" maxlength="80" placeholder="Es. Prova di fine semestre, 2° anno" value=""></label>
+      ${campiEsame}
+      <div class="sf-filtri"><input id="sf-cerca" type="search" placeholder="Cerca tra i casi" aria-label="Cerca tra i casi">
+        <select id="sf-metodica" aria-label="Metodica"><option value="">Tutte le metodiche</option>${metodiche.map((m) => `<option>${A.esc(m)}</option>`).join('')}</select>
+        <select id="sf-anno" aria-label="Anno del programma"><option value="">Tutto il programma</option>${[1, 2, 3, 4].map((a) => `<option value="${a}">Argomenti del ${a}° anno</option>`).join('')}</select>
+        <button type="button" class="ghost" id="sf-caso">🎲 20 a caso</button></div>
+      <p><b id="sf-conta">0 casi scelti</b> <span class="muted small">(da ${MIN} a ${MAX})</span></p>
+      <div id="sf-lista" class="sf-lista"></div>
+      <div class="sf-azioni"><button type="button" class="primary" id="sf-crea" disabled>Crea l'esame</button></div><p class="stato" id="sf-msg"></p>
+    </section>`;
+  else corpo().innerHTML = `<section class="sf-testa"><span class="sf-ico" aria-hidden="true">🏁</span><div><h1>Crea una sfida</h1>
       <p>Scegli da ${MIN} a ${MAX} casi, dai un titolo e decidi quanto dura (in ore o in giorni). Poi inviti gli amici taggandoli nel post. Chi apre il link vede titolo ed esami, non le diagnosi.</p></div></section>
     <section class="sf-scheda sf-nuova">
       <label>Titolo <input id="sf-titolo" maxlength="80" placeholder="Es. Sfida torace del lunedì" value=""></label>
@@ -220,7 +301,7 @@ export async function apriNuova() {
       <div id="sf-lista" class="sf-lista"></div>
       <div class="sf-azioni"><button type="button" class="primary" id="sf-crea" disabled>Crea la sfida</button></div><p class="stato" id="sf-msg"></p>
     </section>`;
-  const filtrati = () => { const q = A.normal(A.$('#sf-cerca').value), m = A.$('#sf-metodica').value; return casi.filter((x) => (!m || x.modalita === m) && (!q || A.normal(`${x.titolo} ${x.modalita} ${x.distretto}`).includes(q))); };
+  const filtrati = () => { const q = A.normal(A.$('#sf-cerca').value), m = A.$('#sf-metodica').value, an = A.$('#sf-anno')?.value; return casi.filter((x) => (!m || x.modalita === m) && (!an || perAnno[an]?.has(x.id)) && (!q || A.normal(`${x.titolo} ${x.modalita} ${x.distretto}`).includes(q))); };
   const conta = () => { A.$('#sf-conta').textContent = `${scelti.size} ${scelti.size === 1 ? 'caso scelto' : 'casi scelti'}`; A.$('#sf-crea').disabled = scelti.size < MIN || scelti.size > MAX; };
   const disegna = () => {
     const l = filtrati();
@@ -230,7 +311,22 @@ export async function apriNuova() {
       if (i.checked && scelti.size >= MAX) { i.checked = false; A.avvisoBreve(`Al massimo ${MAX} casi.`); return; }
       if (i.checked) scelti.add(i.value); else scelti.delete(i.value); conta(); });
   };
-  A.$('#sf-cerca').oninput = disegna; A.$('#sf-metodica').onchange = disegna;
+  A.$('#sf-cerca').oninput = disegna; A.$('#sf-metodica').onchange = disegna; if (A.$('#sf-anno')) A.$('#sf-anno').onchange = disegna;
+  if (esame) {
+    A.$('#sf-caso').onclick = () => { const l = filtrati().map((x) => x.id).sort(() => Math.random() - 0.5); scelti.clear(); l.slice(0, 20).forEach((x) => scelti.add(x)); disegna(); conta(); };
+    A.$('#sf-crea').onclick = async () => {
+      const b = A.$('#sf-crea'); b.disabled = true; A.$('#sf-msg').textContent = '';
+      try {
+        const apre = A.$('#es-apre').value, chiude = A.$('#es-chiude').value;
+        if (!apre || !chiude || chiude < apre) throw new Error('La data di chiusura va dopo quella di apertura.');
+        const r = await A.postJSON('/api/sfide', { esame: true, titolo: A.$('#sf-titolo').value, casi: [...scelti], minuti: +A.$('#es-minuti').value, apre, scadenza: chiude });
+        scriviLocale('rq-sfida-nuova', r.codice);
+        location.hash = '#/sfida/' + r.codice;
+      } catch (e) { if (!(e instanceof A.NonAutorizzato)) A.$('#sf-msg').textContent = e.message; b.disabled = false; }
+    };
+    disegna(); conta(); A.$('#sf-titolo').focus();
+    return;
+  }
   const chiude = () => { const n = +A.$('#sf-durata').value, u = A.$('#sf-unita').value, ok = Number.isInteger(n) && n >= 1 && n * (u === 'ore' ? 1 : 24) <= 90 * 24;
     A.$('#sf-durata').max = u === 'ore' ? 2160 : 90;
     A.$('#sf-chiude').textContent = ok ? 'chiude ' + new Date(Date.now() + n * (u === 'ore' ? 36e5 : 864e5)).toLocaleString('it-IT', { weekday: 'short', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'da 1 ora a 90 giorni';

@@ -4,7 +4,7 @@
 // Si carica solo quando serve (app.js, caricaEsami): chi non lo usa non lo scarica. Niente import './app.js'.
 let A = null;
 export const collega = (p) => { A = p; };
-export const NOMI_APP = ["$","ADMIN","CLOUD","ELENCO","ESAME_MIN","ESAME_N","ESAMI_MIEI","GIOCO","LIVELLI_ESAME","PERCORSI","PERCORSI_FISSI","SOGLIA_SUPERATO","V","apriAttestatoEsame","areaDi","avvisoBreve","caricaPercorsi","caricaSfide","cercaTesto","corrisponde","corrispondeCorpo","corrispondeDiff","cronoEsame","eVetrini","elencoProfilo","esameDelCaso","esc","filtroArea","filtroCorpo","filtroDiff","filtroDistretto","filtroMetodica","filtroOrigine","getJSON","leggiProtocollo","leggiSessione","metodicaDi","mmss","nomeParte","origineBase","origineDi","postJSON","qs1","qsAll","scriviSessione","statProtocollo","storicoEsami"];
+export const NOMI_APP = ["$","ADMIN","CLOUD","ELENCO","ESAME_MIN","ESAME_N","ESAMI_MIEI","GIOCO","LIVELLI_ESAME","PERCORSI","PERCORSI_FISSI","SOGLIA_SUPERATO","UTENTE","V","apriAttestatoEsame","areaDi","avvisoBreve","caricaPercorsi","caricaSfide","cercaTesto","corrisponde","corrispondeCorpo","corrispondeDiff","cronoEsame","eVetrini","elencoProfilo","esameDelCaso","esc","filtroArea","filtroCorpo","filtroDiff","filtroDistretto","filtroMetodica","filtroOrigine","getJSON","leggiProtocollo","leggiSessione","metodicaDi","mmss","nomeParte","origineBase","origineDi","postJSON","qs1","qsAll","scriviSessione","statProtocollo","storicoEsami"];
 
 function casiFiltrati() {
   return A.ELENCO.filter((c) => c.visibile !== false && !A.eVetrini(c) && A.origineDi(c) === A.filtroOrigine && A.corrisponde(c) && A.corrispondeDiff(c)
@@ -192,12 +192,94 @@ function casiLivello(liv) {
   if (liv === 'Misto' && scelti.length < A.ESAME_N) for (const c of pool('Intermedio').sort(() => Math.random() - 0.5)) { if (scelti.length >= A.ESAME_N) break; if (!scelti.includes(c.id)) scelti.push(c.id); }
   return scelti.sort(() => Math.random() - 0.5);
 }
-function htmlStoricoEsami(lista) {
-  const liv = lista.filter((e) => !['libero', 'pre', 'post', 'guardia', 'lista'].includes(e.livello));
-  if (!liv.length) return '<p class="muted small">Nessun esame di livello ancora: il primo diventa il tuo punto di partenza.</p>';
+// ---------------- esami di specializzazione (6/12/2026): per anno (gli argomenti del programma di quell'anno) e finale
+// (tutto il programma, con alcuni casi a referto scritto). I casi vengono da web/programma.json, a rotazione tra gli
+// argomenti, così una prova copre più argomenti possibile; l'esito si legge per argomento (e per anno nel finale).
+const ANNO_N = 20, ANNO_MIN = 60, FINALE_N = 30, FINALE_MIN = 90, FINALE_REFERTI = 5;
+const QUOTE_FINALE = { 1: 8, 2: 8, 3: 8, 4: 6 };
+let PROG = null;
+async function programma() { if (!PROG) PROG = await (await fetch('programma.json', { cache: 'no-store' })).json(); return PROG; }
+const mescola = (l) => [...l].sort(() => Math.random() - 0.5);
+function temiDisponibili(prog, anno) {
+  const vis = new Set(A.elencoProfilo().filter((c) => c.visibile !== false && !A.eVetrini(c)).map((c) => c.id)), out = [];
+  for (const a of prog.aree || []) for (const t of a.temi || []) {
+    if (anno && t.anno !== anno) continue;
+    const casi = (t.casi || []).filter((id) => vis.has(id));
+    if (casi.length) out.push({ id: t.id, nome: t.nome, area: a.nome, anno: t.anno, casi });
+  }
+  return out;
+}
+// un caso per argomento, poi il secondo e così via (un caso che sta in più argomenti esce una volta sola)
+function scegliPerTemi(temi, n, gia = new Set()) {
+  const code = mescola(temi).map((t) => ({ t, q: mescola(t.casi) })), scelti = [];
+  while (scelti.length < n && code.some((x) => x.q.some((id) => !gia.has(id)))) {
+    for (const x of code) {
+      while (x.q.length && gia.has(x.q[0])) x.q.shift();
+      if (x.q.length && scelti.length < n) { const id = x.q.shift(); gia.add(id); scelti.push({ id, tema: x.t }); }
+    }
+  }
+  return scelti;
+}
+function casiFinale(prog) {
+  const gia = new Set(), scelti = [];
+  for (const [anno, q] of Object.entries(QUOTE_FINALE)) scelti.push(...scegliPerTemi(temiDisponibili(prog, +anno), q, gia));
+  if (scelti.length < FINALE_N) scelti.push(...scegliPerTemi(temiDisponibili(prog, 0), FINALE_N - scelti.length, gia));
+  return mescola(scelti);
+}
+// casi a referto scritto nel finale: TC e RM (dove il referto ha più da dire), altrimenti qualunque metodica
+function casiReferto(scelti) {
+  const per = Object.fromEntries(A.ELENCO.map((c) => [c.id, c]));
+  const buoni = mescola(scelti.filter((x) => /^(TC|RM)/.test(per[x.id]?.modalita || ''))), altri = mescola(scelti.filter((x) => !buoni.includes(x)));
+  return [...buoni, ...altri].slice(0, FINALE_REFERTI).map((x) => x.id);
+}
+function avviaSpec(livello, anno, scelti, minuti, referto = []) {
+  const ora = Date.now(), n = scelti.length;
+  const titolo = livello === 'anno' ? `Esame del ${anno}° anno di specializzazione` : 'Esame finale di specializzazione';
+  A.scriviSessione('quiz-casuale', null);
+  A.scriviSessione('quiz-giro', { tipo: 'esame', id: `${livello}-${ora}`, titolo, casi: scelti.map((x) => x.id), visti: [], inizio: ora, scadenza: ora + minuti * 60e3,
+    minuti: Math.max(1, Math.round(minuti / n)), ambito: titolo.toLowerCase(), risultati: {}, livello, ...(anno ? { anno } : {}), referto,
+    temi: Object.fromEntries(scelti.map((x) => [x.id, { t: x.tema.nome, a: x.tema.area, y: x.tema.anno }])) });
+  location.hash = `#/caso/${scelti[0].id}`;
+}
+const nomeSpec = (e) => (e.livello === 'anno' ? `${e.anno || '?'}° anno` : e.livello === 'finale' ? 'Esame finale' : e.livello);
+// esito per argomento (anno) o per anno e argomento (finale)
+function htmlPerTema(e) {
+  if (!e.temi) return '';
+  const col = (p) => (p >= 75 ? 'var(--ok)' : p >= 50 ? 'var(--warn)' : 'var(--ko)');
+  const gruppi = (chiave) => { const g = {}; for (const c of e.casi) { const t = e.temi[c.id]; if (!t) continue; const k = chiave(t); (g[k] ||= []).push(c); } return Object.entries(g).map(([k, v]) => ({ k, n: v.length, m: Math.round(v.reduce((x, c) => x + c.punteggio, 0) / v.length), ko: v.filter((c) => c.punteggio < 50).length })).sort((a, b) => a.m - b.m); };
+  const tab = (titolo, righe, et) => `<h2>${titolo}</h2><table class="tab-esame es-temi"><thead><tr><th>${et}</th><th>Casi</th><th>Punteggio medio</th></tr></thead><tbody>${righe.map((r) => `<tr><td>${A.esc(r.k)}</td><td>${r.n}</td><td style="color:${col(r.m)};font-weight:600">${r.m}%</td></tr>`).join('')}</tbody></table>`;
+  const temi = gruppi((t) => t.t), deboli = temi.filter((r) => r.m < 50);
+  return `${e.livello === 'finale' ? tab('Per anno di specializzazione', gruppi((t) => `${t.y}° anno`).sort((a, b) => a.k.localeCompare(b.k)), 'Anno') : ''}
+    ${tab('Per argomento del programma', temi, 'Argomento')}
+    ${deboli.length ? `<p class="avviso">Da ripassare: ${deboli.map((r) => `<b>${A.esc(r.k)}</b>`).join(', ')}. Li trovi in «Programma», con tutti i casi di ogni argomento.</p>` : '<p>👍 Nessun argomento sotto il 50%.</p>'}`;
+}
+// esami preparati dal docente: per gli specializzandi quelli dei loro docenti di riferimento, per i docenti i propri
+async function htmlEsamiDocente() {
+  if (!A.CLOUD) return '<p class="muted small">Gli esami del docente si usano nella piattaforma con l\'accesso.</p>';
+  if (A.ADMIN) return '<p class="muted small">Gli esami del docente si preparano e si svolgono con un account personale, non con quello dell\'amministratore.</p>';
+  const doc = ['docente', 'referente'].includes(A.UTENTE?.ruolo);
+  const dataIt = (o16) => { const d = new Date(String(o16).replace(' ', 'T') + ':00Z'); return isNaN(d) ? '' : d.toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); };
+  const adesso = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  let h = '';
+  if (doc) {
+    const mie = (await A.getJSON('/api/sfide').catch(() => [])).filter((x) => x.esame && x.creatore);
+    h += `<div class="esame-form"><a class="btn primary" href="#/sfide/esame">＋ Prepara un esame</a></div>
+      <h3>I tuoi esami</h3>${mie.length ? `<ul class="sf-elenco">${mie.map((x) => `<li><a href="#/sfida/${A.esc(x.codice)}"><b>${A.esc(x.titolo)}</b></a>
+        <span class="muted small"><span>${x.n} casi · ${x.esame.minuti} min</span> · <span>${x.partecipanti} ${x.partecipanti === 1 ? 'specializzando' : 'specializzandi'}</span> · <span>${x.aperta ? 'aperto fino al ' + dataIt(x.fine) : x.apre && x.apre > adesso ? 'apre il ' + dataIt(x.apre) : 'chiuso'}</span></span></li>`).join('')}</ul>` : '<p class="muted small">Nessun esame preparato finora.</p>'}`;
+  }
+  const loro = await A.getJSON('/api/sfide/DOCENTI').catch(() => []);
+  if (!doc || loro.length) h += `<h3>Esami dei tuoi docenti</h3>${loro.length ? `<ul class="sf-elenco">${loro.map((x) => `<li><a href="#/sfida/${A.esc(x.codice)}"><b>${A.esc(x.titolo)}</b></a>
+      <span class="muted small">${x.docente ? `<span class="no-tr">${A.esc(x.docente)}</span> · ` : ''}<span>${x.n} casi · ${x.minuti} min</span> · <span>${x.aperta ? 'aperto fino al ' + dataIt(x.fine) : 'apre il ' + dataIt(x.apre)}</span>${x.mio ? ` · <span>svolti ${x.mio.fatti}/${x.n}</span>` : ''}</span></li>`).join('')}</ul>`
+    : '<p class="muted small">Nessun esame aperto dai tuoi docenti di riferimento. Il docente può anche mandarti il link dell\'esame.</p>'}`;
+  return h;
+}
+function htmlStoricoEsami(lista, spec = false) {
+  const liv = spec ? lista.filter((e) => ['anno', 'finale'].includes(e.livello)).map((e) => ({ ...e, livello: nomeSpec(e) }))
+    : lista.filter((e) => !['libero', 'pre', 'post', 'guardia', 'lista', 'anno', 'finale'].includes(e.livello));
+  if (!liv.length) return spec ? '<p class="muted small">Nessun esame di specializzazione ancora.</p>' : '<p class="muted small">Nessun esame di livello ancora: il primo diventa il tuo punto di partenza.</p>';
   const col = (p) => (p >= 75 ? 'var(--ok)' : p >= 50 ? 'var(--warn)' : 'var(--ko)');
   const per = {}; for (const e of liv) (per[e.livello] ||= []).push(e);
-  return `<table class="tab-esame es-storico"><thead><tr><th>Livello</th><th>Esami</th><th>Primo</th><th>Ultimo</th><th>Migliore</th><th>Andamento</th></tr></thead><tbody>${Object.entries(per).map(([l, v]) => {
+  return `<table class="tab-esame es-storico"><thead><tr><th>${spec ? 'Esame' : 'Livello'}</th><th>Esami</th><th>Primo</th><th>Ultimo</th><th>Migliore</th><th>Andamento</th></tr></thead><tbody>${Object.entries(per).map(([l, v]) => {
     const pts = v.map((e) => e.punteggio), w = 120, h = 26, x = (i) => (v.length === 1 ? w / 2 : 4 + i * (w - 8) / (v.length - 1)), y = (p) => h - 3 - p / 100 * (h - 6);
     const d = Math.round(pts[pts.length - 1] - pts[0]);
     return `<tr><td><b>${A.esc(l)}</b></td><td>${v.length}</td><td>${pts[0]}% <small class="muted">${A.esc(v[0].data.slice(0, 10).split('-').reverse().join('/'))}</small></td>
@@ -215,7 +297,20 @@ async function apriImpostaEsame() {
   const livelli = Object.keys(A.LIVELLI_ESAME).map((l) => ({ l, n: nLiv(l) }));
   A.$('#esame-corpo').innerHTML = `<header class="es-hero"><span class="es-hero-ico">⏱</span><div><h1>Esame simulato</h1>
     <p>Mettiti alla prova come al lavoro: a tempo, senza correzione fino alla fine. Scegli il formato.</p></div></header>
-    <nav class="es-indice"><button type="button" data-sez="es-sez-livello">🎯 Esame di livello</button><button type="button" data-sez="es-sez-guardia">🚑 Turno di guardia</button><button type="button" data-sez="es-sez-lista">📋 Lista di lavoro</button><button type="button" data-sez="es-sez-libero">🎲 Esame libero</button></nav>
+    <nav class="es-indice"><button type="button" data-sez="es-sez-spec">🎓 Specializzazione</button><button type="button" data-sez="es-sez-docente">👩‍🏫 Esame del docente</button><button type="button" data-sez="es-sez-livello">🎯 Esame di livello</button><button type="button" data-sez="es-sez-guardia">🚑 Turno di guardia</button><button type="button" data-sez="es-sez-lista">📋 Lista di lavoro</button><button type="button" data-sez="es-sez-libero">🎲 Esame libero</button></nav>
+    <section class="esame-livello es-card es-c5" id="es-sez-spec"><div class="es-testa"><span class="es-ico">🎓</span><div><h2>Esami di specializzazione</h2>
+    <div class="es-chip"><i>argomenti del programma</i><i>a tempo</i><i>esito per argomento</i><i>attestato</i></div></div></div>
+    <p><b>Esame per anno</b>: ${ANNO_N} casi in <b>${ANNO_MIN} minuti</b>, scelti tra gli argomenti del programma di quell'anno (uno per argomento, a rotazione).
+    <b>Esame finale</b>: ${FINALE_N} casi in <b>${FINALE_MIN} minuti</b> su tutto il programma dei quattro anni; in ${FINALE_REFERTI} casi scrivi il <b>referto</b> invece di scegliere le risposte.
+    Correzione alla fine, con il punteggio per argomento: così vedi cosa ripassare. Soglia di superamento ${A.SOGLIA_SUPERATO}%.</p>
+    <div class="esame-form es-livelli" id="es-spec-bottoni"><span class="muted small">Carico il programma…</span></div>
+    <p class="muted small">La divisione degli argomenti per anno è una proposta da rivedere con i docenti della propria scuola; gli obiettivi formativi della specializzazione in radiodiagnostica sono quelli del D.I. 68/2015 (riordino delle scuole di specializzazione di area sanitaria).</p>
+    <div id="es-storico-spec"></div></section>
+    <section class="esame-livello es-card es-c6" id="es-sez-docente"><div class="es-testa"><span class="es-ico">👩‍🏫</span><div><h2>Esame preparato dal docente</h2>
+    <div class="es-chip"><i>casi scelti dal docente</i><i>date di apertura e chiusura</i><i>tempo per la prova</i><i>risultati al docente</i></div></div></div>
+    <p>Il docente sceglie i casi, il giorno di apertura e di chiusura e il tempo della prova; gli specializzandi lo trovano qui (se lo hanno come docente di riferimento) o aprono il link.
+    Il tempo parte quando si inizia; correzioni alla fine. Il docente vede nome, casi svolti, punteggio e tempo di ognuno.</p>
+    <div id="es-docente"><p class="muted small">Carico gli esami…</p></div></section>
     <section class="esame-livello es-card es-c1" id="es-sez-livello"><div class="es-testa"><span class="es-ico">🎯</span><div><h2>Esame di livello</h2>
     <div class="es-chip"><i>${A.ESAME_N} casi</i><i>${A.ESAME_MIN} min a caso</i><i>correzione alla fine</i><i>storico dei risultati</i></div></div></div>
     <p>Regole sempre uguali, così puoi confrontare i risultati nel tempo: <b>${A.ESAME_N} casi</b> di tutte le metodiche, <b>${A.ESAME_MIN} minuti</b> a caso, correzione alla fine. Il risultato resta nel tuo storico${A.CLOUD && !A.ADMIN ? ' e lo vede il tuo docente di riferimento' : ''}.</p>
@@ -285,13 +380,36 @@ async function apriImpostaEsame() {
     A.scriviSessione('quiz-giro', { tipo: 'esame', id: 'esame-' + ora, titolo: `Esame di livello ${liv}`, casi: scelti, visti: [], inizio: ora, scadenza: ora + scelti.length * A.ESAME_MIN * 60e3, minuti: A.ESAME_MIN, ambito: `livello ${liv}`, risultati: {}, livello: liv });
     location.hash = `#/caso/${scelti[0]}`;
   });
+  programma().then((prog) => {
+    const box = A.$('#es-spec-bottoni'); if (!box) return;
+    const anni = [1, 2, 3, 4].map((a) => ({ a, n: new Set(temiDisponibili(prog, a).flatMap((t) => t.casi)).size })), tot = new Set(temiDisponibili(prog, 0).flatMap((t) => t.casi)).size;
+    box.innerHTML = anni.map(({ a, n }) => `<button class="ghost es-liv es-anno" data-a="${a}" ${n >= 10 ? '' : 'disabled title="Servono almeno 10 casi negli argomenti di questo anno"'}><span class="es-liv-nome">${a}° anno</span><span class="es-liv-sotto"><span>${Math.min(ANNO_N, n)} casi · ${ANNO_MIN} min</span><br><span>${n} nel programma</span></span></button>`).join('')
+      + `<button class="primary es-liv es-finale" ${tot >= FINALE_N ? '' : 'disabled'}><span class="es-liv-nome">Esame finale</span><span class="es-liv-sotto"><span>${FINALE_N} casi · ${FINALE_MIN} min</span><br><span>${FINALE_REFERTI} referti scritti</span></span></button>`;
+    A.qsAll('.es-anno').forEach((b) => b.onclick = () => { const a = +b.dataset.a, sc = scegliPerTemi(temiDisponibili(prog, a), ANNO_N); if (sc.length >= 10) avviaSpec('anno', a, sc, Math.round(ANNO_MIN * sc.length / ANNO_N)); });
+    A.$('.es-finale').onclick = () => { const sc = casiFinale(prog); if (sc.length >= 10) avviaSpec('finale', 0, sc, Math.round(FINALE_MIN * sc.length / FINALE_N), casiReferto(sc)); };
+  }).catch(() => { const box = A.$('#es-spec-bottoni'); if (box) box.innerHTML = '<p class="stato errore">Programma non disponibile: riprova.</p>'; });
+  htmlEsamiDocente().then((h) => { if (A.$('#es-docente')) A.$('#es-docente').innerHTML = h; }).catch(() => { if (A.$('#es-docente')) A.$('#es-docente').innerHTML = '<p class="stato errore">Esami del docente non disponibili: riprova.</p>'; });
   const st = await A.storicoEsami(); const box = A.$('#es-storico'); if (box) box.innerHTML = A.CLOUD && !A.ADMIN ? htmlStoricoEsami(st) : '<p class="muted small">Lo storico si salva per gli iscritti (non per l\'amministratore).</p>';
+  if (A.$('#es-storico-spec') && A.CLOUD && !A.ADMIN) A.$('#es-storico-spec').innerHTML = `<h3>I tuoi esami di specializzazione</h3>${htmlStoricoEsami(st, true)}`;
   if (A.$('#gu-storico') && A.CLOUD && !A.ADMIN) A.$('#gu-storico').innerHTML = `<h3>I tuoi turni</h3>${htmlStoricoGuardia(st)}`;
 }
 function mostraEsame(g, pos) {
   if (g.risultati[A.V.caso.id]) { prossimoEsame(g); return; }        // caso già consegnato: si va avanti
   A.$('#btn-reperto').hidden = true;
   if (g.livello === 'lista') { mostraCasoLista(g); return; }
+  if (g.livello === 'sfida' && g.esameDoc) {                        // esame del docente: tempo della prova che scade
+    const tot = g.totale || g.casi.length, n = (g.giaFatti || 0) + pos;
+    const aggiorna = () => {
+      const resta = g.scadenza - Date.now(), el = A.$('#q-casuale');
+      if (!el || !A.esameDelCaso()) { clearInterval(A.cronoEsame); A.cronoEsame = null; return; }
+      el.innerHTML = `<b>👩‍🏫 Esame «${A.esc(g.titolo)}»</b>: caso ${n} di ${tot} · <span class="crono${resta < 60e3 ? ' poco' : ''}">⏱ ${A.mmss(resta)}</span> · <span class="senza-aiuti" title="Durante la prova scale, calcolatori, analisi IA e schede sono spenti">🔒 senza aiuti</span> · <a href="#/sfida/${A.esc(g.sfida)}" id="esci-giro">consegna</a>`;
+      A.$('#esci-giro').onclick = (e) => { e.preventDefault(); if (confirm('Consegnare l\'esame? Il tempo continua a scorrere: puoi riprendere dalla pagina dell\'esame finché non scade.')) chiudiEsame(); };
+      if (resta <= 0) { clearInterval(A.cronoEsame); A.cronoEsame = null; tempoScaduto(); }
+    };
+    clearInterval(A.cronoEsame); A.cronoEsame = setInterval(aggiorna, 1000); aggiorna();
+    A.$('#btn-prossimo').textContent = 'Consegna e vai al prossimo →';
+    return;
+  }
   if (g.livello === 'sfida') {                                     // sfida tra amici: correzioni alla fine, tempo che passa
     const tot = g.totale || g.casi.length, n = (g.giaFatti || 0) + pos;
     const aggiorna = () => {
@@ -306,7 +424,7 @@ function mostraEsame(g, pos) {
   const aggiorna = () => {
     const resta = g.scadenza - Date.now(), el = A.$('#q-casuale');
     if (!el || !A.esameDelCaso()) { clearInterval(A.cronoEsame); A.cronoEsame = null; return; }
-    el.innerHTML = `<b>${g.livello === 'guardia' ? '🚑 Turno di guardia' : 'Esame simulato'}</b>: caso ${pos} di ${g.casi.length} · <span class="crono${resta < 60e3 ? ' poco' : ''}">⏱ ${A.mmss(resta)}</span> · <span class="senza-aiuti" title="Durante la prova scale, calcolatori, analisi IA e schede sono spenti">🔒 senza aiuti</span> · <a href="#/esame/esito" id="esci-giro">termina e correggi</a>`;
+    el.innerHTML = `<b>${g.livello === 'guardia' ? '🚑 Turno di guardia' : ['anno', 'finale'].includes(g.livello) ? '🎓 ' + A.esc(g.titolo) : 'Esame simulato'}</b>: caso ${pos} di ${g.casi.length}${(g.referto || []).includes(A.V.caso.id) ? ' · ✍ <b>in questo caso scrivi il referto</b>' : ''} · <span class="crono${resta < 60e3 ? ' poco' : ''}">⏱ ${A.mmss(resta)}</span> · <span class="senza-aiuti" title="Durante la prova scale, calcolatori, analisi IA e schede sono spenti">🔒 senza aiuti</span> · <a href="#/esame/esito" id="esci-giro">termina e correggi</a>`;
     A.$('#esci-giro').onclick = (e) => { e.preventDefault(); if (confirm('Terminare l\'esame? I casi non svolti valgono 0.')) chiudiEsame(); };
     if (resta <= 0) { clearInterval(A.cronoEsame); A.cronoEsame = null; tempoScaduto(); }
   };
@@ -370,9 +488,9 @@ function chiudiEsame() {
       ...(inf[id] ? { prio: inf[id].prio, atteso: inf[id].atteso, tempo: g.tempi?.[id] || 0 } : {}) }));
     const d = new Date(g.inizio);
     const durata = Math.min(Date.now(), g.scadenza) - g.inizio;
-    A.scriviSessione('quiz-esame-ultimo', { data: `${d.toLocaleDateString('it-IT')} ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`, durata, tempo: g.scadenza - g.inizio, ambito: g.ambito, casi, livello: g.livello || 'libero' });
+    A.scriviSessione('quiz-esame-ultimo', { data: `${d.toLocaleDateString('it-IT')} ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`, durata, tempo: g.scadenza - g.inizio, ambito: g.ambito, casi, livello: g.livello || 'libero', ...(g.temi ? { titolo: g.titolo, temi: g.temi, anno: g.anno || 0, referto: g.referto || [], minutiTot: Math.round((g.scadenza - g.inizio) / 60e3) } : {}) });
     // storico sul server (il punteggio lo ricalcola il server dalle risposte salvate)
-    if (A.CLOUD && !A.ADMIN) A.postJSON('/api/esami', { livello: g.livello || 'libero', ...(g.livello === 'lista' ? { tempi: Object.fromEntries(Object.entries(g.tempi || {}).map(([k, v]) => [k, Math.round(v / 1000)])), priorita: Object.fromEntries((g.info || []).map((x) => [x.id, x.prio])) } : {}), ...(g.percorso ? { percorso: g.percorso } : {}), ambito: g.ambito, minuti: g.minuti, durata_s: Math.round(durata / 1000), casi: g.casi,
+    if (A.CLOUD && !A.ADMIN) A.postJSON('/api/esami', { livello: g.livello || 'libero', ...(g.livello === 'lista' ? { tempi: Object.fromEntries(Object.entries(g.tempi || {}).map(([k, v]) => [k, Math.round(v / 1000)])), priorita: Object.fromEntries((g.info || []).map((x) => [x.id, x.prio])) } : {}), ...(g.percorso ? { percorso: g.percorso } : {}), ...(g.anno ? { anno: g.anno } : {}), ...(g.livello === 'finale' ? { referto: g.referto || [] } : {}), ambito: g.ambito, minuti: g.minuti, durata_s: Math.round(durata / 1000), casi: g.casi,
       inizio: new Date(g.inizio - 60e3).toISOString().slice(0, 16).replace('T', ' ') }).then((e) => { if (e) A.ESAMI_MIEI = [...(A.ESAMI_MIEI || []), e]; }).catch((e) => console.error('esame', e));
     A.scriviSessione('quiz-giro', null);
   }
@@ -386,8 +504,8 @@ function apriEsitoEsame() {
   const tuoConf = conf.length ? Math.round(conf.reduce((t, c) => t + c.punteggio, 0) / conf.length) : null;
   const col = (p) => (p >= 75 ? 'var(--ok)' : p >= 50 ? 'var(--warn)' : 'var(--ko)');
   const nomi = { corretta: '✓', errata: '✗', mancata: '!' };
-  const lista = e.livello === 'lista';
-  A.$('#esame-corpo').innerHTML = `<h1>${e.livello === 'guardia' ? 'Fine del turno di guardia' : lista ? 'Fine della lista di lavoro' : 'Esito dell\'esame simulato'}</h1>
+  const lista = e.livello === 'lista', spec = ['anno', 'finale'].includes(e.livello);
+  A.$('#esame-corpo').innerHTML = `<h1>${e.livello === 'guardia' ? 'Fine del turno di guardia' : lista ? 'Fine della lista di lavoro' : spec ? 'Esito: ' + A.esc(e.titolo || '') : 'Esito dell\'esame simulato'}</h1>
     <p class="muted">${A.esc(e.data)} · ${A.esc(e.ambito || '')}${A.LIVELLI_ESAME[e.livello] ? ' · esame di livello' : ''} · ${n} casi · tempo usato ${A.mmss(e.durata)} su ${A.mmss(e.tempo)}</p>
     <div class="esame-sintesi">
       <div><div class="grande" style="color:${col(tuo)}">${tuo}%</div><small>il tuo punteggio medio</small></div>
@@ -398,8 +516,9 @@ function apriEsitoEsame() {
     ${lista ? (() => { const f = e.casi.filter((c) => !c.nonSvolto), t = f.reduce((a, c) => a + (c.tempo || 0), 0), at = f.reduce((a, c) => a + (c.atteso || 0), 0);
       const urg = e.casi.filter((c) => c.prio === 'urgente'), urgF = urg.filter((c) => !c.nonSvolto);
       return `<p>Tempo di lettura: <b>${A.mmss(t)}</b> per ${f.length} referti (atteso ${at} min${t > at * 60e3 * 1.3 ? ', <span class="ko">più lento del previsto</span>' : t < at * 60e3 * 0.5 ? ', molto veloce: controlla di non aver perso reperti' : ''}). ${urg.length ? `Urgenze refertate: <b>${urgF.length}/${urg.length}</b>.` : ''}</p>`; })() : ''}
+    ${spec ? `<p class="${tuo >= A.SOGLIA_SUPERATO ? 'ok' : 'ko'}"><b>${tuo >= A.SOGLIA_SUPERATO ? '✓ Esame superato' : '✗ Esame non superato'}</b> (soglia ${A.SOGLIA_SUPERATO}%)${(e.referto || []).length ? ` · ${e.referto.length} casi a referto scritto (✍): il punteggio confronta il tuo referto con quello atteso; il tuo docente può rileggerli` : ''}.</p>${htmlPerTema(e)}<h2>Caso per caso</h2>` : ''}
     <table class="tab-esame"><thead><tr><th>Caso</th>${lista ? '<th>Priorità</th><th>Tempo / atteso</th>' : '<th>Difficoltà</th>'}<th>Tu</th><th>Media iscritti</th><th></th></tr></thead><tbody>
-    ${e.casi.map((c, i) => `<tr><td>${A.esc(c.titolo)}</td>${lista ? `<td>${PRIORITA[c.prio] ? PRIORITA[c.prio].ico + ' ' + PRIORITA[c.prio].nome : ''}</td><td>${c.nonSvolto ? '—' : `${A.mmss(c.tempo || 0)} / ${c.atteso} min`}</td>` : `<td>${A.esc(c.difficolta)}</td>`}
+    ${e.casi.map((c, i) => `<tr><td>${(e.referto || []).includes(c.id) ? '✍ ' : ''}${A.esc(c.titolo)}${e.temi?.[c.id] ? `<br><small class="muted">${A.esc(e.temi[c.id].t)}</small>` : ''}</td>${lista ? `<td>${PRIORITA[c.prio] ? PRIORITA[c.prio].ico + ' ' + PRIORITA[c.prio].nome : ''}</td><td>${c.nonSvolto ? '—' : `${A.mmss(c.tempo || 0)} / ${c.atteso} min`}</td>` : `<td>${A.esc(c.difficolta)}</td>`}
       <td style="color:${col(c.punteggio)};font-weight:600">${c.nonSvolto ? 'non svolto' : c.punteggio + '%'}${c.loc ? ` <span title="Localizzazione del reperto">${c.loc === 'centrato' ? '📍✓' : '📍✗'}</span>` : ''}</td>
       <td>${c.media != null ? c.media + '%' : '—'}</td>
       <td>${c.nonSvolto ? `<a href="#/caso/${A.esc(c.id)}">apri</a>` : `<button class="ghost" data-i="${i}">Correzione</button>`}</td></tr>
@@ -410,8 +529,8 @@ function apriEsitoEsame() {
     ${lista ? '<p class="avviso">Sessione salvata. Il docente di riferimento rilegge i referti e segna le discrepanze (nessuna, minore, maggiore): le trovi in «Esame simulato» → «I tuoi turni».</p>' : ''}
     ${e.livello === 'guardia' ? '<p class="avviso">Turno salvato. Il tuo docente di riferimento rilegge i referti e segna le discrepanze: le trovi in «Esame simulato» → «I tuoi turni» e, con il commento, in ogni caso.</p>' : ''}
     ${e.livello === 'pre' ? '<p class="avviso">Test d\'ingresso salvato: ora svolgi il percorso; quando lo completi si apre il test finale con gli stessi casi.</p>' : ''}
-    <p><button id="es-nuovo" class="primary">Nuovo esame</button>${A.LIVELLI_ESAME[e.livello] && tuo >= A.SOGLIA_SUPERATO && !A.ADMIN ? ' <button id="es-attestato" class="ghost">Attestato</button>' : ''} <a href="#/">Torna all'elenco</a></p>`;
-  A.$('#es-attestato')?.addEventListener('click', () => A.apriAttestatoEsame({ livello: e.livello, punteggio: tuo, data: e.data, n }));
+    <p><button id="es-nuovo" class="primary">Nuovo esame</button>${(A.LIVELLI_ESAME[e.livello] || spec) && tuo >= A.SOGLIA_SUPERATO && !A.ADMIN ? ' <button id="es-attestato" class="ghost">Attestato</button>' : ''} <a href="#/">Torna all'elenco</a></p>`;
+  A.$('#es-attestato')?.addEventListener('click', () => A.apriAttestatoEsame(spec ? { livello: e.titolo, spec: true, minuti: e.minutiTot, punteggio: tuo, data: e.data, n } : { livello: e.livello, punteggio: tuo, data: e.data, n }));
   if (A.$('#es-storico')) setTimeout(async () => { const st = await A.storicoEsami(); if (A.$('#es-storico')) A.$('#es-storico').innerHTML = htmlStoricoEsami(st); }, 1500);
   A.qsAll('.tab-esame button[data-i]').forEach((b) => b.onclick = () => { const r = A.qs1(`tr.corr[data-i="${b.dataset.i}"]`); r.hidden = !r.hidden; });
   A.$('#es-nuovo').onclick = () => { location.hash = '#/esame'; };

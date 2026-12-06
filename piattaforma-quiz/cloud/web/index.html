@@ -52,6 +52,7 @@
   <nav id="nav-principale" class="nav-principale" aria-label="Sezioni" hidden>
     <a href="#/" data-nav="elenco" title="Elenco dei casi"><span aria-hidden="true">🗂</span><span class="et">Casi</span></a>
     <a id="btn-vetrini-pagina" class="btn-vetrini-pagina" href="#/vetrini" data-nav="vetrini" title="Casi di anatomia patologica: vetrini digitali" hidden><span aria-hidden="true">🔬</span><span class="et">Vetrini</span></a>
+    <a href="#/esame" data-nav="esame" title="Esame simulato: per anno di specializzazione, esame finale, esami preparati dal docente, esame di livello, turno di guardia"><span aria-hidden="true">⏱</span><span class="et">Esame</span></a>
     <a href="#/allenamento" data-nav="allenamento" title="Esame simulato, percorsi tematici, «Cerca l'errore», obiettivo del giorno"><span aria-hidden="true">🎯</span><span class="et">Allenamento</span></a>
     <a href="#/sfide" data-nav="sfide" title="Sfida i tuoi amici sugli stessi casi: link da condividere, correzioni alla fine, classifica"><span aria-hidden="true">🏁</span><span class="et">Sfide</span></a>
     <a href="#/progressi" data-nav="progressi" title="Punti e livello, statistiche, confronto con i colleghi, logbook"><span aria-hidden="true">📈</span><span class="et">I miei progressi</span></a>
@@ -1324,7 +1325,7 @@
     nome, ID, date, ospedale e medici non lasciano mai il tuo computer. Le schermate di riepilogo (secondary capture)
     vengono escluse.</p>
   <div class="riga">
-    <label id="nc-id-riga">Codice del caso <input id="nc-id" pattern="[A-Za-z0-9_-]{1,64}" maxlength="64"></label>
+    <label id="nc-id-riga">Codice del caso <input id="nc-id" pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64"></label>
     <label class="largo" id="nc-titolo-riga">Titolo <input id="nc-titolo" placeholder="Esame e sospetto clinico, senza la diagnosi (es. TC addome: dolore in fossa iliaca destra)"></label>
   </div>
   <div id="nc-intro-proposta" class="avviso" hidden>Proponi un esame utile alla formazione: un docente lo controlla, scrive reperti e domande e lo pubblica.

@@ -1334,12 +1334,17 @@ export function minutiDurata(durata, unita) {
   const min = unita === 'ore' ? n * 60 : unita === 'giorni' ? n * 1440 : null;
   return min && min <= SFIDA_GIORNI * 1440 ? min : null;
 }
-export const sfidaAperta = (s, adesso = new Date().toISOString().slice(0, 16).replace('T', ' ')) => !s.chiusa && adesso < fineSfida(s);
+export const sfidaAperta = (s, adesso = new Date().toISOString().slice(0, 16).replace('T', ' ')) => !s.chiusa && adesso < fineSfida(s) && adesso >= String(s.apre || '');
+// esame preparato dal docente (6/12/2026): è una sfida con «esame: { minuti }», da 5 a 40 casi, tempo per la prova contato
+// dall'inizio (adesione) di ognuno; il docente vede nome e risultati di tutti, gli specializzandi non vedono la classifica
+export const ESAME_DOC_MIN = 5, ESAME_DOC_MAX = 40;
+export const inizioGiornoItalia = (g) => piuMinuti(fineGiornoItalia(piuGiorni(g, -1)), 1);
 // punteggi dei partecipanti: per ogni caso la prima risposta data dopo l'adesione e prima della fine
 export function punteggiSfida(s, partecipanti, righe) {
   const fine = fineSfida(s), casi = new Set(s.casi), n = s.casi.length;
   return partecipanti.map((p) => {
-    const mie = righe.filter((r) => r.account === p.account && casi.has(String(r.caso)) && String(r.data) >= p.dal && String(r.data) <= fine)
+    const fineP = s.esame?.minuti ? [fine, piuMinuti(p.dal, s.esame.minuti + 2)].sort()[0] : fine;
+    const mie = righe.filter((r) => r.account === p.account && casi.has(String(r.caso)) && String(r.data) >= p.dal && String(r.data) <= fineP)
       .sort((a, b) => String(a.data).localeCompare(String(b.data)));
     const per = {};
     for (const r of mie) if (!(r.caso in per)) per[r.caso] = { punteggio: Number(r.punteggio) || 0, tempo: Math.max(0, Math.min(36000, Number(r.dettagli?.tempo) || 0)) };
@@ -2172,7 +2177,10 @@ export async function gestisci(req, cfg) {
       const prio = (id) => (['urgente', 'prioritaria', 'ordinaria'].includes(dati.priorita?.[id]) ? { prio: dati.priorita[id] } : {});
       const casi = ids.map((id) => { const r = mie.find((x) => x.caso === id); return { id, p: r ? Math.round(r.punteggio) : 0, ...(r ? {} : { ns: true }), ...(r?.perfetta ? { perf: true } : {}),
         ...(dati.livello === 'lista' ? { ...tempo(id), ...prio(id) } : {}) }; });
-      const e = { account: io.id, nome: io.nome || '', livello: ['Base', 'Intermedio', 'Avanzato', 'Misto', 'pre', 'post', 'guardia', 'lista'].includes(dati.livello) ? dati.livello : 'libero',
+      const e = { account: io.id, nome: io.nome || '', livello: ['Base', 'Intermedio', 'Avanzato', 'Misto', 'pre', 'post', 'guardia', 'lista', 'anno', 'finale'].includes(dati.livello) ? dati.livello : 'libero',
+        // esame per anno di specializzazione (1-4) ed esame finale (6/12/2026): con l'anno e i casi a referto scritto
+        ...(dati.livello === 'anno' && [1, 2, 3, 4].includes(+dati.anno) ? { anno: +dati.anno } : {}),
+        ...(dati.livello === 'finale' && Array.isArray(dati.referto) ? { referto: dati.referto.filter((x) => ids.includes(x)).slice(0, 10) } : {}),
         ...(CON_REVISIONE.includes(dati.livello) ? { inizio } : {}),
         ...(['pre', 'post'].includes(dati.livello) && ID_OK.test(String(dati.percorso || '')) ? { percorso: String(dati.percorso) } : {}),
         ambito: pulisciTesto(dati.ambito, 120), n: ids.length, minuti: Math.max(1, Math.min(20, Math.round(+dati.minuti || 3))),
@@ -2787,29 +2795,47 @@ export async function gestisci(req, cfg) {
       return json(200, await Promise.all(tutte.slice(0, 100).map(async (s) => {
         const part = await vivi(await M.partecipantiSfida(s.codice)), mio = part.find((p) => p.account === io.id);
         const pm = mio ? punteggiSfida(s, [mio], righe)[0] : null;
-        return { codice: s.codice, titolo: s.titolo, n: s.casi.length, creata: s.creata, fine: fineSfida(s), aperta: sfidaAperta(s), creatore: s.creatore === io.id,
+        return { codice: s.codice, titolo: s.titolo, n: s.casi.length, creata: s.creata, fine: fineSfida(s), aperta: sfidaAperta(s), creatore: s.creatore === io.id, ...(s.esame ? { esame: s.esame, apre: s.apre || '' } : {}),
           partecipanti: part.length, ...(pm ? { mio: { fatti: pm.fatti, media: pm.media, finito: pm.finito } } : {}) };
+      })));
+    }
+    // esami preparati dai miei docenti di riferimento (aperti o che apriranno)
+    if (c === 'DOCENTI' && metodo === 'GET') {
+      const doc = new Set(Array.isArray(io.docenti) ? io.docenti : []), adesso = ora16();
+      const l = (await M.elencoSfide()).filter((s) => s.esame && doc.has(s.creatore) && !s.chiusa && adesso < fineSfida(s));
+      const righe = (await M.risultati()).filter((r) => r.account === io.id);
+      return json(200, await Promise.all(l.map(async (s) => {
+        const d = await M.leggiAccount(s.creatore).catch(() => null), mio = (await M.partecipantiSfida(s.codice)).find((p) => p.account === io.id);
+        const pm = mio ? punteggiSfida(s, [mio], righe)[0] : null;
+        return { codice: s.codice, titolo: s.titolo, n: s.casi.length, minuti: s.esame.minuti, apre: s.apre || '', fine: fineSfida(s), aperta: sfidaAperta(s), docente: d?.nome || '',
+          ...(pm ? { mio: { fatti: pm.fatti, media: pm.media, dal: mio.dal } } : {}) };
       })));
     }
     // nuova sfida
     if (!c && metodo === 'POST') {
+      const esame = dati.esame === true;
+      if (esame && !docente) return json(403, { errore: 'Solo i docenti preparano gli esami.' });
       const titolo = pulisciTesto(dati.titolo, 80);
       if (titolo.length < 3) return json(400, { errore: 'Dai un titolo alla sfida (almeno 3 caratteri).' });
       const vis = await visibili();
       const casi = [...new Set((Array.isArray(dati.casi) ? dati.casi : []).filter((x) => typeof x === 'string' && ID_OK.test(x) && vis.has(x)))];
       // dal caso appena risolto («Sfida un amico su questo caso»): basta un caso
-      const minimo = dati.daCaso === true ? 1 : SFIDA_MIN;
-      if (casi.length < minimo || casi.length > SFIDA_MAX) return json(400, { errore: minimo === 1 ? 'Caso non disponibile per una sfida.' : `Scegli da ${SFIDA_MIN} a ${SFIDA_MAX} casi.` });
+      const minimo = esame ? ESAME_DOC_MIN : dati.daCaso === true ? 1 : SFIDA_MIN, massimo = esame ? ESAME_DOC_MAX : SFIDA_MAX;
+      if (casi.length < minimo || casi.length > massimo) return json(400, { errore: minimo === 1 ? 'Caso non disponibile per una sfida.' : `Scegli da ${minimo} a ${massimo} casi.` });
       const oggi = giornoItalia(), scadenza = /^\d{4}-\d{2}-\d{2}$/.test(dati.scadenza || '') ? dati.scadenza : '';
+      const minEsame = esame ? Math.round(+dati.minuti) : 0, apre = esame && /^\d{4}-\d{2}-\d{2}$/.test(dati.apre || '') ? dati.apre : '';
+      if (esame && !(minEsame >= 5 && minEsame <= 240)) return json(400, { errore: 'Il tempo della prova va da 5 a 240 minuti.' });
+      if (apre && (apre < oggi || apre > piuGiorni(oggi, SFIDA_GIORNI) || (scadenza && scadenza < apre))) return json(400, { errore: 'La data di apertura va da oggi alla data di chiusura.' });
       if (scadenza && (scadenza < oggi || scadenza > piuGiorni(oggi, SFIDA_GIORNI))) return json(400, { errore: `La scadenza va da oggi a ${SFIDA_GIORNI} giorni.` });
       const conDurata = dati.durata != null && dati.durata !== '', minuti = conDurata ? minutiDurata(dati.durata, dati.unita) : null;
       if (conDurata && !minuti) return json(400, { errore: `La durata va da 1 ora a ${SFIDA_GIORNI} giorni.` });
       const tutte = await M.elencoSfide(), adesso = ora16();
       if (tutte.filter((s) => s.creatore === io.id && String(s.creata) > piuMinuti(adesso, -1440)).length >= SFIDE_AL_GIORNO) return json(429, { errore: `Puoi creare al massimo ${SFIDE_AL_GIORNO} sfide al giorno.` });
       let codice = codiceSfida(); while (tutte.some((s) => s.codice === codice)) codice = codiceSfida();
-      const s = { codice, titolo, casi, creatore: io.id, creata: adesso, scadenza: minuti ? '' : scadenza, ...(minuti ? { fine: piuMinuti(adesso, minuti) } : {}), chiusa: false };
+      const s = { codice, titolo, casi, creatore: io.id, creata: adesso, scadenza: minuti ? '' : scadenza, ...(minuti ? { fine: piuMinuti(adesso, minuti) } : {}), chiusa: false,
+        ...(esame ? { esame: { minuti: minEsame }, ...(apre && apre > oggi ? { apre: inizioGiornoItalia(apre) } : {}) } : {}) };
       await M.scriviSfida(s);
-      await conta('_sfida');
+      await conta(esame ? '_esame_docente' : '_sfida');
       return json(200, { codice, titolo, n: casi.length, fine: fineSfida(s), link: radice(cfg.indirizzo) + '/s/' + codice });
     }
     if (!CODICE_SFIDA.test(c)) return json(404, { errore: 'Sfida non trovata: controlla il link.' });
@@ -2819,15 +2845,17 @@ export async function gestisci(req, cfg) {
     const azione = parti[3] || '';
     if (metodo === 'GET' && !azione) {
       const vis = await visibili(), righe = await M.risultati(), pt = punteggiSfida(s, part, righe), io2 = pt.find((p) => p.account === io.id);
-      return json(200, { codice: c, titolo: s.titolo, aperta, chiusa: !!s.chiusa, fine: fineSfida(s), creata: s.creata, creatore: s.creatore === io.id, link: radice(cfg.indirizzo) + '/s/' + c,
+      const esDoc = s.esame ? { esame: s.esame, apre: s.apre || '', ...(s.creatore === io.id ? { risultati: pt.map((p) => ({ nome: p.nome || 'senza nome', dal: p.dal, fatti: p.fatti, media: p.media, tempo: p.tempo, finito: p.finito, casi: p.casi })) } : {}) } : {};
+      return json(200, { codice: c, titolo: s.titolo, aperta, chiusa: !!s.chiusa, fine: fineSfida(s), creata: s.creata, creatore: s.creatore === io.id, link: radice(cfg.indirizzo) + '/s/' + c, ...esDoc,
         casi: s.casi.filter((x) => vis.has(x)).map((x) => ({ id: x, titolo: vis.get(x).titolo || x, modalita: vis.get(x).modalita || '', distretto: vis.get(x).distretto || '' })),
         partecipanti: part.length,
         io: mio ? { nome: mio.nome, classifica: !!mio.classifica, dal: mio.dal, fatti: io2.fatti, media: io2.media, tempo: io2.tempo, finito: io2.finito, casi: io2.casi } : null,
         // classifica: solo chi ha scelto di entrarci; nome scelto, casi svolti, punteggio medio, tempo (mai le risposte)
-        classifica: pt.filter((p) => p.classifica).map((p) => ({ nome: p.nome, fatti: p.fatti, media: p.media, tempo: p.tempo, ...(p.account === io.id ? { io: true } : {}) })) });
+        classifica: s.esame ? [] : pt.filter((p) => p.classifica).map((p) => ({ nome: p.nome, fatti: p.fatti, media: p.media, tempo: p.tempo, ...(p.account === io.id ? { io: true } : {}) })) });
     }
     if (metodo === 'POST' && azione === 'partecipa') {
-      const nome = pulisciTesto(dati.nome, 40), classifica = dati.classifica === true;
+      if (s.esame && mio) return json(200, { ok: true, nome: mio.nome, classifica: false, dal: mio.dal });   // la prova è già iniziata: il tempo non riparte
+      const nome = s.esame ? pulisciTesto(io.nome || String(io.email || '').split('@')[0], 40) : pulisciTesto(dati.nome, 40), classifica = !s.esame && dati.classifica === true;
       if (classifica && nome.length < 2) return json(400, { errore: 'Scrivi il nome da mostrare in classifica (anche uno pseudonimo).' });
       if (!mio && !aperta) return json(400, { errore: 'La sfida è chiusa: non si possono più aggiungere partecipanti.' });
       if (!mio && part.length >= SFIDA_PARTECIPANTI) return json(400, { errore: 'La sfida ha raggiunto il numero massimo di partecipanti.' });

@@ -126,6 +126,44 @@ test('sfida dal caso appena risolto: un solo caso solo con daCaso', async () => 
   assert.equal(an.stato, 200); assert.equal(an.j.casi.length, 1);
 });
 
+test('esame preparato dal docente: solo i docenti, apertura a data, nome agli atti, tempo della prova, risultati al docente', async () => {
+  // regole pure: risposte oltre il tempo della prova (+2 minuti) non contano; apertura a data
+  const s = { codice: 'ABCDEFGH', casi: ['a', 'b'], creata: '2026-12-06 08:00', scadenza: '', esame: { minuti: 30 }, apre: '2026-12-06 23:00' };
+  assert.equal(L.sfidaAperta(s, '2026-12-06 22:59'), false, 'prima dell\'apertura'); assert.equal(L.sfidaAperta(s, '2026-12-06 23:00'), true);
+  assert.equal(L.inizioGiornoItalia('2026-12-07'), '2026-12-06 23:00', 'mezzanotte in Italia (ora solare)');
+  const p = L.punteggiSfida(s, [{ account: 'x', nome: 'X', dal: '2026-12-07 09:00' }], [
+    { account: 'x', caso: 'a', data: '2026-12-07 09:20', punteggio: 80 }, { account: 'x', caso: 'b', data: '2026-12-07 09:40', punteggio: 100 }]);
+  assert.deepEqual([p[0].fatti, p[0].media], [1, 40], 'il caso dopo 32 minuti non conta');
+  // attraverso il simulatore
+  const r = await chiama('admin', '/api/account', { nome: 'Eva Docente', ruolo: 'docente' });
+  const entra = async (codice) => { const x = await fetch(BASE + '/api/accesso', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codice }) }); return x.headers.get('set-cookie')?.split(';')[0] || ''; };
+  ck.eva = await entra(r.j.codice);
+  const idEva = (await chiama('eva', '/api/io')).j.id; assert.ok(idEva);
+  const CINQUE = ['caso-tcia-001', 'caso-tcia-002', 'caso-tcia-003', 'caso-tcia-004', 'caso-tcia-005'];
+  assert.equal((await chiama('ada', '/api/sfide', { esame: true, titolo: 'Prova di semestre', casi: CINQUE, minuti: 30 })).stato, 403, 'uno specializzando non prepara esami');
+  assert.equal((await chiama('eva', '/api/sfide', { esame: true, titolo: 'Prova di semestre', casi: CASI, minuti: 30 })).stato, 400, 'servono almeno 5 casi');
+  assert.equal((await chiama('eva', '/api/sfide', { esame: true, titolo: 'Prova di semestre', casi: CINQUE, minuti: 2 })).stato, 400, 'tempo da 5 a 240 minuti');
+  const oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }), domani = L.piuGiorni(oggi, 1);
+  const futuro = (await chiama('eva', '/api/sfide', { esame: true, titolo: 'Prova di domani', casi: CINQUE, minuti: 30, apre: domani, scadenza: L.piuGiorni(oggi, 3) })).j;
+  const dFut = (await chiama('bea', '/api/sfide/' + futuro.codice)).j; assert.equal(dFut.aperta, false); assert.ok(dFut.apre > '');
+  assert.equal((await chiama('bea', `/api/sfide/${futuro.codice}/partecipa`, {})).stato, 400, 'non si inizia prima dell\'apertura');
+  const c = (await chiama('eva', '/api/sfide', { esame: true, titolo: 'Prova di semestre', casi: CINQUE, minuti: 30, scadenza: L.piuGiorni(oggi, 2) })).j.codice;
+  assert.match(c, L.CODICE_SFIDA);
+  // lo specializzando che ha Eva come docente di riferimento lo trova nella pagina Esame
+  await chiama('bea', '/api/io/profilo', { docenti: [idEva] });
+  const loro = (await chiama('bea', '/api/sfide/DOCENTI')).j; assert.deepEqual(loro.map((x) => x.titolo).sort(), ['Prova di domani', 'Prova di semestre']);
+  assert.equal(loro.find((x) => x.codice === c).docente, 'Eva Docente'); assert.equal(loro.find((x) => x.codice === c).minuti, 30);
+  assert.deepEqual((await chiama('dino', '/api/sfide/DOCENTI')).j, [], 'chi non ha Eva come docente non lo vede');
+  // adesione: nome dell'account, mai in classifica; il tempo non riparte
+  const p1 = (await chiama('bea', `/api/sfide/${c}/partecipa`, { nome: 'Pseudonimo', classifica: true })).j; assert.equal(p1.nome, 'Bea Prova'); assert.equal(p1.classifica, false);
+  const p2 = (await chiama('bea', `/api/sfide/${c}/partecipa`, {})).j; assert.equal(p2.dal, p1.dal);
+  await rispondi('bea', 'caso-tcia-001'); await rispondi('bea', 'caso-tcia-002');
+  const vb = (await chiama('bea', '/api/sfide/' + c)).j; assert.equal(vb.esame.minuti, 30); assert.deepEqual(vb.classifica, []); assert.equal(vb.risultati, undefined, 'lo specializzando non vede i risultati degli altri'); assert.equal(vb.io.fatti, 2);
+  const ve = (await chiama('eva', '/api/sfide/' + c)).j; assert.equal(ve.risultati.length, 1);
+  assert.equal(ve.risultati[0].nome, 'Bea Prova'); assert.equal(ve.risultati[0].fatti, 2); assert.deepEqual(Object.keys(ve.risultati[0].casi).sort(), ['caso-tcia-001', 'caso-tcia-002']);
+  assert.ok((await chiama('eva', '/api/sfide')).j.find((x) => x.codice === c)?.esame, 'nell\'elenco del docente con il segno dell\'esame');
+});
+
 test('limite di sfide al giorno; cancellazione dell\'account: fuori dalle classifiche', async () => {
   const fatte = []; let r;
   for (let i = 0; i < L.SFIDE_AL_GIORNO + 1; i++) { r = await chiama('dino', '/api/sfide', { titolo: 'Prova ' + i, casi: CASI.slice(0, 3) }); if (r.stato === 200) fatte.push(r.j.codice); }

@@ -92,7 +92,9 @@ export class QuizStack extends Stack {
       architecture: lambda.Architecture.ARM_64,
       handler: 'lambda.handler',
       code: lambda.Code.fromAsset(path.join(qui, '..', 'api')),
-      memorySize: 256,
+      // 6/12/2026: 1024 MB invece di 256: in Lambda la CPU cresce con la memoria; a freddo /api/casi passava da 2-3 s a circa 1 s.
+      // Si paga memoria × durata: la durata scende quasi in proporzione, e con questo traffico si resta nel piano gratuito.
+      memorySize: 1024,
       timeout: Duration.seconds(28),
       // tetto alle esecuzioni contemporanee (21 nov 2026): un picco o un abuso non moltiplica la spesa e non toglie capacità ai
       // Turni né alle altre piattaforme (limite del conto a Milano: 1000). 50 chiamate insieme ≈ diverse centinaia al
