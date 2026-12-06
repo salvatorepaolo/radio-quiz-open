@@ -13667,14 +13667,14 @@
    ]
   },
   "refertoGiusto": {
-   "p": 70,
+   "p": 85,
    "citati": 3,
    "attesi": 3,
-   "errori": 2
+   "errori": 1
   },
   "refertoSbagliato": {
    "p": 0,
-   "citati": 2,
+   "citati": 1,
    "attesi": 3,
    "errori": 9
   },
@@ -14030,10 +14030,10 @@
    ]
   },
   "refertoGiusto": {
-   "p": 70,
+   "p": 85,
    "citati": 3,
    "attesi": 3,
-   "errori": 2
+   "errori": 1
   },
   "refertoSbagliato": {
    "p": 0,

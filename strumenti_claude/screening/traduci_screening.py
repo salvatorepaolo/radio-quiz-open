@@ -32,8 +32,9 @@ T={'mass':"A mass, or an asymmetry seen in both views with no counterpart in the
    'both':"A mass with microcalcifications within or around it is a finding to recall: calcifications associated with a mass increase suspicion."}
 TIT=json.load(open(L+'_titoli.json'))
 QUI=os.path.dirname(os.path.abspath(__file__)); SEGNI={}
-for f_ in ('segni_en.json','segni_en_2.json'):
-    if os.path.exists(os.path.join(QUI,f_)): SEGNI.update(json.load(open(os.path.join(QUI,f_))))
+for f_ in ('segni_en.json','segni_en_2.json','revisione_en.json'):
+    if os.path.exists(os.path.join(QUI,f_)):
+        for k_,v_ in json.load(open(os.path.join(QUI,f_))).items(): SEGNI.setdefault(k_,{}).update(v_)
 for f in sorted(glob.glob(CF+'caso-scr-*/caso.json')):
     c=json.load(open(f)); x=sel[c['fonte']['soggetto']]; d=dict(F); eta=x['eta']
     d[c['titolo']]=f"Screening: {eta}-year-old woman"; TIT[c['titolo']]=d[c['titolo']]
@@ -47,9 +48,13 @@ for f in sorted(glob.glob(CF+'caso-scr-*/caso.json')):
     else:
         d[c['titolo_interno']]=f"Screening: negative examination, dense breasts (EA1141 {x['pz']}: BI-RADS {x.get('br','1-2')} on tomosynthesis, no cancer at 12 months)"
     # segni del reperto letti da Claude (segni_4viste.py, segni_4viste_2.py): frase in fondo alla spiegazione e nota della vista
+    # e revisione critica (revisione_critica.py): righe in fondo alla spiegazione, nell'ordine in cui compaiono
+    sp=c['spiegazione']; agg=sorted((k_ for k_ in SEGNI.get(c['id'],{}) if k_.startswith('Lettura delle immagini') and '\n'+k_ in sp), key=sp.index)
+    base=sp
+    for k_ in agg: base=base.replace('\n'+k_,'')
+    if agg: d[sp]=(d.get(sp) if sp in d and sp!=base else d[base])+''.join('\n'+SEGNI[c['id']][k_] for k_ in agg)
     for k_,v_ in SEGNI.get(c['id'],{}).items():
-        if k_.startswith('Lettura delle immagini') and c['spiegazione'].endswith('\n'+k_): d[c['spiegazione']]=d[c['spiegazione']]+'\n'+v_
-        else: d[k_]=v_
+        if not k_.startswith('Lettura delle immagini'): d[k_]=v_
     testi=[c['titolo'],c['titolo_interno'],c['anamnesi'],c['domanda'],c['spiegazione'],c['regola'],c['esito_clinico']['testo']]+([c['vista']['nota']] if c.get('vista',{}).get('nota') else [])+[z[k] for z in c['sezioni'] for k in ('nome','domanda')]+[o['testo'] for o in c['opzioni']]+[o['nota'] for o in c['opzioni'] if o['nota']]
     manca=[t for t in testi if t not in d]; assert not manca,(f,manca)
     json.dump({k:d[k] for k in dict.fromkeys(testi)},open(L+c['id']+'.json','w'),ensure_ascii=False)

@@ -1,6 +1,6 @@
 {
  "id": "caso-scr-023",
- "visibile": true,
+ "visibile": false,
  "aggiornato": "2026-12-06 13:24",
  "titolo": "Screening: donna di 48 anni",
  "titolo_interno": "Screening: carcinoma della mammella sinistra, massa con microcalcificazioni (CMMD D2-0199, HER2-enriched)",
@@ -113,7 +113,7 @@
    "nota": ""
   }
  ],
- "spiegazione": "Nella mammella sinistra c'è un carcinoma confermato con la biopsia (massa con microcalcificazioni); nell'altra mammella la collezione non segnala lesioni. Al primo livello la risposta giusta è «positivo»: la natura del reperto si chiarisce al secondo livello.\nUna massa con microcalcificazioni al suo interno o intorno è un reperto da richiamare: le calcificazioni associate a una massa aumentano il sospetto.\nIl confronto tra le due mammelle nella stessa proiezione (RCC con LCC, RMLO con LMLO) è il modo più rapido per accorgersi di una massa o di un'asimmetria.\nSottotipo molecolare: HER2-enriched.",
+ "spiegazione": "Nella mammella sinistra c'è un carcinoma confermato con la biopsia (massa con microcalcificazioni); nell'altra mammella la collezione non segnala lesioni. Al primo livello la risposta giusta è «positivo»: la natura del reperto si chiarisce al secondo livello.\nUna massa con microcalcificazioni al suo interno o intorno è un reperto da richiamare: le calcificazioni associate a una massa aumentano il sospetto.\nIl confronto tra le due mammelle nella stessa proiezione (RCC con LCC, RMLO con LMLO) è il modo più rapido per accorgersi di una massa o di un'asimmetria.\nSottotipo molecolare: HER2-enriched.\nLettura delle immagini (Claude, revisione): il tumore della tabella clinica non si riconosce con sicurezza in nessuna proiezione; il caso resta nascosto finché il docente non lo rivede.",
  "regola": "Al primo livello si decide solo negativo o positivo (richiamo): confronta le due mammelle e richiama ciò che si ritrova nelle due proiezioni e non è chiaramente benigno.",
  "esito_clinico": {
   "tipo": "istologia",
@@ -158,5 +158,5 @@
   "panX": 0,
   "panY": 0
  },
- "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte CMMD D2-0199. Tabella clinica CMMD: tumore L, both, HER2-enriched; nessuna lesione nell'altra mammella. Lesione vista sulle immagini da Claude (sottile). Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella."
+ "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte CMMD D2-0199. Tabella clinica CMMD: tumore L, both, HER2-enriched; nessuna lesione nell'altra mammella. Lesione vista sulle immagini da Claude (sottile). Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella. [revisione Claude 6/12 sera] Lettura delle immagini (Claude, revisione): il tumore della tabella clinica non si riconosce con sicurezza in nessuna proiezione; il caso resta nascosto finché il docente non lo rivede."
 }

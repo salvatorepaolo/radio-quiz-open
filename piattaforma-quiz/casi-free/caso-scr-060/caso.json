@@ -113,7 +113,7 @@
    "nota": ""
   }
  ],
- "spiegazione": "Esame negativo: nello studio EA1141 la tomosintesi di screening di questa donna è stata classificata BI-RADS 1 o 2 e nei 12 mesi successivi non è stato diagnosticato alcun tumore. Al primo livello la risposta giusta è «negativo».\nLe mammelle sono dense (criterio di ingresso dello studio): il tessuto fibroghiandolare abbondante e disomogeneo non è di per sé un reperto. Un'«opacità» vista in una sola proiezione, che si confonde con il tessuto intorno e ha un corrispondente simile nell'altra mammella, è quasi sempre tessuto normale.\nOgni richiamo inutile è un falso positivo: la specificità del lettore pesa quanto la sensibilità.",
+ "spiegazione": "Esame negativo: nello studio EA1141 la tomosintesi di screening di questa donna è stata classificata BI-RADS 1 o 2 e nei 12 mesi successivi non è stato diagnosticato alcun tumore. Al primo livello la risposta giusta è «negativo».\nLe mammelle sono dense (criterio di ingresso dello studio): il tessuto fibroghiandolare abbondante e disomogeneo non è di per sé un reperto. Un'«opacità» vista in una sola proiezione, che si confonde con il tessuto intorno e ha un corrispondente simile nell'altra mammella, è quasi sempre tessuto normale.\nOgni richiamo inutile è un falso positivo: la specificità del lettore pesa quanto la sensibilità.\nLettura delle immagini (Claude, revisione): le calcificazioni puntiformi sparse in entrambe le mammelle, diffuse e simmetriche, sono benigne e non si richiamano.",
  "regola": "Al primo livello si decide solo negativo o positivo (richiamo): confronta le due mammelle e richiama ciò che si ritrova nelle due proiezioni e non è chiaramente benigno.",
  "esito_clinico": {
   "tipo": "follow-up",
@@ -152,5 +152,5 @@
   "panX": 0,
   "panY": 0
  },
- "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte EA1141 EA1141-3698385. EA1141: tomosintesi di screening BI-RADS 1-2, RM abbreviata BI-RADS 1-2, nessun tumore a 12 mesi.  Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella."
+ "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte EA1141 EA1141-3698385. EA1141: tomosintesi di screening BI-RADS 1-2, RM abbreviata BI-RADS 1-2, nessun tumore a 12 mesi.  Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella. [revisione Claude 6/12 sera] Lettura delle immagini (Claude, revisione): le calcificazioni puntiformi sparse in entrambe le mammelle, diffuse e simmetriche, sono benigne e non si richiamano."
 }

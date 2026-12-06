@@ -93,15 +93,15 @@
   },
   {
    "testo": "Microcalcificazioni",
-   "corretta": false,
-   "tipo": "distrattore",
+   "corretta": true,
+   "tipo": "secondario",
    "sezione": 2,
    "nota": ""
   },
   {
    "testo": "Massa con microcalcificazioni",
-   "corretta": true,
-   "tipo": "secondario",
+   "corretta": false,
+   "tipo": "distrattore",
    "sezione": 2,
    "nota": ""
   },
@@ -113,7 +113,7 @@
    "nota": ""
   }
  ],
- "spiegazione": "Nella mammella sinistra c'è un carcinoma confermato con la biopsia (massa con microcalcificazioni); nell'altra mammella la collezione non segnala lesioni. Al primo livello la risposta giusta è «positivo»: la natura del reperto si chiarisce al secondo livello.\nUna massa con microcalcificazioni al suo interno o intorno è un reperto da richiamare: le calcificazioni associate a una massa aumentano il sospetto.\nIl confronto tra le due mammelle nella stessa proiezione (RCC con LCC, RMLO con LMLO) è il modo più rapido per accorgersi di una massa o di un'asimmetria.\nSottotipo molecolare: Luminal B.\nLettura delle immagini (Claude): il reperto è nella mammella sinistra, quadrante esterno, terzo posteriore (microcalcificazioni a gruppo); il segno giallo nella LCC lo indica.",
+ "spiegazione": "Nella mammella sinistra c'è un carcinoma confermato con la biopsia (massa con microcalcificazioni); nell'altra mammella la collezione non segnala lesioni. Al primo livello la risposta giusta è «positivo»: la natura del reperto si chiarisce al secondo livello.\nUna massa con microcalcificazioni al suo interno o intorno è un reperto da richiamare: le calcificazioni associate a una massa aumentano il sospetto.\nIl confronto tra le due mammelle nella stessa proiezione (RCC con LCC, RMLO con LMLO) è il modo più rapido per accorgersi di una massa o di un'asimmetria.\nSottotipo molecolare: Luminal B.\nLettura delle immagini (Claude): il reperto è nella mammella sinistra, quadrante esterno, terzo posteriore (microcalcificazioni a gruppo); il segno giallo nella LCC lo indica.\nLettura delle immagini (Claude, revisione): sulle immagini prevalgono microcalcificazioni a gruppo, senza una massa netta; la risposta attesa per il tipo di reperto è «microcalcificazioni» (la tabella clinica riporta massa con microcalcificazioni).",
  "regola": "Al primo livello si decide solo negativo o positivo (richiamo): confronta le due mammelle e richiama ciò che si ritrova nelle due proiezioni e non è chiaramente benigno.",
  "esito_clinico": {
   "tipo": "istologia",
@@ -128,7 +128,7 @@
   "lesioni": [
    {
     "lato": "sn",
-    "tipo": "Massa con microcalcificazioni",
+    "tipo": "Microcalcificazioni",
     "sede": "Mammella sinistra, quadrante esterno, terzo posteriore (microcalcificazioni a gruppo)"
    }
   ],
@@ -169,5 +169,5 @@
   },
   "nota": "Mammella sinistra: quadrante esterno, terzo posteriore (microcalcificazioni a gruppo) (lettura di Claude, da confermare)"
  },
- "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte CMMD D2-0121. Tabella clinica CMMD: tumore L, both, Luminal B; nessuna lesione nell'altra mammella. Lesione vista sulle immagini da Claude. Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella. [segno Claude 6/12] Reperto segnato nella LCC; sede: quadrante esterno, terzo posteriore (microcalcificazioni a gruppo). Da confermare."
+ "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte CMMD D2-0121. Tabella clinica CMMD: tumore L, both, Luminal B; nessuna lesione nell'altra mammella. Lesione vista sulle immagini da Claude. Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella. [segno Claude 6/12] Reperto segnato nella LCC; sede: quadrante esterno, terzo posteriore (microcalcificazioni a gruppo). Da confermare. [revisione Claude 6/12 sera] Lettura delle immagini (Claude, revisione): sulle immagini prevalgono microcalcificazioni a gruppo, senza una massa netta; la risposta attesa per il tipo di reperto è «microcalcificazioni» (la tabella clinica riporta massa con microcalcificazioni)."
 }

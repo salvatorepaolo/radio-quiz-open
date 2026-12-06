@@ -1,30 +1,35 @@
 {
- "caso-scr-009": {
-  "Lettura delle immagini: microcalcificazioni fini, numerose, a distribuzione regionale-segmentaria nel terzo posteriore della regione centrale, visibili in CC e in MLO (in MLO all'altezza del capezzolo, in profondità), in una mammella densa.": "Image reading: numerous fine microcalcifications with regional-segmental distribution in the posterior third of the central region, visible on CC and MLO (on MLO at nipple level, deep), in a dense breast.",
-  "Reperto (mammella sinistra, regione centrale, terzo posteriore): lettura di Claude, da confermare dal docente": "Finding (mammella sinistra, regione centrale, terzo posteriore): read by Claude, to be confirmed by the teacher"
+ "caso-scr-023": {
+  "Lettura delle immagini (Claude, revisione): il tumore della tabella clinica non si riconosce con sicurezza in nessuna proiezione; il caso resta nascosto finché il docente non lo rivede.": "Image reading (Claude, review): the cancer in the clinical table cannot be recognised with confidence in any view; the case stays hidden until the teacher reviews it."
  },
- "caso-scr-021": {
-  "Lettura delle immagini: microcalcificazioni pleomorfe raggruppate, a distribuzione lineare-segmentaria, dal capezzolo verso il quadrante infero-interno; si ritrovano in CC e in MLO.": "Image reading: grouped pleomorphic microcalcifications with linear-segmental distribution, from the nipple towards the lower inner quadrant; seen on CC and MLO.",
-  "Reperto (mammella destra, quadrante infero-interno, vicino al capezzolo): lettura di Claude, da confermare dal docente": "Finding (mammella destra, quadrante infero-interno, vicino al capezzolo): read by Claude, to be confirmed by the teacher"
+ "caso-scr-033": {
+  "Lettura delle immagini (Claude, revisione): la tabella clinica riporta una massa con microcalcificazioni, ma sulle immagini di screening si vede una massa irregolare senza calcificazioni riconoscibili; la risposta attesa per il tipo di reperto è «massa o asimmetria».": "Image reading (Claude, review): the clinical table reports a mass with microcalcifications, but the screening images show an irregular mass without recognisable calcifications; the expected answer for the type of finding is “mass or asymmetry”."
  },
- "caso-scr-022": {
-  "Lettura delle immagini: massa irregolare ad alta densità con margini spiculati, di circa 2-3 cm, nel terzo medio; in CC è all'altezza del capezzolo, in MLO sopra il capezzolo: unione dei quadranti superiori.": "Image reading: irregular high-density mass with spiculated margins, about 2-3 cm, in the middle third; on CC it is at nipple level, on MLO above the nipple: junction of the upper quadrants.",
-  "Reperto (mammella sinistra, unione dei quadranti superiori (ore 12), terzo medio): lettura di Claude, da confermare dal docente": "Finding (mammella sinistra, unione dei quadranti superiori (ore 12), terzo medio): read by Claude, to be confirmed by the teacher"
+ "caso-scr-039": {
+  "Lettura delle immagini (Claude, revisione): sulle immagini prevalgono microcalcificazioni a gruppo, senza una massa netta; la risposta attesa per il tipo di reperto è «microcalcificazioni» (la tabella clinica riporta massa con microcalcificazioni).": "Image reading (Claude, review): grouped microcalcifications prevail on the images, without a clear mass; the expected answer for the type of finding is “microcalcifications” (the clinical table reports a mass with microcalcifications)."
  },
- "caso-scr-024": {
-  "Lettura delle immagini: microcalcificazioni fini pleomorfe estese su un'ampia area, prevalente nel quadrante supero-esterno, visibili in CC e in MLO. In CC il grande ovale denso vicino al capezzolo è il marcatore del capezzolo, non una massa.": "Image reading: fine pleomorphic microcalcifications spread over a wide area, mainly in the upper outer quadrant, seen on CC and MLO. On CC the large dense oval near the nipple is the nipple marker, not a mass.",
-  "Reperto (mammella destra, prevalente nel quadrante supero-esterno, area estesa): lettura di Claude, da confermare dal docente": "Finding (mammella destra, prevalente nel quadrante supero-esterno, area estesa): read by Claude, to be confirmed by the teacher"
+ "caso-scr-050": {
+  "Lettura delle immagini (Claude, revisione): la massa ovale, a margini netti, si vede solo nella MLO, in alto vicino al muscolo pettorale; nella CC non si ritrova. Una massa nuova in una sola proiezione va comunque richiamata.": "Image reading (Claude, review): the oval, well-defined mass is seen only on the MLO, high up near the pectoral muscle; it is not found on the CC. A new mass in one view must still be recalled."
  },
- "caso-scr-025": {
-  "Lettura delle immagini: più masse ad alta densità nel quadrante supero-esterno (in CC nella metà laterale) e, in MLO, linfonodi ascellari ingranditi, rotondeggianti e densi, senza ilo adiposo: reperto da richiamare subito.": "Image reading: several high-density masses in the upper outer quadrant (on CC in the lateral half) and, on MLO, enlarged, round, dense axillary lymph nodes without a fatty hilum: a finding to recall at once.",
-  "Reperto (mammella sinistra, quadrante supero-esterno, con linfonodi ascellari): lettura di Claude, da confermare dal docente": "Finding (mammella sinistra, quadrante supero-esterno, con linfonodi ascellari): read by Claude, to be confirmed by the teacher"
+ "caso-scr-015": {
+  "Lettura delle immagini (Claude, revisione): i piccoli anelli radiopachi sono marcatori cutanei (nei o cicatrici segnalati dal tecnico), non reperti della mammella.": "Image reading (Claude, review): the small radiopaque rings are skin markers (moles or scars marked by the radiographer), not breast findings."
  },
- "caso-scr-026": {
-  "Lettura delle immagini: area densa irregolare con distorsione del tessuto circostante, dietro il capezzolo verso il quadrante supero-interno (in CC sotto la riga del capezzolo, in MLO sopra), visibile nelle due proiezioni.": "Image reading: irregular dense area with distortion of the surrounding tissue, behind the nipple towards the upper inner quadrant (on CC below the nipple line, on MLO above it), visible in both views.",
-  "Reperto (mammella destra, quadrante supero-interno, terzo anteriore-medio): lettura di Claude, da confermare dal docente": "Finding (mammella destra, quadrante supero-interno, terzo anteriore-medio): read by Claude, to be confirmed by the teacher"
+ "caso-scr-031": {
+  "Lettura delle immagini (Claude, revisione): i piccoli anelli radiopachi sono marcatori cutanei (nei o cicatrici segnalati dal tecnico), non reperti della mammella.": "Image reading (Claude, review): the small radiopaque rings are skin markers (moles or scars marked by the radiographer), not breast findings."
  },
- "caso-scr-001": {
-  "Lettura delle immagini: in MLO massa ovale, in parte circoscritta, nei quadranti superiori; in CC il corrispondente non è sicuro in una mammella eterogeneamente densa.": "Image reading: on MLO an oval, partly circumscribed mass in the upper quadrants; on CC the counterpart is not certain in a heterogeneously dense breast.",
-  "Reperto (mammella sinistra, quadranti superiori (sede in CC non certa)): lettura di Claude, da confermare dal docente": "Finding (mammella sinistra, quadranti superiori (sede in CC non certa)): read by Claude, to be confirmed by the teacher"
+ "caso-scr-042": {
+  "Lettura delle immagini (Claude, revisione): i piccoli anelli radiopachi sono marcatori cutanei (nei o cicatrici segnalati dal tecnico), non reperti della mammella.": "Image reading (Claude, review): the small radiopaque rings are skin markers (moles or scars marked by the radiographer), not breast findings."
+ },
+ "caso-scr-051": {
+  "Lettura delle immagini (Claude, revisione): i piccoli anelli radiopachi sono marcatori cutanei (nei o cicatrici segnalati dal tecnico), non reperti della mammella.": "Image reading (Claude, review): the small radiopaque rings are skin markers (moles or scars marked by the radiographer), not breast findings."
+ },
+ "caso-scr-062": {
+  "Lettura delle immagini (Claude, revisione): nella mammella sinistra c'è una calcificazione grossolana «a popcorn», tipica di un fibroadenoma involuto: è benigna e non si richiama.": "Image reading (Claude, review): in the left breast there is a coarse “popcorn” calcification, typical of an involuted fibroadenoma: it is benign and is not recalled."
+ },
+ "caso-scr-060": {
+  "Lettura delle immagini (Claude, revisione): le calcificazioni puntiformi sparse in entrambe le mammelle, diffuse e simmetriche, sono benigne e non si richiamano.": "Image reading (Claude, review): the scattered punctate calcifications in both breasts, diffuse and symmetrical, are benign and are not recalled."
+ },
+ "caso-scr-054": {
+  "Lettura delle immagini (Claude, revisione): grandi opacità ovali in entrambe le mammelle (protesi o grosse lesioni benigne?); senza referto della fonte il caso resta nascosto.": "Image reading (Claude, review): large oval opacities in both breasts (implants or large benign lesions?); without the source report the case stays hidden."
  }
 }

@@ -86,8 +86,8 @@
   },
   {
    "testo": "Massa o asimmetria",
-   "corretta": false,
-   "tipo": "distrattore",
+   "corretta": true,
+   "tipo": "secondario",
    "sezione": 2,
    "nota": ""
   },
@@ -100,8 +100,8 @@
   },
   {
    "testo": "Massa con microcalcificazioni",
-   "corretta": true,
-   "tipo": "secondario",
+   "corretta": false,
+   "tipo": "distrattore",
    "sezione": 2,
    "nota": ""
   },
@@ -113,7 +113,7 @@
    "nota": ""
   }
  ],
- "spiegazione": "Nella mammella destra c'è un carcinoma confermato con la biopsia (massa con microcalcificazioni); nell'altra mammella la collezione non segnala lesioni. Al primo livello la risposta giusta è «positivo»: la natura del reperto si chiarisce al secondo livello.\nUna massa con microcalcificazioni al suo interno o intorno è un reperto da richiamare: le calcificazioni associate a una massa aumentano il sospetto.\nIl confronto tra le due mammelle nella stessa proiezione (RCC con LCC, RMLO con LMLO) è il modo più rapido per accorgersi di una massa o di un'asimmetria.\nSottotipo molecolare: HER2-enriched.\nLettura delle immagini (Claude): il reperto è nella mammella destra, regione centrale, retroareolare; il segno giallo nella RMLO lo indica.",
+ "spiegazione": "Nella mammella destra c'è un carcinoma confermato con la biopsia (massa con microcalcificazioni); nell'altra mammella la collezione non segnala lesioni. Al primo livello la risposta giusta è «positivo»: la natura del reperto si chiarisce al secondo livello.\nUna massa con microcalcificazioni al suo interno o intorno è un reperto da richiamare: le calcificazioni associate a una massa aumentano il sospetto.\nIl confronto tra le due mammelle nella stessa proiezione (RCC con LCC, RMLO con LMLO) è il modo più rapido per accorgersi di una massa o di un'asimmetria.\nSottotipo molecolare: HER2-enriched.\nLettura delle immagini (Claude): il reperto è nella mammella destra, regione centrale, retroareolare; il segno giallo nella RMLO lo indica.\nLettura delle immagini (Claude, revisione): la tabella clinica riporta una massa con microcalcificazioni, ma sulle immagini di screening si vede una massa irregolare senza calcificazioni riconoscibili; la risposta attesa per il tipo di reperto è «massa o asimmetria».",
  "regola": "Al primo livello si decide solo negativo o positivo (richiamo): confronta le due mammelle e richiama ciò che si ritrova nelle due proiezioni e non è chiaramente benigno.",
  "esito_clinico": {
   "tipo": "istologia",
@@ -128,7 +128,7 @@
   "lesioni": [
    {
     "lato": "dx",
-    "tipo": "Massa con microcalcificazioni",
+    "tipo": "Massa o asimmetria",
     "sede": "Mammella destra, regione centrale, retroareolare"
    }
   ],
@@ -169,5 +169,5 @@
   },
   "nota": "Mammella destra: regione centrale, retroareolare (lettura di Claude, da confermare)"
  },
- "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte CMMD D2-0186. Tabella clinica CMMD: tumore R, both, HER2-enriched; nessuna lesione nell'altra mammella. Lesione vista sulle immagini da Claude. Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella. [segno Claude 6/12] Reperto segnato nella RMLO; sede: regione centrale, retroareolare. Da confermare."
+ "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte CMMD D2-0186. Tabella clinica CMMD: tumore R, both, HER2-enriched; nessuna lesione nell'altra mammella. Lesione vista sulle immagini da Claude. Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella. [segno Claude 6/12] Reperto segnato nella RMLO; sede: regione centrale, retroareolare. Da confermare. [revisione Claude 6/12 sera] Lettura delle immagini (Claude, revisione): la tabella clinica riporta una massa con microcalcificazioni, ma sulle immagini di screening si vede una massa irregolare senza calcificazioni riconoscibili; la risposta attesa per il tipo di reperto è «massa o asimmetria»."
 }
