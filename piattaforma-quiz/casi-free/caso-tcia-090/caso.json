@@ -143,5 +143,60 @@
    "caso": "caso-tcia-138",
    "testo": "vetrino: adenocarcinoma del colon, il tumore primitivo"
   }
- ]
+ ],
+ "livelli": {
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Tecnica e qualità dell'immagine",
+     "domanda": "Che cosa è corretto sull'acquisizione? (anche più di una risposta)"
+    },
+    {
+     "nome": "Dose, protocollo e sicurezza",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Le due serie vengono dagli stessi dati: cambia solo il rumore",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il rumore cresce come 1/√dose: al 25% della dose raddoppia in teoria",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Ridurre la dose migliora la visibilità delle lesioni a basso contrasto",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Per le metastasi epatiche ipovascolari (basso contrasto) il protocollo al 25% fa perdere le lesioni piccole",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "La dose si sceglie in base al compito diagnostico, non è uguale per tutti gli esami",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Il CTDIvol è l'indice di dose della TC riportato dall'apparecchio",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "I livelli diagnostici di riferimento (LDR) sono limiti di dose per il singolo paziente",
+     "corretta": false,
+     "nota": "Sono riferimenti per l'ottimizzazione su gruppi di pazienti, non limiti.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Le lesioni epatiche ipovascolari differiscono dal fegato di 15-30 HU: con più rumore le più piccole non si separano dal fondo. L'ottimizzazione (ALARA) significa la dose più bassa che risponde al quesito, non la più bassa possibile. Le ricostruzioni iterative aiutano solo se validate per quel compito.",
+   "regola": "Basso contrasto richiede dose adeguata."
+  }
+ }
 }

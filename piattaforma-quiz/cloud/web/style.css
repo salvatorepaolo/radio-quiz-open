@@ -3167,6 +3167,17 @@ body.azienda .home-foto{display:none!important}   /* 5/12: on premise e aziende:
 .box-screening small { color: var(--mut); }
 .box-screening:hover { box-shadow: 0 0 0 2px var(--acc); }
 /* 6/12/2026: screening di primo livello: niente referto (né libero né strutturato) */
-body.caso-screening #q-referto-box, body.caso-screening .q-modo, body.caso-screening #cl-referto, body.caso-screening #ic-referto, body.caso-screening #q-ref-completo { display: none !important; }
+body.caso-screening #q-referto-box, body.caso-screening .q-modo, body.caso-screening #q-com-blocco, body.caso-screening #cl-referto, body.caso-screening #ic-referto, body.caso-screening #q-ref-completo { display: none !important; }
 .ico-mammella { vertical-align: -0.15em; }
 .box-screening .ico-mammella { width: 1.4em; height: 1.4em; }
+/* 6/12/2026 screening: confronto con la media dei lettori sugli stessi esami */
+.nota-confronto{border:1px solid var(--bordo,#ccd);border-radius:10px;padding:10px 14px;margin:6px 0 16px}
+.nota-confronto h3{margin:4px 0 8px;font-size:1.02rem}
+/* 6/12/2026: collegamento esterno nella Guida (profilo LinkedIn dell'autore in «Chi l'ha realizzato») */
+.aiuto-link a{display:inline-flex;align-items:center;gap:.4rem;padding:.45rem .8rem;border-radius:8px;background:#0a66c2;color:#fff;font-weight:600;text-decoration:none}
+.aiuto-link a:hover{background:#004182}
+/* 6/12/2026 doppia lettura dello screening: esami discordanti evidenziati */
+.tab-esame tr.dl-disc>td{background:color-mix(in srgb,var(--ko,#c0392b) 7%,transparent)}
+/* 6/12/2026 doppia lettura: caso aperto in sola visione prima della decisione finale (niente risposte né correzione) */
+body.doppia-vista #q-form, body.doppia-vista #btn-conferma, body.doppia-vista #q-esito, body.doppia-vista .q-modo, body.doppia-vista #q-referto-box,
+body.doppia-vista #q-passi, body.doppia-vista #q-nav, body.doppia-vista #q-piu, body.doppia-vista #q-piu-conf, body.doppia-vista #q-loc, body.doppia-vista #q-domanda { display: none !important; }

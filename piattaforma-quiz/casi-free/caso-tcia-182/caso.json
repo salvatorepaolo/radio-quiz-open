@@ -165,5 +165,56 @@
   "dispositivi": "",
   "gravidanza": ""
  },
- "nota_docente": "CASO SIMULATO creato da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1417 (Zenodo 10047292, CC BY 4.0; meta.csv: donna di 70 anni, «ct head», test set, nessuna patologia dichiarata; atrofia e lieve leucoaraiosi visibili), 114 fette a 1,5 mm, orientamento obliquo conservato dall'affine. Simulazione (strumenti_claude/sim/encefalo_basi/simula_sdh.py): spazio intracranico dal cervello dilatato fino alla teca; spessore come funzione liscia della direzione dal centro della testa (massimo verso destra, poco sopra il centro, più esteso in senso antero-posteriore), solo nell'emisfero destro a oltre 10 mm dalla linea mediana; sangue 68 HU ± 3 con il rumore originale; cervello sottostante compresso verso l'interno in una fascia di 40 mm (spostamento massimo 9,4 mm), linea mediana non spostata. Risultato: 50 mL, spessore massimo perpendicolare circa 9,5-10 mm (7 pixel sull'assiale all'immagine 54), estensione cranio-caudale 80 mm (immagini 23-75), antero-posteriore 137 mm. Limiti: niente sangue lungo falce e tentorio, niente spostamento della linea mediana (plausibile con l'atrofia), risoluzione 1,5 mm. NON ancora rivisto dal medico."
+ "nota_docente": "CASO SIMULATO creato da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1417 (Zenodo 10047292, CC BY 4.0; meta.csv: donna di 70 anni, «ct head», test set, nessuna patologia dichiarata; atrofia e lieve leucoaraiosi visibili), 114 fette a 1,5 mm, orientamento obliquo conservato dall'affine. Simulazione (strumenti_claude/sim/encefalo_basi/simula_sdh.py): spazio intracranico dal cervello dilatato fino alla teca; spessore come funzione liscia della direzione dal centro della testa (massimo verso destra, poco sopra il centro, più esteso in senso antero-posteriore), solo nell'emisfero destro a oltre 10 mm dalla linea mediana; sangue 68 HU ± 3 con il rumore originale; cervello sottostante compresso verso l'interno in una fascia di 40 mm (spostamento massimo 9,4 mm), linea mediana non spostata. Risultato: 50 mL, spessore massimo perpendicolare circa 9,5-10 mm (7 pixel sull'assiale all'immagine 54), estensione cranio-caudale 80 mm (immagini 23-75), antero-posteriore 137 mm. Limiti: niente sangue lungo falce e tentorio, niente spostamento della linea mediana (plausibile con l'atrofia), risoluzione 1,5 mm. NON ancora rivisto dal medico.",
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Raccolta iperdensa a semiluna lungo la convessità destra",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Linea mediana in asse",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Raccolta biconvessa che non supera le suture",
+     "corretta": false,
+     "nota": "È l'ematoma epidurale.",
+     "sezione": 0
+    },
+    {
+     "testo": "Ematoma subdurale acuto in anticoagulata: antagonizzare l'anticoagulante e consulenza neurochirurgica",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Dimissione: lo spessore è piccolo",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "RM dell'encefalo prima di decidere",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Caso simulato. Nell'anziano in terapia anticoagulante anche una caduta banale richiede la TC dell'encefalo. L'ematoma subdurale acuto ha forma a semiluna e attraversa le suture. La gestione dipende da spessore, spostamento della linea mediana e clinica, ma l'anticoagulante va antagonizzato subito.",
+   "regola": "Anticoagulato + trauma cranico = TC."
+  }
+ }
 }

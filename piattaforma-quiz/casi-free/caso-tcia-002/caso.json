@@ -101,7 +101,7 @@
    "sezione": 2
   }
  ],
- "spiegazione": "I segni mammografici di malignità di una massa sono la forma irregolare, i margini non circoscritti (indistinti, microlobulati o spiculati) e l'alta densità. Una massa con queste caratteristiche, visibile in entrambe le proiezioni, va classificata BI-RADS 4C-5 e biopsiata (agobiopsia sotto guida ecografica, se visibile in ecografia).\nRicorda di confrontare sempre destra e sinistra e di guardare la massa in entrambe le proiezioni per localizzarla.\nL'esito istologico è un carcinoma mammario; il sottotipo molecolare Luminal A (recettori ormonali positivi, HER2 negativo, Ki-67 basso) è il più frequente e quello a prognosi più favorevole.",
+ "spiegazione": "I segni mammografici di malignità di una massa sono la forma irregolare, i margini non circoscritti (indistinti o spiculati; nel BI-RADS v2025 i microlobulati rientrano negli indistinti) e l'alta densità. Una massa con queste caratteristiche, visibile in entrambe le proiezioni, va classificata BI-RADS 4C-5 e biopsiata (agobiopsia sotto guida ecografica, se visibile in ecografia).\nRicorda di confrontare sempre destra e sinistra e di guardare la massa in entrambe le proiezioni per localizzarla.\nL'esito istologico è un carcinoma mammario; il sottotipo molecolare Luminal A (recettori ormonali positivi, HER2 negativo, Ki-67 basso) è il più frequente e quello a prognosi più favorevole.",
  "regola": "Massa irregolare a margini spiculati o indistinti: BI-RADS 4C-5, biopsia.",
  "esito_clinico": {
   "tipo": "istologia",
@@ -169,5 +169,109 @@
   },
   "nota": "Massa irregolare della mammella destra, QII"
  },
- "prova": true
+ "prova": true,
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Nodulo bianco (denso) a margini irregolari nella mammella destra",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il nodulo si vede in entrambe le proiezioni (CC e MLO)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Nodulo ovale a margini netti",
+     "corretta": false,
+     "nota": "Forma ovale e margini netti fanno pensare a una lesione benigna.",
+     "sezione": 0
+    },
+    {
+     "testo": "Lesione sospetta per tumore: serve una biopsia",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Cisti semplice",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Mammografia normale",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "In mammografia i segni di malignità di una massa sono forma irregolare, margini non circoscritti (spiculati, indistinti) e alta densità. Si confrontano sempre le due mammelle e le due proiezioni. Una massa così è BI-RADS 4-5 e va biopsiata.",
+   "regola": "Irregolare e spiculata = sospetta."
+  },
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Tecnica e qualità dell'immagine",
+     "domanda": "Che cosa è corretto sull'acquisizione? (anche più di una risposta)"
+    },
+    {
+     "nome": "Dose, protocollo e sicurezza",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Le proiezioni standard sono cranio-caudale (CC) e medio-laterale obliqua (MLO)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Nella MLO il muscolo pettorale arriva circa all'altezza del capezzolo e si vede il solco sottomammario",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "La compressione serve solo al comfort della paziente",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Il capezzolo deve essere di profilo almeno in una proiezione",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "La compressione riduce lo spessore: meno dose, meno diffusione e meno sfocatura da movimento",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "In mammografia si usa la dose ghiandolare media (AGD)",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "La mammografia si esegue con tensioni intorno a 100 kV",
+     "corretta": false,
+     "nota": "Si usano tensioni basse (circa 25-35 kV) per il contrasto dei tessuti molli.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Criteri di qualità: nella MLO pettorale fino al capezzolo e solco sottomammario visibile; nella CC tessuto retroghiandolare e, se possibile, il pettorale; capezzolo di profilo; nessuna piega cutanea; compressione adeguata. La dose si esprime come dose ghiandolare media.",
+   "regola": "MLO: pettorale fino al capezzolo e solco visibile."
+  }
+ }
 }

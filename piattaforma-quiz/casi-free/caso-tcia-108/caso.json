@@ -154,5 +154,55 @@
  "regola": "Ferro e RM: si misura il T2* sul setto medioventricolare (cuore) e nel lobo destro (fegato); cuore < 10 ms = grave, 10-20 lieve-moderato, > 20 normale.",
  "nota_docente": "Controllato il 25/10/2026: dati e preparazione descritti qui sotto. CHMMOTv1 (Mendeley, CC BY 4.0), paziente 2028 del foglio «Without Follow-Up» (M31). Importate: 2028_1/SR_10 (T2* cuore, 3 fette × 12 echi), 2028_1/SR_6 (cine bSSFP 2 camere, 30 fasi), 2028_2/SR_3 (T2* fegato, 4 fette × 12 echi); escluse cine e localizzatori restanti e la serie a 5 echi. Serie divise per fetta e ordinate per TE con strumenti_claude/chmmot/prepara.py (pixel non modificati), poi anonimizza.py; cuore e fegato nella stessa seduta (18 min di distanza): StudyInstanceUID unificato. La fonte era già anonimizzata (nomi «Anonymous»); anonimizza.py ha tolto anche una data reale in PerformedProcedureStepStartDate. Nell'archivio c'è un referto .doc di un altro paziente con un nome nel nome del file: non usato. Misure di Claude (indicativo, script strumenti_claude/chmmot/t2star*.py): setto fetta 2 (SliceLocation 7,4), ROI ~6×15 px: T2* 3,7-3,9 ms con modello esponenziale + costante, ~11-14 ms con fit log-lineare su tutti gli echi (pavimento di rumore); fegato fetta 3: ~2 ms. Il valore della collezione (6,3 ms) è il dato di riferimento. La tabella della collezione ha alcune incoerenze in altri pazienti (es. 2004 «Moderate» con T2* 6,4 ms): scelto un paziente con T2* e R2* coerenti. Funzione ventricolare non misurata (una sola cine 2 camere). [revisione indipendente 25/10/2026] Controllati: serie (3 fette cuore in asse corto e 4 fette fegato assiali, 12 echi ciascuna in ordine crescente di TE: 1,82-17,88 ms cuore, 1,03-15,06 ms fegato; cine bSSFP 2 camere), intestazioni DICOM (nome e ID sostituiti, nessuna data, istituzione, medico, operatore o accession; StudyDescription «Anonymous»), fonte e licenza CC BY 4.0. Immagini: setto che scurisce rapidamente agli echi intermedi, fegato quasi nero dal secondo-terzo eco, muscolo paravertebrale e milza (fetta 4) relativamente conservati. Misure del revisore: setto fetta 2 (core del setto, px x 108-112, y 116-132) T2* 3,5 ms con offset, 4,9 ms troncato, 9 ms log-lineare su tutti gli echi; fegato fette 2-3 T2* 1,4-1,9 ms; muscolo paravertebrale ~27-34 ms; milza ~8-17 ms. Coerente con la collezione (6,3 e 1,4 ms): categorie grave e molto grave confermate. Correzioni: note delle misure aggiornate con i propri valori; riscritta l'opzione sul primo eco (nel primo eco il fegato è già più scuro del muscolo, circa 65% del segnale, non «simile»).",
  "id": "caso-tcia-108",
- "visibile": true
+ "visibile": true,
+ "livelli": {
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Fasi e protocollo",
+     "domanda": "Che cosa è corretto sul protocollo? (anche più di una risposta)"
+    },
+    {
+     "nome": "Preparazione, sicurezza e dose",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Sequenza gradient-echo multi-eco (molti TE) in una sola apnea",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Nel cuore la sequenza è sincronizzata con l'ECG e la ROI si mette nel setto interventricolare",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Un solo eco basta per misurare il T2*",
+     "corretta": false,
+     "nota": "Servono più echi per la curva di decadimento.",
+     "sezione": 0
+    },
+    {
+     "testo": "I valori di riferimento del T2* sono validati a 1,5 T: a 3 T i valori sono più bassi",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Il controllo si ripete con lo stesso protocollo e la stessa macchina per confrontare i valori",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Per il T2* serve il gadolinio",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Il T2* si misura dal decadimento del segnale con il TE in una sequenza gradient-echo multi-eco: il ferro accorcia il T2*. Il setto interventricolare evita gli artefatti da suscettibilità di vene e polmone. I valori soglia (per esempio < 20 ms cuore) valgono a 1,5 T; i controlli vanno fatti con lo stesso protocollo.",
+   "regola": "T2*: multi-eco, setto, 1,5 T, stesso protocollo."
+  }
+ }
 }

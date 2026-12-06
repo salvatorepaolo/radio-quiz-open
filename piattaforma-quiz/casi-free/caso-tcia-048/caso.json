@@ -156,5 +156,160 @@
   "motivo": "Embolia polmonare acuta estesa con segni di sovraccarico destro: è un esito critico (categoria 1 ACR), da comunicare a voce entro minuti al medico che ha in cura il paziente, dicendo sede, estensione e segni di sovraccarico destro, e da registrare nel referto."
  },
  "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini: difetti di riempimento nell'arteria polmonare destra e nei rami lobari/segmentari bilaterali con tronco e biforcazione liberi, reflusso di mdc in cava inferiore e sovraepatiche, VD dilatato, opacità periferiche a base pleurica nel polmone destro; testo, opzioni e vista coerenti. Nessuna correzione.\nDataset FUMPE (figshare, CC BY 4.0), Patient07: CTA polmonare originale DICOM (scanner NeuViz 16), già anonimizzata alla fonte (nome, ID e date vuoti). Maschere dei trombi (label-edited/PAT007.mat): due componenti, destra (dal ramo principale ai lobari) e sinistra (lobari e segmentari). Reflusso in cava/sovraepatiche e opacità periferiche a destra: lettura di Claude, rivista il 24/10. [verifica 25/10/2026] Rapporto VD/VS misurato sulle assiali 72-76 perpendicolarmente al setto (la cavità del VS si riconosce dalla densità, circa 230-300 HU, contro circa 100 HU del miocardio; il VD è più opacizzato): VD circa 50-57 mm, VS circa 27-39 mm, rapporto circa 1,5-1,8 (> 1), con reflusso in cava inferiore e sovraepatiche (visibile anche all'immagine 45). Misura approssimata per il mescolamento del mdc nel VS.\n[verifica 24/10/2026] Rivisto: reflusso di mdc in cava inferiore e vene sovraepatiche, opacità periferiche del polmone destro, trombi nelle sedi delle maschere. Reso visibile.",
- "prova": true
+ "prova": true,
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Zone scure dentro le arterie polmonari piene di mezzo di contrasto bianco (difetti di riempimento)",
+     "corretta": true,
+     "nota": "Sono i trombi.",
+     "sezione": 0
+    },
+    {
+     "testo": "Difetti in entrambi i polmoni",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Aorta con due lumi separati da una membrana",
+     "corretta": false,
+     "nota": "È la dissezione aortica.",
+     "sezione": 0
+    },
+    {
+     "testo": "Embolia polmonare bilaterale",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Polmonite bilaterale",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Edema polmonare",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "L'angio-TC polmonare riempie le arterie di mezzo di contrasto, che le rende bianche: un embolo è una zona scura dentro il vaso. È l'esame di riferimento nel sospetto di embolia polmonare; il sospetto si stima prima con la clinica (Wells) e il D-dimero.",
+   "regola": "Difetto di riempimento nell'arteria = embolo."
+  },
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Embolia polmonare bilaterale estesa",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Reflusso di contrasto nella cava inferiore: possibile sovraccarico del cuore destro",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Dissezione aortica",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Anticoagulare (se non controindicato) e stratificare il rischio: ecocardiogramma, troponina, BNP, stabilità emodinamica",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Dimissione con terapia orale senza altri controlli",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Ripetere l'angio-TC il giorno dopo",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Nell'embolia polmonare la gestione dipende dal rischio: instabilità emodinamica (trombolisi), segni di sovraccarico destro e troponina (rischio intermedio, monitoraggio), basso rischio (possibile gestione ambulatoriale). Il sospetto si stima prima con lo score di Wells e il D-dimero.",
+   "regola": "Embolia: anticoagula e stratifica il rischio."
+  },
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Tecnica e qualità dell'immagine",
+     "domanda": "Che cosa è corretto sull'acquisizione? (anche più di una risposta)"
+    },
+    {
+     "nome": "Dose, protocollo e sicurezza",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "L'acquisizione si avvia con il bolus tracking con la ROI sul tronco della polmonare",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Strato sottile (circa 1 mm) per seguire i rami segmentari e sottosegmentari",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il reflusso di contrasto in cava inferiore può dipendere anche da una velocità di iniezione alta",
+     "corretta": true,
+     "nota": "Oltre che da sovraccarico del cuore destro.",
+     "sezione": 0
+    },
+    {
+     "testo": "Il ritardo fisso di 70 secondi è la scelta migliore per le arterie polmonari",
+     "corretta": false,
+     "nota": "È la fase portale.",
+     "sezione": 0
+    },
+    {
+     "testo": "Prima del contrasto si controllano funzione renale, allergie e precedenti reazioni",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Le ricostruzioni MPR e MIP aiutano a seguire i vasi",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Il mezzo di contrasto si inietta lentamente (0,5 ml/s) per evitare il reflusso",
+     "corretta": false,
+     "nota": "Serve un flusso alto (circa 4-5 ml/s) per opacizzare bene le arterie.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Nell'angio-TC polmonare il tempo è tutto: il bolus tracking sul tronco polmonare fa partire la scansione al picco arterioso. Flusso alto, bolo compatto con lavaggio di fisiologica e respiro trattenuto senza Valsalva migliorano l'opacizzazione.",
+   "regola": "Angio-TC polmonare: bolus tracking sul tronco polmonare."
+  }
+ }
 }

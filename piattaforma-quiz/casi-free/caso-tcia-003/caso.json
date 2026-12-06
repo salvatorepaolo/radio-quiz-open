@@ -185,5 +185,61 @@
   "campione": "Pezzo operatorio",
   "ingrandimento": "40×",
   "formato": "DICOM"
+ },
+ "livelli": {
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Fasi e protocollo",
+     "domanda": "Che cosa è corretto sul protocollo? (anche più di una risposta)"
+    },
+    {
+     "nome": "Preparazione, sicurezza e dose",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "La basale serve a misurare l'aumento di densità della massa dopo il contrasto",
+     "corretta": true,
+     "nota": "Un aumento oltre circa 20 HU indica tessuto che si impregna.",
+     "sezione": 0
+    },
+    {
+     "testo": "La fase nefrografica è la migliore per vedere le masse renali",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "La tardiva (escretoria) mostra le vie urinarie opacizzate",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "La fase corticomidollare è la migliore per trovare le piccole lesioni midollari",
+     "corretta": false,
+     "nota": "In corticomidollare la midollare è ancora scura e le piccole lesioni si perdono.",
+     "sezione": 0
+    },
+    {
+     "testo": "Stessa tensione (kV) in basale e dopo contrasto, per confrontare i valori HU",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Idratazione e controllo della funzione renale prima del mezzo di contrasto",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "La fase escretoria si fa sempre a 30 secondi",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Il protocollo renale: basale (densità di partenza), corticomidollare (circa 30-40 s, vasi e anatomia), nefrografica (circa 80-120 s, la migliore per le masse) ed escretoria (dopo alcuni minuti, vie urinarie). Il confronto delle densità richiede la stessa tensione e la ROI nella stessa sede.",
+   "regola": "Massa renale: basale + nefrografica, almeno."
+  }
  }
 }

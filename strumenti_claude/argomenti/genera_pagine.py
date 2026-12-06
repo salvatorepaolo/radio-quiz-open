@@ -76,21 +76,21 @@ PAG["bi-rads"] = dict(
  titolo="BI-RADS: categorie da 0 a 6, densità mammaria e lessico — Quiz Radiologia",
  descr="BI-RADS spiegato per specializzandi: categorie 0–6 con rischio di malignità e condotta, densità ACR A–D, lessico di masse, calcificazioni, asimmetrie e distorsioni. Con casi reali per esercitarsi.",
  h1="BI-RADS in mammografia ed ecografia: categorie, densità e lessico",
- corpo=f"""<p class="sommario">Il <b>BI-RADS</b> (Breast Imaging Reporting and Data System, American College of Radiology, 5ª edizione) uniforma il referto della mammella: un lessico comune per descrivere i reperti, una <b>categoria finale</b> che dice quanto è probabile un tumore e che cosa fare, e la <b>densità</b> del seno. Qui il ripasso essenziale, poi i casi su cui allenarsi.</p>
+ corpo=f"""<p class="sommario">Il <b>BI-RADS</b> (Breast Imaging Reporting and Data System, American College of Radiology, <b>versione 2025</b>, che estende la 5ª edizione del 2013) uniforma il referto della mammella: un lessico comune per descrivere i reperti, una <b>categoria finale</b> che dice quanto è probabile un tumore e che cosa fare, e la <b>densità</b> del seno. Qui il ripasso essenziale, poi i casi su cui allenarsi.</p>
 
 <h2>Le categorie BI-RADS</h2>
 <div class="scorri"><table class="tab">
 <thead><tr><th>Categoria</th><th>Significato</th><th>Probabilità di tumore</th><th>Condotta</th></tr></thead>
 <tbody>
-<tr><td class="cod">0</td><td>Incompleto: servono altre immagini o il confronto con esami precedenti</td><td>—</td><td>Proiezioni aggiuntive, ecografia, esami precedenti</td></tr>
+<tr><td class="cod">0</td><td>Incompleto. Dalla v2025 è di due tipi: «servono altre indagini di imaging» oppure «servono gli esami precedenti per il confronto»</td><td>—</td><td>Proiezioni aggiuntive, ecografia; oppure recupero dei precedenti</td></tr>
 <tr><td class="cod">1</td><td>Negativo</td><td>praticamente 0%</td><td>Screening di routine</td></tr>
 <tr><td class="cod">2</td><td>Reperto benigno (cisti semplice, linfonodo intramammario, calcificazioni tipicamente benigne, fibroadenoma calcifico)</td><td>praticamente 0%</td><td>Screening di routine</td></tr>
 <tr><td class="cod">3</td><td>Probabilmente benigno</td><td>&gt; 0% e ≤ 2%</td><td>Controllo a breve (di solito a 6 mesi), poi per 2–3 anni</td></tr>
 <tr><td class="cod">4</td><td>Sospetto: 4A bassa (&gt; 2–10%), 4B moderata (&gt; 10–50%), 4C alta (&gt; 50% e &lt; 95%)</td><td>&gt; 2% e &lt; 95%</td><td>Biopsia</td></tr>
 <tr><td class="cod">5</td><td>Altamente suggestivo di malignità</td><td>≥ 95%</td><td>Biopsia</td></tr>
-<tr><td class="cod">6</td><td>Tumore già dimostrato con biopsia, prima della terapia definitiva</td><td>—</td><td>Terapia; stadiazione</td></tr>
+<tr><td class="cod">6</td><td>Tumore già dimostrato con biopsia, prima della terapia definitiva (dalla v2025 anche reperti vicini entro 2 cm che non cambiano l'intervento)</td><td>—</td><td>Follow-up clinico con chirurgo o oncologo e terapia locale definitiva (di solito chirurgica) quando appropriata</td></tr>
 </tbody></table></div>
-<div class="nota">La categoria 3 si usa per reperti con caratteristiche precise, visti a una prima valutazione completa: tipicamente una massa ovale circoscritta non calcificata, un'asimmetria focale o un gruppo di calcificazioni puntiformi. Non è una categoria «di dubbio»: se il reperto non convince, è 4.</div>
+<div class="nota">La categoria 3 si usa per reperti con caratteristiche precise, visti a una prima valutazione completa: tipicamente una massa ovale circoscritta non calcificata, un'asimmetria focale o un gruppo di calcificazioni rotonde (le «puntiformi» della 5ª edizione). Non è una categoria «di dubbio»: se il reperto non convince, è 4.</div>
 
 <h2>Densità mammaria (ACR)</h2>
 <ul>
@@ -103,24 +103,27 @@ PAG["bi-rads"] = dict(
 
 <h2>Il lessico mammografico</h2>
 <h3>Masse</h3>
-<p><b>Forma</b>: ovale, rotonda, irregolare. <b>Margini</b>: circoscritti, oscurati, microlobulati, indistinti, spiculati. <b>Densità</b> rispetto al tessuto: alta, uguale, bassa, a contenuto adiposo. Una massa irregolare con margini spiculati o indistinti è il quadro più sospetto; una massa a contenuto adiposo è benigna.</p>
+<p>Una massa si vede in due proiezioni; con la tomosintesi (v2025) basta una sola proiezione. <b>Forma</b>: ovale, rotonda, lobulata (torna nella v2025, al posto di «lobulare»), irregolare. <b>Margini</b>: circoscritti oppure non circoscritti: oscurati, indistinti, spiculati. Dalla v2025 il margine «microlobulato» non c'è più in mammografia: quei reperti si descrivono come indistinti. <b>Densità</b> rispetto al tessuto: alta, uguale, bassa, a contenuto adiposo. Una massa irregolare con margini spiculati o indistinti è il quadro più sospetto; una massa a contenuto adiposo è benigna.</p>
 <h3>Calcificazioni</h3>
-<p><b>Tipicamente benigne</b>: cutanee, vascolari, grossolane «a popcorn», a bastoncello (secretorie), rotonde, a guscio, distrofiche, «latte di calcio» (a menisco nella proiezione laterale), su suture.<br>
+<p><b>Tipicamente benigne</b> (termini v2025): cutanee, vascolari (associate al rischio cardiovascolare), <b>grossolane</b> (comprende le «a popcorn» e le distrofiche), a bastoncello (secretorie), rotonde (comprende le puntiformi), a guscio, <b>stratificate</b> (il vecchio «latte di calcio», a menisco nella proiezione laterale), su suture.<br>
 <b>Morfologia sospetta</b>, in ordine crescente: amorfe, grossolane eterogenee, fini pleomorfe, <b>fini lineari o lineari ramificate</b>.<br>
 <b>Distribuzione</b>: diffusa, regionale, raggruppata, <b>lineare</b>, <b>segmentaria</b> (queste due fanno pensare a una crescita lungo un dotto).</p>
+<p><b>Linfonodi</b>: dalla v2025 intramammari e ascellari sono un unico reperto. Nuovi reperti tipicamente benigni: <b>dotti dilatati multipli</b> (un dotto dilatato solitario può essere benigno nella donna asintomatica senza altri segni sospetti).</p>
 <h3>Altri reperti</h3>
-<p><b>Asimmetria</b> (vista in una sola proiezione, spesso sovrapposizione), <b>asimmetria globale</b>, <b>focale</b> e <b>in evoluzione</b> (nuova o cresciuta: sospetta). <b>Distorsione architetturale</b> senza massa visibile: se non c'è una cicatrice chirurgica, va studiata (tomosintesi, biopsia). <b>Caratteristiche associate</b>: retrazione della cute o del capezzolo, ispessimento cutaneo, linfonodi ascellari.</p>
+<p><b>Asimmetria</b> (vista in una sola proiezione, spesso sovrapposizione), <b>asimmetria globale</b>, e <b>focale</b>. L'«asimmetria in evoluzione» della 5ª edizione non c'è più nella v2025: un'asimmetria nuova o cresciuta resta comunque sospetta e va studiata. <b>Distorsione architetturale</b> senza massa visibile: se non c'è una cicatrice chirurgica, va studiata (tomosintesi, biopsia). <b>Reperti secondari</b> (v2025, prima «caratteristiche associate»): distorsione architetturale, calcificazioni e adenopatia ascellare associate a un reperto, retrazione della cute o del capezzolo, ispessimento cutaneo.</p>
 
 <h2>BI-RADS in ecografia</h2>
-<p>Per le masse si descrivono <b>forma</b>, <b>orientamento</b> (parallelo alla cute o non parallelo, cioè «più alto che largo», sospetto), <b>margini</b> (circoscritti o non circoscritti: indistinti, angolati, microlobulati, spiculati), <b>ecostruttura</b> e <b>caratteristiche posteriori</b> (rinforzo, ombra, misto). Nel referto: lato, ora come guardando la paziente e distanza dal capezzolo. Una cisti semplice anecogena con rinforzo posteriore è BI-RADS 2.</p>
+<p>Per le masse si descrivono <b>forma</b>, <b>orientamento</b> (parallelo alla cute o non parallelo, cioè «più alto che largo», sospetto), <b>margini</b> (circoscritti o non circoscritti: indistinti, angolati, microlobulati, spiculati; in ecografia il «microlobulato» resta), <b>ecostruttura</b> e <b>caratteristiche posteriori</b> (rinforzo, ombra, misto). Vascolarizzazione v2025: «avascolare» e «vascolarizzazione periferica». Nuovo nella v2025 la <b>lesione non massa</b>. Nel referto: lato, ora come guardando la paziente e distanza dal capezzolo. Una cisti semplice anecogena con rinforzo posteriore è BI-RADS 2.</p>
 
 <h2>Errori frequenti</h2>
 <ul>
 <li>Dare la categoria al singolo reperto e non all'esame: la categoria finale è quella del reperto più preoccupante.</li>
 <li>Usare il 3 per reperti trovati allo screening senza averli prima studiati (prima si assegna 0, poi si completa).</li>
 <li>Dimenticare il confronto con gli esami precedenti: un reperto stabile da anni cambia la categoria.</li>
+<li>Usare ancora i termini della 5ª edizione (microlobulato in mammografia, asimmetria in evoluzione, latte di calcio): nella v2025 sono indistinto, asimmetria (nuova o cresciuta), stratificate.</li>
 <li>Non correlare mammografia ed ecografia: la massa deve essere la stessa per sede, dimensione e forma.</li>
 </ul>
+<p class="muto">Fonti: American College of Radiology, ACR BI-RADS® v2025 Manual, 2025; Minichetti P. et al., BI-RADS v2025: key updates and implications for breast imaging practice, AJR 2026, <a href="https://doi.org/10.2214/AJR.26.35051">doi:10.2214/AJR.26.35051</a>.</p>
 {prova("Mammografie, ecografie e RM mammarie da archivi pubblici: descrivi i reperti, scegli la categoria BI-RADS e confronta la tua risposta con la discussione.", 16, "Mammella: lettura mammografica e BI-RADS")}
 """)
 
@@ -698,7 +701,112 @@ PAG["rx-torace"] = dict(
      ("caso-tcia-169", "RX torace (4/6)"), ("caso-tcia-170", "RX torace (5/6)"), ("caso-tcia-171", "RX torace (6/6)"),
      ("caso-tcia-176", "RX torace in un bambino con polmonite")]))
 
+
+# ------------------------------------------------------------------ 6/12/2026: schede anche per medici non radiologi, studenti e TSRM
+PAG["rx-torace-pronto-soccorso"] = dict(
+ oggi="2026-12-06",
+ titolo="RX del torace in Pronto soccorso: che cosa guardare e che cosa fare — Quiz Radiologia",
+ descr="RX del torace per medici di Pronto soccorso, medici di famiglia e studenti: qualità dell'esame, lettura con ordine fisso, versamento, pneumotorace, polmonite, cardiomegalia, opacità lobare e quale esame chiedere dopo. Con casi reali.",
+ h1="RX del torace in Pronto soccorso: che cosa guardare e che cosa fare",
+ corpo=f"""<p class="sommario">La radiografia del torace è l'esame di imaging più richiesto. Non serve essere radiologi per leggerla bene: servono <b>un ordine fisso</b>, la conoscenza di pochi segni e la consapevolezza dei suoi <b>limiti</b>, per sapere quando chiedere un altro esame.</p>
+
+<h2>1. Prima di guardare i polmoni: la qualità</h2>
+<ul>
+<li><b>Proiezione</b>: in piedi in PA il cuore è vicino al rivelatore e non è ingrandito; a letto in AP sembra più grande e il rapporto cardio-toracico non è affidabile.</li>
+<li><b>Inspirazione</b>: circa 9-10 archi costali posteriori sopra il diaframma.</li>
+<li><b>Rotazione</b>: i processi spinosi devono stare a metà tra le teste delle clavicole.</li>
+</ul>
+
+<h2>2. Un ordine fisso</h2>
+<p>Trachea e mediastino, ili, polmoni confrontando destra e sinistra zona per zona, pleure e seni costofrenici, diaframma e aria sotto il diaframma, cuore, ossa e tessuti molli, dispositivi (tubi, cateteri, drenaggi). Poi le «zone nascoste»: apici, dietro il cuore, sotto le cupole.</p>
+
+<h2>3. I quadri da riconoscere e che cosa fare</h2>
+<div class="scorri"><table class="tab">
+<tr><th>Quadro</th><th>Segni</th><th>Passo successivo</th></tr>
+<tr><td>Versamento pleurico</td><td>Seno costofrenico cancellato, menisco</td><td>Ecografia: quantità, setti, guida alla toracentesi; cercare la causa</td></tr>
+<tr><td>Pneumotorace</td><td>Linea pleurica sottile, nessuna trama all'esterno</td><td>Segni di tensione (mediastino spostato) = emergenza clinica; drenaggio secondo dimensioni e clinica</td></tr>
+<tr><td>Polmonite</td><td>Consolidazione con broncogramma, segno della silhouette</td><td>Terapia secondo le linee guida; RX di controllo a 6-8 settimane nell'adulto a rischio</td></tr>
+<tr><td>Cardiomegalia</td><td>Rapporto cardio-toracico &gt; 0,5 in PA</td><td>Ecocardiogramma per la causa</td></tr>
+<tr><td>Opacità lobare nell'anziano</td><td>Lobo opaco, perdita di volume</td><td>TC con contrasto per escludere una massa ilare</td></tr>
+<tr><td>Nodulo</td><td>Opacità rotonda ≤ 3 cm</td><td>Confronto con i precedenti, poi TC</td></tr>
+</table></div>
+
+<div class="nota">Una RX del torace normale non esclude l'<b>embolia polmonare</b>, una polmonite iniziale o una dissezione aortica: se il sospetto clinico resta, decide il quesito (angio-TC, ecografia, controllo). Per scegliere l'esame si possono usare le linee guida sull'appropriatezza (ESR iGuide, ACR Appropriateness Criteria) e le linee guida italiane per la diagnostica per immagini.</div>
+""" + apri_casi("Il percorso «RX del torace per il medico di Pronto soccorso»: per ogni caso, che cosa vedi e che cosa fai.",
+    [("caso-tcia-166", "RX torace normale"), ("caso-tcia-167", "Versamento pleurico"), ("caso-tcia-168", "Cardiomegalia"),
+     ("caso-tcia-171", "Pneumotorace con drenaggio"), ("caso-tcia-176", "Polmonite retrocardiaca nel bambino"), ("caso-tcia-170", "Opacità del lobo superiore destro")]))
+
+PAG["tc-encefalo-pronto-soccorso"] = dict(
+ oggi="2026-12-06",
+ titolo="TC dell'encefalo in urgenza per il medico non radiologo — Quiz Radiologia",
+ descr="TC dell'encefalo senza contrasto in urgenza per medici di Pronto soccorso, neurologi e studenti: sangue sì o no, ictus ischemico e ASPECTS, ematoma subdurale ed epidurale, emorragia subaracnoidea e che cosa fare dopo. Con casi.",
+ h1="TC dell'encefalo in urgenza: le decisioni che seguono l'esame",
+ corpo=f"""<p class="sommario">Nell'urgenza neurologica la TC senza contrasto risponde prima di tutto a una domanda: <b>c'è sangue?</b> La risposta cambia il percorso del paziente, per questo chi chiede l'esame deve sapere che cosa aspettarsi.</p>
+
+<h2>1. Densità da conoscere</h2>
+<ul>
+<li>Sangue acuto: <b>bianco</b> (circa 50-80 HU), più denso del cervello (30-40 HU).</li>
+<li>Ischemia: <b>scura</b> e sfumata, spesso visibile solo dopo alcune ore.</li>
+<li>Liquor e cisterne: neri; se diventano bianchi c'è sangue subaracnoideo.</li>
+</ul>
+
+<h2>2. I quadri e le decisioni</h2>
+<div class="scorri"><table class="tab">
+<tr><th>Quadro</th><th>Segni</th><th>Che cosa fare</th></tr>
+<tr><td>Emorragia intraparenchimale</td><td>Area bianca nel parenchima</td><td>Niente trombolisi; pressione, coagulazione, neurologo/neurochirurgo</td></tr>
+<tr><td>Ictus ischemico</td><td>Nastro insulare perso, corteccia ipodensa; ASPECTS</td><td>Angio-TC subito per l'occlusione di un grosso vaso (trombectomia)</td></tr>
+<tr><td>Ematoma subdurale</td><td>Raccolta a semiluna, attraversa le suture</td><td>Antagonizzare gli anticoagulanti, neurochirurgo</td></tr>
+<tr><td>Ematoma epidurale</td><td>Raccolta biconvessa, non attraversa le suture</td><td>Neurochirurgo in urgenza</td></tr>
+<tr><td>Emorragia subaracnoidea</td><td>Sangue nelle cisterne della base</td><td>Angio-TC per l'aneurisma, neurochirurgo</td></tr>
+</table></div>
+
+<div class="nota">Nell'anziano in terapia anticoagulante anche un trauma cranico minore richiede la TC. Nella cefalea «a rombo di tuono» una TC negativa entro 6 ore è molto rassicurante; oltre, se il sospetto resta, si valuta la rachicentesi.</div>
+""" + apri_casi("Il percorso «TC dell'encefalo in urgenza»: quattro casi simulati per la didattica, con la domanda «che cosa fai adesso».",
+    [("caso-tcia-177", "Emorragia del putamen"), ("caso-tcia-181", "Ictus ischemico al risveglio"),
+     ("caso-tcia-182", "Ematoma subdurale in anticoagulata"), ("caso-tcia-183", "Emorragia subaracnoidea")]))
+
+PAG["qualita-immagine-tsrm"] = dict(
+ oggi="2026-12-06",
+ titolo="Qualità dell'immagine, protocolli e dose: guida per tecnici di radiologia (TSRM) — Quiz Radiologia",
+ descr="Per tecnici di radiologia e studenti TSRM: criteri di qualità della RX del torace e della mammografia, rumore e dose in TC, angio-TC polmonare con bolus tracking, sicurezza e protocolli in RM, classe di dose. Con casi reali.",
+ h1="Qualità dell'immagine, protocolli e dose: guida per TSRM",
+ corpo=f"""<p class="sommario">La diagnosi comincia dall'acquisizione. Un'immagine ben fatta, con la dose giusta per il quesito, è il lavoro del <b>tecnico sanitario di radiologia medica</b>: questa scheda riassume i criteri da controllare in ogni esame.</p>
+
+<h2>1. RX del torace</h2>
+<ul>
+<li>PA in piedi, distanza fuoco-rivelatore di circa 180 cm, alto kV.</li>
+<li>Inspirazione adeguata (9-10 archi posteriori), nessuna rotazione, scapole fuori dai campi polmonari, campi interi dagli apici ai seni costofrenici, marcatore di lato.</li>
+<li>Laterale: lato sinistro al rivelatore, braccia sollevate. Ogni proiezione in più va giustificata dal quesito.</li>
+</ul>
+
+<h2>2. Mammografia</h2>
+<ul>
+<li>CC e MLO: nella MLO il pettorale arriva all'altezza del capezzolo e si vede il solco sottomammario; capezzolo di profilo; nessuna piega.</li>
+<li>La compressione riduce spessore, dose, diffusione e sfocatura. La dose si esprime come dose ghiandolare media.</li>
+</ul>
+
+<h2>3. TC: dose e rumore</h2>
+<ul>
+<li>Il rumore cresce come 1/√dose. I compiti ad <b>alto contrasto</b> (noduli polmonari, calcoli, ossa) tollerano dosi basse; quelli a <b>basso contrasto</b> (lesioni epatiche) no.</li>
+<li>Modulazione automatica della corrente, ricostruzioni iterative validate, filtro duro e strato sottile per il polmone, filtro morbido per i tessuti molli.</li>
+<li>Angio-TC polmonare: bolus tracking sul tronco della polmonare, flusso alto con lavaggio di fisiologica, strato di circa 1 mm, MPR e MIP.</li>
+<li>Il CTDIvol e il DLP descrivono la dose dell'apparecchio; i livelli diagnostici di riferimento servono a ottimizzare, non sono limiti per il singolo paziente.</li>
+</ul>
+
+<h2>4. RM</h2>
+<ul>
+<li>Prima di tutto la sicurezza: questionario, dispositivi impiantati, corpi estranei metallici, claustrofobia.</li>
+<li>Protocollo adattato al quesito; nella RM cardiaca sincronizzazione ECG, apnee ripetibili e assi corretti.</li>
+</ul>
+
+<div class="nota">In Italia il referto degli esami con radiazioni ionizzanti riporta la <b>classe di dose</b> (da I a IV), secondo l'art. 161 del D.Lgs. 101/2020 e le raccomandazioni intersocietarie AIFM-AIMN-AINR-SIRM (2020).</div>
+""" + apri_casi("Il percorso «Qualità dell'immagine, protocolli e dose»: domande sull'acquisizione, non sulla diagnosi.",
+    [("caso-tcia-166", "RX torace PA"), ("caso-tcia-175", "RX torace PA e laterale"), ("caso-tcia-002", "Mammografia CC e MLO"),
+     ("caso-tcia-090", "TC addome: dose piena e dose al 25%"), ("caso-tcia-091", "TC torace: dose al 10%"), ("caso-tcia-048", "Angio-TC polmonare"),
+     ("caso-tcia-151", "RM lombare"), ("caso-tcia-071", "RM cardiaca")]))
+
 ORDINE = [("bi-rads","BI-RADS in mammografia ed ecografia"),("figo-cervice","Stadiazione FIGO della cervice in RM"),("embolia-polmonare","Embolia polmonare in angio-TC"),("dissezione-aortica","Dissezione aortica in angio-TC"),("fratture-polso-bambino","Fratture del polso nel bambino"),("fratture-femore-prossimale","Fratture del femore prossimale"),("massa-cerebrale-rm","Massa cerebrale in RM: metastasi o glioma?"),("tc-encefalo-urgenza","TC dell'encefalo in urgenza"),("nodulo-polmonare","Nodulo polmonare: Fleischner e Lung-RADS"),("rx-torace","Come leggere la RX del torace"),("pi-rads","PI-RADS nella RM della prostata"),("rm-lombare","RM lombare: ernia, Pfirrmann, Modic")]
+ORDINE += [("rx-torace-pronto-soccorso","RX del torace in Pronto soccorso"),("tc-encefalo-pronto-soccorso","TC dell'encefalo per il medico non radiologo"),("qualita-immagine-tsrm","Qualità dell'immagine per TSRM")]   # 6/12
 for slug, p in PAG.items():
     altre = [(s,t) for s,t in ORDINE if s != slug]
     open(f"{slug}.html","w").write(pagina(slug, p["titolo"], p["descr"], p["h1"], p["corpo"], oggi=p.get("oggi", "2026-11-26"), altre=altre))

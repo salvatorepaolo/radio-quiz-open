@@ -119,5 +119,55 @@
  },
  "nota_docente": "Controllato il 25/10/2026: frattura a toro verificata in laterale. Caso nuovo 25/10/2026 (Claude). GRAZPEDWRI-DX paziente 4530 (4530_0775036514_01_WRI-L1_M010 AP, 4530_0775036556_01_WRI-L2_M010 laterale); età 10,3, maschio, polso sinistro, primo esame, pixel 0,144 mm; AO 23r-M/2.1. Convertite da PNG 16 bit in DICOM. Lettura di Claude: piega della corticale dorsale in laterale; in AP il reperto è sfumato. [revisione indipendente 25/10/2026] Piega della corticale dorsale della metafisi radiale in laterale, fisi regolari, nessuno spostamento; marcatore L coerente. Gestione conforme a NICE NG38. Correzione: titolo «dopo trauma».",
  "id": "caso-tcia-095",
- "visibile": true
+ "visibile": true,
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Piccolo rigonfiamento della corticale del radio distale, senza linea completa (frattura a toro)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Nessuno spostamento",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Distacco della fisi",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Tutore rimovibile per alcune settimane, di solito senza controllo radiografico",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Gesso chiuso e riduzione in sedazione",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Nessun trattamento: non è una frattura",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "La frattura a toro è la più frequente del polso del bambino: l'osso si piega per compressione. È stabile e guarisce bene con un tutore; spesso si vede solo in una proiezione, seguendo il profilo della corticale.",
+   "regola": "Segui il profilo della corticale: deve essere liscio."
+  }
+ }
 }

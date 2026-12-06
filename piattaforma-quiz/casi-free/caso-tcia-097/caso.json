@@ -119,5 +119,56 @@
  },
  "nota_docente": "Controllato il 25/10/2026: radiografia negativa verificata in AP e laterale. Caso nuovo 25/10/2026 (Claude). GRAZPEDWRI-DX paziente 1377 (1377_0952285405_01_WRI-R1_M010 AP, 1377_0952285468_01_WRI-R2_M010 laterale); età 10,3, maschio, polso destro, primo esame; nessuna classificazione AO, fracture_visible vuoto. Convertite da PNG 16 bit in DICOM. Scartato come negativo il paziente 4046: in laterale piccolo frammento dorsale al carpo (possibile avulsione del piramidale) non annotato. [revisione indipendente 25/10/2026] Corticali metafisarie di radio e ulna a profilo regolare in entrambe le proiezioni, fisi aperte e regolari, allineamento radio-carpico conservato, marcatore R coerente, nessun testo personale. Correzione: titolo «dopo trauma».",
  "id": "caso-tcia-097",
- "visibile": true
+ "visibile": true,
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Nessuna frattura visibile",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Fisi aperte e regolari: aspetto normale per l'età",
+     "corretta": true,
+     "nota": "Non scambiarle per fratture.",
+     "sezione": 0
+    },
+    {
+     "testo": "Frattura a toro del radio",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Trattamento sintomatico; controllo clinico ed eventualmente radiografico a 7-10 giorni se il dolore persiste",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Gesso per sei settimane",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "TC del polso",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Il polso del bambino ha molte linee trasparenti normali: fisi e spazi tra i nuclei di ossificazione. Prima di dire «frattura» verifica che la linea non sia una fisi (sede tipica, bande regolari e simmetriche). Se il dolore persiste, un controllo a distanza può mostrare una frattura occulta.",
+   "regola": "Nel bambino: fisi ≠ frattura."
+  }
+ }
 }

@@ -140,5 +140,61 @@
    "sezione": 2
   }
  ],
- "aggiornato": "2026-11-05 20:27"
+ "aggiornato": "2026-11-05 20:27",
+ "livelli": {
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Tecnica e qualità dell'immagine",
+     "domanda": "Che cosa è corretto sull'acquisizione? (anche più di una risposta)"
+    },
+    {
+     "nome": "Dose, protocollo e sicurezza",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Le cine si acquisiscono con sincronizzazione ECG e in apnea",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "La pila di asse corto si pianifica sulle viste 4 e 2 camere, dalla base all'apice",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "A 3 T le cine bSSFP possono avere artefatti a bande da disomogeneità del campo: aiuta lo shimming",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Un ECG di cattiva qualità non influisce sulle immagini",
+     "corretta": false,
+     "nota": "Dà artefatti e fasi sbagliate: si riposizionano gli elettrodi.",
+     "sezione": 0
+    },
+    {
+     "testo": "Prima dell'esame si controllano dispositivi impiantati e compatibilità RM",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Per volumi e frazione di eiezione serve la pila completa di asse corto",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Il gadolinio è sempre necessario per misurare la frazione di eiezione",
+     "corretta": false,
+     "nota": "Le cine non richiedono contrasto.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "La qualità della RM cardiaca dipende da ECG, apnee ripetibili (di solito in espirazione) e pianificazione corretta degli assi. La pila di asse corto completa permette di calcolare volumi, frazione di eiezione e massa; il contrasto serve per l'enhancement tardivo, non per la funzione.",
+   "regola": "RM cardiaca: buon ECG, apnee ripetibili, assi corretti."
+  }
+ }
 }

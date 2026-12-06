@@ -131,5 +131,61 @@
   "panY": 0,
   "nota": "Laterale: il paziente guarda verso destra (sterno a destra dell'immagine)"
  },
- "nota_docente": "Caso creato da Claude il 26/11/2026 dalla collezione TCIA COVID-19-NY-SBU (A551031, CR PA e LATERAL dello stesso studio), DICOM originali anonimizzati con anonimizza.py; strumenti_claude/rx/scrivi_175.py. Nella laterale lo sterno è a destra dell'immagine (il contrario della convenzione più comune): si è lasciata com'è. Lettura di Claude: PA e laterale nei limiti della norma. NON ancora rivisto dal medico."
+ "nota_docente": "Caso creato da Claude il 26/11/2026 dalla collezione TCIA COVID-19-NY-SBU (A551031, CR PA e LATERAL dello stesso studio), DICOM originali anonimizzati con anonimizza.py; strumenti_claude/rx/scrivi_175.py. Nella laterale lo sterno è a destra dell'immagine (il contrario della convenzione più comune): si è lasciata com'è. Lettura di Claude: PA e laterale nei limiti della norma. NON ancora rivisto dal medico.",
+ "livelli": {
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Tecnica e qualità dell'immagine",
+     "domanda": "Che cosa è corretto sull'acquisizione? (anche più di una risposta)"
+    },
+    {
+     "nome": "Dose, protocollo e sicurezza",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Nella laterale standard il lato sinistro è appoggiato al rivelatore",
+     "corretta": true,
+     "nota": "Riduce l'ingrandimento del cuore.",
+     "sezione": 0
+    },
+    {
+     "testo": "Nella laterale le braccia sono sollevate, fuori dal torace",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Le due proiezioni si eseguono in espirazione",
+     "corretta": false,
+     "nota": "In inspirazione profonda.",
+     "sezione": 0
+    },
+    {
+     "testo": "La laterale mostra zone nascoste nella PA: retrosternale, retrocardiaca, seni posteriori",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "La laterale aggiunge dose: si esegue quando serve al quesito, non sempre",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Nel paziente infettivo si applicano le precauzioni e si sanifica il rivelatore dopo l'esame",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Una RX del torace normale esclude la polmonite da COVID-19",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "La laterale si esegue con il lato sinistro al rivelatore, braccia sollevate e in inspirazione; completa la PA nelle zone nascoste. Ogni proiezione in più va giustificata dal quesito (principio di giustificazione, D.Lgs. 101/2020).",
+   "regola": "Laterale: sinistra al rivelatore, braccia in alto."
+  }
+ }
 }

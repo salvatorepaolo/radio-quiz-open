@@ -142,5 +142,56 @@
   "url": "https://doi.org/10.5281/zenodo.10047292",
   "citazione": "Wasserthal J., Breit H.-C., Meyer M.T. et al. (2023). TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 5(5):e230024. Dati: Zenodo, doi:10.5281/zenodo.10047292. Immagini convertite dal formato NIfTI in DICOM per il visualizzatore (densità HU e misure conservate)."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude il 6/12/2026 per l'argomento «Aorta addominale dilatata» (complementare al caso 188, aneurisma di 7 cm da operare). TotalSegmentator s0286, uomo di 74 anni, TC addome-pelvi con contrasto in fase venosa; la collezione lo etichetta «no_pathology» (le etichette sono generiche). Misure di Claude dalla maschera dell'aorta della collezione: diametro massimo perpendicolare circa 51 mm, asse maggiore 54 mm (immagini ~115-120); dilatazione da circa 6 cm sopra la biforcazione fino a sotto i reni; aorta sovrarenale circa 25 mm. Iliaca comune destra forse ectasica (diametro equivalente fino a ~30 mm vicino alla biforcazione, probabilmente sovrastimato), sinistra ~21 mm. Da confermare: diametro esterno vero (MPR), trombo murale (sembra scarso), colletto e rapporto con le renali, iliache, eventuale altro reperto che giustifichi il dolore. Storia clinica inventata (scenario didattico). — 6/12/2026: messo online su richiesta dell'utente dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare."
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 6/12/2026 per l'argomento «Aorta addominale dilatata» (complementare al caso 188, aneurisma di 7 cm da operare). TotalSegmentator s0286, uomo di 74 anni, TC addome-pelvi con contrasto in fase venosa; la collezione lo etichetta «no_pathology» (le etichette sono generiche). Misure di Claude dalla maschera dell'aorta della collezione: diametro massimo perpendicolare circa 51 mm, asse maggiore 54 mm (immagini ~115-120); dilatazione da circa 6 cm sopra la biforcazione fino a sotto i reni; aorta sovrarenale circa 25 mm. Iliaca comune destra forse ectasica (diametro equivalente fino a ~30 mm vicino alla biforcazione, probabilmente sovrastimato), sinistra ~21 mm. Da confermare: diametro esterno vero (MPR), trombo murale (sembra scarso), colletto e rapporto con le renali, iliache, eventuale altro reperto che giustifichi il dolore. Storia clinica inventata (scenario didattico). — 6/12/2026: messo online su richiesta dell'utente dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare.",
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Aneurisma dell'aorta addominale sottorenale di circa 5 cm",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Nessun segno di rottura",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Ematoma retroperitoneale",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Chirurgo vascolare a breve e controlli ravvicinati; intervento a 5,5 cm, se cresce > 1 cm/anno o se dà sintomi",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Nessun controllo",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Intervento d'urgenza stanotte",
+     "corretta": false,
+     "nota": "Solo se rotto o sintomatico.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Il rischio di rottura dell'aneurisma cresce con il diametro. Nell'uomo si interviene di solito a 5,5 cm, prima se cresce rapidamente o dà sintomi. Dolore addominale o lombare con ipotensione in un paziente con aneurisma è una rottura fino a prova contraria.",
+   "regola": "Aneurisma aortico: conta il diametro massimo."
+  }
+ }
 }

@@ -239,5 +239,60 @@
    "caso": "caso-tcia-139",
    "testo": "vetrino: carcinoma epatocellulare ben differenziato (trabecole, arterie «spaiate», cellule chiare)"
   }
- ]
+ ],
+ "livelli": {
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Fasi e protocollo",
+     "domanda": "Che cosa è corretto sul protocollo? (anche più di una risposta)"
+    },
+    {
+     "nome": "Preparazione, sicurezza e dose",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Protocollo multifasico: basale, arteriosa tardiva, portale",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Nella fase arteriosa tardiva l'aorta è molto opacizzata e la porta inizia a esserlo",
+     "corretta": true,
+     "nota": "È la fase migliore per l'iperenhancement dell'epatocarcinoma.",
+     "sezione": 0
+    },
+    {
+     "testo": "Una fase tardiva (circa 3-5 minuti) aiuta a vedere wash-out e capsula",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "La fase arteriosa precoce è la migliore per l'epatocarcinoma",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Lo stesso spessore di strato e la stessa posizione in tutte le fasi rendono confrontabili le immagini",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Il bolus tracking sull'aorta addominale aiuta a centrare la fase arteriosa tardiva",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Nel cirrotico la funzione renale non va controllata",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Per l'epatocarcinoma (LI-RADS) servono una fase arteriosa tardiva ben centrata, una portale e, utile, una tardiva: l'iperenhancement si vede in arteriosa, wash-out e capsula in portale e tardiva. Il bolus tracking con un ritardo aggiuntivo riduce le fasi arteriose troppo precoci.",
+   "regola": "Fegato: arteriosa tardiva ben centrata."
+  }
+ }
 }

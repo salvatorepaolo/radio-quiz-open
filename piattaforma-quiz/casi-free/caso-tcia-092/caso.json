@@ -137,5 +137,56 @@
   "parole": [],
   "motivo": "Nessun esito critico: il problema è di protocollo, da discutere con il tecnico e nel referto."
  },
- "nota_docente": "Controllato il 25/10/2026: noduli verificati sulle immagini. Caso creato da Claude il 25/10/2026 da TCIA LDCT-and-Projection-data (CC BY 4.0, da IDC), paziente C160: «Full Dose Images» e «Low Dose Images» (10% simulato), Siemens, strato 1,5 mm, B50f, CTDIvol dichiarato 7,69 mGy. File Chest_v11 2026.xlsx: lesione 1 x183 y275 img 60, R 16,9 px; lesione 2 x203 y217 img 104, R 5,3 px; entrambe «Subsolid, non-calcified (ground-glass or semisolid)», polmone destro. Diametri dal raggio R × 0,74 mm × 2: circa 25 e 8 mm. Lobo non indicato nella tabella; la lesione 1 è nel lobo superiore destro, apicale anteriore (verificato in sagittale). Dimensione della componente solida non misurata. Immagini di controllo in _viste/val/c160.png. [revisione indipendente 25/10/2026] Lesione 1 (immagine 60) disomogenea con vetro smerigliato e parti più dense, apicale anteriore del lobo superiore destro sopra l'arco aortico (verificato in sagittale); lesione 2 (immagine 104) in vetro smerigliato di circa 8 mm subpleurica anteriore destra; entrambe visibili al 10% con margini granulosi. Corretta in serie.json la descrizione della serie 0 («dose standard» invece di «dose di screening»)."
+ "nota_docente": "Controllato il 25/10/2026: noduli verificati sulle immagini. Caso creato da Claude il 25/10/2026 da TCIA LDCT-and-Projection-data (CC BY 4.0, da IDC), paziente C160: «Full Dose Images» e «Low Dose Images» (10% simulato), Siemens, strato 1,5 mm, B50f, CTDIvol dichiarato 7,69 mGy. File Chest_v11 2026.xlsx: lesione 1 x183 y275 img 60, R 16,9 px; lesione 2 x203 y217 img 104, R 5,3 px; entrambe «Subsolid, non-calcified (ground-glass or semisolid)», polmone destro. Diametri dal raggio R × 0,74 mm × 2: circa 25 e 8 mm. Lobo non indicato nella tabella; la lesione 1 è nel lobo superiore destro, apicale anteriore (verificato in sagittale). Dimensione della componente solida non misurata. Immagini di controllo in _viste/val/c160.png. [revisione indipendente 25/10/2026] Lesione 1 (immagine 60) disomogenea con vetro smerigliato e parti più dense, apicale anteriore del lobo superiore destro sopra l'arco aortico (verificato in sagittale); lesione 2 (immagine 104) in vetro smerigliato di circa 8 mm subpleurica anteriore destra; entrambe visibili al 10% con margini granulosi. Corretta in serie.json la descrizione della serie 0 («dose standard» invece di «dose di screening»).",
+ "livelli": {
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Tecnica e qualità dell'immagine",
+     "domanda": "Che cosa è corretto sull'acquisizione? (anche più di una risposta)"
+    },
+    {
+     "nome": "Dose, protocollo e sicurezza",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Al 10% della dose i noduli subsolidi si vedono ancora",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il rumore rende incerta la misura della componente solida",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il vetro smerigliato ha un contrasto con il polmone alto come un nodulo solido",
+     "corretta": false,
+     "nota": "Il contrasto è minore: tollera meno rumore.",
+     "sezione": 0
+    },
+    {
+     "testo": "Per seguire un nodulo subsolido serve una dose che permetta di misurare la componente solida",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Nei controlli si usano lo stesso protocollo, lo stesso strato e lo stesso filtro",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "La dose più bassa possibile è sempre la scelta giusta",
+     "corretta": false,
+     "nota": "Va scelta la dose più bassa che risponde al quesito.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "I noduli subsolidi hanno meno contrasto con il polmone di quelli solidi, e la loro gestione dipende dalla misura della componente solida. Una dose troppo bassa basta per vederli ma non per misurarli. Nei controlli conta la ripetibilità: stesso protocollo, strato e filtro.",
+   "regola": "Si vede ≠ si misura."
+  }
+ }
 }

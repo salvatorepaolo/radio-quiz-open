@@ -106,5 +106,55 @@
   "nota": "Polso senza fratture"
  },
  "nota_docente": "Caso creato da Claude il 26/11/2026: FracAtlas IMG0000101.jpg (2304×2880), convertita da JPG 8 bit in DICOM DX senza spaziatura dei pixel (la fonte non la dà: niente misure in mm) con strumenti_claude/rx/scrivi_172_174.py; logo della struttura coperto (1). Età, sesso e dinamica non forniti dalla fonte. [revisione indipendente 26/11/2026] Corticali di radio e ulna continue, carpo allineato, metacarpi e falangi integri. Confermato senza fratture visibili. NON ancora rivisto dal medico.",
- "checklist": "obbligatoria"
+ "checklist": "obbligatoria",
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Nessuna frattura visibile",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Archi del carpo regolari",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Frattura dello scafoide evidente",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Se c'è dolore alla tabacchiera anatomica: proiezioni per lo scafoide o immobilizzare e ricontrollare (RM se il dubbio resta)",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Dimissione senza indicazioni",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "TC di routine per tutti i traumi del polso",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "La frattura dello scafoide è la più spesso sfuggente nella prima radiografia e, se non trattata, rischia la pseudoartrosi e la necrosi. Con dolore alla tabacchiera anatomica si fanno le proiezioni dedicate; se negative, si immobilizza e si ricontrolla dopo 10-14 giorni oppure si fa una RM.",
+   "regola": "Dolore alla tabacchiera = scafoide fino a prova contraria."
+  }
+ }
 }

@@ -2,6 +2,7 @@
 // Estratto da app.js nella 1.272 (strumenti_claude/divisione/dividi.mjs) senza modifiche al contenuto, salvo i nomi di
 // app.js letti come A.nome (ponte PONTE_DOC) e le istruzioni che app.js eseguiva al caricamento, ora in avvio().
 // Si carica solo quando serve (app.js, caricaDocenti): chi non lo usa non lo scarica. Niente import './app.js'.
+import { EN, testoCaso } from './i18n.js';   // 6/12/2026: nota per il docente in inglese
 let A = null;
 export const collega = (p) => { A = p; };
 export const NOMI_APP = ["$", "ADMIN", "AN", "AUTORE", "AZIENDA", "ELENCO", "ESAME_MIN", "ESAME_N", "LIVELLI_ESAME", "NonAutorizzato", "PERCORSI", "PERCORSI_DOC", "PERCORSI_FISSI", "PERCORSI_FISSI_TUTTI", "RE_STUDIO", "aGruppi", "barra", "caricaPercorsi", "caricaScale", "decodificaDicom", "disegnaAnteprima", "disegnaMensile", "esc", "getJSON", "htmlChecklistDoc", "htmlChiaviDoc", "impostazioniIA", "istanteDicom", "metodicaDi", "modAnalisi", "modAnon", "normal", "pausa", "postJSON", "qs1", "qsAll", "scriviSessione", "slug", "testoEta", "testoImpresso"];
@@ -433,6 +434,9 @@ async function apriRevisione() {
       <details><summary class="small">Reperti attesi e conclusione</summary><ul class="small">${(d.opzioni || []).filter((o) => o.corretta).map((o) => `<li>${o.tipo === 'principale' ? '<b>' : ''}${A.esc(o.testo)}${o.tipo === 'principale' ? '</b>' : ''}</li>`).join('')}</ul></details>
       <p class="rv-msg small muted"></p></section>`; }).join('')).join('')
     : '<div class="vuoto">Nessuna bozza da rivedere. 🎉</div>';
+  // in inglese la nota per il docente tradotta, se il caso ha la traduzione (l'originale italiano resta nell'editor)
+  if (EN) for (const { c, d } of righe) if (d.proposta?.stato !== 'in attesa') testoCaso(c.id, d.nota_docente).then((t) => {
+    const pre = A.qs1(`.rv-caso[data-id="${CSS.escape(c.id)}"] .rv-nota`); if (t && pre) { pre.textContent = t; pre.title = 'English translation of the teacher note; the Italian original is in the editor'; } });
   disegnaRegistro();
   A.qsAll('.rv-anon-box button.rv-anon').forEach((b) => b.onclick = () => controllaAnonimatoProposta(b.closest('.rv-caso'), righe.find((x) => x.c.id === b.closest('.rv-caso').dataset.id)));
   A.qsAll('.rv-no').forEach((b) => b.onclick = async () => {

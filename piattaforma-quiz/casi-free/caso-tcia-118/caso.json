@@ -167,5 +167,112 @@
   "gravidanza": ""
  },
  "nota_docente": "Caso creato il 25/10/2026 dalla collezione TBAD (figshare 22269091, CC BY 4.0, licenza verificata con l'API di figshare). Volume NRRD (LPS) convertito in DICOM con strumenti_claude/vm/tbad2dcm.py: HU conservate (uint16 = HU+1024, intercetta −1024), convenzione radiologica, fette dalla testa ai piedi, UID nuovi, ImageType DERIVED. Il campo comincia allo stretto toracico superiore: nessun volto. Reperti scritti guardando le immagini e le segmentazioni degli esperti (lume vero/falso, non pubblicate). Paziente cta02: 260 immagini da 2 mm, pixel 0,76 mm. Mappa immagini = 260 − k del NRRD. Diametro: asse corto massimo 34-38 mm nel torace (segmentazione chiusa 3 mm), rapporto aree falso/vero circa 3. Rami: celiaco k130 (img 130) rosso = falso; renale destra k118 (img 142) lume vero; renale sinistra k112 (img 148) falso; mesenterica superiore non certa (img ~136: origine tra i due lumi), non citata nelle opzioni. Porta d'ingresso non identificata con certezza. [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste le immagini 3-200: ascendente senza flap (30, 59), flap dal tratto distale dell'arco/istmo lungo tutta la discendente fino alle iliache comuni (200), nessun versamento o ematoma periaortico. Diametro della discendente toracica rimisurato (lume, immagini 69-99): diametro equivalente 35-37 mm, asse massimo fino a 40 mm; portato il testo a «35-40 mm». Origine dei rami viscerali non ricontrollata indipendentemente (dalla segmentazione degli esperti).",
- "prova": true
+ "prova": true,
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Flap intimale con due lumi nell'aorta discendente",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Aorta ascendente non coinvolta",
+     "corretta": true,
+     "nota": "Per questo è un tipo B.",
+     "sezione": 0
+    },
+    {
+     "testo": "Embolia polmonare",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Dissezione tipo B: controllo di pressione e frequenza, chirurgo vascolare; cercare malperfusione e rottura",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Cardiochirurgia d'urgenza per sostituire l'aorta ascendente",
+     "corretta": false,
+     "nota": "È il trattamento del tipo A.",
+     "sezione": 1
+    },
+    {
+     "testo": "Anticoagulazione",
+     "corretta": false,
+     "nota": "Controindicata.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Classificazione di Stanford: tipo A se coinvolge l'aorta ascendente (chirurgia urgente), tipo B se inizia dopo la succlavia sinistra (di solito terapia medica, endoprotesi se complicata). Nel dolore toracico-dorsale lancinante si fa l'angio-TC dell'aorta.",
+   "regola": "Dissezione: ascendente coinvolta = chirurgia urgente."
+  },
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Fasi e protocollo",
+     "domanda": "Che cosa è corretto sul protocollo? (anche più di una risposta)"
+    },
+    {
+     "nome": "Preparazione, sicurezza e dose",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Acquisizione in fase arteriosa con bolus tracking sull'aorta",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Copertura dai tronchi sovraortici alle arterie femorali comuni",
+     "corretta": true,
+     "nota": "Serve a vedere l'estensione e le branche coinvolte.",
+     "sezione": 0
+    },
+    {
+     "testo": "La sincronizzazione ECG riduce gli artefatti da pulsazione dell'aorta ascendente, che possono simulare un flap",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Una scansione basale senza contrasto è utile per cercare l'ematoma intramurale",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Accesso venoso di buon calibro e flusso alto con lavaggio di fisiologica",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Nel paziente instabile l'esame si rimanda finché non è stabile",
+     "corretta": false,
+     "nota": "In emergenza si esegue subito, con il paziente monitorato.",
+     "sezione": 1
+    },
+    {
+     "testo": "Ricostruzioni MPR e MIP lungo l'asse dell'aorta aiutano a misurare i diametri",
+     "corretta": true,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Nel sospetto di sindrome aortica acuta il protocollo comprende spesso una basale (ematoma intramurale) e un'angio-TC arteriosa dai vasi del collo alle femorali, con bolus tracking. La sincronizzazione ECG elimina gli artefatti da pulsazione della radice aortica. I diametri si misurano perpendicolari all'asse del vaso.",
+   "regola": "Aorta: dai sovraortici alle femorali, in fase arteriosa."
+  }
+ }
 }

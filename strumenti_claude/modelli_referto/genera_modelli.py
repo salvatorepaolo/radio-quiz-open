@@ -5,7 +5,7 @@
 #  - classe di dose nel referto degli esami con radiazioni ionizzanti: D.Lgs. 101/2020 art. 161 c. 5,
 #    raccomandazioni intersocietarie AIFM-AIMN-AINR-SIRM 2020;
 #  - categorie e lessico dei sistemi RADS e delle linee guida di distretto (Fleischner, Lung-RADS, LI-RADS, Bosniak,
-#    PI-RADS, BI-RADS, TI-RADS, O-RADS, FIGO, Lugano, SCMR...).
+#    PI-RADS, BI-RADS v2025 (ACR, 2025), TI-RADS, O-RADS, FIGO, Lugano, SCMR...).
 # I riferimenti di ogni modello sono in riferimenti.html#modello-<id> (genera_riferimenti.py, gruppo «refertazione»).
 # Titoli: solo MAIUSCOLE, cifre, spazi e , / ' ( ) - (al massimo 61 caratteri) perché togliModello li riconosca
 # e non li conti nella correzione del referto.
@@ -94,7 +94,8 @@ modello('mammografia', 'Mammografia (BI-RADS)', 'Mammography (BI-RADS)', ['Mammo
     ("COMPOSIZIONE DELLA MAMMELLA (A-D)", "BREAST COMPOSITION (A-D)"),
     ("MAMMELLA DESTRA", "RIGHT BREAST"), ("MAMMELLA SINISTRA", "LEFT BREAST"),
     ("CALCIFICAZIONI (MORFOLOGIA E DISTRIBUZIONE)", "CALCIFICATIONS (MORPHOLOGY AND DISTRIBUTION)"),
-    ("CUTE, CAPEZZOLO E CAVI ASCELLARI", "SKIN, NIPPLE AND AXILLAE"),
+    ("REPERTI SECONDARI (DISTORSIONE, CUTE, CAPEZZOLO)", "SECONDARY FINDINGS (DISTORTION, SKIN, NIPPLE)"),
+    ("LINFONODI (INTRAMAMMARI E ASCELLARI)", "LYMPH NODES (INTRAMAMMARY AND AXILLARY)"),
     ("BI-RADS DESTRA", "BI-RADS RIGHT"), ("BI-RADS SINISTRA", "BI-RADS LEFT"), CONCL,
     ("RACCOMANDAZIONI (GESTIONE SECONDO BI-RADS)", "RECOMMENDATIONS (BI-RADS MANAGEMENT)")])
 modello('rx-torace', 'RX torace', 'Chest X-ray', ['RX'], ['Torace'], [
@@ -147,7 +148,10 @@ modello('rm-mammella', 'RM mammella (BI-RADS)', 'Breast MRI (BI-RADS)', ['RM'], 
     ("INDICAZIONE", "INDICATION"), ("TECNICA E SEQUENZE", "TECHNIQUE AND SEQUENCES"), MDC, CONFR,
     ("TESSUTO FIBROGHIANDOLARE (A-D) ED ENHANCEMENT DI FONDO", "FIBROGLANDULAR TISSUE (A-D) AND BACKGROUND ENHANCEMENT"),
     ("MAMMELLA DESTRA", "RIGHT BREAST"), ("MAMMELLA SINISTRA", "LEFT BREAST"),
-    ("CINETICA", "KINETICS"), ("CAVI ASCELLARI", "AXILLAE"),
+    ("SEGNALE T2 (IPERINTENSO / NON IPERINTENSO)", "T2 SIGNAL (HYPERINTENSE / NOT HYPERINTENSE)"),
+    ("DIFFUSIONE (DWI), SE ACQUISITA", "DIFFUSION (DWI), IF ACQUIRED"),
+    ("CINETICA DELL'ENHANCEMENT (FASE PRECOCE E TARDIVA)", "ENHANCEMENT KINETICS (EARLY AND DELAYED PHASE)"),
+    ("LINFONODI (INTRAMAMMARI E ASCELLARI)", "LYMPH NODES (INTRAMAMMARY AND AXILLARY)"),
     ("CATEGORIA BI-RADS", "BI-RADS CATEGORY"), CONCL,
     ("RACCOMANDAZIONI (GESTIONE SECONDO BI-RADS)", "RECOMMENDATIONS (BI-RADS MANAGEMENT)")])
 modello('rm-cuore', 'RM cardiaca', 'Cardiac MRI', ['RM'], ['Cuore'], [

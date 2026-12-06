@@ -51,8 +51,9 @@ const DURATA = 60 * 60 * 24 * 30; // 30 giorni
 // categorie professionali di chi si iscrive (solo informative: i permessi dipendono dal ruolo)
 export const CATEGORIE = { specializzando: 'Medico specializzando', radiologo: 'Radiologo', medico: 'Medico di altra specialità',
   studente: 'Studente di medicina', tsrm: 'Tecnico di radiologia (TSRM)', infermiere: 'Infermiere', altro: 'Altro' };
-// profilo didattico dalla categoria: decide quali percorsi si vedono (medico, tsrm, infermiere)
-export const profiloDidattico = (categoria) => (categoria === 'tsrm' ? 'tsrm' : categoria === 'infermiere' ? 'infermiere' : 'medico');
+// profilo didattico dalla categoria: decide quali percorsi e quali domande si vedono (6/12: anche studenti di medicina
+// e medici di altre specialità, «clinico»; radiologi, specializzandi e altri restano «medico»)
+export const profiloDidattico = (categoria) => ({ tsrm: 'tsrm', infermiere: 'infermiere', studente: 'studente', medico: 'clinico' }[categoria] || 'medico');
 // password: scrypt con sale casuale → "s1$sale$impronta"
 export function improntaPassword(pw) {
   const sale = randomBytes(16);
@@ -156,6 +157,28 @@ export function esitoGuardia(e, righe) {
     return { ...c, ...(x ? { risposta: x.id } : {}), ...(d ? { discrepanza: d } : {}), ...(x?.dettagli?.revisione?.commento ? { commento: x.dettagli.revisione.commento } : {}) }; });
   const conta = (k) => casi.filter((c) => c.discrepanza === k).length;
   return { ...e, casi, discrepanze: { maggiori: conta('maggiore'), minori: conta('minore'), nessuna: conta('nessuna'), daRivedere: casi.filter((c) => c.risposta && !c.discrepanza).length } };
+}
+// 6/12/2026 screening: confronto con tutti i lettori (richiesta di un radiologo di screening: come nei corsi olandesi,
+// lo score del corsista accanto alla media storica dei partecipanti). Primo tentativo di ogni iscritto (non
+// l'amministratore, non chi chiede) per ogni esame di screening: quante letture e quanti richiami (Positivo o Incerto).
+// Per lettore (almeno MIN_LETTORE esami letti): sensibilità e specificità, per il percentile. Solo numeri, mai nomi.
+export const MIN_LETTORE = 10;
+export function confrontoScreening(righe, casiScreening, escludi = '') {
+  const primi = new Map();
+  for (const x of [...righe].sort((a, b) => String(a.data).localeCompare(String(b.data)))) {
+    if (!x?.account || x.account === escludi || String(x.account).startsWith('eliminato') || x.ruolo === 'admin' || !casiScreening[x.caso]) continue;
+    const k = `${x.account}|${x.caso}`; if (!primi.has(k)) primi.set(k, x);
+  }
+  const casi = {}, lettori = {};
+  for (const x of primi.values()) {
+    const richiamo = /(^|\| )(Positivo|Incerto)/.test(String(x.scelte || ''));
+    const c = (casi[x.caso] ||= { n: 0, r: 0 }); c.n++; if (richiamo) c.r++;
+    const cl = casiScreening[x.caso], t = (lettori[x.account] ||= { n: 0, tp: 0, fn: 0, tn: 0, fp: 0 }); t.n++;
+    if (cl === 'cancro') { if (richiamo) t.tp++; else t.fn++; } else if (cl === 'normale') { if (richiamo) t.fp++; else t.tn++; }
+  }
+  const per = Object.values(lettori).filter((t) => t.n >= MIN_LETTORE && t.tp + t.fn && t.tn + t.fp)
+    .map((t) => ({ sens: Math.round(100 * t.tp / (t.tp + t.fn)), spec: Math.round(100 * t.tn / (t.tn + t.fp)), rr: Math.round(100 * (t.tp + t.fp) / (t.tp + t.fn + t.tn + t.fp)) }));
+  return { casi, lettori: per, minimo: MIN_LETTORE };
 }
 // confronto anonimo con i colleghi: per metodica, dal primo tentativo di ogni caso a scelta multipla.
 // sensibilità = reperti presenti indicati / reperti presenti; specificità = distrattori evitati / distrattori
@@ -389,6 +412,18 @@ export function valutaComunicazione(atteso, fatto, referto) {
   p += ok(!limite || (f.dopo_s || 0) <= limite, 5, limite ? `Comunicato dopo ${Math.round((f.dopo_s || 0) / 60)} minuti: in tempo.` : 'Tempo adeguato.', `Comunicato dopo ${Math.round((f.dopo_s || 0) / 60)} minuti: troppo tardi (entro ${limite / 60} minuti).`);
   p += ok(/comunicat|avvisat|contattat|informat|riferit[oa] (telefonicamente|al|alla)/i.test(referto || ''), 10, 'La comunicazione è registrata nel referto.', 'Nel referto va scritto a chi, quando e come è stato comunicato l\'esito.');
   return { punteggio: Math.min(100, p), atteso: atteso.livello, fatto: f.livello, motivo: atteso.motivo, righe };
+}
+// 6/12/2026 domande per profilo: varianti del caso per studenti di medicina («studente»), medici non radiologi («clinico»)
+// e tecnici di radiologia («tsrm»). Stesse immagini, domande e soluzioni diverse; scritte nel caso.json dal Mac (campo livelli).
+export const LIVELLI_DOMANDE = ['studente', 'clinico', 'tsrm'];
+export function casoAlLivello(caso, livello) {
+  const v = LIVELLI_DOMANDE.includes(livello) ? caso?.livelli?.[livello] : null;
+  if (!v || !Array.isArray(v.opzioni) || v.opzioni.length < 2) return caso;
+  const { comunicazione: _c, scelte: _s, livelli: _l, localizza: _z, localizza_modo: _m, ...resto } = caso;
+  const out = { ...resto, domanda: v.domanda || caso.domanda, opzioni: v.opzioni, spiegazione: v.spiegazione || caso.spiegazione, livelloDomande: livello };
+  if (Array.isArray(v.sezioni) && v.sezioni.length) out.sezioni = v.sezioni; else delete out.sezioni;
+  if (v.regola) out.regola = v.regola;
+  return out;
 }
 const nSezioni = (d) => (Array.isArray(d.sezioni) ? Math.min(d.sezioni.filter((z) => String(z?.nome || '').trim()).length === d.sezioni.length ? d.sezioni.length : 0, 12) : 0);
 const pulisciCaso = (id, d) => ({
@@ -1355,6 +1390,71 @@ export const sfidaAperta = (s, adesso = new Date().toISOString().slice(0, 16).re
 export const ESAME_DOC_MIN = 5, ESAME_DOC_MAX = 40;
 export const inizioGiornoItalia = (g) => piuMinuti(fineGiornoItalia(piuGiorni(g, -1)), 1);
 // punteggi dei partecipanti: per ogni caso la prima risposta data dopo l'adesione e prima della fine
+// 6/12/2026 doppia lettura dello screening (richiesta dell'utente: due lettori sugli stessi esami, invito a un collega
+// iscritto, consenso tra i due sulle discordanze), come la doppia lettura indipendente dei programmi italiani (GISMa,
+// linee guida europee ECIBC). Si salva come una sfida con il campo «doppia» (al più 2 lettori); le letture sono le
+// risposte normali ai casi, la prima dopo l'ingresso del lettore. Lettura del collega e verità solo a fine lettura.
+export const DOPPIA_MIN = 5, DOPPIA_MAX = 40, DOPPIA_INVITI = 10;
+export function letturaScreening(scelte) {
+  const p = String(scelte || '').split(' | ').map((x) => x.trim()).filter(Boolean);
+  const e = p.find((x) => /^(Positivo|Negativo|Incerto)/.test(x)) || '';
+  const esito = /^Positivo/.test(e) ? 'positivo' : /^Incerto/.test(e) ? 'incerto' : /^Negativo/.test(e) ? 'negativo' : '';
+  const mam = p.filter((x) => /^(Mammella|Entrambe|Nessuna mammella)/.test(x)), rep = p.filter((x) => x !== e && !mam.includes(x));
+  return { esito, richiamo: esito === 'positivo' || esito === 'incerto', mammella: mam.join(', '), reperto: rep.join(', ') };
+}
+const metricheScreening = (l) => {   // l: [{ classe, richiamo }]
+  const ca = l.filter((x) => x.classe === 'cancro'), no = l.filter((x) => x.classe === 'normale'), pos = l.filter((x) => x.richiamo);
+  const pc = (a, b) => (b ? Math.round(1000 * a / b) / 10 : null);
+  return { sens: pc(ca.filter((x) => x.richiamo).length, ca.length), spec: pc(no.filter((x) => !x.richiamo).length, no.length),
+    rr: pc(pos.length, l.length), vpp: pc(pos.filter((x) => x.classe === 'cancro').length, pos.length), tumori: ca.length, sani: no.length };
+};
+// Discordanze (richiesta dell'utente): o i due lettori trovano il consenso, o il caso va all'arbitrato di un terzo lettore
+// (invitato come gli altri), che vede le due letture e decide. consenso[caso] = { esito, da, data, tipo: consenso|arbitrato }
+// oppure { arbitrato: true } finché l'arbitro non decide.
+export function statoDoppia(s, part, righe, casiPerId, mioId) {
+  const arbitro = part.find((p) => p.ruolo === 'arbitro') || null;
+  const lettori = part.filter((p) => p.ruolo !== 'arbitro').sort((a, b) => String(a.dal).localeCompare(String(b.dal))).slice(0, 2);
+  const letture = lettori.map((p) => {
+    const per = {};
+    for (const r of righe.filter((x) => x.account === p.account && s.casi.includes(String(x.caso)) && String(x.data) >= String(p.dal))
+      .sort((a, b) => String(a.data).localeCompare(String(b.data)))) if (!(r.caso in per)) per[r.caso] = letturaScreening(r.scelte);
+    return per;
+  });
+  const fatti = letture.map((l) => Object.keys(l).length), n = s.casi.length;
+  const finiti = lettori.length === 2 && fatti.every((x) => x === n);
+  const cons = s.doppia?.consenso || {};
+  const casi = s.casi.map((id, i) => {
+    const a = letture[0]?.[id], b = letture[1]?.[id];
+    const concordi = !!(a && b) && a.richiamo === b.richiamo;
+    const consenso = concordi ? { esito: a.richiamo ? 'positivo' : 'negativo', auto: true } : cons[id]?.esito ? cons[id] : null;
+    const inArbitrato = !concordi && !!cons[id]?.arbitrato && !cons[id]?.esito;
+    const latoDiverso = concordi && a.richiamo && !!a.mammella && !!b.mammella && a.mammella !== b.mammella;
+    return { id, n: i + 1, concordi, consenso, a, b, ...(inArbitrato ? { inArbitrato } : {}), ...(latoDiverso ? { latoDiverso } : {}) };
+  });
+  const consensoFatto = finiti && casi.every((c) => c.consenso);
+  const io = lettori.findIndex((p) => p.account === mioId);
+  const sonoArbitro = !!arbitro && arbitro.account === mioId;
+  const out = { codice: s.codice, creata: s.creata, n, minuti: s.doppia?.minuti || 3, finiti, consensoFatto, io, sonoArbitro,
+    arbitro: arbitro ? { nome: arbitro.nome || 'Terzo lettore' } : null, inArbitrato: casi.filter((c) => c.inArbitrato).length,
+    lettori: lettori.map((p, i) => ({ nome: p.nome || 'Lettore', fatti: fatti[i], io: p.account === mioId })),
+    letti: io >= 0 ? Object.keys(letture[io]) : [] };
+  // prima della fine: solo le proprie letture (doppia lettura alla cieca)
+  if (!finiti) return { ...out, casi: casi.map((c) => ({ id: c.id, n: c.n, ...(io >= 0 && letture[io][c.id] ? { mia: letture[io][c.id] } : {}) })) };
+  const conClasse = consensoFatto;
+  out.casi = casi.map((c) => ({ ...c, ...(conClasse ? { classe: casiPerId[c.id]?.screening?.classe || '', lati: [...new Set((casiPerId[c.id]?.screening?.lesioni || []).map((x) => x.lato).filter(Boolean))] } : {}) }));
+  out.discordi = casi.filter((c) => !c.concordi).length;
+  if (conClasse) {
+    const base = out.casi.filter((c) => c.classe === 'cancro' || c.classe === 'normale' || c.classe === 'benigno');
+    out.metriche = { a: metricheScreening(base.map((c) => ({ classe: c.classe, richiamo: c.a.richiamo }))),
+      b: metricheScreening(base.map((c) => ({ classe: c.classe, richiamo: c.b.richiamo }))),
+      consenso: metricheScreening(base.map((c) => ({ classe: c.classe, richiamo: c.consenso.esito === 'positivo' }))) };
+    // indicatori della doppia lettura (audit): discordanze, arbitrati, tumori visti da un solo lettore e recuperati
+    const ca = out.casi.filter((c) => c.classe === 'cancro'), uno = ca.filter((c) => c.a.richiamo !== c.b.richiamo);
+    out.audit = { discordanza: Math.round(1000 * out.discordi / n) / 10, arbitrati: out.casi.filter((c) => c.consenso?.tipo === 'arbitrato').length,
+      tumoriUnoSolo: ca.length ? uno.length : null, recuperati: uno.filter((c) => c.consenso.esito === 'positivo').length };
+  }
+  return out;
+}
 export function punteggiSfida(s, partecipanti, righe) {
   const fine = fineSfida(s), casi = new Set(s.casi), n = s.casi.length;
   return partecipanti.map((p) => {
@@ -1944,6 +2044,12 @@ export async function gestisci(req, cfg) {
     return json(200, statisticheStudente(mie, perId, casi.filter((c) => visibile(c))));
   }
   // confronto anonimo con i colleghi per metodica (percentile, sensibilità, specificità)
+  // 6/12/2026: screening, confronto con la media di tutti i lettori sugli stessi esami (classe solo come conteggio, mai inviata)
+  if (parti[1] === 'screening' && parti[2] === 'confronto' && parti.length === 3 && metodo === 'GET') {
+    const [righe, casi] = await Promise.all([M.risultati(), M.elencoCasi()]);
+    const cl = Object.fromEntries(casi.filter((c) => c.screening?.classe).map((c) => [c.id, c.screening.classe]));
+    return json(200, confrontoScreening(righe, cl, io.id));
+  }
   if (parti[1] === 'io' && parti[2] === 'confronto' && metodo === 'GET') {
     const [righe, casi] = await Promise.all([M.risultati(), M.elencoCasi()]);
     return json(200, { aree: confrontoColleghi(letturaPerArea(righe, Object.fromEntries(casi.map((c) => [c.id, c]))), io.id) });
@@ -2801,6 +2907,96 @@ export async function gestisci(req, cfg) {
   // ---------------- congressi (6/12): il relatore crea e guida le sessioni
   if (parti[1] === 'congressi') { const r = await gestisciCongressi({ parti, metodo, dati, query: req.query, io, M, json, valuta, visibile, pubblico: false }); if (r) return r; }
   // ---------------- sfide tra amici (vedi punteggiSfida)
+  // ---------------- 6/12/2026 doppia lettura dello screening mammografico
+  if (parti[1] === 'doppia' && M.leggiSfida) {
+    if (admin) return json(403, { errore: 'La doppia lettura si fa con un account personale, non con quello dell\'amministratore.' });
+    const c = parti[2] ? String(parti[2]).toUpperCase() : '', azione = parti[3] || '';
+    const casiScr = async () => (await M.elencoCasi()).filter((x) => x.screening?.classe && visibile(x));
+    if (!c && metodo === 'GET') {
+      const mie = new Set(Array.isArray(io.sfide) ? io.sfide : []);
+      const l = (await M.elencoSfide()).filter((s) => s.doppia && (s.creatore === io.id || mie.has(s.codice))).sort((a, b) => String(b.creata).localeCompare(String(a.creata))).slice(0, 30);
+      const righe = await M.risultati(), cp = Object.fromEntries((await M.elencoCasi()).map((x) => [x.id, x]));
+      return json(200, await Promise.all(l.map(async (s) => { const st = statoDoppia(s, await M.partecipantiSfida(s.codice), righe, cp, io.id);
+        return { codice: s.codice, creata: s.creata, n: st.n, lettori: st.lettori, finiti: st.finiti, consensoFatto: st.consensoFatto }; })));
+    }
+    if (!c && metodo === 'POST') {
+      const tutti = await casiScr(), n = Math.round(+dati.n), minuti = [2, 3, 5].includes(+dati.minuti) ? +dati.minuti : 3;
+      if (!(n >= DOPPIA_MIN && n <= Math.min(DOPPIA_MAX, tutti.length))) return json(400, { errore: `Scegli da ${DOPPIA_MIN} a ${Math.min(DOPPIA_MAX, tutti.length)} esami.` });
+      const elenco = await M.elencoSfide(), adesso = ora16();
+      if (elenco.filter((s) => s.creatore === io.id && String(s.creata) > piuMinuti(adesso, -1440)).length >= SFIDE_AL_GIORNO) return json(429, { errore: `Puoi creare al massimo ${SFIDE_AL_GIORNO} sessioni al giorno.` });
+      const casi = tutti.map((x) => [randomBytes(4).readUInt32LE(0), x.id]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
+      let codice = codiceSfida(); while (elenco.some((s) => s.codice === codice)) codice = codiceSfida();
+      const s = { codice, titolo: 'Doppia lettura dello screening', casi, creatore: io.id, creata: adesso, scadenza: piuGiorni(giornoItalia(), 30), chiusa: false, doppia: { minuti, consenso: {}, inviti: 0 } };
+      await M.scriviSfida(s);
+      await M.scriviPartecipante(codice, { account: io.id, nome: pulisciTesto(io.nome || String(io.email || '').split('@')[0], 40), classifica: false, dal: adesso });
+      const l = Array.isArray(io.sfide) ? io.sfide : []; await M.scriviAccount({ ...io, sfide: [...l, codice].slice(-200) });
+      await conta('_doppia');
+      return json(200, { codice, link: radice(cfg.indirizzo) + '/#/screening/' + codice });
+    }
+    if (!CODICE_SFIDA.test(c)) return json(404, { errore: 'Sessione non trovata: controlla il link.' });
+    const s = await M.leggiSfida(c);
+    if (!s?.doppia) return json(404, { errore: 'Sessione non trovata: controlla il link.' });
+    const part = await M.partecipantiSfida(c), mio = part.find((p) => p.account === io.id), nLettori = part.filter((p) => p.ruolo !== 'arbitro').length;
+    const arb = part.find((p) => p.ruolo === 'arbitro');
+    const stato = async () => statoDoppia(s, part, await M.risultati(), Object.fromEntries((await M.elencoCasi()).map((x) => [x.id, x])), io.id);
+    if (metodo === 'GET' && !azione) {
+      const st = await stato(), cr = mio ? null : await M.leggiAccount(s.creatore).catch(() => null);
+      return json(200, { ...st, link: radice(cfg.indirizzo) + '/#/screening/' + c, linkArbitro: radice(cfg.indirizzo) + '/#/screening/' + c + '?arbitro=1',
+        ...(mio ? {} : { invitoDa: cr?.nome || '', posto: nLettori < 2, postoArbitro: nLettori === 2 && !arb }) });
+    }
+    if (metodo === 'POST' && azione === 'partecipa') {
+      if (!mio) {
+        const comeArbitro = dati.ruolo === 'arbitro';
+        if (comeArbitro && (nLettori < 2 || arb)) return json(400, { errore: arb ? 'C\'è già un terzo lettore.' : 'Il terzo lettore entra quando ci sono i due lettori.' });
+        if (!comeArbitro && nLettori >= 2) return json(400, { errore: 'La doppia lettura ha già due lettori.' });
+        const p = { account: io.id, nome: pulisciTesto(io.nome || String(io.email || '').split('@')[0], 40), classifica: false, dal: ora16(), ...(comeArbitro ? { ruolo: 'arbitro' } : {}) };
+        await M.scriviPartecipante(c, p); part.push(p);
+        const l = Array.isArray(io.sfide) ? io.sfide : []; if (!l.includes(c)) await M.scriviAccount({ ...io, sfide: [...l, c].slice(-200) });
+      }
+      return json(200, await stato());
+    }
+    if (!mio) return json(403, { errore: 'Non partecipi a questa doppia lettura.' });
+    if (metodo === 'POST' && azione === 'invita') {
+      const perArbitro = dati.ruolo === 'arbitro';
+      if (mio.ruolo === 'arbitro') return json(403, { errore: 'Il terzo lettore non invita altri.' });
+      if (perArbitro ? !!arb || nLettori < 2 : nLettori >= 2) return json(400, { errore: perArbitro ? (arb ? 'C\'è già un terzo lettore.' : 'Prima serve il secondo lettore.') : 'Ci sono già due lettori.' });
+      if ((s.doppia.inviti || 0) >= DOPPIA_INVITI) return json(429, { errore: 'Troppi inviti per questa sessione: manda il link al collega.' });
+      const email = pulisciEmail(dati.email); if (!email) return json(400, { errore: 'Indirizzo email non valido.' });
+      const a = await perEmail(email);
+      // solo colleghi già iscritti (niente email a sconosciuti); la risposta non distingue chi non è iscritto da chi è disattivato
+      if (!a || a.attivo === false || a.stato === 'attesa' || a.id === io.id) return json(400, { errore: 'Nessun collega iscritto con questo indirizzo: mandagli il link, potrà iscriversi e poi aprirlo.' });
+      await M.scriviSfida({ ...s, doppia: { ...s.doppia, inviti: (s.doppia.inviti || 0) + 1 } });
+      if (cfg.inviaEmail) await cfg.inviaEmail(a.email, perArbitro ? `${mio.nome} ti chiede di fare da terzo lettore (arbitrato) in uno screening` : `${mio.nome} ti invita a una doppia lettura di screening`,
+        corpoEmail(perArbitro ? [`Ciao ${a.nome || ''},`, `${mio.nome} ti chiede di fare da terzo lettore su ${IST.nome || 'Quiz Radiologia'}: due lettori hanno letto le stesse mammografie di screening e su alcune non sono d'accordo.`,
+          'Vedi le due letture e le immagini degli esami discordanti e decidi tu: richiamo (positivo) o nuovo invito al prossimo round (negativo). Alla fine vedete tutti l\'esito confermato.']
+          : [`Ciao ${a.nome || ''},`, `${mio.nome} ti invita a leggere con lui o lei ${s.casi.length} mammografie di screening su ${IST.nome || 'Quiz Radiologia'}, come secondo lettore indipendente.`,
+          'Leggete gli stessi esami ognuno per conto suo, senza vedere le risposte dell\'altro; alla fine confrontate le letture: sui casi discordanti trovate il consenso oppure chiedete l\'arbitrato di un terzo lettore. Poi vedete l\'esito confermato e i vostri indicatori (sensibilità, specificità, tasso di richiamo).'],
+        radice(cfg.indirizzo) + '/#/screening/' + c + (perArbitro ? '?arbitro=1' : ''), { pulsante: perArbitro ? 'Apri l\'arbitrato' : 'Apri la doppia lettura' })).catch((e) => console.error('email', e?.message || e));
+      return json(200, { ok: true });
+    }
+    if (metodo === 'POST' && azione === 'consenso') {
+      const st = await stato();
+      if (!st.finiti) return json(400, { errore: 'Il consenso si decide quando tutti e due avete letto tutti gli esami.' });
+      const caso = st.casi.find((x) => x.id === dati.caso);
+      if (!caso || caso.concordi) return json(400, { errore: 'Il consenso serve solo per gli esami discordanti.' });
+      const sonoArb = mio.ruolo === 'arbitro', prec = (s.doppia.consenso || {})[caso.id];
+      let v;
+      if (dati.arbitrato === true && !sonoArb) {            // un lettore manda il caso al terzo lettore
+        if (prec?.tipo === 'arbitrato') return json(400, { errore: 'Il terzo lettore ha già deciso questo esame.' });
+        v = { arbitrato: true, chiesto: mio.nome, data: ora16() };
+      } else {
+        if (!['positivo', 'negativo'].includes(dati.esito)) return json(400, { errore: 'Esito: positivo o negativo.' });
+        if (sonoArb && !prec?.arbitrato) return json(400, { errore: 'Questo esame non è stato mandato all\'arbitrato.' });
+        if (!sonoArb && prec?.arbitrato) return json(400, { errore: 'L\'esame è all\'arbitrato: decide il terzo lettore.' });
+        v = { esito: dati.esito, mammella: pulisciTesto(dati.mammella, 40), nota: pulisciTesto(dati.nota, 300), da: mio.nome, data: ora16(), tipo: sonoArb ? 'arbitrato' : 'consenso', ...(sonoArb ? { arbitrato: true } : {}) };
+      }
+      const fresco = await M.leggiSfida(c);
+      await M.scriviSfida({ ...fresco, doppia: { ...fresco.doppia, consenso: { ...(fresco.doppia.consenso || {}), [caso.id]: v } } });
+      s.doppia = { ...fresco.doppia, consenso: { ...(fresco.doppia.consenso || {}), [caso.id]: v } };
+      return json(200, await stato());
+    }
+    return json(404, { errore: 'percorso non valido' });
+  }
   if (parti[1] === 'sfide' && M.leggiSfida) {
     if (admin) return json(403, { errore: 'Le sfide si giocano con un account personale, non con quello dell\'amministratore.' });
     const c = parti[2] ? String(parti[2]).toUpperCase() : '';
@@ -2809,7 +3005,7 @@ export async function gestisci(req, cfg) {
     // elenco: le mie sfide (create o accettate)
     if (!c && metodo === 'GET') {
       const mie = new Set(Array.isArray(io.sfide) ? io.sfide : []);
-      const tutte = (await M.elencoSfide()).filter((s) => s.creatore === io.id || mie.has(s.codice)).sort((a, b) => String(b.creata).localeCompare(String(a.creata)));
+      const tutte = (await M.elencoSfide()).filter((s) => !s.doppia && (s.creatore === io.id || mie.has(s.codice))).sort((a, b) => String(b.creata).localeCompare(String(a.creata)));
       const righe = (await M.risultati()).filter((r) => r.account === io.id);
       return json(200, await Promise.all(tutte.slice(0, 100).map(async (s) => {
         const part = await vivi(await M.partecipantiSfida(s.codice)), mio = part.find((p) => p.account === io.id);
@@ -2859,7 +3055,7 @@ export async function gestisci(req, cfg) {
     }
     if (!CODICE_SFIDA.test(c)) return json(404, { errore: 'Sfida non trovata: controlla il link.' });
     const s = await M.leggiSfida(c);
-    if (!s) return json(404, { errore: 'Sfida non trovata: controlla il link.' });
+    if (!s || s.doppia) return json(404, { errore: 'Sfida non trovata: controlla il link.' });
     const part = await vivi(await M.partecipantiSfida(c)), mio = part.find((p) => p.account === io.id), aperta = sfidaAperta(s);
     const azione = parti[3] || '';
     if (metodo === 'GET' && !azione) {
@@ -2954,6 +3150,7 @@ export async function gestisci(req, cfg) {
         ...(c.area ? { area: c.area } : {}),
         ...(c.scheda_vetrino ? { schedaVetrino: c.scheda_vetrino } : {}),   // 1.323 pagina «Vetrini»
         ...(c.screening ? { screening: true } : {}),   // 6/12/2026 pagina «Screening»: solo il segno, mai l'esito
+        ...(c.livelli && Object.keys(c.livelli).length ? { livelli: Object.keys(c.livelli) } : {}),   // 6/12 domande per profilo
         ...(autore ? { visibile: visibile(c), difficoltaDocente: c.difficolta || '', ...(s ? { media: s.media, risposte: s.n } : {}),
           ...(indice ? {} : { aggiornato: c.aggiornato || '', controlli: controlliCaso(c), nOpzioni: (c.opzioni || []).length, nSezioni: (c.sezioni || []).length,
             ...(c.proposta ? { proposta: { stato: c.proposta.stato, nome: c.proposta.nome, data: c.proposta.data } } : {}) }) } : {}) };
@@ -3127,7 +3324,10 @@ export async function gestisci(req, cfg) {
   };
   if (metodo === 'GET' && azione === '') {
     if (ospite) await conta('_provaApri');
-    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, anonimato, screening, ...resto } = caso;
+    const casoL = casoAlLivello(caso, String(req.query?.livello || ''));   // 6/12 domande per profilo
+    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, anonimato, screening, livelli: _livelli, livelloDomande, ...resto } = casoL;
+    if (caso.livelli && Object.keys(caso.livelli).length) resto.livelli = Object.keys(caso.livelli);
+    if (livelloDomande) resto.livello = livelloDomande;
     if (zona_vetrino && (autore || docente)) resto.zona_vetrino = zona_vetrino;   // agli studenti con la correzione
     // screening: prima della risposta solo quali mammelle si leggono; classe e lesioni con la correzione (autori e docenti subito)
     if (screening) resto.screening = autore || docente ? screening : { mammelle: screening.mammelle || [] };
@@ -3209,21 +3409,22 @@ export async function gestisci(req, cfg) {
     return json(200, { ...e, salvato: salva });
   }
   if (metodo === 'POST' && azione === 'risposta') {
+    const cl = casoAlLivello(caso, String(dati.livello || ''));   // 6/12 domande per profilo
     const soloReferto = dati.modo === 'referto';
-    if (caso.scelte === false && !soloReferto) return json(400, { errore: 'In questo caso si risponde solo scrivendo il referto.' });
-    const r = valuta(caso, soloReferto ? [] : dati.scelte);
+    if (cl.scelte === false && !soloReferto) return json(400, { errore: 'In questo caso si risponde solo scrivendo il referto.' });
+    const r = valuta(cl, soloReferto ? [] : dati.scelte);
     // comunicazione dell'esito (esiti critici): valutata solo se il docente l'ha indicata nel caso
-    if (caso.comunicazione) r.comunicazione = valutaComunicazione(caso.comunicazione, pulisciComunicazioneFatta(dati.dettagli?.comunicazione), String(dati.dettagli?.referto || ''));
+    if (cl.comunicazione) r.comunicazione = valutaComunicazione(cl.comunicazione, pulisciComunicazioneFatta(dati.dettagli?.comunicazione), String(dati.dettagli?.referto || ''));
     if (soloReferto) {
       const testoRef = String(dati.dettagli?.referto || '').slice(0, 4000);
       if (togliModello(testoRef).length < 40) return json(400, { errore: 'Scrivi il referto (almeno qualche riga).' });
-      const vr = valutaReferto(caso, testoRef);
+      const vr = valutaReferto(cl, testoRef);
       r.punteggio = vr.punteggio; r.perfetta = false; r.refertoAuto = vr; r.modo = 'referto';
     }
     // domanda sulla figura: la localizzazione pesa il 20% del punteggio e serve per la risposta perfetta
-    const loc = !caso.localizza ? null : caso.zona_vetrino?.domanda ? valutaPuntoVetrino(caso.zona_vetrino, dati.punto)
-      : caso.localizza_modo === 'misura' && caso.vista?.misura ? valutaMisura(caso.vista, dati.punto)
-      : caso.localizza_modo === 'contorno' ? valutaContorno(caso.vista, dati.punto) : valutaPunto(caso.vista, dati.punto);
+    const loc = !cl.localizza ? null : cl.zona_vetrino?.domanda ? valutaPuntoVetrino(cl.zona_vetrino, dati.punto)
+      : cl.localizza_modo === 'misura' && cl.vista?.misura ? valutaMisura(cl.vista, dati.punto)
+      : cl.localizza_modo === 'contorno' ? valutaContorno(cl.vista, dati.punto) : valutaPunto(cl.vista, dati.punto);
     if (loc) {
       r.localizzazione = loc;
       r.punteggio = Math.round(r.punteggio * 0.8 + (loc.esito === 'centrato' ? 20 : loc.esito === 'vicino' ? 10 : 0));
@@ -3231,9 +3432,9 @@ export async function gestisci(req, cfg) {
     }
     // confronto automatico del referto con i reperti attesi (anche quello facoltativo): resta per il docente
     const testoLibero = String(dati.dettagli?.referto || '').slice(0, 4000);
-    const vrL = r.refertoAuto || (togliModello(testoLibero).length >= 40 ? valutaReferto(caso, testoLibero) : null);
+    const vrL = r.refertoAuto || (togliModello(testoLibero).length >= 40 ? valutaReferto(cl, testoLibero) : null);
     const valutazioneRef = vrL ? { punteggio: vrL.punteggio, citati: vrL.citati, attesi: vrL.attesi, mancati: vrL.mancati.slice(0, 20), errori: vrL.errori.slice(0, 10) } : null;
-    const opz = caso.opzioni || [];
+    const opz = cl.opzioni || [];
     const sic = dati.sicurezza && typeof dati.sicurezza === 'object' ? dati.sicurezza : {};
     // istantanea delle opzioni: l'analisi resta corretta anche se il docente modifica il caso dopo
     const istantanea = soloReferto ? [] : opz.map((o, i) => ({ t: o.testo, tipo: tipoOpzione(opz, i), s: r.esito[i].stato === 'corretta' || r.esito[i].stato === 'errata',
@@ -3242,23 +3443,23 @@ export async function gestisci(req, cfg) {
     const prima = ospite ? null : await M.risultati().catch(() => null);         // per i punti: risultati prima di questa risposta
     const riga = { data: ora16(), nome: io.nome, account: io.id, ruolo: io.ruolo, caso: id,
       punteggio: r.punteggio, perfetta: r.perfetta, scelte: r.scelteTesti.join(' | '),
-      tentativo, opzioni: istantanea, dettagli: { ...pulisciDettagli(dati.dettagli), ...(soloReferto ? { modo: 'referto' } : {}), ...(valutazioneRef ? { valutazione: valutazioneRef } : {}), ...(r.comunicazione ? { valComunicazione: { punteggio: r.comunicazione.punteggio, atteso: r.comunicazione.atteso, fatto: r.comunicazione.fatto } } : {}) }, ...(loc ? { loc: loc.esito } : {}) };
+      tentativo, ...(cl.livelloDomande ? { livello: cl.livelloDomande } : {}), opzioni: istantanea, dettagli: { ...pulisciDettagli(dati.dettagli), ...(soloReferto ? { modo: 'referto' } : {}), ...(valutazioneRef ? { valutazione: valutazioneRef } : {}), ...(r.comunicazione ? { valComunicazione: { punteggio: r.comunicazione.punteggio, atteso: r.comunicazione.atteso, fatto: r.comunicazione.fatto } } : {}) }, ...(loc ? { loc: loc.esito } : {}) };
     if (!ospite) { await M.salvaRisultato(riga); cacheStat = null; } else await conta('_prova');   // l'ospite: nessun dato salvato, solo il conteggio
     const { scelteTesti, ...pubblico } = r;
-    if (caso.vista) pubblico.vista = caso.vista;
-    if (caso.lezione) pubblico.lezione = caso.lezione;
-    if (caso.correlazioni?.length) pubblico.correlazioni = caso.correlazioni;
-    if (caso.zona_vetrino) pubblico.zonaVetrino = caso.zona_vetrino;
-    if (caso.regola) pubblico.regola = caso.regola;
+    if (cl.vista) pubblico.vista = cl.vista;
+    if (cl.lezione) pubblico.lezione = cl.lezione;
+    if (cl.correlazioni?.length) pubblico.correlazioni = cl.correlazioni;
+    if (cl.zona_vetrino) pubblico.zonaVetrino = cl.zona_vetrino;
+    if (cl.regola) pubblico.regola = cl.regola;
     // altri casi con lo stesso segno: solo quelli pubblicati, con il titolo che vedono gli studenti
-    if (caso.rassegna?.length) {
-      const altri = await Promise.all(caso.rassegna.map((x) => M.leggiCaso(x.caso).catch(() => null)));
-      pubblico.rassegna = caso.rassegna.map((x, k) => (altri[k] && altri[k].visibile !== false ? { ...x, titolo: altri[k].titolo || x.caso, ...(altri[k].modalita === 'Vetrini' ? { vetrino: true } : {}) } : null)).filter(Boolean);
+    if (cl.rassegna?.length) {
+      const altri = await Promise.all(cl.rassegna.map((x) => M.leggiCaso(x.caso).catch(() => null)));
+      pubblico.rassegna = cl.rassegna.map((x, k) => (altri[k] && altri[k].visibile !== false ? { ...x, titolo: altri[k].titolo || x.caso, ...(altri[k].modalita === 'Vetrini' ? { vetrino: true } : {}) } : null)).filter(Boolean);
     }
-    if (caso.esito_clinico) pubblico.esitoClinico = caso.esito_clinico;
-    if (caso.screening) pubblico.screening = caso.screening;
-    if (caso.fonte) pubblico.fonte = caso.fonte;
-    if (Array.isArray(caso.scale) && caso.scale.length) pubblico.scale = caso.scale;
+    if (cl.esito_clinico) pubblico.esitoClinico = cl.esito_clinico;
+    if (cl.screening) pubblico.screening = cl.screening;
+    if (cl.fonte) pubblico.fonte = cl.fonte;
+    if (Array.isArray(cl.scale) && cl.scale.length) pubblico.scale = cl.scale;
     if (prima) {
       const mie = prima.filter((x) => x.account === io.id && String(x.data) <= riga.data);
       const p0 = progressi(mie, io.id), p1 = progressi([...mie, riga], io.id);
@@ -3296,6 +3497,7 @@ export async function gestisci(req, cfg) {
     if (!admin) { delete nuovo.prova; if (caso.prova === true) nuovo.prova = true; }
     if (caso.revisione) nuovo.revisione = caso.revisione;   // la revisione la scrive solo POST /api/casi/<id>/revisione
     if (caso.anonimato) nuovo.anonimato = caso.anonimato;   // lo scrivono solo il caricamento e POST /api/casi/<id>/anonimato
+    if (caso?.livelli) nuovo.livelli = caso.livelli;   // 6/12 domande per profilo: dal Mac, l'editor non le tocca
     if (caso.anonimato && !caso.proposta && caso.anonimato.stato !== 'ok' && nuovo.visibile && caso.visibile === false)
       return json(400, { errore: 'Prima di pubblicarlo serve il controllo dell\'anonimato delle immagini (Gestione → Revisione delle bozze).' });
     if (caso.proposta && nuovo.visibile && caso.proposta.stato !== 'approvata' && caso.proposta.controllo?.esito !== 'ok')

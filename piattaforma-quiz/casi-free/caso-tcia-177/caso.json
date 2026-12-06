@@ -158,5 +158,106 @@
   "dispositivi": "",
   "gravidanza": ""
  },
- "nota_docente": "CASO SIMULATO creato da Claude il 26/11/2026. Base: TotalSegmentator v2.0.1 s0103 (Zenodo 10047292, CC BY 4.0; meta.csv: uomo di 41 anni, «ct polytrauma head», nessuna patologia), volume 178×178×117 a 1,5 mm isotropi, convertito in DICOM con strumenti_claude/sim/emorragia (prepara.py, simula.py, scrivi_dicom.py) e anonimizza.py. Simulazione: ellissoide irregolare nel putamen destro centrato a colonna 71, riga 86, immagine 60 (dall'alto), semiassi circa 15 × 9 × 10,5 mm ruotato di 12°, 63 HU ± 4 con il rumore originale; edema perilesionale -7 HU solo nel parenchima; nessun effetto massa simulato (piccolo volume). Diametri della maschera: AP 31,5 mm, LL 21 mm, CC 24 mm, 6,2 ml. Limiti: risoluzione 1,5 mm (immagini meno nitide di una TC clinica). NON ancora rivisto dal medico."
+ "nota_docente": "CASO SIMULATO creato da Claude il 26/11/2026. Base: TotalSegmentator v2.0.1 s0103 (Zenodo 10047292, CC BY 4.0; meta.csv: uomo di 41 anni, «ct polytrauma head», nessuna patologia), volume 178×178×117 a 1,5 mm isotropi, convertito in DICOM con strumenti_claude/sim/emorragia (prepara.py, simula.py, scrivi_dicom.py) e anonimizza.py. Simulazione: ellissoide irregolare nel putamen destro centrato a colonna 71, riga 86, immagine 60 (dall'alto), semiassi circa 15 × 9 × 10,5 mm ruotato di 12°, 63 HU ± 4 con il rumore originale; edema perilesionale -7 HU solo nel parenchima; nessun effetto massa simulato (piccolo volume). Diametri della maschera: AP 31,5 mm, LL 21 mm, CC 24 mm, 6,2 ml. Limiti: risoluzione 1,5 mm (immagini meno nitide di una TC clinica). NON ancora rivisto dal medico.",
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Area bianca (iperdensa) e ovale in profondità nell'emisfero destro",
+     "corretta": true,
+     "nota": "Il sangue fresco è più denso del cervello.",
+     "sezione": 0
+    },
+    {
+     "testo": "Linea mediana in asse",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Area scura (ipodensa) a forma di cuneo nella corteccia",
+     "corretta": false,
+     "nota": "Sarebbe un infarto ischemico.",
+     "sezione": 0
+    },
+    {
+     "testo": "Emorragia cerebrale (ematoma intraparenchimale)",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Ictus ischemico",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Tumore cerebrale",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Caso simulato per la didattica. Nell'ictus la TC senza contrasto risponde a una domanda: c'è sangue? Il sangue acuto è bianco (iperdenso). Se c'è emorragia la trombolisi è controindicata. Il putamen è la sede tipica dell'emorragia da ipertensione.",
+   "regola": "TC senza contrasto nell'ictus: prima di tutto, c'è sangue?"
+  },
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Ematoma iperdenso nel putamen destro",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Nessuno spostamento della linea mediana",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Segni precoci di ischemia senza sangue",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Niente trombolisi: controllo della pressione, sospensione e antagonismo di eventuali anticoagulanti, neurologo/stroke unit",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Trombolisi endovenosa subito",
+     "corretta": false,
+     "nota": "Controindicata con l'emorragia.",
+     "sezione": 1
+    },
+    {
+     "testo": "Dimissione con controllo ambulatoriale",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Caso simulato. Nel sospetto ictus la TC senza contrasto serve prima di tutto a escludere il sangue: se c'è emorragia il percorso cambia completamente (niente trombolisi, gestione della pressione e della coagulazione). L'emorragia del putamen è tipica dell'ipertensione.",
+   "regola": "Ictus: TC senza contrasto, subito, per il sangue."
+  }
+ }
 }

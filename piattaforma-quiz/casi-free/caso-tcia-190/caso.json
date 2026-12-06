@@ -133,5 +133,56 @@
   "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
   "citazione": "Wasserthal J., Breit H.-C., Meyer M.T., et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 2023;5(5):e230024. Dataset: Zenodo, doi:10.5281/zenodo.10047292 (CC BY 4.0). Immagini convertite dal formato NIfTI in DICOM per il visualizzatore (geometria e densità HU conservate).",
   "url": "https://doi.org/10.5281/zenodo.10047292"
+ },
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Pancreas ingrandito e disomogeneo",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Liquido e raccolte attorno al pancreas",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Aria libera sotto il diaframma",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Liquidi, analgesia, monitoraggio; ecografia per i calcoli della colecisti; controllo delle raccolte nel tempo",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Drenaggio chirurgico immediato delle raccolte",
+     "corretta": false,
+     "nota": "Le raccolte precoci di solito si risolvono da sole.",
+     "sezione": 1
+    },
+    {
+     "testo": "Dimissione",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "La pancreatite si diagnostica con clinica ed enzimi; la TC con contrasto serve per le complicanze, di solito dopo 72-96 ore. Va sempre cercata la causa: calcoli (ecografia della colecisti) e alcol le più frequenti.",
+   "regola": "Pancreatite: TC per le complicanze, non per la diagnosi."
+  }
  }
 }

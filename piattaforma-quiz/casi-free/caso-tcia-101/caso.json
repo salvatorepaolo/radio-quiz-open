@@ -159,5 +159,60 @@
   "dispositivi": "",
   "gravidanza": ""
  },
- "nota_docente": "Controllato il 25/10/2026: immagini e testi rivisti da un revisore indipendente; numerazione costale corretta. CASO SIMULATO creato il 25/10/2026. Base: LIDC-IDRI-0441 (Siemens Sensation 64, 120 kV, 80 mAs, NLST 0,6 mm B30f, 682 strati da 0,5 mm uniti a coppie in 341 strati da 1 mm; nessun nodulo per i lettori LIDC; sesso ed età non disponibili). Simulazione con strumenti_claude/sim/torace_trauma.py (posizioni in strati originali: costa 6 z353, 7 z417, 8 z502 → immagini pubblicate 176, 208, 251): rime di frattura sottili con scomposizione 2 / 3 / 1,5 mm verso l'interno (campo di spostamento sfumato attorno all'asse costale); lente extrapleurica fino a 4 mm alla 7ª; contusione a chiazze entro ~30 mm dalle fratture 6-7; pneumotorace anteriore con spessore variabile fino a ~9-11 mm (circa 70 mL, immagini ~160-295) e linea pleurica viscerale; enfisema sottocutaneo a piccole bolle irregolari. Numerazione delle coste (nomi 6/7/8 dello script = posizione, non numero anatomico): vedi revisione. Limiti: nessun emotorace; le bolle non seguono un piano fasciale preciso. Percorsi proposti: simulati, urgenze, torace. [revisione indipendente 25/10/2026] Numerazione ricontata: segmentazione 3D delle coste sinistre ordinate per estremo paravertebrale (strati 1, 5, 24, 46, 67, 89, 114, 139, 163, 190, 224); la prima (strato 1) è la 1ª costa, che va dal piano paravertebrale al manubrio sotto la clavicola (strati 1-55); la seconda arriva all'angolo sternale. Le fratture alle immagini 176, 208, 251 cadono sulle coste che partono dagli strati 114, 139, 163 = 7ª, 8ª, 9ª (confermato con la sagittale paravertebrale e la MIP coronale posteriore: 11 coste lunghe). Testi corretti da 6ª-8ª a «verosimilmente 7ª-9ª» (opzioni, titolo interno, esito, vista); contusione descritta come laterale, non posterolaterale. Reperti visibili e credibili: rime corticali (la più bassa composta), lente extrapleurica, pneumotorace anteriore sottile con linea pleurica, vetro smerigliato laterale, bolle sottocutanee. Distrattori e comunicazione immediata corretti."
+ "nota_docente": "Controllato il 25/10/2026: immagini e testi rivisti da un revisore indipendente; numerazione costale corretta. CASO SIMULATO creato il 25/10/2026. Base: LIDC-IDRI-0441 (Siemens Sensation 64, 120 kV, 80 mAs, NLST 0,6 mm B30f, 682 strati da 0,5 mm uniti a coppie in 341 strati da 1 mm; nessun nodulo per i lettori LIDC; sesso ed età non disponibili). Simulazione con strumenti_claude/sim/torace_trauma.py (posizioni in strati originali: costa 6 z353, 7 z417, 8 z502 → immagini pubblicate 176, 208, 251): rime di frattura sottili con scomposizione 2 / 3 / 1,5 mm verso l'interno (campo di spostamento sfumato attorno all'asse costale); lente extrapleurica fino a 4 mm alla 7ª; contusione a chiazze entro ~30 mm dalle fratture 6-7; pneumotorace anteriore con spessore variabile fino a ~9-11 mm (circa 70 mL, immagini ~160-295) e linea pleurica viscerale; enfisema sottocutaneo a piccole bolle irregolari. Numerazione delle coste (nomi 6/7/8 dello script = posizione, non numero anatomico): vedi revisione. Limiti: nessun emotorace; le bolle non seguono un piano fasciale preciso. Percorsi proposti: simulati, urgenze, torace. [revisione indipendente 25/10/2026] Numerazione ricontata: segmentazione 3D delle coste sinistre ordinate per estremo paravertebrale (strati 1, 5, 24, 46, 67, 89, 114, 139, 163, 190, 224); la prima (strato 1) è la 1ª costa, che va dal piano paravertebrale al manubrio sotto la clavicola (strati 1-55); la seconda arriva all'angolo sternale. Le fratture alle immagini 176, 208, 251 cadono sulle coste che partono dagli strati 114, 139, 163 = 7ª, 8ª, 9ª (confermato con la sagittale paravertebrale e la MIP coronale posteriore: 11 coste lunghe). Testi corretti da 6ª-8ª a «verosimilmente 7ª-9ª» (opzioni, titolo interno, esito, vista); contusione descritta come laterale, non posterolaterale. Reperti visibili e credibili: rime corticali (la più bassa composta), lente extrapleurica, pneumotorace anteriore sottile con linea pleurica, vetro smerigliato laterale, bolle sottocutanee. Distrattori e comunicazione immediata corretti.",
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Fratture di tre coste contigue a sinistra",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Piccolo pneumotorace anteriore sinistro",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Contusione polmonare sotto le fratture",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Rottura dell'aorta",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Analgesia efficace, ossigeno, monitoraggio e controllo del pneumotorace (drenaggio se cresce o se serve ventilare)",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Dimissione con antidolorifico",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Drenaggio toracico di routine per ogni frattura costale",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Caso simulato. Tre o più fratture costali, l'età e la contusione polmonare aumentano il rischio di complicanze respiratorie. Il piccolo pneumotorace anteriore si vede bene in TC e spesso non in RX: va seguito, e drenato se cresce o se il paziente va ventilato.",
+   "regola": "Fratture costali multiple: controlla il dolore e il respiro."
+  }
+ }
 }

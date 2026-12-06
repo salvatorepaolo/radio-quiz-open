@@ -280,7 +280,7 @@ const SCALE = {
     },
   },
   mammella: {
-    nome: 'Mammella: sede della lesione (quadranti) e BI-RADS', metodiche: ['Mammografia', 'Ecografia', 'RM'], fonte: 'ACR BI-RADS Atlas, 5ª edizione (2013)',
+    nome: 'Mammella: sede della lesione (quadranti) e BI-RADS', metodiche: ['Mammografia', 'Ecografia', 'RM'], fonte: 'ACR BI-RADS v2025 Manual (2025)',
     intro: 'Clicca sul disegno dove si trova la lesione: lato, quadrante e ora vengono dal punto (orologio come guardando la paziente). Aggiungi la distanza dal capezzolo e la profondità, poi la categoria BI-RADS.',
     campi: [
       { id: 'sede', nome: 'Sede: clicca sul disegno (la paziente vista di fronte; lascia vuoto se l\'esame è negativo)', tipo: 'mammella' },
@@ -288,12 +288,14 @@ const SCALE = {
       { id: 'dist', nome: 'Distanza dal capezzolo', tipo: 'mm' },
       { id: 'prof', nome: 'Profondità', scelte: [['anteriore', 'terzo anteriore'], ['medio', 'terzo medio'], ['posteriore', 'terzo posteriore']] },
       { id: 'd', nome: 'Diametro massimo', tipo: 'mm' },
-      { id: 'br', nome: 'Categoria BI-RADS', scelte: [['0', '0: incompleto, servono altri esami'], ['1', '1: negativo'], ['2', '2: benigno'], ['3', '3: probabilmente benigno'], ['4a', '4A: sospetto basso'], ['4b', '4B: sospetto moderato'], ['4c', '4C: sospetto alto'], ['5', '5: altamente suggestivo di malignità'], ['6', '6: malignità accertata con biopsia']] },
+      { id: 'br', nome: 'Categoria BI-RADS', scelte: [['0', '0: incompleto, servono altri esami di imaging'], ['0p', '0: incompleto, servono i precedenti per il confronto'], ['1', '1: negativo'], ['2', '2: benigno'], ['3', '3: probabilmente benigno'], ['4a', '4A: sospetto basso'], ['4b', '4B: sospetto moderato'], ['4c', '4C: sospetto alto'], ['5', '5: altamente suggestivo di malignità'], ['6', '6: malignità accertata con biopsia']] },
     ],
     calcola: (v) => {
       if (!v.sede && !v.br) return null;
-      const g = { 0: 'completare con altri esami di imaging o confronto con i precedenti', 1: 'controllo di screening secondo l\'età', 2: 'controllo di screening secondo l\'età', 3: 'controllo ravvicinato a 6 mesi (probabilità di malignità ≤ 2%)',
-        '4a': 'biopsia (probabilità di malignità > 2% e ≤ 10%)', '4b': 'biopsia (> 10% e ≤ 50%)', '4c': 'biopsia (> 50% e < 95%)', 5: 'biopsia (≥ 95%)', 6: 'terapia chirurgica o oncologica appropriata' };
+      const g = { 0: 'completare con altri esami di imaging', '0p': 'recuperare gli esami precedenti per il confronto', 1: 'controllo di screening secondo l\'età', 2: 'controllo di screening secondo l\'età', 3: 'controllo ravvicinato a 6 mesi (probabilità di malignità ≤ 2%)',
+        '4a': 'biopsia (probabilità di malignità > 2% e ≤ 10%)', '4b': 'biopsia (> 10% e ≤ 50%)', '4c': 'biopsia (> 50% e < 95%)', 5: 'biopsia (≥ 95%)', 6: 'follow-up clinico con il chirurgo o l\'oncologo e terapia locale definitiva (di solito chirurgica) quando clinicamente appropriata' };
+      // BI-RADS v2025: la categoria 0 è divisa in «servono altri esami» e «servono i precedenti»; si scrive sempre «0»
+      const cat = (b) => b === '0p' ? '0' : b.toUpperCase();
       const parti = v.sede ? [v.sede.testo] : [v.br === '1' ? 'Esame negativo' : 'Sede non indicata'];
       if (v.dist > 0) parti.push(`a ${virgola(v.dist / 10, 1)} cm dal capezzolo`);
       if (v.prof) parti.push(`terzo ${v.prof}`);
@@ -301,8 +303,8 @@ const SCALE = {
       if (v.d > 0) t += `; diametro massimo ${virgola(v.d / 10, 1)} cm`;
       t += '.';
       if (v.acr) t += ` Composizione ACR ${v.acr.toUpperCase()}.`;
-      if (v.br) t += ` BI-RADS ${v.br.toUpperCase()}: ${g[v.br]}.`;
-      return { valore: v.br ? `BI-RADS ${v.br.toUpperCase()}` : v.sede.breve, testo: t };
+      if (v.br) t += ` BI-RADS ${cat(v.br)}${v.br === '0p' ? ' (servono i precedenti)' : ''}: ${g[v.br]}.`;
+      return { valore: v.br ? `BI-RADS ${cat(v.br)}` : v.sede.breve, testo: t };
     },
   },
   segmenti: {

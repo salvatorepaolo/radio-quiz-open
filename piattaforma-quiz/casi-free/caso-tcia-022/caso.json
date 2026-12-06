@@ -114,5 +114,60 @@
   "farmaci": "",
   "dispositivi": "",
   "gravidanza": ""
+ },
+ "livelli": {
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Fasi e protocollo",
+     "domanda": "Che cosa è corretto sul protocollo? (anche più di una risposta)"
+    },
+    {
+     "nome": "Preparazione, sicurezza e dose",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "T2 ad alta risoluzione su più piani, con strato sottile",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Diffusione con b alto (almeno 1400 s/mm², acquisito o calcolato) e mappa ADC",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Le sequenze dinamiche con contrasto (DCE) completano il protocollo multiparametrico",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "La diffusione si acquisisce solo con b = 0",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Un antispastico, se non controindicato, riduce gli artefatti da peristalsi",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Il retto vuoto (senza aria) riduce gli artefatti da suscettibilità nella diffusione",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "La RM prostatica si può fare solo a 3 T",
+     "corretta": false,
+     "nota": "Si fa anche a 1,5 T con parametri adeguati.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "I requisiti tecnici del PI-RADS v2.1: T2 ad alta risoluzione (strato di circa 3 mm o meno), diffusione con b alto e mappa ADC, DCE. Aria e feci nel retto peggiorano la diffusione; l'antispastico riduce la peristalsi. La qualità dell'esame va scritta nel referto.",
+   "regola": "Prostata: T2, DWI con b alto, ADC, DCE."
+  }
  }
 }

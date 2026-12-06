@@ -137,5 +137,60 @@
   "parole": [],
   "motivo": "Nessun esito critico: il problema è di protocollo, da discutere con il tecnico e nel referto."
  },
- "nota_docente": "Controllato il 25/10/2026: nodulo e qualità delle due serie verificati sulle immagini. Caso creato da Claude il 25/10/2026 da TCIA LDCT-and-Projection-data (CC BY 4.0, da IDC), paziente C012: «Full Dose Images» e «Low Dose Images» (10% simulato), Siemens, strato 1,5 mm, B50f, CTDIvol dichiarato 7,32 mGy. File Chest_v11 2026.xlsx: lesione 1 x197 y371 img 154, polmone destro, «Solid, non-calcified» (lettura del radiologo toracico, non istologia). Diametro dal raggio R 6,4 px × 0,78 mm × 2 ≈ 10 mm. Nella ricostruzione a dose piena (B50f) il centro del nodulo è circa 117 HU con massimi locali fino a 340 HU: probabile esaltazione dei bordi del filtro duro, ma una piccola calcificazione non è esclusa da Claude; la collezione dice non calcifico. Lobo inferiore: dedotto dalla posizione posteriore paravertebrale, la tabella dice solo «Right Lung». Immagini di controllo in _viste/val/c012*.png. [revisione indipendente 25/10/2026] Nodulo di circa 1 cm posteriore paravertebrale destro (immagine 154) ben visibile in entrambe le serie; immagini 146-162 a dose piena: nessuna calcificazione focale (pochi pixel sparsi sopra 200 HU, massimo circa 347 HU, da filtro duro B50f), quindi il distrattore «calcifico» è corretto; lobo inferiore plausibile per la sede. Serie al 10%: rumore a strisce marcato alle spalle e mediastino non valutabile. Corretta in serie.json la descrizione della serie 0 («dose standard» invece di «dose di screening»: 7,3 mGy non è una dose di screening)."
+ "nota_docente": "Controllato il 25/10/2026: nodulo e qualità delle due serie verificati sulle immagini. Caso creato da Claude il 25/10/2026 da TCIA LDCT-and-Projection-data (CC BY 4.0, da IDC), paziente C012: «Full Dose Images» e «Low Dose Images» (10% simulato), Siemens, strato 1,5 mm, B50f, CTDIvol dichiarato 7,32 mGy. File Chest_v11 2026.xlsx: lesione 1 x197 y371 img 154, polmone destro, «Solid, non-calcified» (lettura del radiologo toracico, non istologia). Diametro dal raggio R 6,4 px × 0,78 mm × 2 ≈ 10 mm. Nella ricostruzione a dose piena (B50f) il centro del nodulo è circa 117 HU con massimi locali fino a 340 HU: probabile esaltazione dei bordi del filtro duro, ma una piccola calcificazione non è esclusa da Claude; la collezione dice non calcifico. Lobo inferiore: dedotto dalla posizione posteriore paravertebrale, la tabella dice solo «Right Lung». Immagini di controllo in _viste/val/c012*.png. [revisione indipendente 25/10/2026] Nodulo di circa 1 cm posteriore paravertebrale destro (immagine 154) ben visibile in entrambe le serie; immagini 146-162 a dose piena: nessuna calcificazione focale (pochi pixel sparsi sopra 200 HU, massimo circa 347 HU, da filtro duro B50f), quindi il distrattore «calcifico» è corretto; lobo inferiore plausibile per la sede. Serie al 10%: rumore a strisce marcato alle spalle e mediastino non valutabile. Corretta in serie.json la descrizione della serie 0 («dose standard» invece di «dose di screening»: 7,3 mGy non è una dose di screening).",
+ "livelli": {
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Tecnica e qualità dell'immagine",
+     "domanda": "Che cosa è corretto sull'acquisizione? (anche più di una risposta)"
+    },
+    {
+     "nome": "Dose, protocollo e sicurezza",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Il nodulo solido resta visibile anche al 10% della dose (alto contrasto con l'aria)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "In finestra mediastinica la serie al 10% ha rumore a strisce: mediastino non valutabile",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il rumore è minore agli apici, dove c'è meno attenuazione",
+     "corretta": false,
+     "nota": "Agli apici con le spalle l'attenuazione è massima e il rumore peggiore.",
+     "sezione": 0
+    },
+    {
+     "testo": "La TC a bassa dose per i noduli (screening) è appropriata; per il mediastino no",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "La modulazione automatica della corrente riduce dose e strisce dove l'attenuazione cambia",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Per il parenchima polmonare si ricostruisce con un filtro duro e strato sottile",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "La stessa dose bassa va usata per la stadiazione di un tumore",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Il contrasto tra nodulo e aria è di circa 800-900 HU, per cui la ricerca dei noduli tollera dosi molto basse (screening). I tessuti molli invece differiscono di poche decine di HU e richiedono più dose. Filtro duro e strato sottile per il polmone, filtro morbido per il mediastino.",
+   "regola": "Alto contrasto tollera poca dose."
+  }
+ }
 }

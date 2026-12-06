@@ -76,7 +76,7 @@
    "sezione": 1
   }
  ],
- "spiegazione": "Per le calcificazioni contano morfologia e distribuzione (BI-RADS 5ª ed.). Morfologie sospette: amorfe, grossolane eterogenee, fini pleomorfe, fini lineari o lineari ramificate. Distribuzioni sospette: lineare e segmentaria (seguono un dotto e i suoi rami). Fini pleomorfe o lineari a distribuzione segmentaria sono BI-RADS 4C-5.\nLe calcificazioni tipicamente benigne (cutanee, vascolari, «a popcorn», a bastoncino, rotonde, a guscio d'uovo, «a latte di calce») non richiedono approfondimento.\nLe microcalcificazioni sospette senza massa si biopsiano con guida stereotassica o tomosintesi (biopsia vacuum-assistita); il corrispettivo istologico più frequente è il carcinoma duttale in situ, talvolta con componente infiltrante.",
+ "spiegazione": "Per le calcificazioni contano morfologia e distribuzione (BI-RADS 5ª ed.). Morfologie sospette: amorfe, grossolane eterogenee, fini pleomorfe, fini lineari o lineari ramificate. Distribuzioni sospette: lineare e segmentaria (seguono un dotto e i suoi rami). Fini pleomorfe o lineari a distribuzione segmentaria sono BI-RADS 4C-5.\nLe calcificazioni tipicamente benigne (cutanee, vascolari, grossolane (comprese quelle «a popcorn»), a bastoncino, rotonde, a guscio d'uovo, «a latte di calce», che il BI-RADS v2025 chiama «stratificate») non richiedono approfondimento.\nLe microcalcificazioni sospette senza massa si biopsiano con guida stereotassica o tomosintesi (biopsia vacuum-assistita); il corrispettivo istologico più frequente è il carcinoma duttale in situ, talvolta con componente infiltrante.",
  "regola": "Calcificazioni fini pleomorfe o lineari a distribuzione segmentaria: BI-RADS 4C-5, biopsia stereotassica.",
  "esito_clinico": {
   "tipo": "istologia",

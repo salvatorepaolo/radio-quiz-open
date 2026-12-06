@@ -6,7 +6,7 @@
     ~/.radioquiz-ia/venv/bin/python strumenti/comprimi.py --tutti      # tutti i casi
     ... --prova                                                        # solo il conto, senza scrivere
 
-Solo immagini a un canale (MONOCHROME1/2), 8 o 16 bit, non compresse, un fotogramma.
+Immagini a un canale (MONOCHROME1/2, 8 o 16 bit) o a colori (RGB, 8 bit), non compresse, un fotogramma.
 Ogni file compresso viene decodificato di nuovo e confrontato pixel per pixel con l'originale:
 se anche un solo valore è diverso, o se compaiono campi nuovi nell'intestazione, il file resta com'era.
 """
@@ -21,15 +21,16 @@ LOSSLESS = "1.2.840.10008.1.2.4.70"
 
 def adatto(ds):
     return (str(ds.file_meta.get("TransferSyntaxUID", "")) in NON_COMPRESSE and "PixelData" in ds
-            and int(ds.get("SamplesPerPixel", 1) or 1) == 1 and str(ds.get("PhotometricInterpretation", "")) in ("MONOCHROME1", "MONOCHROME2")
-            and int(ds.get("BitsAllocated", 0) or 0) in (8, 16) and int(ds.get("NumberOfFrames", 1) or 1) == 1)
+            and int(ds.get("NumberOfFrames", 1) or 1) == 1
+            and ((int(ds.get("SamplesPerPixel", 1) or 1) == 1 and str(ds.get("PhotometricInterpretation", "")) in ("MONOCHROME1", "MONOCHROME2")
+                  and int(ds.get("BitsAllocated", 0) or 0) in (8, 16))
+                 # 6/12/2026: anche le immagini a colori (ecografie RGB a 8 bit): il visualizzatore le legge già
+                 or (int(ds.get("SamplesPerPixel", 1) or 1) == 3 and str(ds.get("PhotometricInterpretation", "")) == "RGB"
+                     and int(ds.get("BitsAllocated", 0) or 0) == 8)))
 
 
-def comprimi(p, scrivi=True):
-    ds = pydicom.dcmread(p)
-    if not adatto(ds):
-        return None
-    prima = os.path.getsize(p)
+def flusso_gdcm(p, tmp):
+    """Pixel già incapsulati (con GDCM), o None se GDCM non riesce."""
     r = gdcm.ImageReader(); r.SetFileName(p)
     if not r.Read():
         return None
@@ -38,20 +39,63 @@ def comprimi(p, scrivi=True):
     ch.SetInput(r.GetImage())
     if not ch.Change():
         return None
+    w = gdcm.ImageWriter(); w.SetFileName(tmp); w.SetFile(r.GetFile()); w.SetImage(ch.GetOutput())
+    if not w.Write():
+        return None
+    g = pydicom.dcmread(tmp)
+    if str(g.file_meta.TransferSyntaxUID) != LOSSLESS:
+        return None
+    # da GDCM si prende solo il flusso compresso: l'intestazione resta quella originale (GDCM aggiunge
+    # campi obbligatori vuoti come PatientBirthDate o AccessionNumber, che qui non servono)
+    return g.PixelData
+
+
+def flusso_imagecodecs(ds):
+    """JPEG Lossless processo 14, predittore 1 (SV1), con libjpeg-turbo: solo 8 bit."""
+    try:
+        import imagecodecs
+        from pydicom.encaps import encapsulate
+    except ImportError:
+        return None
+    if int(ds.get("BitsAllocated", 0) or 0) != 8:
+        return None
+    a = ds.pixel_array
+    kw = dict(lossless=True, predictor=1)
+    if a.ndim == 3:
+        kw.update(colorspace="RGB", outcolorspace="RGB")
+    try:
+        return encapsulate([imagecodecs.jpeg8_encode(a, **kw)])
+    except Exception:
+        return None
+
+
+def comprimi(p, scrivi=True):
+    # 6/12: prima la sola intestazione (veloce): i file già compressi si saltano senza leggere i pixel,
+    # così lo script può girare a ogni pubblicazione su tutti i casi
+    try:
+        if str(pydicom.dcmread(p, stop_before_pixels=True).file_meta.get("TransferSyntaxUID", "")) not in NON_COMPRESSE:
+            return None
+    except Exception:
+        return None
+    ds = pydicom.dcmread(p)
+    if not adatto(ds):
+        return None
+    prima = os.path.getsize(p)
     fd, tmp = tempfile.mkstemp(suffix=".dcm", dir=os.path.dirname(p)); os.close(fd)
     try:
-        w = gdcm.ImageWriter(); w.SetFileName(tmp); w.SetFile(r.GetFile()); w.SetImage(ch.GetOutput())
-        if not w.Write():
+        flusso = flusso_gdcm(p, tmp)
+        if flusso is None:
+            # 6/12/2026: GDCM rifiuta i pixel con un numero dispari di byte (es. 611×503 RGB, 2201×853 a 8 bit,
+            # con il byte di riempimento): qui il flusso JPEG Lossless SV1 lo fa libjpeg-turbo via imagecodecs
+            flusso = flusso_imagecodecs(ds)
+        if flusso is None:
             return None
-        g = pydicom.dcmread(tmp)
-        if str(g.file_meta.TransferSyntaxUID) != LOSSLESS:
-            return None
-        # da GDCM si prende solo il flusso compresso: l'intestazione resta quella originale (GDCM aggiunge
-        # campi obbligatori vuoti come PatientBirthDate o AccessionNumber, che qui non servono)
-        ds.PixelData = g.PixelData
+        ds.PixelData = flusso
         ds["PixelData"].VR = "OB"
         ds["PixelData"].is_undefined_length = True
         ds.file_meta.TransferSyntaxUID = LOSSLESS
+        if int(ds.get("SamplesPerPixel", 1) or 1) == 3:
+            ds.PlanarConfiguration = 0      # nei flussi compressi i colori sono sempre interlacciati
         ds.save_as(tmp, enforce_file_format=True)
         nuovo = pydicom.dcmread(tmp)
         # stessa immagine, pixel per pixel

@@ -322,7 +322,7 @@ function disegnaAccount() {
   if (ACCOUNT.filter((a) => a.id !== A.UTENTE?.id).length === 0 && !ACC_INVITO_VISTO) { ACC_INVITO_VISTO = true; apriInvito(true); }
   A.qsAll('.tab-account th[data-ord]').forEach((th) => { th.className = th.dataset.ord === ACC_ORD.k ? (ACC_ORD.su ? 'ord-su' : 'ord-giu') : ''; });
   const stato = (a) => (!a.confermato ? '<span class="acc-stato attesa">email da confermare</span>' : a.invitoInAttesa ? `<span class="acc-stato attesa" title="Invito inviato il ${A.esc(a.invitoInAttesa)}: non ha ancora scelto la password">invito in attesa</span>` : a.attivo ? '<span class="acc-stato ok">attivo</span>' : '<span class="acc-stato off">disattivato</span>');
-  const ruolo = (a) => (a.ruolo === 'admin' ? '<span class="acc-ruolo admin">Amministratore</span>' : a.ruolo === 'docente' ? `<span class="acc-ruolo docente">Docente</span>${a.autore ? ' <span class="acc-ruolo autore" title="Può scrivere e modificare i casi">✎ autore</span>' : ''}` : a.noDocente ? '<span class="acc-ruolo">Iscritto</span> <span class="acc-ruolo bloccato">docente bloccato</span>' : '<span class="acc-ruolo">Iscritto</span>');
+  const ruolo = (a) => (a.ruolo === 'admin' ? '<span class="acc-ruolo admin">Amministratore</span>' : a.ruolo === 'docente' ? `<span class="acc-ruolo docente">Docente</span>${a.autore ? ' <span class="acc-ruolo autore" title="Può scrivere e modificare i casi">✎ autore</span>' : ''}${a.autore && a.revisore ? ' <span class="acc-ruolo autore" title="Rivede i casi (Confermo / Da correggere) e riceve l\'avviso dei casi da rivedere">🔍 revisore</span>' : ''}` : a.noDocente ? '<span class="acc-ruolo">Iscritto</span> <span class="acc-ruolo bloccato">docente bloccato</span>' : '<span class="acc-ruolo">Iscritto</span>');
   const iniziali = (n) => A.esc(String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase());
   const tinta = (id) => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
   const dataBreveVecchia = (t) => (t && /^\d{4}-\d{2}-\d{2}/.test(t) ? `${new Date(t.slice(0, 10) + 'T12:00:00').toLocaleDateString((document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'), { day: 'numeric', month: 'short', year: '2-digit' })}${t.length > 10 ? `<br><span class="muted">${A.esc(t.slice(11, 16))}</span>` : ''}` : '—');
@@ -346,7 +346,9 @@ function disegnaAccount() {
   const voce = (az, ic, t, tit = '', cl = '') => `<button type="button" role="menuitem" data-az="${az}"${tit ? ` title="${tit}"` : ''}${cl ? ` class="${cl}"` : ''}><span class="mi" aria-hidden="true">${ic}</span><span class="mt">${t}</span></button>`;
   const azioni = (a) => {
     const ruoloV = a.ruolo === 'admin' ? (a.id === A.UTENTE?.id ? '' : voce('noadmin', '🛡', 'Togli amministratore', 'Toglie i permessi di amministratore: l\'account resta docente'))
-      : a.ruolo === 'docente' ? voce('autore', '✎', a.autore ? 'Togli autore' : 'Rendi autore', a.autore ? '' : 'Può scrivere e modificare i casi (riceve un\'email)') + voce('togli', '🚫', 'Togli docente', 'Toglie la funzione docente e impedisce di riattivarla')
+      : a.ruolo === 'docente' ? voce('autore', '✎', a.autore ? 'Togli autore' : 'Rendi autore', a.autore ? '' : 'Può scrivere e modificare i casi (riceve un\'email)')
+        // 6/12: revisore dei casi dall'interfaccia (prima solo con l'API); il revisore deve essere docente autore
+        + voce('revisore', '🔍', a.autore && a.revisore ? 'Togli revisore' : 'Rendi revisore', a.autore && a.revisore ? '' : (a.autore ? '' : 'Diventa anche autore. ') + 'Rivede i casi con «Confermo» e «Da correggere» e riceve il lunedì l\'email dei casi da rivedere') + voce('togli', '🚫', 'Togli docente', 'Toglie la funzione docente e impedisce di riattivarla')
       : a.noDocente ? voce('sblocca', '🔓', 'Sblocca docente') : voce('docente', '🧑‍🏫', 'Rendi docente', 'Riceve un\'email');
     const adm = a.ruolo !== 'admin' && a.attivo && a.confermato ? voce('admin', '🛡', 'Rendi amministratore', 'Gestisce account, casi, percorsi e statistiche. Riceve un\'email') : '';
     const acc = (a.confermato ? '' : voce('conferma', '✔', 'Conferma l\'account', 'Attiva l\'account senza aspettare la conferma via email'))
@@ -387,6 +389,7 @@ function disegnaAccount() {
       if (az === 'sblocca') await A.postJSON(`/api/account/${id}`, { noDocente: false });
       if (az === 'togli') await A.postJSON(`/api/account/${id}`, { noDocente: true });
       if (az === 'autore') { const r = await A.postJSON(`/api/account/${id}`, { autore: !a.autore }); A.$('#acc-msg').textContent = a.autore ? `${a.nome} non è più autore ✓` : `${a.nome} ora è autore dei casi${r.avvisatoRuolo ? `: email inviata a ${a.email}` : a.email ? ' (email non inviata)' : ' (nessuna email per avvisarlo)'} ✓`; }
+      if (az === 'revisore') { const si = !(a.autore && a.revisore); await A.postJSON(`/api/account/${id}`, si ? { autore: true, revisore: true } : { revisore: false }); A.$('#acc-msg').textContent = si ? `${a.nome} ora è revisore dei casi${a.autore ? '' : ' (e autore)'}: trova i casi in Gestione → Revisione delle bozze ✓` : `${a.nome} non è più revisore ✓`; }
       if (az === 'conferma') await A.postJSON(`/api/account/${id}`, { conferma: true });
       if (az === 'admin') { await A.postJSON(`/api/account/${id}`, { ruolo: 'admin' }); A.$('#acc-msg').textContent = `${a.nome} ora è amministratore${a.email ? ` (avviso inviato a ${a.email})` : ''} ✓`; }
       if (az === 'noadmin') { await A.postJSON(`/api/account/${id}`, { ruolo: 'docente' }); A.$('#acc-msg').textContent = `${a.nome} non è più amministratore (resta docente) ✓`; }
@@ -395,7 +398,7 @@ function disegnaAccount() {
       if (az === 'codice') { const r = await A.postJSON(`/api/account/${id}/codice`); tr.closest('main').querySelector('.acc-codici').open = true; mostraCodice(a.nome, r.codice, false); }
       if (az === 'attivo') await A.postJSON(`/api/account/${id}`, { attivo: !a.attivo });
       if (az === 'elimina') await A.postJSON(`/api/account/${id}/elimina`);
-      const msg = A.$('#acc-msg').textContent; await apriAccount(); if (['salvadoc', 'invito', 'docente', 'autore', 'admin', 'noadmin', 'reset'].includes(az)) A.$('#acc-msg').textContent = msg;
+      const msg = A.$('#acc-msg').textContent; await apriAccount(); if (['salvadoc', 'invito', 'docente', 'autore', 'revisore', 'admin', 'noadmin', 'reset'].includes(az)) A.$('#acc-msg').textContent = msg;
     } catch (e) { if (!(e instanceof A.NonAutorizzato)) A.$('#acc-msg').textContent = 'Errore: ' + e.message; }
   });
 }

@@ -134,5 +134,56 @@
   "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
   "citazione": "Wasserthal J., Breit H.-C., Meyer M.T., et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 2023;5(5):e230024. Dataset: Zenodo, doi:10.5281/zenodo.10047292 (CC BY 4.0). Immagini convertite dal formato NIfTI in DICOM per il visualizzatore (geometria e densità HU conservate).",
   "url": "https://doi.org/10.5281/zenodo.10047292"
+ },
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Anse del tenue distese da liquido con livelli idroaerei",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Stomaco disteso",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Colon ancora con gas e feci",
+     "corretta": true,
+     "nota": "Fa pensare a un'occlusione incompleta o a un ileo.",
+     "sezione": 0
+    },
+    {
+     "testo": "Digiuno, sondino naso-gastrico, liquidi, chirurgo; cercare la causa e i segni di sofferenza delle anse",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Lassativi",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Colonscopia urgente",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Nell'occlusione del tenue la causa più frequente sono le aderenze, poi le ernie. La TC con contrasto cerca il punto di passaggio e i segni di strangolamento (parete che non si impregna, liquido, edema del mesentere), che richiedono chirurgia urgente.",
+   "regola": "Occlusione: punto di passaggio e sofferenza delle anse."
+  }
  }
 }

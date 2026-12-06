@@ -17,6 +17,7 @@
 #   api-sfide.test.mjs  sfide tra amici: anteprima pubblica, classifica facoltativa, punteggi dopo l'adesione, limiti, uscita
 #   api-congressi.test.mjs  congressi e lezioni in aula: platea senza accesso, una risposta per persona, regia del solo creatore
 #   modelli-referto.test.mjs  modelli di referto: titoli esclusi dalla correzione, classe di dose, conclusioni, riferimenti delle linee guida
+#   api-livelli.test.mjs  domande per profilo (studenti, medici non radiologi, TSRM): varianti senza soluzioni, punteggio sulla variante
 #   api-proposte.test.mjs casi proposti dagli iscritti: senza controllo dell'anonimato positivo non si pubblicano
 #   api-anonimato.test.mjs Fase 2 (scuole/aziende): checklist, caso da controllare, registro dei caricamenti
 #   fase2-browser.test.mjs scuola: caricamento con checklist, controllo dell'anonimato, registro, pubblicazione (browser)
@@ -55,7 +56,7 @@ due_tentativi() {   # uso: due_tentativi <file di stato> <argomenti di node --te
   [ $es -eq 0 ] && grep -E '^ *✔' "$giro" | grep -v 'passed on attempt' | sed 's/^ */  ⚠ passati al secondo tentativo: /'
   rm -f "$giro" "$stato"; return $es
 }
-due_tentativi "${TMPDIR:-/tmp}/rq-test-cloud.json" pagina.test.mjs programma.test.mjs scale.test.mjs anonimizza.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs casi.test.mjs traduzioni.test.mjs api.test.mjs api-iscrizione.test.mjs api-google.test.mjs passkey.test.mjs api-passkey.test.mjs api-freno.test.mjs api-sfide.test.mjs api-congressi.test.mjs modelli-referto.test.mjs api-proposte.test.mjs api-notifiche.test.mjs api-classe-link.test.mjs api-anonimato.test.mjs ocr.test.mjs fase2-browser.test.mjs vetrino-tiff.test.mjs api-fuzz.test.mjs date.test.mjs formati.test.mjs azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs clinici.test.mjs browser.test.mjs
+due_tentativi "${TMPDIR:-/tmp}/rq-test-cloud.json" pagina.test.mjs programma.test.mjs scale.test.mjs anonimizza.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs casi.test.mjs traduzioni.test.mjs api.test.mjs api-iscrizione.test.mjs api-google.test.mjs passkey.test.mjs api-passkey.test.mjs api-freno.test.mjs api-sfide.test.mjs api-congressi.test.mjs modelli-referto.test.mjs api-livelli.test.mjs api-proposte.test.mjs api-notifiche.test.mjs api-classe-link.test.mjs api-anonimato.test.mjs ocr.test.mjs fase2-browser.test.mjs vetrino-tiff.test.mjs api-fuzz.test.mjs date.test.mjs formati.test.mjs azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs clinici.test.mjs browser.test.mjs
 ESITO=$?
 # on premise (piattaforma-quiz/onprem): server unico con un PostgreSQL vero (embedded-postgres, nessuna installazione di sistema).
 # 2/12: un file alla volta: in parallelo i PostgreSQL embedded si disturbano (scadenze e 404 casuali che fermavano la pubblicazione)

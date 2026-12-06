@@ -44,6 +44,27 @@ for p in [os.path.join(Q, 'cloud/web/sitemap.xml')] + glob.glob(os.path.join(Q, 
         s = re.sub(r'[ \t]*<url><loc>[^<]*' + re.escape(cid) + r'\.html</loc>.*?</url>\n?', '', s, flags=re.S)
         s = re.sub(r'<li><a href="' + re.escape(cid) + r'\.html">.*?</li>', '', s, flags=re.S)
     if s != s0: open(p, 'w', encoding='utf-8').write(s)
+# 6/12: percorsi (italiano e inglese) e script dei profili (strumenti_claude/profili): sul sito gratuito citano i casi
+# non commerciali, nella copia pubblica no. Percorsi: tolti gli ID dalle liste «casi». Script: tolte le voci dai dizionari
+# delle varianti (blocco da « 'id': dict(» fino alla voce successiva) e gli ID dalle liste dei percorsi.
+def rijson(p, cambia):
+    if not os.path.exists(p): return
+    s = open(p, encoding='utf-8').read(); d = json.loads(s); cambia(d)
+    m = re.match(r'[\[{]\n( +)', s); ind = len(m.group(1)) if m else None
+    open(p, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, indent=ind) + ('\n' if s.endswith('\n') else ''))
+def perc(d):
+    for x in (d if isinstance(d, list) else d.get('percorsi', [])):
+        if isinstance(x, dict) and isinstance(x.get('casi'), list): x['casi'] = [c for c in x['casi'] if c not in nc]
+for p in ('cloud/web/percorsi.json', 'cloud/web/lingua/en/percorsi.json'): rijson(os.path.join(Q, p), perc)
+for p in glob.glob(os.path.join(PUB, 'strumenti_claude', 'profili', '*.py')):
+    s0 = open(p, encoding='utf-8').read(); righe = s0.splitlines(keepends=True); out = []; salta = False
+    for r in righe:
+        if salta and (re.match(r"^ 'caso-[a-z]+-\d+'\s*:", r) or re.match(r'^[}\]]', r)): salta = False
+        if not salta and any(re.match(r"^ '" + re.escape(c) + r"'\s*:", r) for c in nc): salta = True
+        if not salta: out.append(r)
+    s = ''.join(out)
+    for c in nc: s = re.sub(r",\s*'" + re.escape(c) + r"'|'" + re.escape(c) + r"',\s*", '', s)
+    if s != s0: open(p, 'w', encoding='utf-8').write(s)
 # controllo finale: nessun file della copia pubblica deve citare i casi tolti
 pat = re.compile('|'.join(re.escape(c) for c in nc))
 resti = []

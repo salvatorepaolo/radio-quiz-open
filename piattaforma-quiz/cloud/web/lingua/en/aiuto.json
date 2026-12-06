@@ -267,7 +267,8 @@
    "per": "tutti",
    "blocchi": [
     [
-     "Profiles: physicians, radiologic technologists (TSRM), nurses and emergency department. Each sees the paths for their profile, chosen with “Who you are” in the profile; each path has a level and its objectives. Teachers and administrators see all paths and can filter them by profile.",
+     "Profiles: radiologists and residents, non-radiologist doctors (emergency, general practice, other specialties), medical students, radiologic technologists (TSRM), nurses and emergency department. Each sees the paths for their own profile first («🎯 For you» on the cases page), chosen with “Who you are” in the profile; each path has a level and its objectives. Teachers and administrators see all paths and can filter them by profile.",
+     "Questions by profile: some cases have, besides the radiologist questions, questions for medical students (what you see, what it is), for non-radiologist doctors (what you see, what you do now, which test you order) and for radiographers (technique, image quality, protocol and dose). They open automatically according to the profile and the path; in the case, «Questions» lets you switch to the others, including the full radiologist ones. In the list, the difficulty filter (Basic, Intermediate, Specialist) also finds the cases with questions for each profile.",
      "Paths for TSRM: image quality in CT with phantoms, conventional radiology, mammography, protocol selection. For nurses and the emergency department: devices on chest X-ray, urgent findings to recognize.",
      "Wrong acquisitions (TSRM and radiologists): exams to be repeated or corrected because of positioning, centering, motion, artifacts or protocol.",
      "Ward misses: cases arising from real errors, anonymized, with the lesson to be drawn after the answer.",
@@ -291,6 +292,38 @@
      "In the case editor: “Case from a real error” with the lesson, “Wrong acquisition” and the linked theory cards.",
      "On-call shifts and worklists: in Analytics → Reports, for each report choose the discrepancy (none, minor, major) along with the grade and the comment; in Analytics → Exams the “Simulated on-call shifts” table counts for each shift the major and minor discrepancies and the reports still to be reviewed."
     ]
+   ]
+  },
+  {
+   "id": "screening",
+   "titolo": "Mammography screening and double reading",
+   "per": "tutti",
+   "blocchi": [
+    "The button with the two breasts, in the top bar, opens the «Screening» section. You read bilateral mammograms as at the first level of an Italian screening programme (usually women aged 50-69, every two years). Each exam has 4 views (RCC, LCC, RMLO, LMLO) hung as mirror images, with the chest wall in the middle and the nipples at the same height; on a narrow screen the CC views are above and the MLO views below. At the first level you do not write a report or give a BI-RADS category: you only decide whether to recall the woman for second-level work-up.",
+    "How to answer each exam:",
+    [
+     "Outcome: positive (recall), negative (invitation to the next round) or uncertain. «Uncertain» counts as a recall: in programmes a doubtful exam goes to consensus or a third reader, so use it sparingly.",
+     "Breast: right, left, both or none (negative exam).",
+     "Finding: mass or asymmetry, microcalcifications, mass with microcalcifications, architectural distortion, or no finding.",
+     "Screening reading checklist: quality of the views, density (ACR categories A-D of BI-RADS v2025), right-left comparison, masses, calcifications, distortions, blind spots, skin and axilla.",
+     "For microcalcifications: zoom stays centred on the pointer (Ctrl + wheel, Z tool or dragging with the pressed wheel) and the magnifier enlarges the point under the mouse; in side-by-side views zoom follows the matching point of the other breast."
+    ],
+    "Reading session: choose how many exams (up to all) and how many minutes per exam, then «Start the session». Exams are chosen at random; during the session you do not see the correction and scales, calculators and AI are off, as in an exam. At the end you get sensitivity (cancers recalled), specificity (healthy breasts not recalled), recall rate and positive predictive value, then the correction exam by exam with the finding marked on the images. Sessions stay in the page history (on this browser).",
+    "Comparison with other readers: in the session outcome, next to your indicators, there is the average of all other users on the same exams (each one's first reading; at least 3 readings per exam are needed) and your percentile among readers who have read at least 10 exams. It is the same principle as reading test sets for screening radiologists (for example PERFORMS in the United Kingdom) and audit indicators.",
+    "Note: the exams are enriched with cancers compared with real screening, where only a few are found per thousand women. The recall rate of a session therefore cannot be compared directly with the GISMa standards (acceptable below 7% at first exams and below 5% at subsequent ones).",
+    "Double reading with a colleague (on the same page):",
+    [
+     "1. Choose the number of exams (5-40) and the minutes per exam and press «Create and invite a colleague».",
+     "2. Invite your colleague: type their email (they must be registered on the platform) or copy the link and send it; if they are not registered, they sign up and then open the link.",
+     "3. You both read the same exams on your own: until both of you have finished you see neither the correction nor the other's answers. The session page refreshes by itself.",
+     "4. Comparison: concordant exams are decided; for each discordant exam you reach consensus (positive or negative, with a note) or send it to arbitration. Before the decision, «Images» reopens the exam view-only.",
+     "5. Arbitration: invite a third reader in the same way; they see both readings of the exams sent to arbitration and decide.",
+     "6. Outcome: for each exam the confirmed outcome and who was right, the indicators of the two readers and of the final decision, the discordance rate, the exams sent to arbitration and the cancers seen by only one reader (and how many the final decision recovered).",
+     "Double reading requires a personal account (not the administrator's)."
+    ],
+    "Study exam by exam: at the bottom of the page each exam can be opened on its own, with the correction right after your answer.",
+    "Where the exams come from: cancers from the Chinese Mammography Database (CMMD) and negative exams from the ECOG-ACRIN EA1141 study (dense breasts, no cancer at 12 months), both from The Cancer Imaging Archive under CC BY 4.0. 2D mammography only; images harmonised (pixels, contrast, markers blacked out) so that the outcome cannot be recognised from the machine.",
+    "Guidelines and sources: on the screening page, «Guidelines: SIRM and Italian documents» (ISS-SNLG guidelines, GISMa-SIRM document, Italian guidelines on AI in screening, SIRM density and personalised screening) and the references, including the European guidelines for double reading and BI-RADS v2025 (ACR, 2025) for lexicon and density."
    ]
   },
   {
@@ -348,7 +381,11 @@
    "blocchi": [
     "Quiz Radiologia is conceived and built by Salvatore Paolo Buemi, software engineer (not a physician), with open-source tools and with the help of artificial intelligence. The cases are reviewed by physicians.",
     "The cartoon avatar you see in this Guide, on the home page and in the videos is his; in the videos the voice is synthetic.",
-    "To write to him: info@radio-quiz.it, or on LinkedIn (linkedin.com/in/salvatorepaolobuemi). Reports and suggestions about the platform: “💬 Write to us” at the top of this page."
+    "To write to him: info@radio-quiz.it, or on his LinkedIn profile below. Reports and suggestions about the platform: “💬 Write to us” at the top of this page.",
+    {
+     "link": "https://www.linkedin.com/in/salvatorepaolobuemi/",
+     "testo": "LinkedIn profile of Salvatore Paolo Buemi, Eng. ↗"
+    }
    ]
   },
   {

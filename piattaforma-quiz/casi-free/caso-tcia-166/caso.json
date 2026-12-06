@@ -110,5 +110,171 @@
   "nota": "RX del torace normale"
  },
  "nota_docente": "Caso creato da Claude il 26/11/2026 dalla collezione NIH ChestX-ray14 (00002246_000.png, etichette «No Finding»), convertita da PNG 8 bit 1024×1024 in DICOM DX con strumenti_claude/rx/scrivi_166_171.py; pixel 0.418 mm (spaziatura originale × riduzione). Etichetta NLP «No Finding» (non è un riquadro di radiologo): normalità verificata solo da Claude sull'immagine. [revisione indipendente 26/11/2026] Campi polmonari trasparenti, seni liberi, ili e mediastino regolari, cuore nei limiti: confermata la normalità. NON ancora rivisto dal medico.",
- "checklist": "obbligatoria"
+ "checklist": "obbligatoria",
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Polmoni neri (trasparenti) e simmetrici, senza aree bianche",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Angoli tra diaframma e costole (seni costofrenici) appuntiti e liberi",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Cuore largo meno della metà del torace",
+     "corretta": true,
+     "nota": "Rapporto cardio-toracico < 0,5 in PA.",
+     "sezione": 0
+    },
+    {
+     "testo": "Linea sottile parallela alla parete senza trama polmonare all'esterno",
+     "corretta": false,
+     "nota": "È il segno del pneumotorace: qui non c'è.",
+     "sezione": 0
+    },
+    {
+     "testo": "RX del torace normale",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Polmonite",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Scompenso cardiaco",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Prima di riconoscere il patologico bisogna conoscere il normale. Leggi sempre nello stesso ordine: qualità (proiezione, inspirazione, rotazione), trachea e mediastino, ili, polmoni confrontando destra e sinistra, seni costofrenici e diaframma, cuore (rapporto cardio-toracico < 0,5 in PA), ossa e tessuti molli.",
+   "regola": "Un ordine fisso di lettura evita di dimenticare le zone."
+  },
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Polmoni trasparenti, senza consolidazioni né versamento",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Cuore e mediastino nei limiti",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Pneumotorace apicale",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Nessun reperto acuto: la gestione segue la clinica",
+     "corretta": true,
+     "nota": "Una RX normale non esclude tutto (per esempio embolia polmonare): conta il sospetto clinico.",
+     "sezione": 1
+    },
+    {
+     "testo": "TC del torace di routine per conferma",
+     "corretta": false,
+     "nota": "Non è giustificata senza un sospetto clinico specifico.",
+     "sezione": 1
+    },
+    {
+     "testo": "Ripetere la RX dopo 24 ore",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Saper dire «RX normale» è importante quanto trovare il reperto. Leggi con un ordine fisso e ricorda i limiti: la RX del torace non vede l'embolia polmonare né le polmoniti molto iniziali; se il sospetto clinico resta, l'esame successivo dipende dal quesito.",
+   "regola": "RX normale ≠ paziente sano: decide il quesito clinico."
+  },
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Tecnica e qualità dell'immagine",
+     "domanda": "Che cosa è corretto sull'acquisizione? (anche più di una risposta)"
+    },
+    {
+     "nome": "Dose, protocollo e sicurezza",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Buona inspirazione: circa 9-10 archi costali posteriori sopra il diaframma",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Paziente non ruotato: processi spinosi a metà tra le teste delle clavicole",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Scapole ruotate fuori dai campi polmonari (spalle in avanti, dorso delle mani sui fianchi)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "La proiezione PA ingrandisce il cuore più della AP",
+     "corretta": false,
+     "nota": "È il contrario: in PA il cuore è vicino al rivelatore.",
+     "sezione": 0
+    },
+    {
+     "testo": "Distanza fuoco-rivelatore di circa 180 cm per ridurre l'ingrandimento",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Tecnica ad alto kV (circa 110-125 kV) con griglia o equivalente",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "La RX del torace è un esame in classe di dose I",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "In una donna in età fertile serve sempre il test di gravidanza",
+     "corretta": false,
+     "nota": "Si chiede l'anamnesi; il torace è lontano dall'utero e la dose è minima.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "I criteri di qualità della RX del torace in PA: identificazione e marcatore di lato, campi polmonari interi dagli apici ai seni costofrenici, inspirazione adeguata, nessuna rotazione, scapole fuori dai polmoni. La distanza di 180 cm e la proiezione PA riducono l'ingrandimento del cuore, così il rapporto cardio-toracico è affidabile.",
+   "regola": "Torace PA: inspirazione, rotazione, scapole, campi interi."
+  }
+ }
 }

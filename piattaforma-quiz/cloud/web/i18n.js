@@ -70,6 +70,8 @@ export function trDati(x, prof = 0) {
 
 // ---- casi: coppie IT → EN caricate quando servono
 const CASI = new Map();
+// testo di un caso in inglese (per es. la nota per il docente, che i dati dell'editor lasciano in italiano); null se manca
+export async function testoCaso(id, testo) { if (!EN || !testo) return null; await caricaCaso(id); return TESTI_CASI.get(norm(testo)) ?? null; }
 export function caricaCaso(id) {
   if (!EN || !/^[\w-]{1,80}$/.test(id || '')) return Promise.resolve();
   if (!CASI.has(id)) CASI.set(id, origFetch(`/lingua/casi/${id}.json`).then((r) => (r.ok ? r.json() : {})).then((c) => { for (const [a, b] of Object.entries(c)) if (a && b) { ESATTE.set(norm(a), b); TESTI_CASI.set(norm(a), b); } }).catch(() => {}));

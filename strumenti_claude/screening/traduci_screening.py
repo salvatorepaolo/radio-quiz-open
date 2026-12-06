@@ -31,10 +31,23 @@ T={'mass':"A mass, or an asymmetry seen in both views with no counterpart in the
    'calcification':"Microcalcifications are searched for with zoom and the magnifier: a group of fine calcifications of varying shape and size (pleomorphic), or arranged along a duct, must be recalled.",
    'both':"A mass with microcalcifications within or around it is a finding to recall: calcifications associated with a mass increase suspicion."}
 TIT=json.load(open(L+'_titoli.json'))
+import re
+NOTE=[]
+NOTA_FISSE=[("Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico».","Case created by Claude on 6/12/2026 for the «Breast screening» section."),
+ ("Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare.","Put online at the user's request (6/12/2026) after Claude re-read the images; this is not the teacher's review, which is still to be done."),
+ ("Lesione vista sulle immagini da Claude (sottile).","Lesion seen on the images by Claude (subtle)."),("Lesione vista sulle immagini da Claude.","Lesion seen on the images by Claude."),
+ ("EA1141: tomosintesi di screening BI-RADS 1-2, RM abbreviata BI-RADS 1-2, nessun tumore a 12 mesi. ","EA1141: screening tomosynthesis BI-RADS 1-2, abbreviated MRI BI-RADS 1-2, no cancer at 12 months."),
+ ("Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella.","The two sources have different equipment (CMMD: cancers; EA1141: normals, dense breasts): the look of the images may suggest the outcome; pixel size, contrast and the area outside the breast were harmonised."),
+ ("[6/12 Claude] Lasciato nascosto: nelle 4 proiezioni ci sono grandi opacità ovali in entrambe le mammelle che sembrano protesi; da guardare prima di pubblicarlo.","[6/12 Claude] Left hidden: the 4 views show large oval opacities in both breasts that look like implants; to be checked before publishing."),
+ ("(bozza, DA CONTROLLARE)","(draft, TO BE CHECKED)")]
 QUI=os.path.dirname(os.path.abspath(__file__)); SEGNI={}
 for f_ in ('segni_en.json','segni_en_2.json','revisione_en.json'):
     if os.path.exists(os.path.join(QUI,f_)):
         for k_,v_ in json.load(open(os.path.join(QUI,f_))).items(): SEGNI.setdefault(k_,{}).update(v_)
+SEDI={}
+for v_ in SEGNI.values():
+    for k_,e_ in v_.items():
+        if k_.endswith(' (lettura di Claude, da confermare)'): SEDI[k_[:-len(' (lettura di Claude, da confermare)')].split(': ',1)[1]]=e_[:-len(' (read by Claude, to be confirmed)')].split(': ',1)[1]
 for f in sorted(glob.glob(CF+'caso-scr-*/caso.json')):
     c=json.load(open(f)); x=sel[c['fonte']['soggetto']]; d=dict(F); eta=x['eta']
     d[c['titolo']]=f"Screening: {eta}-year-old woman"; TIT[c['titolo']]=d[c['titolo']]
@@ -55,9 +68,30 @@ for f in sorted(glob.glob(CF+'caso-scr-*/caso.json')):
     if agg: d[sp]=(d.get(sp) if sp in d and sp!=base else d[base])+''.join('\n'+SEGNI[c['id']][k_] for k_ in agg)
     for k_,v_ in SEGNI.get(c['id'],{}).items():
         if not k_.startswith('Lettura delle immagini'): d[k_]=v_
-    testi=[c['titolo'],c['titolo_interno'],c['anamnesi'],c['domanda'],c['spiegazione'],c['regola'],c['esito_clinico']['testo']]+([c['vista']['nota']] if c.get('vista',{}).get('nota') else [])+[z[k] for z in c['sezioni'] for k in ('nome','domanda')]+[o['testo'] for o in c['opzioni']]+[o['nota'] for o in c['opzioni'] if o['nota']]
+        # sede del reperto (esito della sessione): dalla nota della vista «Mammella x: sede (lettura di Claude, da confermare)»
+        if k_.endswith(' (lettura di Claude, da confermare)'):
+            li,si=k_[:-len(' (lettura di Claude, da confermare)')].split(': ',1); le,se=v_[:-len(' (read by Claude, to be confirmed)')].split(': ',1)
+            d[f'{li}, {si}']=f'{le}, {se}'
+    sedi=[l['sede'] for l in c.get('screening',{}).get('lesioni',[]) if l.get('sede') and l['sede'] in d]
+    # nota per il docente (6/12 sera, «potrebbe essere straniero il docente»): si legge in inglese nella revisione delle
+    # bozze e sotto il campo dell'editor (il campo resta in italiano: è il testo che si salva)
+    nd=c.get('nota_docente','')
+    if nd:
+        en=nd
+        for it_,en_ in NOTA_FISSE: en=en.replace(it_,en_)
+        en=re.sub(r"Tabella clinica CMMD: tumore ([LR]), (\w+)(, [^;]+)?; nessuna lesione nell'altra mammella\.",lambda m:f"CMMD clinical table: cancer {m[1]}, {m[2]}{m[3] or ''}; no lesion in the other breast.",en)
+        en=re.sub(r"Fonte (CMMD|EA1141) ",r"Source \1 ",en)
+        def segno(m):
+            v,sd=m[1],m[2]; return f"[Claude mark 6/12] Finding marked on the {v}; location: {SEDI.get(sd,sd)}. To be confirmed."
+        en=re.sub(r"\[segno Claude 6/12\] Reperto segnato nella (\w+); sede: (.+?)\. Da confermare\.",segno,en)
+        for k_,v_ in SEGNI.get(c['id'],{}).items():
+            if k_.startswith('Lettura delle immagini (Claude, revisione)'): en=en.replace(k_,v_)
+        en=en.replace('[revisione Claude 6/12 sera]','[Claude review 6/12 evening]')
+        d[nd]=en; NOTE.append((c['id'],en))
+    testi=[c['titolo'],c['titolo_interno'],c['anamnesi'],c['domanda'],c['spiegazione'],c['regola'],c['esito_clinico']['testo']]+([c['vista']['nota']] if c.get('vista',{}).get('nota') else [])+sedi+([nd] if nd else [])+[z[k] for z in c['sezioni'] for k in ('nome','domanda')]+[o['testo'] for o in c['opzioni']]+[o['nota'] for o in c['opzioni'] if o['nota']]
     manca=[t for t in testi if t not in d]; assert not manca,(f,manca)
     json.dump({k:d[k] for k in dict.fromkeys(testi)},open(L+c['id']+'.json','w'),ensure_ascii=False)
 s=json.dumps(TIT,ensure_ascii=False); open(L+'_titoli.json','w').write(s)
+json.dump(NOTE,open(QUI+'/note_en_controllo.json','w'),ensure_ascii=False,indent=1)
 print('ok')
 # 6/12: frasi dei segni (segni_4viste.py): da riapplicare dopo una rigenerazione con lo snippet in LEGGIMI.md

@@ -111,5 +111,57 @@
   "panX": 0,
   "panY": 0,
   "nota": "Captazione fisiologica del miocardio del ventricolo sinistro"
+ },
+ "livelli": {
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Fasi e protocollo",
+     "domanda": "Che cosa è corretto sul protocollo? (anche più di una risposta)"
+    },
+    {
+     "nome": "Preparazione, sicurezza e dose",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Acquisizione circa 60 minuti dopo l'iniezione di FDG",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il paziente svuota la vescica prima dell'acquisizione",
+     "corretta": true,
+     "nota": "Riduce l'attività vescicale che copre la pelvi.",
+     "sezione": 0
+    },
+    {
+     "testo": "La TC della PET-TC serve anche per la correzione dell'attenuazione",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Digiuno di almeno 4-6 ore e controllo della glicemia prima dell'iniezione",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Durante l'attesa il paziente sta a riposo, al caldo, senza parlare né muoversi molto",
+     "corretta": true,
+     "nota": "Riduce la captazione muscolare e del grasso bruno.",
+     "sezione": 1
+    },
+    {
+     "testo": "Dopo l'esame il paziente non è una sorgente di radiazioni",
+     "corretta": false,
+     "nota": "Per alcune ore va limitato il contatto ravvicinato con bambini e donne in gravidanza.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "La qualità della PET con FDG dipende dalla preparazione (digiuno, glicemia, riposo al caldo), dal tempo di attesa standard (circa 60 minuti) e dallo svuotamento della vescica. L'attività somministrata (in MBq) si riporta nel referto; le linee guida EANM indicano attività e tempi.",
+   "regola": "PET FDG: digiuno, glicemia, riposo, 60 minuti."
+  }
  }
 }

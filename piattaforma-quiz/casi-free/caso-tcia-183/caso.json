@@ -154,5 +154,56 @@
   "dispositivi": "",
   "gravidanza": ""
  },
- "nota_docente": "CASO SIMULATO creato da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1194 (Zenodo 10047292, CC BY 4.0; meta.csv: uomo di 18 anni, «ct head», GE LightSpeed VCT, patologia «unclear»: alla lettura nessuna emorragia né lesione evidente), 147 fette a 1,5 mm, rumore circa 7 HU (più granulosa della TC del 177). Simulazione (strumenti_claude/sim/encefalo_basi/simula_esa.py): frazione di liquor per voxel dalla densità; il sangue (64 HU ± 3, rumore originale) parte dalla cisterna soprasellare e si espande lungo il liquor connesso (distanza geodetica): pieno entro 45 mm, poi cala fino a 100 mm; ventricoli esclusi con scatole fissate guardando le immagini. Risultato: circa 34 mL di sangue equivalente, immagini 56-93; cisterne della base e silviane prossimali, interemisferica e convessità quasi pulite. Limiti: niente aneurisma visibile (serve l'angio-TC, che non c'è), sangue nelle silviane meno abbondante che in molti casi reali, encefalo giovane con spazi liquorali piccoli. NON ancora rivisto dal medico."
+ "nota_docente": "CASO SIMULATO creato da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1194 (Zenodo 10047292, CC BY 4.0; meta.csv: uomo di 18 anni, «ct head», GE LightSpeed VCT, patologia «unclear»: alla lettura nessuna emorragia né lesione evidente), 147 fette a 1,5 mm, rumore circa 7 HU (più granulosa della TC del 177). Simulazione (strumenti_claude/sim/encefalo_basi/simula_esa.py): frazione di liquor per voxel dalla densità; il sangue (64 HU ± 3, rumore originale) parte dalla cisterna soprasellare e si espande lungo il liquor connesso (distanza geodetica): pieno entro 45 mm, poi cala fino a 100 mm; ventricoli esclusi con scatole fissate guardando le immagini. Risultato: circa 34 mL di sangue equivalente, immagini 56-93; cisterne della base e silviane prossimali, interemisferica e convessità quasi pulite. Limiti: niente aneurisma visibile (serve l'angio-TC, che non c'è), sangue nelle silviane meno abbondante che in molti casi reali, encefalo giovane con spazi liquorali piccoli. NON ancora rivisto dal medico.",
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Sangue nelle cisterne della base (cisterna soprasellare «a stella» bianca)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Ventricoli non dilatati per ora",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "TC normale",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Emorragia subaracnoidea: angio-TC per cercare l'aneurisma e neurochirurgo subito",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Rachicentesi prima di qualsiasi altro esame",
+     "corretta": false,
+     "nota": "Con la TC positiva non serve.",
+     "sezione": 1
+    },
+    {
+     "testo": "Analgesico e dimissione",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Caso simulato. La cefalea «a rombo di tuono» è un'emorragia subaracnoidea fino a prova contraria. Entro 6 ore la TC senza contrasto è molto sensibile; se è negativa ma il sospetto resta, si valuta la rachicentesi. Con il sangue nelle cisterne si cerca l'aneurisma con l'angio-TC.",
+   "regola": "Cefalea a rombo di tuono → TC subito."
+  }
+ }
 }

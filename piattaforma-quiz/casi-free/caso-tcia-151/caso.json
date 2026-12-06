@@ -116,5 +116,115 @@
   "panY": 0,
   "nota": "T2 sagittale mediana: disco L4-L5 scuro e basso, con ernia posteriore"
  },
- "nota_docente": "Caso creato da Claude il 22/11/2026 dalla collezione SPIDER (Zenodo 10159290, CC BY 4.0), convertita da MHA in DICOM con strumenti_claude/spider/spider2dcm.py (orientamento dalla matrice di direzione, pixel invariati); testi da strumenti_claude/spider/scrivi_151_155.py. Livelli contati dal sacro (le etichette della collezione sono posizionali: disco 1 = sotto la vertebra lombare più bassa). Reperti controllati sulle immagini con le maschere della collezione sovrapposte. NON ancora rivisto dal medico. Paziente SPIDER 12 (M, Siemens 1,5 T); la serie T1 e la T2 avevano origini destra-sinistra fuori scala nella collezione: ricentrate."
+ "nota_docente": "Caso creato da Claude il 22/11/2026 dalla collezione SPIDER (Zenodo 10159290, CC BY 4.0), convertita da MHA in DICOM con strumenti_claude/spider/spider2dcm.py (orientamento dalla matrice di direzione, pixel invariati); testi da strumenti_claude/spider/scrivi_151_155.py. Livelli contati dal sacro (le etichette della collezione sono posizionali: disco 1 = sotto la vertebra lombare più bassa). Reperti controllati sulle immagini con le maschere della collezione sovrapposte. NON ancora rivisto dal medico. Paziente SPIDER 12 (M, Siemens 1,5 T); la serie T1 e la T2 avevano origini destra-sinistra fuori scala nella collezione: ricentrate.",
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Un disco è più scuro degli altri nelle immagini T2 e più basso",
+     "corretta": true,
+     "nota": "Il disco perde acqua.",
+     "sezione": 0
+    },
+    {
+     "testo": "Il disco sporge indietro verso il canale vertebrale",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il disco malato è L4-L5 (contando dal sacro verso l'alto)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Frattura di un corpo vertebrale",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Ernia discale L4-L5",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Rachide lombare normale",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Metastasi vertebrali",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "In RM T2 l'acqua è chiara: un disco sano ha il nucleo chiaro, un disco degenerato diventa scuro e più basso. L'ernia è materiale del disco che esce oltre il margine posteriore. Per sapere il livello si contano i dischi partendo dal sacro.",
+   "regola": "In T2 l'acqua è chiara."
+  },
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Tecnica e qualità dell'immagine",
+     "domanda": "Che cosa è corretto sull'acquisizione? (anche più di una risposta)"
+    },
+    {
+     "nome": "Dose, protocollo e sicurezza",
+     "domanda": "Che cosa è corretto? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "In T2 il liquor e il nucleo del disco sano sono chiari",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "In T1 il liquor è scuro e il grasso è chiaro",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il protocollo minimo lombare comprende sagittali T1 e T2 e assiali T2 sui dischi",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Le sequenze STIR sopprimono il segnale dell'acqua",
+     "corretta": false,
+     "nota": "Sopprimono il grasso e mettono in evidenza l'edema.",
+     "sezione": 0
+    },
+    {
+     "testo": "Prima dell'esame si verificano pacemaker, impianti, corpi estranei metallici e claustrofobia",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Per un'ernia discale non operata il mezzo di contrasto non serve di routine",
+     "corretta": true,
+     "nota": "Serve nel rachide operato o nel sospetto di infezione o tumore.",
+     "sezione": 1
+    },
+    {
+     "testo": "La RM espone il paziente a radiazioni ionizzanti",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "In RM la sicurezza viene prima di tutto: il questionario e il controllo di dispositivi e metalli sono obbligatori. Il protocollo si adatta al quesito: per la lombalgia con radicolopatia bastano T1 e T2 sagittali e T2 assiali; STIR o T2 con soppressione del grasso per l'edema.",
+   "regola": "RM: prima la sicurezza, poi il protocollo."
+  }
+ }
 }

@@ -119,5 +119,108 @@
  "nota_docente": "Controllato il 25/10/2026: frattura verificata sull'immagine. Caso nuovo 25/10/2026 (Claude). FracAtlas IMG0002337.jpg (hip, fractured, 1 frattura, nessun mezzo di sintesi), convertita da JPG 8 bit in DICOM DX senza pixel spacing (la fonte non lo dà: niente misure in mm). Nessun testo nell'immagine. Età, sesso e lato non forniti dalla fonte. Lettura di Claude: frattura scomposta del femore prossimale, verosimilmente del collo, con risalita del femore; da confermare se collo o regione trocanterica. [revisione indipendente 25/10/2026] Testa femorale nell'acetabolo sul lato sinistro dell'immagine, collo non riconoscibile, femore risalito con grande trocantere sopra il livello della testa: frattura scomposta del femore prossimale, verosimilmente del collo (non si può distinguere con certezza dalla regione basicervicale in una sola AP; i margini del moncone appaiono piuttosto arrotondati, quindi una lesione non recente non è esclusa dalla sola immagine). Anca controlaterale nella norma, nessun testo nell'immagine. Le opzioni parlano correttamente solo di «femore prossimale». Correzione: «trauma» invece di «caduta» in titolo e anamnesi (la dinamica non è nota).",
  "id": "caso-tcia-098",
  "visibile": true,
- "prova": true
+ "prova": true,
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Frattura scomposta del femore prossimale con risalita del femore",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Testa femorale nell'acetabolo",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Bacino normale",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Ricovero ortopedico e intervento il prima possibile (entro 24-48 ore), analgesia e prevenzione delle complicanze",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Trattamento conservativo a domicilio",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "RM prima di decidere",
+     "corretta": false,
+     "nota": "La RM serve se la frattura non si vede in RX ma il sospetto resta.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Dolore all'anca e impossibilità a caricare dopo una caduta: RX del bacino e dell'anca. La frattura del femore prossimale nell'anziano va operata presto: il ritardo aumenta complicanze e mortalità. Se la RX è negativa e il sospetto resta, la RM trova le fratture composte.",
+   "regola": "Frattura di femore nell'anziano: chirurgia entro 48 ore."
+  },
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Che cosa non va nell'acquisizione",
+     "domanda": "Quali difetti o mancanze ci sono? (anche più di uno)"
+    },
+    {
+     "nome": "Come si rimedia",
+     "domanda": "Che cosa fai? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Manca il marcatore di lato: non si può dire con certezza quale anca è fratturata",
+     "corretta": true,
+     "nota": "Il lato va indicato al momento dell'esposizione.",
+     "sezione": 0
+    },
+    {
+     "testo": "Per una frattura del femore prossimale il bacino in AP da solo non basta",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "L'esposizione è sbagliata: l'immagine non è leggibile",
+     "corretta": false,
+     "nota": "La frattura si vede bene.",
+     "sezione": 0
+    },
+    {
+     "testo": "Completare con una proiezione laterale dell'anca (per esempio assiale a raggio orizzontale), senza ruotare l'arto",
+     "corretta": true,
+     "nota": "Nel sospetto di frattura l'arto non si mobilizza.",
+     "sezione": 1
+    },
+    {
+     "testo": "Ruotare internamente l'arto con forza per allungare il collo femorale",
+     "corretta": false,
+     "nota": "Con una frattura scomposta è doloroso e dannoso.",
+     "sezione": 1
+    },
+    {
+     "testo": "Indicare sempre il lato con il marcatore sul rivelatore, non solo a posteriori nel software",
+     "corretta": true,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Il marcatore di lato è un requisito dell'esame: senza, l'immagine può essere letta specchiata e la frattura attribuita al lato sbagliato, con rischi gravi per l'intervento. Nel trauma dell'anca il bacino in AP si completa con la proiezione laterale dell'anca, eseguita senza mobilizzare l'arto.",
+   "regola": "Niente marcatore di lato, niente esame completo."
+  }
+ },
+ "acquisizione": true
 }

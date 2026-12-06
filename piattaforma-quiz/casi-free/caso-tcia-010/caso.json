@@ -149,5 +149,57 @@
   ],
   "parole": [],
   "motivo": "Polmonite da COVID-19 in un paziente già ricoverato con febbre e dispnea: il quadro è quello cercato e si comunica con il referto; si avvisa a voce solo se compaiono complicanze inattese (pneumotorace, embolia)."
- }
+ },
+ "livelli": {
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Che cosa non va nell'acquisizione",
+     "domanda": "Quali difetti o mancanze ci sono? (anche più di uno)"
+    },
+    {
+     "nome": "Come si rimedia",
+     "domanda": "Che cosa fai? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Un dispositivo esterno di monitoraggio è sovrapposto all'emitorace destro",
+     "corretta": true,
+     "nota": "Può nascondere o simulare reperti.",
+     "sezione": 0
+    },
+    {
+     "testo": "È una RX AP a letto: il cuore appare più grande e il rapporto cardio-toracico non è affidabile",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "I fili di sternotomia sono un errore di acquisizione",
+     "corretta": false,
+     "nota": "Sono interni: si descrivono, non si tolgono.",
+     "sezione": 0
+    },
+    {
+     "testo": "Spostare fuori dal campo cavi ed elettrodi esterni quando è possibile, senza staccare ciò che serve al paziente",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Indicare sull'immagine «AP a letto» e la posizione (seduto o supino)",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Nel paziente infettivo: dispositivi di protezione, rivelatore in una busta e sanificazione dopo l'esame",
+     "corretta": true,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "La RX a letto è spesso indispensabile, ma ha limiti: proiezione AP, ingrandimento del cuore, inspirazione ridotta e oggetti esterni sovrapposti. Il tecnico riduce gli oggetti nel campo, indica proiezione e posizione e, nel paziente infettivo, applica le precauzioni per sé e per i pazienti successivi.",
+   "regola": "A letto: togli ciò che puoi dal campo e scrivi AP e posizione."
+  }
+ },
+ "acquisizione": true
 }

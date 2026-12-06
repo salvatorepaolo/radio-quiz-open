@@ -119,5 +119,55 @@
  },
  "nota_docente": "Caso creato da Claude il 26/11/2026 dalla collezione NIH ChestX-ray14 (00000661_000.png, etichette «Cardiomegaly»), convertita da PNG 8 bit 1024×1024 in DICOM DX con strumenti_claude/rx/scrivi_166_171.py; pixel 0.383 mm (spaziatura originale × riduzione). [revisione indipendente 26/11/2026] Cuore grande confermato; trovati fili di sternotomia e clip chirurgiche (pregresso intervento cardiochirurgico), aggiunti come reperto. NON ancora rivisto dal medico.",
  "localizza": true,
- "checklist": "obbligatoria"
+ "checklist": "obbligatoria",
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Ombra cardiaca ingrandita (rapporto cardio-toracico > 0,5 in PA)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Fili di sternotomia: pregresso intervento cardiochirurgico",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Edema alveolare bilaterale «ad ali di farfalla»",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Ecocardiogramma per capire la causa (camere dilatate, ipertrofia, versamento pericardico)",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "TC del torace con mezzo di contrasto",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Nessun accertamento: è sempre un reperto di poco conto",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Il rapporto cardio-toracico vale solo in PA e in buona inspirazione: in AP o da sdraiati il cuore sembra più grande. La RX non distingue dilatazione, ipertrofia e versamento pericardico: per questo serve l'ecocardiogramma.",
+   "regola": "Cuore grande in RX → ecocardiogramma."
+  }
+ }
 }

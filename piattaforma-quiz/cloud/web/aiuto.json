@@ -267,7 +267,8 @@
    "per": "tutti",
    "blocchi": [
     [
-     "Profili: medici, tecnici di radiologia (TSRM), infermieri e pronto soccorso. Ognuno vede i percorsi del suo profilo, scelto con «Chi sei» nel profilo; ogni percorso ha un livello e i suoi obiettivi. Docenti e amministratori vedono tutti i percorsi e possono filtrarli per profilo.",
+     "Profili: radiologi e specializzandi, medici non radiologi (Pronto soccorso, medicina generale, altre specialità), studenti di medicina, tecnici di radiologia (TSRM), infermieri e pronto soccorso. Ognuno vede per primi i percorsi del suo profilo («🎯 Per te» nella pagina dei casi), scelto con «Chi sei» nel profilo; ogni percorso ha un livello e i suoi obiettivi. Docenti e amministratori vedono tutti i percorsi e possono filtrarli per profilo.",
+     "Domande per profilo: alcuni casi hanno, oltre alle domande da radiologo, domande per gli studenti di medicina (che cosa vedi, di che cosa si tratta), per i medici non radiologi (che cosa vedi, che cosa fai adesso, quale esame chiedi) e per i TSRM (tecnica, qualità dell'immagine, protocollo e dose). Si aprono da sole secondo il profilo e il percorso; nel caso, «Domande» permette di passare alle altre, comprese quelle complete da radiologo. Nell'elenco il filtro delle difficoltà (Base, Intermedio, Specialistico) trova anche i casi con le domande per ogni profilo.",
      "Percorsi per i TSRM: qualità dell'immagine in TC con i fantocci, radiologia tradizionale, mammografia, scelta del protocollo. Per infermieri e pronto soccorso: dispositivi alla RX del torace, urgenze da riconoscere.",
      "Acquisizioni sbagliate (TSRM e radiologi): esami da ripetere o correggere per posizionamento, centratura, movimento, artefatti o protocollo.",
      "I mancati del reparto: casi nati da errori reali, anonimizzati, con la lezione da trarne dopo la risposta.",
@@ -291,6 +292,38 @@
      "Nell'editor del caso: «Caso da un errore reale» con la lezione, «Acquisizione sbagliata» e le schede di teoria collegate.",
      "Turni di guardia e liste di lavoro: in Analisi → Referti, per ogni referto scegli la discrepanza (nessuna, minore, maggiore) insieme al voto e al commento; in Analisi → Esami la tabella «Turni di guardia simulati» conta per ogni turno le discrepanze maggiori, minori e i referti ancora da rivedere."
     ]
+   ]
+  },
+  {
+   "id": "screening",
+   "titolo": "Screening mammografico e doppia lettura",
+   "per": "tutti",
+   "blocchi": [
+    "Il pulsante con le due mammelle, nella barra in alto, apre la sezione «Screening». Si leggono mammografie bilaterali come al primo livello di un programma di screening italiano (in genere donne di 50-69 anni, ogni due anni). Ogni esame ha 4 proiezioni (RCC, LCC, RMLO, LMLO) appese a specchio, con la parete toracica al centro e i capezzoli alla stessa altezza; su uno schermo stretto le CC stanno sopra e le MLO sotto. Al primo livello non si scrive il referto e non si dà la categoria BI-RADS: si decide solo se richiamare la donna per gli approfondimenti di secondo livello.",
+    "Come si risponde a ogni esame:",
+    [
+     "Esito: positivo (richiamo), negativo (nuovo invito al round successivo) o incerto. «Incerto» conta come richiamo: nei programmi un esame dubbio va al consenso o a un terzo lettore, quindi va usato poco.",
+     "Mammella: destra, sinistra, entrambe o nessuna (esame negativo).",
+     "Reperto: massa o asimmetria, microcalcificazioni, massa con microcalcificazioni, distorsione architetturale, oppure nessun reperto.",
+     "Checklist di lettura dello screening: qualità delle proiezioni, densità (categorie ACR A-D del BI-RADS v2025), confronto destra-sinistra, masse, calcificazioni, distorsioni, zone cieche, cute e cavo ascellare.",
+     "Per le microcalcificazioni: lo zoom resta centrato sul puntatore (Ctrl + rotellina, strumento Z o rotellina premuta e trascinata) e la lente ingrandisce il punto sotto il mouse; nelle proiezioni affiancate lo zoom segue il punto corrispondente dell'altra mammella."
+    ],
+    "Sessione di lettura: scegli quanti esami (fino a tutti) e quanti minuti per esame, poi «Inizia la sessione». Gli esami sono scelti a caso; durante la sessione non vedi la correzione e scale, calcolatori e IA sono spenti, come in un esame. Alla fine trovi sensibilità (tumori richiamati), specificità (mammelle sane non richiamate), tasso di richiamo e valore predittivo positivo, poi la correzione esame per esame con il reperto segnato sulle immagini. Le sessioni restano nello storico della pagina (su questo browser).",
+    "Confronto con gli altri lettori: nell'esito della sessione, accanto ai tuoi indicatori, c'è la media di tutti gli altri iscritti sugli stessi esami (prima lettura di ognuno; servono almeno 3 letture per esame) e il percentile tra i lettori che hanno letto almeno 10 esami. È lo stesso principio dei test di lettura per i radiologi dello screening (per esempio PERFORMS nel Regno Unito) e degli indicatori di audit.",
+    "Attenzione: gli esami sono arricchiti di tumori rispetto allo screening reale, dove se ne trovano pochi ogni mille donne. Il tasso di richiamo di una sessione quindi non si confronta direttamente con gli standard GISMa (accettabile sotto il 7% ai primi esami e sotto il 5% ai successivi).",
+    "Doppia lettura con un collega (nella stessa pagina):",
+    [
+     "1. Scegli il numero di esami (5-40) e i minuti per esame e premi «Crea e invita un collega».",
+     "2. Invita il collega: scrivi la sua email (deve essere iscritto alla piattaforma) oppure copia il link e mandaglielo; se non è iscritto, si iscrive e poi apre il link.",
+     "3. Leggete gli stessi esami ognuno per conto suo: finché tutti e due non avete finito non vedete né la correzione né le risposte dell'altro. La pagina della sessione si aggiorna da sola.",
+     "4. Confronto: gli esami concordi sono decisi; su ogni esame discordante trovate il consenso (positivo o negativo, con una nota) oppure lo mandate all'arbitrato. Prima della decisione, «Immagini» riapre l'esame in sola visione.",
+     "5. Arbitrato: invitate un terzo lettore allo stesso modo; vede le due letture degli esami mandati all'arbitrato e decide.",
+     "6. Esito: per ogni esame l'esito confermato e chi aveva ragione, gli indicatori dei due lettori e della decisione finale, il tasso di discordanza, gli esami all'arbitrato e i tumori visti da un solo lettore (e quanti ne ha recuperati la decisione finale).",
+     "La doppia lettura si fa con un account personale (non con quello dell'amministratore)."
+    ],
+    "Studia esame per esame: in fondo alla pagina ogni esame si può aprire da solo, con la correzione subito dopo la risposta.",
+    "Da dove vengono gli esami: tumori dal Chinese Mammography Database (CMMD) ed esami negativi dallo studio ECOG-ACRIN EA1141 (mammelle dense, nessun tumore a 12 mesi), entrambi da The Cancer Imaging Archive con licenza CC BY 4.0. Solo mammografia 2D; immagini uniformate (pixel, contrasto, marcatori anneriti) perché l'esito non si riconosca dall'apparecchio.",
+    "Linee guida e fonti: nella pagina dello screening, «Linee guida: SIRM e documenti italiani» (linee guida ISS-SNLG, documento GISMa-SIRM, linee guida italiane sull'IA nello screening, densità e screening personalizzato SIRM) e i riferimenti bibliografici, tra cui le linee guida europee per la doppia lettura e il BI-RADS v2025 (ACR, 2025) per lessico e densità."
    ]
   },
   {
@@ -348,7 +381,11 @@
    "blocchi": [
     "Quiz Radiologia è ideato e realizzato dall'Ing. Salvatore Paolo Buemi, ingegnere informatico (non è un medico), con strumenti open source e con il supporto dell'intelligenza artificiale. I casi sono rivisti da medici.",
     "L'avatar a cartone che vedi nella Guida, nella pagina iniziale e nei video è il suo; nei video la voce è sintetica.",
-    "Per scrivergli: info@radio-quiz.it, oppure su LinkedIn (linkedin.com/in/salvatorepaolobuemi). Segnalazioni e suggerimenti sulla piattaforma: «💬 Scrivici» in cima a questa pagina."
+    "Per scrivergli: info@radio-quiz.it, oppure sul suo profilo LinkedIn qui sotto. Segnalazioni e suggerimenti sulla piattaforma: «💬 Scrivici» in cima a questa pagina.",
+    {
+     "link": "https://www.linkedin.com/in/salvatorepaolobuemi/",
+     "testo": "Profilo LinkedIn dell'Ing. Salvatore Paolo Buemi ↗"
+    }
    ]
   },
   {

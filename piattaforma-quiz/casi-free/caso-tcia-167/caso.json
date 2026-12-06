@@ -116,5 +116,109 @@
  },
  "nota_docente": "Caso creato da Claude il 26/11/2026 dalla collezione NIH ChestX-ray14 (00023058_004.png, etichette «Effusion»), convertita da PNG 8 bit 1024×1024 in DICOM DX con strumenti_claude/rx/scrivi_166_171.py; pixel 0.383 mm (spaziatura originale × riduzione). [revisione indipendente 26/11/2026] Opacità basale destra con menisco laterale e seno obliterato; base sinistra libera. Confermato. NON ancora rivisto dal medico.",
  "localizza": true,
- "checklist": "obbligatoria"
+ "checklist": "obbligatoria",
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Base destra bianca e omogenea",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Margine superiore curvo, più alto verso la parete (menisco)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Seno costofrenico destro non più visibile",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Aria con livello liquido sotto il diaframma",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Versamento pleurico destro",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Pneumotorace destro",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Atelettasia del lobo superiore destro",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Il liquido nella pleura scende in basso: in piedi riempie prima i seni costofrenici e forma un menisco, un margine concavo più alto lungo la parete. Una polmonite invece ha margini irregolari e non segue la gravità. L'ecografia conferma il liquido e ne stima la quantità.",
+   "regola": "Seno costofrenico cancellato + menisco = versamento."
+  },
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Opacità della base destra con menisco",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Seno costofrenico destro obliterato",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Mediastino spostato verso destra",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Ecografia del torace per quantificare il versamento, cercarne la causa e guidare la toracentesi",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Drenaggio toracico subito, senza altri esami",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Nessun altro accertamento",
+     "corretta": false,
+     "nota": "Un versamento va spiegato (scompenso, infezione, neoplasia...).",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Il versamento pleurico ha sempre una causa da cercare. L'ecografia al letto è rapida, senza radiazioni, distingue liquido e consolidazione, stima la quantità, mostra setti e guida la toracentesi; l'analisi del liquido (criteri di Light) distingue trasudato ed essudato.",
+   "regola": "Versamento: ecografia, poi la causa."
+  }
+ }
 }

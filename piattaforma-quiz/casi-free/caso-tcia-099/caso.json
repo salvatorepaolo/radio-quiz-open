@@ -115,5 +115,98 @@
  },
  "nota_docente": "Controllato il 25/10/2026: frattura verificata sull'immagine. Caso nuovo 25/10/2026 (Claude). FracAtlas IMG0002302.jpg (shoulder, fractured, 1 frattura), convertita da JPG 8 bit in DICOM DX senza pixel spacing. ANNERITI prima della conversione la scritta «Shoulder J.B/V» (forse iniziali) e il logo della clinica (riquadri 1170-1505 × 535-612 e 1512-1722 × 392-598 px); lasciato il marcatore «L». Lettura di Claude: frattura della grande tuberosità con frammento laterale; da confermare se si estende al collo chirurgico. [revisione indipendente 25/10/2026] Frattura dell'omero prossimale con frammento della grande tuberosità spostato lateralmente; possibile estensione al collo chirurgico (non valutabile con certezza in una sola AP, coerente con la richiesta di seconda proiezione); testa nella glena, clavicola e acromion-claveare regolari; marcatore L coerente; scritta e logo anneriti, nessun dato personale visibile. Correzione: titolo «dopo un trauma».",
  "id": "caso-tcia-099",
- "visibile": true
+ "visibile": true,
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Frattura dell'omero prossimale (grande tuberosità)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Una sola proiezione: la lussazione non si esclude",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Seconda proiezione (ascellare o a Y) per spostamento e lussazione, poi ortopedico",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Riduzione della spalla senza altre immagini",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Solo antidolorifico",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Con una sola AP non si esclude una lussazione, soprattutto posteriore. La proiezione ascellare o a Y mostra il rapporto tra testa e glena e lo spostamento dei frammenti, che decidono il trattamento.",
+   "regola": "Spalla: sempre due proiezioni ortogonali."
+  },
+  "tsrm": {
+   "domanda": "Valuta l'esame dal punto di vista dell'acquisizione: tecnica, qualità, protocollo e dose.",
+   "sezioni": [
+    {
+     "nome": "Che cosa non va nell'acquisizione",
+     "domanda": "Quali difetti o mancanze ci sono? (anche più di uno)"
+    },
+    {
+     "nome": "Come si rimedia",
+     "domanda": "Che cosa fai? (anche più di una risposta)"
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "C'è una sola proiezione AP della spalla",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Con una sola AP non si esclude una lussazione, soprattutto posteriore",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il campo è troppo piccolo per vedere la testa omerale",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Aggiungere la proiezione laterale di scapola (a Y) o ascellare, secondo quanto il paziente riesce a muovere il braccio",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Nel trauma acuto, preferire la Y, che non richiede di abdurre il braccio",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Chiedere al paziente di sollevare il braccio sopra la testa",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Nella spalla traumatica servono due proiezioni ortogonali: AP e laterale di scapola (Y) o ascellare. La Y si esegue senza muovere il braccio ed è la più adatta nel dolore acuto; mostra il rapporto tra testa omerale e glena.",
+   "regola": "Spalla traumatica: AP + Y."
+  }
+ },
+ "acquisizione": true
 }

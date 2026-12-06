@@ -145,5 +145,56 @@
   "dispositivi": "",
   "gravidanza": ""
  },
- "nota_docente": "CASO SIMULATO creato da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s0103 (la stessa TC del caso 177, CC BY 4.0), 178×178×117 a 1,5 mm. Simulazione (strumenti_claude/sim/ischemia/simula.py): territori JHU «ACM frontale sin» (solo il 40% anteriore dell'emisfero) e «ACM insulare sin» portati sulla TC dall'atlante del visualizzatore; esclusi nuclei della base e capsula interna (oltre 28 mm dalla linea mediana a quel livello); corteccia -11 HU e bianca -4 HU circa (media 36,5 → 27 HU), solchi +10 HU, bordi sfumati e irregolari, rumore originale conservato; 53 mL. ASPECTS voluto: insula, M1, M4 = 7 (il confine M4/M5 è approssimativo). La conclusione su angio-TC e trombectomia segue le linee guida (ultimo visto bene a 9,5 ore). NON ancora rivisto dal medico."
+ "nota_docente": "CASO SIMULATO creato da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s0103 (la stessa TC del caso 177, CC BY 4.0), 178×178×117 a 1,5 mm. Simulazione (strumenti_claude/sim/ischemia/simula.py): territori JHU «ACM frontale sin» (solo il 40% anteriore dell'emisfero) e «ACM insulare sin» portati sulla TC dall'atlante del visualizzatore; esclusi nuclei della base e capsula interna (oltre 28 mm dalla linea mediana a quel livello); corteccia -11 HU e bianca -4 HU circa (media 36,5 → 27 HU), solchi +10 HU, bordi sfumati e irregolari, rumore originale conservato; 53 mL. ASPECTS voluto: insula, M1, M4 = 7 (il confine M4/M5 è approssimativo). La conclusione su angio-TC e trombectomia segue le linee guida (ultimo visto bene a 9,5 ore). NON ancora rivisto dal medico.",
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Perdita della differenziazione grigia-bianca nell'insula e nell'opercolo sinistri",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Nessuna emorragia",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Ematoma subdurale",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Angio-TC subito per cercare l'occlusione di un grosso vaso e valutare la trombectomia",
+     "corretta": true,
+     "nota": "Nell'ictus al risveglio conta l'ultima volta visto bene.",
+     "sezione": 1
+    },
+    {
+     "testo": "Ripetere la TC dopo 24 ore",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Solo antiaggregante e osservazione",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Caso simulato. La TC senza contrasto mostra i segni precoci dell'ischemia (nastro insulare che scompare, corteccia ipodensa) e l'ASPECTS ne misura l'estensione. Con un deficit importante si fa subito l'angio-TC: l'occlusione di un grosso vaso può essere trattata con la trombectomia anche oltre le prime ore in pazienti selezionati.",
+   "regola": "Ischemia senza sangue → angio-TC per la trombectomia."
+  }
+ }
 }

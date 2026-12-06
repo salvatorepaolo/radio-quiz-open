@@ -624,7 +624,7 @@
     <div id="filtro-metodica" class="schede" role="tablist" aria-label="Metodica"></div>
     <span class="spacer"></span>
     <select id="filtro-diff" class="compatto" title="Difficoltà: calcolata dalle risposte degli iscritti quando ce ne sono almeno 5, altrimenti indicata dal docente">
-      <option value="">Tutte le difficoltà</option><option>Base</option><option>Intermedio</option><option>Avanzato</option></select>
+      <option value="">Tutte le difficoltà</option><option>Base</option><option>Intermedio</option><option value="Avanzato">Specialistico</option><option value="liv:studente">Con domande per studenti</option><option value="liv:clinico">Con domande per medici non radiologi</option><option value="liv:tsrm">Con domande per TSRM</option></select>
   </div>
   <div id="lista-casi"></div>
   <a id="btn-nuovo" class="nuovo-caso-card" href="#/nuovo" hidden><span class="nc-piu">＋</span><span><b>Nuovo caso</b><small>Carica le immagini anonimizzate e scrivi domande e risposte: resta in bozza fino alla revisione</small></span></a>
@@ -988,6 +988,7 @@
     <div class="fonte-img fonte-alto small" id="q-fonte" hidden></div>
     <div id="q-revisione" class="q-revisione" hidden></div>
     <div class="q-modo" role="group" aria-label="Modo di risposta"><button type="button" id="q-modo-scelte" class="on" title="Rispondi scegliendo tra le opzioni, distretto per distretto">☑ Risposte a scelta</button><button type="button" id="q-modo-referto" title="Scrivi il referto come in reparto, senza vedere le opzioni: dopo la conferma il confronto con il referto atteso">✍ Solo referto</button></div>
+    <div id="q-livello" class="q-livello small" hidden></div>
     <h3 id="q-domanda"></h3>
     <p id="q-scale" class="q-scale" hidden></p>
     <p class="muted small" id="q-piu">Più risposte possono essere corrette.</p>

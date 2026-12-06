@@ -129,5 +129,55 @@
   "url": "https://doi.org/10.17632/rscbjbr9sj.2",
   "citazione": "Kermany D., Zhang K., Goldbaum M. (2018). Labeled Optical Coherence Tomography (OCT) and Chest X-Ray Images for Classification. Mendeley Data, V2, doi:10.17632/rscbjbr9sj.2. Articolo: Kermany D. S. et al., Cell 172(5):1122-1131 (2018). Immagine convertita da JPEG in DICOM per il visualizzatore."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per la lacuna del Programma «Bambino con febbre e tosse», dal dataset di Kermany 2018 (CC BY 4.0), immagine test/PNEUMONIA/person174_bacteria_832.jpeg (etichetta della collezione: polmonite batterica; bambini da 1 a 5 anni, età esatta non nota). Lettura di Claude: opacità nel campo medio-inferiore destro che sfuma il margine destro del cuore (lobo medio?), disegno accentuato anche a sinistra. Da confermare: sede (lobo medio o inferiore), versamento, aspetto bilaterale. La storia clinica è inventata (scenario didattico). — 6/12/2026: messo online su richiesta dell'utente dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare."
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per la lacuna del Programma «Bambino con febbre e tosse», dal dataset di Kermany 2018 (CC BY 4.0), immagine test/PNEUMONIA/person174_bacteria_832.jpeg (etichetta della collezione: polmonite batterica; bambini da 1 a 5 anni, età esatta non nota). Lettura di Claude: opacità nel campo medio-inferiore destro che sfuma il margine destro del cuore (lobo medio?), disegno accentuato anche a sinistra. Da confermare: sede (lobo medio o inferiore), versamento, aspetto bilaterale. La storia clinica è inventata (scenario didattico). — 6/12/2026: messo online su richiesta dell'utente dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare.",
+ "livelli": {
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Opacità nel campo medio-inferiore destro",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Margine destro del cuore meno netto (segno della silhouette)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Pneumotorace destro",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Polmonite: terapia antibiotica secondo le linee guida; RX di controllo solo se non migliora",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "TC del torace",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Broncoscopia",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Nel bambino la diagnosi di polmonite è clinica; la RX serve nei casi gravi, dubbi o che non migliorano dopo 48-72 ore. Un'opacità che cancella il margine destro del cuore sta nel lobo medio. Reperto da far confermare dal radiologo: caso in revisione.",
+   "regola": "Margine destro del cuore cancellato = lobo medio."
+  }
+ }
 }

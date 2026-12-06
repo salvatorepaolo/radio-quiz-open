@@ -459,5 +459,245 @@
    "Riconoscere i reperti che si perdono più spesso",
    "Applicare una lettura sistematica che li eviti"
   ]
+ },
+ {
+  "id": "st-leggere",
+  "titolo": "Leggere un'immagine: semeiotica di base",
+  "descrizione": "Per gli studenti di medicina: la RX del torace normale, il versamento, il pneumotorace, la polmonite, l'aria libera e la frattura. Domande semplici: che cosa vedi e di che cosa si tratta.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-166",
+   "caso-tcia-167",
+   "caso-tcia-171",
+   "caso-tcia-176",
+   "caso-tcia-103",
+   "caso-tcia-172"
+  ],
+  "obiettivi": [
+   "Leggere una radiografia con un ordine fisso",
+   "Riconoscere i segni radiologici più comuni"
+  ]
+ },
+ {
+  "id": "st-esame",
+  "titolo": "Esame di Diagnostica per immagini: un caso per metodica",
+  "descrizione": "Per preparare l'esame del corso: angio-TC, TC senza contrasto, mammografia, ecografia, RM e TC con contrasto, con i segni da conoscere per ciascuna.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-048",
+   "caso-tcia-177",
+   "caso-tcia-002",
+   "caso-tcia-156",
+   "caso-tcia-151",
+   "caso-tcia-021"
+  ],
+  "obiettivi": [
+   "Sapere che cosa mostra ogni metodica",
+   "Riconoscere densità, ecogenicità e segnale"
+  ]
+ },
+ {
+  "id": "st-ssm",
+  "titolo": "Concorso di specializzazione (SSM): le immagini dell'urgenza",
+  "descrizione": "I quadri d'urgenza che compaiono più spesso nelle domande con immagini: emorragie cerebrali, ictus ischemico, occlusione intestinale, aneurisma aortico, frattura di femore. Con la domanda «che cosa fai adesso».",
+  "profili": [
+   "studente"
+  ],
+  "domande": "clinico",
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-182",
+   "caso-tcia-183",
+   "caso-tcia-181",
+   "caso-tcia-192",
+   "caso-tcia-200",
+   "caso-tcia-098"
+  ],
+  "obiettivi": [
+   "Riconoscere i quadri d'urgenza",
+   "Scegliere il passo successivo"
+  ]
+ },
+ {
+  "id": "cl-rx-torace",
+  "titolo": "RX del torace per il medico di Pronto soccorso",
+  "descrizione": "Normale, versamento, cardiomegalia, pneumotorace, polmonite e opacità lobare: che cosa vedi, che cosa fai e quale esame chiedi dopo.",
+  "profili": [
+   "clinico"
+  ],
+  "domande": "clinico",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-166",
+   "caso-tcia-167",
+   "caso-tcia-168",
+   "caso-tcia-171",
+   "caso-tcia-176",
+   "caso-tcia-170"
+  ],
+  "obiettivi": [
+   "Leggere la RX del torace in urgenza",
+   "Scegliere l'esame successivo appropriato"
+  ]
+ },
+ {
+  "id": "cl-encefalo",
+  "titolo": "TC dell'encefalo in urgenza",
+  "descrizione": "Emorragia intraparenchimale, ictus ischemico, ematoma subdurale ed emorragia subaracnoidea: le decisioni che seguono la TC senza contrasto.",
+  "profili": [
+   "clinico"
+  ],
+  "domande": "clinico",
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-177",
+   "caso-tcia-181",
+   "caso-tcia-182",
+   "caso-tcia-183"
+  ],
+  "obiettivi": [
+   "Escludere il sangue e riconoscere l'ischemia precoce",
+   "Sapere quando servono angio-TC e specialisti"
+  ]
+ },
+ {
+  "id": "cl-fratture",
+  "titolo": "Fratture da non perdere",
+  "descrizione": "Polso, scafoide, femore prossimale, omero e coste: quando una proiezione non basta e che cosa fare dopo.",
+  "profili": [
+   "clinico"
+  ],
+  "domande": "clinico",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-172",
+   "caso-tcia-174",
+   "caso-tcia-098",
+   "caso-tcia-099",
+   "caso-tcia-101"
+  ],
+  "obiettivi": [
+   "Riconoscere le fratture e i loro tranelli",
+   "Chiedere le proiezioni giuste"
+  ]
+ },
+ {
+  "id": "cl-pediatria",
+  "titolo": "Imaging pediatrico",
+  "descrizione": "Fratture del polso del bambino, fisi normali, polmonite e appendicite: l'esame giusto con meno radiazioni.",
+  "profili": [
+   "clinico"
+  ],
+  "domande": "clinico",
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-094",
+   "caso-tcia-095",
+   "caso-tcia-097",
+   "caso-tcia-196"
+  ],
+  "obiettivi": [
+   "Distinguere le fratture dalle fisi",
+   "Preferire gli esami senza radiazioni"
+  ]
+ },
+ {
+  "id": "cl-addome",
+  "titolo": "Urgenze in TC: addome e vasi",
+  "descrizione": "Perforazione, occlusione, pancreatite, aneurisma, dissezione aortica ed embolia polmonare: che cosa vedi e che cosa fai.",
+  "profili": [
+   "clinico"
+  ],
+  "domande": "clinico",
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-103",
+   "caso-tcia-192",
+   "caso-tcia-190",
+   "caso-tcia-200",
+   "caso-tcia-118",
+   "caso-tcia-048"
+  ],
+  "obiettivi": [
+   "Riconoscere i quadri addominali e vascolari urgenti",
+   "Decidere il passo successivo"
+  ]
+ },
+ {
+  "id": "tsrm-errori",
+  "titolo": "Esami da completare o ripetere",
+  "descrizione": "Per i tecnici di radiologia: marcatore di lato mancante, proiezioni mancanti nel trauma, RX a letto con oggetti nel campo, RX del torace nel bambino. Che cosa non va e come si rimedia.",
+  "profili": [
+   "tsrm"
+  ],
+  "domande": "tsrm",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-098",
+   "caso-tcia-172",
+   "caso-tcia-099",
+   "caso-tcia-010",
+   "caso-tcia-176"
+  ],
+  "obiettivi": [
+   "Riconoscere un esame incompleto o difettoso",
+   "Sapere come completarlo senza dose inutile"
+  ]
+ },
+ {
+  "id": "tsrm-protocolli",
+  "titolo": "Protocolli di TC, RM e PET: fasi, sequenze e preparazione",
+  "descrizione": "Angio-TC dell'aorta, TC multifasica del fegato e dei reni, noduli subsolidi a bassa dose, RM della prostata, T2* per il ferro, PET con FDG ed ecografia nel bambino.",
+  "profili": [
+   "tsrm"
+  ],
+  "domande": "tsrm",
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-118",
+   "caso-tcia-128",
+   "caso-tcia-003",
+   "caso-tcia-092",
+   "caso-tcia-022",
+   "caso-tcia-108",
+   "caso-tcia-046"
+  ],
+  "obiettivi": [
+   "Scegliere fasi e tempi del contrasto",
+   "Preparare il paziente e ottenere un esame ripetibile"
+  ]
+ },
+ {
+  "id": "tsrm-qualita",
+  "titolo": "Qualità dell'immagine, protocolli e dose",
+  "descrizione": "Per i tecnici di radiologia: criteri di qualità della RX del torace e della mammografia, dose e rumore in TC, angio-TC polmonare, sicurezza e protocolli in RM.",
+  "profili": [
+   "tsrm"
+  ],
+  "domande": "tsrm",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-166",
+   "caso-tcia-175",
+   "caso-tcia-002",
+   "caso-tcia-090",
+   "caso-tcia-091",
+   "caso-tcia-048",
+   "caso-tcia-151",
+   "caso-tcia-071"
+  ],
+  "obiettivi": [
+   "Valutare i criteri di qualità",
+   "Scegliere la dose in base al compito",
+   "Applicare la sicurezza in RM"
+  ]
  }
 ]

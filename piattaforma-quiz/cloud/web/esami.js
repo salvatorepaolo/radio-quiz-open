@@ -476,6 +476,9 @@ function prossimoEsame(g) {
 function chiudiEsame() {
   const g = A.leggiSessione('quiz-giro', null);
   clearInterval(A.cronoEsame); A.cronoEsame = null;
+  if (g?.tipo === 'esame' && g.doppia) {                       // doppia lettura: le letture sono già salvate, si torna alla sessione
+    A.scriviSessione('quiz-giro', null); location.hash = '#/screening/' + g.doppia; return;
+  }
   if (g?.tipo === 'esame' && g.livello === 'sfida') {          // sfida: correzioni salvate qui, poi la pagina della sfida
     A.scriviSessione('quiz-giro', null);
     A.caricaSfide().then((m) => m.fineGiro(g, Object.fromEntries(A.ELENCO.map((c) => [c.id, c])))).catch(() => { location.hash = '#/sfida/' + g.sfida; });
@@ -576,7 +579,9 @@ const SCR_RIF = [
   'Perry N, Broeders M, de Wolf C, et al. European guidelines for quality assurance in breast cancer screening and diagnosis, 4th ed. Luxembourg: European Commission, 2006.',
   'Comstock CE, Gatsonis C, Newstead GM, et al. Comparison of abbreviated breast MRI vs digital breast tomosynthesis for breast cancer detection among women with dense breasts undergoing screening. JAMA 2020;323(8):746-756. Dati: ECOG-ACRIN EA1141, The Cancer Imaging Archive, doi:10.7937/2BAS-HR33 (licenza CC BY 4.0).',
   'Cui C, Li L, Cai H, et al. The Chinese Mammography Database (CMMD): an online mammography database with biopsy confirmed types for machine diagnosis of breast. The Cancer Imaging Archive, 2021. doi:10.7937/tcia.eqde-4b16 (licenza CC BY 4.0).',
-  'Sickles EA, D\'Orsi CJ, Bassett LW, et al. ACR BI-RADS Mammography. In: ACR BI-RADS Atlas, Breast Imaging Reporting and Data System, 5th ed. Reston, VA: American College of Radiology, 2013.',
+  'American College of Radiology. ACR BI-RADS® v2025 Manual, Breast Imaging Reporting and Data System (sezioni Mammografia e Auditing and Outcomes Monitoring). Reston, VA: American College of Radiology, 2025.',
+  'Chen Y, James JJ, Cornford EJ, Jenkins J. The relationship between mammography readers\' real-life performance and performance in a test set-based assessment scheme in a national breast screening program. Radiol Imaging Cancer 2020;2(5):e200016. doi:10.1148/rycan.2020200016',
+  'Minichetti P, Cereser L, Versienti E, et al. BI-RADS v2025: key updates and implications for breast imaging practice. AJR Am J Roentgenol 2026. doi:10.2214/AJR.26.35051',
   'Istituto Superiore di Sanità, Sistema Nazionale Linee Guida. Screening e diagnosi del tumore della mammella (adolopment delle linee guida europee ECIBC): raccomandazioni su fasce di età e intervalli. Roma, 2022 (nel Comitato tecnico-scientifico la SIRM).',
   'European Commission Initiative on Breast Cancer (ECIBC). European guidelines on breast cancer screening and diagnosis. Luxembourg: Publications Office of the European Union (aggiornamenti online).',
   'Chersevani R, Ciatto S, Del Favero C, et al. CADe in mammography: consensus document of the GISMa-SIRM. Radiol Med 2010;115(4):563-574.',
@@ -605,8 +610,10 @@ function avviaScreening(n, min) {
     scadenza: ora + casi.length * min * 60e3, minuti: min, ambito: 'screening mammografico di primo livello', risultati: {} });
   location.hash = `#/caso/${casi[0]}`;
 }
-async function apriScreening() {
+async function apriScreening(id = '') {
   const box = A.$('#screening-corpo'); if (!box) return;
+  const cod = String(id || '').split('?')[0].toUpperCase();
+  if (/^[A-HJ-NP-Z2-9]{8}$/.test(cod)) { await apriDoppia(cod, /[?&]arbitro=1/.test(String(id)) || /[?&]arbitro=1/.test(location.hash)); return; }
   const tutti = casiScreening(), N = tutti.length, svolto = (c) => A.GIOCO?.casi?.[c.id] != null, st = storicoScreening();
   const opzN = [10, 20, N].filter((x, i, a) => x <= N && a.indexOf(x) === i);
   box.innerHTML = `<section class="acc-hero"><span class="acc-hero-ico" aria-hidden="true">${ICONA_MAMMELLA}</span><div class="acc-hero-testo"><h1>Screening mammografico di primo livello</h1>
@@ -616,7 +623,8 @@ async function apriScreening() {
       <p><label>Esami <select id="scr-n" class="compatto">${opzN.map((x) => `<option value="${x}"${x === Math.min(20, N) ? ' selected' : ''}>${x === N ? `tutti (${N})` : x}</option>`).join('')}</select></label>
       <label style="margin-left:10px">Minuti per esame <select id="scr-min" class="compatto"><option>2</option><option selected>3</option><option>5</option></select></label></p>
       <p><button id="scr-inizia" class="primary">Inizia la sessione</button></p>
-      <p class="muted small">Gli esami sono scelti a caso. Durante la sessione scale, calcolatori e IA sono spenti, come in un esame.</p></div>
+      <p class="muted small">Gli esami sono scelti a caso. Durante la sessione scale, calcolatori e IA sono spenti, come in un esame.</p>
+      <p class="small"><a href="#/aiuto/screening">📖 Guida allo screening e alla doppia lettura</a></p></div>
     <div><h2 style="margin-top:0">Come si legge</h2><ul class="small" style="padding-left:18px;margin:0">
       <li>Ogni esame è una mammografia bilaterale in 4 proiezioni, appese a specchio: RCC e LCC, poi RMLO e LMLO, con la parete toracica delle due mammelle al centro e i capezzoli alla stessa altezza (su uno schermo stretto: CC in alto, MLO in basso).</li>
       <li>Segui la checklist di lettura: qualità delle proiezioni, densità, confronto destra-sinistra, masse, calcificazioni, distorsioni e zone cieche (retroareolare, quadranti interni, spazio retroghiandolare, prolungamento ascellare).</li>
@@ -625,6 +633,7 @@ async function apriScreening() {
       <li>Cerca masse, asimmetrie, distorsioni e gruppi di microcalcificazioni: usa lo zoom e la lente per le calcificazioni.</li>
       <li>Rispondi «positivo» solo per ciò che merita un approfondimento: ogni richiamo inutile è un falso positivo per una donna sana. «Incerto» conta come richiamo: usalo poco.</li></ul></div>
   </div>` : '<p class="muted">Nessun esame di screening disponibile.</p>'}
+  ${N && A.CLOUD && !A.ADMIN ? htmlDoppiaAvvio(N) : ''}
   ${st.length ? `<h2>Le tue sessioni</h2><table class="tab-esame"><thead><tr><th>Data</th><th>Esami</th><th>Sensibilità</th><th>Specificità</th><th>Tasso di richiamo</th><th>VPP</th></tr></thead><tbody>
     ${st.slice(-10).reverse().map((x) => `<tr><td>${A.esc(x.data)}</td><td>${x.n}</td><td>${A.esc(x.sens)}</td><td>${A.esc(x.spec)}</td><td>${A.esc(x.rr)}</td><td>${A.esc(x.vpp)}</td></tr>`).join('')}</tbody></table>
     <p class="muted small">Salvate solo in questo browser.</p>` : ''}
@@ -638,7 +647,7 @@ async function apriScreening() {
       <li><b>Doppia lettura indipendente</b> di ogni esame, con terzo lettore o consenso in caso di disaccordo. Il documento di consenso GISMa-SIRM sul CAD conclude che le prove non bastano per sostituire la doppia lettura con un lettore singolo aiutato dal computer.</li>
       <li><b>Intelligenza artificiale</b>: le linee guida italiane del gennaio 2026 (Osservatorio Nazionale Screening, GISMa e nove società scientifiche) propongono l'IA come triage, per scegliere gli esami da leggere in doppio e quelli per cui basta un lettore. Qui, durante la sessione, l'IA è spenta: si allena l'occhio del lettore.</li>
       <li><b>Qualità tecnica</b> (linee guida europee): nella MLO il muscolo pettorale arriva all'altezza del capezzolo e il solco sottomammario è aperto; nella CC si vede la parte posteriore della mammella; il capezzolo è di profilo. Un esame tecnicamente inadeguato si ripete, non si richiama per un dubbio diagnostico.</li>
-      <li><b>Densità</b>: va indicata (BI-RADS a-d). Nelle mammelle dense la sensibilità della mammografia scende; la Sezione di Senologia della SIRM sostiene il passaggio a uno screening personalizzato sul rischio individuale («da tutte a ciascuna»), che oggi non è ancora la regola nei programmi.</li>
+      <li><b>Densità</b>: va indicata (categorie ACR A-D, BI-RADS v2025). Registrarla serve anche al round successivo, per esempio per scegliere la tomosintesi nelle mammelle C-D dove il programma lo prevede. Nelle mammelle dense la sensibilità della mammografia scende; la Sezione di Senologia della SIRM sostiene il passaggio a uno screening personalizzato sul rischio individuale («da tutte a ciascuna»), che oggi non è ancora la regola nei programmi.</li>
       <li><b>Esito del primo livello</b>: negativo o richiamo. La categoria BI-RADS, l'ecografia, la tomosintesi e l'agobiopsia appartengono al secondo livello, nel percorso dell'unità di senologia.</li>
     </ul></details>
   <details class="sezione-home"><summary><h2>Da dove vengono questi esami</h2></summary>
@@ -649,7 +658,152 @@ async function apriScreening() {
   ${N ? `<details class="sezione-home"><summary><h2>Studia esame per esame <small class="muted">correzione subito</small></h2></summary><div class="lista">${tutti.map((c, i) => `<div class="card caso-c" data-id="${A.esc(c.id)}"><h3>Esame ${i + 1}${svolto(c) ? ` <span class="badge fatto">${A.GIOCO.casi[c.id]}%</span>` : ''}</h3><div class="tag">${A.esc(c.titolo || '')}</div></div>`).join('')}</div></details>` : ''}
   <details class="sezione-home"><summary><h2>Riferimenti bibliografici</h2></summary><ol class="small">${SCR_RIF.map((r) => `<li>${A.esc(r)}</li>`).join('')}</ol></details>`;
   A.$('#scr-inizia')?.addEventListener('click', () => avviaScreening(+A.$('#scr-n').value, +A.$('#scr-min').value));
+  collegaDoppiaAvvio();
   box.querySelectorAll('.card[data-id]').forEach((c) => c.onclick = () => { A.scriviSessione('quiz-casuale', null); A.scriviSessione('quiz-giro', null); location.hash = `#/caso/${c.dataset.id}`; });
+}
+// 6/12/2026 confronto con tutti i lettori (idea di un radiologo di screening, come nei test di lettura dei corsi olandesi):
+// la media di tutti gli altri iscritti SUGLI STESSI ESAMI della sessione (primo tentativo; un esame entra se letto da
+// almeno 3 persone), perché esami diversi hanno difficoltà diverse; più il percentile tra i lettori con almeno 10 esami.
+// Metodo: per ogni esame la frazione di lettori che ha richiamato; sensibilità attesa = media sui tumori, specificità
+// attesa = 1 − media sulle mammelle sane, tasso di richiamo atteso = media su tutti (stile PERFORMS / audit BI-RADS v2025).
+const MIN_LETTURE_CASO = 3;
+async function confrontoLettori(e, R) {
+  if (!A.CLOUD) return;
+  const d = await A.getJSON('/api/screening/confronto'), box = A.$('#scr-confronto'); if (!box) return;
+  const fatti = e.casi.filter((c) => !c.nonSvolto && c.scr && d.casi?.[c.id]?.n >= MIN_LETTURE_CASO);
+  const media = (l, f) => (l.length ? l.reduce((t, c) => t + f(d.casi[c.id]), 0) / l.length : null);
+  const ca = fatti.filter((c) => c.scr.classe === 'cancro'), no = fatti.filter((c) => c.scr.classe === 'normale');
+  const M = { sens: media(ca, (x) => x.r / x.n), spec: media(no, (x) => 1 - x.r / x.n), rr: media(fatti, (x) => x.r / x.n) };
+  const f = (v) => (v == null ? '—' : `${Math.round(v * 1000) / 10}`.replace('.', ',') + '%');
+  const num = (t) => parseFloat(String(t).replace(',', '.'));
+  const perc = (k) => { const l = (d.lettori || []).map((x) => x[k]), mio = num(R[k]); if (l.length < 5 || !Number.isFinite(mio)) return '';
+    const sotto = l.filter((v) => v < mio).length + l.filter((v) => v === mio).length / 2; return ` · meglio del ${Math.round(100 * sotto / l.length)}% dei ${l.length} lettori`; };
+  const percRr = () => { const l = (d.lettori || []).map((x) => x.rr), mio = num(R.rr); if (l.length < 5 || !Number.isFinite(mio)) return '';
+    return ` · più basso del ${Math.round(100 * l.filter((v) => v > mio).length / l.length)}% dei ${l.length} lettori`; };
+  const nLett = Math.max(0, ...fatti.map((c) => d.casi[c.id].n));
+  box.innerHTML = fatti.length < 3
+    ? `<p class="muted small">Confronto con gli altri lettori: questi esami sono stati letti ancora da poche persone (servono almeno ${MIN_LETTURE_CASO} letture per esame). Riprova più avanti.</p>`
+    : `<div class="nota-confronto"><h3>Tu e gli altri lettori, sugli stessi esami</h3>
+      <table class="tab-esame"><thead><tr><th></th><th>Tu</th><th>Media dei lettori</th></tr></thead><tbody>
+      <tr><td>Sensibilità</td><td><b>${R.sens}</b></td><td>${f(M.sens)}<small class="muted">${perc('sens')}</small></td></tr>
+      <tr><td>Specificità</td><td><b>${R.spec}</b></td><td>${f(M.spec)}<small class="muted">${perc('spec')}</small></td></tr>
+      <tr><td>Tasso di richiamo</td><td><b>${R.rr}</b></td><td>${f(M.rr)}<small class="muted">${percRr()}</small></td></tr></tbody></table>
+      <p class="muted small">Media calcolata su ${fatti.length} dei ${e.casi.length} esami (quelli letti da almeno ${MIN_LETTURE_CASO} persone, fino a ${nLett}), con la prima lettura di ogni iscritto, te escluso. Il percentile è tra i lettori con almeno ${d.minimo || 10} esami di screening. Metodo come nei test di lettura per lo screening (PERFORMS, Regno Unito) e negli indicatori di audit del BI-RADS v2025 e del GISMa.</p></div>`;
+}
+// ---- 6/12/2026 doppia lettura con un collega (lettura indipendente alla cieca, poi consenso o arbitrato di un terzo lettore)
+// Come nei programmi italiani: ogni esame letto da due radiologi in modo indipendente; sulle discordanze consenso tra i due
+// o terzo lettore (GISMa; linee guida europee ECIBC). Gli indicatori finali confrontano i due lettori con la decisione finale.
+const ESITO_TXT = { positivo: 'Positivo', negativo: 'Negativo', incerto: 'Incerto' };
+function htmlDoppiaAvvio(N) {
+  const opz = [5, 10, 20, 40].filter((x) => x <= N);
+  return `<details class="sezione-home" open id="dl-sez"><summary><h2>Doppia lettura con un collega</h2></summary>
+    <p>Come nei programmi di screening: tu e un collega iscritto leggete gli <b>stessi esami</b>, ognuno per conto suo e senza vedere le risposte dell'altro. Alla fine confrontate le letture: sugli esami <b>discordanti</b> trovate il <b>consenso</b> oppure chiedete l'<b>arbitrato</b> di un terzo lettore. Poi vedete l'esito confermato e gli indicatori di ognuno e della decisione finale.</p>
+    <p><label>Esami <select id="dl-n" class="compatto">${opz.map((x) => `<option${x === Math.min(10, N) ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+      <label style="margin-left:10px">Minuti per esame <select id="dl-min" class="compatto"><option>2</option><option selected>3</option><option>5</option></select></label>
+      <button id="dl-crea" class="primary" style="margin-left:10px">Crea e invita un collega</button> <span id="dl-msg" class="small"></span></p>
+    <div id="dl-mie"></div></details>`;
+}
+async function collegaDoppiaAvvio() {
+  A.$('#dl-crea')?.addEventListener('click', async () => {
+    try { const r = await A.postJSON('/api/doppia', { n: +A.$('#dl-n').value, minuti: +A.$('#dl-min').value }); location.hash = '#/screening/' + r.codice; }
+    catch (e) { A.$('#dl-msg').textContent = e.message; }
+  });
+  const box = A.$('#dl-mie'); if (!box) return;
+  const l = await A.getJSON('/api/doppia').catch(() => []);
+  if (!l.length) return;
+  const stato = (x) => (x.consensoFatto ? 'conclusa' : x.finiti ? 'confronto delle letture' : x.lettori.length < 2 ? 'in attesa del collega' : 'lettura in corso');
+  box.innerHTML = `<table class="tab-esame"><thead><tr><th>Creata</th><th>Esami</th><th>Lettori</th><th>Stato</th><th></th></tr></thead><tbody>${l.map((x) => `<tr><td>${A.esc(x.creata)}</td><td>${x.n}</td>
+    <td>${x.lettori.map((p) => `${A.esc(p.nome)} <small class="muted">${p.fatti}/${x.n}</small>`).join('<br>')}</td><td>${stato(x)}</td><td><a href="#/screening/${A.esc(x.codice)}">Apri</a></td></tr>`).join('')}</tbody></table>`;
+}
+const lettTxt = (l) => (l ? `<b>${ESITO_TXT[l.esito] || '—'}</b>${l.mammella ? `<br><small>${A.esc(l.mammella)}</small>` : ''}${l.reperto ? `<br><small class="muted">${A.esc(l.reperto)}</small>` : ''}` : '<span class="muted">—</span>');
+let DL_TIMER = null;
+async function apriDoppia(cod, comeArbitro) {
+  clearTimeout(DL_TIMER); A.scriviSessione('quiz-doppia-vista', null);
+  const box = A.$('#screening-corpo'), url = '/api/doppia/' + cod;
+  let st; try { st = await A.getJSON(url); } catch (e) { box.innerHTML = `<h1>Doppia lettura</h1><p class="ko">${A.esc(e.message)}</p><p><a href="#/screening">Pagina dello screening</a></p>`; return; }
+  const ridisegna = () => apriDoppia(cod, comeArbitro);
+  const aggiornaPoi = () => { DL_TIMER = setTimeout(() => { if (location.hash.startsWith('#/screening/' + cod)) ridisegna(); }, 20000); };
+  const testa = `<p><a href="#/screening">← Screening</a></p><h1>Doppia lettura · ${st.n} esami</h1>`;
+  const sono = st.io >= 0 || st.sonoArbitro;
+  // chi apre il link e non partecipa ancora
+  if (!sono) {
+    // il link è lo stesso: con i due lettori già presenti, chi lo apre entra come terzo lettore (il router toglie «?arbitro=1»)
+    const arb = st.postoArbitro && (comeArbitro || !st.posto);
+    box.innerHTML = `${testa}<p>${st.invitoDa ? `<b>${A.esc(st.invitoDa)}</b> ti invita ` : 'Sei invitato '}${arb ? 'a fare da <b>terzo lettore</b>: due lettori hanno letto gli stessi esami e su alcuni non sono d\'accordo; vedi le due letture e le immagini e decidi tu.' : `a una doppia lettura di ${st.n} mammografie di screening: leggete gli stessi esami ognuno per conto suo, poi confrontate le letture.`}</p>
+      ${arb || st.posto ? `<p><button id="dl-entra" class="primary">${arb ? 'Partecipa come terzo lettore' : 'Partecipa come secondo lettore'}</button> <span id="dl-msg" class="small"></span></p>` : '<p class="muted">La sessione è già al completo.</p>'}`;
+    A.$('#dl-entra')?.addEventListener('click', async () => { try { await A.postJSON(url + '/partecipa', arb ? { ruolo: 'arbitro' } : {}); ridisegna(); } catch (e) { A.$('#dl-msg').textContent = e.message; } });
+    return;
+  }
+  const lettori = `<div class="esame-sintesi">${[0, 1].map((i) => { const p = st.lettori[i]; return `<div><small>Lettore ${i + 1}</small><div class="grande" style="font-size:1.2rem">${p ? A.esc(p.nome) + (p.io ? ' (tu)' : '') : '—'}</div><small>${p ? `${p.fatti}/${st.n} esami letti` : 'in attesa del collega'}</small></div>`; }).join('')}
+    ${st.arbitro ? `<div><small>Terzo lettore</small><div class="grande" style="font-size:1.2rem">${A.esc(st.arbitro.nome)}${st.sonoArbitro ? ' (tu)' : ''}</div><small>arbitrato</small></div>` : ''}</div>`;
+  const invito = (ruolo) => `<div class="nota-confronto"><h3>${ruolo === 'arbitro' ? 'Invita il terzo lettore' : 'Invita il collega'}</h3>
+    <p class="small">${ruolo === 'arbitro' ? 'Il terzo lettore vede le due letture degli esami mandati all\'arbitrato e decide.' : 'Il collega deve essere iscritto alla piattaforma. Se non lo è, mandagli il link: si iscrive e poi lo apre.'}</p>
+    <p><input id="dl-email-${ruolo}" type="email" placeholder="email del collega iscritto" style="min-width:240px"> <button class="ghost" data-invita="${ruolo}">Invia l'invito</button>
+      <button class="ghost" data-copia="${ruolo}">Copia il link</button> <span id="dl-imsg-${ruolo}" class="small"></span></p></div>`;
+  const collegaInviti = () => {
+    A.qsAll('[data-invita]').forEach((b) => b.onclick = async () => { const ruolo = b.dataset.invita, m = A.$('#dl-imsg-' + ruolo);
+      try { await A.postJSON(url + '/invita', { email: A.$('#dl-email-' + ruolo).value, ...(ruolo === 'arbitro' ? { ruolo } : {}) }); m.textContent = 'Invito inviato ✓'; } catch (e) { m.textContent = e.message; } });
+    A.qsAll('[data-copia]').forEach((b) => b.onclick = async () => { const l = b.dataset.copia === 'arbitro' ? st.linkArbitro : st.link, m = A.$('#dl-imsg-' + b.dataset.copia);
+      try { await navigator.clipboard.writeText(l); m.textContent = 'Link copiato ✓'; } catch { m.textContent = l; } });
+  };
+  // lettura in corso (alla cieca)
+  if (!st.finiti) {
+    const mancano = st.sonoArbitro ? [] : st.casi.filter((c) => !c.mia).map((c) => c.id);
+    box.innerHTML = `${testa}${lettori}
+      ${st.sonoArbitro ? '<p>I due lettori non hanno ancora finito: quando avranno letto tutti gli esami vedrai quelli mandati all\'arbitrato.</p>'
+        : mancano.length ? `<p><button id="dl-leggi" class="primary">${mancano.length === st.n ? 'Inizia la lettura' : 'Continua la lettura'} (${mancano.length} esami)</button></p>
+          <p class="muted small">Leggi ogni esame e rispondi positivo, negativo o incerto (conta come richiamo), con mammella e reperto. Non vedi la correzione né le risposte del collega fino alla fine: è una lettura indipendente. Tempo: ${st.minuti} minuti per esame.</p>`
+        : '<p class="ok">Hai letto tutti gli esami. Quando anche il collega avrà finito vedrai il confronto: la pagina si aggiorna da sola.</p>'}
+      ${st.lettori.length < 2 && !st.sonoArbitro ? invito('lettore') : ''}`;
+    A.$('#dl-leggi')?.addEventListener('click', () => {
+      const ora = Date.now(); A.scriviSessione('quiz-casuale', null);
+      A.scriviSessione('quiz-giro', { tipo: 'esame', livello: 'screening', doppia: cod, id: `doppia-${cod}`, titolo: 'Doppia lettura', casi: mancano, visti: [], inizio: ora,
+        scadenza: ora + mancano.length * st.minuti * 60e3, minuti: st.minuti, ambito: 'doppia lettura dello screening', risultati: {} });
+      location.hash = `#/caso/${mancano[0]}`;
+    });
+    collegaInviti(); if (!mancano.length || st.sonoArbitro) aggiornaPoi(); return;
+  }
+  // confronto, consenso e arbitrato
+  const tu = st.io, altro = tu === 0 ? 1 : 0, nomi = st.lettori.map((p) => A.esc(p.nome));
+  const decisione = (c) => {
+    if (c.consenso) { const t = c.consenso.auto ? 'concordi' : c.consenso.tipo === 'arbitrato' ? `arbitrato (${A.esc(c.consenso.da || '')})` : `consenso (${A.esc(c.consenso.da || '')})`;
+      return `<b>${ESITO_TXT[c.consenso.esito]}</b><br><small class="muted">${t}</small>${c.consenso.nota ? `<br><small>${A.esc(c.consenso.nota)}</small>` : ''}`
+        + (!c.concordi && !st.consensoFatto && !st.sonoArbitro && c.consenso.tipo !== 'arbitrato' ? `<br><button class="ghost piccolo" data-cambia="${A.esc(c.id)}">Cambia</button>` : ''); }
+    if (c.inArbitrato) return st.sonoArbitro ? `<button class="primary piccolo" data-dec="${A.esc(c.id)}" data-esito="positivo">Positivo</button> <button class="ghost piccolo" data-dec="${A.esc(c.id)}" data-esito="negativo">Negativo</button>` : '<span class="muted">all\'arbitrato</span>';
+    if (st.sonoArbitro) return '<span class="muted">i lettori cercano il consenso</span>';
+    return `<input class="dl-nota" data-nota="${A.esc(c.id)}" placeholder="nota (facoltativa)" style="width:150px"><br><button class="primary piccolo" data-dec="${A.esc(c.id)}" data-esito="positivo">Positivo</button> <button class="ghost piccolo" data-dec="${A.esc(c.id)}" data-esito="negativo">Negativo</button>
+      <button class="ghost piccolo" data-arb="${A.esc(c.id)}" title="Lo decide un terzo lettore">Arbitrato</button>`;
+  };
+  const vero = (c) => (!c.classe ? '' : c.classe === 'cancro' ? `Tumore${c.lati?.length ? ` (${c.lati.map((x) => (x === 'dx' ? 'destra' : 'sinistra')).join(', ')})` : ''}` : c.classe === 'benigno' ? 'Lesione benigna' : 'Normale');
+  const giusto = (c, ric) => (!c.classe ? '' : (c.classe === 'cancro') === ric ? ' <span class="ok">✓</span>' : c.classe === 'benigno' ? '' : ' <span class="ko">✗</span>');
+  const righe = (st.sonoArbitro ? st.casi.filter((c) => !c.concordi) : st.casi).map((c) => `<tr class="${c.concordi ? '' : 'dl-disc'}"><td>${c.n}</td>
+    <td>${lettTxt(st.sonoArbitro ? c.a : c[tu === 0 ? 'a' : 'b'])}${c.classe ? giusto(c, (st.sonoArbitro ? c.a : c[tu === 0 ? 'a' : 'b']).richiamo) : ''}</td>
+    <td>${lettTxt(st.sonoArbitro ? c.b : c[altro === 0 ? 'a' : 'b'])}${c.classe ? giusto(c, (st.sonoArbitro ? c.b : c[altro === 0 ? 'a' : 'b']).richiamo) : ''}</td>
+    <td>${c.concordi ? `<span class="ok">concordi</span>${c.latoDiverso ? '<br><small class="ko">richiamo, ma mammella diversa</small>' : ''}` : '<span class="ko">discordanti</span>'}</td>
+    <td>${decisione(c)}${c.classe && c.consenso ? giusto(c, c.consenso.esito === 'positivo') : ''}</td>
+    ${st.consensoFatto ? `<td>${vero(c)}</td>` : ''}<td><a href="#/caso/${A.esc(c.id)}" data-vista="${st.consensoFatto ? '' : A.esc(c.id)}">${st.consensoFatto ? 'Correzione' : 'Immagini'}</a></td></tr>`).join('');
+  const pc = (v) => (v == null ? '—' : String(v).replace('.', ',') + '%');
+  const met = st.metriche ? `<h2>Indicatori</h2><table class="tab-esame"><thead><tr><th></th><th>Sensibilità</th><th>Specificità</th><th>Tasso di richiamo</th><th>VPP</th></tr></thead><tbody>
+    ${[['a', `Lettore 1: ${nomi[0]}`], ['b', `Lettore 2: ${nomi[1]}`], ['consenso', 'Decisione finale (concordanza, consenso o arbitrato)']].map(([k, t]) => `<tr><td>${t}</td><td>${pc(st.metriche[k].sens)}</td><td>${pc(st.metriche[k].spec)}</td><td>${pc(st.metriche[k].rr)}</td><td>${pc(st.metriche[k].vpp)}</td></tr>`).join('')}</tbody></table>
+    ${st.audit ? `<p><span>Discordanze: ${pc(st.audit.discordanza)} degli esami</span> · <span>mandati all'arbitrato: ${st.audit.arbitrati}</span>${st.audit.tumoriUnoSolo != null ? ` · <span>tumori richiamati da un solo lettore: ${st.audit.tumoriUnoSolo}, di cui recuperati dalla decisione finale: ${st.audit.recuperati}</span>` : ''}</p>` : ''}
+    <p class="muted small">${st.metriche.consenso.tumori} tumori e ${st.metriche.consenso.sani} esami normali (le lesioni benigne biopsiate non contano nella specificità). Nella doppia lettura il consenso o l'arbitrato servono a non perdere i tumori visti da uno solo dei lettori senza far salire troppo i richiami.</p>` : '';
+  const pendenti = st.casi.filter((c) => !c.concordi && !c.consenso).length;
+  box.innerHTML = `${testa}${lettori}
+    <p>${st.discordi ? `<b>${st.discordi}</b> esami discordanti su ${st.n}.` : 'Tutte le letture sono concordi.'} ${st.consensoFatto ? 'Decisione finale presa: ecco l\'esito confermato.' : st.sonoArbitro ? `Esami all'arbitrato da decidere: <b>${st.inArbitrato}</b>.` : pendenti ? `Per ognuno: decidete insieme (consenso) oppure mandatelo all'arbitrato di un terzo lettore. Da decidere: ${pendenti}.` : ''}</p>
+    <table class="tab-esame"><thead><tr><th>#</th><th>${st.sonoArbitro ? nomi[0] : 'Tu'}</th><th>${st.sonoArbitro ? nomi[1] : nomi[altro] || 'Collega'}</th><th>Concordanza</th><th>Decisione</th>${st.consensoFatto ? '<th>Esito confermato</th>' : ''}<th></th></tr></thead><tbody>${righe}</tbody></table>
+    <p id="dl-msg" class="small"></p>
+    ${!st.consensoFatto && !st.sonoArbitro && st.inArbitrato && !st.arbitro ? invito('arbitro') : ''}
+    ${met}<p class="muted small">Doppia lettura indipendente con consenso o arbitrato: Perry N. et al., European guidelines for quality assurance in breast cancer screening and diagnosis, 4ª ed., 2006; indicatori GISMa; ACR BI-RADS® v2025 (Auditing and Outcomes Monitoring).</p>`;
+  const manda = async (b, corpo) => { b.disabled = true; try { await A.postJSON(url + '/consenso', corpo); ridisegna(); } catch (e) { A.$('#dl-msg').textContent = e.message; b.disabled = false; } };
+  A.qsAll('[data-dec]').forEach((b) => b.onclick = () => manda(b, { caso: b.dataset.dec, esito: b.dataset.esito, nota: A.qs1(`[data-nota="${b.dataset.dec}"]`)?.value || '' }));
+  A.qsAll('[data-arb]').forEach((b) => b.onclick = () => manda(b, { caso: b.dataset.arb, arbitrato: true }));
+  A.qsAll('[data-cambia]').forEach((b) => b.onclick = () => { const td = b.closest('td'); td.innerHTML = decisione({ ...st.casi.find((c) => c.id === b.dataset.cambia), consenso: null }); apriDoppiaRicollega(); });
+  function apriDoppiaRicollega() { A.qsAll('[data-dec]').forEach((b) => b.onclick = () => manda(b, { caso: b.dataset.dec, esito: b.dataset.esito, nota: A.qs1(`[data-nota="${b.dataset.dec}"]`)?.value || '' }));
+    A.qsAll('[data-arb]').forEach((b) => b.onclick = () => manda(b, { caso: b.dataset.arb, arbitrato: true })); }
+  // prima della decisione finale «Immagini» apre il caso in sola visione (senza risposte né correzione)
+  A.qsAll('a[data-vista]').forEach((a) => a.addEventListener('click', () => A.scriviSessione('quiz-doppia-vista', a.dataset.vista ? { caso: a.dataset.vista, codice: cod } : null)));
+  collegaInviti();
+  if (!st.consensoFatto) aggiornaPoi();
 }
 function esitoScreening(e) {
   const fatti = e.casi.filter((c) => !c.nonSvolto && c.scr), m = { tp: 0, fn: 0, fp: 0, tn: 0, fpBen: 0, tnBen: 0, loc: 0 }, nInc = fatti.filter((c) => c.scr.incerto).length;
@@ -668,19 +822,21 @@ function esitoScreening(e) {
     if (s.classe === 'benigno') return s.richiamo ? '<span class="ok">richiamo: la lesione fu biopsiata (benigna)</span>' : '<span class="muted">non richiamata: lesione poi risultata benigna</span>';
     return s.richiamo ? '<span class="ko">✗ richiamo di una mammella sana (falso positivo)</span>' : '<span class="ok">✓ negativo</span>'; };
   const nomi = { corretta: '✓', errata: '✗', mancata: '!' };
+  confrontoLettori(e, R).catch(() => {});
   A.$('#esame-corpo').innerHTML = `<h1>Esito della sessione di screening</h1>
-    <p class="muted">${A.esc(e.data)} · ${n} esami letti su ${e.casi.length} · tempo usato ${A.mmss(e.durata)} su ${A.mmss(e.tempo)}</p>
+    <p class="muted">${A.esc(e.data)} · esami letti: ${n} su ${e.casi.length} · tempo usato ${A.mmss(e.durata)} su ${A.mmss(e.tempo)}</p>
     <div class="esame-sintesi">
       <div><div class="grande">${R.sens}</div><small>sensibilità: tumori richiamati ${m.tp}/${nCa}</small></div>
       <div><div class="grande">${R.spec}</div><small>specificità: mammelle sane non richiamate ${m.tn}/${nNo}</small></div>
       <div><div class="grande">${R.rr}</div><small>tasso di richiamo: ${ric}/${n} esami</small></div>
       <div><div class="grande">${R.vpp}</div><small>valore predittivo positivo: tumori tra i richiami ${m.tp}/${ric}</small></div>
     </div>
-    <p>${m.tp ? `Mammella e tipo di reperto giusti in ${m.loc} dei ${m.tp} tumori richiamati. ` : ''}${nBen ? `Lesioni benigne biopsiate: ${m.fpBen} richiamate su ${nBen} (sono richiami appropriati al primo livello, ma abbassano il valore predittivo positivo). ` : ''}${nInc ? `Risposte «incerto»: ${nInc} su ${n} (contano come richiamo; in un programma andrebbero al terzo lettore o al consenso: se sono molte, prova a decidere). ` : ''}${m.fn ? `<b>${m.fn} ${m.fn === 1 ? 'tumore non richiamato' : 'tumori non richiamati'}</b>: rivedili qui sotto, sono gli errori più importanti.` : nCa ? 'Nessun tumore perso.' : ''}</p>
+    <div id="scr-confronto"></div>
+    <p>${m.tp ? `<span>Mammella e tipo di reperto giusti in ${m.loc} dei ${m.tp} tumori richiamati.</span> ` : ''}${nBen ? `<span>Lesioni benigne biopsiate: ${m.fpBen} richiamate su ${nBen} (sono richiami appropriati al primo livello, ma abbassano il valore predittivo positivo).</span> ` : ''}${nInc ? `<span>Risposte «incerto»: ${nInc} su ${n} (contano come richiamo; in un programma andrebbero al terzo lettore o al consenso: se sono molte, prova a decidere).</span> ` : ''}${m.fn ? `<b>${m.fn} ${m.fn === 1 ? 'tumore non richiamato' : 'tumori non richiamati'}</b><span>: rivedili qui sotto, sono gli errori più importanti.</span>` : nCa ? '<span>Nessun tumore perso.</span>' : ''}</p>
     <p class="muted small">Gli esami sono arricchiti di tumori rispetto allo screening reale, dove ne trova pochi ogni mille donne: il tasso di richiamo non si confronta direttamente con lo standard GISMa (accettabile sotto il 7% ai primi esami e sotto il 5% ai successivi). Con pochi esami le percentuali cambiano molto da una sessione all'altra.</p>
     <table class="tab-esame"><thead><tr><th>#</th><th>Esito di riferimento</th><th>La tua lettura</th><th>Reperto atteso</th><th></th></tr></thead><tbody>
-    ${e.casi.map((c, i) => `<tr><td>${i + 1}</td><td>${c.nonSvolto ? '—' : A.esc(nomeCl[c.scr?.classe] || '')}</td><td>${c.nonSvolto ? 'non letto' : `${c.scr?.incerto ? 'Incerto' : c.scr?.richiamo ? 'Positivo' : 'Negativo'}${c.scr?.sede && c.scr.richiamo ? `<br><small>${A.esc(c.scr.sede)}</small>` : ''}<br>${esitoRiga(c)}`}</td>
-      <td><small>${A.esc(c.scr?.attesa || '')}</small></td><td>${c.nonSvolto ? `<a href="#/caso/${A.esc(c.id)}">apri</a>` : `<button class="ghost" data-i="${i}">Correzione</button>`}</td></tr>
+    ${e.casi.map((c, i) => `<tr><td>${i + 1}</td><td>${c.nonSvolto ? '—' : A.esc(nomeCl[c.scr?.classe] || '')}</td><td>${c.nonSvolto ? 'non letto' : `${c.scr?.incerto ? 'Incerto' : c.scr?.richiamo ? 'Positivo' : 'Negativo'}${c.scr?.sede && c.scr.richiamo ? `<br><small>${c.scr.sede.split('; ').map((x) => `<span>${A.esc(x)}</span>`).join('; ')}</small>` : ''}<br>${esitoRiga(c)}`}</td>
+      <td><small>${(c.scr?.attesa || '').split('; ').map((x) => x.split(': ').map((y) => `<span>${A.esc(y)}</span>`).join(': ')).join('; ')}</small></td><td>${c.nonSvolto ? `<a href="#/caso/${A.esc(c.id)}">apri</a>` : `<button class="ghost" data-i="${i}">Correzione</button>`}</td></tr>
       <tr class="corr" data-i="${i}" hidden><td colspan="5">${c.opzioni ? `<ul class="corr-opz">${c.opzioni.map((o) => `<li class="${o.s}">${nomi[o.s] || ''} ${A.esc(o.t)}${o.s === 'mancata' ? ' <small>(era corretta, non scelta)</small>' : o.s === 'errata' ? ' <small>(non corretta)</small>' : ''}</li>`).join('')}</ul>` : ''}
         ${c.spiegazione ? `<div class="spiegazione">${A.esc(c.spiegazione)}</div>` : ''}<p><a href="#/caso/${A.esc(c.id)}">Riapri l'esame con il reperto segnato</a></p></td></tr>`).join('')}
     </tbody></table>

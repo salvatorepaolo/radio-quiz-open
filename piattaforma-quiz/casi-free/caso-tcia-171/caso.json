@@ -168,5 +168,107 @@
   ],
   "motivo": "Aria residua nonostante il drenaggio: chi segue la paziente deve saperlo presto per controllare il tubo; non è iperteso, quindi non serve l'allarme immediato."
  },
- "checklist": "obbligatoria"
+ "checklist": "obbligatoria",
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Sottile linea bianca nell'emitorace sinistro con zona senza trama polmonare all'esterno",
+     "corretta": true,
+     "nota": "È la pleura viscerale staccata dalla parete.",
+     "sezione": 0
+    },
+    {
+     "testo": "Tubo di drenaggio nell'emitorace sinistro",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Mediastino spostato verso destra",
+     "corretta": false,
+     "nota": "Nessun segno di tensione.",
+     "sezione": 0
+    },
+    {
+     "testo": "Pneumotorace sinistro con drenaggio",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Versamento pleurico sinistro",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Enfisema polmonare",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Il pneumotorace è aria tra le due pleure: si vede la linea della pleura viscerale e, fuori, nessuna trama polmonare. In piedi l'aria sale all'apice. Il pneumotorace iperteso sposta il mediastino dal lato opposto ed è un'emergenza clinica.",
+   "regola": "Cerca la linea pleurica all'apice e confronta i due lati."
+  },
+  "clinico": {
+   "domanda": "Sei il medico che ha chiesto l'esame: che cosa vedi e che cosa fai adesso?",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Che cosa fai adesso",
+     "domanda": "Qual è il passo successivo più appropriato?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Pneumotorace sinistro residuo (linea pleurica all'apice)",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Drenaggio toracico in sede",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Mediastino spostato a destra con diaframma sinistro appiattito",
+     "corretta": false,
+     "nota": "Sarebbero segni di tensione: qui non ci sono.",
+     "sezione": 0
+    },
+    {
+     "testo": "Controllare che il drenaggio funzioni e sia ben posizionato, poi ripetere la RX",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Togliere subito il drenaggio",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Decompressione con ago immediata",
+     "corretta": false,
+     "nota": "Serve solo nel pneumotorace iperteso.",
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Nel controllo dopo drenaggio si guardano tre cose: quanta aria resta, dove passa il tubo (i fori laterali devono stare dentro il torace) e se ci sono segni di tensione. Un pneumotorace che persiste con il drenaggio fa pensare a un tubo mal posizionato o a una perdita d'aria.",
+   "regola": "Pneumotorace con drenaggio: aria residua, posizione del tubo, tensione."
+  }
+ }
 }

@@ -1,6 +1,6 @@
 // Piattaforma quiz di radiologia - visualizzatore DICOM + quiz a scelta multipla
 // Librerie open source: dicomParser (MIT), jpeg-lossless-decoder-js (MIT)
-import { tr as trLingua, EN as IN_INGLESE } from './i18n.js';   // lingua (italiano / inglese): prima di tutto il resto
+import { tr as trLingua, EN as IN_INGLESE, testoCaso } from './i18n.js';   // lingua (italiano / inglese): prima di tutto il resto
 // 6/12/2026: in inglese il saluto dell'avatar nella pagina iniziale porta al video «How to use it, in one minute»
 if (IN_INGLESE) document.getElementById('hv-avatar-yt')?.setAttribute('href', 'https://youtube.com/shorts/VXh2bw_lass');
 if (IN_INGLESE) document.getElementById('cl-avatar-yt')?.setAttribute('href', 'https://youtube.com/shorts/r_b5Aw4XUsw');   // visualizzatore: «The free DICOM viewer that opens your own studies»
@@ -1187,6 +1187,25 @@ function geometriaDi(k) {
   return { x, y, w, h, sx: w / img.cols, sy: h / img.rows, R, r: rettCanvas() };
 }
 const geometria = () => geometriaDi(V.attivo);
+// 6/12 (richiesta di un radiologo di screening): lo zoom resta centrato sul puntatore, come nei PACS. Il punto
+// dell'immagine sotto il mouse (o sotto il punto dove è iniziato il trascinamento, o tra le due dita) resta fermo
+// sullo schermo: prima si ingrandiva un'area fissa e poi bisognava spostarsi a mano sulle microcalcificazioni.
+// I riquadri sincronizzati prendono lo stesso zoom ancorato al punto corrispondente del loro riquadro
+// (speculare se la parete toracica è dall'altra parte, come nelle mammografie destra/sinistra affiancate).
+function zoomVerso(k, z, cx, cy, altri = []) {
+  const p = P(k); if (!p?.img) return;
+  z = Math.max(0.2, Math.min(20, z));
+  const R = rettangolo(k), fx = (cx - R.x) / (R.w || 1), fy = (cy - R.y) / (R.h || 1);
+  const ancore = [[k, cx, cy]];
+  for (const o of altri) {
+    const j = V.pannelli.indexOf(o); if (j < 0 || j === k || !o.img) continue;
+    const Q = rettangolo(j), spec = p.img.parete && o.img.parete && p.img.parete !== o.img.parete;
+    ancore.push([j, Q.x + (spec ? 1 - fx : fx) * Q.w, Q.y + fy * Q.h]);
+  }
+  const punti = ancore.map(([j, x, y]) => aImmagine(geometriaDi(j), x, y));
+  for (const [j] of ancore) P(j).zoom = z;
+  ancore.forEach(([j, x, y], i) => { const q = P(j), s = aSchermo(geometriaDi(j), punti[i]); q.panX += x - s.x; q.panY += y - s.y; });
+}
 // immagine ↔ schermo; con rotazione/speculare: prima lo specchio orizzontale dell'immagine, poi la rotazione oraria
 const aSchermoPiano = (g, p) => ({ x: g.x + (p.x + 0.5) * g.sx, y: g.y + (p.y + 0.5) * g.sy });
 function aSchermo(g, p) {
@@ -3621,8 +3640,8 @@ canvas.addEventListener('wheel', (e) => {
   const r = rettCanvas(); attiva(pannelloSotto(e.clientX - r.left, e.clientY - r.top));
   if (!V.frames.length) return;
   if (e.ctrlKey) {
-    V.zoom = Math.max(0.2, Math.min(20, V.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
-    if (V.confronto && V.sincro) for (const [p] of visibili()) p.zoom = V.zoom;
+    const altri = V.confronto && V.sincro ? visibili().map(([q]) => q).filter((q) => q !== P()) : [];
+    zoomVerso(V.attivo, V.zoom * (e.deltaY < 0 ? 1.1 : 0.9), e.clientX - r.left, e.clientY - r.top, altri);
     disegna(); return;
   }
   V._acc = (V._acc || 0) + e.deltaY;
@@ -4574,6 +4593,8 @@ function avviaPizzico() {
   const [a, b] = [...TOCCHI.values()];
   // due dita: allargare/stringere = zoom (con spostamento); trascinare insieme senza cambiare distanza = finestra
   pizzico = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, zoom0: V.zoom, panX0: V.panX, panY0: V.panY, wc0: V.wc, ww0: V.ww, modo: null };
+  // punto dell'immagine tra le due dita: resta sotto le dita mentre si ingrandisce (6/12)
+  if (V.img) { const r = rettCanvas(); pizzico.pt = aImmagine(geometria(), pizzico.mx - r.left, pizzico.my - r.top); }
   drag = null; V.inCorso = null; disegna();
 }
 canvas.addEventListener('pointerdown', (e) => {
@@ -4659,7 +4680,7 @@ canvas.addEventListener('pointerdown', (e) => {
     V.inCorso = { k, tipo: 'roi', a: pt, b: { ...pt }, pts: [pt], libera: true };
     drag = { tool, x: e.clientX, y: e.clientY, k, sx: e.clientX, sy: e.clientY }; disegna(); return;
   }
-  drag = { tool, x: e.clientX, y: e.clientY, k };
+  drag = { tool, x: e.clientX, y: e.clientY, k, ax: e.clientX - r.left, ay: e.clientY - r.top };
   if (tool === 'recist') V.inCorso = { k, tipo: 'recist', a: pt, b: { ...pt }, fase: 1, ...(V.recistLinfonodo ? { linfonodo: true } : {}) };
   if (tool === 'cobb' || tool === 'ict') V.inCorso = { k, tipo: tool, a: pt, b: { ...pt }, fase: 1 };
   if (tool === 'misura') V.inCorso = { k, tipo: 'linea', a: pt, b: { ...pt } };
@@ -4687,6 +4708,7 @@ canvas.addEventListener('pointermove', (e) => {
       const altri = V.confronto && V.sincro ? visibili().map(([q]) => q).filter((q) => q !== P() && q.img && P().img && stessaOrientazione(q.img.iop, P().img.iop)) : [];
       V.zoom = Math.max(0.2, Math.min(20, pizzico.zoom0 * d / pizzico.d0));
       V.panX = pizzico.panX0 + (a.x + b.x) / 2 - pizzico.mx; V.panY = pizzico.panY0 + (a.y + b.y) / 2 - pizzico.my;
+      if (pizzico.pt) { const r = rettCanvas(), s = aSchermo(geometria(), pizzico.pt); V.panX += (a.x + b.x) / 2 - r.left - s.x; V.panY += (a.y + b.y) / 2 - r.top - s.y; }
       for (const o of altri) { o.zoom = V.zoom; o.panX = V.panX; o.panY = V.panY; }
       disegna(); return;
     }
@@ -4735,7 +4757,7 @@ canvas.addEventListener('pointermove', (e) => {
     const f = Math.max(1, V.ww / 250);
     V.ww = Math.max(1, V.ww + dx * 2 * f); V.wc += dy * f;
   } else if (drag.tool === 'pan') { V.panX += dx; V.panY += dy; for (const o of altri) { o.panX = V.panX; o.panY = V.panY; } }
-  else if (drag.tool === 'zoom') { V.zoom = Math.max(0.2, Math.min(20, V.zoom * Math.exp(-dy / 150))); for (const o of altri) o.zoom = V.zoom; }
+  else if (drag.tool === 'zoom') { zoomVerso(drag.k, V.zoom * Math.exp(-dy / 150), drag.ax ?? 0, drag.ay ?? 0, altri); }
   else if ((V.inCorso?.tipo === 'cobb' || V.inCorso?.tipo === 'ict') && V.inCorso.fase === 3 && V.inCorso.k === drag.k) {
     V.inCorso.d = aImmagine(geometria(), e.clientX - r.left, e.clientY - r.top);
   } else if (V.inCorso?.tipo === 'recist' && V.inCorso.fase === 3 && V.inCorso.k === drag.k) {
@@ -6310,7 +6332,7 @@ function preparaAnnotazioni(idCaso) {
 }
 // ---- checklist di lettura per distretto: allena a guardare tutto il campo prima di rispondere (contro l'errore di
 // fermarsi al primo reperto). Il docente la rende obbligatoria o la nasconde caso per caso (campo «checklist»).
-const CHECKLIST = {"torace": {"nome": "Torace", "voci": ["Parenchima polmonare: tutti i lobi, apici e recessi (finestra polmone)", "Vie aeree: trachea e bronchi", "Mediastino e ili: linfonodi, esofago, tiroide", "Cuore, pericardio, aorta e arterie polmonari", "Pleura: versamento, ispessimenti, pneumotorace", "Parete toracica, mammelle e ascelle", "Ossa: coste, vertebre, sterno, scapole (finestra ossea)", "Addome superiore compreso nell'esame: fegato, surreni, milza"]}, "rxtorace": {"nome": "RX del torace", "voci": ["Qualità: identificazione, proiezione PA o AP, inspirazione (9-10 archi costali posteriori), rotazione", "Tubi, cateteri e dispositivi: ci sono e sono al posto giusto?", "Trachea, mediastino e ili: in asse, profili netti, dimensioni", "Polmoni: confronta destra e sinistra zona per zona (opacità, trasparenze, noduli)", "Pleure e seni costofrenici: versamento, linea pleurica del pneumotorace", "Cuore: profilo e rapporto cardio-toracico", "Diaframma: cupole e aria libera sotto il diaframma", "Ossa e tessuti molli: coste, clavicole, scapole, vertebre, parti molli", "Zone nascoste: apici, dietro il cuore, sotto le cupole, attorno agli ili"]}, "addome": {"nome": "Addome", "voci": ["Fegato, colecisti e vie biliari", "Pancreas e milza", "Reni, surreni, ureteri e vescica", "Stomaco, intestino e mesentere", "Peritoneo: liquido, aria libera, raccolte", "Vasi: aorta, vena cava, vene porta e mesenteriche", "Linfonodi", "Organi pelvici", "Basi polmonari", "Ossa e parete addominale (ernie)"]}, "encefalo": {"nome": "Encefalo", "voci": ["Parenchima: sostanza grigia e bianca, nuclei della base", "Ventricoli e linea mediana", "Spazi subaracnoidei e cisterne della base", "Fossa cranica posteriore: cervelletto e tronco", "Raccolte extra-assiali (subdurali, epidurali)", "Vasi: iperdensità, aneurismi, seni venosi", "Ossa della volta e della base (finestra ossea)", "Seni paranasali, orbite e mastoidi"]}, "rachide": {"nome": "Rachide", "voci": ["Allineamento e curve", "Corpi vertebrali: altezza, densità o segnale, fratture", "Dischi intervertebrali", "Canale vertebrale, midollo e cauda", "Forami di coniugazione e radici", "Elementi posteriori: faccette, lamine, spinose", "Tessuti molli paravertebrali", "Organi compresi nel campo (reni, aorta, polmoni)"]}, "msk": {"nome": "Muscolo-scheletrico", "voci": ["Allineamento dei capi articolari", "Ossa: corticale e midollare, linee di frattura", "Spazio articolare e cartilagine", "Tendini e legamenti", "Muscoli", "Tessuti molli: raccolte, corpi estranei, gas", "Tutte le ossa nel campo, anche ai margini"]}, "mammella": {"nome": "Mammella", "voci": ["Confronto destra-sinistra (simmetria)", "Densità e composizione", "Masse e noduli", "Microcalcificazioni (ingrandisci)", "Distorsioni architetturali", "Cute, capezzolo e regione retroareolare", "Cavo ascellare e linfonodi", "Confronto con gli esami precedenti"]}, "eco": {"nome": "Ecografia", "voci": ["Organo del quesito: dimensioni, ecostruttura, lesioni focali", "Organi vicini visibili nelle scansioni", "Vasi e Doppler (se presenti)", "Liquido libero e raccolte", "Linfonodi", "Misure riportate sulle immagini"]}, "pet": {"nome": "PET-TC", "voci": ["Captazioni fisiologiche da distinguere (encefalo, cuore, reni, vescica, intestino)", "Linfonodi per stazioni: collo, mediastino, addome, pelvi", "Organi solidi: fegato, milza, surreni", "Polmoni (anche sulla TC)", "Ossa e midollo", "Corrispondenza tra captazione e reperto TC", "Confronto con l'esame precedente (Deauville nei linfomi)"]}, "cuore": {"nome": "Cuore", "voci": ["Volumi e funzione dei ventricoli", "Spessori di parete e cinetica", "Valvole e flussi", "Pericardio", "Impregnazione tardiva (LGE)", "Grossi vasi", "Reperti fuori dal cuore nel campo (polmoni, fegato, mammelle)"]}, "collo": {"nome": "Collo", "voci": ["Tiroide e paratiroidi", "Linfonodi per livelli", "Ghiandole salivari", "Faringe e laringe", "Vasi del collo", "Spazi profondi e ossa", "Apici polmonari nel campo"]}, "generica": {"nome": "Esame", "voci": ["Reperto principale e sue misure", "Tutti gli altri organi nel campo di vista", "Ossa e tessuti molli", "Dispositivi e corpi estranei", "Confronto con gli esami precedenti"]}, "rxossa": {"nome": "RX dello scheletro", "voci": ["Proiezioni: almeno due, perpendicolari tra loro", "Campo: comprende l'articolazione sopra e quella sotto", "Allineamento dei capi articolari: lussazioni e sublussazioni", "Corticali: segui il contorno di ogni osso, cerca linee e scalini", "Osso spugnoso: bande più dense o più chiare", "Cartilagini di accrescimento (nel bambino): larghezza e simmetria", "Spazi articolari", "Tessuti molli: tumefazione, versamento, cuscinetti adiposi, corpi estranei, gas", "Margini dell'immagine: tutte le ossa nel campo"]}, "screening": {"nome": "Screening mammografico", "voci": ["Qualità delle 4 proiezioni: pettorale fino all'altezza del capezzolo in MLO, solco sottomammario aperto, capezzolo di profilo, compressione ed esposizione adeguate", "Densità (BI-RADS a-d): nelle mammelle dense la sensibilità è più bassa, guarda con più attenzione", "Confronto a specchio destra-sinistra, nella stessa proiezione: asimmetrie focali o globali", "Masse: forma e margini (spiculati, indistinti), si ritrovano in CC e MLO alla stessa distanza dal capezzolo?", "Microcalcificazioni: forma e distribuzione (lente e ingrandimento)", "Distorsione architetturale: convergenza di strie, retrazione", "Zone cieche: retroareolare, quadranti interni in CC, spazio retroghiandolare, prolungamento ascellare, solco sottomammario", "Cute, capezzolo e linfonodi ascellari (MLO)", "Decisione: positivo solo per un reperto da approfondire al secondo livello; senza esami precedenti non richiamare le varianti della norma"]}};
+const CHECKLIST = {"torace": {"nome": "Torace", "voci": ["Parenchima polmonare: tutti i lobi, apici e recessi (finestra polmone)", "Vie aeree: trachea e bronchi", "Mediastino e ili: linfonodi, esofago, tiroide", "Cuore, pericardio, aorta e arterie polmonari", "Pleura: versamento, ispessimenti, pneumotorace", "Parete toracica, mammelle e ascelle", "Ossa: coste, vertebre, sterno, scapole (finestra ossea)", "Addome superiore compreso nell'esame: fegato, surreni, milza"]}, "rxtorace": {"nome": "RX del torace", "voci": ["Qualità: identificazione, proiezione PA o AP, inspirazione (9-10 archi costali posteriori), rotazione", "Tubi, cateteri e dispositivi: ci sono e sono al posto giusto?", "Trachea, mediastino e ili: in asse, profili netti, dimensioni", "Polmoni: confronta destra e sinistra zona per zona (opacità, trasparenze, noduli)", "Pleure e seni costofrenici: versamento, linea pleurica del pneumotorace", "Cuore: profilo e rapporto cardio-toracico", "Diaframma: cupole e aria libera sotto il diaframma", "Ossa e tessuti molli: coste, clavicole, scapole, vertebre, parti molli", "Zone nascoste: apici, dietro il cuore, sotto le cupole, attorno agli ili"]}, "addome": {"nome": "Addome", "voci": ["Fegato, colecisti e vie biliari", "Pancreas e milza", "Reni, surreni, ureteri e vescica", "Stomaco, intestino e mesentere", "Peritoneo: liquido, aria libera, raccolte", "Vasi: aorta, vena cava, vene porta e mesenteriche", "Linfonodi", "Organi pelvici", "Basi polmonari", "Ossa e parete addominale (ernie)"]}, "encefalo": {"nome": "Encefalo", "voci": ["Parenchima: sostanza grigia e bianca, nuclei della base", "Ventricoli e linea mediana", "Spazi subaracnoidei e cisterne della base", "Fossa cranica posteriore: cervelletto e tronco", "Raccolte extra-assiali (subdurali, epidurali)", "Vasi: iperdensità, aneurismi, seni venosi", "Ossa della volta e della base (finestra ossea)", "Seni paranasali, orbite e mastoidi"]}, "rachide": {"nome": "Rachide", "voci": ["Allineamento e curve", "Corpi vertebrali: altezza, densità o segnale, fratture", "Dischi intervertebrali", "Canale vertebrale, midollo e cauda", "Forami di coniugazione e radici", "Elementi posteriori: faccette, lamine, spinose", "Tessuti molli paravertebrali", "Organi compresi nel campo (reni, aorta, polmoni)"]}, "msk": {"nome": "Muscolo-scheletrico", "voci": ["Allineamento dei capi articolari", "Ossa: corticale e midollare, linee di frattura", "Spazio articolare e cartilagine", "Tendini e legamenti", "Muscoli", "Tessuti molli: raccolte, corpi estranei, gas", "Tutte le ossa nel campo, anche ai margini"]}, "mammella": {"nome": "Mammella", "voci": ["Confronto destra-sinistra (simmetria)", "Densità e composizione", "Masse e noduli", "Microcalcificazioni (ingrandisci)", "Distorsioni architetturali", "Cute, capezzolo e regione retroareolare", "Cavo ascellare e linfonodi", "Confronto con gli esami precedenti"]}, "eco": {"nome": "Ecografia", "voci": ["Organo del quesito: dimensioni, ecostruttura, lesioni focali", "Organi vicini visibili nelle scansioni", "Vasi e Doppler (se presenti)", "Liquido libero e raccolte", "Linfonodi", "Misure riportate sulle immagini"]}, "pet": {"nome": "PET-TC", "voci": ["Captazioni fisiologiche da distinguere (encefalo, cuore, reni, vescica, intestino)", "Linfonodi per stazioni: collo, mediastino, addome, pelvi", "Organi solidi: fegato, milza, surreni", "Polmoni (anche sulla TC)", "Ossa e midollo", "Corrispondenza tra captazione e reperto TC", "Confronto con l'esame precedente (Deauville nei linfomi)"]}, "cuore": {"nome": "Cuore", "voci": ["Volumi e funzione dei ventricoli", "Spessori di parete e cinetica", "Valvole e flussi", "Pericardio", "Impregnazione tardiva (LGE)", "Grossi vasi", "Reperti fuori dal cuore nel campo (polmoni, fegato, mammelle)"]}, "collo": {"nome": "Collo", "voci": ["Tiroide e paratiroidi", "Linfonodi per livelli", "Ghiandole salivari", "Faringe e laringe", "Vasi del collo", "Spazi profondi e ossa", "Apici polmonari nel campo"]}, "generica": {"nome": "Esame", "voci": ["Reperto principale e sue misure", "Tutti gli altri organi nel campo di vista", "Ossa e tessuti molli", "Dispositivi e corpi estranei", "Confronto con gli esami precedenti"]}, "rxossa": {"nome": "RX dello scheletro", "voci": ["Proiezioni: almeno due, perpendicolari tra loro", "Campo: comprende l'articolazione sopra e quella sotto", "Allineamento dei capi articolari: lussazioni e sublussazioni", "Corticali: segui il contorno di ogni osso, cerca linee e scalini", "Osso spugnoso: bande più dense o più chiare", "Cartilagini di accrescimento (nel bambino): larghezza e simmetria", "Spazi articolari", "Tessuti molli: tumefazione, versamento, cuscinetti adiposi, corpi estranei, gas", "Margini dell'immagine: tutte le ossa nel campo"]}, "screening": {"nome": "Screening mammografico", "voci": ["Qualità delle 4 proiezioni: pettorale fino all'altezza del capezzolo in MLO, solco sottomammario aperto, capezzolo di profilo, compressione ed esposizione adeguate", "Densità (ACR A-D, BI-RADS v2025): nelle mammelle dense la sensibilità è più bassa, guarda con più attenzione", "Confronto a specchio destra-sinistra, nella stessa proiezione: asimmetrie focali o globali", "Masse: forma e margini (spiculati, indistinti), si ritrovano in CC e MLO alla stessa distanza dal capezzolo?", "Microcalcificazioni: forma e distribuzione (lente e ingrandimento)", "Distorsione architetturale: convergenza di strie, retrazione", "Zone cieche: retroareolare, quadranti interni in CC, spazio retroghiandolare, prolungamento ascellare, solco sottomammario", "Cute, capezzolo e linfonodi ascellari (MLO)", "Decisione: positivo solo per un reperto da approfondire al secondo livello; senza esami precedenti non richiamare le varianti della norma"]}};
 function tipoChecklist(c) {
   const met = metodicaDi(c || {}), t = `${c?.distretto || ''} ${c?.titolo || ''} ${c?.quesito || ''}`.toLowerCase();
   if (c?.screening) return 'screening';   // 6/12/2026: lettura di primo livello (4 proiezioni, positivo/negativo/incerto)
@@ -6421,6 +6443,10 @@ function renderQuiz() {
   mostraRevisioni(c.id);
   setTimeout(() => preparaAnnotazioni(c.id), 800);
   $('#q-domanda').textContent = c.domanda || (sez.length ? 'Referta in ordine, un distretto alla volta.' : 'Quali diagnosi sono corrette?');
+  // 6/12 domande per profilo: se il caso ne ha, si sceglie quali (studenti, medici non radiologi, TSRM o da radiologo)
+  { const box = $('#q-livello'), disp = CLOUD ? c.livelli || [] : [];
+    if (box) { box.hidden = !disp.length; box.innerHTML = disp.length ? `<label>Domande <select id="q-livello-sel">${['', ...disp].map((l) => `<option value="${l}"${(c.livello || '') === l ? ' selected' : ''}>${esc(NOMI_LIVELLO[l] || l)}</option>`).join('')}</select></label>` : '';
+      const sel = $('#q-livello-sel'); if (sel) sel.onchange = () => { scriviSessione('quiz-livello', { id: c.id, l: sel.value }); apriCaso(c.id); }; } }
   // schermi stretti: le domande stanno sotto le immagini; un promemoria sopra il visualizzatore dice cosa fare e ci porta
   $('#q-prom-domanda').textContent = $('#q-domanda').textContent; $('#q-promemoria').hidden = false;
   requestAnimationFrame(() => qs1('.caso>.quiz')?.classList.remove('in-carico'));
@@ -6461,6 +6487,12 @@ function renderQuiz() {
   const b = $('#btn-conferma'); b.textContent = 'Conferma risposta'; b.disabled = false; b.dataset.stato = '';
   { let m = null; try { m = localStorage.getItem('quiz-modo'); } catch {} const g = esameDelCaso(), es = !!g, guardia = ['guardia', 'lista'].includes(g?.livello) || (g?.referto || []).includes(V.caso?.id), forza = funzioneSpenta('scelte'); const scr = eScreening(V.caso); modoReferto(!scr && (forza || guardia || (m === 'referto' && !es)), false); $('.q-modo').hidden = es || forza || scr;
     document.body.classList.toggle('caso-screening', scr); }   // 6/12/2026: nello screening di primo livello non si scrive il referto
+  // 6/12/2026 doppia lettura: prima della decisione finale le immagini si riguardano senza rispondere (niente correzione in anticipo)
+  { const dv = leggiSessione('quiz-doppia-vista', null), on = !!dv && dv.caso === V.caso?.id && !esameDelCaso();
+    document.body.classList.toggle('doppia-vista', on);
+    let q = $('#q-doppia-vista');
+    if (on && !q) { q = document.createElement('p'); q.id = 'q-doppia-vista'; q.className = 'avviso'; $('#q-domanda')?.before(q); }
+    if (q) { q.hidden = !on; if (on) q.innerHTML = `<b>Doppia lettura</b>: solo le immagini, la decisione si prende nella sessione. <a href="#/screening/${esc(dv.codice)}">← Torna alla doppia lettura</a>`; } }
   setTimeout(() => foglio(1), 0);
   if (sez.length) vaiPasso(0, { senzaSerie: true }); else aggiornaChiuse();
   aggiornaBloccoCom();
@@ -6724,7 +6756,7 @@ $('#btn-conferma').addEventListener('click', async () => {
       ...(V.punto.pts ? { pts: V.punto.pts } : {}), ...(V.punto.a ? { a: V.punto.a, b: V.punto.b } : {}) };
     const r = await getJSON(`/api/casi/${V.caso.id}/risposta`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ scelte, sicurezza, punto, ...(solo ? { modo: 'referto' } : {}), dettagli: { ...dettagliTraccia(), referto: $('#q-referto').value.trim().slice(0, 4000), scale: Object.values(V.scaleMie || {}), ...(ck ? { checklist: ck } : {}) }, nome: $('#nome').value }),
+      body: JSON.stringify({ scelte, sicurezza, punto, ...(V.caso.livello ? { livello: V.caso.livello } : {}), ...(solo ? { modo: 'referto' } : {}), dettagli: { ...dettagliTraccia(), referto: $('#q-referto').value.trim().slice(0, 4000), scale: Object.values(V.scaleMie || {}), ...(ck ? { checklist: ck } : {}) }, nome: $('#nome').value }),
     });
     V.puntaAttivo = false; canvas.classList.remove('punta'); $('#btn-punta').disabled = true;
     if (esameDelCaso()) { registraEsame(r, scelte); b.disabled = false; return; }
@@ -6914,6 +6946,9 @@ istanzaPronta.then(() => caricaSettimana()).catch(() => {});
 // (#/benvenuto) si apre subito un caso facile e breve, poi si propone il percorso del primo anno; in home, finché non ha
 // risolto 3 casi, il riquadro «Inizia da qui». Il revisore dei casi trova in alto nel caso «Confermo» e «Da correggere».
 const PERCORSO_PRIMO = 'rx-primo-anno';
+// 6/12: percorso di partenza per profilo (studenti di medicina, medici non radiologi, TSRM); gli altri il primo anno
+const percorsoDiPartenza = () => ({ studente: ['st-leggere', '🧭 Leggere un\'immagine', 'per studenti di medicina: i segni di base'], clinico: ['cl-rx-torace', '🧭 RX del torace per il PS', 'per medici: che cosa vedi e che cosa fai'],
+  tsrm: ['tsrm-qualita', '🧭 Qualità, protocolli e dose', 'per tecnici di radiologia'] }[mioProfilo()] || [PERCORSO_PRIMO, '🧭 Percorso del primo anno', 'RX del torace e dello scheletro, dal caso più semplice']);
 let PROVA_P = null;
 const elencoProva = () => (PROVA_P ||= fetch('/api/prova', { credentials: 'same-origin', cache: 'no-store' })
   .then((r) => (r.ok ? r.json() : { giorno: '', casi: [] })).catch(() => { PROVA_P = null; return { giorno: '', casi: [] }; }));
@@ -6970,7 +7005,7 @@ async function avviaPercorso(id) {
   if (!PERCORSI.length) await caricaPercorsi().catch(() => {});
   const p = PERCORSI.find((x) => x.id === id); if (!p) { location.hash = '#/allenamento'; return; }
   const st = statoPercorso(p); if (!st.casi.length) { location.hash = '#/allenamento'; return; }
-  iniziaGiro({ tipo: 'percorso', id: p.id, titolo: p.titolo, casi: st.casi }, st.prossimo);
+  iniziaGiro({ tipo: 'percorso', id: p.id, titolo: p.titolo, casi: st.casi, ...(p.domande ? { livello: p.domande } : {}) }, st.prossimo);
 }
 // 2/12: una sola casella per le email con un caso nuovo (caso della settimana + promemoria dopo 3 giorni di assenza)
 async function sceltaEmailCasi(box, msg) {
@@ -7008,8 +7043,8 @@ async function dopoRispostaGuidata() {
       ? `${!bene && n === 1 ? 'Al primo caso capita a tutti: guarda il reperto, poi prova il prossimo. ' : ''}Il prossimo caso ti aspetta: ${mancano === 1 ? 'ne manca 1' : `ne mancano ${mancano}`} al primo traguardo.`
       : 'Ora prova il percorso «Primo anno: RX del torace e dello scheletro», casi scelti dal più semplice.';
     const giro = !$('#btn-prossimo').hidden;   // in un percorso o in un giro c'è già «Prossimo»
-    card.innerHTML = `<h3><img class="gb-avatar" src="img/avatar-testa.svg" alt="" width="40" height="40"> ${esc(titolo)}</h3><p>${esc(testo)}</p><p class="riga">${mancano > 0 && !giro ? '<button type="button" class="primary" data-facile>▶ Il prossimo caso</button> ' : ''}<button type="button" class="${mancano > 0 ? 'ghost' : 'primary'}" data-percorso>🧭 Percorso del primo anno</button> <a class="btn" href="#/">Tutti i casi</a></p>${bene && email ? `<label class="check guida-email"><input type="checkbox" data-email> <span>📬 Mandami per email un caso nuovo: il caso della settimana e un promemoria se non passo da 3 giorni. <span class="muted small">Al massimo due email a settimana; le togli quando vuoi.</span></span></label><span class="muted small" data-email-msg></span>` : ''}`;
-    card.querySelector('[data-percorso]').onclick = () => avviaPercorso(PERCORSO_PRIMO);
+    card.innerHTML = `<h3><img class="gb-avatar" src="img/avatar-testa.svg" alt="" width="40" height="40"> ${esc(titolo)}</h3><p>${esc(testo)}</p><p class="riga">${mancano > 0 && !giro ? '<button type="button" class="primary" data-facile>▶ Il prossimo caso</button> ' : ''}<button type="button" class="${mancano > 0 ? 'ghost' : 'primary'}" data-percorso>${esc(percorsoDiPartenza()[1])}</button> <a class="btn" href="#/">Tutti i casi</a></p>${bene && email ? `<label class="check guida-email"><input type="checkbox" data-email> <span>📬 Mandami per email un caso nuovo: il caso della settimana e un promemoria se non passo da 3 giorni. <span class="muted small">Al massimo due email a settimana; le togli quando vuoi.</span></span></label><span class="muted small" data-email-msg></span>` : ''}`;
+    card.querySelector('[data-percorso]').onclick = () => avviaPercorso(percorsoDiPartenza()[0]);
     card.querySelector('[data-facile]')?.addEventListener('click', async () => { const id = await casoFacileId(V.caso?.id); location.hash = id ? '#/caso/' + id : '#/'; });
     card.querySelector('[data-email]')?.addEventListener('change', (e) => sceltaEmailCasi(e.currentTarget, card.querySelector('[data-email-msg]')));
   } else return;
@@ -7021,10 +7056,12 @@ function iniziaQui() {
   const box = $('#inizia-qui'); if (!box) return;
   const n = GIOCO ? Object.keys(GIOCO.casi || {}).length : null;
   if (!UTENTE || ADMIN || DOCENTE || CLIENT || AZIENDA() || n === null || n >= 3) { box.hidden = true; return; }
-  box.innerHTML = `<h2>Inizia da qui</h2><ol class="iq-passi"><li class="${n ? 'fatto' : ''}"><button type="button" class="primary" data-iq="caso">▶ Un caso facile</button><span class="muted small">5 minuti: immagini, domande, correzione</span></li><li><button type="button" data-iq="percorso">🧭 Percorso del primo anno</button><span class="muted small">RX del torace e dello scheletro, dal caso più semplice</span></li><li><a class="btn" href="#/profilo">👤 Completa il profilo</a><span class="muted small">scuola, anno di corso e docenti</span></li></ol>`;
+  // 6/12: il percorso di partenza segue il profilo (studenti di medicina, medici non radiologi, TSRM)
+  const iq = percorsoDiPartenza();
+  box.innerHTML = `<h2>Inizia da qui</h2><ol class="iq-passi"><li class="${n ? 'fatto' : ''}"><button type="button" class="primary" data-iq="caso">▶ Un caso facile</button><span class="muted small">5 minuti: immagini, domande, correzione</span></li><li><button type="button" data-iq="percorso">${esc(iq[1])}</button><span class="muted small">${esc(iq[2])}</span></li><li><a class="btn" href="#/profilo">👤 Completa il profilo</a><span class="muted small">scuola, anno di corso e docenti</span></li></ol>`;
   box.hidden = false;
   box.querySelector('[data-iq="caso"]').onclick = () => primoCasoFacile();
-  box.querySelector('[data-iq="percorso"]').onclick = () => avviaPercorso(PERCORSO_PRIMO);
+  box.querySelector('[data-iq="percorso"]').onclick = () => avviaPercorso(iq[0]);
 }
 // 27/11: casi di prova (si aprono senza iscrizione): «Manda il caso a un collega» con il link per i social /c/<caso>
 function aggiungiMandaCaso() {
@@ -7331,6 +7368,9 @@ async function apriEditor(id) {
     qsAll('#ed-com-dest input').forEach((x) => { x.checked = (c.destinatari || ['richiedente']).includes(x.value); });
     $('#ed-com-parole').value = (c.parole || []).join(', '); $('#ed-com-motivo').value = c.motivo || ''; $('#ed-com-box').open = !!edCaso.comunicazione; }
   $('#ed-domanda').value = edCaso.domanda || ''; $('#ed-spiegazione').value = edCaso.spiegazione || ''; $('#ed-nota-docente').value = edCaso.nota_docente || '';
+  // 6/12/2026: in inglese la traduzione della nota per il docente, sotto il campo (il campo resta il testo italiano che si salva)
+  if (IN_INGLESE) { const nt = $('#ed-nota-en') || $('#ed-nota-docente').insertAdjacentElement('afterend', Object.assign(document.createElement('p'), { id: 'ed-nota-en', className: 'small muted' }));
+    nt.textContent = ''; testoCaso(id, edCaso.nota_docente).then((t) => { nt.textContent = t ? `English translation (read only): ${t}` : ''; }); }
   $('#ed-modalita').value = edCaso.modalita || '';
   edSerie = serie; $('#ed-prec-lista').innerHTML = ''; for (const x of edCaso.precedenti || []) aggiungiPrecEditor(x); $('#ed-prec-box').open = !!(edCaso.precedenti || []).length;
   $('#ed-sezioni').innerHTML = ''; (edCaso.sezioni || []).forEach((z) => rigaSezione(z));
@@ -7531,6 +7571,17 @@ $('#btn-barra-tutti')?.addEventListener('click', () => {
   try { localStorage.setItem('rq-barra', ess ? 'tutti' : 'essenziali'); } catch {}
   barraEssenziale();
 });
+// 6/12 domande per profilo: scelta fatta nel caso (quiz-livello) → livello del percorso → profilo dell'iscritto
+const NOMI_LIVELLO = { '': 'da radiologo (complete)', studente: 'per studenti di medicina', clinico: 'per medici non radiologi', tsrm: 'per tecnici di radiologia (TSRM)' };
+async function livelloDomande(id) {
+  const scelto = leggiSessione('quiz-livello', null); if (scelto && scelto.id === id) return scelto.l || '';
+  if (CLOUD && UTENTE && !ADMIN && !ELENCO.some((c) => c.id === id)) await caricaElencoDati().catch(() => {});   // caso aperto da un link
+  const disp = ELENCO.find((c) => c.id === id)?.livelli || [];
+  const g = leggiSessione('quiz-giro', null); if (g?.livello && g.casi?.includes(id) && disp.includes(g.livello)) return g.livello;
+  if (!CLOUD || vedeTutti()) return '';
+  const pref = { studente: ['studente', 'clinico'], clinico: ['clinico'], tsrm: ['tsrm'], infermiere: ['clinico'] }[mioProfilo()] || [];
+  return pref.find((l) => disp.includes(l)) || '';
+}
 async function apriCaso(id, locale = null) {
   barraEssenziale();
   chiudiVetrinoIncorporato();
@@ -7539,7 +7590,8 @@ async function apriCaso(id, locale = null) {
   const gen = V.genCaso = (V.genCaso || 0) + 1, vecchia = () => gen !== V.genCaso;
   vista('caso');
   if (MPR.attivo) { MPR.token++; MPR.attivo = false; try { MPR.modulo?.chiudi(); } catch {} mostraMPR(false); statoMPR(''); }
-  const caso = locale ? locale.caso : await getJSON(`/api/casi/${id}`); if (vecchia()) return;
+  const liv = locale ? '' : await livelloDomande(id); if (vecchia()) return;
+  const caso = locale ? locale.caso : await getJSON(`/api/casi/${id}${liv ? `?livello=${liv}` : ''}`); if (vecchia()) return;
   V.caso = caso; V.scaleMie = {}; V.scalaManuale = {};
   $('#titolo-caso').textContent = titoloPrima(V.caso, GIOCO && GIOCO.casi?.[V.caso.id] != null) || id;
   aggiornaAvvisoScale();
@@ -7761,7 +7813,7 @@ function titoloPrima(c, fatto = false) {
 function cardCaso(c) {
   const met = metodicaDi(c) || '';
   return `<div class="card caso-c met-${esc(normal(met).replace(/[^a-z]+/g, '-'))}" data-id="${esc(c.id)}">${met ? `<span class="met-pill">${esc(met)}</span>` : ''}
-    ${c.quesito && !String(c.titolo || '').includes(c.quesito) ? `<div class="quesito-card">${esc(c.quesito)}</div>` : ''}<h3>${esc(titoloPrima(c, GIOCO && GIOCO.casi[c.id] != null))}${c.visibile === false ? '<span class="badge">bozza</span>' : ''}${origineDi(c) === 'TCIA' ? (c.origine === 'TCIA' ? '<span class="badge tcia" title="Immagini da The Cancer Imaging Archive (licenza CC BY)">📚 Archivio TCIA</span>' : '<span class="badge tcia" title="Immagini da un archivio pubblico con licenza aperta (fonte completa dopo la risposta)">📚 Archivio pubblico</span>') : ''}${GIOCO && GIOCO.casi[c.id] != null ? `<span class="badge fatto${GIOCO.casi[c.id] === 100 ? ' esatto' : ''}" title="Miglior punteggio">${GIOCO.casi[c.id] === 100 ? '✓ ' : ''}${GIOCO.casi[c.id]}%</span>` : ''}</h3><div class="tag">${esc([metodicaDi(c), c.distretto].filter(Boolean).join(' · ') || c.id)}${c.difficolta ? ` · <span class="diff diff-${esc(c.difficolta.toLowerCase())}" title="${c.difficoltaAuto ? `Calcolata dalle risposte: punteggio medio ${c.media}% su ${c.risposte} iscritti al primo tentativo` : 'Indicata dal docente (diventa automatica dopo 5 risposte)'}">${esc(c.difficolta)}${c.difficoltaAuto ? ' ⓘ' : ''}</span>` : ''}${c.localizza ? ' · <span title="Ti verrà chiesto di indicare il reperto sull\'immagine">📍</span>' : ''}</div>
+    ${c.quesito && !String(c.titolo || '').includes(c.quesito) ? `<div class="quesito-card">${esc(c.quesito)}</div>` : ''}<h3>${esc(titoloPrima(c, GIOCO && GIOCO.casi[c.id] != null))}${c.visibile === false ? '<span class="badge">bozza</span>' : ''}${origineDi(c) === 'TCIA' ? (c.origine === 'TCIA' ? '<span class="badge tcia" title="Immagini da The Cancer Imaging Archive (licenza CC BY)">📚 Archivio TCIA</span>' : '<span class="badge tcia" title="Immagini da un archivio pubblico con licenza aperta (fonte completa dopo la risposta)">📚 Archivio pubblico</span>') : ''}${GIOCO && GIOCO.casi[c.id] != null ? `<span class="badge fatto${GIOCO.casi[c.id] === 100 ? ' esatto' : ''}" title="Miglior punteggio">${GIOCO.casi[c.id] === 100 ? '✓ ' : ''}${GIOCO.casi[c.id]}%</span>` : ''}</h3><div class="tag">${esc([metodicaDi(c), c.distretto].filter(Boolean).join(' · ') || c.id)}${c.difficolta ? ` · <span class="diff diff-${esc(c.difficolta.toLowerCase())}" title="${c.difficoltaAuto ? `Calcolata dalle risposte: punteggio medio ${c.media}% su ${c.risposte} iscritti al primo tentativo` : 'Indicata dal docente (diventa automatica dopo 5 risposte)'}">${esc(nomeDiff(c.difficolta))}${c.difficoltaAuto ? ' ⓘ' : ''}</span>` : ''}${c.localizza ? ' · <span title="Ti verrà chiesto di indicare il reperto sull\'immagine">📍</span>' : ''}</div>
     ${AUTORE && c.risposte ? `<div class="tag muted">Media ${c.media}% · ${c.risposte} ${c.risposte === 1 ? 'risposta' : 'risposte'}${c.difficoltaDocente && c.difficoltaAuto && c.difficoltaDocente !== c.difficolta ? ` · il docente aveva indicato «${esc(c.difficoltaDocente)}»` : ''}</div>` : ''}
     ${AUTORE ? `<p><a href="#/editor/${esc(c.id)}" class="no-apri">Modifica</a></p>` : ''}</div>`;
 }
@@ -7769,7 +7821,9 @@ function cardCaso(c) {
 let cercaTesto = leggiSessione('quiz-cerca', '');
 const normal = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 let filtroDiff = leggiSessione('quiz-diff', '');
-const corrispondeDiff = (c) => !filtroDiff || c.difficolta === filtroDiff;
+// 6/12: «Avanzato» si mostra come «Specialistico»; «liv:…» = casi con le domande per un profilo (studenti, medici non radiologi, TSRM)
+const corrispondeDiff = (c) => !filtroDiff || (filtroDiff.startsWith('liv:') ? (c.livelli || []).includes(filtroDiff.slice(4)) : c.difficolta === filtroDiff);
+const nomeDiff = (d) => (d === 'Avanzato' ? 'Specialistico' : d);
 const corrisponde = (c) => { const t = normal([c.quesito, c.titolo, c.distretto, metodicaDi(c)].join(' ')); return normal(cercaTesto).split(/\s+/).filter(Boolean).every((w) => t.includes(w)); };
 // 1.319: filtro per parte del corpo con il manichino. Lo studente tocca una parte e l'elenco mostra i casi di quel
 // distretto in tutte le metodiche (gli altri filtri restano). La parte viene dal campo «distretto» del caso (se non
@@ -8419,12 +8473,15 @@ async function caricaPercorsi() {
 }
 // ---- profili didattici: medici, tecnici di radiologia (TSRM), infermieri e pronto soccorso.
 // Ognuno vede i percorsi del suo profilo (dalla categoria scelta nel profilo); docenti e amministratore li vedono tutti.
-const PROFILI = { medico: 'Medici', tsrm: 'Tecnici di radiologia (TSRM)', infermiere: 'Infermieri e pronto soccorso' };
-const mioProfilo = () => UTENTE?.profilo || ({ tsrm: 'tsrm', infermiere: 'infermiere' }[UTENTE?.categoria] || 'medico');
+const PROFILI = { medico: 'Radiologi e specializzandi', clinico: 'Medici non radiologi', studente: 'Studenti di medicina', tsrm: 'Tecnici di radiologia (TSRM)', infermiere: 'Infermieri e pronto soccorso' };
+// 6/12: studenti di medicina e medici di altre specialità hanno percorsi e domande loro (casi con «livelli»)
+const mioProfilo = () => UTENTE?.profilo || ({ tsrm: 'tsrm', infermiere: 'infermiere', studente: 'studente', medico: 'clinico' }[UTENTE?.categoria] || 'medico');
+const PROFILI_MEDICI = ['medico', 'clinico', 'studente'];
 const vedeTutti = () => ADMIN || DOCENTE;
 let FILTRO_PROFILO = '', TEMI_MIEI = null, ERRORI_MIEI = null;
 const profiliDi = (p) => (Array.isArray(p.profili) && p.profili.length ? p.profili : ['medico']);
-const percorsoPerMe = (p) => !!p.autore_nome || (vedeTutti() ? !FILTRO_PROFILO || profiliDi(p).includes(FILTRO_PROFILO) : profiliDi(p).includes(mioProfilo()));
+const percorsoPerMe = (p) => !!p.autore_nome || (vedeTutti() ? !FILTRO_PROFILO || profiliDi(p).includes(FILTRO_PROFILO)
+  : profiliDi(p).includes(mioProfilo()) || (['clinico', 'studente'].includes(mioProfilo()) && profiliDi(p).includes('medico')));
 // percorsi che si riempiono da soli: casi segnati nell'editor come «mancato» o «acquisizione sbagliata»
 function espandiPercorsi() {
   for (const p of PERCORSI) if (p.auto) { p.casiBase ||= p.casi; p.casi = [...new Set([...p.casiBase, ...ELENCO.filter((c) => c[p.auto] && origineDi(c) === origineBase()).map((c) => c.id)])]; }
@@ -8432,7 +8489,7 @@ function espandiPercorsi() {
 // casi su cui si allena un profilo non medico (esami di livello, percorso su misura): quelli dei suoi percorsi
 function elencoProfilo() {
   const prof = vedeTutti() ? FILTRO_PROFILO : mioProfilo();
-  if (!prof || prof === 'medico') return ELENCO;
+  if (!prof || PROFILI_MEDICI.includes(prof)) return ELENCO;
   const ids = new Set(PERCORSI.filter((p) => profiliDi(p).includes(prof)).flatMap((p) => p.casi));
   return ELENCO.filter((c) => ids.has(c.id));
 }
@@ -8533,7 +8590,10 @@ function disegnaPercorsi() {
       <div class="p-piede"><small>${fatti}/${casi.length} svolti</small><button class="primary">${fatti ? (fatti === casi.length ? 'Ripeti' : 'Continua') : 'Inizia'}</button></div></div>`; };
   const compHtml = COMPITI.map(compCard).join('');
   espandiPercorsi();
-  const MIEI = PERCORSI.filter(percorsoPerMe);
+  const io = vedeTutti() ? '' : mioProfilo(), mio = (p) => (io && profiliDi(p).includes(io) ? (profiliDi(p)[0] === io ? 2 : 1) : 0);   // prima i percorsi pensati per il profilo
+  const MIEI = PERCORSI.filter(percorsoPerMe).sort((a, b) => mio(b) - mio(a));
+  // 6/12 «Per te»: il primo percorso non finito del proprio profilo (studenti, medici non radiologi, TSRM, infermieri)
+  const perTe = io && io !== 'medico' ? MIEI.find((p) => { const st = statoPercorso(p); return mio(p) && st.casi.length && st.superati.length < st.casi.length; }) : null;
   const html = MIEI.map(card).join('');
   const nPerc = MIEI.filter((p) => statoPercorso(p).casi.length).length, finiti = MIEI.filter((p) => { const st = statoPercorso(p); return st.casi.length && st.superati.length === st.casi.length; }).length;
   const filtroProf = vedeTutti() ? `<label class="filtro-profilo small">Percorsi per <select id="filtro-profilo"><option value="">tutti i profili</option>${Object.entries(PROFILI).filter(([k]) => PERCORSI.some((p) => p.casi?.length && profiliDi(p).includes(k))).map(([k, v]) => `<option value="${k}"${FILTRO_PROFILO === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></label>` : '';
@@ -8541,7 +8601,7 @@ function disegnaPercorsi() {
       <div class="p-piede"><small>${(() => { const e = statErrore(); return e.n ? `${e.n} esercizi · media ${e.media}%` : 'Esercizio breve, senza tempo'; })()}</small><button class="primary">Inizia</button></div></div>`;
   const protocolloCard = `<div class="percorso protocollo-card"><div class="p-tit">🧾 Giustificazione e protocollo</div><div class="p-desc">Arriva la richiesta: è appropriata? Quale esame, con o senza mdc, quali fasi, quali controindicazioni (creatinina, allergia, pacemaker, gravidanza)? Senza immagini, correzione subito.</div>
       <div class="p-piede"><small>${(() => { const e = statProtocollo(); return e.n ? `${e.n} scenari svolti · media ${e.media}%` : 'Scenari brevi, con le linee guida'; })()}</small><button class="primary">Inizia</button></div></div>`;
-  box.innerHTML = (compHtml ? `<details class="sezione-home sez-compiti" data-sez="compiti"${sezioneAperta('compiti', true) ? ' open' : ''}><summary><span class="gm-ico" aria-hidden="true">📌</span><h2>Compiti assegnati <small class="muted">${COMPITI.length}</small></h2></summary><div class="percorsi-griglia">${compHtml}</div></details>` : '')
+  box.innerHTML = (perTe ? `<section class="sezione-home sez-per-te"><h2>🎯 Per te <small class="muted">${esc(PROFILI[io] || '')}</small></h2><div class="percorsi-griglia">${card(perTe)}</div></section>` : '') + (compHtml ? `<details class="sezione-home sez-compiti" data-sez="compiti"${sezioneAperta('compiti', true) ? ' open' : ''}><summary><span class="gm-ico" aria-hidden="true">📌</span><h2>Compiti assegnati <small class="muted">${COMPITI.length}</small></h2></summary><div class="percorsi-griglia">${compHtml}</div></details>` : '')
     + (html || ripCard ? `<details class="sezione-home sez-percorsi" data-sez="percorsi"${sezioneAperta('percorsi', false) ? ' open' : ''}><summary><span class="gm-ico" aria-hidden="true">🧭</span><h2>Percorsi tematici <small class="muted">${nPerc} percorsi${GIOCO ? ` · ${finiti} completati` : ''}${dovuti.length ? ` · <b>${dovuti.length} da ripassare oggi</b>` : ''}</small></h2></summary>${filtroProf}<div class="percorsi-griglia">${smCard}${ripCard}${erroreCard}${protocolloCard}${html}</div></details>` : '');
   $('#filtro-profilo')?.addEventListener('change', (e) => { FILTRO_PROFILO = e.target.value; disegnaPercorsi(); });
   box.querySelector('.cerca-errore button')?.addEventListener('click', () => { location.hash = '#/errore'; });
@@ -8555,7 +8615,7 @@ function disegnaPercorsi() {
   box.querySelectorAll('.percorso[data-id] button.attestato').forEach((b) => b.onclick = () => apriAttestato(PERCORSI.find((x) => x.id === b.closest('.percorso').dataset.id)));
   box.querySelectorAll('.percorso[data-id] button.primary').forEach((b) => b.onclick = () => {
     const p = PERCORSI.find((x) => x.id === b.closest('.percorso').dataset.id), st = statoPercorso(p);
-    iniziaGiro({ tipo: 'percorso', id: p.id, titolo: p.titolo, casi: st.casi }, st.prossimo);
+    iniziaGiro({ tipo: 'percorso', id: p.id, titolo: p.titolo, casi: st.casi, ...(p.domande ? { livello: p.domande } : {}) }, st.prossimo);
   });
   const sb = box.querySelector('.su-misura button');
   if (sb && sm?.casi?.length) sb.onclick = () => iniziaGiro({ tipo: 'percorso', id: 'su-misura', titolo: 'Percorso su misura', casi: sm.casi }, sm.casi[0]);
@@ -10524,6 +10584,8 @@ async function mostraAiuto(ancora = '') {
     ? `<figure class="aiuto-video"><a class="aiuto-yt" href="${esc(b.youtube)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(b.titolo)} (YouTube)"><img src="${esc(b.poster || '')}" alt="" loading="lazy"><span class="aiuto-play" aria-hidden="true">▶</span></a><figcaption><b>${esc(b.titolo)}</b><br>${esc(b.testo || '')}<br><a href="${esc(b.youtube)}" target="_blank" rel="noopener noreferrer">Guarda su YouTube ↗</a></figcaption></figure>`
     : b && b.video   // video ospitato nel sito (non più usato dal 22/11/2026: i tutorial sono su YouTube)
     ? `<figure class="aiuto-video"><video controls playsinline preload="none" src="${esc(b.video)}" poster="${esc(b.poster || '')}"></video><figcaption><b>${esc(b.titolo)}</b><br>${esc(b.testo || '')}</figcaption></figure>`
+    : b && typeof b === 'object' && !Array.isArray(b) && typeof b.link === 'string'   // 6/12/2026 (attenzione: le stringhe hanno il metodo .link): collegamento esterno (es. il profilo LinkedIn dell'autore in «Chi l'ha realizzato»)
+    ? `<p class="aiuto-link"><a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">${esc(b.testo || b.link)}</a></p>`
     : Array.isArray(b) ? `<ul>${b.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(b)}</p>`);
   $('#aiuto-indice').innerHTML = sez.map((z) => `<a href="#/aiuto" data-v="${z.id}">${esc(z.titolo)}</a>`).join('');
   // piattaforma di un'azienda: titolare del trattamento è l'azienda (l'informativa qui sotto descrive il servizio)

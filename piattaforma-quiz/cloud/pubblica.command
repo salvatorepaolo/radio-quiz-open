@@ -349,6 +349,12 @@ if [ -n "${CASI}" ] && [ -z "${CLOUD}" ] && [ -f "../strumenti/controlla.py" ]; 
       || info "pydicom non installato: controllo dei soli testi"
   fi
   [ -x "${VENV}/bin/python" ] && "${VENV}/bin/python" -c "import pydicom" 2>/dev/null && PY="${VENV}/bin/python"
+  # 6/12/2026: come un PACS, tutte le immagini in JPEG lossless (processo 14 SV1). Solo i file non compressi, ognuno
+  # verificato pixel per pixel; serve gdcm (ambiente ~/.radioquiz-ia). Le immagini a colori restano come sono.
+  if [ -x "${HOME}/.radioquiz-ia/venv/bin/python" ] && "${HOME}/.radioquiz-ia/venv/bin/python" -c "import gdcm" 2>/dev/null; then
+    CMP="$(CASI="${CASI}" "${HOME}/.radioquiz-ia/venv/bin/python" ../strumenti/comprimi.py --tutti 2>&1 | tail -1)"
+    case "${CMP}" in Totale*) ok "JPEG lossless: ${CMP#Totale: }" ;; *) ok "JPEG lossless: nessuna immagine nuova da comprimere" ;; esac
+  else info "gdcm non disponibile: immagini nuove non compresse in JPEG lossless"; fi
   if "${PY}" "../strumenti/controlla.py" "${CASI}"; then ok "controllo dei casi superato"
   else errore "Il controllo dei casi ha trovato errori (sopra): correggili prima di pubblicare."; fine 1; fi
 fi
