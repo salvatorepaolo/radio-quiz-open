@@ -130,3 +130,7 @@ piattaforma-quiz/onprem/.env
 /strumenti_claude/nuovi_casi/ms/
 /strumenti_claude/nuovi_casi/*.log
 /strumenti_claude/nuovi_casi/*.json
+# 6/12/2026: rete per l'età ossea addestrata sui dati RSNA (solo uso non commerciale): sul sito gratuito sì (la pubblicazione
+# prende i file dal disco), mai nel repository, nella copia pubblica né nelle installazioni. Si rigenera con
+# strumenti_claude/eta_ossea/esporta.py (copia di lavoro e pesi su /Volumes/Z Slim/_eta_ossea).
+/piattaforma-quiz/cloud/web/lib/eta-ossea/

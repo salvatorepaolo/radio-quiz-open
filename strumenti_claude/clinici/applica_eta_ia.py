@@ -40,3 +40,7 @@ rep(F, """  A.$('#clin-eta-ia')?.addEventListener('click', () => stimaAutomatica
 """  A.$('#clin-eta-ia')?.addEventListener('click', () => stimaAutomatica(E));
   if (A.$('.clin-ia')) import('./eta-ossea-ia.js').then((M) => M.infoModello()).then(() => { const d = A.$('.clin-ia'); if (d) d.hidden = false; }).catch(() => {});""")
 print('ok pulsante')
+# 6/12: avviso più chiaro sulle immagini adatte (provato sul polso del caso 095: 4,8 anni contro 10 di età anagrafica)
+rep(F, "Valida per la radiografia della mano e del polso sinistri in proiezione PA; il sesso conta",
+       "<b>Vale solo per la radiografia della mano intera (con il polso) in proiezione PA, come quelle dell'addestramento: su un polso da solo, una proiezione laterale o due mani nella stessa immagine il risultato non è affidabile.</b> Il sesso conta")
+print('ok avviso')

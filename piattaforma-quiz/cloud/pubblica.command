@@ -391,6 +391,7 @@ printf '{"versione":"%s","numero":%s,"data":"%s","mpr3d":"%s","commit":"%s"%s}\n
 # copie di lavoro (*.bak*, backup_vista/) mai online: restano solo sul Mac
 NOPUB=(--exclude "*.bak*" --exclude "*.map" --exclude "backup_vista/*" --exclude "*~" --exclude "*.orig")
 [ "${MODO}" = "azienda" ] && NOPUB+=(--exclude "casi-clinici/*")   # le pagine dei casi della vetrina non servono alle aziende
+[ "${MODO}" = "azienda" ] && NOPUB+=(--exclude "eta-ossea/*" --exclude "lib/eta-ossea/*")   # 6/12: rete dell'età ossea, licenza non commerciale (dati RSNA): solo sito gratuito
 # copia da caricare in .web-pub con app.js e style.css ridotti (minifica.mjs, esbuild): un terzo in meno
 # da leggere per il browser e circa un quinto in meno da scaricare; web/ resta com'è. Se la riduzione non riesce si carica web/.
 PUB="${STATICO}"
