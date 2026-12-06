@@ -1,0 +1,173 @@
+{
+ "id": "caso-scr-056",
+ "visibile": true,
+ "aggiornato": "2026-12-06 18:14",
+ "titolo": "Screening: donna di 50 anni",
+ "titolo_interno": "Screening: carcinoma della mammella destra, massa o asimmetria (CMMD D2-0725, Luminal A)",
+ "distretto": "Mammella",
+ "quesito": "screening mammografico",
+ "modalita": "Mammografia",
+ "difficolta": "Intermedio",
+ "anamnesi": "Donna di 50 anni invitata al programma di screening mammografico. Mammografia bilaterale in 4 proiezioni (RCC, LCC, RMLO, LMLO). Nessun esame precedente per il confronto.",
+ "domanda": "Lettura di primo livello: positivo, negativo o incerto? Se non è negativo, indica la mammella e il tipo di reperto.",
+ "sezioni": [
+  {
+   "nome": "Esito",
+   "domanda": "Esito della lettura di primo livello",
+   "singola": true
+  },
+  {
+   "nome": "Mammella",
+   "domanda": "Se positivo o incerto: in quale mammella? Se l'esame è negativo scegli «Nessuna».",
+   "singola": true
+  },
+  {
+   "nome": "Reperto",
+   "domanda": "Se positivo o incerto: che reperto hai visto? Se l'esame è negativo scegli «Nessun reperto».",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Positivo: richiamo per approfondimento di secondo livello",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Reperto da approfondire al secondo livello."
+  },
+  {
+   "testo": "Negativo: nessun reperto da approfondire, nuovo invito al prossimo round (2 anni)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Era un tumore: un esito negativo è un falso negativo, l'errore più grave del primo livello."
+  },
+  {
+   "testo": "Incerto: reperto dubbio da discutere (terzo lettore o consenso)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "«Incerto» rimanda la decisione: in un programma l'esame va in discussione (terzo lettore o consenso) e spesso diventa un richiamo. Nelle statistiche della sessione conta come richiamo. Qui il reperto andava richiamato con decisione: la risposta attesa era «positivo»."
+  },
+  {
+   "testo": "Mammella destra",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": ""
+  },
+  {
+   "testo": "Mammella sinistra",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": ""
+  },
+  {
+   "testo": "Entrambe le mammelle",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": ""
+  },
+  {
+   "testo": "Nessuna mammella (esame negativo)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": ""
+  },
+  {
+   "testo": "Nessun reperto da segnalare (esame negativo)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": ""
+  },
+  {
+   "testo": "Massa o asimmetria",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": ""
+  },
+  {
+   "testo": "Microcalcificazioni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": ""
+  },
+  {
+   "testo": "Massa con microcalcificazioni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": ""
+  },
+  {
+   "testo": "Distorsione architetturale",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": ""
+  }
+ ],
+ "spiegazione": "Nella mammella destra c'è un carcinoma confermato con la biopsia (massa o asimmetria); nell'altra mammella la collezione non segnala lesioni. Al primo livello la risposta giusta è «positivo»: la natura del reperto si chiarisce al secondo livello.\nUna massa, o un'asimmetria che si ritrova nelle due proiezioni e non ha un corrispondente nell'altra mammella, va richiamata se non ha l'aspetto tipico di un reperto benigno: margini spiculati, indistinti o microlobulati aumentano il sospetto.\nIl confronto tra le due mammelle nella stessa proiezione (RCC con LCC, RMLO con LMLO) è il modo più rapido per accorgersi di una massa o di un'asimmetria.\nSottotipo molecolare: Luminal A.\nLettura delle immagini (Claude): il reperto è nella mammella destra, quadrante supero-interno, terzo medio; il segno giallo nella RCC lo indica.",
+ "regola": "Al primo livello si decide solo negativo o positivo (richiamo): confronta le due mammelle e richiama ciò che si ritrova nelle due proiezioni e non è chiaramente benigno.",
+ "esito_clinico": {
+  "tipo": "istologia",
+  "testo": "Carcinoma della mammella destra confermato con la biopsia (massa o asimmetria; dati clinici CMMD); nell'altra mammella nessuna lesione segnalata."
+ },
+ "screening": {
+  "mammelle": [
+   "dx",
+   "sn"
+  ],
+  "classe": "cancro",
+  "lesioni": [
+   {
+    "lato": "dx",
+    "tipo": "Massa o asimmetria",
+    "sede": "Mammella destra, quadrante supero-interno, terzo medio"
+   }
+  ],
+  "fonte": "CMMD D2-0725"
+ },
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "CMMD (Chinese Mammography Database)",
+  "doi": "10.7937/tcia.eqde-4b16",
+  "url": "https://www.cancerimagingarchive.net/collection/cmmd/",
+  "soggetto": "D2-0725",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Cui C., Li L., Cai H., Fan Z., Zhang L., Dan T., Li J., Wang J. (2021). The Chinese Mammography Database (CMMD): An online mammography database with biopsy confirmed types for machine diagnosis of breast. The Cancer Imaging Archive. doi:10.7937/tcia.eqde-4b16"
+ },
+ "disposizione": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "riquadri": 4,
+ "vista": {
+  "serie": 0,
+  "idx": 0,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 413,
+    "y": 1555
+   },
+   "b": {
+    "x": 571,
+    "y": 1712
+   }
+  },
+  "nota": "Mammella destra: quadrante supero-interno, terzo medio (lettura di Claude, da confermare)"
+ },
+ "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte CMMD D2-0725. Tabella clinica CMMD: tumore R, mass, Luminal A; nessuna lesione nell'altra mammella. Lesione vista sulle immagini da Claude. Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella. [segno Claude 6/12] Reperto segnato nella RCC; sede: quadrante supero-interno, terzo medio. Da confermare."
+}

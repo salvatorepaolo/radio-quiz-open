@@ -11,22 +11,26 @@ from pydicom.dataset import Dataset,FileMetaDataset
 from pydicom.uid import generate_uid,ExplicitVRLittleEndian
 from PIL import Image
 from scipy import ndimage
-R='/Volumes/Caloggero'; G=R+'/_tcia_grezzi'; CF=R+'/piattaforma-quiz/casi-free/'
+R='/Volumes/Caloggero'; G=R+'/_tcia_grezzi'; G2='/Volumes/Disco_dati/_tcia_grezzi_screening';   # 6/12 sera: i grezzi nuovi su Disco_dati (Caloggero pieno)
+CF=R+'/piattaforma-quiz/casi-free/'
 MG='1.2.840.10008.5.1.4.1.1.1.2'; PX=0.094
 VISTE=['RCC','LCC','RMLO','LMLO']
 # tumori CMMD scelti dopo la lettura delle immagini (lesione visibile; D2-0199 sottile)
 CMMD=['D2-0556','D2-0117','D2-0275','D2-0558','D2-0554','D2-0499','D2-0340','D2-0651','D2-0539','D2-0199']
 SOTTILI={'D2-0199','D2-0340','D2-0539'}
+# 6/12/2026 sera, «aggiungi altri casi per lo screening mammo»: altri 14 tumori CMMD scelti leggendo le immagini
+# (_viste/screening/candidati): reperto visibile in almeno una proiezione; D2-0002 e D2-0121 con microcalcificazioni
+CMMD2=['D2-0002','D2-0121','D2-0123','D2-0135','D2-0186','D2-0225','D2-0293','D2-0298','D2-0339','D2-0349','D2-0427','D2-0584','D2-0725','D2-0727']
 TIPO={'mass':'Massa o asimmetria','calcification':'Microcalcificazioni','both':'Massa con microcalcificazioni'}
 NOME={'R':'destra','L':'sinistra'}
 def immagini_cmmd(pz):
     D={}
-    for f in glob.glob(f'{G}/cmmd_scr/{pz}/*.dcm'):
+    for f in glob.glob(f'{G}/cmmd_scr/{pz}/*.dcm')+glob.glob(f'{G2}/cmmd/dicom/{pz}/**/*.dcm',recursive=True):
         d=pydicom.dcmread(f); D[d.ImageLaterality+('MLO' if 'F' in ''.join(d.PatientOrientation) else 'CC')]=(d.pixel_array.astype(np.float32),list(d.PatientOrientation),float(d.PixelSpacing[0]) if 'PixelSpacing' in d else PX)
     return D
 def immagini_ea(pid):
     D={}
-    for f in glob.glob(f'{G}/ea1141/dicom/{pid}/*/*.dcm'):
+    for f in glob.glob(f'{G}/ea1141/dicom/{pid}/*/*.dcm')+glob.glob(f'{G2}/ea1141/dicom/{pid}/*/*.dcm'):
         d=pydicom.dcmread(f,stop_before_pixels=True); k=str(getattr(d,'SeriesDescription','')).replace(' ','')
         if k in VISTE and k not in D:
             d=pydicom.dcmread(f); a=d.pixel_array.astype(np.float32)
@@ -144,6 +148,14 @@ if __name__=='__main__':
         if r['ruolo']=='normale': sel.append(dict(fonte='EA1141',pz=r['pid'],classe='normale',eta=int(float(r['age'])),br=r['tomo_birads_yr0']))
     random.seed(61206); random.shuffle(sel)
     if os.path.exists(G+'/screening_4viste.json'): sel=json.load(open(G+'/screening_4viste.json'))   # stessa numerazione
+    # casi aggiunti: in coda (caso-scr-029…), in ordine casuale; i primi 28 restano com'erano
+    nuovi=[]
+    for pz in CMMD2:
+        r=k[k.ID1==pz].iloc[0]
+        nuovi.append(dict(fonte='CMMD',pz=pz,classe='cancro',lato=r.LeftRight,abn=r.abnormality,eta=int(r.Age),sub=None if pd.isna(r.subtype) else r.subtype))
+    for r in csv.DictReader(open(G2+'/ea1141/selezione2.csv')):
+        nuovi.append(dict(fonte='EA1141',pz=r['pid'],classe='normale',eta=int(float(r['age'])),br=str(int(float(r['tomo_birads'])))))
+    gia={x['pz'] for x in sel}; nuovi=[x for x in nuovi if x['pz'] not in gia]; random.seed(61207); random.shuffle(nuovi); sel+=nuovi
     json.dump(sel,open(G+'/screening_4viste.json','w'),indent=1)
     from multiprocessing import Pool
     with Pool(4) as p: p.starmap(caso,[(f'caso-scr-{i:03d}',x) for i,x in enumerate(sel,1)])

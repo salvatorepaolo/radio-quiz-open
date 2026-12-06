@@ -8,8 +8,10 @@
 # (0,094 mm per pixel), destra e sinistra confrontabili. Il segno del reperto (vista del caso) è ricalcolato.
 # Si può rilanciare: lavora sulle immagini già sistemate (sposta solo pixel neri).
 import os,json,sys,pydicom,numpy as np
+from scipy import ndimage
 from pydicom.uid import ExplicitVRLittleEndian
 CF=os.path.expanduser('~/mnt/Volumes--Caloggero/piattaforma-quiz/casi-free/'); M=40
+if not os.path.isdir(CF): CF='/Volumes/Caloggero/piattaforma-quiz/casi-free/'   # sul Mac
 def capezzolo(a,dx,mlo):
     # capezzolo = punto della mammella più lontano dalla parete toracica: per ogni riga la distanza del profilo dalla parete,
     # lisciata; si prende il centro delle righe vicine al massimo (entro il 3%). Nelle MLO si escludono il terzo alto
@@ -27,7 +29,15 @@ for cid in casi:
     se=json.load(open(CF+cid+'/serie.json')); ds=[pydicom.dcmread(CF+cid+'/'+s['files'][0]) for s in se]
     ims=[d.pixel_array for d in ds]; cr=[]; nip=[]
     for d,a in zip(ds,ims):
-        H,W=a.shape; ys,xs=np.where(a>0); dx=d.ImageLaterality=='R'
+        H,W=a.shape; dx=d.ImageLaterality=='R'
+        # solo la componente più grande (la mammella): pixel isolati o righe sul bordo del detettore non allargano il ritaglio
+        lab,nl=ndimage.label(a>0)
+        if nl>1: a=np.where(lab==1+int(np.argmax(ndimage.sum(np.ones_like(a),lab,range(1,nl+1)))),a,0); ims[len(cr)]=a   # indice della vista corrente
+        # parete toracica dal lato giusto (destre a destra, sinistre a sinistra): alcuni esami della fonte sono specchiati
+        col=(a>0).sum(0)
+        if (dx and col[0]>col[-1]) or (not dx and col[-1]>col[0]):
+            a=a[:,::-1].copy(); ims[len(cr)]=a; po=list(d.PatientOrientation); po[0]={'A':'P','P':'A','L':'R','R':'L'}.get(po[0],po[0]); d.PatientOrientation=po
+        ys,xs=np.where(a>0)
         x0=max(0,xs.min()-M) if dx else 0; x1=W if dx else min(W,xs.max()+1+M)
         y0=max(0,ys.min()-M); y1=min(H,ys.max()+1+M); cr.append(tuple(int(v) for v in (x0,y0,x1,y1))); nip.append(capezzolo(a,dx,d.ViewPosition=='MLO')-y0)
     off=[None]*4; dims={}

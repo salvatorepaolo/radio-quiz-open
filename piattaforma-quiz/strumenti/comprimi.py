@@ -14,7 +14,7 @@ import os, sys, tempfile
 import numpy as np, pydicom, gdcm
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CASI = os.path.join(BASE, "casi")
+CASI = os.environ.get("CASI") or next((os.path.join(BASE, d) for d in ("casi-free", "casi") if os.path.isdir(os.path.join(BASE, d))), os.path.join(BASE, "casi"))   # 6/12: i casi sono in casi-free
 NON_COMPRESSE = {"1.2.840.10008.1.2", "1.2.840.10008.1.2.1"}
 LOSSLESS = "1.2.840.10008.1.2.4.70"
 

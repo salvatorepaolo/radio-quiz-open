@@ -597,7 +597,7 @@ const casiScreening = () => A.ELENCO.filter((c) => A.eScreening(c) && (c.visibil
 const pct = (a, b) => (b ? `${Math.round(a / b * 1000) / 10}`.replace('.', ',') + '%' : '—');
 function storicoScreening() { try { return JSON.parse(localStorage.getItem('quiz-screening-storico') || '[]'); } catch { return []; } }
 function avviaScreening(n, min) {
-  const tutti = casiScreening().map((c) => c.id).sort(() => Math.random() - 0.5), casi = tutti.slice(0, Math.max(1, Math.min(n, tutti.length, 40)));
+  const tutti = casiScreening().map((c) => c.id).sort(() => Math.random() - 0.5), casi = tutti.slice(0, Math.max(1, Math.min(n, tutti.length, 80)));
   if (!casi.length) return;
   const ora = Date.now();
   A.scriviSessione('quiz-casuale', null);
