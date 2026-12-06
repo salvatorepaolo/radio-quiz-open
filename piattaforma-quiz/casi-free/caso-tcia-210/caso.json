@@ -29,11 +29,11 @@
    "nota": "Le lesioni della SM sono ovali, nella sostanza bianca periventricolare, iuxtacorticale e sottotentoriale; molte erano già presenti un anno prima."
   },
   {
-   "testo": "Alcune lesioni nuove rispetto all'esame precedente, la più grande (circa 2,5 cm) nella sostanza bianca sopra il ventricolo laterale (centro semiovale)",
+   "testo": "Alcune lesioni nuove o ingrandite rispetto all'esame precedente; la più evidente, di circa 1,5 cm, è nel centro semiovale destro",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Usa «Confronta con il precedente» e poi «Lesioni nuove»: lo strumento allinea i due esami e mostra le zone comparse o più intense. Controlla ogni zona sulle immagini: qui lo strumento segnala anche zone false nel grasso delle orbite e nel cuoio capelluto (spostamenti dei tessuti fuori dal cervello), che vanno scartate."
+   "nota": "Usa «Confronta con il precedente» e poi «Lesioni nuove»: lo strumento allinea i due esami e mostra le zone comparse o più intense. Immagini 11-17 dell'esame attuale: lesione ovale di circa 1,5 cm sul piano assiale (circa 2 cm in altezza) nella sostanza bianca sopraventricolare destra (a sinistra nell'immagine). Un anno prima lì c'erano al massimo piccoli focolai: è nuova o molto ingrandita. I due esami non hanno le fette nella stessa posizione: confrontali dopo l'allineamento («Confronta con il precedente»). Lo strumento «Lesioni nuove» la trova per prima, ma segnala anche zone false nel grasso delle orbite e nel cuoio capelluto, da scartare."
   },
   {
    "testo": "Alcune lesioni sono più piccole o meno evidenti di un anno fa",
@@ -85,7 +85,7 @@
    "nota": "La PML (rischio con alcuni farmaci, per esempio il natalizumab) dà lesioni ampie, spesso iuxtacorticali e confluenti, che crescono rapidamente; qui le lesioni nuove sono ovali e simili a quelle note. In un paziente a rischio va comunque considerata."
   }
  ],
- "spiegazione": "Nel controllo della sclerosi multipla il compito principale del radiologo è il confronto con l'esame precedente: contare le lesioni T2/FLAIR nuove o ingrandite e, se si fa il mezzo di contrasto, quelle che prendono contrasto. Per farlo bene servono esami confrontabili (stesso protocollo, FLAIR 3D se possibile) e la lettura fianco a fianco o con strumenti di sottrazione dopo l'allineamento. Le lesioni nuove indicano attività di malattia anche senza sintomi e possono portare a cambiare la terapia. Nel referto: numero e sede delle lesioni nuove o ingrandite, lesioni che prendono contrasto, eventuale atrofia; segni di complicanze dei farmaci (PML). Nota: queste immagini vengono da una collezione pubblica di ricerca, convertite in DICOM; la storia clinica è uno scenario didattico (della paziente sono noti età, sesso, forma di malattia e intervallo tra gli esami).",
+ "spiegazione": "Nel controllo della sclerosi multipla il compito principale del radiologo è il confronto con l'esame precedente: contare le lesioni T2/FLAIR nuove o ingrandite e, se si fa il mezzo di contrasto, quelle che prendono contrasto. Per farlo bene servono esami confrontabili (stesso protocollo, FLAIR 3D se possibile) e la lettura fianco a fianco o con strumenti di sottrazione dopo l'allineamento. Le lesioni nuove indicano attività di malattia anche senza sintomi e possono portare a cambiare la terapia. Nel referto: numero e sede delle lesioni nuove o ingrandite, lesioni che prendono contrasto, eventuale atrofia; segni di complicanze dei farmaci (PML). In questo esame non c'è la T1 dopo mezzo di contrasto: non si può dire quali lesioni siano attive in questo momento, e una lesione nuova grande merita il confronto con la clinica e, se serve, il mezzo di contrasto. Nota: queste immagini vengono da una collezione pubblica di ricerca, convertite in DICOM; la storia clinica è uno scenario didattico (della paziente sono noti età, sesso, forma di malattia e intervallo tra gli esami).",
  "regola": "SM al controllo: confronta sempre con il precedente. Lesioni T2/FLAIR nuove = malattia attiva, anche senza sintomi: avvisa il neurologo.",
  "serie_iniziale": 1,
  "riquadri": 2,
@@ -93,8 +93,26 @@
   1,
   0
  ],
+ "vista": {
+  "serie": 1,
+  "idx": 12,
+  "zoom": 1.4,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 90,
+    "y": 120
+   },
+   "b": {
+    "x": 118,
+    "y": 148
+   }
+  },
+  "nota": "Lesione nuova o ingrandita nel centro semiovale destro"
+ },
  "comunicazione": {
-  "livello": "ordinaria",
+  "livello": "differita",
   "accettabili": [
    "urgente"
   ],
@@ -118,5 +136,5 @@
   "doi": "10.1007/s12021-016-9301-1",
   "citazione": "Lesjak Ž., Pernuš F., Likar B., Špiclin Ž. (2016). Validation of White-Matter Lesion Change Detection Methods on a Novel Publicly Available MRI Image Database. Neuroinformatics 14:403-420. doi:10.1007/s12021-016-9301-1. Immagini convertite dal formato NIfTI in DICOM per il visualizzatore."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per lo strumento «Lesioni nuove» (punto debole: mancava un caso vero di SM con controllo), dal database longitudinale di Lubiana (CC BY), patient05 (donna, 35 anni al primo esame, SM recidivante-remittente, 380 giorni tra gli esami). Secondo la segmentazione dei cambiamenti della collezione: tre lesioni nuove principali (circa 2,6 cm³ e 0,6 cm³ a sinistra, 0,5 cm³ a destra) e alcune piccole lesioni ridotte. Lo strumento «Lesioni nuove» del visualizzatore trova come prima zona una lesione di circa 3 cm³ nel centro semiovale (immagine 14 dell'esame attuale), più falsi segnali in orbite e cuoio capelluto. Da confermare: sede esatta e lato (la sede nello spazio comune della collezione non è stata ricontrollata sulle immagini grezze), numero, conclusione. La storia clinica è inventata (scenario didattico). FLAIR 2D assiali 3 mm, volto rimosso dalla collezione."
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per lo strumento «Lesioni nuove» (punto debole: mancava un caso vero di SM con controllo), dal database longitudinale di Lubiana (CC BY), patient05 (donna, 35 anni al primo esame, SM recidivante-remittente, 380 giorni tra gli esami). Secondo la segmentazione dei cambiamenti della collezione: tre lesioni nuove principali (circa 2,6 cm³ e 0,6 cm³ a sinistra, 0,5 cm³ a destra) e alcune piccole lesioni ridotte. Rilettura critica di Claude (6/12): la lesione nuova principale è nel centro semiovale DESTRO (immagini 11-17 dell'esame attuale, circa 1,5 × 2 cm, 1,7 cm³ con una soglia semplice; il lato è dall'orientamento DICOM: righe verso la sinistra del paziente). Nello studio 1 nella stessa zona ci sono al massimo piccoli focolai, ma le fette dei due esami non coincidono. Lesioni note: poche (meno di una decina), piccole, ovali, nel centro semiovale dei due lati; nessuna sottotentoriale evidente. Manca la T1 dopo contrasto. Lo strumento «Lesioni nuove» la trova per prima (circa 3 cm³), più falsi segnali in orbite e cuoio capelluto. Comunicazione: differita (al neurologo), non immediata. Da confermare dal docente: numero delle lesioni nuove e conclusione. La storia clinica è inventata (scenario didattico). FLAIR 2D assiali 3 mm, volto rimosso dalla collezione."
 }

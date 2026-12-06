@@ -1,6 +1,6 @@
 [
  {
-  "descrizione": "Perfusione TC: immagini sorgente (8 fette × 89 istanti)",
+  "descrizione": "Perfusione TC: immagini sorgente (8 fette × 89 istanti, allineate dalla collezione)",
   "numero": 1,
   "files": [
    "serie/0001_perfusione/img_00001.dcm",

@@ -11,13 +11,13 @@ t = dict(
  domanda='Compare the current FLAIR with the previous one: are there new or enlarged lesions? What does it mean for treatment?',
  spiegazione="In multiple sclerosis follow-up the radiologist's main task is the comparison with the previous exam: counting new or enlarged T2/FLAIR lesions and, if contrast is given, enhancing lesions. "
    "This needs comparable exams (same protocol, 3D FLAIR if possible) and side-by-side reading or subtraction tools after alignment. New lesions indicate disease activity even without symptoms and may lead to a change of treatment. "
-   "In the report: number and site of new or enlarged lesions, enhancing lesions, any atrophy; signs of drug complications (PML). "
+   "In the report: number and site of new or enlarged lesions, enhancing lesions, any atrophy; signs of drug complications (PML). This exam has no post-contrast T1: it cannot tell which lesions are active right now, and a large new lesion deserves correlation with the clinical picture and, if needed, contrast. "
    "Note: these images come from a public research collection, converted to DICOM; the clinical history is a teaching scenario (the patient's age, sex, disease course and interval between exams are known).",
  regola='MS follow-up: always compare with the previous exam. New T2/FLAIR lesions = active disease, even without symptoms: inform the neurologist.',
  motivo='Disease activity may lead to a change of treatment: it must be reported clearly to the neurologist, but it is not an emergency.',
  opzioni=[
   ("Several FLAIR-bright lesions in the white matter, already present on the previous exam (known lesion load)", "MS lesions are ovoid, in periventricular, juxtacortical and infratentorial white matter; many were already present a year earlier."),
-  ("Some lesions are new compared with the previous exam, the largest (about 2.5 cm) in the white matter above the lateral ventricle (centrum semiovale)", "Use «Compare with previous» and then «New lesions»: the tool aligns the two exams and shows areas that appeared or became brighter. Check each area on the images: here the tool also flags false areas in the orbital fat and the scalp (tissue shifts outside the brain), which must be discarded."),
+  ("Some lesions are new or enlarged compared with the previous exam; the most evident, about 1.5 cm, is in the right centrum semiovale", "Images 11-17 of the current exam: ovoid lesion of about 1.5 cm in the axial plane (about 2 cm in height) in the right supraventricular white matter (on the left of the image). A year earlier there were at most small foci there: it is new or much enlarged. The two exams do not have their slices in the same position: compare them after alignment («Compare with previous»). The «New lesions» tool finds it first, but also flags false areas in the orbital fat and the scalp, which must be discarded."),
   ("Some lesions are smaller or less evident than a year ago", "This is common: active lesions shrink in the following months. A smaller lesion does not change the judgement if new ones appear."),
   ("New wedge-shaped cortical lesions, like infarcts", "The new lesions are ovoid and in the white matter, not triangular with a cortical base like infarcts in an arterial territory."),
   ("No difference from the previous exam", "Comparing the two FLAIR series slice by slice (or with the «New lesions» tool) shows some lesions that were not there a year earlier."),
@@ -29,6 +29,7 @@ t = dict(
 cid = 'caso-tcia-210'; c = json.load(open(f'{BASE}/{cid}/caso.json'))
 EN = {c['titolo']: t['titolo'], c['titolo_interno']: t['titolo_interno'], c['quesito']: t['quesito'], c['anamnesi']: t['anamnesi'], c['domanda']: t['domanda'],
       c['spiegazione']: t['spiegazione'], c['regola']: t['regola'], c['comunicazione']['motivo']: t['motivo']}
+if 'vista' in c: EN[c['vista']['nota']] = 'New or enlarged lesion in the right centrum semiovale'
 for s in c['sezioni']:
     for k in ('nome', 'domanda'): EN[s[k]] = SEZ[s[k]]
 assert len(c['opzioni']) == len(t['opzioni'])

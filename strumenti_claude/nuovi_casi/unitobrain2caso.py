@@ -31,7 +31,8 @@ def scrivi(cart, nome, d, pix, slope, inter, descr, numero, serie_uid, n, sec, d
     ds.save_as(f'{C}/serie/{cart}/{nome}', enforce_file_format=True); return f'serie/{cart}/{nome}'
 serie = []
 # 1) perfusione grezza
-fs = sorted(glob.glob(f'{SRC}/{PAZ}/*.dcm')); righe = []
+SORG = os.environ.get('SORGENTE', PAZ)   # es. MOL-003_Registered: le immagini già registrate dalla collezione (movimento corretto)
+fs = sorted(glob.glob(f'{SRC}/{SORG}/*.dcm')); righe = []
 for f in fs:
     d = pydicom.dcmread(f); t = str(d.ContentTime); righe.append((int(t[:2]) * 3600 + int(t[2:4]) * 60 + float(t[4:]), float(d.ImagePositionPatient[2]), d))
 # l'ora del contenuto è quella della ricostruzione (secondi interi, 99 s in tutto), non dell'acquisizione: secondo il
@@ -45,7 +46,7 @@ righe.sort(key=lambda r: (r[0], -r[1]))
 for n, (t, z, d) in enumerate(righe, 1):
     hu = d.pixel_array.astype(np.float32) * float(d.RescaleSlope) + float(d.RescaleIntercept)
     files.append(scrivi('0001_perfusione', f'img_{n:05d}.dcm', d, np.clip(np.round(hu) + 1024, 0, 65535), 1, -1024, 'Perfusione TC sorgente (fette per ogni istante)', 1, su, n, t - t0, False, 40, 80))
-serie.append({'descrizione': 'Perfusione TC: immagini sorgente (8 fette × 89 istanti)', 'numero': 1, 'files': files})
+serie.append({'descrizione': 'Perfusione TC: immagini sorgente (8 fette × 89 istanti' + (', allineate dalla collezione)' if SORG != PAZ else ')'), 'numero': 1, 'files': files})
 # 2) mappe di riferimento della collezione (software NLR)
 for k, (m, sl, nome, wc, ww) in enumerate([('NLR_CBF', 0.1, 'Mappa CBF di riferimento (mL/100 g/min, collezione)', 50, 100), ('NLR_CBV', 0.01, 'Mappa CBV di riferimento (mL/100 g, collezione)', 2.5, 5),
                                            ('NLR_MTT', 0.01, 'Mappa MTT di riferimento (s, collezione)', 7, 14), ('NLR_TTP', 0.01, 'Mappa TTP di riferimento (s, collezione)', 6, 12)], 2):
