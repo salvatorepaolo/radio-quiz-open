@@ -3160,3 +3160,13 @@ body.azienda .home-foto{display:none!important}   /* 5/12: on premise e aziende:
 .hv-fumetto a{color:#7dd3fc;text-underline-offset:2px}
 .cl-avatar{display:flex;align-items:center;gap:10px;margin:12px 0 0;font-size:.95rem;line-height:1.4}
 .cl-avatar img{width:40px;height:40px;border-radius:50%;background:#e8eef7;flex:none;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+/* 6/12/2026: rimando alla sezione Screening quando la ricerca riguarda la mammografia di screening */
+.box-screening { display: flex; gap: 14px; align-items: center; padding: 14px 18px; margin: 0 0 12px; border: 1px solid var(--acc); border-radius: 12px; background: var(--pan); color: var(--txt); text-decoration: none; }
+.box-screening > span:first-child { font-size: 1.8em; }
+.box-screening b { display: block; }
+.box-screening small { color: var(--mut); }
+.box-screening:hover { box-shadow: 0 0 0 2px var(--acc); }
+/* 6/12/2026: screening di primo livello: niente referto (né libero né strutturato) */
+body.caso-screening #q-referto-box, body.caso-screening .q-modo, body.caso-screening #cl-referto, body.caso-screening #ic-referto, body.caso-screening #q-ref-completo { display: none !important; }
+.ico-mammella { vertical-align: -0.15em; }
+.box-screening .ico-mammella { width: 1.4em; height: 1.4em; }

@@ -52,7 +52,7 @@
   <nav id="nav-principale" class="nav-principale" aria-label="Sezioni" hidden>
     <a href="#/" data-nav="elenco" title="Elenco dei casi"><span aria-hidden="true">🗂</span><span class="et">Casi</span></a>
     <a id="btn-vetrini-pagina" class="btn-vetrini-pagina" href="#/vetrini" data-nav="vetrini" title="Casi di anatomia patologica: vetrini digitali" hidden><span aria-hidden="true">🔬</span><span class="et">Vetrini</span></a>
-    <a id="btn-screening-pagina" href="#/screening" data-nav="screening" title="Screening mammografico di primo livello: leggi una serie di mammografie e rispondi positivo, negativo o incerto; alla fine sensibilità, specificità e tasso di richiamo" hidden><span aria-hidden="true">◐</span><span class="et">Screening</span></a>
+    <a id="btn-screening-pagina" href="#/screening" data-nav="screening" title="Screening mammografico di primo livello: leggi una serie di mammografie e rispondi positivo, negativo o incerto; alla fine sensibilità, specificità e tasso di richiamo" hidden><span aria-hidden="true"><svg class="ico-mammella" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5c0 5 2.2 8.5 5 8.5s4.5-2.6 4.5-5.5c0 2.9 1.7 5.5 4.5 5.5s5-3.5 5-8.5"/><circle cx="7.5" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="14" r="1" fill="currentColor" stroke="none"/></svg></span><span class="et">Screening</span></a>
     <a href="#/esame" data-nav="esame" title="Esame simulato: per anno di specializzazione, esame finale, esami preparati dal docente, esame di livello, turno di guardia"><span aria-hidden="true">⏱</span><span class="et">Esame</span></a>
     <a href="#/allenamento" data-nav="allenamento" title="Esame simulato, percorsi tematici, «Cerca l'errore», obiettivo del giorno"><span aria-hidden="true">🎯</span><span class="et">Allenamento</span></a>
     <a href="#/sfide" data-nav="sfide" title="Sfida i tuoi amici sugli stessi casi: link da condividere, correzioni alla fine, classifica"><span aria-hidden="true">🏁</span><span class="et">Sfide</span></a>
@@ -530,7 +530,7 @@
     </details>
     </div>
     <div class="ref-corpo">
-      <div class="ref-riga"><label>Modello <select id="ref-modello"></select></label><button type="button" id="ref-misure-ins" title="Aggiunge al testo le misure fatte sulle immagini">＋ Inserisci le misure</button></div>
+      <div class="ref-riga"><label>Modello <select id="ref-modello"></select></label><a id="ref-modello-fonti" class="small modello-fonti" href="/riferimenti.html#refertazione" target="_blank" rel="noopener" title="Linee guida e riferimenti scientifici dei modelli di referto (ESR, ACR, RSNA, SIRM, sistemi RADS)">📚 Linee guida</a><button type="button" id="ref-misure-ins" title="Aggiunge al testo le misure fatte sulle immagini">＋ Inserisci le misure</button></div>
       <label class="largo">Quesito clinico<input id="ref-quesito"></label>
       <div class="largo ref-editor-box"><span class="ref-etich">Testo del referto</span>
         <div class="ref-barra" role="toolbar" aria-label="Formattazione">
@@ -1016,6 +1016,7 @@
     </section>
     <details class="referto-libero" id="q-referto-box"><summary>✍ Scrivi il tuo referto (facoltativo)</summary>
       <div class="referto-barra"><select id="q-modello" aria-label="Modello di referto strutturato" title="Parti da uno schema per distretto invece che dal foglio bianco"><option value="">📋 Modello di referto…</option></select>
+        <a id="q-modello-fonti" class="small modello-fonti" href="/riferimenti.html#refertazione" target="_blank" rel="noopener" title="Linee guida e riferimenti scientifici dei modelli di referto (ESR, ACR, RSNA, SIRM, sistemi RADS)">📚 Linee guida</a>
         <button type="button" id="q-ref-completo" class="ghost" title="Scrivi nell'editor del referto, come nel visualizzatore: formattazione, modelli, misure, scale con i disegni, immagini chiave, finestra separata. Il testo torna qui">📝 Editor del referto</button>
         <button type="button" id="q-detta" class="ghost" title="Dettatura sul computer (Google Chrome): l'audio non va su internet. Comandi: «punto», «virgola», «due punti», «a capo», «nuovo paragrafo»; «14 per 11 millimetri» diventa «14 × 11 mm»." hidden>🎤 Detta</button>
         <span id="q-detta-stato" class="muted small" aria-live="polite"></span></div>

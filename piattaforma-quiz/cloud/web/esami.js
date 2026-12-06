@@ -569,12 +569,18 @@ export { apriListaLavoro, apriProtocollo, apriImpostaEsame, mostraEsame, registr
 // tempo, consegna e salvataggio sono quelli dell'esame simulato. Alla fine: sensibilità, specificità, tasso di richiamo, VPP
 // mammella e tipo di reperto. Esami bilaterali in 4 proiezioni: normali da EA1141, tumori da CMMD (TCIA, CC BY 4.0).
 // Dal server: c.screening nell'elenco è solo un segno; classe e lesioni arrivano con la correzione (r.screening).
+// 6/12/2026: icona dello screening, la stessa del menu (le due mammelle viste di fronte)
+const ICONA_MAMMELLA = '<svg class="ico-mammella" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5c0 5 2.2 8.5 5 8.5s4.5-2.6 4.5-5.5c0 2.9 1.7 5.5 4.5 5.5s5-3.5 5-8.5"/><circle cx="7.5" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="14" r="1" fill="currentColor" stroke="none"/></svg>';
 const SCR_RIF = [
   'Giordano L, Giorgi D, Frigerio A, et al. Indicatori e standard per la valutazione di processo dei programmi di screening del cancro della mammella. Manuale operativo GISMa. Epidemiol Prev 2012;36(6 Suppl 1):1-48.',
   'Perry N, Broeders M, de Wolf C, et al. European guidelines for quality assurance in breast cancer screening and diagnosis, 4th ed. Luxembourg: European Commission, 2006.',
   'Comstock CE, Gatsonis C, Newstead GM, et al. Comparison of abbreviated breast MRI vs digital breast tomosynthesis for breast cancer detection among women with dense breasts undergoing screening. JAMA 2020;323(8):746-756. Dati: ECOG-ACRIN EA1141, The Cancer Imaging Archive, doi:10.7937/2BAS-HR33 (licenza CC BY 4.0).',
   'Cui C, Li L, Cai H, et al. The Chinese Mammography Database (CMMD): an online mammography database with biopsy confirmed types for machine diagnosis of breast. The Cancer Imaging Archive, 2021. doi:10.7937/tcia.eqde-4b16 (licenza CC BY 4.0).',
   'Sickles EA, D\'Orsi CJ, Bassett LW, et al. ACR BI-RADS Mammography. In: ACR BI-RADS Atlas, Breast Imaging Reporting and Data System, 5th ed. Reston, VA: American College of Radiology, 2013.',
+  'Istituto Superiore di Sanità, Sistema Nazionale Linee Guida. Screening e diagnosi del tumore della mammella (adolopment delle linee guida europee ECIBC): raccomandazioni su fasce di età e intervalli. Roma, 2022 (nel Comitato tecnico-scientifico la SIRM).',
+  'European Commission Initiative on Breast Cancer (ECIBC). European guidelines on breast cancer screening and diagnosis. Luxembourg: Publications Office of the European Union (aggiornamenti online).',
+  'Chersevani R, Ciatto S, Del Favero C, et al. CADe in mammography: consensus document of the GISMa-SIRM. Radiol Med 2010;115(4):563-574.',
+  'Osservatorio Nazionale Screening, GISMa e società scientifiche. Linee guida italiane sull\'uso dell\'intelligenza artificiale nello screening e nella diagnosi del tumore della mammella. Gennaio 2026.',
   'Ministero della Salute. Screening oncologici: raccomandazioni per la pianificazione e l\'esecuzione degli screening di popolazione per la prevenzione del cancro della mammella, del cancro della cervice uterina e del cancro del colon retto. Roma, 2006.',
 ];
 function datiScreening(r, opz) {
@@ -603,7 +609,7 @@ async function apriScreening() {
   const box = A.$('#screening-corpo'); if (!box) return;
   const tutti = casiScreening(), N = tutti.length, svolto = (c) => A.GIOCO?.casi?.[c.id] != null, st = storicoScreening();
   const opzN = [10, 20, N].filter((x, i, a) => x <= N && a.indexOf(x) === i);
-  box.innerHTML = `<section class="acc-hero"><span class="acc-hero-ico" aria-hidden="true">◐</span><div class="acc-hero-testo"><h1>Screening mammografico di primo livello</h1>
+  box.innerHTML = `<section class="acc-hero"><span class="acc-hero-ico" aria-hidden="true">${ICONA_MAMMELLA}</span><div class="acc-hero-testo"><h1>Screening mammografico di primo livello</h1>
     <p>Leggi una serie di mammografie come al primo livello di un programma di screening: per ognuna rispondi <b>positivo</b> (richiamo per gli approfondimenti di secondo livello), <b>negativo</b> (nuovo invito al prossimo round) o <b>incerto</b> (da discutere con un altro lettore) e, se non è negativa, indica la mammella e il tipo di reperto. Le correzioni arrivano alla fine, con sensibilità, specificità, tasso di richiamo e valore predittivo positivo. ${N ? `<span class="muted">${N} esami disponibili${A.GIOCO ? ` · ${tutti.filter(svolto).length} svolti` : ''}</span>` : ''}</p></div></section>
   ${N ? `<div class="scr-avvio esame-sintesi" style="text-align:left">
     <div><h2 style="margin-top:0">Inizia una sessione</h2>
@@ -612,7 +618,8 @@ async function apriScreening() {
       <p><button id="scr-inizia" class="primary">Inizia la sessione</button></p>
       <p class="muted small">Gli esami sono scelti a caso. Durante la sessione scale, calcolatori e IA sono spenti, come in un esame.</p></div>
     <div><h2 style="margin-top:0">Come si legge</h2><ul class="small" style="padding-left:18px;margin:0">
-      <li>Ogni esame è una mammografia bilaterale in 4 proiezioni: in alto RCC e LCC, in basso RMLO e LMLO, le due mammelle affiancate «schiena contro schiena».</li>
+      <li>Ogni esame è una mammografia bilaterale in 4 proiezioni, appese a specchio: RCC e LCC, poi RMLO e LMLO, con la parete toracica delle due mammelle al centro e i capezzoli alla stessa altezza (su uno schermo stretto: CC in alto, MLO in basso).</li>
+      <li>Segui la checklist di lettura: qualità delle proiezioni, densità, confronto destra-sinistra, masse, calcificazioni, distorsioni e zone cieche (retroareolare, quadranti interni, spazio retroghiandolare, prolungamento ascellare).</li>
       <li>Confronta le due mammelle nella stessa proiezione: una massa o un'asimmetria senza corrispondente nell'altra mammella è il segno da cercare.</li>
       <li>Confronta le due proiezioni: un reperto vero si ritrova in entrambe, a una distanza simile dal capezzolo; un'«immagine» vista in una sola proiezione è spesso sovrapposizione di tessuto.</li>
       <li>Cerca masse, asimmetrie, distorsioni e gruppi di microcalcificazioni: usa lo zoom e la lente per le calcificazioni.</li>
@@ -625,6 +632,15 @@ async function apriScreening() {
     <p>Il programma organizzato invita ogni due anni le donne tra 50 e 69 anni (in alcune regioni l'invito è esteso da 45 a 74 anni) a una mammografia bilaterale in due proiezioni. Ogni esame è letto in modo indipendente da due radiologi (doppia lettura); in caso di disaccordo decide un terzo lettore o una lettura in consenso. L'esito del primo livello è uno solo: <b>negativo</b>, con lettera e nuovo invito al round successivo, oppure <b>richiamo</b> al secondo livello (proiezioni aggiuntive, ingrandimenti, ecografia, tomosintesi e, se serve, agobiopsia). La categoria BI-RADS e la diagnosi appartengono al secondo livello.</p>
     <p>Il Gruppo Italiano per lo Screening Mammografico (GISMa) fissa gli standard di qualità. Per il <b>tasso di richiamo</b> (donne richiamate su donne esaminate) lo standard accettabile è sotto il 7% ai primi esami e sotto il 5% agli esami successivi; quello desiderabile sotto il 5% e sotto il 3%. Il tasso di identificazione dei tumori nello screening reale è di pochi casi ogni mille donne esaminate.</p>
     <p><b>Attenzione:</b> questi esami sono arricchiti di tumori (una parte molto maggiore che nello screening reale), come nei test di lettura per i radiologi dello screening. Il tasso di richiamo della tua sessione quindi non si confronta direttamente con lo standard GISMa: guarda soprattutto la specificità sulle mammelle sane e la sensibilità sui tumori.</p></details>
+  <details class="sezione-home"><summary><h2>Linee guida: SIRM e documenti italiani</h2></summary>
+    <ul class="small" style="padding-left:18px">
+      <li><b>Chi invitare e ogni quanto</b> (linea guida dell'Istituto Superiore di Sanità del 2022, adattamento delle linee guida europee ECIBC, con la SIRM nel comitato tecnico-scientifico): tra 50 e 69 anni screening ogni due anni (raccomandazione forte); tra 45 e 49 anni screening condizionale, annuale o biennale; tra 70 e 74 anni screening condizionale, ogni tre anni.</li>
+      <li><b>Doppia lettura indipendente</b> di ogni esame, con terzo lettore o consenso in caso di disaccordo. Il documento di consenso GISMa-SIRM sul CAD conclude che le prove non bastano per sostituire la doppia lettura con un lettore singolo aiutato dal computer.</li>
+      <li><b>Intelligenza artificiale</b>: le linee guida italiane del gennaio 2026 (Osservatorio Nazionale Screening, GISMa e nove società scientifiche) propongono l'IA come triage, per scegliere gli esami da leggere in doppio e quelli per cui basta un lettore. Qui, durante la sessione, l'IA è spenta: si allena l'occhio del lettore.</li>
+      <li><b>Qualità tecnica</b> (linee guida europee): nella MLO il muscolo pettorale arriva all'altezza del capezzolo e il solco sottomammario è aperto; nella CC si vede la parte posteriore della mammella; il capezzolo è di profilo. Un esame tecnicamente inadeguato si ripete, non si richiama per un dubbio diagnostico.</li>
+      <li><b>Densità</b>: va indicata (BI-RADS a-d). Nelle mammelle dense la sensibilità della mammografia scende; la Sezione di Senologia della SIRM sostiene il passaggio a uno screening personalizzato sul rischio individuale («da tutte a ciascuna»), che oggi non è ancora la regola nei programmi.</li>
+      <li><b>Esito del primo livello</b>: negativo o richiamo. La categoria BI-RADS, l'ecografia, la tomosintesi e l'agobiopsia appartengono al secondo livello, nel percorso dell'unità di senologia.</li>
+    </ul></details>
   <details class="sezione-home"><summary><h2>Da dove vengono questi esami</h2></summary>
     <p>Non esiste una raccolta pubblica con licenza aperta che abbia, nella stessa fonte, abbastanza esami di screening completi sia normali sia con tumore. Gli esami vengono quindi da due collezioni di The Cancer Imaging Archive, entrambe con licenza CC BY 4.0:</p>
     <ul><li><b>esami negativi</b>: studio ECOG-ACRIN <b>EA1141</b> (Stati Uniti), screening di donne con mammelle dense; la tomosintesi di screening è stata classificata BI-RADS 1 o 2 e nei 12 mesi successivi non è stato diagnosticato alcun tumore. Si usa la mammografia 2D dello stesso esame;</li>

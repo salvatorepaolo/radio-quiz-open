@@ -1,1 +1,267 @@
-{"nota":"Structured report templates by body region. Headings in CAPITAL LETTERS followed by «:» and the «…» placeholders are not counted in the automatic report evaluation.","modelli":[{"id":"tc-torace","nome":"Chest CT","metodiche":["TC"],"distretti":["Torace"],"testo":"TECHNIQUE: …\nCOMPARISON: …\nLUNG PARENCHYMA: …\nNODULES: …\nAIRWAYS: …\nPLEURA: …\nMEDIASTINUM AND HILA: …\nHEART AND GREAT VESSELS: …\nCHEST WALL AND BONES: …\nINCLUDED UPPER ABDOMEN: …\nCONCLUSIONS: …"},{"id":"tc-addome","nome":"Abdomen and pelvis CT","metodiche":["TC"],"distretti":["Addome","Fegato","Rene","Pancreas","Stomaco","Surrene","Pelvi"],"testo":"TECHNIQUE AND PHASES: …\nCOMPARISON: …\nLIVER: …\nBILE DUCTS AND GALLBLADDER: …\nPANCREAS: …\nSPLEEN: …\nADRENAL GLANDS: …\nKIDNEYS AND URINARY TRACT: …\nSTOMACH AND BOWEL: …\nLYMPH NODES: …\nPERITONEUM AND EFFUSION: …\nVESSELS: …\nPELVIC ORGANS: …\nBONES AND WALLS: …\nLUNG BASES: …\nCONCLUSIONS: …"},{"id":"tc-encefalo","nome":"Head CT","metodiche":["TC"],"distretti":["Encefalo"],"testo":"TECHNIQUE: …\nCOMPARISON: …\nBRAIN PARENCHYMA: …\nWHITE MATTER: …\nCSF SPACES AND MIDLINE: …\nEXTRA-AXIAL COLLECTIONS: …\nPOSTERIOR FOSSA: …\nSKULL AND PARANASAL SINUSES: …\nCONCLUSIONS: …"},{"id":"rm-encefalo","nome":"Brain MRI","metodiche":["RM"],"distretti":["Encefalo"],"testo":"TECHNIQUE AND SEQUENCES: …\nCOMPARISON: …\nPARENCHYMA AND WHITE MATTER: …\nDIFFUSION: …\nPOST-CONTRAST ENHANCEMENT: …\nCSF SPACES AND MIDLINE: …\nPOSTERIOR FOSSA: …\nFLOW VOIDS: …\nCONCLUSIONS: …"},{"id":"rm-prostata","nome":"Prostate MRI (PI-RADS v2.1)","metodiche":["RM"],"distretti":["Prostata"],"testo":"TECHNIQUE (T2, DWI/ADC, DCE): …\nEXAM QUALITY: …\nPROSTATE VOLUME AND PSA DENSITY: …\nPERIPHERAL ZONE: …\nTRANSITION ZONE: …\nINDEX LESION (LOCATION AND SIZE): …\nT2: …\nDWI/ADC: …\nDCE: …\nPI-RADS CATEGORY: …\nCAPSULE AND SEMINAL VESICLES: …\nLYMPH NODES AND BONES: …\nCONCLUSIONS: …"},{"id":"rm-pelvi","nome":"Female pelvis MRI (cervix, FIGO)","metodiche":["RM"],"distretti":["Pelvi"],"testo":"TECHNIQUE AND SEQUENCES: …\nUTERUS AND CERVIX: …\nLESION (LOCATION AND SIZE): …\nPARAMETRIA: …\nVAGINA: …\nBLADDER AND RECTUM: …\nURETERS: …\nPELVIC AND PARA-AORTIC LYMPH NODES: …\nOVARIES: …\nFIGO STAGE: …\nCONCLUSIONS: …"},{"id":"mammografia","nome":"Mammography (BI-RADS)","metodiche":["Mammografia"],"distretti":["Mammella"],"testo":"TECHNIQUE AND VIEWS: …\nCOMPARISON: …\nCOMPOSITION (DENSITY): …\nRIGHT BREAST: …\nLEFT BREAST: …\nCALCIFICATIONS: …\nSKIN, NIPPLE AND AXILLAE: …\nBI-RADS RIGHT: …\nBI-RADS LEFT: …\nCONCLUSIONS AND RECOMMENDATIONS: …"},{"id":"rx-torace","nome":"Chest X-ray","metodiche":["RX"],"distretti":["Torace"],"testo":"TECHNIQUE AND VIEWS: …\nCOMPARISON: …\nLUNG PARENCHYMA: …\nCOSTOPHRENIC ANGLES AND PLEURA: …\nHILA AND MEDIASTINUM: …\nCARDIAC SILHOUETTE: …\nSKELETON AND SOFT TISSUES: …\nDEVICES: …\nCONCLUSIONS: …"},{"id":"pet-fdg","nome":"FDG PET-CT","metodiche":["Medicina nucleare"],"distretti":[],"testo":"TECHNIQUE (GLYCEMIA, ACTIVITY, TIME): …\nCOMPARISON: …\nREFERENCES (MEDIASTINAL AND LIVER SUV): …\nNECK: …\nCHEST: …\nABDOMEN AND PELVIS: …\nSKELETON AND MARROW: …\nPHYSIOLOGIC OR NONSPECIFIC UPTAKE: …\nDEAUVILLE (LYMPHOMA): …\nCONCLUSIONS: …"},{"id":"eco-addome","nome":"Abdominal ultrasound","metodiche":["Ecografia"],"distretti":["Addome"],"testo":"TECHNIQUE: …\nLIVER: …\nBILE DUCTS AND GALLBLADDER: …\nPANCREAS: …\nSPLEEN: …\nKIDNEYS: …\nAORTA: …\nBLADDER: …\nFREE FLUID: …\nCONCLUSIONS: …"},{"id":"rx-msk","nome":"MSK X-ray (trauma)","metodiche":["RX"],"distretti":["Muscolo-scheletrico"],"testo":"TECHNIQUE AND VIEWS: …\nCOMPARISON: …\nALIGNMENT AND JOINT RELATIONSHIPS: …\nCORTICES AND FRACTURE LINES: …\nGROWTH PLATES (PAEDIATRIC): …\nJOINT SPACES: …\nSOFT TISSUES: …\nCONCLUSIONS: …"},{"id":"rm-msk","nome":"MSK MRI (joints and soft tissues)","metodiche":["RM"],"distretti":["Muscolo-scheletrico"],"testo":"TECHNIQUE AND SEQUENCES: …\nCOMPARISON: …\nBONE AND BONE MARROW: …\nCARTILAGE AND JOINT SPACES: …\nMENISCI / LABRUM / FIBROCARTILAGE: …\nLIGAMENTS AND TENDONS: …\nMUSCLES AND SOFT TISSUES: …\nEFFUSION AND SYNOVIUM: …\nCONCLUSIONS: …"},{"id":"tc-rachide","nome":"Spine CT","metodiche":["TC"],"distretti":["Rachide"],"testo":"TECHNIQUE: …\nCOMPARISON: …\nALIGNMENT: …\nVERTEBRAL BODIES: …\nPOSTERIOR ELEMENTS: …\nDISCS AND SPINAL CANAL: …\nNEURAL FORAMINA: …\nPARAVERTEBRAL SOFT TISSUES: …\nCONCLUSIONS: …"},{"id":"rm-addome","nome":"Abdominal MRI (liver, biliary tree, pancreas, kidneys)","metodiche":["RM"],"distretti":["Addome","Fegato","Rene","Pancreas","Surrene"],"testo":"TECHNIQUE AND SEQUENCES: …\nCOMPARISON: …\nLIVER: …\nBILIARY TREE AND GALLBLADDER: …\nPANCREAS: …\nSPLEEN: …\nADRENALS: …\nKIDNEYS: …\nLYMPH NODES: …\nVESSELS: …\nFREE FLUID: …\nCONCLUSIONS: …"},{"id":"rm-mammella","nome":"Breast MRI (BI-RADS)","metodiche":["RM"],"distretti":["Mammella"],"testo":"INDICATION AND TECHNIQUE: …\nCOMPARISON: …\nCOMPOSITION AND BACKGROUND PARENCHYMAL ENHANCEMENT: …\nRIGHT BREAST: …\nLEFT BREAST: …\nKINETICS: …\nAXILLAE: …\nBI-RADS CATEGORY: …\nCONCLUSIONS: …"},{"id":"rm-cuore","nome":"Cardiac MRI","metodiche":["RM"],"distretti":["Cuore"],"testo":"TECHNIQUE AND SEQUENCES: …\nLEFT VENTRICLE (VOLUMES, EF, MASS): …\nRIGHT VENTRICLE: …\nREGIONAL WALL MOTION: …\nVALVES: …\nTISSUE CHARACTERIZATION (T2, T1, ECV, T2*): …\nLATE GADOLINIUM ENHANCEMENT: …\nPERICARDIUM: …\nCONCLUSIONS: …"},{"id":"eco-collo","nome":"Neck ultrasound (thyroid)","metodiche":["Ecografia"],"distretti":["Collo"],"testo":"TECHNIQUE: …\nTHYROID: SIZE AND ECHOTEXTURE: …\nNODULES (SITE, SIZE, TI-RADS): …\nPARATHYROIDS: …\nCERVICAL LYMPH NODES: …\nSALIVARY GLANDS: …\nCONCLUSIONS: …"},{"id":"ecocardio","nome":"Echocardiogram","metodiche":["Altro","Ecocardio"],"distretti":["Cuore"],"testo":"WINDOWS AND QUALITY: …\nLEFT VENTRICLE (SIZE, EF): …\nREGIONAL WALL MOTION: …\nDIASTOLIC FUNCTION: …\nRIGHT VENTRICLE: …\nATRIA: …\nVALVES: …\nPERICARDIUM: …\nAORTA AND INFERIOR VENA CAVA: …\nCONCLUSIONS: …"},{"id":"anatomia-patologica","nome":"Pathology (slide)","metodiche":["Vetrini"],"distretti":[],"testo":"SPECIMEN: …\nMICROSCOPIC DESCRIPTION: …\nHISTOLOGICAL TYPE: …\nGRADE: …\nMITOSES: …\nLYMPHOVASCULAR AND PERINEURAL INVASION: …\nMARGINS: …\nIMMUNOHISTOCHEMISTRY: …\nDIAGNOSIS: …"},{"id":"rm-generica","nome":"Generic template","metodiche":[],"distretti":[],"testo":"TECHNIQUE: …\nCOMPARISON: …\nFINDINGS: …\nCONCLUSIONS: …"}]}
+{
+ "nota": "Structured report templates by body region, following international (ESR, ACR, RSNA and the RADS systems) and SIRM guidelines; the references of each template are in riferimenti.en.html#modello-<id>. Headings in CAPITAL LETTERS followed by «:» and the «…» placeholders are not counted in the automatic report evaluation.",
+ "modelli": [
+  {
+   "id": "tc-torace",
+   "nome": "Chest CT",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-torace",
+   "testo": "TECHNIQUE: …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nLUNG PARENCHYMA: …\nNODULES (SITE, MEAN DIAMETER, TYPE, FLEISCHNER OR LUNG-RADS): …\nAIRWAYS: …\nPLEURA: …\nMEDIASTINUM AND HILA (NODES, SHORT AXIS): …\nHEART AND GREAT VESSELS: …\nCHEST WALL AND BONES: …\nINCLUDED UPPER ABDOMEN: …\nINCIDENTAL FINDINGS: …\nTREATMENT RESPONSE (RECIST), IF ON TREATMENT: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "tc-addome",
+   "nome": "Abdomen and pelvis CT",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Addome",
+    "Fegato",
+    "Rene",
+    "Pancreas",
+    "Stomaco",
+    "Surrene",
+    "Pelvi"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-addome",
+   "testo": "TECHNIQUE AND PHASES: …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nLIVER (LI-RADS IF AT RISK OF HCC): …\nBILIARY TREE AND GALLBLADDER: …\nPANCREAS: …\nSPLEEN: …\nADRENALS: …\nKIDNEYS AND URINARY TRACT (BOSNIAK FOR CYSTS): …\nSTOMACH AND BOWEL: …\nLYMPH NODES (SHORT AXIS): …\nPERITONEUM AND FLUID: …\nVESSELS: …\nPELVIC ORGANS: …\nBONES AND WALLS: …\nLUNG BASES: …\nINCIDENTAL FINDINGS: …\nTREATMENT RESPONSE (RECIST), IF ON TREATMENT: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "tc-oncologica",
+   "nome": "Oncologic CT (staging and response, SIRM-AIOM)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace",
+    "Addome",
+    "Fegato",
+    "Rene",
+    "Pancreas",
+    "Stomaco",
+    "Surrene",
+    "Pelvi"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-oncologica",
+   "testo": "SETTING (STAGING, TREATMENT EVALUATION, FOLLOW-UP): …\nTECHNIQUE AND PHASES: …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nDOSE CLASS (I-IV): …\nCOMPARISON (DATE OF THE BASELINE EXAM): …\nPRIMARY TUMOUR (SITE, SIZE, EXTENT): …\nREGIONAL LYMPH NODES: …\nDISTANT LYMPH NODES: …\nLIVER METASTASES: …\nLUNG METASTASES: …\nBRAIN METASTASES (IF INCLUDED): …\nOTHER ORGANS AND SKELETON: …\nPERITONEUM (PERITONEAL CANCER INDEX): …\nTARGET LESIONS AND SUM OF DIAMETERS (RECIST): …\nTREATMENT-RELATED COMPLICATIONS: …\nINCIDENTAL FINDINGS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "tc-encefalo",
+   "nome": "Head CT",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Encefalo"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-encefalo",
+   "testo": "TECHNIQUE: …\nCONTRAST AGENT (IF GIVEN): …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nBRAIN PARENCHYMA (ASPECTS IF ACUTE ISCHAEMIA): …\nWHITE MATTER: …\nHAEMORRHAGE AND EXTRA-AXIAL COLLECTIONS: …\nCSF SPACES AND MIDLINE: …\nPOSTERIOR FOSSA: …\nSKULL AND PARANASAL SINUSES: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "rm-encefalo",
+   "nome": "Brain MRI",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Encefalo"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-encefalo",
+   "testo": "TECHNIQUE AND SEQUENCES: …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nCOMPARISON: …\nPARENCHYMA AND WHITE MATTER (FAZEKAS): …\nDIFFUSION: …\nSUSCEPTIBILITY (MICROBLEEDS): …\nCONTRAST ENHANCEMENT: …\nCSF SPACES AND MIDLINE: …\nPOSTERIOR FOSSA: …\nFLOW VOIDS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "rm-prostata",
+   "nome": "Prostate MRI (PI-RADS v2.1)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Prostata"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-prostata",
+   "testo": "TECHNIQUE (T2, DWI/ADC, DCE): …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nEXAM QUALITY: …\nCOMPARISON: …\nPROSTATE VOLUME AND PSA DENSITY: …\nPERIPHERAL ZONE: …\nTRANSITION ZONE: …\nINDEX LESION (SECTOR AND SIZE): …\nT2: …\nDWI/ADC: …\nDCE: …\nPI-RADS CATEGORY (PER LESION): …\nCAPSULE AND SEMINAL VESICLES: …\nLYMPH NODES AND BONES: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "rm-pelvi",
+   "nome": "Female pelvis MRI (cervix, FIGO)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Pelvi"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-pelvi",
+   "testo": "TECHNIQUE AND SEQUENCES: …\nCONTRAST AGENT (IF GIVEN): …\nCOMPARISON: …\nUTERUS AND CERVIX: …\nLESION (SITE AND SIZE): …\nPARAMETRIA: …\nVAGINA: …\nBLADDER AND RECTUM: …\nURETERS AND HYDRONEPHROSIS: …\nPELVIC AND PARA-AORTIC NODES: …\nOVARIES AND ADNEXA (O-RADS MRI IF A MASS): …\nFIGO 2018 STAGE: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "mammografia",
+   "nome": "Mammography (BI-RADS)",
+   "metodiche": [
+    "Mammografia"
+   ],
+   "distretti": [
+    "Mammella"
+   ],
+   "fonti": "/riferimenti.html#modello-mammografia",
+   "testo": "INDICATION (SCREENING OR DIAGNOSTIC): …\nTECHNIQUE AND VIEWS: …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nBREAST COMPOSITION (A-D): …\nRIGHT BREAST: …\nLEFT BREAST: …\nCALCIFICATIONS (MORPHOLOGY AND DISTRIBUTION): …\nSKIN, NIPPLE AND AXILLAE: …\nBI-RADS RIGHT: …\nBI-RADS LEFT: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS (BI-RADS MANAGEMENT): …"
+  },
+  {
+   "id": "rx-torace",
+   "nome": "Chest X-ray",
+   "metodiche": [
+    "RX"
+   ],
+   "distretti": [
+    "Torace"
+   ],
+   "fonti": "/riferimenti.html#modello-rx-torace",
+   "testo": "TECHNIQUE AND VIEWS (POSITION, QUALITY): …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nLUNG PARENCHYMA: …\nCOSTOPHRENIC ANGLES AND PLEURA: …\nHILA AND MEDIASTINUM: …\nCARDIAC SILHOUETTE: …\nBONES AND SOFT TISSUES: …\nDEVICES: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "pet-fdg",
+   "nome": "FDG PET-CT",
+   "metodiche": [
+    "Medicina nucleare"
+   ],
+   "distretti": [],
+   "fonti": "/riferimenti.html#modello-pet-fdg",
+   "testo": "TECHNIQUE (GLYCAEMIA, FASTING, UPTAKE TIME): …\nRADIOPHARMACEUTICAL AND ADMINISTERED ACTIVITY (MBQ): …\nDOSE CLASS (I-IV): …\nCT (LOW-DOSE OR CONTRAST-ENHANCED): …\nCOMPARISON: …\nREFERENCES (MEDIASTINAL AND LIVER SUV): …\nNECK: …\nCHEST: …\nABDOMEN AND PELVIS: …\nSKELETON AND MARROW: …\nPHYSIOLOGICAL OR NON-SPECIFIC UPTAKE: …\nDEAUVILLE AND LUGANO (LYMPHOMA): …\nMETABOLIC RESPONSE (PERCIST), IF ON TREATMENT: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "eco-addome",
+   "nome": "Abdominal ultrasound",
+   "metodiche": [
+    "Ecografia"
+   ],
+   "distretti": [
+    "Addome"
+   ],
+   "fonti": "/riferimenti.html#modello-eco-addome",
+   "testo": "TECHNIQUE (PROBE AND SCANNING CONDITIONS): …\nCOMPARISON: …\nLIVER (US LI-RADS IF ON SURVEILLANCE): …\nBILIARY TREE AND GALLBLADDER: …\nPANCREAS: …\nSPLEEN: …\nKIDNEYS: …\nAORTA: …\nBLADDER: …\nFREE FLUID: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "rx-msk",
+   "nome": "MSK X-ray (trauma)",
+   "metodiche": [
+    "RX"
+   ],
+   "distretti": [
+    "Muscolo-scheletrico"
+   ],
+   "fonti": "/riferimenti.html#modello-rx-msk",
+   "testo": "TECHNIQUE AND VIEWS: …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nALIGNMENT AND JOINT RELATIONSHIPS: …\nFRACTURES (SITE, DISPLACEMENT, AO/OTA CLASS): …\nGROWTH PLATES (CHILDREN): …\nJOINT SPACES: …\nSOFT TISSUES: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "rm-msk",
+   "nome": "MSK MRI (joints and soft tissues)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Muscolo-scheletrico"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-msk",
+   "testo": "TECHNIQUE AND SEQUENCES: …\nCONTRAST AGENT (IF GIVEN): …\nCOMPARISON: …\nBONE AND MARROW: …\nCARTILAGE AND JOINT SPACES: …\nMENISCI / LABRUM / FIBROCARTILAGE: …\nLIGAMENTS AND TENDONS: …\nMUSCLES AND SOFT TISSUES: …\nEFFUSION AND SYNOVIUM: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "tc-rachide",
+   "nome": "Spine CT",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Rachide"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-rachide",
+   "testo": "TECHNIQUE: …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nALIGNMENT: …\nVERTEBRAL BODIES (FRACTURES, HEIGHT): …\nPOSTERIOR ELEMENTS: …\nDISCS (BULGE, PROTRUSION, EXTRUSION): …\nSPINAL CANAL AND NEURAL FORAMINA: …\nPARAVERTEBRAL SOFT TISSUES: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "rm-addome",
+   "nome": "Abdominal MRI (liver, biliary tree, pancreas, kidneys)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Addome",
+    "Fegato",
+    "Rene",
+    "Pancreas",
+    "Surrene"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-addome",
+   "testo": "TECHNIQUE AND SEQUENCES: …\nCONTRAST AGENT (EXTRACELLULAR OR HEPATOBILIARY): …\nCOMPARISON: …\nLIVER (LI-RADS IF AT RISK OF HCC): …\nBILIARY TREE AND GALLBLADDER: …\nPANCREAS: …\nSPLEEN: …\nADRENALS: …\nKIDNEYS (BOSNIAK FOR CYSTS): …\nLYMPH NODES: …\nVESSELS: …\nFREE FLUID: …\nINCIDENTAL FINDINGS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "rm-mammella",
+   "nome": "Breast MRI (BI-RADS)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Mammella"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-mammella",
+   "testo": "INDICATION: …\nTECHNIQUE AND SEQUENCES: …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nCOMPARISON: …\nFIBROGLANDULAR TISSUE (A-D) AND BACKGROUND ENHANCEMENT: …\nRIGHT BREAST: …\nLEFT BREAST: …\nKINETICS: …\nAXILLAE: …\nBI-RADS CATEGORY: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS (BI-RADS MANAGEMENT): …"
+  },
+  {
+   "id": "rm-cuore",
+   "nome": "Cardiac MRI",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Cuore"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-cuore",
+   "testo": "TECHNIQUE AND SEQUENCES: …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nIMAGE QUALITY AND RHYTHM: …\nCOMPARISON: …\nLEFT VENTRICLE (VOLUMES, EF, MASS): …\nRIGHT VENTRICLE: …\nREGIONAL WALL MOTION (17 SEGMENTS): …\nATRIA: …\nVALVES AND FLOW: …\nTISSUE CHARACTERISATION (T1, T2, T2 STAR, ECV): …\nLATE ENHANCEMENT (SITE, PATTERN, EXTENT): …\nPERICARDIUM: …\nEXTRACARDIAC FINDINGS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "eco-collo",
+   "nome": "Neck ultrasound (thyroid)",
+   "metodiche": [
+    "Ecografia"
+   ],
+   "distretti": [
+    "Collo"
+   ],
+   "fonti": "/riferimenti.html#modello-eco-collo",
+   "testo": "TECHNIQUE: …\nCOMPARISON: …\nTHYROID (SIZE AND ECHOTEXTURE): …\nNODULES (SITE, SIZE, TI-RADS): …\nPARATHYROIDS: …\nCERVICAL LYMPH NODES: …\nSALIVARY GLANDS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS (FNA OR FOLLOW-UP): …"
+  },
+  {
+   "id": "ecocardio",
+   "nome": "Echocardiogram",
+   "metodiche": [
+    "Altro",
+    "Ecocardio"
+   ],
+   "distretti": [
+    "Cuore"
+   ],
+   "fonti": "/riferimenti.html#modello-ecocardio",
+   "testo": "WINDOWS AND QUALITY: …\nCOMPARISON: …\nLEFT VENTRICLE (SIZE, EF): …\nREGIONAL WALL MOTION: …\nDIASTOLIC FUNCTION: …\nRIGHT VENTRICLE: …\nATRIA: …\nVALVES: …\nPERICARDIUM: …\nAORTA AND INFERIOR VENA CAVA: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "anatomia-patologica",
+   "nome": "Pathology (slide)",
+   "metodiche": [
+    "Vetrini"
+   ],
+   "distretti": [],
+   "fonti": "/riferimenti.html#modello-anatomia-patologica",
+   "testo": "SPECIMEN AND CLINICAL INFORMATION: …\nMICROSCOPIC DESCRIPTION: …\nHISTOLOGICAL TYPE: …\nGRADE: …\nMITOSES: …\nLYMPHOVASCULAR AND PERINEURAL INVASION: …\nMARGINS: …\nIMMUNOHISTOCHEMISTRY AND BIOMARKERS: …\nPATHOLOGICAL STAGE (PTNM): …\nDIAGNOSIS: …\nNOTES AND COMMENTS: …"
+  },
+  {
+   "id": "rm-generica",
+   "nome": "Generic template",
+   "metodiche": [],
+   "distretti": [],
+   "fonti": "/riferimenti.html#modello-rm-generica",
+   "testo": "TECHNIQUE: …\nCONTRAST AGENT (IF GIVEN): …\nDOSE CLASS (IF IONISING RADIATION): …\nCOMPARISON: …\nFINDINGS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  }
+ ]
+}

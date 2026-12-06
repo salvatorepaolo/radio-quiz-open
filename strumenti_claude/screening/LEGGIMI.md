@@ -10,7 +10,9 @@ Ordine per rifarli:
 3. `segni_4viste.py` — segno giallo e sede del reperto nei tumori (lettura di Claude, da confermare);
    scrive `segni_en.json`. Dopo una rigenerazione delle traduzioni riapplicare le frasi di `segni_en.json`
    (spiegazione: chiave vecchia + "\n" + frase; nota della vista).
-4. `piattaforma-quiz/strumenti/meta_serie.py casi-free`, poi `/tmp/agg_foto.mjs` per la fotografia dei test.
+4. `allinea_4viste.py` — ritaglio sul profilo della mammella, parete toracica al centro, capezzoli alla stessa altezza,
+   tela comune per coppia (CC, MLO); ricalcola il segno. Poi nomi nuovi alle immagini (`_00001.dcm`) per la cache.
+5. `piattaforma-quiz/strumenti/meta_serie.py casi-free`, poi `/tmp/agg_foto.mjs` per la fotografia dei test.
 
 Controlli: `mosaici_casi.py` (mosaici in `_viste/screening/casi`), `_viste/screening/segni/verifica.png`,
 `prova_screening.mjs` (sessione nel simulatore, Playwright).

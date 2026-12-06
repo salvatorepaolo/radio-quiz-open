@@ -1,5 +1,6 @@
 # testi inglesi della pagina dei riferimenti (riferimenti.en.html)
 GRUPPI_EN = {
+ 'refertazione': ('Reporting: report structure and templates', 'The report templates (📋 Report template, 📝 Report) follow international and SIRM guidelines: clinical question, technique, contrast agent, dose class for exams with ionising radiation, comparison, findings, conclusions that answer the clinical question, recommendations and communication. Categories (RADS, stages, scores) use the lexicon of the cited guidelines.'),
  'scale': ('Scales and classifications (Σ Scales)', 'Scales are filled in from the viewer (Σ Scales) and the result goes into the report. Each scale also shows its source in the panel.'),
  'misure': ('Viewer measurements and calculations', 'Measurements made on the images: distances and areas use the pixel size and slice thickness from the DICOM header.'),
  'clinici': ('Clinical tools', 'Teaching tools: the results help to learn the method, they are not meant for clinical decisions.'),
@@ -8,6 +9,31 @@ GRUPPI_EN = {
  'ia': ('Artificial intelligence models', 'Open source models run in the browser; licences and changes in <a href="licenze.html">Licences and credits</a>.'),
 }
 VOCI_EN = {
+ 'referto-struttura': ('Report structure and structured reporting', 'Content and order of the report, clear and standardised language, conclusions that answer the clinical question; international structured templates.'),
+ 'referto-sirm': ('SIRM: the radiological medical act and structured templates', 'The report as part of the radiological medical act; structured templates shared by SIRM through Delphi consensus (SIRM-AIOM oncologic CT, mammography, lung cancer staging, polytrauma).'),
+ 'referto-dose': ('Dose class in the report (Italy)', 'For exams with ionising radiation the Italian report states the dose class (I to IV) of the exam, e.g. «Dose class according to art. 161 of Legislative Decree 101/2020: II»; in nuclear medicine also the radiopharmaceutical and administered activity (MBq).'),
+ 'referto-urgenti': ('Urgent and unexpected findings', 'Direct, documented communication of critical or unexpected findings to the referring physician (the «Recommendations and communication» section).'),
+ 'modello-tc-torace': ('Template: Chest CT', 'Lexicon, nodules (Fleischner 2017 for incidental nodules, Lung-RADS in screening), structured lung cancer staging, RECIST response.'),
+ 'modello-tc-addome': ('Template: Abdomen and pelvis CT', 'LI-RADS in patients at risk of HCC, Bosniak for renal cysts, incidental adrenal and renal findings, RECIST response.'),
+ 'modello-tc-oncologica': ('Template: Oncologic CT (SIRM-AIOM)', 'SIRM-AIOM template for staging, treatment evaluation and follow-up: primary tumour, nodes, metastases by organ, peritoneum (PCI), complications, incidental findings, conclusions; measurements compared with the previous exam (RECIST 1.1).'),
+ 'modello-tc-encefalo': ('Template: Head CT', 'ASPECTS in acute anterior circulation ischaemia.'),
+ 'modello-rm-encefalo': ('Template: Brain MRI', 'White matter lesions (Fazekas) and MRI protocol and reporting in multiple sclerosis (MAGNIMS-CMSC-NAIMS 2021).'),
+ 'modello-rm-prostata': ('Template: Prostate MRI', 'PI-RADS v2.1: quality, sectors, per-lesion categories.'),
+ 'modello-rm-pelvi': ('Template: Female pelvis MRI', 'FIGO 2018 staging of cervical cancer and ESUR guidelines; O-RADS MRI for adnexal masses.'),
+ 'modello-mammografia': ('Template: Mammography', 'BI-RADS lexicon, composition and categories with management; SIRM structured mammography template.'),
+ 'modello-rx-torace': ('Template: Chest X-ray', 'Lexicon of thoracic imaging.'),
+ 'modello-pet-fdg': ('Template: FDG PET-CT', 'Procedure and reporting (EANM), Deauville and Lugano in lymphoma, PERCIST in solid tumours.'),
+ 'modello-eco-addome': ('Template: Abdominal ultrasound', 'US LI-RADS for HCC surveillance.'),
+ 'modello-rx-msk': ('Template: MSK X-ray', 'AO/OTA fracture classification.'),
+ 'modello-rm-msk': ('Template: MSK MRI', 'General report structure.'),
+ 'modello-tc-rachide': ('Template: Spine CT', 'Disc nomenclature (NASS-ASSR-ASNR 2.0); spine in polytrauma (SIRM template).'),
+ 'modello-rm-addome': ('Template: Abdominal MRI', 'LI-RADS, Bosniak, incidental adrenal findings.'),
+ 'modello-rm-mammella': ('Template: Breast MRI', 'BI-RADS MRI (fibroglandular tissue, background enhancement, kinetics) and EUSOBI guidelines.'),
+ 'modello-rm-cuore': ('Template: Cardiac MRI', 'SCMR reporting guidelines, 17-segment model, Lake Louise 2018 criteria.'),
+ 'modello-eco-collo': ('Template: Neck ultrasound', 'ACR TI-RADS and EU-TIRADS: nodule scoring and FNA thresholds.'),
+ 'modello-ecocardio': ('Template: Echocardiogram', 'Chamber quantification and diastolic function (ASE/EACVI).'),
+ 'modello-anatomia-patologica': ('Template: Pathology', 'ICCR datasets: required and recommended elements of the pathology report.'),
+ 'modello-rm-generica': ('Template: Generic template', 'General report structure (ESR, ACR).'),
  'scala-renal': ('R.E.N.A.L. nephrometry score', 'Complexity score of renal masses from radius, exophytic component, nearness to the collecting system or sinus, anterior/posterior location and location relative to the polar lines.'),
  'scala-padua': ('PADUA', 'Anatomical classification of renal tumours that are candidates for nephron-sparing surgery.'),
  'scala-bosniak': ('Bosniak 2019', 'Classification of cystic renal masses on CT and MRI.'),
@@ -62,4 +88,4 @@ VOCI_EN = {
  'synthseg': ('SynthSeg (brain atlas)', 'Brain segmentation on MRI of any contrast and resolution.'),
  'noduli-ia': ('Second reading of lung nodules', 'RetinaNet detection network (MONAI model) trained on LUNA16 data.'),
 }
-RIF_EN = [('5ª ed.', '5th ed.'), ('4ª ed.', '4th ed.'), ('2ª ed.', '2nd ed.'), ('sezione RM (cinetica)', 'MRI section (kinetics)'), ('(composizione per quartili)', '(composition by quartiles)'), (', sezione Treatment Response', ', Treatment Response section')]
+RIF_EN = [('(revisione 2020, Resolution 37)', '(revised 2020, Resolution 37)'), ('RadReport: modelli di referto strutturato (RSNA ed ESR, standard IHE MRRT).', 'RadReport: structured report templates (RSNA and ESR, IHE MRRT standard).'), (" Pubblicato anche nel Sistema Nazionale Linee Guida dell'ISS.", ' Also published in the Italian National Guidelines System (ISS).'), ('Atto medico radiologico. Documento societario approvato dal Consiglio direttivo il 16 dicembre 2024.', 'Atto medico radiologico (the radiological medical act). Society document approved by the Board on 16 December 2024.'), ("Decreto Legislativo 31 luglio 2020, n. 101 (attuazione della direttiva 2013/59/Euratom), art. 161, commi 5-6: informazione relativa all'esposizione nel referto.", 'Italian Legislative Decree 31 July 2020, no. 101 (implementing Directive 2013/59/Euratom), art. 161, paragraphs 5-6: exposure information in the report.'), ('Raccomandazioni intersocietarie per la comunicazione della classe di dose (D.Lgs. 101/2020, art. 161 c. 5-6), 2020.', 'Inter-society recommendations on communicating the dose class (Legislative Decree 101/2020, art. 161 par. 5-6), 2020.'), ('Conferenza Stato-Regioni. Linee guida per la diagnostica per immagini, accordo del 28 ottobre 2004 (atto rep. n. 2113), G.U. n. 100 del 2 maggio 2005, S.O.', 'Italian State-Regions Conference. Guidelines for diagnostic imaging, agreement of 28 October 2004 (rep. no. 2113), Official Gazette no. 100 of 2 May 2005, suppl.'), (' Datasets per il referto anatomopatologico dei tumori.', ' Datasets for cancer pathology reporting.'), ('5ª ed.', '5th ed.'), ('4ª ed.', '4th ed.'), ('2ª ed.', '2nd ed.'), ('sezione RM (cinetica)', 'MRI section (kinetics)'), ('(composizione per quartili)', '(composition by quartiles)'), (', sezione Treatment Response', ', Treatment Response section')]
