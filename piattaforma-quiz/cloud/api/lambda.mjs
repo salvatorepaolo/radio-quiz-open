@@ -79,6 +79,7 @@ async function leggiJSON(chiave) {
 }
 
 const CACHE_CASI = new Map();   // id → { etag, caso }
+const ELENCO_CASI = 'indici/casi.json';   // copia di tutti i caso.json con gli ETag (6/12/2026), fuori da casi/
 const magazzino = {
   // con molti casi non si rileggono tutti i caso.json a ogni richiesta: la funzione, finché resta calda, li tiene in
   // memoria e rilegge da S3 solo quelli con l'ETag cambiato (l'elenco degli oggetti costa una richiesta ogni 1000)
@@ -94,14 +95,26 @@ const magazzino = {
       token = r.IsTruncated ? r.NextContinuationToken : undefined;
     } while (token);
     voci.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    // 6/12/2026: a freddo (istanza nuova, cache vuota) leggere ~200 caso.json uno per uno costava 5-7 s alla prima richiesta.
+    // Copia di tutti i casi con i loro ETag in un solo file (ELENCO_CASI): si legge quella e si scaricano solo i caso.json
+    // nuovi o cambiati (ETag diverso), poi la copia si riscrive. Se manca o è rovinata, si ricostruisce da sola.
+    if (!CACHE_CASI.size) {
+      try { for (const [id, v] of Object.entries((await leggiJSON(ELENCO_CASI))?.casi || {})) if (v?.etag && v.caso) CACHE_CASI.set(id, v); } catch {}
+    }
+    let letti = 0;
     const casi = await Promise.all(voci.map(async ([id, etag]) => {
       const m = CACHE_CASI.get(id);
       if (m && m.etag === etag) return m.caso;
       const caso = { ...(await leggiJSON(`casi/${id}/caso.json`)), id };
-      CACHE_CASI.set(id, { etag, caso });
+      CACHE_CASI.set(id, { etag, caso }); letti++;
       return caso;
     }));
-    for (const id of CACHE_CASI.keys()) if (!voci.some(([k]) => k === id)) CACHE_CASI.delete(id);
+    let tolti = 0;
+    for (const id of CACHE_CASI.keys()) if (!voci.some(([k]) => k === id)) { CACHE_CASI.delete(id); tolti++; }
+    if (letti || tolti) {
+      await s3.send(new PutObjectCommand({ Bucket: BUCKET_DATI, Key: ELENCO_CASI, Body: JSON.stringify({ aggiornato: new Date().toISOString(), casi: Object.fromEntries(CACHE_CASI) }),
+        ContentType: 'application/json' })).catch((e) => console.error('copia dell\'elenco dei casi non scritta:', e.message));
+    }
     // copie: chi modifica un caso dell'elenco non deve cambiare quello in memoria
     return casi.map((c) => structuredClone(c));
   },

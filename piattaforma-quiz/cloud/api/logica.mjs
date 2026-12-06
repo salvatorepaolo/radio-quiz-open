@@ -1283,6 +1283,9 @@ export async function riepilogoDocenti(cfg, oggi = new Date()) {
   return n;
 }
 // un iscritto «segue» una classe se ha ancora tra i suoi docenti chi l'ha creata (le classi vecchie non hanno proprietario)
+// codice del link della classe: 8 caratteri senza 0/O e 1/I/L, che si confondono a voce
+const ALFABETO_CLASSE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CODICE_CLASSE = /^[A-HJKMNP-Z2-9]{8}$/;
+const nuovoCodiceClasse = () => [...randomBytes(8)].map((b) => ALFABETO_CLASSE[b % ALFABETO_CLASSE.length]).join('');
 const segue = (a, c) => !c.proprietario || (Array.isArray(a?.docenti) && a.docenti.includes(c.proprietario));
 const eDocente = (a) => a && a.attivo !== false && a.stato !== 'attesa' && (a.ruolo === 'docente' || a.ruolo === 'referente');
 // dati dell'utente per l'interfaccia: ruolo, nome, profilo e permessi
@@ -2513,15 +2516,54 @@ export async function gestisci(req, cfg) {
       // un docente può essere anche iscritto alle classi di un altro docente
       return json(200, [...gestite, ...daStudente.filter((c) => !gestite.some((x) => x.id === c.id))]);
     }
+    // 6/12/2026: link della classe. Il docente condivide #/classe/<codice>: chi lo apre vede la classe e il docente
+    // (GET /api/classi/entra/<codice>) e con POST entra da solo: diventa membro e il docente si aggiunge ai suoi
+    // riferimenti (al più 10), come se lo avesse scelto dal profilo. Codice di 8 caratteri (40 bit), un ritardo a ogni
+    // codice sbagliato; il docente può crearne uno nuovo o disattivarlo (POST /api/classi/<id>/codice).
+    if (cid === 'entra') {
+      const cod = String(parti[3] || dati.codice || '').trim().toUpperCase();
+      const c = CODICE_CLASSE.test(cod) ? (await M.elencoClassi()).find((x) => x.codice === cod) : null;
+      const doc = c?.proprietario ? (await M.elencoAccount()).find((a) => a.id === c.proprietario) : null;
+      if (!c || (c.proprietario && !eDocente(doc))) { await ritardo(400); return json(404, { errore: 'Link della classe non valido o disattivato: chiedi al docente il link aggiornato.' }); }
+      const dentro = (c.membri || []).includes(io.id) && segue(io, c);
+      const info = { id: c.id, nome: c.nome, docente: doc?.nome || '', compiti: (c.compiti || []).length, dentro, tua: admin || c.proprietario === io.id };
+      if (metodo === 'GET') return json(200, info);
+      if (metodo !== 'POST') return json(404, { errore: 'percorso non valido' });
+      if (info.tua) return json(400, { errore: admin ? 'L\'amministratore gestisce le classi da Classi e compiti.' : 'È una tua classe: gli studenti entrano con questo link.' });
+      if (dentro) return json(200, info);
+      const giaMembro = (c.membri || []).includes(io.id);
+      if (!giaMembro && (c.membri || []).length >= 300) return json(400, { errore: 'La classe è al completo (300 studenti): scrivi al docente.' });
+      if (c.proprietario && !(io.docenti || []).includes(c.proprietario)) {
+        if ((io.docenti || []).length >= 10) return json(400, { errore: 'Hai già 10 docenti di riferimento: togline uno dal profilo e riprova.' });
+        await M.scriviAccount({ ...io, docenti: [...(io.docenti || []), c.proprietario] });
+      }
+      if (!giaMembro) {
+        const ora = (await M.elencoClassi()).find((x) => x.id === c.id) || c;      // riletta: altri possono essere entrati nel frattempo
+        await M.scriviClasse({ ...ora, membri: [...new Set([...(ora.membri || []), io.id])], aggiornato: ora16() });
+      }
+      if (cfg.inviaEmail && doc?.email && doc.avvisi !== false) {
+        cfg.inviaEmail(doc.email, `${io.nome} è entrato nella classe «${c.nome}»`, corpoEmail([`Ciao ${doc.nome},`,
+          `${io.nome} è entrato nella classe «${c.nome}» con il link che hai condiviso e ti ha aggiunto ai suoi docenti di riferimento.`,
+          'Vede i compiti della classe e tu vedi i suoi risultati. Se non lo conosci, toglilo dalla classe con «Modifica»; se il link è finito in mani sbagliate, creane uno nuovo.'],
+        radice(cfg.indirizzo) + '/#/classi', { pulsante: 'Apri le classi', piede: PIEDE_DOCENTE })).catch((e) => console.error('email', e?.message || e));
+      }
+      return json(200, { ...info, dentro: true });
+    }
     if (!docente) return json(403, { errore: 'solo docenti' });
     const prima = cid ? (await M.elencoClassi()).find((c) => c.id === cid) : null;
     if (prima && !classeMia(prima)) return json(404, { errore: 'classe non trovata' });
     if (metodo === 'POST' && cid && parti[3] === 'elimina') { await M.eliminaClasse(cid); return json(200, { ok: true }); }
+    if (metodo === 'POST' && prima && parti[3] === 'codice') {         // link della classe: nuovo (il vecchio smette di funzionare) o disattivato
+      const spento = dati.azione === 'spegni';
+      const classe = { ...prima, codice: spento ? '' : nuovoCodiceClasse(), codiceSpento: spento, aggiornato: ora16() };
+      await M.scriviClasse(classe); return json(200, { codice: classe.codice });
+    }
     if (metodo === 'POST') {
       const id = cid && ID_OK.test(cid) ? cid : randomBytes(5).toString('hex');
       const mieiAccount = new Map((await accountAmbito()).filter((a) => a.id !== io.id).map((a) => [a.id, a]));
       const data = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
       const classe = { id, nome: pulisciTesto(dati.nome, 80) || 'Classe', proprietario: prima ? prima.proprietario || '' : (admin ? '' : io.id),
+        codice: prima ? (prima.codice || (prima.codiceSpento ? '' : nuovoCodiceClasse())) : nuovoCodiceClasse(), codiceSpento: !!prima?.codiceSpento,
         membri: (Array.isArray(dati.membri) ? dati.membri : []).filter((m) => ID_OK.test(m) && mieiAccount.has(m)).slice(0, 300),
         compiti: (Array.isArray(dati.compiti) ? dati.compiti : []).slice(0, 100).map((k) => ({
           id: ID_OK.test(k.id || '') ? k.id : randomBytes(4).toString('hex'), titolo: pulisciTesto(k.titolo, 120) || 'Compito',

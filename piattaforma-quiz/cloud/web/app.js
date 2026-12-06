@@ -7399,7 +7399,7 @@ function vista(nome) {
   // tablet: il promemoria della domanda occupa il suo spazio subito, non quando arriva il testo del caso
   if (nome === 'caso' && !CLIENT && matchMedia('(max-width:1100px)').matches) { const pr = $('#q-promemoria'); if (pr && pr.hidden && !$('#q-prom-domanda').textContent) { $('#q-prom-domanda').textContent = '…'; pr.hidden = false; } }
   $('#btn-indietro').hidden = nome === 'elenco' || nome === 'accesso';
-  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'segnalazioni']) $(`#vista-${v}`).hidden = v !== nome;
+  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'segnalazioni', 'entra-classe']) $(`#vista-${v}`).hidden = v !== nome;
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
   // menù «Gestione»: amministratori (casi, aziende, account), referenti (account), docenti (classi, specializzandi, risultati)
   $('#mg-casi').hidden = !(AUTORE && CLOUD); $('#btn-nuovo-menu').hidden = !(AUTORE && CLOUD);
@@ -8647,10 +8647,22 @@ async function router() {
     if (!ok) return;
   }
   if (tipo === 'prova') { location.hash = '#/'; return; }
+  // 6/12/2026: link della classe aperto senza accesso: si entra o ci si iscrive, poi si torna alla classe
+  if (tipo === 'classe' && id && !UTENTE && !CLIENT) {
+    const ok = await (pronto ||= chiSono(true));
+    if (!UTENTE && CLOUD) {
+      pronto = null;
+      try { localStorage.setItem('rq-classe-dopo', JSON.stringify({ c: decodeURIComponent(id).toUpperCase(), t: Date.now() })); } catch {}
+      mostraAccesso('Entra o iscriviti: poi entri nella classe del tuo docente.', 'iscriviti'); return;
+    }
+    if (!ok) return;
+  }
   if (!pronto) pronto = chiSono();
   if (!(await pronto)) { pronto = null; return; }
   // dopo l'accesso o l'iscrizione partiti dalla pagina di una sfida: si torna lì
   // dopo l'accesso o l'iscrizione partiti dal «Caso della settimana» della home: si apre il caso
+  if (tipo !== 'classe') { let x = null; try { x = JSON.parse(localStorage.getItem('rq-classe-dopo')); } catch {}
+    if (x) { try { localStorage.removeItem('rq-classe-dopo'); } catch {} if (Date.now() - x.t < 864e5 && /^[A-Z0-9]{8}$/.test(x.c)) { location.hash = '#/classe/' + x.c; return; } } }
   { let x = null; try { x = JSON.parse(localStorage.getItem('rq-caso-dopo')); localStorage.removeItem('rq-caso-dopo'); } catch {}
     if (x && Date.now() - x.t < 864e5 && /^caso-[a-z0-9-]{1,40}$/i.test(x.c) && !(tipo === 'caso' && id === x.c)) { if (tipo === 'benvenuto') scriviSessione('quiz-benvenuto', x.c); location.hash = '#/caso/' + x.c; return; } }
   if (tipo !== 'sfida' && localStorage.getItem('rq-sfida-dopo')) { const c = (await caricaSfide()).inSospeso(); if (c) { location.hash = '#/sfida/' + c; return; } }
@@ -8707,6 +8719,7 @@ async function router() {
     else if (tipo === 'tenant' && ADMIN && !AZIENDA()) { vista('tenant'); await apriTenant(); }
     else if (tipo === 'account' && ADMIN) { vista('account'); $('#acc-codice').hidden = true; await apriAccount(); }
     else if (tipo === 'benvenuto' && CLOUD && UTENTE) await primoCasoFacile();
+    else if (tipo === 'classe' && CLOUD && UTENTE && id) { vista('entra-classe'); await apriEntraClasse(decodeURIComponent(id)); }
     else await apriElenco();
   } catch (e) {
     if (e instanceof NonAutorizzato) { pronto = null; return; }
@@ -8866,6 +8879,30 @@ $('#pr-inizia')?.addEventListener('click', () => {
   setTimeout(prova, 150);
 });
 let DOCENTI = [], SCELTI = [];
+// 6/12/2026: pagina del link della classe (#/classe/<codice>): chi è la classe, chi è il docente, «Entra nella classe».
+// Entrando, il docente si aggiunge ai docenti di riferimento: vede i risultati e assegna i compiti.
+async function apriEntraClasse(cod) {
+  try { localStorage.removeItem('rq-classe-dopo'); } catch {}
+  const box = $('#ec-box'); box.innerHTML = '<p class="muted">…</p>';
+  const url = '/api/classi/entra/' + encodeURIComponent(cod);
+  const fine = (c) => `<h1>Sei nella classe <span class="no-tr">«${esc(c.nome)}»</span></h1>
+    <p>${c.compiti ? `I compiti della classe (${c.compiti}) sono in cima all'elenco dei casi.` : 'Quando il docente assegna un compito, lo trovi in cima all\'elenco dei casi.'}</p>
+    <p><a class="btn primary" href="#/">Vai ai casi</a> <a class="btn ghost" href="#/profilo">I tuoi docenti</a></p>`;
+  let c;
+  try { c = await getJSON(url); }
+  catch (e) { if (e instanceof NonAutorizzato) throw e; box.innerHTML = `<h1>Classe non trovata</h1><p>${esc(e.message)}</p><p><a class="btn" href="#/">Vai ai casi</a></p>`; return; }
+  if (c.tua) { box.innerHTML = `<h1 class="no-tr">${esc(c.nome)}</h1><p>È una tua classe: condividi questo link con gli studenti.</p><p><a class="btn primary" href="#/classi">Classi e compiti</a></p>`; return; }
+  if (c.dentro) { box.innerHTML = fine(c); return; }
+  box.innerHTML = `<h1>Entra nella classe <span class="no-tr">«${esc(c.nome)}»</span></h1>
+    ${c.docente ? `<p>Docente: <b class="no-tr">${esc(c.docente)}</b></p>` : ''}
+    <p>Entrando, ${c.docente ? `aggiungi ${esc(c.docente)} ai tuoi docenti di riferimento: vedrà i tuoi risultati e ti assegnerà dei casi` : 'vedrai i compiti della classe'}. Puoi uscire quando vuoi togliendo il docente dal profilo.</p>
+    <p><button id="ec-entra" class="primary">Entra nella classe</button> <a class="btn ghost" href="#/">Non ora</a></p><p id="ec-msg" class="small"></p>`;
+  $('#ec-entra').onclick = async () => {
+    $('#ec-entra').disabled = true;
+    try { c = await postJSON(url, {}); box.innerHTML = fine(c); }
+    catch (e) { if (!(e instanceof NonAutorizzato)) { $('#ec-msg').textContent = 'Errore: ' + e.message; $('#ec-entra').disabled = false; } }
+  };
+}
 async function apriProfilo(benvenuto = false) {
   const [io, docenti] = await Promise.all([getJSON('/api/io'), getJSON('/api/docenti')]);
   UTENTE = io; DOCENTI = docenti.filter((d) => d.id !== io.id); SCELTI = io.docenti.map((d) => d.id);

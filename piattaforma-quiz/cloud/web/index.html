@@ -1293,8 +1293,13 @@
 <!-- CLASSI E COMPITI (docenti) -->
 <main id="vista-classi" class="classi" hidden>
   <div class="riga testa-elenco"><h1>Classi e compiti</h1><span class="spacer"></span><button id="cl-nuova" class="primary">+ Nuova classe</button></div>
-  <p class="muted">Raggruppa gli studenti e assegna loro un insieme di casi con una scadenza. Lo studente vede i compiti nell'elenco dei casi; qui segui chi li ha svolti e in tempo.</p>
+  <p class="muted">Raggruppa gli studenti e assegna loro un insieme di casi con una scadenza. Gli studenti entrano con il link della classe, oppure li aggiungi tu tra chi ti ha scelto come docente. Lo studente vede i compiti nell'elenco dei casi; qui segui chi li ha svolti e in tempo.</p>
   <div id="cl-lista"></div>
+</main>
+
+<!-- ENTRA IN UNA CLASSE (6/12/2026): link #/classe/<codice> condiviso dal docente -->
+<main id="vista-entra-classe" class="classi" hidden>
+  <div id="ec-box" class="entra-classe"></div>
 </main>
 
 <!-- REVISIONE DELLE BOZZE (autori) -->

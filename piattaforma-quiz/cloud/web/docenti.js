@@ -316,6 +316,7 @@ function spark(punti) {
 }
 // ---------------------------------------------------------------- classi e compiti (docenti)
 let CLASSI, SPECIALIZZANDI;   // valore in avvio()
+const linkClasse = (codice) => `${location.origin}${location.pathname}#/classe/${codice}`;
 async function apriClassi() {
   if (!A.ELENCO.length) A.ELENCO = await A.getJSON('/api/casi');
   if (!A.PERCORSI.length) await A.caricaPercorsi();
@@ -325,8 +326,11 @@ async function apriClassi() {
 function disegnaClassi() {
   const oggiISO = new Date().toLocaleDateString('sv-SE'), titolo = Object.fromEntries(A.ELENCO.map((c) => [c.id, c.titolo]));
   A.$('#cl-lista').innerHTML = CLASSI.length ? CLASSI.map((c) => `<section class="classe" data-id="${A.esc(c.id)}">
-    <div class="riga"><h2>${A.esc(c.nome)}</h2><small class="muted">${c.membri.length} studenti · ${c.compiti.length} compiti</small><span class="spacer"></span>
+    <div class="riga"><h2 class="no-tr">${A.esc(c.nome)}</h2><small class="muted">${c.membri.length} studenti · ${c.compiti.length} compiti</small><span class="spacer"></span>
       <button class="ghost cl-modifica">Modifica</button><button class="ghost cl-elimina">Elimina</button></div>
+    <div class="riga cl-link">${c.codice ? `<span class="small">🔗 Link per entrare nella classe:</span> <input class="cl-link-url" style="flex:1;min-width:16em" readonly value="${A.esc(linkClasse(c.codice))}" aria-label="Link per entrare nella classe">
+      <button class="ghost cl-copia">Copia</button><a class="btn ghost cl-wa" target="_blank" rel="noopener" title="Manda il link su WhatsApp" href="https://wa.me/?text=${encodeURIComponent(`Entra nella classe «${c.nome}» su Quiz Radiologia: ${linkClasse(c.codice)}`)}">WhatsApp</a><button class="ghost cl-codice" data-az="nuovo" title="Crea un link nuovo: quello vecchio smette di funzionare">Nuovo link</button><button class="ghost cl-codice" data-az="spegni" title="Nessuno potrà più entrare con il link; chi è già nella classe resta">Disattiva</button>`
+      : `<button class="ghost cl-codice" data-az="nuovo">🔗 Crea il link per entrare nella classe</button>`}</div>
     ${c.compiti.length && c.membri.length ? `<table class="tab cl-stato"><thead><tr><th>Studente</th>${c.compiti.map((k) =>
       `<th title="${A.esc(k.casi.map((x) => titolo[x] || x).join('\n'))}">${A.esc(k.titolo)}<br><small>${k.casi.length} casi${k.scadenza ? ' · entro ' + k.scadenza.split('-').reverse().join('/') : ''}</small></th>`).join('')}</tr></thead><tbody>
       ${c.membri.map((m, i) => `<tr><td>${A.esc(m.nome)}</td>${c.compiti.map((k) => { const st = k.stato[i], completo = st.fatti === st.totale, scaduto = k.scadenza && k.scadenza < oggiISO;
@@ -335,6 +339,19 @@ function disegnaClassi() {
       </tbody></table>` : '<p class="muted small">Aggiungi studenti e compiti con «Modifica».</p>'}
     </section>`).join('') : '<p class="muted">Nessuna classe: creane una con «Nuova classe».</p>';
   A.qsAll('.cl-modifica').forEach((b) => b.onclick = () => editorClasse(CLASSI.find((c) => c.id === b.closest('.classe').dataset.id)));
+  // 6/12/2026: link della classe. Chi lo apre entra da solo e ti aggiunge ai suoi docenti di riferimento
+  A.qsAll('.cl-copia').forEach((b) => b.onclick = async () => {
+    const i = b.closest('.classe').querySelector('.cl-link-url');
+    try { await navigator.clipboard.writeText(i.value); } catch { i.select(); document.execCommand('copy'); }
+    b.textContent = 'Copiato ✓'; setTimeout(() => { b.textContent = 'Copia'; }, 2000);
+  });
+  A.qsAll('.cl-codice').forEach((b) => b.onclick = async () => {
+    const c = CLASSI.find((x) => x.id === b.closest('.classe').dataset.id);
+    if (b.dataset.az === 'spegni' && !confirm(`Disattivare il link della classe «${c.nome}»? Nessuno potrà più entrare con quel link; chi è già nella classe resta.`)) return;
+    if (b.dataset.az === 'nuovo' && c.codice && !confirm(`Creare un link nuovo per «${c.nome}»? Quello vecchio smetterà di funzionare.`)) return;
+    try { await A.postJSON(`/api/classi/${c.id}/codice`, { azione: b.dataset.az }); await apriClassi(); }
+    catch (e) { alert('Errore: ' + e.message); }
+  });
   A.qsAll('.cl-elimina').forEach((b) => b.onclick = async () => {
     const c = CLASSI.find((x) => x.id === b.closest('.classe').dataset.id);
     if (!confirm(`Eliminare la classe «${c.nome}»? I risultati degli studenti restano.`)) return;
@@ -355,7 +372,7 @@ function editorClasse(c) {
       <label>Scadenza <input type="date" class="cl-scad" value="${A.esc(k.scadenza || '')}"></label><button type="button" class="ghost cl-togli">✕</button>${sceltaCasi(k, j)}</div>`;
   const disegna = () => {
     sec.innerHTML = `<div class="riga"><input id="cl-nome" placeholder="Nome della classe (es. Specializzandi 2° anno)" value="${A.esc(c.nome)}"></div>
-      <h3>Specializzandi</h3><div class="cl-membri">${SPECIALIZZANDI.map((a) => `<label class="check" title="${a.email ? 'Riceve gli avvisi per email' : 'Nessuna email: niente avvisi'}"><input type="checkbox" value="${A.esc(a.id)}" ${membri.has(a.id) ? 'checked' : ''}> ${A.esc(a.nome)}${a.email ? ' <span class="muted">✉</span>' : ''}</label>`).join('') || '<p class="muted small">Nessuno studente.</p>'}</div>
+      <h3>Specializzandi</h3><div class="cl-membri">${SPECIALIZZANDI.map((a) => `<label class="check" title="${a.email ? 'Riceve gli avvisi per email' : 'Nessuna email: niente avvisi'}"><input type="checkbox" value="${A.esc(a.id)}" ${membri.has(a.id) ? 'checked' : ''}> ${A.esc(a.nome)}${a.email ? ' <span class="muted">✉</span>' : ''}</label>`).join('') || '<p class="muted small">Nessuno studente: qui compare chi ti ha scelto come docente. Dopo aver salvato, condividi il link della classe: chi lo apre entra da solo.</p>'}</div>
       <h3>Compiti</h3><div class="cl-compiti">${c.compiti.map(rigaCompito).join('')}</div>
       <button type="button" class="ghost cl-aggiungi">+ Aggiungi compito</button>
       <div class="riga"><label class="check" title="Agli studenti con un indirizzo email: i compiti nuovi a tutti, quelli esistenti solo a chi è appena entrato nella classe. Due giorni prima della scadenza arriva un promemoria a chi non ha finito."><input type="checkbox" class="cl-avvisa" checked> Avvisa per email</label>
