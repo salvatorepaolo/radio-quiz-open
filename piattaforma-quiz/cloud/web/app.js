@@ -3,6 +3,7 @@
 import { tr as trLingua, EN as IN_INGLESE } from './i18n.js';   // lingua (italiano / inglese): prima di tutto il resto
 // 6/12/2026: in inglese il saluto dell'avatar nella pagina iniziale porta al video «How to use it, in one minute»
 if (IN_INGLESE) document.getElementById('hv-avatar-yt')?.setAttribute('href', 'https://youtube.com/shorts/VXh2bw_lass');
+if (IN_INGLESE) document.getElementById('cl-avatar-yt')?.setAttribute('href', 'https://youtube.com/shorts/r_b5Aw4XUsw');   // visualizzatore: «The free DICOM viewer that opens your own studies»
 import { SOP_VETRINO } from './vetrini-sop.js';
 import { TS_DEFLATE, sgonfiaDeflate, TS_LOSSLESS, TS_NATIVI, isAB, isBlob, TS_RLE, TS_CODEC, NOMI_TS, CODEC, CODEC_FILE, caricaCodec, decodificaCodec, TS_VISTI, assicuraCodec, decodificaRLE, frameIncapsulato, FG, fgFloat, DS_CACHE, FILE_CACHE, daFile, bufDi, slopeDi, interDi, latoParete, riquadroTessuto, finestraRX, contrastoLocale, decodificaDicom, impostaPaziente, VIDEO_CACHE, TS_VIDEO } from './decodifica.js';
 // Moduli usati da pochi (anonimizzazione, analisi, eco, RM cardiaca, T2*, referto IA): scaricati la prima volta che servono (1.272).
