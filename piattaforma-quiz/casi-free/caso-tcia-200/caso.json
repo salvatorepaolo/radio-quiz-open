@@ -1,6 +1,6 @@
 {
  "id": "caso-tcia-200",
- "visibile": false,
+ "visibile": true,
  "titolo": "Uomo di 74 anni: aorta addominale dilatata trovata per caso",
  "titolo_interno": "Aneurisma fusiforme dell'aorta addominale sottorenale di circa 5,1-5,4 cm, con lume opacizzato, senza segni di rottura; aorta sovrarenale di calibro normale (TotalSegmentator s0286) — DA CONFERMARE",
  "distretto": "Addome",
@@ -24,7 +24,7 @@
   {
    "testo": "Dilatazione fusiforme dell'aorta addominale sotto le arterie renali",
    "corretta": true,
-   "tipo": "principale",
+   "tipo": "secondario",
    "sezione": 0,
    "nota": "Immagini ~100-135: l'aorta si allarga sotto i reni e torna più sottile prima della biforcazione. Sopra le renali il calibro è normale (circa 2,5 cm)."
   },
@@ -142,5 +142,5 @@
   "url": "https://doi.org/10.5281/zenodo.10047292",
   "citazione": "Wasserthal J., Breit H.-C., Meyer M.T. et al. (2023). TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 5(5):e230024. Dati: Zenodo, doi:10.5281/zenodo.10047292. Immagini convertite dal formato NIfTI in DICOM per il visualizzatore (densità HU e misure conservate)."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude il 6/12/2026 per l'argomento «Aorta addominale dilatata» (complementare al caso 188, aneurisma di 7 cm da operare). TotalSegmentator s0286, uomo di 74 anni, TC addome-pelvi con contrasto in fase venosa; la collezione lo etichetta «no_pathology» (le etichette sono generiche). Misure di Claude dalla maschera dell'aorta della collezione: diametro massimo perpendicolare circa 51 mm, asse maggiore 54 mm (immagini ~115-120); dilatazione da circa 6 cm sopra la biforcazione fino a sotto i reni; aorta sovrarenale circa 25 mm. Iliaca comune destra forse ectasica (diametro equivalente fino a ~30 mm vicino alla biforcazione, probabilmente sovrastimato), sinistra ~21 mm. Da confermare: diametro esterno vero (MPR), trombo murale (sembra scarso), colletto e rapporto con le renali, iliache, eventuale altro reperto che giustifichi il dolore. Storia clinica inventata (scenario didattico)."
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 6/12/2026 per l'argomento «Aorta addominale dilatata» (complementare al caso 188, aneurisma di 7 cm da operare). TotalSegmentator s0286, uomo di 74 anni, TC addome-pelvi con contrasto in fase venosa; la collezione lo etichetta «no_pathology» (le etichette sono generiche). Misure di Claude dalla maschera dell'aorta della collezione: diametro massimo perpendicolare circa 51 mm, asse maggiore 54 mm (immagini ~115-120); dilatazione da circa 6 cm sopra la biforcazione fino a sotto i reni; aorta sovrarenale circa 25 mm. Iliaca comune destra forse ectasica (diametro equivalente fino a ~30 mm vicino alla biforcazione, probabilmente sovrastimato), sinistra ~21 mm. Da confermare: diametro esterno vero (MPR), trombo murale (sembra scarso), colletto e rapporto con le renali, iliache, eventuale altro reperto che giustifichi il dolore. Storia clinica inventata (scenario didattico). — 6/12/2026: messo online su richiesta dell'utente dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare."
 }

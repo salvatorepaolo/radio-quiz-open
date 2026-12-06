@@ -1,6 +1,6 @@
 {
  "id": "caso-tcia-193",
- "visibile": false,
+ "visibile": true,
  "titolo": "Disturbo del linguaggio e debolezza della mano destra al risveglio",
  "titolo_interno": "Infarto ischemico acuto multifocale corticale-sottocorticale nel territorio dell'arteria cerebrale media sinistra (temporale e insulare), DWI positiva con ADC ridotto e FLAIR già positiva (ISLES 2022 sub-strokecase0033) — DA CONFERMARE",
  "distretto": "Encefalo",
@@ -138,5 +138,5 @@
   "url": "https://doi.org/10.5281/zenodo.7153326",
   "citazione": "Hernandez Petzsche M.R., de la Rosa E., Hanning U. et al. (2022). ISLES 2022: A multi-center magnetic resonance imaging stroke lesion segmentation dataset. Scientific Data 9:762. doi:10.1038/s41597-022-01875-5. Dati: Zenodo, doi:10.5281/zenodo.7153326. Immagini convertite dal formato NIfTI in DICOM per il visualizzatore."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per la lacuna del Programma «Deficit neurologico improvviso», dal dataset ISLES 2022 (CC BY 4.0 sulla pagina Zenodo; l'articolo indica CC BY-SA 4.0: in ogni caso licenza aperta), soggetto sub-strokecase0033 (donna di 40 anni, Philips Achieva 3 T secondo il JSON della collezione). Lesione segmentata dalla collezione: circa 45 cm³, corticale-sottocorticale temporale e insulare sinistra con focolai frontali e parietali (immagini DWI 28-56). Da confermare: territorio (ACM sinistra), aspetto embolico, entità della positività FLAIR (lieve) e quindi la conclusione «oltre 4,5 ore»; ADC nella lesione da misurare. La storia clinica è inventata (scenario didattico): la collezione non la fornisce. Immagini già senza teca cranica."
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per la lacuna del Programma «Deficit neurologico improvviso», dal dataset ISLES 2022 (CC BY 4.0 sulla pagina Zenodo; l'articolo indica CC BY-SA 4.0: in ogni caso licenza aperta), soggetto sub-strokecase0033 (donna di 40 anni, Philips Achieva 3 T secondo il JSON della collezione). Lesione segmentata dalla collezione: circa 45 cm³, corticale-sottocorticale temporale e insulare sinistra con focolai frontali e parietali (immagini DWI 28-56). Da confermare: territorio (ACM sinistra), aspetto embolico, entità della positività FLAIR (lieve) e quindi la conclusione «oltre 4,5 ore»; ADC nella lesione da misurare. La storia clinica è inventata (scenario didattico): la collezione non la fornisce. Immagini già senza teca cranica. — 6/12/2026: messo online su richiesta dell'utente dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare."
 }

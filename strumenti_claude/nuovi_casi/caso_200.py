@@ -20,7 +20,7 @@ caso = {
  'domanda': "Guarda tutto l'addome, e in particolare l'aorta dall'alto fino alla biforcazione: che cosa trovi, quanto misura e che cosa consigli?",
  'sezioni': [{'nome': 'Reperti', 'domanda': 'Che cosa vedi?'}, {'nome': 'Conclusioni', 'domanda': 'Qual è la conclusione più adatta?', 'singola': True}],
  'opzioni': [
-  o("Dilatazione fusiforme dell'aorta addominale sotto le arterie renali", True, 'principale', 0,
+  o("Dilatazione fusiforme dell'aorta addominale sotto le arterie renali", True, 'secondario', 0,
     "Immagini ~100-135: l'aorta si allarga sotto i reni e torna più sottile prima della biforcazione. Sopra le renali il calibro è normale (circa 2,5 cm)."),
   o("Diametro massimo di circa 5-5,5 cm, misurato da parete esterna a parete esterna perpendicolarmente all'asse del vaso", True, 'secondario', 0,
     "Immagini ~115-120: circa 51 × 54 mm. Si misura il diametro esterno (comprese parete e trombo) sul piano perpendicolare all'asse: sulle immagini assiali un'aorta tortuosa sembra più larga di quanto è. Il valore decide la terapia."),

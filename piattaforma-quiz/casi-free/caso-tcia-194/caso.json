@@ -1,6 +1,6 @@
 {
  "id": "caso-tcia-194",
- "visibile": false,
+ "visibile": true,
  "titolo": "Ipoacusia destra progressiva e instabilità",
  "titolo_interno": "Schwannoma vestibolare destro di grandi dimensioni, con componente intracanalicolare e cistica, che comprime il tronco encefalico (TCIA Vestibular-Schwannoma-SEG VS-SEG-010) — DA CONFERMARE",
  "distretto": "Encefalo",
@@ -135,7 +135,7 @@
   "url": "https://doi.org/10.7937/TCIA.9YTJ-5Q73",
   "citazione": "Shapey J., Kujawa A., Dorent R. et al. (2021). Segmentation of vestibular schwannoma from MRI, an open annotated dataset and baseline algorithm. Scientific Data 8:286. Dati: The Cancer Imaging Archive, doi:10.7937/TCIA.9YTJ-5Q73."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per la lacuna del Programma «Ipoacusia e angolo ponto-cerebellare», da TCIA Vestibular-Schwannoma-SEG (CC BY 4.0), paziente VS-SEG-010 (uomo di 70 anni, Siemens Avanto 1,5 T; T1 3D dopo gadolinio e T2 CISS). Da confermare: lato destro, dimensioni (stimate a occhio circa 2,5-3 cm), componente nel condotto uditivo, compressione del ponte e del peduncolo cerebellare medio, grado di Koos, assenza di idrocefalo. La storia clinica è inventata (scenario didattico). La collezione fornisce anche la segmentazione del tumore (RTSTRUCT), non usata.",
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per la lacuna del Programma «Ipoacusia e angolo ponto-cerebellare», da TCIA Vestibular-Schwannoma-SEG (CC BY 4.0), paziente VS-SEG-010 (uomo di 70 anni, Siemens Avanto 1,5 T; T1 3D dopo gadolinio e T2 CISS). Da confermare: lato destro, dimensioni (stimate a occhio circa 2,5-3 cm), componente nel condotto uditivo, compressione del ponte e del peduncolo cerebellare medio, grado di Koos, assenza di idrocefalo. La storia clinica è inventata (scenario didattico). La collezione fornisce anche la segmentazione del tumore (RTSTRUCT), non usata. — 6/12/2026: messo online su richiesta dell'utente dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare.",
  "esito_clinico": {
   "tipo": "intervento",
   "testo": "Le immagini della collezione sono state acquisite per pianificare la radiochirurgia con Gamma Knife: tutti i pazienti della collezione sono stati trattati così (National Hospital for Neurology and Neurosurgery, Londra)."

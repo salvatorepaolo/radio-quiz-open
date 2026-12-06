@@ -11523,8 +11523,8 @@
    "p": 25,
    "ok": false,
    "sez": [
-    33,
-    0
+    0,
+    100
    ]
   },
   "tutte": {
@@ -11567,7 +11567,6 @@
   "comAssente": 0,
   "punto": "centrato",
   "controlli": [
-   "2 reperti principali",
    "nota: da verificare"
   ]
  },
