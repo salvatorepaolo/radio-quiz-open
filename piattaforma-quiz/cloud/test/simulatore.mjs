@@ -27,7 +27,7 @@ for (const d of fs.readdirSync(CASI)) {
 }
 const visite = new Map();
 const LAVORI = new Map();
-const sfide = new Map(), partSfide = new Map();
+const sfide = new Map(), partSfide = new Map(), congressi = new Map(), rispCongressi = new Map();
 const ris = [], acc = new Map(), classi = new Map(), aziende = new Map(), spons = new Map(), sstat = new Map(), perc = new Map(), esami = [], errori = [], tent = new Map(), posta = [], IMP = {};
 const segnalazioni = new Map();   // 28/11
 const notifiche = new Map();   // 5/12: campanella
@@ -47,6 +47,10 @@ const magazzino = {
   partecipantiSfida: async (c) => [...(partSfide.get(c) || new Map()).values()].map((x) => ({ ...x })),
   scriviPartecipante: async (c, x) => { if (!partSfide.has(c)) partSfide.set(c, new Map()); partSfide.get(c).set(x.account, { ...x }); },
   eliminaPartecipante: async (c, a) => { partSfide.get(c)?.delete(a); },
+  elencoCongressi: async () => [...congressi.values()].map((x) => ({ ...x })), leggiCongresso: async (c) => (congressi.has(c) ? structuredClone(congressi.get(c)) : null),
+  scriviCongresso: async (x) => { congressi.set(x.codice, structuredClone(x)); },
+  risposteCongresso: async (c) => [...(rispCongressi.get(c) || new Map()).values()].map((x) => ({ ...x })),
+  scriviRispostaCongresso: async (c, r) => { if (!rispCongressi.has(c)) rispCongressi.set(c, new Map()); rispCongressi.get(c).set(`${r.idx}#${r.pid}`, { ...r }); },
   elencoSegnalazioni: async () => [...segnalazioni.values()].map((x) => ({ ...x })), scriviSegnalazione: async (s) => { segnalazioni.set(s.id, { ...s }); }, eliminaSegnalazione: async (id) => { segnalazioni.delete(id); },
   elencoNotifiche: async () => [...notifiche.values()].map((x) => ({ ...x })), scriviNotifica: async (n) => { notifiche.set(n.id, { ...n }); }, eliminaNotifica: async (id) => { notifiche.delete(id); },
   elencoClassi: async () => [...classi.values()], scriviClasse: async (c) => { classi.set(c.id, c); }, eliminaClasse: async (id) => { classi.delete(id); },

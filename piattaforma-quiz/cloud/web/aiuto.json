@@ -35,7 +35,37 @@
    "titolo": "Video tutorial",
    "per": "tutti",
    "blocchi": [
-    "Brevi video (circa un minuto ciascuno, senza voce, con didascalie) che mostrano la piattaforma in uso sul telefono e il visualizzatore client. Sono su YouTube, nella playlist «Quiz Radiologia – Tutorial»: tocca un video per aprirlo. Finché non lo apri, questa pagina non si collega a YouTube.",
+    "Brevi video di circa un minuto, su YouTube nella playlist «Quiz Radiologia – Tutorial». Nei primi la piattaforma te la presento io, con il mio avatar a cartone e una voce sintetica; gli altri, senza voce e con didascalie, la mostrano in uso sul telefono e nel visualizzatore client. Tocca un video per aprirlo: finché non lo apri, questa pagina non si collega a YouTube.",
+    {
+     "youtube": "https://youtube.com/shorts/4rRLfZqyStE",
+     "poster": "/video/tutorial-avatar-presentazione.jpg",
+     "titolo": "Vi presento Quiz Radiologia",
+     "testo": "Che cos'è la piattaforma e a chi serve, in un minuto."
+    },
+    {
+     "youtube": "https://youtube.com/shorts/1B3lX-8Sq30",
+     "poster": "/video/tutorial-avatar-come-si-usa.jpg",
+     "titolo": "Come si usa, in un minuto",
+     "testo": "Dall'account alla correzione: scegli un caso, leggilo nel visualizzatore, rispondi o scrivi il referto."
+    },
+    {
+     "youtube": "https://youtube.com/shorts/8b3HJRazAuk",
+     "poster": "/video/tutorial-avatar-confronto.jpg",
+     "titolo": "Confrontare due esami nel visualizzatore scaricabile",
+     "testo": "Due esami dello stesso paziente affiancati, allineati e sincronizzati: vedi subito che cosa è cambiato."
+    },
+    {
+     "youtube": "https://youtube.com/shorts/7TOD7r6OZQA",
+     "poster": "/video/tutorial-avatar-visualizzatore.jpg",
+     "titolo": "Il visualizzatore apre i tuoi esami",
+     "testo": "Gratis, nel browser e anche offline: misure, MPR e 3D, atlante, confronto ed esportazione anonima."
+    },
+    {
+     "youtube": "https://youtube.com/shorts/ZjgcVtxMPcs",
+     "poster": "/video/tutorial-avatar-rm-mammella.jpg",
+     "titolo": "Refertare la RM mammaria con mezzo di contrasto",
+     "testo": "Sottrazione, misura, curva di captazione e categoria BI-RADS su un caso vero."
+    },
     {
      "youtube": "https://youtube.com/shorts/FD4_kYvjjFw",
      "poster": "/video/tutorial-1-primo-caso.jpg",
@@ -309,6 +339,16 @@
      "Inviti (Gestione → Iscritti e docenti, pulsante «＋ Invita una persona»): nome, email e la scheda del ruolo (specializzando, docente, amministratore), poi «Invia invito». La persona riceve un'email con il link per scegliere la password (vale 7 giorni, una sola volta); finché non la sceglie l'account è «invito in attesa» e si può usare «Reinvia invito».",
      "Piattaforma di un'azienda (installazione separata): nessuna iscrizione libera; gli account li crea l'amministratore dell'azienda con gli inviti e i ruoli li decide lui; si parte senza casi, che l'azienda carica da Gestione → Nuovo caso (immagini anonimizzate nel browser prima del caricamento). I percorsi tematici del sito ci sono come modelli vuoti: in Gestione → Percorsi didattici l'amministratore li riempie con i propri casi («Riempi con i casi» / «Personalizza»), ne cambia titolo e descrizione, li nasconde o li ripristina; gli studenti vedono solo i percorsi con almeno un caso. I docenti possono comunque creare i propri percorsi. Il titolare del trattamento è l'azienda."
     ]
+   ]
+  },
+  {
+   "id": "chi",
+   "titolo": "Chi l'ha realizzato",
+   "per": "tutti",
+   "blocchi": [
+    "Quiz Radiologia è ideato e realizzato dall'Ing. Salvatore Paolo Buemi, ingegnere informatico (non è un medico), con strumenti open source e con il supporto dell'intelligenza artificiale. I casi sono rivisti da medici.",
+    "L'avatar a cartone che vedi nella Guida, nella pagina iniziale e nei video è il suo; nei video la voce è sintetica.",
+    "Per scrivergli: info@radio-quiz.it, oppure su LinkedIn (linkedin.com/in/salvatorepaolobuemi). Segnalazioni e suggerimenti sulla piattaforma: «💬 Scrivici» in cima a questa pagina."
    ]
   },
   {

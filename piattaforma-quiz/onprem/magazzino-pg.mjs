@@ -117,6 +117,8 @@ export function creaMagazzino({ pool, casi }) {
     elencoClassi: () => lista('CLASSE'), scriviClasse: (c) => scrivi('CLASSE', c.id, c), eliminaClasse: (id) => togli('CLASSE', id),
     elencoSfide: () => lista('SFIDA'), leggiSfida: (c) => leggi('SFIDA', c), scriviSfida: (x) => scrivi('SFIDA', x.codice, x),
     partecipantiSfida: (c) => lista('SFIDA#' + c), scriviPartecipante: (c, p) => scrivi('SFIDA#' + c, p.account, p), eliminaPartecipante: (c, a) => togli('SFIDA#' + c, a),
+    elencoCongressi: () => lista('CONGRESSO'), leggiCongresso: (c) => leggi('CONGRESSO', c), scriviCongresso: (x) => scrivi('CONGRESSO', x.codice, x),
+    risposteCongresso: (c) => lista('CONGRESSO#' + c), scriviRispostaCongresso: (c, r) => scrivi('CONGRESSO#' + c, `${r.idx}#${r.pid}`, r),
     elencoSegnalazioni: () => lista('SEGNALAZIONE'), scriviSegnalazione: (s) => scrivi('SEGNALAZIONE', s.id, s), eliminaSegnalazione: (id) => togli('SEGNALAZIONE', id),
     elencoNotifiche: () => lista('NOTIFICA'), scriviNotifica: (n) => scrivi('NOTIFICA', n.id, n), eliminaNotifica: (id) => togli('NOTIFICA', id),
     // ---- uso interno del server: backup e percorso dei file

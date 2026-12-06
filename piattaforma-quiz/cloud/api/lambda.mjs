@@ -272,6 +272,15 @@ const magazzino = {
   partecipantiSfida: async (c) => (await interroga('SFIDA#' + c)).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   scriviPartecipante: (c, p) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'SFIDA#' + c }, sk: { S: p.account }, dati: { S: JSON.stringify(p) } } })),
   eliminaPartecipante: (c, a) => db.send(new DeleteItemCommand({ TableName: TABELLA, Key: { pk: { S: 'SFIDA#' + c }, sk: { S: a } } })),
+  // congressi (6/12): pk "CONGRESSO", sk = codice; risposte della platea: pk "CONGRESSO#<codice>", sk = "<caso>#<pid>"
+  elencoCongressi: async () => (await interroga('CONGRESSO')).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
+  async leggiCongresso(c) {
+    const r = await db.send(new GetItemCommand({ TableName: TABELLA, Key: { pk: { S: 'CONGRESSO' }, sk: { S: c } }, ConsistentRead: true }));
+    try { return r.Item ? JSON.parse(r.Item.dati.S) : null; } catch { return null; }
+  },
+  scriviCongresso: (x) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'CONGRESSO' }, sk: { S: x.codice }, dati: { S: JSON.stringify(x) } } })),
+  risposteCongresso: async (c) => (await interroga('CONGRESSO#' + c)).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
+  scriviRispostaCongresso: (c, r) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'CONGRESSO#' + c }, sk: { S: `${r.idx}#${r.pid}` }, dati: { S: JSON.stringify(r) } } })),
   // segnalazioni sul programma (28/11): pk "SEGNALAZIONE", sk = id, dati JSON
   elencoSegnalazioni: async () => (await interroga('SEGNALAZIONE')).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   scriviSegnalazione: (s) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'SEGNALAZIONE' }, sk: { S: s.id }, dati: { S: JSON.stringify(s) } } })),

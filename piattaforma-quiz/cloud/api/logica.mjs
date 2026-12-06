@@ -25,6 +25,7 @@
    ============================================================ */
 import { createHash, createHmac, timingSafeEqual, randomBytes, randomInt, scryptSync } from 'node:crypto';
 import { problemiInsieme as problemiVetrino } from './vetrino-tiff.mjs';
+import { gestisciCongressi } from './congressi.mjs';   // 6/12/2026: congressi e lezioni in aula (platea dal telefono)
 import { iscrizioneValida, mandaTutti } from './webpush.mjs';   // 5/12: notifiche push a sito chiuso (Web Push, RFC 8291/8292)   // 1.326: secondo controllo dei vetrini caricati dal pannello
 import { nuovaSfida, dominioDi as dominioPk, verificaCreazione, verificaAccesso } from './passkey.mjs';
 import { LIMITI, ipDi, oraChiave, nuovaProva, controllaProva } from './prova-lavoro.mjs';   // 29/11: freno ai robot sulle iscrizioni   // 29/11: accesso con passkey (WebAuthn)
@@ -1866,6 +1867,8 @@ export async function gestisci(req, cfg) {
     const n = Math.floor(Date.parse(giornoItalia()) / 864e5);
     return json(200, { giorno: l.length ? l[n % l.length].id : '', casi: l.map((c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', difficolta: c.difficolta || '', domanda: c.domanda || '' })) });
   }
+  // ---------------- congressi (6/12): la platea e lo schermo del proiettore senza accesso (stato e risposte)
+  if (parti[1] === 'congressi') { const r = await gestisciCongressi({ parti, metodo, dati, query: req.query, io: null, M, json, valuta, visibile, pubblico: true }); if (r) return r; }
   // ---------------- da qui serve un gettone valido, di un account ancora attivo (o un ospite su un caso di prova)
   const g = leggiGettone(cfg.segreto, cookie(req.headers));
   const ospite = !g && parti[1] === 'casi' && ((metodo === 'GET' && parti.length === 3) || (metodo === 'POST' && parti.length === 4 && parti[3] === 'risposta')) && await casoDiProva(parti[2]);
@@ -2781,6 +2784,8 @@ export async function gestisci(req, cfg) {
     return { stato: 200, headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="risultati-quiz.csv"', 'cache-control': 'no-store' }, corpo: '﻿' + csv };
   }
 
+  // ---------------- congressi (6/12): il relatore crea e guida le sessioni
+  if (parti[1] === 'congressi') { const r = await gestisciCongressi({ parti, metodo, dati, query: req.query, io, M, json, valuta, visibile, pubblico: false }); if (r) return r; }
   // ---------------- sfide tra amici (vedi punteggiSfida)
   if (parti[1] === 'sfide' && M.leggiSfida) {
     if (admin) return json(403, { errore: 'Le sfide si giocano con un account personale, non con quello dell\'amministratore.' });

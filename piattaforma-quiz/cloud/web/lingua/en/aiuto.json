@@ -35,7 +35,37 @@
    "titolo": "Video tutorials",
    "per": "tutti",
    "blocchi": [
-    "Short videos (about one minute each, no voice, with Italian captions) that show the platform in use on a phone and the client viewer. They are on YouTube, in the playlist “Quiz Radiologia – Tutorial”: tap a video to open it. Until you open one, this page does not connect to YouTube.",
+    "Short videos of about one minute, on YouTube in the playlist “Quiz Radiologia – Tutorial”. In the first ones I present the platform myself, with my cartoon avatar and a synthetic voice; the others, without voice and with Italian captions, show it in use on a phone and in the client viewer. Tap a video to open it: until you open one, this page does not connect to YouTube.",
+    {
+     "youtube": "https://youtube.com/shorts/L9wIdKXHQFo",
+     "poster": "/video/tutorial-avatar-introducing-en.jpg",
+     "titolo": "Introducing Quiz Radiologia",
+     "testo": "What the platform is and who it is for, in one minute."
+    },
+    {
+     "youtube": "https://youtube.com/shorts/VXh2bw_lass",
+     "poster": "/video/tutorial-avatar-how-to-use-en.jpg",
+     "titolo": "How to use it, in one minute",
+     "testo": "From sign-up to the correction: pick a case, read it in the viewer, answer or write the report."
+    },
+    {
+     "youtube": "https://youtube.com/shorts/J-ANbMZwINg",
+     "poster": "/video/tutorial-avatar-compare-en.jpg",
+     "titolo": "Compare two studies in the downloadable viewer",
+     "testo": "Two studies of the same patient side by side, aligned and synchronised: you see at once what has changed."
+    },
+    {
+     "youtube": "https://youtube.com/shorts/r_b5Aw4XUsw",
+     "poster": "/video/tutorial-avatar-viewer-en.jpg",
+     "titolo": "The viewer opens your own studies",
+     "testo": "Free, in the browser and offline too: measurements, MPR and 3D, atlas, comparison and anonymous export."
+    },
+    {
+     "youtube": "https://youtube.com/shorts/ZjgcVtxMPcs",
+     "poster": "/video/tutorial-avatar-rm-mammella.jpg",
+     "titolo": "Reporting contrast-enhanced breast MRI (in Italian)",
+     "testo": "Subtraction, measurement, enhancement curve and BI-RADS category on a real case."
+    },
     {
      "youtube": "https://youtube.com/shorts/FD4_kYvjjFw",
      "poster": "/video/tutorial-1-primo-caso.jpg",
@@ -309,6 +339,16 @@
      "Invitations (Manage → Users and teachers, “＋ Invite a person” button): name, email and the role card (resident, teacher, administrator), then “Send invitation”. The person receives an email with the link to choose the password (valid for 7 days, one time only); until they choose it, the account is “invitation pending” and you can use “Resend invitation”.",
      "Institution platform (separate installation): no open registration; accounts are created by the institution's administrator with invitations and the roles are decided by them; it starts with no cases, which the institution uploads from Manage → New case (images anonymized in the browser before upload). The site's learning paths are present as empty templates: in Manage → Teaching paths the administrator fills them with their own cases (“Fill with cases” / “Customize”), changes their title and description, hides or restores them; students see only the paths with at least one case. Teachers can still create their own paths. The data controller is the institution."
     ]
+   ]
+  },
+  {
+   "id": "chi",
+   "titolo": "Who made it",
+   "per": "tutti",
+   "blocchi": [
+    "Quiz Radiologia is conceived and built by Salvatore Paolo Buemi, software engineer (not a physician), with open-source tools and with the help of artificial intelligence. The cases are reviewed by physicians.",
+    "The cartoon avatar you see in this Guide, on the home page and in the videos is his; in the videos the voice is synthetic.",
+    "To write to him: info@radio-quiz.it, or on LinkedIn (linkedin.com/in/salvatorepaolobuemi). Reports and suggestions about the platform: “💬 Write to us” at the top of this page."
    ]
   },
   {

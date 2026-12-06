@@ -3144,3 +3144,17 @@ body.azienda .home-foto{display:none!important}   /* 5/12: on premise e aziende:
 
 /* 6/12: menu in alto con la voce «Esame» sul telefono: voci più strette, così le sei voci stanno in 390 px */
 @media (max-width:700px){header.top .nav-principale a{padding:4px 2px}header.top .nav-principale a .et{font-size:.66rem}}
+
+/* 6/12/2026: avatar a cartone di Salvatore Paolo Buemi (pagina iniziale, primo caso, Guida, piè di pagina) */
+.hv-avatar{display:flex;align-items:center;gap:12px;margin:-4px 0 16px}
+.hv-avatar img{width:56px;height:56px;border-radius:50%;background:#e8eef7;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hv-fumetto{margin:0;padding:8px 12px;border-radius:14px 14px 14px 4px;background:rgba(255,255,255,.1);font-size:.92rem;line-height:1.45}
+.piede-avatar{width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:6px;background:#e8eef7}
+.gb-avatar{width:40px;height:40px;border-radius:50%;background:#fff;flex:none;vertical-align:middle;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.guida-dopo h3 .gb-avatar{width:36px;height:36px;margin-right:4px}
+.aiuto-avatar{display:flex;align-items:flex-end;gap:12px;margin:6px 0 14px}
+.aiuto-avatar img{width:72px;height:auto;flex:none}
+.aiuto-avatar .fumetto{margin:0 0 22px;padding:10px 14px;border-radius:16px 16px 16px 4px;background:var(--accento-tenue,#e8f1ff);max-width:40rem;line-height:1.45}
+.aiuto-chi-avatar{float:right;width:96px;height:auto;margin:0 0 8px 14px}
+#aiuto-chi::after{content:"";display:block;clear:both}
+.hv-fumetto a{color:#7dd3fc;text-underline-offset:2px}

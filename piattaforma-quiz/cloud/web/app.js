@@ -1,6 +1,8 @@
 // Piattaforma quiz di radiologia - visualizzatore DICOM + quiz a scelta multipla
 // Librerie open source: dicomParser (MIT), jpeg-lossless-decoder-js (MIT)
 import { tr as trLingua, EN as IN_INGLESE } from './i18n.js';   // lingua (italiano / inglese): prima di tutto il resto
+// 6/12/2026: in inglese il saluto dell'avatar nella pagina iniziale porta al video «How to use it, in one minute»
+if (IN_INGLESE) document.getElementById('hv-avatar-yt')?.setAttribute('href', 'https://youtube.com/shorts/VXh2bw_lass');
 import { SOP_VETRINO } from './vetrini-sop.js';
 import { TS_DEFLATE, sgonfiaDeflate, TS_LOSSLESS, TS_NATIVI, isAB, isBlob, TS_RLE, TS_CODEC, NOMI_TS, CODEC, CODEC_FILE, caricaCodec, decodificaCodec, TS_VISTI, assicuraCodec, decodificaRLE, frameIncapsulato, FG, fgFloat, DS_CACHE, FILE_CACHE, daFile, bufDi, slopeDi, interDi, latoParete, riquadroTessuto, finestraRX, contrastoLocale, decodificaDicom, impostaPaziente, VIDEO_CACHE, TS_VIDEO } from './decodifica.js';
 // Moduli usati da pochi (anonimizzazione, analisi, eco, RM cardiaca, T2*, referto IA): scaricati la prima volta che servono (1.272).
@@ -6905,7 +6907,7 @@ function barraGuida(tipo = '') {
   b.hidden = !tipo; b.className = 'guida-barra' + (tipo ? ' ' + tipo : '');
   if (!tipo) { b.innerHTML = ''; return; }
   if (tipo === 'ospite') b.innerHTML = `<span class="gb-testo"><b>Stai provando senza account.</b> <span>Iscriviti gratis per salvare i progressi e aprire tutti i casi.</span></span><span class="gb-az"><a class="btn primario" href="#/iscriviti">Iscriviti gratis</a><a class="btn" href="#/" data-guida="entra">Entra</a></span>`;
-  else if (tipo === 'benvenuto') b.innerHTML = `<span class="gb-testo"><b>Benvenuto! Il tuo primo caso.</b> <span>Scorri le immagini (rotellina, o trascina con il dito), poi rispondi alle domande e conferma: la correzione arriva subito.</span></span><button type="button" class="ghost gb-chiudi" data-guida="chiudi" aria-label="Chiudi">✕</button>`;
+  else if (tipo === 'benvenuto') b.innerHTML = `<img class="gb-avatar" src="img/avatar-testa.svg" alt="" width="40" height="40"><span class="gb-testo"><b>Benvenuto! Il tuo primo caso.</b> <span>Scorri le immagini (rotellina, o trascina con il dito), poi rispondi alle domande e conferma: la correzione arriva subito.</span></span><button type="button" class="ghost gb-chiudi" data-guida="chiudi" aria-label="Chiudi">✕</button>`;
   else if (tipo === 'revisione') b.innerHTML = `<span class="gb-testo"><b>Revisione del caso</b></span><input id="gb-nota" maxlength="1000" placeholder="Nota (obbligatoria per «Da correggere»)" aria-label="Nota della revisione"><span class="gb-az"><button type="button" class="primary" data-guida="confermato">✅ Confermo</button><button type="button" data-guida="da-correggere">✏️ Da correggere</button><a class="btn" href="#/revisione">Casi da rivedere</a></span><span id="gb-msg" class="small"></span>`;
   b.querySelector('[data-guida="chiudi"]')?.addEventListener('click', () => { b.hidden = true; });
   b.querySelectorAll('[data-guida="confermato"], [data-guida="da-correggere"]').forEach((x) => x.addEventListener('click', async () => {
@@ -6990,7 +6992,7 @@ async function dopoRispostaGuidata() {
       ? `${!bene && n === 1 ? 'Al primo caso capita a tutti: guarda il reperto, poi prova il prossimo. ' : ''}Il prossimo caso ti aspetta: ${mancano === 1 ? 'ne manca 1' : `ne mancano ${mancano}`} al primo traguardo.`
       : 'Ora prova il percorso «Primo anno: RX del torace e dello scheletro», casi scelti dal più semplice.';
     const giro = !$('#btn-prossimo').hidden;   // in un percorso o in un giro c'è già «Prossimo»
-    card.innerHTML = `<h3>${esc(titolo)}</h3><p>${esc(testo)}</p><p class="riga">${mancano > 0 && !giro ? '<button type="button" class="primary" data-facile>▶ Il prossimo caso</button> ' : ''}<button type="button" class="${mancano > 0 ? 'ghost' : 'primary'}" data-percorso>🧭 Percorso del primo anno</button> <a class="btn" href="#/">Tutti i casi</a></p>${bene && email ? `<label class="check guida-email"><input type="checkbox" data-email> <span>📬 Mandami per email un caso nuovo: il caso della settimana e un promemoria se non passo da 3 giorni. <span class="muted small">Al massimo due email a settimana; le togli quando vuoi.</span></span></label><span class="muted small" data-email-msg></span>` : ''}`;
+    card.innerHTML = `<h3><img class="gb-avatar" src="img/avatar-testa.svg" alt="" width="40" height="40"> ${esc(titolo)}</h3><p>${esc(testo)}</p><p class="riga">${mancano > 0 && !giro ? '<button type="button" class="primary" data-facile>▶ Il prossimo caso</button> ' : ''}<button type="button" class="${mancano > 0 ? 'ghost' : 'primary'}" data-percorso>🧭 Percorso del primo anno</button> <a class="btn" href="#/">Tutti i casi</a></p>${bene && email ? `<label class="check guida-email"><input type="checkbox" data-email> <span>📬 Mandami per email un caso nuovo: il caso della settimana e un promemoria se non passo da 3 giorni. <span class="muted small">Al massimo due email a settimana; le togli quando vuoi.</span></span></label><span class="muted small" data-email-msg></span>` : ''}`;
     card.querySelector('[data-percorso]').onclick = () => avviaPercorso(PERCORSO_PRIMO);
     card.querySelector('[data-facile]')?.addEventListener('click', async () => { const id = await casoFacileId(V.caso?.id); location.hash = id ? '#/caso/' + id : '#/'; });
     card.querySelector('[data-email]')?.addEventListener('change', (e) => sceltaEmailCasi(e.currentTarget, card.querySelector('[data-email-msg]')));
@@ -7399,12 +7401,13 @@ function vista(nome) {
   // tablet: il promemoria della domanda occupa il suo spazio subito, non quando arriva il testo del caso
   if (nome === 'caso' && !CLIENT && matchMedia('(max-width:1100px)').matches) { const pr = $('#q-promemoria'); if (pr && pr.hidden && !$('#q-prom-domanda').textContent) { $('#q-prom-domanda').textContent = '…'; pr.hidden = false; } }
   $('#btn-indietro').hidden = nome === 'elenco' || nome === 'accesso';
-  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'segnalazioni', 'entra-classe']) $(`#vista-${v}`).hidden = v !== nome;
+  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe']) $(`#vista-${v}`).hidden = v !== nome;
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
   // menù «Gestione»: amministratori (casi, aziende, account), referenti (account), docenti (classi, specializzandi, risultati)
   $('#mg-casi').hidden = !(AUTORE && CLOUD); $('#btn-nuovo-menu').hidden = !(AUTORE && CLOUD);
   // 3/12: «Importa dal PACS» solo on premise con il PACS configurato (PACS_URL), per i docenti autori dei casi
   { const m = $('#mg-pacs'); if (m) { m.hidden = !(AUTORE && CLOUD && ISTANZA.pacs); if (ISTANZA.pacs?.etichetta) m.querySelector('.pacs-etichetta').textContent = ISTANZA.pacs.etichetta; } }
+  { const m = $('#mg-congressi'); if (m) m.hidden = !((DOCENTE || AUTORE) && CLOUD); }
   $('#mg-spec').hidden = !(DOCENTE && CLOUD); $('#mg-cruscotto').hidden = !(DOCENTE && CLOUD);
   $('#menu-gestione').hidden = !(CLOUD && DOCENTE); $('#menu-gestione').open = false;
   $('#btn-classi').hidden = !(DOCENTE && CLOUD); $('#btn-percorsi-doc').hidden = !(DOCENTE && CLOUD); $('#mg-revisione').hidden = !(AUTORE && CLOUD);
@@ -8626,6 +8629,14 @@ async function router() {
     if (!UTENTE) { pronto = null; vista('aiuto'); $('#vista-accesso').hidden = true; segnaVisita('aiuto'); await mostraAiuto(id); return; }
     if (!ok) return;
   }
+  // 6/12: congressi e lezioni in aula: la platea (#/congresso/<codice>) e lo schermo del proiettore non chiedono l'accesso
+  if (tipo === 'congresso') {
+    await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null;
+    vista('congresso'); $('#vista-accesso').hidden = true; segnaVisita('congresso');
+    await (await caricaCongressi()).apriPubblico(id ? decodeURIComponent(id) : '', location.hash.split('/')[3] || '');
+    return;
+  }
+  if (caricaCongressi_P && tipo !== 'congressi') caricaCongressi_P.then((m) => m.fermaCongressi()).catch(() => {});
   // sfida (link condiviso sui social): prima dell'accesso la pagina pubblica, con «Entra o iscriviti per accettare»
   if (tipo === 'sfida' && id && !UTENTE && !CLIENT) {
     const ok = await (pronto ||= chiSono());
@@ -8703,6 +8714,7 @@ async function router() {
     else if (tipo === 'esame') { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('esame'); if (id === 'esito') apriEsitoEsame(); else if (id === 'lista') apriListaLavoro(); else if (id === 'protocollo') apriProtocollo(); else apriImpostaEsame(); }
     else if (tipo === 'sfida' && id && CLOUD) { vista('sfida'); if (!ELENCO.length) await caricaElencoDati().catch(() => {}); aggiornaMenuVetrini(); await (await caricaSfide()).apriSfida(decodeURIComponent(id)); }
     else if (tipo === 'sfide' && CLOUD && !ADMIN) { vista('sfida'); if (!ELENCO.length) await caricaElencoDati().catch(() => {}); aggiornaMenuVetrini(); const m = await caricaSfide(); if (id === 'nuova') await m.apriNuova(); else if (id === 'esame') await m.apriNuova(true); else await m.apriElencoSfide(); }
+    else if (tipo === 'congressi' && CLOUD && (DOCENTE || AUTORE)) { vista('congresso'); const m = await caricaCongressi(); if (id) await m.apriRegia(decodeURIComponent(id)); else await m.apriElenco(); }
     else if (tipo === 'confronto' && CLOUD) { vista('confronto'); await apriConfronto(); }
     else if (tipo === 'programma' && CLOUD) { if (!ELENCO.length || !GIOCO) await caricaElencoDati().catch(() => {}); vista('confronto'); await (await caricaProgramma()).apriProgramma(); }
     else if (tipo === 'mie-statistiche' && CLOUD) { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('confronto'); await apriStatistiche(); }
@@ -8732,7 +8744,7 @@ $('#btn-editor').addEventListener('click', () => { location.hash = `#/editor/${V
 
 
 // ---------------------------------------------------------------- traffico: pagine viste (solo totali giornalieri, nessun identificativo)
-const PAGINE_VISITA = new Set(['programma', 'sfida', 'sfide', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
+const PAGINE_VISITA = new Set(['programma', 'sfida', 'sfide', 'congresso', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
   'gestione-casi', 'classi', 'percorsi', 'revisione', 'account']);
 // 27/11: provenienza della visita, solo alla prima pagina della sessione: etichetta «?da=» del link (anche dopo il #,
 // che si toglie subito dall'indirizzo) o categoria del sito di origine (instagram, google…); mai l'indirizzo completo
@@ -8984,6 +8996,9 @@ const PONTE_SF = { get $() { return $; }, get esc() { return esc; }, get getJSON
   get UTENTE() { return UTENTE; }, get ELENCO() { return ELENCO; }, get caricaElencoDati() { return caricaElencoDati; }, get normal() { return normal; }, get avvisoBreve() { return avvisoBreve; },
   get mostraAccesso() { return mostraAccesso; }, get scriviSessione() { return scriviSessione; }, get leggiSessione() { return leggiSessione; } };
 let caricaSfide_P = null;
+var caricaCongressi_P = null;   // eslint-disable-line no-var -- var: il router la legge prima di questa riga. congressi.js: sessioni per la platea in aula (6/12)
+const PONTE_CG = PONTE_SF;
+const caricaCongressi = () => (caricaCongressi_P ||= import('./congressi.js').then((m) => { m.collega(PONTE_CG); return m; }).catch((e) => { caricaCongressi_P = null; throw e; }));
 const caricaSfide = () => (caricaSfide_P ||= import('./sfide.js').then((m) => { m.collega(PONTE_SF); return m; }).catch((e) => { caricaSfide_P = null; throw e; }));
 let caricaDocenti_P = null;
 const caricaDocenti = () => (caricaDocenti_P ||= import('./docenti.js').then((m) => { m.collega(PONTE_DOC); m.avvio(); return m; }).catch((e) => { caricaDocenti_P = null; throw e; }));
@@ -10486,7 +10501,9 @@ async function mostraAiuto(ancora = '') {
   $('#aiuto-indice').innerHTML = sez.map((z) => `<a href="#/aiuto" data-v="${z.id}">${esc(z.titolo)}</a>`).join('');
   // piattaforma di un'azienda: titolare del trattamento è l'azienda (l'informativa qui sotto descrive il servizio)
   const avvisoAz = (z) => (AZIENDA() && (z.id === 'dati' || z.id === 'condizioni' || z.id === 'privacy') ? `<p class="avviso">In questa piattaforma il titolare del trattamento dei dati è <b>${esc(ISTANZA.nome || 'l\'azienda')}</b>${ISTANZA.contatto ? ` (contatto: ${esc(ISTANZA.contatto)})` : ''}: valgono l'informativa e le regole dell'azienda. Il testo che segue descrive il servizio Quiz Radiologia nella versione pubblica e va letto alla luce di queste.</p>` : '');
-  $('#aiuto-corpo').innerHTML = sez.map((z) => `<section id="aiuto-${z.id}"><h2>${esc(z.titolo)}</h2>${avvisoAz(z)}${z.blocchi.map(blocco).join('')}</section>`).join('');
+  // 6/12/2026: «Chi l'ha realizzato» con l'avatar a cartone
+  const avatarChi = (z) => (z.id === 'chi' ? '<img class="aiuto-chi-avatar" src="img/avatar.svg" alt="" width="96" height="141">' : '');
+  $('#aiuto-corpo').innerHTML = sez.map((z) => `<section id="aiuto-${z.id}"><h2>${esc(z.titolo)}</h2>${avatarChi(z)}${avvisoAz(z)}${z.blocchi.map(blocco).join('')}</section>`).join('');
   $('#aiuto-indice').querySelectorAll('a').forEach((a) => a.onclick = (e) => { e.preventDefault(); $('#aiuto-' + a.dataset.v).scrollIntoView({ behavior: 'smooth' }); });
 }
 // ---- uscire dall'Aiuto. Nel visualizzatore scaricabile l'Aiuto si apre SOPRA l'esame (l'esame resta aperto, niente
