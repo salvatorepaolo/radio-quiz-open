@@ -275,19 +275,31 @@ export async function perfusione(strati, W, H, opz = {}) {
   const cand = [];
   for (let s = 0; s < strati.length; s++) for (let q = 0; q < n; q++) {
     const b = deltaG[s].base[q]; if (b < -20 || b > 100) continue;
-    const y = deltaG[s].at(q); let pk = -Infinity, tp = 0, area = 0;
+    const y0 = deltaG[s].at(q), y = new Float64Array(T);   // media su 3 tempi: un picco di rumore isolato non passa
+    for (let t = 0; t < T; t++) y[t] = (y0[Math.max(0, t - 1)] + y0[t] + y0[Math.min(T - 1, t + 1)]) / 3;
+    let pk = -Infinity, tp = 0, area = 0;
     for (let t = 0; t < T; t++) { if (y[t] > pk) { pk = y[t]; tp = tempi[t]; } if (t) area += (y[t] + y[t - 1]) / 2 * (tempi[t] - tempi[t - 1]); }
     if (pk < 50) continue;
     let larg = 0; for (let t = 0; t < T; t++) if (y[t] > pk / 2) larg += (tempi[Math.min(T - 1, t + 1)] - tempi[Math.max(0, t - 1)]) / 2;
+    if (larg < 3 || larg > 30 || pk > 1000 || y[T - 1] > pk * 0.6) continue;   // un bolo vero: qualche secondo, poi scende
     cand.push({ s, q, pk, tp, area, larg });
   }
   if (cand.length < 10) throw new Error('nessun vaso riconoscibile: la serie non sembra una perfusione con contrasto');
+  let ipm = 0; for (let t = 1; t < T; t++) if (media[t] > media[ipm]) ipm = t;
+  const tArr = tempi[Math.max(0, arrivo - 1)], tPiccoTess = tempi[ipm];
+  const plaus = cand.filter((c) => c.tp >= tArr - 3 && c.tp <= tPiccoTess + 15);
+  if (plaus.length >= 10) cand.splice(0, cand.length, ...plaus);
   const tps = cand.map((c) => c.tp).sort((a, b) => a - b), tPrecoce = tps[Math.floor(tps.length * 0.25)];
-  const aifC = cand.filter((c) => c.tp <= tPrecoce).sort((a, b) => b.pk / Math.max(1, b.larg) - a.pk / Math.max(1, a.larg)).slice(0, opz.nAif ?? 12);
+  const aifC = cand.filter((c) => c.tp <= tPrecoce && c.larg <= 20).sort((a, b) => b.pk / Math.max(1, b.larg) - a.pk / Math.max(1, a.larg)).slice(0, opz.nAif ?? 12);
   const tAif = aifC.reduce((a, c) => a + c.tp, 0) / aifC.length;
   const vofC = cand.filter((c) => c.tp > tAif).sort((a, b) => b.area - a.area).slice(0, opz.nVof ?? 12);
   const curvaMedia = (lista) => { const y = new Float64Array(T); lista.forEach((c) => { const v = deltaG[c.s].at(c.q); for (let t = 0; t < T; t++) y[t] += v[t] / lista.length; }); return y; };
   let aif = curvaMedia(aifC); const vof = vofC.length ? curvaMedia(vofC) : null;
+  if (!opz._finestra && opz.finestra !== false && tempi[T - 1] > 60) {   // solo acquisizioni lunghe (> 60 s)
+    let ip = 0; for (let t = 1; t < T; t++) if (aif[t] > aif[ip]) ip = t;
+    const Tn = tempi.findIndex((x) => x > tempi[ip] + (opz.dopoPicco ?? 45));
+    if (Tn >= 12 && Tn < T) return perfusione(strati.map((s) => ({ ...s, frames: s.frames.slice(0, Tn), tempi: s.tempi.slice(0, Tn) })), W, H, { ...opz, _finestra: tempi[Tn - 1] });
+  }
   const areaDi = (y) => { let a = 0; for (let t = 1; t < T; t++) a += (y[t] + y[t - 1]) / 2 * (tempi[t] - tempi[t - 1]); return a; };
   let scala = 1;
   if (vof && areaDi(vof) > areaDi(aif)) { scala = areaDi(vof) / areaDi(aif); aif = aif.map((v) => v * scala); }
@@ -332,7 +344,7 @@ export async function perfusione(strati, W, H, opz = {}) {
       if (ipo || core) vIpo++; } });
   const mL = (nv) => (nv * pxmm2 * spessoreStrato) / 1000;
   const core = mL(vCore), ipo = mL(vIpo);
-  return { w, h, riduzione: r, mappe, aif, vof, scalaAif: scala, taratura, tempi, dt, aifVoxel: aifC, vofVoxel: vofC, cbfSano,
+  return { w, h, riduzione: r, mappe, aif, vof, scalaAif: scala, taratura, tempi, dt, aifVoxel: aifC, vofVoxel: vofC, cbfSano, finestra: opz._finestra ?? null,
     volumi: { core, ipoperfusione: ipo, mismatch: Math.max(0, ipo - core), rapporto: core > 0 ? ipo / core : Infinity } };
 }
 

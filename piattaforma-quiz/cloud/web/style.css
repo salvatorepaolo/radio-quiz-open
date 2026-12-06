@@ -3127,6 +3127,8 @@ body.azienda .home-foto{display:none!important}   /* 5/12: on premise e aziende:
 .clin-scelte button{padding:.15rem .5rem;font-size:.82rem}
 .clin-scelte button.on{background:var(--accento,#2563eb);color:#fff}
 .clin-curva{display:block;max-width:100%;color:inherit}
+.clin-ia{margin:.4rem 0;padding:.3rem 0;border-top:1px solid rgba(127,127,127,.25)}
+.clin-ia ol{padding-left:1.2rem;margin:.3rem 0}
 .clin-metodo{border-left:3px solid #ffd34d;padding:.25rem .5rem;margin:.4rem 0;background:rgba(255,211,77,.08)}
 .clin-atlante{display:flex;align-items:center;gap:.3rem}
 .clin-atlante figure{margin:0;flex:1;text-align:center}

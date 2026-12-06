@@ -169,6 +169,7 @@ function pannelloPerfusione() {
     <p class="small muted">CBF del tessuto sano (mediana dove Tmax &lt; 4 s): ${v1(r.cbfSano, 0)} mL/100 g/min.</p>
     <details><summary class="small">Curve arteriosa (AIF) e venosa (VOF)</summary>${curvaSvg([{ nome: 'AIF', colore: '#ff5a5a', punti: aif }, ...(vof ? [{ nome: 'VOF', colore: '#4da3ff', punti: vof }] : [])])}
       <label class="small"><input type="checkbox" id="clin-perf-vasi"${P_.mostraVasi ? ' checked' : ''}> mostra sulla mappa i pixel scelti per AIF (rossi) e VOF (blu)</label>
+      ${r.finestra ? `<p class="small muted">Acquisizione lunga: analisi sui primi ${v1(r.finestra, 0)} s (fino a 45 s dopo il picco dell'AIF), prima del ricircolo del contrasto.</p>` : ''}
       ${r.scalaAif !== 1 ? `<p class="small muted">AIF riscalata ×${v1(r.scalaAif, 2)} perché la sua area sia uguale a quella della VOF (effetto di volume parziale).</p>` : ''}</details>
     <p class="small muted">Deconvoluzione circolante (insensibile al ritardo) con regolarizzazione, tarata su un residuo con MTT di 4 s
     (×${v1(r.taratura, 2)}): i valori assoluti restano indicativi e dipendono dall'algoritmo e dall'apparecchio; contano soprattutto i confronti
@@ -407,6 +408,25 @@ export const BIBLIO_ETA = [
   ['Zhang S.Y. et al. Automated determination of bone age in a modern Chinese population. ISRN Radiol 2013:874570 (deviazione standard tra età ossea di Greulich e Pyle ed età anagrafica: circa 1 anno nell\'età scolare).', '10.5402/2013/874570'],
 ];
 export const METODO_ETA = 'confronto visivo con un atlante di radiografie del polso (GRAZPEDWRI-DX, bambini senza fratture), non l\'atlante di Greulich e Pyle della mano intera';
+// stima automatica: rete con il metodo di Deeplasia riaddestrata sul dataset RSNA (eta-ossea-ia.js), sull'immagine del
+// riquadro attivo come la si vede; il metodo, l'errore misurato e la bibliografia sono scritti accanto al risultato
+async function stimaAutomatica(E) {
+  const el = A.$('#clin-eta-ia-ris'), p = A.P(), img = p?.img;
+  if (!img?.pix) { el.textContent = 'Apri nel riquadro attivo la radiografia della mano.'; return; }
+  el.textContent = 'Calcolo in corso nel browser (l\'immagine non esce dal computer)…';
+  try {
+    const M = await import('./eta-ossea-ia.js'), info = await M.infoModello();
+    const mesi = await M.stimaIA(img, p.wc, p.ww, E.sesso === 'M', !!A.V.inverti), anni = mesi / 12;
+    const r = stimaEtaOssea([anni], E.eta), mae = info.errore_medio_mesi;
+    const metodo = `rete neurale con il metodo di Deeplasia (Rassmann et al. 2024), riaddestrata da radio-quiz sul dataset RSNA Pediatric Bone Age (Halabi et al. 2019, età ossee di Greulich e Pyle); errore medio ${A.virgola(mae, 1)} mesi su ${info.immagini} radiografie di verifica`;
+    const t = `Età ossea stimata automaticamente: circa ${A.virgola(r.stima, 1)} anni (${Math.round(mesi)} mesi, sesso ${E.sesso === 'M' ? 'maschile' : 'femminile'})${r.diff != null ? `; età anagrafica ${A.virgola(E.eta, 1)} anni: ${r.giudizio}` : ''}. Metodo: ${metodo}. Stima da confermare con il confronto con l'atlante.`;
+    el.innerHTML = `<p><b>${A.virgola(r.stima, 1)} anni</b> ± ${A.virgola(mae, 1)} mesi${r.diff != null ? ` · differenza ${r.diff > 0 ? '+' : ''}${A.virgola(r.diff, 1)} anni` : ''}</p>
+      <p class="clin-metodo"><b>Metodo:</b> ${A.esc(metodo)}. Valida per la radiografia della mano e del polso sinistri in proiezione PA; il sesso conta (${E.sesso === 'M' ? 'maschio' : 'femmina'}: cambialo sopra se è sbagliato). Licenza non commerciale: solo uso didattico.</p>
+      <ol class="muted">${M.BIBLIO_IA.map(([x, d]) => `<li>${A.esc(x)} <a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${d}</a></li>`).join('')}</ol>
+      <button id="clin-eta-ia-ref" class="piccolo">Copia nel referto</button>`;
+    A.$('#clin-eta-ia-ref').addEventListener('click', () => { A.inserisciNelReferto(t); A.avvisoBreve('Età ossea copiata nel referto'); });
+  } catch (e) { console.error(e); el.textContent = 'Stima automatica non disponibile: ' + e.message; }
+}
 export async function apriEtaOssea() {
   if (!CL.eta) {
     try { const r = await fetch('/atlante-eta-ossea/indice.json'); if (!r.ok) throw new Error(String(r.status)); CL.eta = { indice: await r.json(), sesso: 'M', i: 0, eta: null }; }
@@ -435,6 +455,7 @@ function pannelloEta() {
     <input type="range" id="clin-eta-scorri" min="0" max="${voci.length - 1}" value="${E.i}" aria-label="Età di riferimento" style="width:100%">
     <p class="small">Confronta con l'immagine del paziente: nuclei di ossificazione del carpo, epifisi distali di radio e ulna (forma, larghezza rispetto alla metafisi, fusione).</p>
     <div class="riga"><button id="clin-eta-scegli" class="piccolo">È la più simile</button>${E.i < voci.length - 1 ? ` <button id="clin-eta-meta" class="piccolo ghost">A metà tra questa e la successiva (${A.virgola(voci[E.i + 1].eta, 1)} anni)</button>` : ''}</div><div id="clin-eta-ris"></div>
+    ${document.body.classList.contains('azienda') ? '' : `<div class="clin-ia" hidden><button id="clin-eta-ia" class="piccolo">🤖 Stima automatica (rete neurale)</button><div id="clin-eta-ia-ris" class="small"></div></div>`}
     <details class="small"><summary>Bibliografia</summary><ol>${BIBLIO_ETA.map(([t, d]) => `<li>${A.esc(t)}${d ? ` <a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${d}</a>` : ''}</li>`).join('')}</ol></details>
     <p class="small muted">Atlante costruito con radiografie del polso senza fratture di ${A.esc(E.indice.fonte)} (${A.esc(E.indice.licenza)}): non è l'atlante di Greulich e Pyle (mano intera) e serve per allenare l'occhio.</p>`);
   box().querySelectorAll('[data-sesso]').forEach((b) => b.addEventListener('click', () => { const eta = voci[E.i]?.eta; E.sesso = b.dataset.sesso;
@@ -451,6 +472,8 @@ function pannelloEta() {
     A.$('#clin-eta-ref').addEventListener('click', () => { A.inserisciNelReferto(t); A.avvisoBreve('Età ossea copiata nel referto'); });
   };
   A.$('#clin-eta-scegli').addEventListener('click', () => risultato([v.eta]));
+  A.$('#clin-eta-ia')?.addEventListener('click', () => stimaAutomatica(E));
+  if (A.$('.clin-ia')) import('./eta-ossea-ia.js').then((M) => M.infoModello()).then(() => { const d = A.$('.clin-ia'); if (d) d.hidden = false; }).catch(() => {});
   A.$('#clin-eta-meta')?.addEventListener('click', () => risultato([v.eta, voci[E.i + 1].eta]));
 }
 

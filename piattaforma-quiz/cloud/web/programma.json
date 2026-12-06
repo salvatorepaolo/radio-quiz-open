@@ -176,7 +176,10 @@
      "nome": "Dolore addominale acuto",
      "anno": 1,
      "casi": [
-      "caso-tcia-103"
+      "caso-tcia-103",
+      "caso-tcia-190",
+      "caso-tcia-192",
+      "caso-tcia-189"
      ]
     },
     {
@@ -611,7 +614,11 @@
      "nome": "PET: captazioni da interpretare",
      "anno": 4,
      "casi": [
-      "caso-tcia-046"
+      "caso-tcia-046",
+      "caso-tcia-045",
+      "caso-tcia-050",
+      "caso-tcia-051",
+      "caso-tcia-144"
      ]
     }
    ]

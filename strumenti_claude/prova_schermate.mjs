@@ -33,7 +33,8 @@ const entra = async (p, codice = 'admin-test-0000') => {
 };
 const esiti = [];
 async function foto(p, nome) {
-  await p.addStyleTag({ content: `*, *::before, *::after { ${ferma} }` }).catch(() => {});
+  // 6/12: gli avvisi brevi (es. «Disposizione automatica…») restano 4,5 s: secondo i tempi c'erano o no (falsi allarmi)
+  await p.addStyleTag({ content: `*, *::before, *::after { ${ferma} } .avviso-breve { display: none !important; }` }).catch(() => {});
   await p.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(800);
   // sempre dall'inizio della pagina: lo scorrimento dipende da quanto in fretta si carica (falsi allarmi sul telefono)
   await p.evaluate(() => { window.scrollTo(0, 0); document.scrollingElement && (document.scrollingElement.scrollTop = 0); }).catch(() => {}); await p.waitForTimeout(300);
