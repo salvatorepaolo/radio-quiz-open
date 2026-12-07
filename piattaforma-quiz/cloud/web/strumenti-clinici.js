@@ -71,7 +71,9 @@ function pannelloCostole() {
 
 // =====================================================================================================================
 // PERFUSIONE TC
-const NOMI_MAPPE = { cbf: ['CBF', 'mL/100 g/min', 0, 80], cbv: ['CBV', 'mL/100 g', 0, 8], mtt: ['MTT', 's', 0, 16], tmax: ['Tmax', 's', 0, 12], sintesi: ['Sintesi', '', -10, 90] };
+const NOMI_MAPPE = { cbf: ['CBF', 'mL/100 g/min', 0, 80], cbv: ['CBV', 'mL/100 g', 0, 8], mtt: ['MTT', 's', 0, 16], tmax: ['Tmax', 's', 0, 12], ttp: ['TTP', 's', 0, 16], sintesi: ['Sintesi', '', -10, 90] };
+// con la rete neurale il «Tmax» è il delay time di riferimento (valori più bassi): nome e scala propri
+const nomeMappa = (k) => (CL.perf?.r?.ia && k === 'tmax' ? ['Delay', 's', 0, 6] : NOMI_MAPPE[k]);
 function secondiDi(t) {   // 'HHMMSS.ffffff' → s
   const m = /^(\d{2})(\d{2})?(\d{2})?(\.\d+)?/.exec(String(t || '').trim()); if (!m) return null;
   return (+m[1]) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0)) + (m[4] ? parseFloat(m[4]) : 0);
@@ -114,7 +116,10 @@ export async function apriPerfusione() {
   catch (e) { caricamento(null); A.avvisoBreve('Perfusione non riuscita: ' + e.message); return; }
   caricamento(null);
   r.avviso = avviso; r.strati = strP; r.si = si; r.W = W; r.H = H;
-  CL.perf = { r, mappa: CL.perf?.mappa || 'tmax', id: Date.now().toString(36), mostraVasi: false };
+  const sp = [im0.spCol, im0.spRow], spessore = im0.spessore || Math.abs((lista[1]?.pos ?? lista[0].pos + 5) - lista[0].pos) || 5;
+  CL.perf = { r, rClassico: r, rIA: null, iaDisp: false, ingresso: { strP, W, H, sp, spessore, si, avviso }, mappa: CL.perf?.mappa === 'ttp' ? 'tmax' : CL.perf?.mappa || 'tmax', id: Date.now().toString(36), mostraVasi: false };
+  // 6/12/2026: mappe con la rete neurale addestrata su UniToBrain (perfusione-ia.js), se il modello è sul sito
+  import('./perfusione-ia.js').then((M) => M.infoModello()).then(() => { if (!CL.perf) return; CL.perf.iaDisp = true; if (CL.aperto === 'perfusione') pannelloPerfusione(); }).catch(() => {});
   const kk = await riquadroAccanto(k);
   if (A.P(k).sIdx !== si) await A.selezionaSerie(si, k);
   CL.perf.kk = kk;
@@ -132,7 +137,7 @@ function immaginePerf(s) {
     tipoImmagine: 'DERIVED\\SECONDARY\\PERFUSION', mappaPerf: { tipo, s, classe: m.classe, tessuto: m.tessuto } };
 }
 async function mostraMappaPerf() {
-  const P_ = CL.perf, r = P_.r, [, , lo, hi] = NOMI_MAPPE[P_.mappa];
+  const P_ = CL.perf, r = P_.r, [, , lo, hi] = nomeMappa(P_.mappa);
   const frames = r.strati.map((st, s) => ({ url: `perf:${P_.id}:${P_.mappa}:${s}`, virt: true, fn: () => immaginePerf(s), buf: 1, pos: st.im.ipp, iop: st.im.iop, for: st.im.for }));
   const q = A.P(P_.kk), idx = q.frames?.[0]?.url?.startsWith('perf:') ? q.idx : Math.floor(frames.length / 2);
   await mettiFrames(P_.kk, r.si, frames, (lo + hi) / 2, hi - lo);
@@ -154,30 +159,48 @@ function curvaSvg(serie, W = 300, H = 120, etX = 's', etY = 'HU') {
 }
 function testoPerfusione() {
   const v = CL.perf.r.volumi, rap = Number.isFinite(v.rapporto) ? A.virgola(v.rapporto, 1) : 'non calcolabile (core assente)';
-  return `TC perfusione (stima didattica): core ischemico ${v1(v.core, 0)} mL (rCBF < 30% o CBV < 2 mL/100 g con Tmax > 6 s), ipoperfusione (Tmax > 6 s) ${v1(v.ipoperfusione, 0)} mL, volume di mismatch ${v1(v.mismatch, 0)} mL, rapporto di mismatch ${rap}.`;
+  return `TC perfusione (stima didattica${CL.perf.r.ia ? ', mappe da rete neurale' : ''}): core ischemico ${v1(v.core, 0)} mL (${CL.perf.r.ia ? 'rCBF ≤ 30% con delay ≥ 3 s' : 'rCBF < 30% o CBV < 2 mL/100 g con Tmax > 6 s'}), ipoperfusione (${CL.perf.r.ia ? 'delay ≥ 3 s' : 'Tmax > 6 s'}) ${v1(v.ipoperfusione, 0)} mL, volume di mismatch ${v1(v.mismatch, 0)} mL, rapporto di mismatch ${rap}.`;
 }
 function pannelloPerfusione() {
   CL.aperto = 'perfusione';
   const P_ = CL.perf, r = P_.r, v = r.volumi, dt = r.tempi;
-  const aif = Array.from(r.aif, (y, i) => [dt[i], y]), vof = r.vof ? Array.from(r.vof, (y, i) => [dt[i], y]) : null;
+  const aif = r.aif ? Array.from(r.aif, (y, i) => [dt[i], y]) : null, vof = r.vof ? Array.from(r.vof, (y, i) => [dt[i], y]) : null;
   const target = v.core < 70 && Number.isFinite(v.rapporto) && v.rapporto >= 1.8 && v.mismatch >= 15;
   pannello('🧠 Perfusione TC', `${r.avviso ? `<p class="avviso small">${A.esc(r.avviso)}</p>` : ''}
-    <div class="clin-scelte">${Object.entries(NOMI_MAPPE).map(([k, [n]]) => `<button class="${k === P_.mappa ? 'on' : ''}" data-mappa="${k}">${n}</button>`).join('')}</div>
-    <table class="tab small"><tr><th>Core</th><td><b>${v1(v.core, 0)} mL</b></td><th>Tmax &gt; 6 s</th><td><b>${v1(v.ipoperfusione, 0)} mL</b></td></tr>
+    ${P_.iaDisp ? `<div class="clin-scelte" role="group" aria-label="Metodo"><button class="${r.ia ? '' : 'on'}" data-metodo="classico" title="Deconvoluzione con la curva arteriosa (AIF) scelta automaticamente">Deconvoluzione</button><button class="${r.ia ? 'on' : ''}" data-metodo="ia" title="Rete neurale addestrata sulle mappe di riferimento del dataset UniToBrain: non sceglie AIF e VOF">🤖 Rete neurale</button></div>` : ''}
+    <div class="clin-scelte">${Object.entries(NOMI_MAPPE).filter(([k]) => k === 'sintesi' || r.mappe[0]?.[k]).map(([k, [n]]) => `<button class="${k === P_.mappa ? 'on' : ''}" data-mappa="${k}">${r.ia && k === 'tmax' ? 'Delay' : n}</button>`).join('')}</div>
+    <table class="tab small"><tr><th>Core</th><td><b>${v1(v.core, 0)} mL</b></td><th>${r.ia ? 'Delay ≥ 3 s' : 'Tmax &gt; 6 s'}</th><td><b>${v1(v.ipoperfusione, 0)} mL</b></td></tr>
       <tr><th>Mismatch</th><td>${v1(v.mismatch, 0)} mL</td><th>Rapporto</th><td>${Number.isFinite(v.rapporto) ? v1(v.rapporto, 1) : '—'}</td></tr></table>
     <p class="small">${target ? 'Profilo con <b>mismatch</b> nei criteri di tipo DEFUSE 3 (core &lt; 70 mL, rapporto ≥ 1,8, mismatch ≥ 15 mL).' : 'Profilo <b>senza mismatch</b> nei criteri di tipo DEFUSE 3 (core &lt; 70 mL, rapporto ≥ 1,8, mismatch ≥ 15 mL), oppure perfusione normale.'}</p>
-    <p class="small muted">CBF del tessuto sano (mediana dove Tmax &lt; 4 s): ${v1(r.cbfSano, 0)} mL/100 g/min.</p>
-    <details><summary class="small">Curve arteriosa (AIF) e venosa (VOF)</summary>${curvaSvg([{ nome: 'AIF', colore: '#ff5a5a', punti: aif }, ...(vof ? [{ nome: 'VOF', colore: '#4da3ff', punti: vof }] : [])])}
+    <p class="small muted">${r.ia ? `Soglie per il delay time (Lin et al. 2016): ipoperfusione = delay ≥ 3 s, core = CBF ≤ 30% del tessuto sano dentro il delay ≥ 3 s. CBF del tessuto sano (mediana dove delay &lt; 2 s): ${v1(r.cbfSano, 0)} mL/100 g/min.` : `CBF del tessuto sano (mediana dove Tmax &lt; 4 s): ${v1(r.cbfSano, 0)} mL/100 g/min.`}</p>
+    ${r.ia ? `<p class="small muted">Mappe stimate da una rete neurale (U-Net) addestrata da radio-quiz sulle mappe di riferimento del dataset UniToBrain (Perlo et al. 2022, CC BY 4.0), con il metodo di Gava et al. 2023: dalle curve di ogni pixel, senza scegliere AIF e VOF. Errore medio sui pazienti di validazione: ${A.esc(errIA(r.info))}. Funziona al meglio su acquisizioni simili a quelle di addestramento (TC dell'encefalo, 89 tempi in circa 45 s); su altri protocolli i tempi sono interpolati. Strumento didattico: non per decisioni cliniche.</p>` : `<details><summary class="small">Curve arteriosa (AIF) e venosa (VOF)</summary>${curvaSvg([{ nome: 'AIF', colore: '#ff5a5a', punti: aif }, ...(vof ? [{ nome: 'VOF', colore: '#4da3ff', punti: vof }] : [])])}
       <label class="small"><input type="checkbox" id="clin-perf-vasi"${P_.mostraVasi ? ' checked' : ''}> mostra sulla mappa i pixel scelti per AIF (rossi) e VOF (blu)</label>
       ${r.finestra ? `<p class="small muted">Acquisizione lunga: analisi sui primi ${v1(r.finestra, 0)} s (fino a 45 s dopo il picco dell'AIF), prima del ricircolo del contrasto.</p>` : ''}
       ${r.scalaAif !== 1 ? `<p class="small muted">AIF riscalata ×${v1(r.scalaAif, 2)} perché la sua area sia uguale a quella della VOF (effetto di volume parziale).</p>` : ''}</details>
     <p class="small muted">Deconvoluzione circolante (insensibile al ritardo) con regolarizzazione, tarata su un residuo con MTT di 4 s
     (×${v1(r.taratura, 2)}): i valori assoluti restano indicativi e dipendono dall'algoritmo e dall'apparecchio; contano soprattutto i confronti
-    tra i due emisferi e i volumi. Soglie come nei software degli studi DEFUSE 3 ed EXTEND. Strumento didattico: non per decisioni cliniche.</p>
+    tra i due emisferi e i volumi. Soglie come nei software degli studi DEFUSE 3 ed EXTEND. Strumento didattico: non per decisioni cliniche.</p>`}
     <div class="riga"><button id="clin-perf-ref" class="piccolo">Copia nel referto</button></div>`);
   box().querySelectorAll('[data-mappa]').forEach((b) => b.addEventListener('click', async () => { P_.mappa = b.dataset.mappa; await mostraMappaPerf(); pannelloPerfusione(); }));
-  A.$('#clin-perf-vasi').addEventListener('change', (e) => { P_.mostraVasi = e.target.checked; A.disegna(); });
+  A.$('#clin-perf-vasi')?.addEventListener('change', (e) => { P_.mostraVasi = e.target.checked; A.disegna(); });
+  box().querySelectorAll('[data-metodo]').forEach((b) => b.addEventListener('click', () => metodoPerfusione(b.dataset.metodo)));
   A.$('#clin-perf-ref').addEventListener('click', () => { A.inserisciNelReferto(testoPerfusione()); A.avvisoBreve('Perfusione copiata nel referto'); });
+}
+// 6/12/2026: deconvoluzione classica o rete neurale (UniToBrain); le mappe della rete si calcolano una volta e si tengono
+const errIA = (I) => { const e = I?.errore_validazione; return e ? `CBF ${v1(e[0], 1)} mL/100 g/min, CBV ${v1(e[1], 2)} mL/100 g, delay ${v1(e[2], 2)} s` : 'non disponibile'; };
+async function metodoPerfusione(m) {
+  const P_ = CL.perf; if (!P_ || (m === 'ia') === !!P_.r.ia) return;
+  if (m === 'ia' && !P_.rIA) {
+    const g = P_.ingresso;
+    try { const M = await import('./perfusione-ia.js');
+      P_.rIA = await M.perfusioneIA(g.strP, g.W, g.H, { sp: g.sp, spessore: g.spessore, avanza: (a, b) => caricamento(`Perfusione con la rete neurale: ${a} / ${b} strati`) });
+      Object.assign(P_.rIA, { avviso: g.avviso, strati: g.strP, si: g.si, W: g.W, H: g.H }); }
+    catch (e) { caricamento(null); A.avvisoBreve('Rete neurale non disponibile: ' + e.message); return; }
+    caricamento(null);
+  }
+  P_.r = m === 'ia' ? P_.rIA : P_.rClassico; P_.id = Date.now().toString(36);
+  if (!P_.r.mappe[0]?.[P_.mappa] && P_.mappa !== 'sintesi') P_.mappa = 'tmax';
+  await mostraMappaPerf(); pannelloPerfusione(); A.disegna();
 }
 function disegnaPerfusione(k, g, img) {
   const mp = img.mappaPerf; if (!mp || !CL.perf) return;
@@ -192,14 +215,14 @@ function disegnaPerfusione(k, g, img) {
   oc.putImageData(id, 0, 0);
   A.ctx.save(); A.ruotaCtx(g); A.ctx.imageSmoothingEnabled = true; A.ctx.drawImage(off, g.x, g.y, g.w, g.h); A.ctx.restore();
   // pixel di AIF e VOF
-  if (CL.perf.mostraVasi) for (const [lista, col] of [[CL.perf.r.aifVoxel, '#ff3b3b'], [CL.perf.r.vofVoxel, '#3b8bff']]) for (const v of lista) {
+  if (CL.perf.mostraVasi && !CL.perf.r.ia) for (const [lista, col] of [[CL.perf.r.aifVoxel, '#ff3b3b'], [CL.perf.r.vofVoxel, '#3b8bff']]) for (const v of lista) {
     if (v.s !== mp.s) continue; const q = A.aSchermo(g, { x: v.q % W, y: Math.floor(v.q / W) });
     A.ctx.save(); A.ctx.strokeStyle = col; A.ctx.lineWidth = 2; A.ctx.beginPath(); A.ctx.arc(q.x, q.y, 5, 0, 2 * Math.PI); A.ctx.stroke(); A.ctx.restore(); }
   // legenda
-  const [nome, un] = NOMI_MAPPE[mp.tipo], R = g.R, x0 = R.x + R.w - 34, y0 = R.y + 84, h = Math.min(160, R.h - 80);
+  const [nome, un] = nomeMappa(mp.tipo), R = g.R, x0 = R.x + R.w - 34, y0 = R.y + 84, h = Math.min(160, R.h - 80);
   A.ctx.save(); A.ctx.font = '11px system-ui, sans-serif';
   if (mp.tipo === 'sintesi') {
-    A.testoContorno('■ core', R.x + R.w - 170, y0, '#ff5050'); A.testoContorno('■ penombra (Tmax > 6 s)', R.x + R.w - 170, y0 + 16, '#40d65a');
+    A.testoContorno('■ core', R.x + R.w - 170, y0, '#ff5050'); A.testoContorno(CL.perf.r.ia ? '■ penombra (delay ≥ 3 s)' : '■ penombra (Tmax > 6 s)', R.x + R.w - 170, y0 + 16, '#40d65a');
   } else {
     for (let i = 0; i < h; i++) { const c = arcobaleno(1 - i / h); A.ctx.fillStyle = `rgb(${c.map(Math.round).join(',')})`; A.ctx.fillRect(x0, y0 + i, 12, 1); }
     A.testoContorno(`${v1(p.wc + p.ww / 2, 0)}`, x0 - 22, y0 + 8, '#fff'); A.testoContorno(`${v1(p.wc - p.ww / 2, 0)}`, x0 - 22, y0 + h, '#fff');
