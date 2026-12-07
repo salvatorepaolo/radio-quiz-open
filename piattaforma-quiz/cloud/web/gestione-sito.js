@@ -30,7 +30,7 @@ function graficoGiorni(giorni, serie, { alto = 190, formato = trNum } = {}) {
 }
 const trRighe = (voci) => { const m = Math.max(1, ...voci.map((v) => v.n)); return `<ul class="tr-righe">${voci.map((v) => `<li><span class="nome" title="${A.esc(v.nome)}">${A.esc(v.nome)}</span><span class="n">${trNum(v.n)}</span><span class="barra"><span style="width:${(100 * v.n / m).toFixed(1)}%"></span></span></li>`).join('')}</ul>`; };
 // 27/11: da dove arrivano le visite (prima pagina della sessione) e le iscrizioni
-const NOMI_ORIGINI = { instagram: 'Instagram', 'instagram-bio': 'Instagram (link nella bio)', facebook: 'Facebook', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', telegram: 'Telegram',
+const NOMI_ORIGINI = { instagram: 'Instagram', 'instagram-bio': 'Instagram (link nella bio)', facebook: 'Facebook', linkedin: 'LinkedIn', 'linkedin-pagina': 'LinkedIn (pagina)', whatsapp: 'WhatsApp', telegram: 'Telegram',
   google: 'Google', bing: 'Bing', duckduckgo: 'DuckDuckGo', x: 'X (Twitter)', reddit: 'Reddit', hackernews: 'Hacker News', youtube: 'YouTube', github: 'GitHub', tiktok: 'TikTok',
   amico: 'Link mandato da un iscritto', diretto: 'Diretto (indirizzo scritto, app, link senza etichetta)', 'altro-sito': 'Altri siti', 'link-caso': 'Link a un caso (origine non nota)', argomenti: 'Pagine per argomento (Google)' };
 function trProvenienze(l) {
@@ -69,6 +69,36 @@ function trImbuto(i) {
     { nome: `Iscritti tornati un altro giorno${pc(i.tornati, i.iscrizioni)}`, n: i.tornati || 0 }])}
     <p class="muted small">Percentuali sul passo da cui si parte. Dal 27/11/2026 le visite dei browser automatici (controllo quotidiano, test, motori di ricerca) non si contano.</p></div>`;
 }
+// 7/12/2026: «Cosa dicono i numeri»: lettura automatica di provenienze, imbuto e pagine, ricalcolata a ogni apertura
+function trLettura(d, n) {
+  const P = (Array.isArray(d.provenienze) ? d.provenienze : []).filter((x) => x.visite > 0), I = d.imbuto || {}, G = d.giorni || [];
+  const nome = (k) => NOMI_ORIGINI[k] || k, pc = (a, b) => (b ? Math.round(100 * a / b) : 0), V = [];
+  const totVis = P.reduce((t, x) => t + x.visite, 0);
+  if (totVis < 20) return '';
+  // canale che converte di più (almeno 10 visite, per non leggere troppo in pochi numeri)
+  const conv = P.filter((x) => x.visite >= 10 && x.iscrizioni > 0).sort((a, b) => b.iscrizioni / b.visite - a.iscrizioni / a.visite);
+  if (conv.length) { const x = conv[0], tutti = P.reduce((t, y) => t + y.iscrizioni, 0);
+    V.push(['✅', `<b>${A.esc(nome(x.da))}</b> è il canale che converte di più: ${trNum(100 * x.iscrizioni / x.visite, 1)} iscrizioni ogni 100 visite (${trNum(x.iscrizioni)} su ${trNum(x.visite)}${tutti ? `, il ${pc(x.iscrizioni, tutti)}% di tutte le iscrizioni` : ''}). Conviene puntare lì.`]); }
+  // canali con visite ma nessuna iscrizione
+  const vuoti = P.filter((x) => x.visite >= 15 && !x.iscrizioni && x.da !== 'diretto');
+  if (vuoti.length) V.push(['⚠️', `${vuoti.map((x) => `<b>${A.esc(nome(x.da))}</b> (${trNum(x.visite)})`).join(', ')}: visite ma nessuna iscrizione. Portano curiosi più che utenti: bene per farsi conoscere, poco per crescere.`]);
+  // provenienza sconosciuta
+  const dir = P.find((x) => x.da === 'diretto');
+  if (dir && pc(dir.visite, totVis) >= 30) V.push(['🔗', `Il ${pc(dir.visite, totVis)}% delle visite arriva senza provenienza (indirizzo scritto, WhatsApp, app). Usa sempre i link con l'etichetta <code>?da=…</code> (qui sotto, in «Casi da condividere») per sapere quale canale funziona.`]);
+  // dove si perdono: visite che non aprono un caso
+  if (I.visite >= 20) { const ap = pc(I.provaApri, I.visite);
+    if (ap < 40) V.push(['🚪', `Solo il ${ap}% delle visite apre un caso di prova: gli altri si fermano prima. Dal 7/12 chi arriva per la prima volta vede subito il caso del giorno: se la percentuale sale, funziona.`]);
+    else V.push(['🚪', `Il ${ap}% delle visite apre un caso di prova.`]);
+    if (I.provaApri >= 10 && I.iscrizioni) V.push(['📝', `Ogni 100 casi di prova aperti si iscrivono circa ${trNum(100 * I.iscrizioni / I.provaApri, 0)} persone.`]); }
+  // chi si iscrive resta?
+  if (I.iscrizioni >= 5) { const t = pc(I.tornati, I.iscrizioni), c = pc(I.primoCaso, I.iscrizioni);
+    V.push([t >= 40 ? '🔁' : '⚠️', `Dopo l'iscrizione il ${c}% risolve un caso e il ${t}% torna un altro giorno${t >= 40 ? ': per una piattaforma nuova è un buon segno.' : ': conviene dare un motivo per tornare (caso del giorno, promemoria).'}`]); }
+  // tendenza delle iscrizioni, metà periodo contro metà periodo
+  const m = Math.floor(G.length / 2), som = (l) => l.reduce((t, g) => t + (g.iscrizioni || 0), 0), a0 = som(G.slice(0, m)), a1 = som(G.slice(G.length - m));
+  if (a0 + a1 >= 5) V.push([a1 >= a0 ? '📈' : '📉', `Iscrizioni: ${trNum(a1)} negli ultimi ${m} giorni contro ${trNum(a0)} nei ${m} giorni prima.`]);
+  if (!V.length) return '';
+  return `<div class="tr-box" style="margin-bottom:14px"><h3>Cosa dicono i numeri · ultimi ${n} giorni</h3><ul style="list-style:none;margin:0;padding:0">${V.map(([i, t]) => `<li style="display:flex;gap:8px;padding:5px 0;font-size:.92rem"><span aria-hidden="true">${i}</span><span>${t}</span></li>`).join('')}</ul><p class="muted small">Calcolato ogni volta dai numeri qui sotto; con pochi dati le percentuali cambiano molto da un giorno all'altro.</p></div>`;
+}
 function trMetro(nome, usato, soglia, fmt, proiez) {
   const f = usato / soglia, p = proiez / soglia, cl = Math.max(f, p) >= 0.85 ? 'alto' : Math.max(f, p) >= 0.6 ? 'medio' : '';
   return `<div class="tr-metro ${cl}"><div class="t"><span>${A.esc(nome)}</span><b>${A.esc(fmt(usato))} / ${A.esc(fmt(soglia))}</b></div>
@@ -98,7 +128,7 @@ async function apriTraffico(n = TR_GIORNI) {
       <div class="tr-box"><h3>Andamento giornaliero</h3>${graficoGiorni(G, [{ k: 'pagine', nome: 'Pagine viste', c: 'var(--acc)' }, { k: 'utenti', nome: 'Persone attive', c: 'var(--warn)', asse2: true }, { k: 'login', nome: 'Accessi', c: 'var(--ok)', asse2: true }])}</div>
       <div class="tr-box"><h3>Pagine più usate</h3>${d.pagine.length ? trRighe(d.pagine.slice(0, 10).map((x) => ({ nome: NOMI_PAGINE[x.p] || x.p, n: x.n }))) : '<p class="muted small">Ancora nessun dato: i conteggi partono da questa versione.</p>'}</div>
     </div>`;
-    h += trImbuto(d.imbuto) + trProvenienze(d.provenienze) + await trCondividi();
+    h += trLettura(d, n) + trImbuto(d.imbuto) + trProvenienze(d.provenienze) + await trCondividi();
     if (d.casi.length) h += `<div class="tr-box" style="margin-bottom:14px"><h3>Casi più aperti</h3>${trRighe(d.casi.map((x) => ({ nome: x.titolo, n: x.n })))}</div>`;
     h += trAws(d.aws);
     h += `<p class="tr-nota">Dal ${A.esc(trData(d.da, true))} · solo totali giornalieri, nessun dato personale. L'amministratore non viene contato; il visualizzatore scaricabile non invia nulla. Aggiornato alle ${A.esc(new Date(d.generato).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }))}.</p>`;

@@ -109,6 +109,7 @@ const CATEGORIE = { specializzando: 'Medico specializzando', radiologo: 'Radiolo
 // ruoli: amministratore della piattaforma, docente (approvato dall'amministratore; autore dei casi o no), iscritto
 function impostaUtente(d) {
   CLOUD = true; UTENTE = d;
+  try { localStorage.setItem('rq-account', '1'); } catch {}   // 7/12: questo browser è già entrato almeno una volta (vedi primaVoltaProva)
   ADMIN = d.ruolo === 'admin';
   REFERENTE = false;
   DOCENTE = ADMIN || d.ruolo === 'docente' || d.ruolo === 'referente';
@@ -6863,7 +6864,7 @@ function aggiungiCondivisioneCaso(r) {
     const dopo = qs1('#q-esito .esito-azioni') || qs1('#q-esito .esito-testa'); if (!dopo) return;
     const box = document.createElement('div'); box.className = 'esito-condividi' + (r.punteggio >= 70 ? ' forte' : '');
     // 27/11: dopo una buona risposta il passaparola in evidenza (ogni sfida è un link mandato a un collega)
-    box.innerHTML = `${r.punteggio >= 70 ? `<p class="ec-tit"><b>${r.perfetta ? 'Risposta esatta!' : 'Bel risultato!'}</b> Sfida un collega su questo caso: vediamo chi lo legge meglio.</p>` : ''}<button type="button" class="${r.punteggio >= 70 ? 'primary' : 'ghost'}" id="btn-sfida-caso">🏁 Sfida un amico su questo caso</button>${AZIENDA() ? '' : '<button type="button" class="ghost" id="btn-cartolina">📸 Condividi il risultato</button>'}<p class="stato small" id="esito-condividi-msg" role="status"></p><div id="cartolina-box" hidden></div>`;
+    box.innerHTML = `${r.punteggio >= 70 ? `<p class="ec-tit"><b>${r.perfetta ? 'Risposta esatta!' : 'Bel risultato!'}</b> Sfida un collega su questo caso: vediamo chi lo legge meglio.</p>` : ''}<button type="button" class="${r.punteggio >= 70 ? 'primary' : 'ghost'}" id="btn-sfida-caso">🏁 Sfida un amico su questo caso</button>${AZIENDA() ? '' : `<a class="btn wa" id="btn-wa-caso" href="${esc(linkWhatsApp(`Ho appena letto questo caso su Quiz Radiologia: ${V.caso.titolo || 'un caso di radiologia'}. Tu che cosa vedi?`, V.caso.id))}" target="_blank" rel="noopener">💬 WhatsApp</a><button type="button" class="ghost" id="btn-cartolina">📸 Condividi il risultato</button>`}<p class="stato small" id="esito-condividi-msg" role="status"></p><div id="cartolina-box" hidden></div>`;
     dopo.after(box);
     const msg = (t) => { const m = $('#esito-condividi-msg'); if (m) m.textContent = t; };
     $('#btn-sfida-caso').onclick = async (e) => {
@@ -6954,6 +6955,8 @@ const percorsoDiPartenza = () => ({ studente: ['st-leggere', '🧭 Leggere un\'i
 let PROVA_P = null;
 const elencoProva = () => (PROVA_P ||= fetch('/api/prova', { credentials: 'same-origin', cache: 'no-store' })
   .then((r) => (r.ok ? r.json() : { giorno: '', casi: [] })).catch(() => { PROVA_P = null; return { giorno: '', casi: [] }; }));
+// i browser automatici (test, controllo quotidiano) vanno sempre alla pagina di accesso
+const primaVoltaProva = () => { try { return !navigator.webdriver && !localStorage.getItem('rq-account') && !sessionStorage.getItem('rq-prima-prova'); } catch { return false; } };
 const provaFatti = () => { try { const l = JSON.parse(localStorage.getItem('rq-prova-fatti') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 function barraGuida(tipo = '') {
   const b = $('#guida-barra'); if (!b) return;
@@ -7065,6 +7068,9 @@ function iniziaQui() {
   box.querySelector('[data-iq="caso"]').onclick = () => primoCasoFacile();
   box.querySelector('[data-iq="percorso"]').onclick = () => avviaPercorso(iq[0]);
 }
+// 7/12/2026: condivisione su WhatsApp: apre l'app (o WhatsApp Web sul computer) con testo e link già scritti.
+// Il link /c/<caso>?da=whatsapp mostra l'anteprima del caso e fa contare la provenienza; mai la risposta nel testo.
+function linkWhatsApp(testo, id) { return 'https://wa.me/?text=' + encodeURIComponent(`${testo} ${location.origin}/c/${id}?da=whatsapp`); }
 // 27/11: casi di prova (si aprono senza iscrizione): «Manda il caso a un collega» con il link per i social /c/<caso>
 function aggiungiMandaCaso() {
   if (CLIENT || AZIENDA() || !V.caso) return;
@@ -7073,7 +7079,7 @@ function aggiungiMandaCaso() {
     const dopo = qs1('#q-esito .esito-condividi') || qs1('#q-esito .guida-dopo') || qs1('#q-esito .esito-azioni') || qs1('#q-esito .esito-testa'); if (!dopo) return;
     const url = `${location.origin}/c/${V.caso.id}?da=amico`, testo = `${V.caso.titolo || 'Un caso di radiologia'}: che cosa vedi? Si apre senza iscriversi.`;
     const d = document.createElement('div'); d.className = 'manda-caso';
-    d.innerHTML = `<button type="button" class="ghost" data-manda>🔗 Manda il caso a un collega</button><span class="muted small">Lo apre subito, anche senza account.</span><span class="stato small" data-msg></span>`;
+    d.innerHTML = `<a class="btn wa" href="${esc(linkWhatsApp(testo, V.caso.id))}" target="_blank" rel="noopener" data-wa>💬 Condividi su WhatsApp</a><button type="button" class="ghost" data-manda>🔗 Manda il caso a un collega</button><span class="muted small">Lo apre subito, anche senza account.</span><span class="stato small" data-msg></span>`;
     d.querySelector('[data-manda]').onclick = async () => {
       if (navigator.share) { try { await navigator.share({ title: 'Quiz Radiologia', text: testo, url }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(`${testo} ${url}`); d.querySelector('[data-msg]').textContent = 'Link copiato: incollalo in un messaggio.'; } catch { d.querySelector('[data-msg]').textContent = url; }
@@ -8729,6 +8735,17 @@ async function router() {
   if (tipo === 'sfida' && id && !UTENTE && !CLIENT) {
     const ok = await (pronto ||= chiSono());
     if (!UTENTE) { pronto = null; vista('sfida'); $('#vista-accesso').hidden = true; segnaVisita('sfida'); await (await caricaSfide()).apriPubblica(decodeURIComponent(id)); return; }
+    if (!ok) return;
+  }
+  // 7/12/2026: chi arriva per la prima volta (questo browser non è mai entrato) senza un link a una pagina precisa
+  // vede subito il caso del giorno invece della pagina di accesso; una volta sola per sessione, così «Entra» porta all'accesso
+  if (!tipo && !UTENTE && !FINESTRA_N && primaVoltaProva() && (await istanzaPronta)?.modo !== 'azienda') {
+    const ok = await (pronto ||= chiSono(true));
+    if (!UTENTE && CLOUD) {
+      pronto = null;
+      try { sessionStorage.setItem('rq-prima-prova', '1'); } catch {}
+      history.replaceState(null, '', location.pathname + location.search + '#/prova'); return router();
+    }
     if (!ok) return;
   }
   // 27/11: prova senza registrazione: «#/prova» apre il caso del giorno, un caso di prova si apre da ospite;

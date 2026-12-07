@@ -67,13 +67,20 @@ export async function perfusioneIA(strati, W, H, opz = {}) {
   const I = await infoModello(), { ort, s } = await carica(), avanza = opz.avanza || (() => {});
   const r = Math.max(1, Math.round(Math.max(W, H) / I.lato)), sc = I.scala;
   const mappe = [];
-  for (let k = 0; k < strati.length; k++) {
-    const g = ingresso(strati[k], W, H, r, I.tempi, I.dt_s);
-    const out = (await s.run({ curve: new ort.Tensor('float32', g.X, [1, I.tempi, g.h8, g.w8]) })).mappe.data;
+  // 7/12/2026: modelli 2,5D (perfusione.json «vicini» = V): in ingresso anche gli strati k−V…k+V, ai bordi si ripete
+  // l'ultimo; si tengono in memoria solo gli ingressi che servono ancora
+  const V = I.vicini || 0, nS = strati.length, cache = new Map();
+  const ing = (j) => { j = Math.min(Math.max(j, 0), nS - 1); if (!cache.has(j)) cache.set(j, ingresso(strati[j], W, H, r, I.tempi, I.dt_s)); return cache.get(j); };
+  for (let k = 0; k < nS; k++) {
+    const g = ing(k);
+    let X = g.X;
+    if (V) { const parti = []; for (let d = -V; d <= V; d++) parti.push(ing(k + d).X); X = new Float32Array(parti.length * g.X.length); parti.forEach((p, i) => X.set(p, i * g.X.length)); }
+    for (const j of [...cache.keys()]) if (j < k - V) cache.delete(j);
+    const out = (await s.run({ curve: new ort.Tensor('float32', X, [1, I.tempi * (2 * V + 1), g.h8, g.w8]) })).mappe.data;
     const n = g.w * g.h, m = { cbf: new Float32Array(n), cbv: new Float32Array(n), tmax: new Float32Array(n), mtt: new Float32Array(n), ttp: new Float32Array(n), tessuto: tessutoDi(g.prima, g.w, g.h) };
     const nomi = ['cbf', 'cbv', 'tmax', 'mtt', 'ttp'];
     for (let c = 0; c < 5; c++) { const a = m[nomi[c]], o = c * g.h8 * g.w8; for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) { const q = y * g.w + x; a[q] = m.tessuto[q] ? out[o + y * g.w8 + x] * sc[c] : 0; } }
-    mappe.push(m); avanza(k + 1, strati.length); await pausa();
+    mappe.push(m); avanza(k + 1, nS); await pausa();
   }
   const w = Math.floor(W / r), h = Math.floor(H / r), n = w * h;
   // le mappe di riferimento di UniToBrain hanno il «delay time» (ritardo del residuo, software NLR), non il Tmax: soglie per il
