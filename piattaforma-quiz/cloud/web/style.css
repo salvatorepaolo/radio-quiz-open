@@ -2510,6 +2510,12 @@ html.client header.top .btn-client{display:none!important}
 .hv-client-az .cl-promo-avv{font-size:.8rem;color:var(--mut)}
 .hv-client-riga>span:nth-child(2){color:var(--txt)}.hv-client-riga>span:nth-child(2) b{color:var(--acc)}
 .hv-client-punti{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}
+/* 7/12/2026 versione on premise in evidenza nella pagina iniziale */
+.hv-onprem-riga{border-color:color-mix(in srgb,#1d7a46 40%,var(--bord));background:color-mix(in srgb,#1d7a46 8%,var(--pan))}.hv-onprem-riga:hover{border-color:#1d7a46}
+.hv-onprem-riga>span:nth-child(2) b,.hv-onprem-riga .hv-client-cta{color:#1d7a46}
+.hv-onprem{border-color:color-mix(in srgb,#1d7a46 35%,var(--bord));background:linear-gradient(135deg,color-mix(in srgb,#1d7a46 10%,var(--pan)),var(--pan))}
+@media (prefers-color-scheme:dark){.hv-onprem-riga>span:nth-child(2) b,.hv-onprem-riga .hv-client-cta{color:#5cc48a}}
+:root[data-tema="scuro"] .hv-onprem-riga>span:nth-child(2) b,:root[data-tema="scuro"] .hv-onprem-riga .hv-client-cta{color:#5cc48a}
 @media (max-width:700px){body:has(#vista-caso:not([hidden])) header.top .btn-client{display:none}}
 /* 1.301 MPR + 3D: la vista 2D è nascosta, il suo contenitore (1.278, colonna dei risultati) non deve prendere metà altezza vuota */
 .area-imm:has(.stage[hidden]),.area-imm:has(.stage[hidden])>.col-stage{flex:none}

@@ -112,6 +112,8 @@ test('installazione on premise: pagine italiana e inglese con avvertenze, link a
   }
   assert.ok(it.includes('href="installa.en.html"') && en.includes('href="installa.html"'));
   assert.ok(fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').includes('href="/installa.html"'), 'collegamento nel piede del sito');
+  const home = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
+  assert.ok(home.includes('id="hv-onprem"') && home.includes('hv-onprem-riga') && (home.match(/href="\/installa\.html"/g) || []).length >= 3, 'in evidenza nella pagina iniziale: striscia, riquadro e piede');
   assert.ok(fs.readFileSync(path.join(WEB, 'i18n.js'), 'utf8').includes("a.href = '/installa.en.html'"), 'in inglese il piede porta alla pagina inglese');
 });
 
