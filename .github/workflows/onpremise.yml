@@ -44,6 +44,9 @@ jobs:
       - name: Modelli di IA (rilascio modelli-ia, SHA-256 controllato)
         run: bash piattaforma-quiz/onprem/scarica-modelli.sh
 
+      - name: Ogni modello di IA del sito è nel rilascio dei modelli
+        run: node piattaforma-quiz/onprem/controlla-modelli.mjs
+
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
 
@@ -85,9 +88,13 @@ jobs:
           docker compose up -d
           for i in $(seq 1 60); do curl -fsS http://localhost:8080/salute >/dev/null && break; sleep 2; done
           node prova-installazione.mjs http://localhost:8080 "$CODICE"
-          for f in noduli-v2/noduli.onnx corpo-ts-v1/ts3mm.onnx synthseg-1.0/synthseg.onnx noduli-v2/ort-wasm-simd-threaded.asyncify.wasm; do
-            s=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080/modelli-ia/$f"); echo "$f → $s"; [ "$s" = 200 ]
-          done
+          node "$GITHUB_WORKSPACE/piattaforma-quiz/onprem/controlla-modelli.mjs" http://localhost:8080
+          s=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080/modelli-ia/noduli-v2/ort-wasm-simd-threaded.asyncify.wasm"); echo "ort wasm → $s"; [ "$s" = 200 ]
+          # parti facoltative assenti: la piattaforma lo sa e non offre le funzioni (nessun collegamento esterno)
+          curl -fsS http://localhost:8080/api/istanza | tee /dev/stderr | grep -q '"onprem":true'
+          curl -fsS http://localhost:8080/api/istanza | grep -q '"modelloReferto":""'
+          s=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080/lib/eta-ossea/eta-ossea.json"); echo "età ossea senza pacchetto → $s"; [ "$s" = 404 ]
+          s=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080/modello-referto/../segreti"); echo "fuori cartella → $s"; [ "$s" != 200 ]
           docker compose logs app | tail -30
           docker compose down -v
 

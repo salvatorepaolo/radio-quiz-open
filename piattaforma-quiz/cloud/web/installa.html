@@ -137,6 +137,17 @@ proxy_request_buffering off;</code></pre></li>
   </ul>
   <p>Tutte le variabili sono spiegate in <code>.env.esempio</code> e nel <a href="https://github.com/salvatorepaolo/radio-quiz-open/blob/main/piattaforma-quiz/onprem/LEGGIMI.md" rel="noopener">LEGGIMI.md</a> del repository.</p>
 
+  <h2 id="facoltative">Parti facoltative</h2>
+  <p>Tutto il resto funziona senza Internet. Due funzioni usano file che non sono nell'immagine: si aggiungono una volta sola nel volume <code>/dati</code> e restano anche dopo gli aggiornamenti.</p>
+  <ul>
+    <li><b>Correzione del referto con IA.</b> Usa il modello open source Qwen3-4B (licenza Apache 2.0, circa 2,3 GB), che gira nel browser di chi la usa. Senza il modello sul server, la correzione con IA non compare.
+<pre><code>docker compose exec app node onprem/scarica-modello-referto.mjs</code></pre>
+      Durante il download il server deve raggiungere huggingface.co e github.com. Se non può, si scarica da un altro computer e si copia la cartella nel volume: i passi sono in <code>INSTALLA.md</code>.</li>
+    <li><b>Età ossea con IA.</b> Ha una <b>licenza non commerciale</b>, perché deriva dal dataset RSNA Pediatric Bone Age e dal metodo Deeplasia (CC BY-NC 4.0). Si installa solo se l'uso dell'ente è non commerciale (formazione, ricerca), accettando la licenza:
+<pre><code>docker compose exec app node onprem/scarica-eta-ossea.mjs --accetto-licenza-non-commerciale</code></pre>
+      Senza, lo strumento «Età ossea» resta con il solo atlante di confronto.</li>
+  </ul>
+
   <h2 id="verifica">Verifica dell'installazione</h2>
   <p>Serve Node.js 20 o più recente, da un qualunque computer che raggiunge il server:</p>
 <pre><code>node prova-installazione.mjs https://quiz.ospedale.it &lt;CODICE_ADMIN&gt;</code></pre>
@@ -162,6 +173,7 @@ proxy_request_buffering off;</code></pre></li>
     <li>I modelli di IA che girano <b>nel browser</b> e quindi non mandano immagini fuori:
       <ul>
         <li>TotalSegmentator, MONAI (noduli polmonari) e SynthSeg, con licenza Apache 2.0;</li>
+        <li>la rete per la perfusione TC, addestrata da radio-quiz.it sulla collezione UniToBrain (CC BY 4.0);</li>
         <li>onnxruntime-web, con licenza MIT.</li>
       </ul>
       Le licenze complete sono nell'immagine, in <code>/app/cloud/web/modelli-ia</code>, e nella pagina <a href="licenze.html">Licenze e crediti</a>.</li>

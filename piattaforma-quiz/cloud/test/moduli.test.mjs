@@ -23,6 +23,15 @@ test('nelTesto: riconosce la stessa affermazione con parole vicine, non quelle s
   assert.ok(!RL.nelTesto('pneumotorace iperteso', 'Parenchima polmonare normale, non lesioni.'));
   assert.ok(!RL.nelTesto('', 'qualunque testo'));
 });
+test('referto con IA on premise: modello e libreria dal server dell\'ospedale, non da Hugging Face o GitHub', () => {
+  const cfg = { model_list: [{ model: 'https://huggingface.co/mlc-ai/' + RL.MODELLO, model_id: RL.MODELLO, model_lib: 'https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/main/web-llm-models/v0_2_84/base/Qwen3-4B-q4f16_1_cs1k-webgpu.wasm', overrides: { context_window_size: 4096 } }, { model_id: 'altro' }] };
+  const c = RL.configLocale(cfg, 'https://quiz.ospedale.it/modello-referto/');
+  assert.equal(c.model_list.length, 1);
+  assert.equal(c.model_list[0].model, `https://quiz.ospedale.it/modello-referto/${RL.MODELLO}/`);
+  assert.equal(c.model_list[0].model_lib, 'https://quiz.ospedale.it/modello-referto/libs/Qwen3-4B-q4f16_1_cs1k-webgpu.wasm');
+  assert.deepEqual(c.model_list[0].overrides, { context_window_size: 4096 });
+  assert.ok(!JSON.stringify(c).includes('huggingface') && !JSON.stringify(c).includes('githubusercontent'));
+});
 test('copertura: quota delle parole della voce presenti nel referto', () => {
   assert.equal(RL.copertura('nodulo polmonare spiculato', 'nodulo polmonare spiculato al lobo superiore'), 1);
   assert.equal(RL.copertura('nodulo polmonare spiculato', 'nodulo epatico'), 1 / 3);

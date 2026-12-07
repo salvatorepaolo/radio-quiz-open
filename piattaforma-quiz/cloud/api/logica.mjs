@@ -26,6 +26,7 @@
 import { createHash, createHmac, timingSafeEqual, randomBytes, randomInt, scryptSync } from 'node:crypto';
 import { problemiInsieme as problemiVetrino } from './vetrino-tiff.mjs';
 import { gestisciCongressi } from './congressi.mjs';   // 6/12/2026: congressi e lezioni in aula (platea dal telefono)
+import { CASO_SPOT } from './spot.mjs';   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
 // 7/12/2026: dati che identificano il paziente nei TESTI dei casi (nomi, date, codici fiscali, telefoni, strutture…):
 // tolti a ogni salvataggio, anche sul sito online; stesso file nel browser (web/dati-personali.js)
 import { pulisciTestiCaso, pulisci as pulisciDatiPersonali, controllaCaso as controllaDatiPersonali, riassunto as riassuntoDatiPersonali, daDatasetPubblico } from './dati-personali.mjs';
@@ -1547,7 +1548,8 @@ export async function gestisci(req, cfg) {
     return { stato: s ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' }, corpo: paginaSfida(s, n, cfg.indirizzo) };
   }
   if (parti[0] === 'c' && (metodo === 'GET' || metodo === 'HEAD') && parti.length === 2) {
-    const id = String(parti[1]), M0 = cfg.magazzino;
+    // 7/12: «caso» = il caso dell'ultimo spot (link fisso per le bio di Instagram, TikTok, YouTube)
+    const id = String(parti[1]) === 'caso' ? CASO_SPOT : String(parti[1]), M0 = cfg.magazzino;
     const c = /^caso-[a-z0-9-]{1,40}$/i.test(id) ? await M0.leggiCaso(id).catch(() => null) : null;
     const prova = !!(c && c.prova === true && visibile(c) && istanzaDi(cfg).modo !== 'azienda');
     let da = pulisciOrigine(req.query?.da);
@@ -1568,7 +1570,9 @@ export async function gestisci(req, cfg) {
   if (parti[1] === 'istanza' && metodo === 'GET') return json(200, { ...IST, ...(cfg.google?.id ? { google: true } : {}), ...(cfg.linkedin?.id ? { linkedin: true } : {}),
     ...(cfg.ldap ? {} : { passkey: true }),
     ...(cfg.ldap ? { ad: { etichetta: String(cfg.ldap.etichetta || 'Account aziendale').slice(0, 80), esempio: String(cfg.ldap.esempio || '').slice(0, 80) } } : {}),
-    ...(cfg.pacs ? { pacs: { etichetta: String(cfg.pacs.etichetta || 'PACS').slice(0, 80) } } : {}) }, { 'cache-control': 'public, max-age=300' });
+    ...(cfg.pacs ? { pacs: { etichetta: String(cfg.pacs.etichetta || 'PACS').slice(0, 80) } } : {}),
+    // 7/12/2026 on premise: parti facoltative presenti sul server (modello del referto con IA in /dati)
+    ...(cfg.onprem ? { onprem: true, modelloReferto: cfg.onprem.modelloReferto?.() || '' } : {}) }, { 'cache-control': 'public, max-age=300' });
   // esito del lavoro di creazione di una piattaforma (AWS CodeBuild, crea-tenant.sh): senza sessione, autorizzato dal
   // gettone monouso consegnato all'avvio (se ne conserva solo l'impronta, scade dopo 3 ore)
   if (parti[1] === 'tenant' && parti[3] === 'esito' && metodo === 'POST' && !AZIENDA && M.leggiAzienda) {

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Scarica i modelli di IA usati nel browser (TotalSegmentator, MONAI noduli, SynthSeg, onnxruntime-web: tutti open source)
+# Scarica i modelli di IA usati nel browser (TotalSegmentator, MONAI noduli, SynthSeg, perfusione TC addestrata su
+# UniToBrain CC BY 4.0, onnxruntime-web: tutti open source)
 # in cloud/web/modelli-ia e ne controlla lo SHA-256. Non stanno in git per le dimensioni (~120 MB compressi).
 # Serve solo a chi costruisce l'immagine dai sorgenti: l'immagine pronta (ghcr.io/salvatorepaolo/radio-quiz-onpremise)
 # li contiene già. Senza modelli la piattaforma funziona lo stesso, ma senza le funzioni di IA nel visualizzatore.
 #   bash onprem/scarica-modelli.sh            (dalla cartella piattaforma-quiz)
 set -euo pipefail
-VER=modelli-ia-1
-SHA=c5068be0d5e133f9802e560fe3e60219277792883962fab0c97ff360346565d3
+VER=modelli-ia-2
+SHA=c2b4dfdfadf800159acf8d9c7bbe89ca95ab002cd34964ac2ba1ae38679d0fbe
 URL="https://github.com/salvatorepaolo/radio-quiz-open/releases/download/${VER}/${VER}.tar.gz"
 cd "$(dirname "$0")/../cloud/web"
 TMP="$(mktemp)"; trap 'rm -f "$TMP"' EXIT

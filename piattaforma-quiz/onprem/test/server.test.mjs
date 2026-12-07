@@ -56,7 +56,7 @@ test('pagina, salute, istanza della scuola e intestazioni di sicurezza', async (
   assert.equal(p.stato, 200); assert.match(p.buf.toString(), /<html/i);
   assert.match(p.h.get('content-security-policy'), /connect-src 'self'/); assert.equal(p.h.get('x-frame-options'), 'DENY');
   assert.equal((await admin('/salute')).stato, 200);
-  assert.deepEqual((await admin('/api/istanza')).j, { modo: 'azienda', nome: 'Scuola di specializzazione on premise', contatto: 'scuola@example.org', passkey: true });   // 29/11: passkey (spente solo con Active Directory)
+  assert.deepEqual((await admin('/api/istanza')).j, { modo: 'azienda', nome: 'Scuola di specializzazione on premise', contatto: 'scuola@example.org', passkey: true, onprem: true, modelloReferto: '' });   // 29/11: passkey (spente solo con Active Directory)
   assert.equal((await admin('/../cloud/api/logica.mjs')).stato, 404, 'fuori dalla cartella del sito'); // URL normalizzato: /cloud/api/... non esiste in web
   assert.equal((await admin('/app.js.bak_1128f2')).stato, 403, 'copie di lavoro mai servite');
   assert.deepEqual((await admin('/api/casi')).stato, 401);
@@ -131,6 +131,25 @@ test('eliminazione del caso: domande archiviate, immagini tolte dal disco', asyn
   assert.equal(r.stato, 200); assert.equal(r.j.immagini, 2);
   assert.ok(!fs.existsSync(path.join(ENV.CARTELLA_CASI, ID)));
   assert.deepEqual((await a('/api/casi')).j, []);
+});
+
+// 7/12/2026: parti facoltative in /dati (modello del referto con IA, età ossea non commerciale), servite solo se presenti
+test('parti facoltative in /dati: modello del referto e età ossea solo se l\'amministratore le ha aggiunte', async () => {
+  const DATI = path.dirname(ENV.CARTELLA_CASI);
+  assert.equal((await admin('/lib/eta-ossea/eta-ossea.json')).stato, 404, 'età ossea assente');
+  assert.equal((await admin('/modello-referto/Qwen3-4B-q4f16_1-MLC/resolve/main/mlc-chat-config.json')).stato, 404);
+  const cfgModello = path.join(DATI, 'modello-referto/Qwen3-4B-q4f16_1-MLC/resolve/main/mlc-chat-config.json');
+  fs.mkdirSync(path.dirname(cfgModello), { recursive: true }); fs.writeFileSync(cfgModello, '{"model_type":"qwen3"}');
+  fs.mkdirSync(path.join(DATI, 'eta-ossea'), { recursive: true }); fs.writeFileSync(path.join(DATI, 'eta-ossea/eta-ossea.json'), '{"errore_medio_mesi":6.8}');
+  fs.writeFileSync(path.join(DATI, 'segreto.txt'), 'non servire');
+  const ist = (await admin('/api/istanza')).j;
+  assert.equal(ist.modelloReferto, '/modello-referto/', 'la piattaforma sa che il modello è sul server');
+  const m = await admin('/modello-referto/Qwen3-4B-q4f16_1-MLC/resolve/main/mlc-chat-config.json');
+  assert.equal(m.stato, 200); assert.equal(JSON.parse(m.buf.toString()).model_type, 'qwen3');
+  assert.equal((await admin('/lib/eta-ossea/eta-ossea.json')).stato, 200);
+  for (const u of ['/modello-referto/../segreto.txt', '/modello-referto/%2e%2e/segreto.txt', '/lib/eta-ossea/..%2f..%2fsegreto.txt'])
+    assert.notEqual((await admin(u)).stato, 200, `fuori cartella: ${u}`);
+  fs.rmSync(path.join(DATI, 'modello-referto'), { recursive: true }); fs.rmSync(path.join(DATI, 'eta-ossea'), { recursive: true }); fs.rmSync(path.join(DATI, 'segreto.txt'));
 });
 
 test('backup del database in JSON compresso', async () => {
