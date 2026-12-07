@@ -1,0 +1,252 @@
+{
+ "id": "caso-scr2-008",
+ "visibile": true,
+ "titolo": "Secondo livello: donna di 74 anni richiamata dallo screening",
+ "anamnesi": "Donna di 74 anni richiamata dal programma di screening per un reperto della mammella sinistra (primo livello positivo). Mammelle eterogeneamente dense (ACR C). Esami del secondo livello: la mammografia del primo livello, le proiezioni aggiuntive (L CC ingrandimento (fattore 1,8), L ML ingrandimento (fattore 1,8)), la tomosintesi della mammella sinistra (CC e MLO, più la CC con compressione mirata, strati di 2 mm) e la RM con mezzo di contrasto. L'ecografia mirata non ha immagini nei dati pubblici: si decide se farla.",
+ "domanda": "Approfondimento di secondo livello: che cosa mostrano tomosintesi e RM, serve l'ecografia mirata, quale categoria BI-RADS, quale condotta e con quale guida si fa la biopsia?",
+ "opzioni": [
+  {
+   "testo": "La tomosintesi conferma un reperto reale nella mammella sinistra, a ore 2: distorsione architetturale di circa 1,2 cm",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il reperto si ritrova negli strati della tomosintesi (CC e MLO): non è sovrapposizione di tessuto. Nello studio: distorsione architetturale, 1,2 cm, BI-RADS 4."
+  },
+  {
+   "testo": "Il reperto non si conferma: era sovrapposizione di tessuto, ritorno allo screening",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Negli strati della tomosintesi il reperto resta: non si scompone come farebbe una sovrapposizione."
+  },
+  {
+   "testo": "Il reperto è nella mammella destra",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il reperto richiamato è nella mammella sinistra."
+  },
+  {
+   "testo": "Sì: ecografia mirata sulla sede del reperto, per caratterizzarlo e, se serve, guidare la biopsia",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Per una distorsione l'ecografia mirata cerca un corrispettivo (una massa o un'area ipoecogena): se c'è, la biopsia si fa sotto guida ecografica; se non c'è, con la stereotassi o la tomosintesi. Nello studio l'ecografia mirata non è registrata. Le immagini ecografiche di questa donna non sono nei dati pubblici."
+  },
+  {
+   "testo": "No: per microcalcificazioni l'ecografia di solito non aggiunge informazioni; si decide su mammografia e tomosintesi (controllo o biopsia stereotassica)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Qui il reperto non è (solo) di calcificazioni: l'ecografia mirata serve."
+  },
+  {
+   "testo": "Massa con enhancement nella sede del reperto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Nella sede del reperto la RM non mostra una massa che si impregna (RM BI-RADS 1)."
+  },
+  {
+   "testo": "Enhancement non massa esteso nella stessa mammella",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Nessuna area di enhancement non massa da segnalare."
+  },
+  {
+   "testo": "Seconda lesione sospetta nella stessa mammella",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Nessuna seconda lesione sospetta."
+  },
+  {
+   "testo": "Nessun enhancement sospetto",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "RM BI-RADS 1: nessun enhancement sospetto."
+  },
+  {
+   "testo": "BI-RADS 2: benigno",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 3,
+   "nota": ""
+  },
+  {
+   "testo": "BI-RADS 3: probabilmente benigno (≤ 2% di malignità)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 3,
+   "nota": ""
+  },
+  {
+   "testo": "BI-RADS 4: sospetto (> 2% e < 95%)",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 3,
+   "nota": "Nello studio il reperto è stato classificato BI-RADS 4 dopo gli approfondimenti."
+  },
+  {
+   "testo": "BI-RADS 5: altamente suggestivo di malignità (≥ 95%)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 3,
+   "nota": ""
+  },
+  {
+   "testo": "Agobiopsia percutanea (biopsia con ago): la guida è nella domanda successiva",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 4,
+   "nota": "Nello studio è stata eseguita la biopsia."
+  },
+  {
+   "testo": "Controllo ravvicinato a 6 mesi (BI-RADS 3)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 4,
+   "nota": "Per un BI-RADS 4-5 serve la diagnosi istologica."
+  },
+  {
+   "testo": "Ritorno al programma di screening: nuovo invito tra 2 anni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 4,
+   "nota": "Per un BI-RADS 4-5 serve la diagnosi istologica."
+  },
+  {
+   "testo": "Ecografica: il reperto si ritrova all'ecografia mirata (biopsia con ago tranciante)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 5,
+   "nota": "Il reperto non si è ritrovato o non è stato cercato all'ecografia: la guida ecografica non era la via."
+  },
+  {
+   "testo": "Stereotassica o guidata dalla tomosintesi, di solito vacuum-assistita: il reperto si vede solo in mammografia o tomosintesi",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 5,
+   "nota": "Nello studio la biopsia è stata fatta con questa guida. È la guida delle microcalcificazioni e delle distorsioni che l'ecografia non ritrova; con le calcificazioni si fa la radiografia dei frustoli per vedere che le calcificazioni siano state prese."
+  },
+  {
+   "testo": "Guidata dalla RM: il reperto si vede solo in RM",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 5,
+   "nota": "Il reperto si vede in mammografia, in tomosintesi o in ecografia: la guida RM, più lunga e costosa, non serve."
+  },
+  {
+   "testo": "Nessuna: ora la biopsia non è indicata",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 5,
+   "nota": "Per un BI-RADS 4-5 serve la biopsia."
+  },
+  {
+   "testo": "Asportazione chirurgica della sede, dopo localizzazione: l'ADH alla biopsia con ago può accompagnarsi a un carcinoma non campionato",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 6,
+   "nota": "Nello studio è stata raccomandata la biopsia chirurgica (la paziente non si è presentata). L'ADH è una lesione ad alto rischio (B3): all'intervento si trova un carcinoma in situ o invasivo in una parte non piccola dei casi (circa 1 su 5 nelle casistiche, meno dopo biopsia vacuum-assistita ampia). In casi selezionati, con il reperto asportato del tutto, alcune linee guida accettano la sorveglianza: si decide nel gruppo multidisciplinare."
+  },
+  {
+   "testo": "Ritorno al programma di screening: la biopsia non ha trovato un tumore",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 6,
+   "nota": "L'ADH non chiude l'approfondimento: è una lesione ad alto rischio che può accompagnarsi a un carcinoma."
+  },
+  {
+   "testo": "Controllo con mammografia a 6 mesi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 6,
+   "nota": "Il controllo ravvicinato è per i BI-RADS 3; per un'ADH alla biopsia la condotta abituale è l'asportazione."
+  },
+  {
+   "testo": "Mastectomia",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 6,
+   "nota": "Eccessiva: l'ADH non è un carcinoma; si asporta solo la sede del reperto."
+  }
+ ],
+ "spiegazione": "Secondo livello di una donna richiamata dallo screening per un reperto della mammella sinistra. Il percorso: mammografia con proiezioni aggiuntive e tomosintesi per confermare e localizzare il reperto, ecografia mirata per caratterizzarlo, RM con mezzo di contrasto nei casi dubbi o per valutare l'estensione, biopsia percutanea se resta sospetto (BI-RADS 4-5).\nQui la tomosintesi conferma una distorsione architetturale di circa 1,2 cm, a ore 2, BI-RADS 4. La RM non mostra enhancement (BI-RADS 1): una RM negativa non annulla una distorsione BI-RADS 4 in tomosintesi, che va comunque biopsiata. \nEsito: Biopsia stereotassica: iperplasia duttale atipica (ADH), lesione ad alto rischio. È stata raccomandata l'asportazione chirurgica, ma la paziente non si è presentata. Nessun tumore nei 12 mesi successivi (controllo con tomosintesi e RM a un anno). Un secondo piccolo reperto di 0,4 cm nella stessa mammella si è risolto.\nUn esito benigno concordante con l'imaging chiude l'approfondimento: la donna torna al programma di screening; un risultato discordante (imaging sospetto, istologia benigna) si ripete o si asporta.",
+ "aggiornato": "2026-12-07 13:00",
+ "titolo_interno": "Secondo livello screening: reperto benigno della mammella sinistra (EA1141 EA1141-2840098)",
+ "distretto": "Mammella",
+ "quesito": "secondo livello di screening mammografico",
+ "modalita": "Mammografia",
+ "difficolta": "Avanzato",
+ "sezioni": [
+  {
+   "nome": "Tomosintesi",
+   "domanda": "Che cosa mostra la tomosintesi?",
+   "singola": true
+  },
+  {
+   "nome": "Ecografia mirata",
+   "domanda": "Faresti l'ecografia mirata?",
+   "singola": true
+  },
+  {
+   "nome": "RM con mdc",
+   "domanda": "Che cosa mostra la RM con mezzo di contrasto? (più risposte possibili)"
+  },
+  {
+   "nome": "BI-RADS",
+   "domanda": "Categoria BI-RADS v2025 dopo gli approfondimenti",
+   "singola": true
+  },
+  {
+   "nome": "Condotta",
+   "domanda": "Che cosa fai?",
+   "singola": true
+  },
+  {
+   "nome": "Guida della biopsia",
+   "domanda": "Se fai la biopsia: con quale guida? (più risposte possibili; se non la fai, «Nessuna»)"
+  },
+  {
+   "nome": "Dopo la biopsia",
+   "domanda": "La biopsia stereotassica dà iperplasia duttale atipica (ADH). Che cosa fai?",
+   "singola": true
+  }
+ ],
+ "regola": "Al secondo livello si risponde alla domanda del richiamo: il reperto c'è? Che cos'è? Tomosintesi ed ecografia confermano e caratterizzano, la RM serve nei casi dubbi o per l'estensione, la biopsia decide i BI-RADS 4-5, con la guida che mostra meglio il reperto (ecografia per le masse, stereotassi o tomosintesi per calcificazioni e distorsioni, RM per i reperti visti solo in RM).",
+ "esito_clinico": {
+  "tipo": "istologia",
+  "testo": "Biopsia stereotassica: iperplasia duttale atipica (ADH), lesione ad alto rischio. È stata raccomandata l'asportazione chirurgica, ma la paziente non si è presentata. Nessun tumore nei 12 mesi successivi (controllo con tomosintesi e RM a un anno). Un secondo piccolo reperto di 0,4 cm nella stessa mammella si è risolto."
+ },
+ "screening": {
+  "livello": 2,
+  "primo": "caso-scr-070",
+  "mammelle": [
+   "dx",
+   "sn"
+  ],
+  "fonte": "EA1141 EA1141-2840098"
+ },
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "EA1141 (ECOG-ACRIN, screening di donne con mammelle dense)",
+  "doi": "10.7937/2BAS-HR33",
+  "url": "https://www.cancerimagingarchive.net/collection/ea1141/",
+  "soggetto": "EA1141-2840098",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Comstock C.E., Gatsonis C., Newstead G.M. et al. (2020). Comparison of abbreviated breast MRI vs digital breast tomosynthesis for breast cancer detection among women with dense breasts undergoing screening. JAMA 323(8):746-756. Dati: ECOG-ACRIN EA1141, The Cancer Imaging Archive, doi:10.7937/2BAS-HR33, CC BY 4.0."
+ },
+ "serie_iniziale": 8,
+ "vista": {
+  "serie": 8,
+  "idx": 20,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0
+ },
+ "nota_docente": "Caso creato da Claude il 7/12/2026: secondo livello della donna del caso caso-scr-070. NON ancora rivisto da un medico. Dati EA1141 EA1141-2840098 (tabelle dello studio): reperto mammella sinistra, ore 2, 1.2 cm, BI-RADS 4 alla tomosintesi; RM BI-RADS 1; ecografia mirata non registrata; esito: Biopsia stereotassica: iperplasia duttale atipica (ADH), lesione ad alto rischio. È stata raccomandata l'asportazione chirurgica, ma la paziente non si è presentata. Nessun tumore nei 12 mesi successivi (controllo con tomosintesi e RM a un anno). Un secondo piccolo reperto di 0,4 cm nella stessa mammella si è risolto. Serie: RCC mammografia 2D (primo livello); LCC mammografia 2D (primo livello); RMLO mammografia 2D (primo livello); LMLO mammografia 2D (primo livello); L CC ingrandimento (fattore 1,8) (esame diagnostico); L ML ingrandimento (fattore 1,8) (esame diagnostico); L CC TOMO tomosintesi (strati 2 mm); L MLO TOMO tomosintesi (strati 2 mm); L CC TOMO tomosintesi con compressione mirata (strati 2 mm); RM · AX STIR; RM · AX T1 3D FS 1 PRE + 1 POST · pre-contrasto; RM · AX T1 3D FS 1 PRE + 1 POST · post-contrasto; RM · AX T1 3D FS 1 PRE + 1 POST_SUB. DA CONTROLLARE: sede del reperto negli strati della tomosintesi e nella RM (non segnata), tipo di reperto RM. Guida della biopsia dai codici dello studio senza dizionario (1 ecografica, 2 stereotassica, 5 RM: ricostruiti dai dati, da confermare); istotipo e recettori non usati."
+}

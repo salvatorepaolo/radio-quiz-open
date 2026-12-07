@@ -462,7 +462,8 @@
       "caso-scr-066",
       "caso-scr-067",
       "caso-scr-068",
-      "caso-scr-069"
+      "caso-scr-069",
+      "caso-scr-070"
      ]
     },
     {
@@ -476,7 +477,8 @@
       "caso-scr2-004",
       "caso-scr2-005",
       "caso-scr2-006",
-      "caso-scr2-007"
+      "caso-scr2-007",
+      "caso-scr2-008"
      ]
     },
     {
@@ -664,6 +666,17 @@
      "casi": [
       "caso-tcia-176",
       "caso-tcia-196"
+     ]
+    },
+    {
+     "id": "bambino-crescita",
+     "nome": "Bambino di bassa statura o con crescita anomala: l'età ossea",
+     "anno": 2,
+     "casi": [
+      "caso-tcia-212",
+      "caso-tcia-213",
+      "caso-tcia-214",
+      "caso-tcia-215"
      ]
     },
     {

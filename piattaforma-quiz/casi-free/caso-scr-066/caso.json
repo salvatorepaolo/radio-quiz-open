@@ -1,14 +1,14 @@
 {
  "id": "caso-scr-066",
  "visibile": true,
- "aggiornato": "2026-12-07 06:27",
+ "aggiornato": "2026-12-07 13:00",
  "titolo": "Screening: donna di 47 anni",
  "titolo_interno": "Screening: reperto della mammella sinistra richiamato, poi benigno (EA1141 EA1141-5219826), con secondo livello",
  "distretto": "Mammella",
  "quesito": "screening mammografico",
  "modalita": "Mammografia",
  "difficolta": "Intermedio",
- "anamnesi": "Donna di 47 anni invitata al programma di screening mammografico. Mammografia bilaterale in 4 proiezioni (RCC, LCC, RMLO, LMLO). Nessun esame precedente per il confronto.",
+ "anamnesi": "Donna di 47 anni invitata al programma di screening mammografico. Mammografia bilaterale in 4 proiezioni (RCC, LCC, RMLO, LMLO). Nessun esame precedente per il confronto.\nPregresse procedure su entrambe le mammelle: nelle immagini ci sono clip metalliche di biopsie precedenti e marcatori cutanei lineari sulle cicatrici. I dati pubblici non dicono quando né con quale esito.",
  "domanda": "Lettura di primo livello: positivo, negativo o incerto? Se non è negativo, indica la mammella e il tipo di reperto.",
  "sezioni": [
   {

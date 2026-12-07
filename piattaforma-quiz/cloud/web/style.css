@@ -3126,6 +3126,7 @@ body.azienda .home-foto{display:none!important}   /* 5/12: on premise e aziende:
 /* 5/12: strumenti clinici (strumenti-clinici.js) */
 .clin-pannello{width:min(380px,92vw);max-height:78vh;overflow:auto}
 .clin-pannello .clin-corpo>*{margin:.35rem 0}
+.clin-req ul{margin:.3rem 0 0;padding-left:1.1rem}.clin-req li{margin:.25rem 0}.clin-req summary{cursor:pointer}.clin-req .ok{color:var(--ok,#3fb950)}.clin-req .no{color:var(--warn);font-weight:600}
 .clin-scelte{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
 .clin-scelte button{padding:.15rem .5rem;font-size:.82rem}
 .clin-scelte button.on{background:var(--accento,#2563eb);color:#fff}

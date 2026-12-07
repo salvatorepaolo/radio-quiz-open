@@ -1,0 +1,126 @@
+{
+ "id": "caso-tcia-214",
+ "visibile": true,
+ "distretto": "Muscolo-scheletrico",
+ "modalita": "RX",
+ "difficolta": "Intermedio",
+ "titolo": "RX mano sinistra per età ossea: bambina di 11 anni alta per l'età",
+ "titolo_interno": "Età ossea avanzata (circa 14 anni a 11 anni) in bambina con pubertà iniziata a 7 anni (RSNA Bone Age, validazione 6221)",
+ "quesito": "bambina alta con sviluppo puberale precoce: età ossea?",
+ "anamnesi": "Bambina di 11 anni, alta per l'età (sopra il 97° centile). Il seno ha iniziato a svilupparsi a 7 anni e il ciclo mestruale è comparso da 6 mesi. Non è mai stata visitata da un endocrinologo. Radiografia della mano e del polso sinistri in proiezione PA per l'età ossea.",
+ "domanda": "Stima l'età ossea, confrontala con l'età anagrafica e indica che cosa fare.",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Quanti anni ha lo scheletro? (anche più di una risposta)"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione e che cosa fai?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Età ossea di circa 14 anni (tra 13 anni e 6 mesi e 14 anni e 6 mesi): avanzata di circa 3 anni rispetto all'età anagrafica",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Età ossea di riferimento della collezione: 168 mesi (14 anni). A questa età una deviazione standard è circa 11 mesi: 36 mesi di anticipo sono più di 3 deviazioni standard."
+  },
+  {
+   "testo": "Sesamoide dell'articolazione metacarpo-falangea del pollice presente",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il sesamoide del pollice compare all'inizio della pubertà (nelle bambine verso gli 11 anni): qui c'è."
+  },
+  {
+   "testo": "Epifisi delle falangi larghe quanto le metafisi o che le coprono, con cartilagini sottili e in parte in via di fusione; cartilagine del radio ancora aperta",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Lo scheletro è vicino alla maturità: resta poca crescita."
+  },
+  {
+   "testo": "Età ossea in linea con l'età anagrafica (11 anni)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "A 11 anni le cartilagini delle falangi sono ancora ampie e le epifisi non coprono le metafisi."
+  },
+  {
+   "testo": "Età ossea ritardata",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Lo scheletro è più vecchio, non più giovane, dell'età anagrafica."
+  },
+  {
+   "testo": "Età ossea avanzata in una bambina con sviluppo del seno iniziato a 7 anni: pubertà precoce non trattata. Le cartilagini sono già vicine alla chiusura, quindi la statura finale rischia di essere più bassa di quella attesa anche se oggi è alta. Invio all'endocrinologo pediatra (LH, FSH, estradiolo, ecografia pelvica ed eventuale RM dell'encefalo)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Lo sviluppo del seno prima degli 8 anni è pubertà precoce. Gli estrogeni accelerano la maturazione dello scheletro più della crescita: chi è alto da bambino può diventare un adulto basso."
+  },
+  {
+   "testo": "Età ossea normale: è solo una bambina alta, nessun esame",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "L'età ossea è avanzata di circa 3 anni e la pubertà è iniziata a 7 anni: va valutata."
+  },
+  {
+   "testo": "Età ossea avanzata: potenziale di crescita molto alto, da adulta sarà sopra il 97° centile",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "È il contrario: con l'età ossea avanzata resta meno crescita."
+  },
+  {
+   "testo": "Età ossea ritardata: ritardo costituzionale",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "L'età ossea è avanzata."
+  }
+ ],
+ "spiegazione": "L'età ossea avanzata si vede nella pubertà precoce, nell'obesità, nell'ipertiroidismo e nell'eccesso di androgeni. Come si legge: si confronta la radiografia della mano e del polso sinistri con le tavole di riferimento dello stesso sesso (atlante di Greulich e Pyle) guardando le ossa del carpo, le epifisi di radio, ulna, metacarpi e falangi e quanto sono chiuse le cartilagini di accrescimento; si sceglie la tavola più simile. Poi si confronta con l'età anagrafica: una deviazione standard è circa 9-13 mesi a seconda di età e sesso, e una differenza oltre 2 deviazioni standard è da considerare anomala. Nel visualizzatore lo strumento Età ossea (EO) mostra un atlante di confronto e, sul sito gratuito, una stima automatica con una rete neurale (errore medio circa 7 mesi): è un aiuto, la lettura resta tua. Qui lo scheletro dimostra circa 14 anni a 11 anni, con il sesamoide del pollice presente e le cartilagini vicine alla chiusura. Con una pubertà iniziata a 7 anni il quadro è quello della pubertà precoce non trattata: oggi la bambina è alta, ma resta poca crescita.",
+ "regola": "Età ossea avanzata = meno crescita residua: un bambino alto oggi può diventare un adulto basso.",
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "disposizione": [
+  0
+ ],
+ "vista": {
+  "serie": 0,
+  "idx": 0,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Mano e polso sinistri PA: confronta carpo, epifisi e cartilagini di accrescimento con l'atlante (strumento Età ossea)"
+ },
+ "comunicazione": {
+  "livello": "nessuna",
+  "accettabili": [
+   "differita"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [],
+  "motivo": "Esame programmato: basta il referto al pediatra o all'endocrinologo che l'ha chiesto."
+ },
+ "fonte": {
+  "archivio": "RSNA (Radiological Society of North America), non TCIA",
+  "collezione": "RSNA Pediatric Bone Age Challenge 2017 (validation set)",
+  "soggetto": "immagine 6221 (età ossea di riferimento della collezione: 168 mesi)",
+  "licenza": "Uso non commerciale per ricerca e didattica (termini RSNA)",
+  "licenza_url": "https://www.rsna.org/rsnai/ai-image-challenge/rsna-pediatric-bone-age-challenge-2017",
+  "url": "https://www.rsna.org/rsnai/ai-image-challenge/rsna-pediatric-bone-age-challenge-2017",
+  "doi": "10.1148/radiol.2018180736",
+  "citazione": "Halabi S.S., Prevedello L.M., Kalpathy-Cramer J., et al. (2019). The RSNA Pediatric Bone Age Machine Learning Challenge. Radiology 290(2):498-503. doi:10.1148/radiol.2018180736",
+  "nota": "Immagine convertita da PNG in DICOM da radio-quiz.it: non è un DICOM originale. Nessuna modifica dei pixel. L'età ossea di riferimento è quella fornita dalla collezione (metodo di Greulich e Pyle); età anagrafica e storia clinica sono uno scenario didattico."
+ },
+ "nota_docente": "Caso creato da Claude il 7/12/2026 per lo strumento Età ossea. Immagine RSNA Pediatric Bone Age, validation set, n. 6221: sesso F, età ossea di riferimento della collezione 168 mesi. Età anagrafica (132 mesi) e storia clinica inventate (scenario didattico) per avere una differenza netta. Stima della rete di radio-quiz su questa immagine: 167 mesi; l'immagine non è stata usata per addestrarla. Da confermare dal revisore."
+}

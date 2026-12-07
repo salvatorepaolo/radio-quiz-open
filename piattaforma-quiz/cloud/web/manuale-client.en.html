@@ -52,6 +52,7 @@ td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bord);vertic
   <a href="#mpr">MPR and 3D</a>
   <a href="#confronto">Comparing exams</a>
   <a href="#noduli">AI lung nodules</a>
+  <a href="#perfusione">CT perfusion</a>
   <a href="#chiave">Key images</a>
   <a href="#referto">Report</a>
   <a href="#esporta">Export</a>
@@ -145,6 +146,16 @@ td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bord);vertic
   <section id="noduli"><h2><span>🫁</span>AI lung nodules (optional)</h2>
     <p>In <b>⚙ Viewer settings</b> (home page) turn on “AI lung nodules” and press <b>⬇ Download the model</b>: about 50 MB, only once; afterwards it also works offline. The model is open source (MONAI lung_nodule_ct_detection, Apache-2.0) and runs on this computer: the images never leave it.</p>
     <p>When you open a thin-slice (up to 2.5 mm) axial chest CT the analysis starts by itself; otherwise 🫁 on the toolbar → “Find nodules”. It takes about 2 to 8 minutes depending on the computer, and meanwhile you can read the exam. Nodules appear as orange circles with number, diameter and Lung-RADS; the 🫁 panel lists them (long and short axis, type, side, Lung-RADS v2022 as a baseline exam) with “go”. It is a second read for training: it can be wrong and does not find everything. “🗑 Delete the model” frees the space.</p>
+  </section>
+
+  <section id="perfusione"><h2><span>🧠</span>Brain CT perfusion</h2>
+    <p>Open the perfusion series, then the <b>More measurements</b> menu → <b>Pf</b> (CT perfusion). The panel shows the CBF, CBV, MTT and Tmax (or delay) maps, the summary with core (red) and penumbra (green), the volumes and the mismatch. You can choose between <b>Deconvolution</b> and <b>🤖 Neural network</b> (a U-Net trained on the UniToBrain dataset, CC BY 4.0, method of Gava et al. 2023; thresholds of Lin et al. 2016: hypoperfusion = delay ≥ 3 s, core = CBF ≤ 30% of healthy tissue). The network (about 8 MB) is downloaded the first time you use it; afterwards it also works offline and the images never leave the computer.</p>
+    <div class="avviso"><i>!</i><div><b>What the exam needs</b><ul>
+      <li>A brain perfusion CT with the same number of images at every position: at least 8 time points.</li>
+      <li>The images must carry the acquisition time. Without it, the tool assumes 1 second between time points and tells you so.</li>
+      <li>For the network, the ideal is acquisitions similar to those it was trained on, about 89 images in 45 seconds. With other protocols it interpolates the time points and the maps are less reliable.</li>
+    </ul>The panel repeats these points in the “What the exam needs” box and marks with ✓ or ⚠ whether the open exam meets them.</div></div>
+    <p class="nota">Absolute values are indicative: what matters is the comparison between hemispheres and the volumes. Teaching tool, not for clinical decisions.</p>
   </section>
 
   <section id="chiave"><h2><span>📸</span>Key images</h2>

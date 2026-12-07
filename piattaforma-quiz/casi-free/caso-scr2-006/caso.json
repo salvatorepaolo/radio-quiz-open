@@ -3,7 +3,7 @@
  "visibile": true,
  "titolo": "Secondo livello: donna di 41 anni richiamata dallo screening",
  "anamnesi": "Donna di 41 anni richiamata dal programma di screening per un reperto della mammella sinistra (primo livello positivo). Mammelle eterogeneamente dense (ACR C). Esami del secondo livello: la mammografia del primo livello, le proiezioni aggiuntive (L ML), la tomosintesi della mammella sinistra (CC e MLO, strati di 2 mm) e la RM con mezzo di contrasto. L'ecografia mirata non ha immagini nei dati pubblici: si decide se farla.",
- "domanda": "Approfondimento di secondo livello: che cosa mostrano tomosintesi e RM, serve l'ecografia mirata, quale categoria BI-RADS e quale condotta?",
+ "domanda": "Approfondimento di secondo livello: che cosa mostrano tomosintesi e RM, serve l'ecografia mirata, quale categoria BI-RADS, quale condotta e con quale guida si fa la biopsia?",
  "opzioni": [
   {
    "testo": "La tomosintesi conferma un reperto reale nella mammella sinistra: massa di circa 0,6 cm",
@@ -97,7 +97,7 @@
    "nota": ""
   },
   {
-   "testo": "Agobiopsia percutanea, sotto la guida (ecografica, stereotassica o RM) che mostra meglio il reperto",
+   "testo": "Agobiopsia percutanea (biopsia con ago): la guida è nella domanda successiva",
    "corretta": false,
    "tipo": "distrattore",
    "sezione": 4,
@@ -116,10 +116,38 @@
    "tipo": "distrattore",
    "sezione": 4,
    "nota": "Per un BI-RADS 3 la condotta è il controllo ravvicinato, non la biopsia."
+  },
+  {
+   "testo": "Ecografica: il reperto si ritrova all'ecografia mirata (biopsia con ago tranciante)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 5,
+   "nota": "Qui la biopsia non è indicata ora. Nello studio è stata comunque fatta sotto guida ecografica."
+  },
+  {
+   "testo": "Stereotassica o guidata dalla tomosintesi, di solito vacuum-assistita: il reperto si vede solo in mammografia o tomosintesi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 5,
+   "nota": "Qui la biopsia non è indicata ora."
+  },
+  {
+   "testo": "Guidata dalla RM: il reperto si vede solo in RM",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 5,
+   "nota": "Qui la biopsia non è indicata ora."
+  },
+  {
+   "testo": "Nessuna: ora la biopsia non è indicata",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 5,
+   "nota": "BI-RADS 3: controllo ravvicinato, non biopsia. Nello studio la biopsia è stata comunque fatta (guida ecografica, esito benigno)."
   }
  ],
  "spiegazione": "Secondo livello di una donna richiamata dallo screening per un reperto della mammella sinistra. Il percorso: mammografia con proiezioni aggiuntive e tomosintesi per confermare e localizzare il reperto, ecografia mirata per caratterizzarlo, RM con mezzo di contrasto nei casi dubbi o per valutare l'estensione, biopsia percutanea se resta sospetto (BI-RADS 4-5).\nQui la tomosintesi conferma una massa di circa 0,6 cm, BI-RADS 3. La RM non mostra enhancement sospetti (BI-RADS 2). \nEsito: Reperto classificato BI-RADS 3 (probabilmente benigno); nello studio è stata comunque eseguita una biopsia percutanea: lesione benigna. Nessun tumore nei 12 mesi successivi.\nUn esito benigno concordante con l'imaging chiude l'approfondimento: la donna torna al programma di screening; un risultato discordante (imaging sospetto, istologia benigna) si ripete o si asporta.",
- "aggiornato": "2026-12-07 06:28",
+ "aggiornato": "2026-12-07 13:00",
  "titolo_interno": "Secondo livello screening: reperto benigno della mammella sinistra (EA1141 EA1141-3740749)",
  "distretto": "Mammella",
  "quesito": "secondo livello di screening mammografico",
@@ -149,9 +177,13 @@
    "nome": "Condotta",
    "domanda": "Che cosa fai?",
    "singola": true
+  },
+  {
+   "nome": "Guida della biopsia",
+   "domanda": "Se fai la biopsia: con quale guida? (più risposte possibili; se non la fai, «Nessuna»)"
   }
  ],
- "regola": "Al secondo livello si risponde alla domanda del richiamo: il reperto c'è? Che cos'è? Tomosintesi ed ecografia confermano e caratterizzano, la RM serve nei casi dubbi o per l'estensione, la biopsia decide i BI-RADS 4-5.",
+ "regola": "Al secondo livello si risponde alla domanda del richiamo: il reperto c'è? Che cos'è? Tomosintesi ed ecografia confermano e caratterizzano, la RM serve nei casi dubbi o per l'estensione, la biopsia decide i BI-RADS 4-5, con la guida che mostra meglio il reperto (ecografia per le masse, stereotassi o tomosintesi per calcificazioni e distorsioni, RM per i reperti visti solo in RM).",
  "esito_clinico": {
   "tipo": "istologia",
   "testo": "Reperto classificato BI-RADS 3 (probabilmente benigno); nello studio è stata comunque eseguita una biopsia percutanea: lesione benigna. Nessun tumore nei 12 mesi successivi."
@@ -183,5 +215,5 @@
   "panX": 0,
   "panY": 0
  },
- "nota_docente": "Caso creato da Claude il 7/12/2026: secondo livello della donna del caso caso-scr-068. NON ancora rivisto da un medico. Dati EA1141 EA1141-3740749 (tabelle dello studio): reperto mammella sinistra, 0.6 cm, BI-RADS 3 alla tomosintesi; RM BI-RADS 2; ecografia mirata eseguita; esito: Reperto classificato BI-RADS 3 (probabilmente benigno); nello studio è stata comunque eseguita una biopsia percutanea: lesione benigna. Nessun tumore nei 12 mesi successivi. Serie: RCC mammografia 2D (primo livello); LCC mammografia 2D (primo livello); RMLO mammografia 2D (primo livello); LMLO mammografia 2D (primo livello); L ML proiezione aggiuntiva (esame diagnostico); L ML TOMO tomosintesi (strati 2 mm); L MLO TOMO tomosintesi (strati 2 mm); L CC TOMO tomosintesi (strati 2 mm); RM · AX T2 FatSat SPAIR; RM · DYN FS 1 PRE 1 POST · pre-contrasto; RM · DYN FS 1 PRE 1 POST · post-contrasto. DA CONTROLLARE: sede del reperto negli strati della tomosintesi e nella RM (non segnata), tipo di reperto RM. Codici senza dizionario non usati (guida della biopsia, istotipo, recettori)."
+ "nota_docente": "Caso creato da Claude il 7/12/2026: secondo livello della donna del caso caso-scr-068. NON ancora rivisto da un medico. Dati EA1141 EA1141-3740749 (tabelle dello studio): reperto mammella sinistra, 0.6 cm, BI-RADS 3 alla tomosintesi; RM BI-RADS 2; ecografia mirata eseguita; esito: Reperto classificato BI-RADS 3 (probabilmente benigno); nello studio è stata comunque eseguita una biopsia percutanea: lesione benigna. Nessun tumore nei 12 mesi successivi. Serie: RCC mammografia 2D (primo livello); LCC mammografia 2D (primo livello); RMLO mammografia 2D (primo livello); LMLO mammografia 2D (primo livello); L ML proiezione aggiuntiva (esame diagnostico); L ML TOMO tomosintesi (strati 2 mm); L MLO TOMO tomosintesi (strati 2 mm); L CC TOMO tomosintesi (strati 2 mm); RM · AX T2 FatSat SPAIR; RM · DYN FS 1 PRE 1 POST · pre-contrasto; RM · DYN FS 1 PRE 1 POST · post-contrasto. DA CONTROLLARE: sede del reperto negli strati della tomosintesi e nella RM (non segnata), tipo di reperto RM. Guida della biopsia dai codici dello studio senza dizionario (1 ecografica, 2 stereotassica, 5 RM: ricostruiti dai dati, da confermare); istotipo e recettori non usati. [revisione Claude 7/12] Aggiunta la sottrazione RM. Nella mammella DESTRA (controlaterale) c'è un enhancement asimmetrico a grappoli nei quadranti centrali: lo studio ha dato BI-RADS 2 e nessun tumore a 12 mesi, quindi è verosimilmente enhancement di fondo asimmetrico, ma un lettore attento lo noterà. La risposta «nessun enhancement sospetto» riguarda la mammella del richiamo: il medico decida se dirlo nella domanda o nella spiegazione."
 }

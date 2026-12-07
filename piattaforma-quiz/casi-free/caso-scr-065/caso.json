@@ -1,14 +1,14 @@
 {
  "id": "caso-scr-065",
  "visibile": true,
- "aggiornato": "2026-12-07 06:27",
+ "aggiornato": "2026-12-07 12:59",
  "titolo": "Screening: donna di 58 anni",
  "titolo_interno": "Screening: reperto della mammella destra richiamato, poi benigno (EA1141 EA1141-6211414), con secondo livello",
  "distretto": "Mammella",
  "quesito": "screening mammografico",
  "modalita": "Mammografia",
  "difficolta": "Intermedio",
- "anamnesi": "Donna di 58 anni invitata al programma di screening mammografico. Mammografia bilaterale in 4 proiezioni (RCC, LCC, RMLO, LMLO). Nessun esame precedente per il confronto.",
+ "anamnesi": "Donna di 58 anni invitata al programma di screening mammografico. Mammografia bilaterale in 4 proiezioni (RCC, LCC, RMLO, LMLO). Nessun esame precedente per il confronto.\nNelle MLO ci sono marcatori cutanei ad anello in entrambe le mammelle (nei o lesioni cutanee): non sono reperti.",
  "domanda": "Lettura di primo livello: positivo, negativo o incerto? Se non è negativo, indica la mammella e il tipo di reperto.",
  "sezioni": [
   {

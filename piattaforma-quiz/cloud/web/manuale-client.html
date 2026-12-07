@@ -52,6 +52,7 @@ td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bord);vertic
   <a href="#mpr">MPR e 3D</a>
   <a href="#confronto">Confronto tra esami</a>
   <a href="#noduli">Noduli polmonari con IA</a>
+  <a href="#perfusione">Perfusione TC</a>
   <a href="#chiave">Immagini chiave</a>
   <a href="#referto">Referto</a>
   <a href="#esporta">Esportare</a>
@@ -145,6 +146,16 @@ td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bord);vertic
   <section id="noduli"><h2><span>🫁</span>Noduli polmonari con IA (facoltativo)</h2>
     <p>In <b>⚙ Impostazioni del visualizzatore</b> (pagina iniziale) accendi «Noduli polmonari con IA» e premi <b>⬇ Scarica il modello</b>: circa 50 MB, una volta sola; poi funziona anche senza rete. Il modello è open source (MONAI lung_nodule_ct_detection, Apache-2.0) e gira su questo computer: le immagini non escono.</p>
     <p>Aprendo una TC assiale del torace a strato sottile (fino a 2,5 mm) l'analisi parte da sola; altrimenti 🫁 sulla barra → «Cerca i noduli». Richiede da 2 a 8 minuti circa, secondo il computer, e intanto puoi leggere l'esame. I noduli compaiono come cerchi arancioni con numero, diametro e Lung-RADS; il pannello 🫁 li elenca (asse lungo e corto, tipo, lato, Lung-RADS v2022 da primo esame) con «vai». È una seconda lettura per la formazione: può sbagliare e non trova tutto. «🗑 Elimina il modello» libera lo spazio.</p>
+  </section>
+
+  <section id="perfusione"><h2><span>🧠</span>Perfusione TC dell'encefalo</h2>
+    <p>Apri la serie della perfusione, poi menù <b>Altre misure</b> → <b>Pf</b> (Perfusione TC). Il pannello mostra le mappe CBF, CBV, MTT e Tmax (o delay), la sintesi con core (rosso) e penombra (verde), i volumi e il mismatch. Puoi scegliere tra <b>Deconvoluzione</b> e <b>🤖 Rete neurale</b> (U-Net addestrata sul dataset UniToBrain, CC BY 4.0, metodo di Gava et al. 2023; soglie di Lin et al. 2016: ipoperfusione = delay ≥ 3 s, core = CBF ≤ 30% del tessuto sano). La rete (circa 8 MB) si scarica la prima volta che la usi; poi funziona anche senza rete e le immagini non escono dal computer.</p>
+    <div class="avviso"><i>!</i><div><b>Cosa serve all'esame</b><ul>
+      <li>Una TC di perfusione dell'encefalo, con lo stesso numero di immagini per ogni posizione: almeno 8 tempi.</li>
+      <li>Le immagini devono avere l'ora di acquisizione. Senza, lo strumento suppone 1 secondo tra un tempo e l'altro e te lo segnala.</li>
+      <li>Per la rete l'ideale sono acquisizioni simili a quelle su cui è stata addestrata, circa 89 immagini in 45 secondi. Con altri protocolli interpola i tempi e le mappe sono meno affidabili.</li>
+    </ul>Il pannello ripete questi punti nel riquadro «Cosa serve all'esame» e indica con ✓ o ⚠ se l'esame aperto li rispetta.</div></div>
+    <p class="nota">I valori assoluti sono indicativi: contano il confronto tra gli emisferi e i volumi. Strumento didattico, non per decisioni cliniche.</p>
   </section>
 
   <section id="chiave"><h2><span>📸</span>Immagini chiave</h2>

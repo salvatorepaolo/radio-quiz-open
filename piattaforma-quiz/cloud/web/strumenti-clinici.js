@@ -102,7 +102,7 @@ export async function apriPerfusione() {
   for (const x of imm) { const c = Math.round(x.pos * 2) / 2; let g = [...strati.keys()].find((y) => Math.abs(y - c) < 0.6); if (g == null) { g = c; strati.set(g, []); } strati.get(g).push(x); }
   const lista = [...strati.entries()].sort((a, b) => a[0] - b[0]).map(([pos, v]) => ({ pos, v }));
   const T = lista.length ? Math.min(...lista.map((x) => x.v.length)) : 0;
-  if (!lista.length || T < 8) { caricamento(null); A.avvisoBreve(`Questa serie non sembra una perfusione: servono almeno 8 tempi per posizione (trovati ${T}).`); return; }
+  if (!lista.length || T < 8) { caricamento(null); A.avvisoBreve(`Questa serie non sembra una perfusione: servono almeno 8 tempi per posizione (trovati ${T}). Cosa serve all\'esame: una TC di perfusione dell\'encefalo con lo stesso numero di immagini per ogni posizione e l\'ora di acquisizione.`); return; }
   const senzaTempo = lista.some((x) => x.v.some((y) => y.t == null));
   for (const x of lista) { x.v.sort((a, b) => (senzaTempo ? a.n - b.n : a.t - b.t) || a.n - b.n); x.v = x.v.slice(0, T); }
   const t0 = senzaTempo ? 0 : Math.min(...lista.map((x) => x.v[0].t));
@@ -161,12 +161,25 @@ function testoPerfusione() {
   const v = CL.perf.r.volumi, rap = Number.isFinite(v.rapporto) ? A.virgola(v.rapporto, 1) : 'non calcolabile (core assente)';
   return `TC perfusione (stima didattica${CL.perf.r.ia ? ', mappe da rete neurale' : ''}): core ischemico ${v1(v.core, 0)} mL (${CL.perf.r.ia ? 'rCBF ≤ 30% con delay ≥ 3 s' : 'rCBF < 30% o CBV < 2 mL/100 g con Tmax > 6 s'}), ipoperfusione (${CL.perf.r.ia ? 'delay ≥ 3 s' : 'Tmax > 6 s'}) ${v1(v.ipoperfusione, 0)} mL, volume di mismatch ${v1(v.mismatch, 0)} mL, rapporto di mismatch ${rap}.`;
 }
+// 7/12/2026: requisiti dell'esame in evidenza, con il controllo sull'esame aperto
+const REQ_PERF = [
+  'Una TC di perfusione dell\'encefalo, con lo stesso numero di immagini per ogni posizione: almeno 8 tempi.',
+  'Le immagini devono avere l\'ora di acquisizione. Senza, lo strumento suppone 1 secondo tra un tempo e l\'altro e te lo segnala.',
+  'Per la rete l\'ideale sono acquisizioni simili a quelle su cui è stata addestrata, circa 89 immagini in 45 secondi. Con altri protocolli interpola i tempi e le mappe sono meno affidabili.'];
+function requisitiPerf(P_) {
+  const g = P_.ingresso, t = g?.strP?.[0]?.tempi || [], T = t.length, durata = T ? t[T - 1] - t[0] : 0, senza = !!g?.avviso;
+  const simile = !senza && T >= 60 && T <= 120 && durata >= 35 && durata <= 60;
+  const ok = [T >= 8, !senza, simile];
+  const esito = [`${T} tempi per posizione`, senza ? 'ora di acquisizione assente' : 'ora di acquisizione presente', senza ? 'durata non nota' : `${T} immagini in ${v1(durata, 0)} s${simile ? '' : ': protocollo diverso, mappe della rete meno affidabili'}`];
+  return `<details class="avviso small clin-req" open><summary><b>Cosa serve all'esame</b>${ok.every(Boolean) ? ' ✓' : ' ⚠'}</summary><ul>${REQ_PERF.map((x, i) => `<li>${x}<br><span class="${ok[i] ? 'ok' : 'no'}">${ok[i] ? '✓' : '⚠'} Questo esame: ${esito[i]}</span></li>`).join('')}</ul></details>`;
+}
 function pannelloPerfusione() {
   CL.aperto = 'perfusione';
   const P_ = CL.perf, r = P_.r, v = r.volumi, dt = r.tempi;
   const aif = r.aif ? Array.from(r.aif, (y, i) => [dt[i], y]) : null, vof = r.vof ? Array.from(r.vof, (y, i) => [dt[i], y]) : null;
   const target = v.core < 70 && Number.isFinite(v.rapporto) && v.rapporto >= 1.8 && v.mismatch >= 15;
   pannello('🧠 Perfusione TC', `${r.avviso ? `<p class="avviso small">${A.esc(r.avviso)}</p>` : ''}
+    ${requisitiPerf(P_)}
     ${P_.iaDisp ? `<div class="clin-scelte" role="group" aria-label="Metodo"><button class="${r.ia ? '' : 'on'}" data-metodo="classico" title="Deconvoluzione con la curva arteriosa (AIF) scelta automaticamente">Deconvoluzione</button><button class="${r.ia ? 'on' : ''}" data-metodo="ia" title="Rete neurale addestrata sulle mappe di riferimento del dataset UniToBrain: non sceglie AIF e VOF">🤖 Rete neurale</button></div>` : ''}
     <div class="clin-scelte">${Object.entries(NOMI_MAPPE).filter(([k]) => k === 'sintesi' || r.mappe[0]?.[k]).map(([k, [n]]) => `<button class="${k === P_.mappa ? 'on' : ''}" data-mappa="${k}">${r.ia && k === 'tmax' ? 'Delay' : n}</button>`).join('')}</div>
     <table class="tab small"><tr><th>Core</th><td><b>${v1(v.core, 0)} mL</b></td><th>${r.ia ? 'Delay ≥ 3 s' : 'Tmax &gt; 6 s'}</th><td><b>${v1(v.ipoperfusione, 0)} mL</b></td></tr>

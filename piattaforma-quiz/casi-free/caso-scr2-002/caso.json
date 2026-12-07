@@ -3,7 +3,7 @@
  "visibile": true,
  "titolo": "Secondo livello: donna di 56 anni richiamata dallo screening",
  "anamnesi": "Donna di 56 anni richiamata dal programma di screening per un reperto della mammella destra (primo livello positivo). Mammelle eterogeneamente dense (ACR C). Esami del secondo livello: la mammografia del primo livello, la tomosintesi della mammella destra (CC e MLO, strati di 2 mm) e la RM con mezzo di contrasto. L'ecografia mirata non ha immagini nei dati pubblici: si decide se farla.",
- "domanda": "Approfondimento di secondo livello: che cosa mostrano tomosintesi e RM, serve l'ecografia mirata, quale categoria BI-RADS e quale condotta?",
+ "domanda": "Approfondimento di secondo livello: che cosa mostrano tomosintesi e RM, serve l'ecografia mirata, quale categoria BI-RADS, quale condotta e con quale guida si fa la biopsia?",
  "opzioni": [
   {
    "testo": "La tomosintesi conferma un reperto reale nella mammella destra, a ore 9: massa di circa 1,6 cm",
@@ -97,7 +97,7 @@
    "nota": "Nello studio il reperto è stato classificato BI-RADS 5 dopo gli approfondimenti."
   },
   {
-   "testo": "Agobiopsia percutanea, sotto la guida (ecografica, stereotassica o RM) che mostra meglio il reperto",
+   "testo": "Agobiopsia percutanea (biopsia con ago): la guida è nella domanda successiva",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 4,
@@ -116,10 +116,38 @@
    "tipo": "distrattore",
    "sezione": 4,
    "nota": "Per un BI-RADS 4-5 serve la diagnosi istologica."
+  },
+  {
+   "testo": "Ecografica: il reperto si ritrova all'ecografia mirata (biopsia con ago tranciante)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 5,
+   "nota": "Nello studio la biopsia è stata fatta con questa guida. Per una massa che si ritrova all'ecografia la guida ecografica è la più semplice: senza radiazioni, in tempo reale, senza compressione."
+  },
+  {
+   "testo": "Stereotassica o guidata dalla tomosintesi, di solito vacuum-assistita: il reperto si vede solo in mammografia o tomosintesi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 5,
+   "nota": "Il reperto si ritrova con l'ecografia o con la RM: la stereotassi non serve."
+  },
+  {
+   "testo": "Guidata dalla RM: il reperto si vede solo in RM",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 5,
+   "nota": "Nello studio la biopsia è stata fatta con questa guida. Per un reperto visto solo in RM si cerca prima con l'ecografia mirata («second look»); se non si ritrova, la biopsia si fa sotto guida RM."
+  },
+  {
+   "testo": "Nessuna: ora la biopsia non è indicata",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 5,
+   "nota": "Per un BI-RADS 4-5 serve la biopsia."
   }
  ],
  "spiegazione": "Secondo livello di una donna richiamata dallo screening per un reperto della mammella destra. Il percorso: mammografia con proiezioni aggiuntive e tomosintesi per confermare e localizzare il reperto, ecografia mirata per caratterizzarlo, RM con mezzo di contrasto nei casi dubbi o per valutare l'estensione, biopsia percutanea se resta sospetto (BI-RADS 4-5).\nQui la tomosintesi conferma una massa di circa 1,6 cm, a ore 9, BI-RADS 5. La RM mostra, oltre alla massa, un'area di enhancement non massa di circa 3,8 cm (ore 10), biopsiata sotto guida RM: anche questa maligna. La malattia è più estesa di quanto appariva in mammografia e in tomosintesi. \nEsito: Carcinoma invasivo (biopsia percutanea e intervento chirurgico; diametro all'esame istologico 2,5 cm).\nUn carcinoma va poi discusso nel gruppo multidisciplinare della Breast Unit (chirurgo, oncologo, radioterapista, patologo): la RM aiuta a pianificare l'intervento.",
- "aggiornato": "2026-12-07 06:27",
+ "aggiornato": "2026-12-07 12:59",
  "titolo_interno": "Secondo livello screening: carcinoma invasivo della mammella destra (EA1141 EA1141-9960536)",
  "distretto": "Mammella",
  "quesito": "secondo livello di screening mammografico",
@@ -149,9 +177,13 @@
    "nome": "Condotta",
    "domanda": "Che cosa fai?",
    "singola": true
+  },
+  {
+   "nome": "Guida della biopsia",
+   "domanda": "Se fai la biopsia: con quale guida? (più risposte possibili; se non la fai, «Nessuna»)"
   }
  ],
- "regola": "Al secondo livello si risponde alla domanda del richiamo: il reperto c'è? Che cos'è? Tomosintesi ed ecografia confermano e caratterizzano, la RM serve nei casi dubbi o per l'estensione, la biopsia decide i BI-RADS 4-5.",
+ "regola": "Al secondo livello si risponde alla domanda del richiamo: il reperto c'è? Che cos'è? Tomosintesi ed ecografia confermano e caratterizzano, la RM serve nei casi dubbi o per l'estensione, la biopsia decide i BI-RADS 4-5, con la guida che mostra meglio il reperto (ecografia per le masse, stereotassi o tomosintesi per calcificazioni e distorsioni, RM per i reperti visti solo in RM).",
  "esito_clinico": {
   "tipo": "istologia",
   "testo": "Carcinoma invasivo (biopsia percutanea e intervento chirurgico; diametro all'esame istologico 2,5 cm)."
@@ -183,5 +215,5 @@
   "panX": 0,
   "panY": 0
  },
- "nota_docente": "Caso creato da Claude il 7/12/2026: secondo livello della donna del caso caso-scr-064. NON ancora rivisto da un medico. Dati EA1141 EA1141-9960536 (tabelle dello studio): reperto mammella destra, ore 9, 1.6 cm, BI-RADS 5 alla tomosintesi; RM BI-RADS 4; ecografia mirata eseguita; esito: Carcinoma invasivo (biopsia percutanea e intervento chirurgico; diametro all'esame istologico 2,5 cm). Serie: RCC mammografia 2D (primo livello); LCC mammografia 2D (primo livello); RMLO mammografia 2D (primo livello); LMLO mammografia 2D (primo livello); R MLO TOMO tomosintesi (strati 2 mm); R CC TOMO tomosintesi (strati 2 mm); RM · Axial T2 ASPIR; RM · Axial T1 FS pre Asset; RM · Axial T1 FS post Asset. DA CONTROLLARE: sede del reperto negli strati della tomosintesi e nella RM (non segnata), tipo di reperto RM. Codici senza dizionario non usati (guida della biopsia, istotipo, recettori)."
+ "nota_docente": "Caso creato da Claude il 7/12/2026: secondo livello della donna del caso caso-scr-064. NON ancora rivisto da un medico. Dati EA1141 EA1141-9960536 (tabelle dello studio): reperto mammella destra, ore 9, 1.6 cm, BI-RADS 5 alla tomosintesi; RM BI-RADS 4; ecografia mirata eseguita; esito: Carcinoma invasivo (biopsia percutanea e intervento chirurgico; diametro all'esame istologico 2,5 cm). Serie: RCC mammografia 2D (primo livello); LCC mammografia 2D (primo livello); RMLO mammografia 2D (primo livello); LMLO mammografia 2D (primo livello); R MLO TOMO tomosintesi (strati 2 mm); R CC TOMO tomosintesi (strati 2 mm); RM · Axial T2 ASPIR; RM · Axial T1 FS pre Asset; RM · Axial T1 FS post Asset. DA CONTROLLARE: sede del reperto negli strati della tomosintesi e nella RM (non segnata), tipo di reperto RM. Guida della biopsia dai codici dello studio senza dizionario (1 ecografica, 2 stereotassica, 5 RM: ricostruiti dai dati, da confermare); istotipo e recettori non usati. [revisione Claude 7/12] RM GE ruotata di 180° (era con la parte anteriore in basso e i lati invertiti) e aggiunta la sottrazione. Massa irregolare con enhancement nella mammella destra, coerente con il lato del richiamo; l'enhancement non massa di 3,8 cm descritto dallo studio non è evidente negli strati controllati: da cercare e segnare."
 }

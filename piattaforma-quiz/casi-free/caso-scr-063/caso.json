@@ -1,14 +1,14 @@
 {
  "id": "caso-scr-063",
  "visibile": true,
- "aggiornato": "2026-12-07 06:26",
+ "aggiornato": "2026-12-07 12:59",
  "titolo": "Screening: donna di 46 anni",
  "titolo_interno": "Screening: carcinoma della mammella sinistra (EA1141 EA1141-1424066), con secondo livello",
  "distretto": "Mammella",
  "quesito": "screening mammografico",
  "modalita": "Mammografia",
  "difficolta": "Intermedio",
- "anamnesi": "Donna di 46 anni invitata al programma di screening mammografico. Mammografia bilaterale in 4 proiezioni (RCC, LCC, RMLO, LMLO). Nessun esame precedente per il confronto.",
+ "anamnesi": "Donna di 46 anni invitata al programma di screening mammografico. Mammografia bilaterale in 4 proiezioni (RCC, LCC, RMLO, LMLO). Nessun esame precedente per il confronto.\nSulla cute ci sono marcatori ad anello (segnano nei o piccole lesioni cutanee): non sono reperti della mammella.",
  "domanda": "Lettura di primo livello: positivo, negativo o incerto? Se non è negativo, indica la mammella e il tipo di reperto.",
  "sezioni": [
   {
