@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Versione on premise: scarica e installa — Quiz Radiologia</title>
+<meta name="description" content="Scarica da GitHub la versione on premise di Quiz Radiologia, open source (EUPL 1.2), da installare con Docker su un server dell'ospedale o dell'università. Istruzioni e avvertenze.">
+<link rel="icon" href="logo.svg">
+<link rel="alternate" hreflang="en" href="installa.en.html">
+<style>
+  :root { --sf: #ffffff; --txt: #1d2430; --muto: #5b6575; --bord: #d9dee6; --acc: #1a62bb; --riga: #f4f6f9; --ok: #1d7a46; }
+  @media (prefers-color-scheme: dark) { :root { --sf: #12161d; --txt: #e6e9ee; --muto: #9aa4b2; --bord: #2b3340; --acc: #6ea2ff; --riga: #1a2029; --ok: #5cc48a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sf); color: var(--txt); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  header img { width: 44px; height: 44px; }
+  h1 { font-size: 1.6rem; margin: 0; line-height: 1.25; }
+  h2 { font-size: 1.15rem; margin: 36px 0 8px; color: var(--acc); }
+  h3 { font-size: 1rem; margin: 20px 0 4px; }
+  a { color: var(--acc); }
+  .muto { color: var(--muto); }
+  ul { padding-left: 1.2em; } li { margin: 4px 0; }
+  .nota { border-left: 3px solid var(--acc); background: var(--riga); padding: 10px 14px; border-radius: 6px; }
+  .breve { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 16px 0 4px; padding: 0; list-style: none; }
+  .breve li { margin: 0; border: 1px solid var(--bord); border-radius: 8px; padding: 10px 12px; background: var(--riga); }
+  .breve b { display: block; margin-bottom: 2px; }
+  .indice { columns: 2; column-gap: 24px; padding-left: 1.2em; margin-top: 0; }
+  .indice li { margin: 0 0 6px; break-inside: avoid; }
+  @media (max-width: 600px) { .indice { columns: 1; } }
+  .tab { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  .tab th, .tab td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--bord); }
+  .tab th { font-weight: 600; background: var(--riga); }
+  .scorri { overflow-x: auto; }
+  .lic { white-space: nowrap; font-weight: 600; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ok); }
+  @media (max-width: 600px) {
+    .tab thead { display: none; }
+    .tab tr { display: block; border-bottom: 1px solid var(--bord); padding: 8px 0; }
+    .tab td { display: block; border: 0; padding: 2px 0; }
+  }
+  pre { background: var(--riga); border: 1px solid var(--bord); border-radius: 6px; padding: 10px 12px; overflow-x: auto; font-size: .88rem; line-height: 1.45; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  .scarica { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+  .bottone { display: inline-block; padding: 10px 16px; border-radius: 8px; background: var(--acc); color: #fff; text-decoration: none; font-weight: 600; }
+  .bottone.sec { background: transparent; color: var(--acc); border: 1px solid var(--acc); }
+  .avviso { border: 2px solid #c0392b; border-radius: 8px; padding: 12px 16px; background: var(--riga); }
+  .avviso h2 { color: #c0392b; margin-top: 0; }
+  @media (prefers-color-scheme: dark) { .avviso { border-color: #ff7b6b; } .avviso h2 { color: #ff7b6b; } }
+  ol li { margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="logo.svg" alt=""><h1>Versione on premise: scarica e installa</h1></header>
+  <p><b>radio-quiz.it</b> · <a href="./">← Torna a Quiz Radiologia</a> · <a href="installa.en.html" hreflang="en" lang="en">English</a></p>
+
+  <p>La stessa piattaforma di radio-quiz.it si può installare su un server dell'ospedale, dell'università o della scuola di specializzazione. Funziona senza servizi esterni: casi, account e risultati restano nella rete di chi la installa. Parte <b>vuota</b>: i casi di radio-quiz.it non sono inclusi. Ogni scuola carica i propri casi dal pannello, con anonimizzazione nel browser, OCR delle scritte sulle immagini, checklist e controllo prima della pubblicazione.</p>
+  <p>È gratuita e open source, con licenza <a href="https://github.com/salvatorepaolo/radio-quiz-open/blob/main/LICENSE">EUPL 1.2</a>.</p>
+
+  <section class="avviso" id="avvertenze">
+    <h2>⚠️ Avvertenze: leggere prima di scaricare</h2>
+    <ul>
+      <li><b>Non è un dispositivo medico.</b> È uno strumento didattico. Non è marcato CE come dispositivo medico ai sensi del Regolamento (UE) 2017/745. Non va usato per diagnosi, refertazione, triage o altre decisioni cliniche, né su pazienti in cura. Questo vale anche per le misure, le funzioni di intelligenza artificiale (segmentazione degli organi e dell'encefalo, ricerca dei noduli polmonari) e i modelli di referto: non sono validati per l'uso clinico.</li>
+      <li><b>Nessuna garanzia.</b> Il software è fornito «così com'è», senza garanzie di alcun tipo, come previsto dagli articoli 7 e 8 della licenza EUPL 1.2. Nei limiti consentiti dalla legge, l'autore non risponde di danni derivanti dall'installazione o dall'uso. Non è previsto un servizio di assistenza con tempi garantiti.</li>
+      <li><b>La responsabilità dell'installazione è di chi installa.</b> L'ente che installa la piattaforma ne è titolare del trattamento ai sensi del Regolamento (UE) 2016/679 (GDPR). Spettano all'ente:
+        <ul>
+          <li>la sicurezza del server, gli accessi, HTTPS, gli aggiornamenti e i backup;</li>
+          <li>la valutazione d'impatto (DPIA), se serve, e l'informativa agli utenti;</li>
+          <li>i diritti sulle immagini e sui testi caricati.</li>
+        </ul></li>
+      <li><b>Solo immagini anonime.</b> Gli strumenti di anonimizzazione aiutano ma non sostituiscono il controllo di chi carica il caso. Ogni caso va verificato prima della pubblicazione: intestazioni DICOM, scritte sulle immagini, volto nelle ricostruzioni 3D.</li>
+      <li><b>Contenuti didattici.</b> I casi caricati e le loro soluzioni sono responsabilità della scuola che li pubblica. Vanno rivisti da un medico.</li>
+    </ul>
+    <p class="muto">Scaricando o installando il software si accettano queste condizioni e la licenza EUPL 1.2.</p>
+  </section>
+
+  <h2 id="scarica">Scarica</h2>
+  <div class="scarica">
+    <a class="bottone" href="https://github.com/salvatorepaolo/radio-quiz-open/releases/latest" rel="noopener">⬇️ Ultima versione su GitHub</a>
+    <a class="bottone sec" href="https://github.com/salvatorepaolo/radio-quiz-open/blob/main/piattaforma-quiz/onprem/rilascio/INSTALLA.md" rel="noopener">Istruzioni nel repository</a>
+    <a class="bottone sec" href="https://github.com/salvatorepaolo/radio-quiz-open" rel="noopener">Codice sorgente</a>
+  </div>
+  <ul>
+    <li><b>Pacchetto:</b> <code>radio-quiz-onpremise-&lt;versione&gt;.zip</code>. Contiene <code>docker-compose.yml</code>, <code>.env.esempio</code>, <code>INSTALLA.md</code>, <code>aggiorna.sh</code>, <code>prova-installazione.mjs</code> e le licenze. Accanto c'è il file <code>.sha256</code> per controllare il download (<code>sha256sum -c radio-quiz-onpremise-&lt;versione&gt;.zip.sha256</code>).</li>
+    <li><b>Immagine Docker pubblica:</b> <code>ghcr.io/salvatorepaolo/radio-quiz-onpremise</code>, per amd64 e arm64. Si scarica senza account: il pacchetto la usa da solo.</li>
+    <li><b>Come è costruita:</b> su GitHub Actions dai sorgenti pubblici. Prima di essere pubblicata, ogni versione viene installata e provata in automatico con <code>prova-installazione.mjs</code>.</li>
+  </ul>
+
+  <h2 id="requisiti">Requisiti</h2>
+  <ul>
+    <li>Un server Linux con Docker e il plugin <code>docker compose</code>. Per una prova va bene anche Docker Desktop su Windows o macOS.</li>
+    <li>Indicativamente 4 vCPU e 8 GB di RAM.</li>
+    <li>Spazio su disco per i casi: una TC compressa occupa da qualche decina a qualche centinaio di MB.</li>
+    <li>Un nome a dominio interno e il certificato HTTPS dell'ente, sul proxy davanti al servizio.</li>
+    <li>Facoltativi:
+      <ul>
+        <li>un server di posta (SMTP) per gli inviti;</li>
+        <li>Active Directory (LDAPS) per l'accesso con le credenziali aziendali;</li>
+        <li>il PACS, via DICOMweb oppure DIMSE (C-FIND, C-MOVE e C-GET), per importare gli esami.</li>
+      </ul></li>
+  </ul>
+
+  <h2 id="installazione">Installazione</h2>
+  <ol>
+    <li>Scaricare lo zip dall'<a href="https://github.com/salvatorepaolo/radio-quiz-open/releases/latest" rel="noopener">ultima versione</a> e copiarlo sul server.</li>
+    <li>Estrarlo e preparare la configurazione:
+<pre><code>unzip radio-quiz-onpremise-&lt;versione&gt;.zip &amp;&amp; cd radio-quiz-onpremise
+cp .env.esempio .env
+nano .env</code></pre></li>
+    <li>In <code>.env</code> compilare almeno queste voci:
+      <ul>
+        <li><code>PG_PASSWORD</code>, <code>SEGRETO</code> e <code>CODICE_ADMIN</code>: tre valori lunghi e casuali, diversi tra loro. Si generano con <code>openssl rand -base64 32</code>.</li>
+        <li><code>INDIRIZZO</code>: l'indirizzo HTTPS con cui gli utenti apriranno la piattaforma.</li>
+        <li><code>NOME_ISTANZA</code>: il nome della scuola o dell'ente.</li>
+        <li><code>CONTATTO</code>: l'email di riferimento.</li>
+        <li>Se si vogliono mandare inviti per email, anche le voci <code>SMTP_*</code>.</li>
+      </ul>
+      Il file <code>.env</code> contiene i segreti: proteggerlo (<code>chmod 600 .env</code>) e non condividerlo.</li>
+    <li>Avviare:
+<pre><code>docker compose up -d</code></pre>
+      Il servizio ascolta sulla porta 8080; per cambiarla si usa <code>PORTA_ESTERNA</code>.</li>
+    <li>Mettere davanti il proxy HTTPS dell'ente (nginx, Apache, F5…) con il suo certificato. Il proxy deve lasciar passare caricamenti fino a 4 GB, necessari per i vetrini. Con nginx:
+<pre><code>client_max_body_size 4g;
+proxy_request_buffering off;</code></pre></li>
+    <li><b>Primo accesso:</b> aprire l'indirizzo e scegliere «Entra con un codice», usando <code>CODICE_ADMIN</code>. Poi da Gestione → Iscritti e docenti si invitano docenti e specializzandi: con «Invia invito», se lo SMTP è configurato, oppure creando account con codice d'accesso.</li>
+  </ol>
+
+  <h3>Active Directory e PACS (facoltativi)</h3>
+  <ul>
+    <li><b>Active Directory:</b> le variabili <code>AD_*</code> in <code>.env</code> permettono l'accesso con le credenziali di dominio, via LDAPS. I gruppi di AD decidono chi è specializzando, docente o autore.</li>
+    <li><b>PACS:</b> con le variabili <code>PACS_*</code> compare il menu «📡 Importa dal PACS». Gli esami si cercano per codice e diventano casi anonimizzati.
+      <ul>
+        <li>DICOMweb: <code>PACS_URL</code>;</li>
+        <li>DIMSE: <code>PACS_DIMSE</code>, <code>PACS_AET</code> e le variabili collegate. Con C-MOVE va aperta la porta 11112 verso il PACS.</li>
+      </ul></li>
+  </ul>
+  <p>Tutte le variabili sono spiegate in <code>.env.esempio</code> e nel <a href="https://github.com/salvatorepaolo/radio-quiz-open/blob/main/piattaforma-quiz/onprem/LEGGIMI.md" rel="noopener">LEGGIMI.md</a> del repository.</p>
+
+  <h2 id="verifica">Verifica dell'installazione</h2>
+  <p>Serve Node.js 20 o più recente, da un qualunque computer che raggiunge il server:</p>
+<pre><code>node prova-installazione.mjs https://quiz.ospedale.it &lt;CODICE_ADMIN&gt;</code></pre>
+  <p>Lo script prova la piattaforma da capo a fondo e alla fine cancella tutto quello che ha creato:</p>
+  <ul>
+    <li>crea un caso e uno specializzando di prova, con un'immagine sintetica e nessun dato reale;</li>
+    <li>prova il caricamento, il controllo dell'anonimato, la protezione delle immagini e la correzione delle risposte.</li>
+  </ul>
+
+  <h2 id="aggiornamento">Aggiornamento</h2>
+<pre><code>./aggiorna.sh            # ultima versione
+./aggiorna.sh 1.409      # una versione precisa</code></pre>
+  <p>Prima di aggiornare, lo script fa un backup del database nella cartella <code>backup/</code>. I dati stanno nei volumi Docker <code>pgdati</code> e <code>quizdati</code> e non si perdono. Per restare su una versione fissa: <code>VERSIONE=1.409</code> in <code>.env</code>. Le versioni nuove compaiono nei <a href="https://github.com/salvatorepaolo/radio-quiz-open/releases" rel="noopener">rilasci su GitHub</a>.</p>
+
+  <h2 id="backup">Backup</h2>
+  <p>Ogni giorno alle 06:00 la piattaforma salva il database in <code>/dati/backup</code> e tiene gli ultimi 30 salvataggi. Questi file restano però sullo stesso server: vanno copiati fuori, insieme ai casi, con il sistema di backup dell'ente.</p>
+<pre><code>docker compose cp app:/dati ./copia-dati</code></pre>
+
+  <h2 id="contenuto">Cosa contiene</h2>
+  <ul>
+    <li>Il codice della piattaforma (Node.js 22 e PostgreSQL), lo stesso di radio-quiz.it.</li>
+    <li>Il visualizzatore DICOM, con MPR, 3D e i vetrini digitali.</li>
+    <li>I modelli di IA che girano <b>nel browser</b> e quindi non mandano immagini fuori:
+      <ul>
+        <li>TotalSegmentator, MONAI (noduli polmonari) e SynthSeg, con licenza Apache 2.0;</li>
+        <li>onnxruntime-web, con licenza MIT.</li>
+      </ul>
+      Le licenze complete sono nell'immagine, in <code>/app/cloud/web/modelli-ia</code>, e nella pagina <a href="licenze.html">Licenze e crediti</a>.</li>
+    <li>Il servizio gira come utente non privilegiato e scrive solo in <code>/dati</code>.</li>
+  </ul>
+  <p>Come viene controllato il software prima di ogni versione: <a href="qualita.html">Qualità e sicurezza del software</a>.</p>
+
+  <h2 id="riferimenti">Riferimenti normativi</h2>
+  <ul>
+    <li>Regolamento (UE) 2017/745 sui dispositivi medici (MDR), in particolare l'art. 2 sulla definizione di dispositivo medico: <a href="https://eur-lex.europa.eu/eli/reg/2017/745/oj" rel="noopener">eur-lex.europa.eu/eli/reg/2017/745/oj</a>.</li>
+    <li>MDCG 2019-11, guida alla qualificazione e classificazione del software come dispositivo medico: <a href="https://health.ec.europa.eu/medical-devices-sector/new-regulations/guidance-mdcg-endorsed-documents-and-other-guidance_en" rel="noopener">documenti MDCG della Commissione europea</a>.</li>
+    <li>Regolamento (UE) 2016/679 (GDPR), in particolare gli artt. 24, 32 e 35 su titolare, sicurezza e valutazione d'impatto: <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" rel="noopener">eur-lex.europa.eu/eli/reg/2016/679/oj</a>.</li>
+    <li>Licenza pubblica dell'Unione europea (EUPL) 1.2, artt. 7 e 8 su garanzia e responsabilità: <a href="https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12" rel="noopener">testo ufficiale</a>.</li>
+  </ul>
+
+  <p class="muto">Domande e segnalazioni: <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a> oppure le <a href="https://github.com/salvatorepaolo/radio-quiz-open/issues" rel="noopener">issue su GitHub</a>.</p>
+</main>
+</body>
+</html>
