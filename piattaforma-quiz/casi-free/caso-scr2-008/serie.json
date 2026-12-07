@@ -6,7 +6,8 @@
    "serie/s1_0001_Studio_1_RCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 74,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LCC mammografia 2D (primo livello)",
@@ -15,7 +16,8 @@
    "serie/s1_0002_Studio_1_LCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 74,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RMLO mammografia 2D (primo livello)",
@@ -24,7 +26,8 @@
    "serie/s1_0003_Studio_1_RMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 74,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LMLO mammografia 2D (primo livello)",
@@ -33,7 +36,8 @@
    "serie/s1_0004_Studio_1_LMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 74,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L CC ingrandimento (fattore 1,8) (esame diagnostico)",
@@ -42,7 +46,8 @@
    "serie/s1_0005_Studio_1_L_CC_ingrandimento_fattore_1_8_/img_00001_00000.dcm"
   ],
   "eta": 74,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L ML ingrandimento (fattore 1,8) (esame diagnostico)",
@@ -51,7 +56,8 @@
    "serie/s1_0006_Studio_1_L_ML_ingrandimento_fattore_1_8_/img_00001_00000.dcm"
   ],
   "eta": 74,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L CC TOMO tomosintesi (strati 2 mm)",
@@ -95,7 +101,8 @@
    "serie/s1_0007_Studio_1_L_CC_TOMO_tomosintesi_strati_2_/img_00036_00035.dcm",
    "serie/s1_0007_Studio_1_L_CC_TOMO_tomosintesi_strati_2_/img_00037_00036.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L MLO TOMO tomosintesi (strati 2 mm)",
@@ -145,7 +152,8 @@
    "serie/s1_0008_Studio_1_L_MLO_TOMO_tomosintesi_strati_2/img_00042_00041.dcm",
    "serie/s1_0008_Studio_1_L_MLO_TOMO_tomosintesi_strati_2/img_00043_00042.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L CC TOMO tomosintesi con compressione mirata (strati 2 mm)",
@@ -185,7 +193,8 @@
    "serie/s1_0009_Studio_1_L_CC_TOMO_tomosintesi_con_compr/img_00032_00031.dcm",
    "serie/s1_0009_Studio_1_L_CC_TOMO_tomosintesi_con_compr/img_00033_00032.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RM · AX STIR",
@@ -247,7 +256,8 @@
    "serie/s2_0002_Studio_2_set_1940_AX_STIR/img_00054_00003.dcm"
   ],
   "data": "",
-  "eta": 74
+  "eta": 74,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · AX T1 3D FS 1 PRE + 1 POST · pre-contrasto",
@@ -447,7 +457,8 @@
    "serie/s2_0003_Studio_2_set_1940_AX_T1_3D_FS_1_PRE_1_PO/img_00192_00025.dcm"
   ],
   "data": "",
-  "eta": 74
+  "eta": 74,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · AX T1 3D FS 1 PRE + 1 POST · post-contrasto",
@@ -647,7 +658,8 @@
    "serie/s2_0004_Studio_2_set_1940_AX_T1_3D_FS_1_PRE_1_PO/img_00192_00025.dcm"
   ],
   "data": "",
-  "eta": 74
+  "eta": 74,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · AX T1 3D FS 1 PRE + 1 POST_SUB",
@@ -847,6 +859,7 @@
    "serie/s2_0005_Studio_2_set_1940_AX_T1_3D_FS_1_PRE_1_PO/img_00192_00188.dcm"
   ],
   "data": "",
-  "eta": 74
+  "eta": 74,
+  "regione": "RM"
  }
 ]

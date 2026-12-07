@@ -6,7 +6,8 @@
    "serie/s1_0001_Studio_1_RCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 56,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LCC mammografia 2D (primo livello)",
@@ -15,7 +16,8 @@
    "serie/s1_0002_Studio_1_LCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 56,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RMLO mammografia 2D (primo livello)",
@@ -24,7 +26,8 @@
    "serie/s1_0003_Studio_1_RMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 56,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LMLO mammografia 2D (primo livello)",
@@ -33,7 +36,8 @@
    "serie/s1_0004_Studio_1_LMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 56,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "R MLO TOMO tomosintesi (strati 2 mm)",
@@ -84,7 +88,8 @@
    "serie/s1_0005_Studio_1_R_MLO_TOMO_tomosintesi_strati_2/img_00043_00042.dcm",
    "serie/s1_0005_Studio_1_R_MLO_TOMO_tomosintesi_strati_2/img_00044_00043.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "R CC TOMO tomosintesi (strati 2 mm)",
@@ -134,7 +139,8 @@
    "serie/s1_0006_Studio_1_R_CC_TOMO_tomosintesi_strati_2_/img_00042_00041.dcm",
    "serie/s1_0006_Studio_1_R_CC_TOMO_tomosintesi_strati_2_/img_00043_00042.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RM · Axial T2 ASPIR",
@@ -217,7 +223,8 @@
    "serie/s2_0003_Studio_2_nov_1940_Axial_T2_ASPIR/img_00075_00056.dcm",
    "serie/s2_0003_Studio_2_nov_1940_Axial_T2_ASPIR/img_00076_00070.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "RM"
  },
  {
   "descrizione": "RM · Axial T1 FS pre Asset",
@@ -386,7 +393,8 @@
    "serie/s2_0004_Studio_2_nov_1940_Axial_T1_FS_pre_Asset/img_00161_00135.dcm",
    "serie/s2_0004_Studio_2_nov_1940_Axial_T1_FS_pre_Asset/img_00162_00014.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "RM"
  },
  {
   "descrizione": "RM · Axial T1 FS post Asset",
@@ -555,7 +563,8 @@
    "serie/s2_0006_Studio_2_nov_1940_Axial_T1_FS_post_Asset/img_00161_00020.dcm",
    "serie/s2_0006_Studio_2_nov_1940_Axial_T1_FS_post_Asset/img_00162_00094.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "RM"
  },
  {
   "descrizione": "RM · Axial T1 FS post Asset · sottrazione (post − pre)",
@@ -724,6 +733,7 @@
    "serie/s2_0006_Studio_2_nov_1940_Axial_T1_FS_post_Asset_SOTTR/img_00160.dcm",
    "serie/s2_0006_Studio_2_nov_1940_Axial_T1_FS_post_Asset_SOTTR/img_00161.dcm",
    "serie/s2_0006_Studio_2_nov_1940_Axial_T1_FS_post_Asset_SOTTR/img_00162.dcm"
-  ]
+  ],
+  "regione": "RM"
  }
 ]

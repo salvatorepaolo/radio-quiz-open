@@ -6,7 +6,8 @@
    "serie/s1_0001_Studio_1_RCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 50,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LCC mammografia 2D (primo livello)",
@@ -15,7 +16,8 @@
    "serie/s1_0002_Studio_1_LCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 50,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RMLO mammografia 2D (primo livello)",
@@ -24,7 +26,8 @@
    "serie/s1_0003_Studio_1_RMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 50,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LMLO mammografia 2D (primo livello)",
@@ -33,7 +36,8 @@
    "serie/s1_0004_Studio_1_LMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 50,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "R XCCL proiezione aggiuntiva (esame diagnostico)",
@@ -42,7 +46,8 @@
    "serie/s1_0005_Studio_1_R_XCCL_proiezione_aggiuntiva_es/img_00001_00000.dcm"
   ],
   "eta": 50,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "R MLO TOMO tomosintesi (strati 2 mm)",
@@ -69,7 +74,8 @@
    "serie/s1_0006_Studio_1_R_MLO_TOMO_tomosintesi_strati_2/img_00019_00018.dcm",
    "serie/s1_0006_Studio_1_R_MLO_TOMO_tomosintesi_strati_2/img_00020_00019.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "R CC TOMO tomosintesi (strati 2 mm)",
@@ -97,7 +103,8 @@
    "serie/s1_0007_Studio_1_R_CC_TOMO_tomosintesi_strati_2_/img_00020_00019.dcm",
    "serie/s1_0007_Studio_1_R_CC_TOMO_tomosintesi_strati_2_/img_00021_00020.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RM · BREAST 3D FS",
@@ -217,7 +224,8 @@
    "serie/s2_0002_Studio_2_gen_1944_BREAST_3D_FS/img_00112_00042.dcm"
   ],
   "data": "",
-  "eta": 50
+  "eta": 50,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · STIR AX",
@@ -280,7 +288,8 @@
    "serie/s2_0003_Studio_2_gen_1944_STIR_AX/img_00055_00041.dcm"
   ],
   "data": "",
-  "eta": 50
+  "eta": 50,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · BREAST 3D FS PG",
@@ -400,7 +409,8 @@
    "serie/s2_0004_Studio_2_gen_1944_BREAST_3D_FS_PG/img_00112_00087.dcm"
   ],
   "data": "",
-  "eta": 50
+  "eta": 50,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · SUB_S4-S2_1",
@@ -520,6 +530,7 @@
    "serie/s2_0005_Studio_2_gen_1944_SUB_S4_S2_1/img_00112_00096.dcm"
   ],
   "data": "",
-  "eta": 50
+  "eta": 50,
+  "regione": "RM"
  }
 ]

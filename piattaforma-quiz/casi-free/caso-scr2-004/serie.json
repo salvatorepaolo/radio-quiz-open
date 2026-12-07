@@ -6,7 +6,8 @@
    "serie/s1_0001_Studio_1_RCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 47,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LCC mammografia 2D (primo livello)",
@@ -15,7 +16,8 @@
    "serie/s1_0002_Studio_1_LCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 47,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RMLO mammografia 2D (primo livello)",
@@ -24,7 +26,8 @@
    "serie/s1_0003_Studio_1_RMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 47,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LMLO mammografia 2D (primo livello)",
@@ -33,7 +36,8 @@
    "serie/s1_0004_Studio_1_LMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 47,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L MLO TOMO tomosintesi (strati 2 mm)",
@@ -70,7 +74,8 @@
    "serie/s1_0005_Studio_1_L_MLO_TOMO_tomosintesi_strati_2/img_00029_00028.dcm",
    "serie/s1_0005_Studio_1_L_MLO_TOMO_tomosintesi_strati_2/img_00030_00029.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L CC TOMO tomosintesi (strati 2 mm)",
@@ -105,7 +110,8 @@
    "serie/s1_0006_Studio_1_L_CC_TOMO_tomosintesi_strati_2_/img_00027_00026.dcm",
    "serie/s1_0006_Studio_1_L_CC_TOMO_tomosintesi_strati_2_/img_00028_00027.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RM · AX T2 TSE Fat Sat 340",
@@ -163,7 +169,8 @@
    "serie/s2_0002_Studio_2_feb_1944_AX_T2_TSE_Fat_Sat_340/img_00050_00018.dcm"
   ],
   "data": "",
-  "eta": 47
+  "eta": 47,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · t1_fl3d_tra_dynaVIEWS_ SPAIR 1+1 · pre-contrasto",
@@ -331,7 +338,8 @@
    "serie/s2_0003_Studio_2_feb_1944_t1_fl3d_tra_dynaVIEWS_/img_00160_00038.dcm"
   ],
   "data": "",
-  "eta": 47
+  "eta": 47,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · t1_fl3d_tra_dynaVIEWS_ SPAIR 1+1 · post-contrasto",
@@ -499,7 +507,8 @@
    "serie/s2_0004_Studio_2_feb_1944_t1_fl3d_tra_dynaVIEWS_/img_00160_00147.dcm"
   ],
   "data": "",
-  "eta": 47
+  "eta": 47,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · t1_fl3d_tra_dynaVIEWS_ SPAIR 1+1 · sottrazione (post − pre)",
@@ -667,6 +676,7 @@
    "serie/s2_0004_Studio_2_feb_1944_t1_fl3d_tra_dynaVIEWS__SOTTR/img_00158.dcm",
    "serie/s2_0004_Studio_2_feb_1944_t1_fl3d_tra_dynaVIEWS__SOTTR/img_00159.dcm",
    "serie/s2_0004_Studio_2_feb_1944_t1_fl3d_tra_dynaVIEWS__SOTTR/img_00160.dcm"
-  ]
+  ],
+  "regione": "RM"
  }
 ]

@@ -228,6 +228,8 @@ def sistema_serie(base):
     for x in S:
         x['descrizione']=re.sub(r'^Studio \d+ · ([a-z]{3} \d{4} · )?','',x['descrizione']); x['data']=''
         if acq[id(x)][1]=='MR': x['descrizione']='RM · '+x['descrizione']
+        # 7/12 (richiesta dell'utente): uno studio per esame, ognuno con la sua linguetta nel visualizzatore
+        x['regione']='RM' if acq[id(x)][1]=='MR' else 'Mammografia'
     cnt=collections.Counter(x['descrizione'] for x in S)
     for nome,n in cnt.items():
         if n<2: continue

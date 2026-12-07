@@ -327,7 +327,7 @@ function disegnaAccount() {
   // 7/12: autore e revisore sono permessi a sé, mostrati accanto a qualunque ruolo
   // 7/12: ambiti del revisore: distretti esclusi, mostrati sotto il ruolo; la voce «Distretti da rivedere» apre la scelta
   const ambiti = (a) => {
-    if (!a.revisore || a.ruolo === 'admin') return '';
+    if (!a.revisore) return '';
     const es = a.revisoreEscludi || [];
     const riga = `<div class="small muted">Rivede ${es.length ? `tutti i casi tranne: ${es.map(A.esc).join(', ')}` : 'i casi di tutti i distretti'}</div>`;
     if (ACC_AMBITI !== a.id) return riga;
@@ -335,7 +335,7 @@ function disegnaAccount() {
       <span class="muted small">I casi esclusi non compaiono nei suoi «Casi da rivedere» né nell'email del lunedì.</span>
       <div class="riga"><button type="button" class="primary" data-az="salvaambiti">Salva</button><button type="button" class="ghost" data-az="chiudiambiti">Annulla</button></div></div>`;
   };
-  const permessi = (a) => (a.ruolo === 'admin' ? '' : `${a.autore ? ' <span class="acc-ruolo autore" title="Può scrivere e modificare i casi">✎ autore</span>' : ''}${a.revisore ? ' <span class="acc-ruolo autore" title="Rivede i casi (Confermo / Da correggere) e riceve l\'avviso dei casi da rivedere">🔍 revisore</span>' : ''}`);
+  const permessi = (a) => (a.ruolo === 'admin' ? (a.revisore ? ' <span class="acc-ruolo autore" title="Riceve l\'email dei casi da rivedere">🔍 revisore</span>' : '') : `${a.autore ? ' <span class="acc-ruolo autore" title="Può scrivere e modificare i casi">✎ autore</span>' : ''}${a.revisore ? ' <span class="acc-ruolo autore" title="Rivede i casi (Confermo / Da correggere) e riceve l\'avviso dei casi da rivedere">🔍 revisore</span>' : ''}`);
   const ruolo = (a) => (a.ruolo === 'admin' ? '<span class="acc-ruolo admin">Amministratore</span>' : a.ruolo === 'docente' ? '<span class="acc-ruolo docente">Docente</span>' : a.noDocente ? '<span class="acc-ruolo">Iscritto</span> <span class="acc-ruolo bloccato">docente bloccato</span>' : '<span class="acc-ruolo">Iscritto</span>') + permessi(a);
   const iniziali = (n) => A.esc(String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase());
   const tinta = (id) => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
@@ -366,6 +366,8 @@ function disegnaAccount() {
         + voce('autore', '✎', a.autore ? 'Togli autore' : 'Rendi autore', a.autore ? '' : 'Può scrivere e modificare i casi (riceve un\'email)')
         + voce('revisore', '🔍', a.revisore ? 'Togli revisore' : 'Rendi revisore', a.revisore ? '' : 'Rivede i casi con «Confermo» e «Da correggere» e riceve il lunedì l\'email dei casi da rivedere')
         + (a.revisore ? voce('ambiti', '🧭', 'Distretti da rivedere', 'Esclude dalla sua revisione alcuni distretti (per es. Mammella)') : '');
+    const revAdm = a.ruolo === 'admin' ? voce('revisore', '🔍', a.revisore ? 'Togli revisore' : 'Rendi revisore', a.revisore ? '' : 'Riceve il lunedì l\'email dei casi da rivedere; con «Distretti da rivedere» si escludono dei distretti')
+      + (a.revisore ? voce('ambiti', '🧭', 'Distretti da rivedere', 'Esclude dalla sua revisione alcuni distretti (per es. Mammella)') : '') : '';
     const adm = a.ruolo !== 'admin' && a.attivo && a.confermato ? voce('admin', '🛡', 'Rendi amministratore', 'Gestisce account, casi, percorsi e statistiche. Riceve un\'email') : '';
     const acc = (a.confermato ? '' : voce('conferma', '✔', 'Conferma l\'account', 'Attiva l\'account senza aspettare la conferma via email'))
       + (a.conPassword && a.email && a.attivo ? voce('reset', '🔑', 'Invia link password', 'Email con il link per scegliere una nuova password (valido 24 ore)') : '')
@@ -373,7 +375,7 @@ function disegnaAccount() {
       + (a.conCodice ? voce('codice', '#', 'Nuovo codice') : '');
     const gr = (t, x) => (x ? `<div class="mg-tit">${t}</div>${x}` : '');
     return `<details class="acc-menu"><summary class="btn ghost" aria-label="Azioni per ${A.esc(a.nome)}" title="Azioni">⋯</summary><div class="acc-menu-pop" role="menu">
-      ${gr('Ruolo', ruoloV + adm)}${gr('Accesso', acc)}${gr('Account', voce('attivo', a.attivo ? '⏸' : '▶', a.attivo ? 'Disattiva' : 'Riattiva', a.attivo ? 'Non può più entrare finché non lo riattivi' : '') + voce('elimina', '🗑', 'Elimina', 'Elimina l\'account e i suoi dati (premi due volte)', 'pericolo'))}</div></details>`;
+      ${gr('Ruolo', ruoloV + revAdm + adm)}${gr('Accesso', acc)}${gr('Account', voce('attivo', a.attivo ? '⏸' : '▶', a.attivo ? 'Disattiva' : 'Riattiva', a.attivo ? 'Non può più entrare finché non lo riattivi' : '') + voce('elimina', '🗑', 'Elimina', 'Elimina l\'account e i suoi dati (premi due volte)', 'pericolo'))}</div></details>`;
   };
   A.$('#acc-lista').innerHTML = l.map((a) => `<tr class="${a.attivo ? '' : 'off'}" data-id="${A.esc(a.id)}">
     <td><div class="acc-chi"><span class="acc-avatar" style="--h:${tinta(a.id)}">${iniziali(a.nome)}</span><div class="acc-nome"><b>${A.esc(a.nome)}</b>

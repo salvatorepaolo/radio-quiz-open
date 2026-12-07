@@ -810,7 +810,8 @@ const visibile = (c) => c.visibile !== false;
 // 27/11: perché un caso va rivisto da un medico (vuoto = non serve): scritto da Claude e non ancora rivisto, o dubbi nella nota
 // 7/12: ambiti del revisore. L'amministratore può escludere dei distretti (per es. «Mammella» per chi non legge
 // senologia): quei casi non compaiono nella sua pagina «Casi da rivedere», né nell'email, e non li può confermare.
-export const fuoriAmbito = (a, c) => !!a && a.ruolo !== 'admin' && Array.isArray(a.revisoreEscludi) && a.revisoreEscludi.includes(c?.distretto || '');
+// vale anche per un amministratore che fa il revisore (per es. Solazzo, 7/12: revisore ma non per la senologia)
+export const fuoriAmbito = (a, c) => !!a && Array.isArray(a.revisoreEscludi) && a.revisoreEscludi.includes(c?.distretto || '');
 export function motivoRevisione(c) {
   const n = String(c.nota_docente || '');
   if (c.revisione?.esito === 'confermato') return '';
@@ -1357,7 +1358,7 @@ async function profiloDi(a, M) {
   return { id: a.id, ruolo: a.ruolo === 'referente' ? 'docente' : a.ruolo, nome: a.nome, autore: a.ruolo === 'admin' || !!a.autore,
     email: a.email || '', categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', docenti, avvisi: a.avvisi !== false,
     settimana: a.settimana === true, richiamo: a.richiamo === true, revisore: a.ruolo === 'admin' || !!a.revisore, creato: a.creato || '',
-    revisoreEscludi: a.ruolo !== 'admin' && Array.isArray(a.revisoreEscludi) ? a.revisoreEscludi : [],
+    revisoreEscludi: Array.isArray(a.revisoreEscludi) ? a.revisoreEscludi : [],
     noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, passkey: (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' })), profilo: profiloDidattico(a.categoria),
     seguaci: a.ruolo === 'docente' ? tutti.filter((x) => (x.docenti || []).includes(a.id) && x.attivo !== false).length : 0 };
 }

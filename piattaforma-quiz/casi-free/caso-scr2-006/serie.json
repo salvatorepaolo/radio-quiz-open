@@ -6,7 +6,8 @@
    "serie/s1_0001_Studio_1_RCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 41,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LCC mammografia 2D (primo livello)",
@@ -15,7 +16,8 @@
    "serie/s1_0002_Studio_1_LCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 41,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RMLO mammografia 2D (primo livello)",
@@ -24,7 +26,8 @@
    "serie/s1_0003_Studio_1_RMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 41,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LMLO mammografia 2D (primo livello)",
@@ -33,7 +36,8 @@
    "serie/s1_0004_Studio_1_LMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 41,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L ML proiezione aggiuntiva (esame diagnostico)",
@@ -42,7 +46,8 @@
    "serie/s1_0005_Studio_1_L_ML_proiezione_aggiuntiva_esam/img_00001_00000.dcm"
   ],
   "eta": 41,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L ML TOMO tomosintesi (strati 2 mm)",
@@ -80,7 +85,8 @@
    "serie/s1_0006_Studio_1_L_ML_TOMO_tomosintesi_strati_2_/img_00030_00029.dcm",
    "serie/s1_0006_Studio_1_L_ML_TOMO_tomosintesi_strati_2_/img_00031_00030.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L MLO TOMO tomosintesi (strati 2 mm)",
@@ -118,7 +124,8 @@
    "serie/s1_0007_Studio_1_L_MLO_TOMO_tomosintesi_strati_2/img_00030_00029.dcm",
    "serie/s1_0007_Studio_1_L_MLO_TOMO_tomosintesi_strati_2/img_00031_00030.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L CC TOMO tomosintesi (strati 2 mm)",
@@ -156,7 +163,8 @@
    "serie/s1_0008_Studio_1_L_CC_TOMO_tomosintesi_strati_2_/img_00030_00029.dcm",
    "serie/s1_0008_Studio_1_L_CC_TOMO_tomosintesi_strati_2_/img_00031_00030.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RM · AX T2 FatSat SPAIR",
@@ -244,7 +252,8 @@
    "serie/s2_0002_Studio_2_nov_1940_AX_T2_FatSat_SPAIR/img_00080_00033.dcm"
   ],
   "data": "",
-  "eta": 41
+  "eta": 41,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · DYN FS 1 PRE 1 POST · pre-contrasto",
@@ -444,7 +453,8 @@
    "serie/s2_0003_Studio_2_nov_1940_DYN_FS_1_PRE_1_POST/img_00192_00178.dcm"
   ],
   "data": "",
-  "eta": 41
+  "eta": 41,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · DYN FS 1 PRE 1 POST · post-contrasto",
@@ -644,7 +654,8 @@
    "serie/s2_0004_Studio_2_nov_1940_DYN_FS_1_PRE_1_POST/img_00192_00029.dcm"
   ],
   "data": "",
-  "eta": 41
+  "eta": 41,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · DYN FS 1 PRE 1 POST · sottrazione (post − pre)",
@@ -844,6 +855,7 @@
    "serie/s2_0004_Studio_2_nov_1940_DYN_FS_1_PRE_1_POST_SOTTR/img_00190.dcm",
    "serie/s2_0004_Studio_2_nov_1940_DYN_FS_1_PRE_1_POST_SOTTR/img_00191.dcm",
    "serie/s2_0004_Studio_2_nov_1940_DYN_FS_1_PRE_1_POST_SOTTR/img_00192.dcm"
-  ]
+  ],
+  "regione": "RM"
  }
 ]

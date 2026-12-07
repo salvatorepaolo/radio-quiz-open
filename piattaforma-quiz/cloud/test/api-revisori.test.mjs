@@ -63,7 +63,8 @@ test('ambiti del revisore (7/12): i distretti esclusi non compaiono nell\'email 
   assert.doesNotMatch(di('solo-mammo'), /Torace/);
   assert.equal(L.fuoriAmbito({ revisoreEscludi: ['Mammella'] }, casi[0]), true);
   assert.equal(L.fuoriAmbito({ revisoreEscludi: ['Mammella'] }, casi[1]), false);
-  assert.equal(L.fuoriAmbito({ ruolo: 'admin', revisoreEscludi: ['Mammella'] }, casi[0]), false, 'l\'amministratore rivede tutto');
+  assert.equal(L.fuoriAmbito({ ruolo: 'admin' }, casi[0]), false, 'l\'amministratore senza esclusioni rivede tutto');
+  assert.equal(L.fuoriAmbito({ ruolo: 'admin', revisore: true, revisoreEscludi: ['Mammella'] }, casi[0]), true, 'anche l\'amministratore revisore può escludere un distretto');
   // nessun caso nel suo ambito: nessuna email
   const v = prepara([doc('senza-mammo', { revisore: true, revisoreEscludi: ['Mammella'] })], [casi[0]]);
   assert.equal((await L.avvisoRevisori(v.cfg, new Date('2026-11-30T07:00:00Z'))).inviati, 0);

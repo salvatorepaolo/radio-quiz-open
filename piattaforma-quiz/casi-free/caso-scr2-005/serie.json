@@ -6,7 +6,8 @@
    "serie/s1_0001_Studio_1_RCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 48,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LCC mammografia 2D (primo livello)",
@@ -15,7 +16,8 @@
    "serie/s1_0002_Studio_1_LCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 48,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RMLO mammografia 2D (primo livello)",
@@ -24,7 +26,8 @@
    "serie/s1_0003_Studio_1_RMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 48,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LMLO mammografia 2D (primo livello)",
@@ -33,7 +36,8 @@
    "serie/s1_0004_Studio_1_LMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 48,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "R XCCL proiezione aggiuntiva (esame diagnostico)",
@@ -42,7 +46,8 @@
    "serie/s1_0005_Studio_1_R_XCCL_proiezione_aggiuntiva_es/img_00001_00000.dcm"
   ],
   "eta": 48,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "R ML proiezione aggiuntiva (esame diagnostico)",
@@ -51,7 +56,8 @@
    "serie/s1_0006_Studio_1_R_ML_proiezione_aggiuntiva_esam/img_00001_00000.dcm"
   ],
   "eta": 48,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "R MLO TOMO tomosintesi (strati 2 mm)",
@@ -89,7 +95,8 @@
    "serie/s1_0007_Studio_1_R_MLO_TOMO_tomosintesi_strati_2/img_00030_00029.dcm",
    "serie/s1_0007_Studio_1_R_MLO_TOMO_tomosintesi_strati_2/img_00031_00030.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "R CC TOMO tomosintesi (strati 2 mm)",
@@ -129,7 +136,8 @@
    "serie/s1_0008_Studio_1_R_CC_TOMO_tomosintesi_strati_2_/img_00032_00031.dcm",
    "serie/s1_0008_Studio_1_R_CC_TOMO_tomosintesi_strati_2_/img_00033_00032.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "R ML TOMO tomosintesi (strati 2 mm)",
@@ -166,7 +174,8 @@
    "serie/s1_0009_Studio_1_R_ML_TOMO_tomosintesi_strati_2_/img_00029_00028.dcm",
    "serie/s1_0009_Studio_1_R_ML_TOMO_tomosintesi_strati_2_/img_00030_00029.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RM · T2 AXIAL FS",
@@ -264,7 +273,8 @@
    "serie/s2_0002_Studio_2_apr_1944_T2_AXIAL_FS/img_00090_00046.dcm"
   ],
   "data": "",
-  "eta": 48
+  "eta": 48,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · T1 AXIAL VIBE FS PRE",
@@ -392,7 +402,8 @@
    "serie/s2_0003_Studio_2_apr_1944_T1_AXIAL_VIBE_FS_PRE/img_00120_00004.dcm"
   ],
   "data": "",
-  "eta": 48
+  "eta": 48,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · T1 AXIAL VIBE FS POST",
@@ -520,7 +531,8 @@
    "serie/s2_0004_Studio_2_apr_1944_T1_AXIAL_VIBE_FS_POST/img_00120_00093.dcm"
   ],
   "data": "",
-  "eta": 48
+  "eta": 48,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · SUB_",
@@ -648,6 +660,7 @@
    "serie/s2_0100_Studio_2_apr_1944_SUB/img_00120_00000.dcm"
   ],
   "data": "",
-  "eta": 48
+  "eta": 48,
+  "regione": "RM"
  }
 ]

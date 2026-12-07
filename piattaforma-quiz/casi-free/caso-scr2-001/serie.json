@@ -6,7 +6,8 @@
    "serie/s1_0001_Studio_1_RCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 46,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LCC mammografia 2D (primo livello)",
@@ -15,7 +16,8 @@
    "serie/s1_0002_Studio_1_LCC_mammografia_2D_primo_livell/img_00001_00000.dcm"
   ],
   "eta": 46,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RMLO mammografia 2D (primo livello)",
@@ -24,7 +26,8 @@
    "serie/s1_0003_Studio_1_RMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 46,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "LMLO mammografia 2D (primo livello)",
@@ -33,7 +36,8 @@
    "serie/s1_0004_Studio_1_LMLO_mammografia_2D_primo_livel/img_00001_00000.dcm"
   ],
   "eta": 46,
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L CC TOMO tomosintesi (strati 2 mm)",
@@ -71,7 +75,8 @@
    "serie/s1_0005_Studio_1_L_CC_TOMO_tomosintesi_strati_2_/img_00030_00029.dcm",
    "serie/s1_0005_Studio_1_L_CC_TOMO_tomosintesi_strati_2_/img_00031_00030.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "L MLO TOMO tomosintesi (strati 2 mm)",
@@ -111,7 +116,8 @@
    "serie/s1_0006_Studio_1_L_MLO_TOMO_tomosintesi_strati_2/img_00032_00031.dcm",
    "serie/s1_0006_Studio_1_L_MLO_TOMO_tomosintesi_strati_2/img_00033_00032.dcm"
   ],
-  "data": ""
+  "data": "",
+  "regione": "Mammografia"
  },
  {
   "descrizione": "RM · T2 FS AX",
@@ -187,7 +193,8 @@
    "serie/s2_0601_Studio_2_feb_1944_T2_FS_AX/img_00068_00053.dcm"
   ],
   "data": "",
-  "eta": 46
+  "eta": 46,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · ABBREVPOST · pre-contrasto",
@@ -395,7 +402,8 @@
    "serie/s2_0701_f01_Studio_2_feb_1944_ABBREVPOST_fase_1_2/img_00399_00177.dcm"
   ],
   "data": "",
-  "eta": 46
+  "eta": 46,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · ABBREVPOST · post-contrasto",
@@ -603,7 +611,8 @@
    "serie/s2_0701_f02_Studio_2_feb_1944_ABBREVPOST_fase_2_2/img_00400_00049.dcm"
   ],
   "data": "",
-  "eta": 46
+  "eta": 46,
+  "regione": "RM"
  },
  {
   "descrizione": "RM · ABBREVPOST · sottrazione (post − pre)",
@@ -811,6 +820,7 @@
    "serie/s2_0701_f02_Studio_2_feb_1944_ABBREVPOST_fase_2_2_SOTTR/img_00198.dcm",
    "serie/s2_0701_f02_Studio_2_feb_1944_ABBREVPOST_fase_2_2_SOTTR/img_00199.dcm",
    "serie/s2_0701_f02_Studio_2_feb_1944_ABBREVPOST_fase_2_2_SOTTR/img_00200.dcm"
-  ]
+  ],
+  "regione": "RM"
  }
 ]
