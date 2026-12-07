@@ -6,7 +6,7 @@
 // Riferimenti in strumenti_claude/schermate/riferimento, differenze (in rosso) in schermate/differenze. Solo sul Mac:
 // le schermate del caso contengono immagini dei casi, che non vanno in git né su GitHub.
 import { spawn } from 'node:child_process'; import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path';
-const T = '/Volumes/Caloggero/piattaforma-quiz/cloud/test/', Q = '/Volumes/Caloggero/piattaforma-quiz/qualita/';
+const T = (process.env.RADICE_Q || '/Volumes/Caloggero/piattaforma-quiz') + '/cloud/test/', Q = (process.env.RADICE_Q || '/Volumes/Caloggero/piattaforma-quiz') + '/qualita/';
 const { chromium } = createRequire(T + 'package.json')('playwright');
 const pixelmatch = (await import(Q + 'node_modules/pixelmatch/index.js')).default, { PNG } = createRequire(Q + 'package.json')('pngjs');
 const DIR = '/Volumes/Caloggero/strumenti_claude/schermate', RIF = path.join(DIR, 'riferimento'), ATT = path.join(DIR, 'attuali'), DIF = path.join(DIR, 'differenze');
@@ -15,7 +15,7 @@ const AGGIORNA = process.argv.includes('--aggiorna'), TOLLERANZA = Number(proces
 const TOLLERANZA_CASO = Number(process.env.TOLLERANZA_CASO || 0.005);
 for (const d of [RIF, ATT, DIF]) fs.mkdirSync(d, { recursive: true });
 const PORTA = +process.env.PORTA_PROVA || (19550 + Math.floor(Math.random() * 90)), B = `http://localhost:${PORTA}`;
-const sim = spawn(process.execPath, [T + 'simulatore.mjs'], { env: { ...process.env, PORTA: String(PORTA), CASI: '/Volumes/Caloggero/piattaforma-quiz/casi-free' }, stdio: ['ignore', 'pipe', 'inherit'] });
+const sim = spawn(process.execPath, [T + 'simulatore.mjs'], { env: { ...process.env, PORTA: String(PORTA), CASI: (process.env.RADICE_Q || '/Volumes/Caloggero/piattaforma-quiz') + '/casi-free' }, stdio: ['ignore', 'pipe', 'inherit'] });
 await new Promise((r) => sim.stdout.on('data', (d) => { if (/pronto/.test(d)) r(); }));
 const b = await chromium.launch({ args: ['--font-render-hinting=none', '--disable-lcd-text', '--force-color-profile=srgb'] });
 // parti che cambiano da sole (numero di versione, date, ore): coperte prima della foto
@@ -68,7 +68,7 @@ try {
   p = await nuova(); await p.goto(B + '/client/index.html'); await p.waitForTimeout(1500); await foto(p, '07-client');
   // 1.301 visualizzatore scaricabile con un esame TC aperto, in 2D e in MPR + 3D (lo spazio vuoto sopra le viste MPR della 1.278
   // non lo vedeva nessuna prova): esame del caso 004 dal disco, come lo aprirebbe l'utente
-  { const fs2 = await import('node:fs'), pa = await import('node:path'), dir = '/Volumes/Caloggero/piattaforma-quiz/casi-free/caso-tcia-004/serie';
+  { const fs2 = await import('node:fs'), pa = await import('node:path'), dir = (process.env.RADICE_Q || '/Volumes/Caloggero/piattaforma-quiz') + '/casi-free/caso-tcia-004/serie';
     const files = fs2.readdirSync(dir, { recursive: true }).filter((x) => /\.dcm$/i.test(x)).map((x) => pa.join(dir, x));
     p = await nuova(); await p.addInitScript(() => { try { localStorage.setItem('rq-cl-privacy-1', '1'); localStorage.setItem('rq-cl-guida-1', '1'); localStorage.setItem('rq-protocollo-auto', '0'); } catch {} });   // disposizioni automatiche spente: la sincronizzazione delle fasi rende variabile la foto (le disposizioni hanno prova_disposizioni)
     await p.goto(B + '/client/index.html'); await p.waitForSelector('#vista-client:not([hidden])', { timeout: 30000 });

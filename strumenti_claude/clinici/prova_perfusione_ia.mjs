@@ -21,7 +21,7 @@ try {
   await aspetta(p, () => /Delay ≥ 3 s/.test(document.querySelector('#clin-pannello').innerText), null, 180000);
   const sec = (Date.now() - t0) / 1000;
   const testo = await p.evaluate(() => document.querySelector('#clin-pannello').innerText.replace(/\s+/g, ' '));
-  console.log('tempo rete', sec.toFixed(1), 's'); console.log('classico:', testo0.slice(0, 260)); console.log('rete:', testo.slice(0, 420));
+  console.log('tempo rete', sec.toFixed(1), 's'); console.log('classico:', testo0.slice(testo0.indexOf('Core'), testo0.indexOf('Core') + 80)); console.log('rete:', testo.slice(0, 420));
   es(sec < 120, 'mappe della rete in meno di 2 minuti', sec.toFixed(1) + ' s');
   const st = await p.evaluate(() => { const V = window.__dbg.V, k = V.pannelli.findIndex((q) => q.img?.mappaPerf); return { k, tipo: V.pannelli[k]?.img?.mappaPerf?.tipo, frames: V.pannelli[k]?.frames.length, w: V.pannelli[k]?.img?.cols }; });
   es(st.k >= 0 && st.frames === 8 && st.w === 256, 'mappe della rete nel secondo riquadro, 8 strati 256×256', JSON.stringify(st));

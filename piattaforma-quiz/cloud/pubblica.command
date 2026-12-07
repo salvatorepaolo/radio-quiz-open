@@ -8,6 +8,17 @@
 # ============================================================
 set -o pipefail
 cd "$(dirname "$0")" || exit 1
+# 7/12/2026: una sola pubblicazione alla volta sullo stesso Mac (due insieme si pestavano i piedi in .web-pub e nelle cache).
+# pubblica_da_git.sh prende già il blocco (PUBBLICA_BLOCCO_PRESO=1); GitHub Actions (PUBBLICA_CLOUD) gira altrove.
+if [ -z "${PUBBLICA_BLOCCO_PRESO:-}" ] && [ -z "${PUBBLICA_CLOUD:-}" ]; then
+  BLOCCO=/tmp/radioquiz-pubblica.lock
+  if ! mkdir "${BLOCCO}" 2>/dev/null; then
+    PB=$(cat "${BLOCCO}/pid" 2>/dev/null)
+    if [ -n "${PB}" ] && kill -0 "${PB}" 2>/dev/null; then printf "Un'altra pubblicazione è in corso (processo %s): riprova quando è finita.\n" "${PB}"; exit 3; fi
+    rm -rf "${BLOCCO}"; mkdir "${BLOCCO}" || exit 3
+  fi
+  echo $$ > "${BLOCCO}/pid"; trap 'rm -rf "${BLOCCO}"' EXIT
+fi
 
 REGIONE="${AWS_REGION:-eu-south-1}"
 STACK="QuizRadiologia"

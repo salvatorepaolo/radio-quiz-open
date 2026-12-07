@@ -159,7 +159,7 @@ function curvaSvg(serie, W = 300, H = 120, etX = 's', etY = 'HU') {
 }
 function testoPerfusione() {
   const v = CL.perf.r.volumi, rap = Number.isFinite(v.rapporto) ? A.virgola(v.rapporto, 1) : 'non calcolabile (core assente)';
-  return `TC perfusione (stima didattica${CL.perf.r.ia ? ', mappe da rete neurale' : ''}): core ischemico ${v1(v.core, 0)} mL (${CL.perf.r.ia ? 'rCBF ≤ 30% con delay ≥ 3 s' : 'rCBF < 30% o CBV < 2 mL/100 g con Tmax > 6 s'}), ipoperfusione (${CL.perf.r.ia ? 'delay ≥ 3 s' : 'Tmax > 6 s'}) ${v1(v.ipoperfusione, 0)} mL, volume di mismatch ${v1(v.mismatch, 0)} mL, rapporto di mismatch ${rap}.`;
+  return `TC perfusione (stima didattica${CL.perf.r.ia ? ', mappe da rete neurale' : ''}): core ischemico ${v1(v.core, 0)} mL (${CL.perf.r.ia ? 'rCBF ≤ 30% con delay ≥ 3 s' : 'rCBF < 30% o rCBV < 60% con Tmax > 6 s'}), ipoperfusione (${CL.perf.r.ia ? 'delay ≥ 3 s' : 'Tmax > 6 s'}) ${v1(v.ipoperfusione, 0)} mL, volume di mismatch ${v1(v.mismatch, 0)} mL, rapporto di mismatch ${rap}.`;
 }
 // 7/12/2026: requisiti dell'esame in evidenza, con il controllo sull'esame aperto
 const REQ_PERF = [

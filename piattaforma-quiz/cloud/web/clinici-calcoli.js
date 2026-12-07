@@ -174,9 +174,12 @@ export async function costoleSrotolate(vol, opz = {}) {
 // - CBF = max R · 60 · 100 · kH/ρ (mL/100 g/min), CBV = ∫c/∫AIF · 100 · kH/ρ (mL/100 g), MTT = CBV/CBF · 60 (s),
 //   Tmax = tempo del massimo di R (s). kH = (1−0,45)/(1−0,25) (ematocrito grandi e piccoli vasi), ρ = 1,04 g/mL.
 // - Soglie come nei software usati negli studi DEFUSE 3 / EXTEND (RAPID): ipoperfusione Tmax > 6 s; core
-//   rCBF < 30% del tessuto sano (mediana del CBF dove Tmax < 4 s) oppure, dentro l'area con Tmax > 6 s, CBV < 2 mL/100 g
-//   (Wintermark 2006): il CBV è un'area e risente meno del rumore del massimo del residuo che dà il CBF. Rapporto e
-//   volume di mismatch.
+//   rCBF < 30% del tessuto sano (mediana del CBF dove Tmax < 4 s). Rapporto e volume di mismatch.
+//   oppure, dentro il Tmax > 6 s, CBV < 60% del tessuto sano (rCBV).
+//   7/12/2026: prima era CBV < 2 mL/100 g assoluto (Wintermark 2006), vicino ai valori normali della sostanza bianca: sui
+//   9 pazienti di validazione di UniToBrain il core medio era 9,0 mL contro 4,1 delle mappe di riferimento (errore medio
+//   4,9 mL); con il rCBV < 60% è 6,4 mL (errore 3,3). Con il solo rCBF < 30% (Campbell et al., Stroke 2011) il core quasi
+//   spariva (0,8 mL): il CBF della deconvoluzione col rumore resta alto. Confronto: strumenti_claude/perfusione_ia/soglie_core.py
 //   Solo a scopo didattico: i valori assoluti dipendono dall'algoritmo e dall'apparecchio.
 const KH = (1 - 0.45) / (1 - 0.25), RHO = 1.04;
 function fft(re, im, inversa) {   // radice 2, in place
@@ -335,16 +338,18 @@ export async function perfusione(strati, W, H, opz = {}) {
   // tessuto sano: mediana del CBF dove Tmax < 4 s
   const sani = []; mappe.forEach((m) => { for (let q = 0; q < n; q++) if (m.tessuto[q] && m.tmax[q] < 4) sani.push(m.cbf[q]); });
   sani.sort((a, b) => a - b); const cbfSano = sani.length ? sani[sani.length >> 1] : NaN;
+  const saniV = []; mappe.forEach((m) => { for (let q = 0; q < n; q++) if (m.tessuto[q] && m.tmax[q] < 4) saniV.push(m.cbv[q]); });
+  saniV.sort((a, b) => a - b); const cbvSano = saniV.length ? saniV[saniV.length >> 1] : NaN, KCBV = opz.sogliaCbvRel ?? 0.6;
   const pxmm2 = (opz.sp?.[0] ?? 0.5) * (opz.sp?.[1] ?? 0.5) * r * r, spessoreStrato = opz.spessore ?? 5;
   let vIpo = 0, vCore = 0;
   mappe.forEach((m) => { m.classe = new Uint8Array(n);   // 0 niente, 1 ipoperfusione (Tmax > 6 s), 2 core (rCBF < 30%)
     for (let q = 0; q < n; q++) { if (!m.tessuto[q]) continue;
-      const ipo = m.tmax[q] > 6, core = m.cbf[q] < 0.3 * cbfSano || (ipo && m.cbv[q] < 2);
+      const ipo = m.tmax[q] > 6, core = m.cbf[q] < 0.3 * cbfSano || (ipo && m.cbv[q] < KCBV * cbvSano);
       if (core) { m.classe[q] = 2; vCore++; } else if (ipo) m.classe[q] = 1;
       if (ipo || core) vIpo++; } });
   const mL = (nv) => (nv * pxmm2 * spessoreStrato) / 1000;
   const core = mL(vCore), ipo = mL(vIpo);
-  return { w, h, riduzione: r, mappe, aif, vof, scalaAif: scala, taratura, tempi, dt, aifVoxel: aifC, vofVoxel: vofC, cbfSano, finestra: opz._finestra ?? null,
+  return { w, h, riduzione: r, mappe, aif, vof, scalaAif: scala, taratura, tempi, dt, aifVoxel: aifC, vofVoxel: vofC, cbfSano, cbvSano, finestra: opz._finestra ?? null,
     volumi: { core, ipoperfusione: ipo, mismatch: Math.max(0, ipo - core), rapporto: core > 0 ? ipo / core : Infinity } };
 }
 

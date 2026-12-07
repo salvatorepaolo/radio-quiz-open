@@ -1,10 +1,13 @@
 #!/bin/bash
-# pubblica_vetrina.sh: pubblica radio-quiz.it in background; log /tmp/pub.log, fine in /tmp/pub.fine
+# pubblica_vetrina.sh: pubblica radio-quiz.it (l'ultimo commit) in background; log /tmp/pub.log, fine in /tmp/pub.fine
 # Dopo la pubblicazione controlla il sito vero (controllo_live.mjs) e, se qualcosa non va, manda un'email a info@radio-quiz.it.
 rm -f /tmp/pub.fine
 export PATH=/opt/homebrew/bin:$PATH
 cd /Volumes/Caloggero/piattaforma-quiz/cloud || exit 1
-caffeinate -dimsu bash pubblica.command > /tmp/pub.log 2>&1
+# 7/12/2026: si pubblica l'ultimo commit da una copia separata, non la cartella di lavoro (pubblica_da_git.sh).
+# Emergenza, per pubblicare la cartella così com'è: DALLA_CARTELLA=1
+if [ -n "${DALLA_CARTELLA:-}" ]; then caffeinate -dimsu bash pubblica.command > /tmp/pub.log 2>&1
+else caffeinate -dimsu bash /Volumes/Caloggero/strumenti_claude/pubblica_da_git.sh > /tmp/pub.log 2>&1; fi
 ESITO=$?
 if [ $ESITO -eq 0 ]; then
   sleep 20   # la distribuzione CloudFront ha appena invalidato la cache

@@ -4,7 +4,7 @@
 // Piattaforma (simulatore, amministratore): caso TC con la disposizione automatica, misura, immagine chiave, referto, MPR,
 // solo immagini, ritorno all'elenco. Nessun errore JavaScript, nessuna richiesta fuori dal computer nel client.
 import { spawn } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
-const T = '/Volumes/Caloggero/piattaforma-quiz/cloud/test/', CASI = '/Volumes/Caloggero/piattaforma-quiz/casi-free';
+const T = (process.env.RADICE_Q || '/Volumes/Caloggero/piattaforma-quiz') + '/cloud/test/', CASI = (process.env.RADICE_Q || '/Volumes/Caloggero/piattaforma-quiz') + '/casi-free';
 const { chromium } = createRequire(T + 'package.json')('playwright');
 const PORTA = +process.env.PORTA_PROVA || 23981, B = `http://localhost:${PORTA}`;
 const sim = spawn(process.execPath, [T + 'simulatore.mjs'], { env: { ...process.env, PORTA: String(PORTA), CASI }, stdio: ['ignore', 'pipe', 'ignore'] });
