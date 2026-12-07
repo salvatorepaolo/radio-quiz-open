@@ -1,0 +1,12 @@
+Perfusione TC con rete neurale — modello radio-quiz «perfusione-v1» (7/12/2026).
+Rete: U-Net 2D con il tempo come canali (89 immagini ogni 0,5 s), con un ramo che vede tutto lo strato; 2,08 milioni di pesi.
+Metodo: Gava U.A. et al., Neural network-derived perfusion maps: a model-free approach to computed tomography perfusion
+in patients with acute ischemic stroke. Front Neuroinform 2023;17:852105. doi:10.3389/fninf.2023.852105
+Addestrata da radio-quiz.it sulle mappe di riferimento (CBF, CBV, delay time, MTT, TTP) del dataset UniToBrain:
+Perlo D. et al., UniToBrain dataset: a Brain Perfusion Dataset, arXiv:2208.00650 (2022); dati su Zenodo,
+doi:10.5281/zenodo.5109415, licenza CC BY 4.0. 80 pazienti per l'addestramento, 9 per la verifica.
+Codice di preparazione, addestramento ed esportazione: strumenti_claude/perfusione_ia (licenza EUPL-1.2, come la piattaforma).
+Errore medio sui pazienti di verifica: vedi perfusione.json. Soglie usate per core e penombra: Lin L. et al., Radiology 2016;
+279:876-887 (delay >= 3 s; CBF relativo <= 30%).
+Eseguita nel browser con onnxruntime-web (MIT, LICENSE-onnxruntime-web.txt): le immagini non lasciano il computer.
+Strumento didattico: non è un dispositivo medico e non serve per decisioni cliniche.

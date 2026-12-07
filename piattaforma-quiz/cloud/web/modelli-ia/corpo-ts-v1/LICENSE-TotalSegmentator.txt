@@ -1,0 +1,2 @@
+TotalSegmentator — Copyright Jakob Wasserthal, University Hospital Basel. Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). The «total» task weights are released under the same license.
