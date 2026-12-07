@@ -97,6 +97,24 @@ test('qualità del software: pagina italiana e inglese con la stessa struttura, 
   assert.ok(fs.readFileSync(path.join(WEB, 'i18n.js'), 'utf8').includes("a.href = '/qualita.en.html'"), 'in inglese il piede porta alla pagina inglese');
 });
 
+// ---- pagina «Installazione on premise» (7/12/2026): link al rilascio pubblico su GitHub, istruzioni e avvertenze
+test('installazione on premise: pagine italiana e inglese con avvertenze, link al rilascio su GitHub e dal piede del sito', () => {
+  const it = fs.readFileSync(path.join(WEB, 'installa.html'), 'utf8'), en = fs.readFileSync(path.join(WEB, 'installa.en.html'), 'utf8');
+  const conta = (s, re) => (s.match(re) || []).length;
+  for (const re of [/<h2/g, /<h3/g, /<li>/g, /<pre>/g, /<ol>/g]) assert.equal(conta(en, re), conta(it, re), `struttura diversa: ${re}`);
+  for (const [s, lingua] of [[it, 'it'], [en, 'en']]) {
+    assert.ok(!/<script/i.test(s), 'niente script (CSP)'); assert.ok(s.includes(`<html lang="${lingua}">`));
+    for (const [, f] of s.matchAll(/href="([^"#:/][^"#:]*\.(?:html|svg))"/g)) assert.ok(fs.existsSync(path.join(WEB, f)), `collegamento a ${f} inesistente`);
+    assert.ok(s.includes('https://github.com/salvatorepaolo/radio-quiz-open/releases/latest'), 'link all\'ultima versione');
+    assert.ok(/dispositivo medico|medical device/.test(s) && /EUPL/.test(s) && /GDPR/.test(s), 'avvertenze: dispositivo medico, garanzia, GDPR');
+    assert.ok(/class="avviso"/.test(s) && s.indexOf('class="avviso"') < s.indexOf('releases/latest'), 'le avvertenze vengono prima del download');
+    assert.ok(!/CODICE_ADMIN=\S/.test(s), 'nessun codice reale nella pagina');
+  }
+  assert.ok(it.includes('href="installa.en.html"') && en.includes('href="installa.html"'));
+  assert.ok(fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').includes('href="/installa.html"'), 'collegamento nel piede del sito');
+  assert.ok(fs.readFileSync(path.join(WEB, 'i18n.js'), 'utf8').includes("a.href = '/installa.en.html'"), 'in inglese il piede porta alla pagina inglese');
+});
+
 // open source (21/11): ogni libreria o modello distribuito con il sito ha accanto il testo della sua licenza,
 // e i collegamenti della pagina Licenze e crediti a file del sito non sono rotti
 test('librerie e modelli distribuiti: ognuno con il testo della sua licenza', () => {

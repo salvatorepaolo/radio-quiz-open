@@ -808,6 +808,9 @@ function pulisciVista(v) {
 const visibile = (c) => c.visibile !== false;
 // controlli di completezza per la gestione dei casi (solo autori): cosa manca prima di pubblicarlo
 // 27/11: perché un caso va rivisto da un medico (vuoto = non serve): scritto da Claude e non ancora rivisto, o dubbi nella nota
+// 7/12: ambiti del revisore. L'amministratore può escludere dei distretti (per es. «Mammella» per chi non legge
+// senologia): quei casi non compaiono nella sua pagina «Casi da rivedere», né nell'email, e non li può confermare.
+export const fuoriAmbito = (a, c) => !!a && a.ruolo !== 'admin' && Array.isArray(a.revisoreEscludi) && a.revisoreEscludi.includes(c?.distretto || '');
 export function motivoRevisione(c) {
   const n = String(c.nota_docente || '');
   if (c.revisione?.esito === 'confermato') return '';
@@ -904,6 +907,7 @@ const pubblicoAccount = (a) => ({ id: a.id, nome: a.nome, ruolo: a.ruolo, attivo
   creato: a.creato || '', ultimoAccesso: a.ultimoAccesso || '', email: a.email || '', autore: !!a.autore,
   categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', confermato: a.stato !== 'attesa',
   noDocente: !!a.noDocente, docenti: Array.isArray(a.docenti) ? a.docenti : [], conPassword: !!a.pw, conCodice: !!a.hash, revisore: !!a.revisore,
+  revisoreEscludi: Array.isArray(a.revisoreEscludi) ? a.revisoreEscludi : [],
   ...(a.invitato && !a.pw ? { invitoInAttesa: a.invitato } : {}) });
 const pulisciTesto = (t, n) => String(t ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 // Fase 2 (28/11/2026): casi caricati dalla piattaforma (scuole e aziende). Ogni caso caricato dal pannello porta
@@ -1227,15 +1231,17 @@ export async function emailSettimana(cfg, oggi = new Date(), leggi = null) {
 export async function avvisoRevisori(cfg, oggi = new Date(), { forza = false, nota = '' } = {}) {
   const M = cfg.magazzino;
   if (!cfg.inviaEmail) return { inviati: 0, casi: 0 };
-  const casi = (await M.elencoCasi()).filter((c) => c.visibile !== false).map((c) => ({ c, motivo: motivoRevisione(c) }))
+  const tutti = (await M.elencoCasi()).filter((c) => c.visibile !== false).map((c) => ({ c, motivo: motivoRevisione(c) }))
     .filter((x) => x.motivo && x.c.revisione?.esito !== 'confermato').sort((a, b) => (a.c.id < b.c.id ? -1 : 1));
-  if (!casi.length) return { inviati: 0, casi: 0 };
+  if (!tutti.length) return { inviati: 0, casi: 0 };
   const sito = radice(cfg.indirizzo), soglia = new Date(oggi.getTime() - 6.5 * 86400000).toISOString().slice(0, 16).replace('T', ' ');
   const testoNota = String(nota || '').trim().slice(0, 4000).split('\n').map((r) => r.trimEnd());
   let inviati = 0;
   for (const a of await M.elencoAccount()) {
     if (!a.revisore || !a.email || a.attivo === false || a.stato === 'attesa') continue;
     if (!forza && (a.avvisi === false || (a.avvisoRevisore && a.avvisoRevisore > soglia))) continue;
+    const casi = tutti.filter((x) => !fuoriAmbito(a, x.c));   // 7/12: solo i distretti del suo ambito
+    if (!casi.length) continue;
     const r = [`Ciao ${a.nome},`, casi.length === 1 ? 'c\'è 1 caso in attesa della tua revisione medica su Quiz Radiologia:'
       : `ci sono ${casi.length} casi in attesa della tua revisione medica su Quiz Radiologia:`];
     casi.slice(0, 25).forEach((x) => r.push(`   – n. ${x.c.id.replace(/^caso-tcia-/, '')} · ${x.c.titolo || x.c.id} (${x.motivo})`));
@@ -1248,7 +1254,7 @@ export async function avvisoRevisori(cfg, oggi = new Date(), { forza = false, no
       await M.scriviAccount({ ...a, avvisoRevisore: oggi.toISOString().slice(0, 16).replace('T', ' ') }); inviati++;
     } catch (e) { console.error('revisori', e?.message || e); }
   }
-  return { inviati, casi: casi.length };
+  return { inviati, casi: tutti.length };
 }
 const PIEDE_DOCENTE = 'Ricevi questo messaggio perché sei docente su Quiz Radiologia. Puoi disattivare gli avvisi per email dal tuo profilo («Il mio profilo»).';
 /** Riepilogo settimanale per ogni docente: attività di chi lo ha scelto negli ultimi 7 giorni e compiti in scadenza. */
@@ -1351,6 +1357,7 @@ async function profiloDi(a, M) {
   return { id: a.id, ruolo: a.ruolo === 'referente' ? 'docente' : a.ruolo, nome: a.nome, autore: a.ruolo === 'admin' || !!a.autore,
     email: a.email || '', categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', docenti, avvisi: a.avvisi !== false,
     settimana: a.settimana === true, richiamo: a.richiamo === true, revisore: a.ruolo === 'admin' || !!a.revisore, creato: a.creato || '',
+    revisoreEscludi: a.ruolo !== 'admin' && Array.isArray(a.revisoreEscludi) ? a.revisoreEscludi : [],
     noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, passkey: (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' })), profilo: profiloDidattico(a.categoria),
     seguaci: a.ruolo === 'docente' ? tutti.filter((x) => (x.docenti || []).includes(a.id) && x.attivo !== false).length : 0 };
 }
@@ -2586,6 +2593,7 @@ export async function gestisci(req, cfg) {
       // dal ruolo: l'amministratore li dà a qualunque account (docente, specializzando, studente, tecnico…); l'amministratore li ha già di suo
       if (typeof dati.autore === 'boolean') nuovo.autore = dati.autore;
       if (typeof dati.revisore === 'boolean') nuovo.revisore = dati.revisore;
+      if (Array.isArray(dati.revisoreEscludi)) nuovo.revisoreEscludi = [...new Set(dati.revisoreEscludi.filter((x) => typeof x === 'string').map((x) => pulisciTesto(x, 40)).filter(Boolean))].slice(0, 30);
       // docenti di riferimento assegnati dall'amministratore: l'iscritto riceve un avviso e può toglierli dal suo profilo
       let aggiunti = [];
       if (Array.isArray(dati.docenti)) {
@@ -3129,7 +3137,7 @@ export async function gestisci(req, cfg) {
   const revisore = admin || !!io.revisore;
   if (parti[1] === 'revisione' && parti[2] === 'casi' && parti.length === 3 && metodo === 'GET') {
     if (!revisore) return json(403, { errore: 'solo il revisore dei casi' });
-    return json(200, cruscottoRevisione(await M.elencoCasi(), M.risultati ? await statistiche(M) : {}));
+    return json(200, cruscottoRevisione((await M.elencoCasi()).filter((c) => !fuoriAmbito(io, c)), M.risultati ? await statistiche(M) : {}));
   }
 
   // avviso ai revisori per email, subito (solo amministratore), con nota facoltativa
@@ -3365,6 +3373,7 @@ export async function gestisci(req, cfg) {
   if (metodo === 'POST' && azione === 'revisione') {
     if (!revisore) return json(403, { errore: 'solo il revisore dei casi' });
     if (!caso) return json(404, { errore: 'caso non trovato' });
+    if (fuoriAmbito(io, caso)) return json(403, { errore: `I casi del distretto «${caso.distretto}» non sono tra quelli che rivedi.` });
     const esito = dati.esito === 'confermato' ? 'confermato' : dati.esito === 'da-correggere' ? 'da-correggere' : '';
     if (!esito) return json(400, { errore: 'esito non valido' });
     const nota = pulisciTesto(dati.nota, 1000);

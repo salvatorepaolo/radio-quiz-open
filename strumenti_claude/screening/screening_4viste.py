@@ -26,12 +26,15 @@ NOME={'R':'destra','L':'sinistra'}
 def immagini_cmmd(pz):
     D={}
     for f in glob.glob(f'{G}/cmmd_scr/{pz}/*.dcm')+glob.glob(f'{G2}/cmmd/dicom/{pz}/**/*.dcm',recursive=True):
-        d=pydicom.dcmread(f); D[d.ImageLaterality+('MLO' if 'F' in ''.join(d.PatientOrientation) else 'CC')]=(d.pixel_array.astype(np.float32),list(d.PatientOrientation),float(d.PixelSpacing[0]) if 'PixelSpacing' in d else PX)
+        d=pydicom.dcmread(f)
+        if str(d.get('PresentationIntentType','')).upper()=='FOR PROCESSING': continue   # 7/12: solo FOR PRESENTATION
+        D[d.ImageLaterality+('MLO' if 'F' in ''.join(d.PatientOrientation) else 'CC')]=(d.pixel_array.astype(np.float32),list(d.PatientOrientation),float(d.PixelSpacing[0]) if 'PixelSpacing' in d else PX)
     return D
 def immagini_ea(pid):
     D={}
     for f in glob.glob(f'{G}/ea1141/dicom/{pid}/*/*.dcm')+glob.glob(f'{G2}/ea1141/dicom/{pid}/*/*.dcm'):
         d=pydicom.dcmread(f,stop_before_pixels=True); k=str(getattr(d,'SeriesDescription','')).replace(' ','')
+        if str(d.get('PresentationIntentType','')).upper()=='FOR PROCESSING': continue   # 7/12: solo FOR PRESENTATION (regola dell'utente)
         if k in VISTE and k not in D:
             d=pydicom.dcmread(f); a=d.pixel_array.astype(np.float32)
             if d.PhotometricInterpretation=='MONOCHROME1': a=a.max()-a

@@ -49,3 +49,22 @@ test('avviso ai revisori: solo i revisori, elenco dei casi da rivedere, una volt
   const p2 = prepara([doc('rev', { revisore: true })], CASI);
   assert.equal((await L.promemoria(p2.cfg, new Date('2026-12-02T07:00:00Z'))).revisori, undefined, 'solo il lunedì');
 });
+
+test('ambiti del revisore (7/12): i distretti esclusi non compaiono nell\'email e non si possono confermare', async () => {
+  const casi = [{ id: 'caso-scr-001', titolo: 'Mammo', distretto: 'Mammella', nota_docente: 'NON ancora rivisto dal medico' },
+    { id: 'caso-tcia-010', titolo: 'Torace', distretto: 'Torace', nota_docente: 'NON ancora rivisto dal medico' }];
+  const { cfg, email } = prepara([doc('senza-mammo', { revisore: true, revisoreEscludi: ['Mammella'] }), doc('tutto', { revisore: true }),
+    doc('solo-mammo', { revisore: true, revisoreEscludi: ['Torace'] })], casi);
+  const r = await L.avvisoRevisori(cfg, new Date('2026-11-30T07:00:00Z'));
+  assert.equal(r.inviati, 3);
+  const di = (id) => email.find((e) => e.a === `${id}@esempio.test`).testo;
+  assert.doesNotMatch(di('senza-mammo'), /Mammo/); assert.match(di('senza-mammo'), /Torace/); assert.match(di('senza-mammo'), /c'è 1 caso/);
+  assert.match(di('tutto'), /Mammo/); assert.match(di('tutto'), /Torace/);
+  assert.doesNotMatch(di('solo-mammo'), /Torace/);
+  assert.equal(L.fuoriAmbito({ revisoreEscludi: ['Mammella'] }, casi[0]), true);
+  assert.equal(L.fuoriAmbito({ revisoreEscludi: ['Mammella'] }, casi[1]), false);
+  assert.equal(L.fuoriAmbito({ ruolo: 'admin', revisoreEscludi: ['Mammella'] }, casi[0]), false, 'l\'amministratore rivede tutto');
+  // nessun caso nel suo ambito: nessuna email
+  const v = prepara([doc('senza-mammo', { revisore: true, revisoreEscludi: ['Mammella'] })], [casi[0]]);
+  assert.equal((await L.avvisoRevisori(v.cfg, new Date('2026-11-30T07:00:00Z'))).inviati, 0);
+});

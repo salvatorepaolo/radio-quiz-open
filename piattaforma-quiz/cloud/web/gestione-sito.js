@@ -257,7 +257,9 @@ function mostraCodice(nome, codice, nuovo) {
     <span class="small">Annotalo ora e comunicalo di persona: non sarà più visibile.${nuovo ? '' : ' Il codice precedente non vale più.'}</span>`;
   A.$('#acc-copia').onclick = () => { navigator.clipboard?.writeText(codice).then(() => { A.$('#acc-copia').textContent = 'Copiato ✓'; }).catch(() => {}); };
 }
-let ACCOUNT, ACC_ORD, ACC_APERTO, ACC_INVITO_VISTO;   // valore in avvio()
+let ACCOUNT, ACC_ORD, ACC_APERTO, ACC_INVITO_VISTO, ACC_AMBITI = '';
+// 7/12: distretti che si possono escludere dalla revisione di un revisore (per es. Mammella per chi non legge senologia)
+const DISTRETTI_REV = ['Addome', 'Collo', 'Cuore', 'Encefalo', 'Esofago', 'Fegato', 'Mammella', 'Muscolo-scheletrico', 'Ostetricia', 'Pancreas', 'Pelvi', 'Prostata', 'Rachide', 'Rene', 'Stomaco', 'Surrene', 'Torace', 'Total body', 'Vescica'];   // valore in avvio()
 // «＋ Invita una persona»: il modulo si apre sotto il titolo
 function apriInvito(si = A.$('#form-invito').hidden) {
   A.$('#form-invito').hidden = !si; A.$('#acc-invita-apri').setAttribute('aria-expanded', String(si));
@@ -323,6 +325,16 @@ function disegnaAccount() {
   A.qsAll('.tab-account th[data-ord]').forEach((th) => { th.className = th.dataset.ord === ACC_ORD.k ? (ACC_ORD.su ? 'ord-su' : 'ord-giu') : ''; });
   const stato = (a) => (!a.confermato ? '<span class="acc-stato attesa">email da confermare</span>' : a.invitoInAttesa ? `<span class="acc-stato attesa" title="Invito inviato il ${A.esc(a.invitoInAttesa)}: non ha ancora scelto la password">invito in attesa</span>` : a.attivo ? '<span class="acc-stato ok">attivo</span>' : '<span class="acc-stato off">disattivato</span>');
   // 7/12: autore e revisore sono permessi a sé, mostrati accanto a qualunque ruolo
+  // 7/12: ambiti del revisore: distretti esclusi, mostrati sotto il ruolo; la voce «Distretti da rivedere» apre la scelta
+  const ambiti = (a) => {
+    if (!a.revisore || a.ruolo === 'admin') return '';
+    const es = a.revisoreEscludi || [];
+    const riga = `<div class="small muted">Rivede ${es.length ? `tutti i casi tranne: ${es.map(A.esc).join(', ')}` : 'i casi di tutti i distretti'}</div>`;
+    if (ACC_AMBITI !== a.id) return riga;
+    return riga + `<div class="acc-docenti-ed"><span class="small">Distretti da <b>escludere</b> dalla sua revisione:</span>${[...new Set([...DISTRETTI_REV, ...es])].map((d) => `<label><input type="checkbox" value="${A.esc(d)}"${es.includes(d) ? ' checked' : ''}> ${A.esc(d)}</label>`).join('')}
+      <span class="muted small">I casi esclusi non compaiono nei suoi «Casi da rivedere» né nell'email del lunedì.</span>
+      <div class="riga"><button type="button" class="primary" data-az="salvaambiti">Salva</button><button type="button" class="ghost" data-az="chiudiambiti">Annulla</button></div></div>`;
+  };
   const permessi = (a) => (a.ruolo === 'admin' ? '' : `${a.autore ? ' <span class="acc-ruolo autore" title="Può scrivere e modificare i casi">✎ autore</span>' : ''}${a.revisore ? ' <span class="acc-ruolo autore" title="Rivede i casi (Confermo / Da correggere) e riceve l\'avviso dei casi da rivedere">🔍 revisore</span>' : ''}`);
   const ruolo = (a) => (a.ruolo === 'admin' ? '<span class="acc-ruolo admin">Amministratore</span>' : a.ruolo === 'docente' ? '<span class="acc-ruolo docente">Docente</span>' : a.noDocente ? '<span class="acc-ruolo">Iscritto</span> <span class="acc-ruolo bloccato">docente bloccato</span>' : '<span class="acc-ruolo">Iscritto</span>') + permessi(a);
   const iniziali = (n) => A.esc(String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase());
@@ -352,7 +364,8 @@ function disegnaAccount() {
         : a.noDocente ? voce('sblocca', '🔓', 'Sblocca docente') : voce('docente', '🧑‍🏫', 'Rendi docente', 'Riceve un\'email'))
         // 7/12: autore e revisore per qualunque account, indipendenti dal ruolo di docente
         + voce('autore', '✎', a.autore ? 'Togli autore' : 'Rendi autore', a.autore ? '' : 'Può scrivere e modificare i casi (riceve un\'email)')
-        + voce('revisore', '🔍', a.revisore ? 'Togli revisore' : 'Rendi revisore', a.revisore ? '' : 'Rivede i casi con «Confermo» e «Da correggere» e riceve il lunedì l\'email dei casi da rivedere');
+        + voce('revisore', '🔍', a.revisore ? 'Togli revisore' : 'Rendi revisore', a.revisore ? '' : 'Rivede i casi con «Confermo» e «Da correggere» e riceve il lunedì l\'email dei casi da rivedere')
+        + (a.revisore ? voce('ambiti', '🧭', 'Distretti da rivedere', 'Esclude dalla sua revisione alcuni distretti (per es. Mammella)') : '');
     const adm = a.ruolo !== 'admin' && a.attivo && a.confermato ? voce('admin', '🛡', 'Rendi amministratore', 'Gestisce account, casi, percorsi e statistiche. Riceve un\'email') : '';
     const acc = (a.confermato ? '' : voce('conferma', '✔', 'Conferma l\'account', 'Attiva l\'account senza aspettare la conferma via email'))
       + (a.conPassword && a.email && a.attivo ? voce('reset', '🔑', 'Invia link password', 'Email con il link per scegliere una nuova password (valido 24 ore)') : '')
@@ -366,7 +379,7 @@ function disegnaAccount() {
     <td><div class="acc-chi"><span class="acc-avatar" style="--h:${tinta(a.id)}">${iniziali(a.nome)}</span><div class="acc-nome"><b>${A.esc(a.nome)}</b>
       <span class="small muted">${a.email ? A.esc(a.email) : 'nessuna email'}</span>
       <span class="small muted">${[A.CATEGORIE[a.categoria], a.anno ? `${A.esc(a.anno)}° anno` : '', a.sede].filter(Boolean).map(A.esc).join(' · ')}</span></div></div></td>
-    <td><div class="acc-ruoli">${ruolo(a)}</div>${stato(a)}</td>
+    <td><div class="acc-ruoli">${ruolo(a)}</div>${stato(a)}${ambiti(a)}</td>
     <td class="small">${colDocenti(a)}</td>
     <td class="small">${att(a)}${a.attivita?.ultima ? `<br><span class="muted" title="Ultimo caso: ${A.esc(dataLunga(a.attivita.ultima))}">ultimo ${quandoFa(a.attivita.ultima)}</span>` : ''}</td>
     <td class="small"><span title="${A.esc(dataLunga(a.ultimoAccesso))}${a.ultimoAccesso ? '' : 'mai'}">${a.ultimoAccesso ? quandoFa(a.ultimoAccesso) : '<span class="muted">mai</span>'}</span><br><span class="muted" title="Iscritto il ${A.esc(dataLunga(a.creato))} · accesso con ${accesso(a)}">iscritto ${quandoFa(a.creato)}</span></td>
@@ -378,6 +391,8 @@ function disegnaAccount() {
     const tr = b.closest('tr'), id = tr.dataset.id, a = ACCOUNT.find((x) => x.id === id), az = b.dataset.az;
     if (az === 'apridoc') { ACC_APERTO = ACC_APERTO === id ? '' : id; disegnaAccount(); return; }
     if (az === 'chiudidoc') { ACC_APERTO = ''; disegnaAccount(); return; }
+    if (az === 'ambiti') { ACC_AMBITI = ACC_AMBITI === id ? '' : id; disegnaAccount(); return; }
+    if (az === 'chiudiambiti') { ACC_AMBITI = ''; disegnaAccount(); return; }
     if ((az === 'elimina' || az === 'codice' || az === 'togli' || az === 'admin' || az === 'noadmin') && b.dataset.conferma !== '1') {   // seconda pressione per confermare
       b.dataset.conferma = '1'; const t = b.innerHTML; b.innerHTML = '<span class="mi" aria-hidden="true">❓</span><span class="mt">Confermi? Premi di nuovo</span>'; b.classList.add('conferma');
       setTimeout(() => { b.dataset.conferma = ''; b.innerHTML = t; b.classList.remove('conferma'); }, 4000); return;
@@ -393,6 +408,11 @@ function disegnaAccount() {
       if (az === 'togli') await A.postJSON(`/api/account/${id}`, { noDocente: true });
       if (az === 'autore') { const r = await A.postJSON(`/api/account/${id}`, { autore: !a.autore }); A.$('#acc-msg').textContent = a.autore ? `${a.nome} non è più autore ✓` : `${a.nome} ora è autore dei casi${r.avvisatoRuolo ? `: email inviata a ${a.email}` : a.email ? ' (email non inviata)' : ' (nessuna email per avvisarlo)'} ✓`; }
       if (az === 'revisore') { const si = !a.revisore; await A.postJSON(`/api/account/${id}`, { revisore: si }); A.$('#acc-msg').textContent = si ? `${a.nome} ora è revisore dei casi: li trova in Gestione → ${a.autore ? 'Revisione delle bozze' : 'Casi da rivedere'} ✓` : `${a.nome} non è più revisore ✓`; }
+      if (az === 'salvaambiti') {
+        const es = [...tr.querySelectorAll('.acc-docenti-ed input:checked')].map((x) => x.value);
+        await A.postJSON(`/api/account/${id}`, { revisoreEscludi: es }); ACC_AMBITI = '';
+        A.$('#acc-msg').textContent = es.length ? `${a.nome} rivede tutti i casi tranne: ${es.join(', ')} ✓` : `${a.nome} rivede i casi di tutti i distretti ✓`;
+      }
       if (az === 'conferma') await A.postJSON(`/api/account/${id}`, { conferma: true });
       if (az === 'admin') { await A.postJSON(`/api/account/${id}`, { ruolo: 'admin' }); A.$('#acc-msg').textContent = `${a.nome} ora è amministratore${a.email ? ` (avviso inviato a ${a.email})` : ''} ✓`; }
       if (az === 'noadmin') { await A.postJSON(`/api/account/${id}`, { ruolo: 'docente' }); A.$('#acc-msg').textContent = `${a.nome} non è più amministratore (resta docente) ✓`; }
@@ -401,7 +421,7 @@ function disegnaAccount() {
       if (az === 'codice') { const r = await A.postJSON(`/api/account/${id}/codice`); tr.closest('main').querySelector('.acc-codici').open = true; mostraCodice(a.nome, r.codice, false); }
       if (az === 'attivo') await A.postJSON(`/api/account/${id}`, { attivo: !a.attivo });
       if (az === 'elimina') await A.postJSON(`/api/account/${id}/elimina`);
-      const msg = A.$('#acc-msg').textContent; await apriAccount(); if (['salvadoc', 'invito', 'docente', 'autore', 'revisore', 'admin', 'noadmin', 'reset'].includes(az)) A.$('#acc-msg').textContent = msg;
+      const msg = A.$('#acc-msg').textContent; await apriAccount(); if (['salvadoc', 'salvaambiti', 'invito', 'docente', 'autore', 'revisore', 'admin', 'noadmin', 'reset'].includes(az)) A.$('#acc-msg').textContent = msg;
     } catch (e) { if (!(e instanceof A.NonAutorizzato)) A.$('#acc-msg').textContent = 'Errore: ' + e.message; }
   });
 }

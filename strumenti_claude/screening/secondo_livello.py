@@ -81,7 +81,10 @@ def due_d(pz):
         D.setdefault(x['desc'].replace(' ',''),x)
     return D
 def leggi_2d(x):
-    d=pydicom.dcmread(glob.glob(x['dir']+'/*.dcm')[0]); a=d.pixel_array.astype(np.float32)
+    d=pydicom.dcmread(glob.glob(x['dir']+'/*.dcm')[0])
+    # 7/12, regola dell'utente: si usano SOLO immagini FOR PRESENTATION (le FOR PROCESSING sono dati grezzi del rivelatore)
+    if str(d.get('PresentationIntentType','')).upper()=='FOR PROCESSING': raise ValueError(f"immagine FOR PROCESSING rifiutata: {x['dir']}")
+    a=d.pixel_array.astype(np.float32)
     if d.PhotometricInterpretation=='MONOCHROME1': a=a.max()-a
     return a,list(d.PatientOrientation),float(d.ImagerPixelSpacing[0])
 # ---------------------------------------------------------------- primo livello
