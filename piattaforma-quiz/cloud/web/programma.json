@@ -455,7 +455,28 @@
       "caso-scr-059",
       "caso-scr-060",
       "caso-scr-061",
-      "caso-scr-062"
+      "caso-scr-062",
+      "caso-scr-063",
+      "caso-scr-064",
+      "caso-scr-065",
+      "caso-scr-066",
+      "caso-scr-067",
+      "caso-scr-068",
+      "caso-scr-069"
+     ]
+    },
+    {
+     "id": "screening-secondo-livello",
+     "nome": "Richiamo dallo screening: approfondimento di secondo livello",
+     "anno": 3,
+     "casi": [
+      "caso-scr2-001",
+      "caso-scr2-002",
+      "caso-scr2-003",
+      "caso-scr2-004",
+      "caso-scr2-005",
+      "caso-scr2-006",
+      "caso-scr2-007"
      ]
     },
     {

@@ -296,7 +296,7 @@
   },
   {
    "id": "screening",
-   "titolo": "Mammography screening and double reading",
+   "titolo": "Mammography screening: first and second level, double reading",
    "per": "tutti",
    "blocchi": [
     "The button with the two breasts, in the top bar, opens the «Screening» section. You read bilateral mammograms as at the first level of an Italian screening programme (usually women aged 50-69, every two years). Each exam has 4 views (RCC, LCC, RMLO, LMLO) hung as mirror images, with the chest wall in the middle and the nipples at the same height; on a narrow screen the CC views are above and the MLO views below. At the first level you do not write a report or give a BI-RADS category: you only decide whether to recall the woman for second-level work-up.",
@@ -311,6 +311,13 @@
     "Reading session: choose how many exams (up to all) and how many minutes per exam, then «Start the session». Exams are chosen at random; during the session you do not see the correction and scales, calculators and AI are off, as in an exam. At the end you get sensitivity (cancers recalled), specificity (healthy breasts not recalled), recall rate and positive predictive value, then the correction exam by exam with the finding marked on the images. Sessions stay in the page history (on this browser).",
     "Comparison with other readers: in the session outcome, next to your indicators, there is the average of all other users on the same exams (each one's first reading; at least 3 readings per exam are needed) and your percentile among readers who have read at least 10 exams. It is the same principle as reading test sets for screening radiologists (for example PERFORMS in the United Kingdom) and audit indicators.",
     "Note: the exams are enriched with cancers compared with real screening, where only a few are found per thousand women. The recall rate of a session therefore cannot be compared directly with the GISMa standards (acceptable below 7% at first exams and below 5% at subsequent ones).",
+    "Second level (recalled exams):",
+    [
+     "Women with a positive or uncertain result reach the second level. The work-up is the breast unit's: tomosynthesis and additional views, targeted ultrasound, contrast-enhanced breast MRI when needed and, if the finding remains suspicious, percutaneous (needle) biopsy.",
+     "On the platform they are the same women as in the first-level reading (EA1141 study): in the session outcome, next to the exams you recalled, the «2nd level» button opens their mammogram, the tomosynthesis of the breast with the finding and the contrast-enhanced MRI. The second-level cases are also listed on the screening page.",
+     "Questions: what tomosynthesis shows, whether to do targeted ultrasound (the ultrasound images are not in the public data: you compare your choice with the study's), what MRI shows, the BI-RADS v2025 category and the management (biopsy, 6-month follow-up or return to screening). Then the real outcome: biopsy histology or follow-up.",
+     "The EA1141 study concerns women with dense breasts: some cancers are seen only on MRI, and MRI also helps assess the extent of disease before surgery."
+    ],
     "Double reading with a colleague (on the same page):",
     [
      "1. Choose the number of exams (5-40) and the minutes per exam and press «Create and invite a colleague».",

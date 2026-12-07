@@ -1,0 +1,163 @@
+{
+ "id": "caso-scr-065",
+ "visibile": true,
+ "aggiornato": "2026-12-07 06:27",
+ "titolo": "Screening: donna di 58 anni",
+ "titolo_interno": "Screening: reperto della mammella destra richiamato, poi benigno (EA1141 EA1141-6211414), con secondo livello",
+ "distretto": "Mammella",
+ "quesito": "screening mammografico",
+ "modalita": "Mammografia",
+ "difficolta": "Intermedio",
+ "anamnesi": "Donna di 58 anni invitata al programma di screening mammografico. Mammografia bilaterale in 4 proiezioni (RCC, LCC, RMLO, LMLO). Nessun esame precedente per il confronto.",
+ "domanda": "Lettura di primo livello: positivo, negativo o incerto? Se non è negativo, indica la mammella e il tipo di reperto.",
+ "sezioni": [
+  {
+   "nome": "Esito",
+   "domanda": "Esito della lettura di primo livello",
+   "singola": true
+  },
+  {
+   "nome": "Mammella",
+   "domanda": "Se positivo o incerto: in quale mammella? Se l'esame è negativo scegli «Nessuna».",
+   "singola": true
+  },
+  {
+   "nome": "Reperto",
+   "domanda": "Se positivo o incerto: che reperto hai visto? Se l'esame è negativo scegli «Nessun reperto».",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Positivo: richiamo per approfondimento di secondo livello",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Reperto da approfondire al secondo livello: nello studio la donna è stata richiamata."
+  },
+  {
+   "testo": "Negativo: nessun reperto da approfondire, nuovo invito al prossimo round (2 anni)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Nello studio il reperto è stato richiamato e approfondito: un esito negativo l'avrebbe perso."
+  },
+  {
+   "testo": "Incerto: reperto dubbio da discutere (terzo lettore o consenso)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "«Incerto» rimanda la decisione: in un programma l'esame va in discussione (terzo lettore o consenso) e spesso diventa un richiamo. Nelle statistiche conta come richiamo; la risposta attesa era «positivo»."
+  },
+  {
+   "testo": "Mammella destra",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": ""
+  },
+  {
+   "testo": "Mammella sinistra",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": ""
+  },
+  {
+   "testo": "Entrambe le mammelle",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": ""
+  },
+  {
+   "testo": "Nessuna mammella (esame negativo)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": ""
+  },
+  {
+   "testo": "Nessun reperto da segnalare (esame negativo)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": ""
+  },
+  {
+   "testo": "Massa o asimmetria",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": ""
+  },
+  {
+   "testo": "Microcalcificazioni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": ""
+  },
+  {
+   "testo": "Massa con microcalcificazioni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": ""
+  },
+  {
+   "testo": "Distorsione architetturale",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": ""
+  }
+ ],
+ "spiegazione": "Nello studio EA1141 questa donna è stata richiamata per un reperto della mammella destra (massa o asimmetria, circa 1,3 cm), classificato BI-RADS 4 agli approfondimenti. Il richiamo era appropriato: al primo livello la risposta attesa è «positivo».\nIl reperto è poi risultato benigno: molti richiami finiscono così, ed è il prezzo per non perdere i tumori. Per questo nelle statistiche della sessione le lesioni benigne contano nel tasso di richiamo ma non nella specificità.\nQuesta donna ha anche il secondo livello: tomosintesi, RM con mezzo di contrasto, ecografia e biopsia.",
+ "regola": "Al primo livello si decide solo negativo o positivo (richiamo): confronta le due mammelle e richiama ciò che si ritrova nelle due proiezioni e non è chiaramente benigno.",
+ "esito_clinico": {
+  "tipo": "istologia",
+  "testo": "Lesione benigna alla biopsia percutanea; nessun tumore nei 12 mesi successivi."
+ },
+ "screening": {
+  "mammelle": [
+   "dx",
+   "sn"
+  ],
+  "classe": "benigno",
+  "lesioni": [
+   {
+    "lato": "dx",
+    "tipo": "Massa o asimmetria",
+    "sede": "Mammella destra, ore 9"
+   }
+  ],
+  "fonte": "EA1141 EA1141-6211414",
+  "secondo": "caso-scr2-003"
+ },
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "EA1141 (ECOG-ACRIN, screening di donne con mammelle dense)",
+  "doi": "10.7937/2BAS-HR33",
+  "url": "https://www.cancerimagingarchive.net/collection/ea1141/",
+  "soggetto": "EA1141-6211414",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Comstock C.E., Gatsonis C., Newstead G.M. et al. (2020). Comparison of abbreviated breast MRI vs digital breast tomosynthesis for breast cancer detection among women with dense breasts undergoing screening. JAMA 323(8):746-756. Dati: ECOG-ACRIN EA1141, The Cancer Imaging Archive, doi:10.7937/2BAS-HR33, CC BY 4.0."
+ },
+ "disposizione": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "riquadri": 4,
+ "vista": {
+  "serie": 0,
+  "idx": 0,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0
+ },
+ "nota_docente": "Caso creato da Claude il 7/12/2026 (primo livello collegato al secondo livello caso-scr2-003). NON ancora rivisto da un medico. EA1141 EA1141-6211414: densità C, richiamo per reperto della mammella destra, ore 9, 1.3 cm, BI-RADS 4 alla tomosintesi; RM BI-RADS 4; esito: Lesione benigna alla biopsia percutanea; nessun tumore nei 12 mesi successivi. Tipo di reperto in 2D dedotto dalle tabelle dello studio e dalle immagini: DA CONTROLLARE. Stessa fonte e stesso apparecchio dei normali EA1141 (non dipende più dall'apparecchio)."
+}

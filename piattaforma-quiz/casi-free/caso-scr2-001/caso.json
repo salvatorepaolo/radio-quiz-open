@@ -1,0 +1,187 @@
+{
+ "id": "caso-scr2-001",
+ "visibile": true,
+ "titolo": "Secondo livello: donna di 46 anni richiamata dallo screening",
+ "anamnesi": "Donna di 46 anni richiamata dal programma di screening per un reperto della mammella sinistra (primo livello positivo). Mammelle eterogeneamente dense (ACR C). Esami del secondo livello: la mammografia del primo livello, la tomosintesi della mammella sinistra (CC e MLO, strati di 2 mm) e la RM con mezzo di contrasto. L'ecografia mirata non ha immagini nei dati pubblici: si decide se farla.",
+ "domanda": "Approfondimento di secondo livello: che cosa mostrano tomosintesi e RM, serve l'ecografia mirata, quale categoria BI-RADS e quale condotta?",
+ "opzioni": [
+  {
+   "testo": "La tomosintesi conferma un reperto reale nella mammella sinistra, a ore 1: massa di circa 5,0 cm",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il reperto si ritrova negli strati della tomosintesi (CC e MLO): non è sovrapposizione di tessuto. Nello studio: massa, 5,0 cm, BI-RADS 5."
+  },
+  {
+   "testo": "Il reperto non si conferma: era sovrapposizione di tessuto, ritorno allo screening",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Negli strati della tomosintesi il reperto resta: non si scompone come farebbe una sovrapposizione."
+  },
+  {
+   "testo": "Il reperto è nella mammella destra",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il reperto richiamato è nella mammella sinistra."
+  },
+  {
+   "testo": "Sì: ecografia mirata sulla sede del reperto, per caratterizzarlo e, se serve, guidare la biopsia",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Per una massa o un'asimmetria l'ecografia mirata è il passo successivo: distingue una cisti da una lesione solida e permette la biopsia sotto guida ecografica. Nello studio l'ecografia mirata non è registrata. Le immagini ecografiche di questa donna non sono nei dati pubblici."
+  },
+  {
+   "testo": "No: per microcalcificazioni l'ecografia di solito non aggiunge informazioni; si decide su mammografia e tomosintesi (controllo o biopsia stereotassica)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Qui il reperto non è (solo) di calcificazioni: l'ecografia mirata serve."
+  },
+  {
+   "testo": "Massa con enhancement nella sede del reperto",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "La RM con mezzo di contrasto mostra una massa che si impregna nella sede del reperto, circa 5,0 cm; RM BI-RADS 5."
+  },
+  {
+   "testo": "Enhancement non massa esteso nella stessa mammella",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Nessuna area di enhancement non massa da segnalare."
+  },
+  {
+   "testo": "Seconda lesione sospetta nella stessa mammella",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "Seconda massa di circa 1 cm a ore 12, BI-RADS 5."
+  },
+  {
+   "testo": "Nessun enhancement sospetto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "La RM mostra enhancement sospetti: non è negativa."
+  },
+  {
+   "testo": "BI-RADS 2: benigno",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 3,
+   "nota": ""
+  },
+  {
+   "testo": "BI-RADS 3: probabilmente benigno (≤ 2% di malignità)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 3,
+   "nota": ""
+  },
+  {
+   "testo": "BI-RADS 4: sospetto (> 2% e < 95%)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 3,
+   "nota": ""
+  },
+  {
+   "testo": "BI-RADS 5: altamente suggestivo di malignità (≥ 95%)",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 3,
+   "nota": "Nello studio il reperto è stato classificato BI-RADS 5 dopo gli approfondimenti."
+  },
+  {
+   "testo": "Agobiopsia percutanea, sotto la guida (ecografica, stereotassica o RM) che mostra meglio il reperto",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 4,
+   "nota": "Nello studio è stata eseguita la biopsia."
+  },
+  {
+   "testo": "Controllo ravvicinato a 6 mesi (BI-RADS 3)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 4,
+   "nota": "Per un BI-RADS 4-5 serve la diagnosi istologica."
+  },
+  {
+   "testo": "Ritorno al programma di screening: nuovo invito tra 2 anni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 4,
+   "nota": "Per un BI-RADS 4-5 serve la diagnosi istologica."
+  }
+ ],
+ "spiegazione": "Secondo livello di una donna richiamata dallo screening per un reperto della mammella sinistra. Il percorso: mammografia con proiezioni aggiuntive e tomosintesi per confermare e localizzare il reperto, ecografia mirata per caratterizzarlo, RM con mezzo di contrasto nei casi dubbi o per valutare l'estensione, biopsia percutanea se resta sospetto (BI-RADS 4-5).\nQui la tomosintesi conferma una massa di circa 5,0 cm, a ore 1, BI-RADS 5. La RM mostra anche una seconda massa di circa 1 cm a ore 12 della stessa mammella, BI-RADS 5: la RM serve a stadiare l'estensione (multifocalità) prima dell'intervento. \nEsito: Carcinoma invasivo (biopsia percutanea e intervento chirurgico; diametro all'esame istologico 4,8 cm).\nUn carcinoma va poi discusso nel gruppo multidisciplinare della Breast Unit (chirurgo, oncologo, radioterapista, patologo): la RM aiuta a pianificare l'intervento.",
+ "aggiornato": "2026-12-07 06:27",
+ "titolo_interno": "Secondo livello screening: carcinoma invasivo della mammella sinistra (EA1141 EA1141-1424066)",
+ "distretto": "Mammella",
+ "quesito": "secondo livello di screening mammografico",
+ "modalita": "Mammografia",
+ "difficolta": "Intermedio",
+ "sezioni": [
+  {
+   "nome": "Tomosintesi",
+   "domanda": "Che cosa mostra la tomosintesi?",
+   "singola": true
+  },
+  {
+   "nome": "Ecografia mirata",
+   "domanda": "Faresti l'ecografia mirata?",
+   "singola": true
+  },
+  {
+   "nome": "RM con mdc",
+   "domanda": "Che cosa mostra la RM con mezzo di contrasto? (più risposte possibili)"
+  },
+  {
+   "nome": "BI-RADS",
+   "domanda": "Categoria BI-RADS v2025 dopo gli approfondimenti",
+   "singola": true
+  },
+  {
+   "nome": "Condotta",
+   "domanda": "Che cosa fai?",
+   "singola": true
+  }
+ ],
+ "regola": "Al secondo livello si risponde alla domanda del richiamo: il reperto c'è? Che cos'è? Tomosintesi ed ecografia confermano e caratterizzano, la RM serve nei casi dubbi o per l'estensione, la biopsia decide i BI-RADS 4-5.",
+ "esito_clinico": {
+  "tipo": "istologia",
+  "testo": "Carcinoma invasivo (biopsia percutanea e intervento chirurgico; diametro all'esame istologico 4,8 cm)."
+ },
+ "screening": {
+  "livello": 2,
+  "primo": "caso-scr-063",
+  "mammelle": [
+   "dx",
+   "sn"
+  ],
+  "fonte": "EA1141 EA1141-1424066"
+ },
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "EA1141 (ECOG-ACRIN, screening di donne con mammelle dense)",
+  "doi": "10.7937/2BAS-HR33",
+  "url": "https://www.cancerimagingarchive.net/collection/ea1141/",
+  "soggetto": "EA1141-1424066",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Comstock C.E., Gatsonis C., Newstead G.M. et al. (2020). Comparison of abbreviated breast MRI vs digital breast tomosynthesis for breast cancer detection among women with dense breasts undergoing screening. JAMA 323(8):746-756. Dati: ECOG-ACRIN EA1141, The Cancer Imaging Archive, doi:10.7937/2BAS-HR33, CC BY 4.0."
+ },
+ "serie_iniziale": 4,
+ "vista": {
+  "serie": 4,
+  "idx": 15,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0
+ },
+ "nota_docente": "Caso creato da Claude il 7/12/2026: secondo livello della donna del caso caso-scr-063. NON ancora rivisto da un medico. Dati EA1141 EA1141-1424066 (tabelle dello studio): reperto mammella sinistra, ore 1, 5.0 cm, BI-RADS 5 alla tomosintesi; RM BI-RADS 5; ecografia mirata non registrata; esito: Carcinoma invasivo (biopsia percutanea e intervento chirurgico; diametro all'esame istologico 4,8 cm). Serie: RCC mammografia 2D (primo livello); LCC mammografia 2D (primo livello); RMLO mammografia 2D (primo livello); LMLO mammografia 2D (primo livello); L CC TOMO tomosintesi (strati 2 mm); L MLO TOMO tomosintesi (strati 2 mm); RM · T2 FS AX; RM · ABBREVPOST — fase 1/2; RM · ABBREVPOST — fase 2/2. DA CONTROLLARE: sede del reperto negli strati della tomosintesi e nella RM (non segnata), tipo di reperto RM. Codici senza dizionario non usati (guida della biopsia, istotipo, recettori)."
+}

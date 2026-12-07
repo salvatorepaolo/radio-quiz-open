@@ -588,6 +588,17 @@ const SCR_RIF = [
   'Osservatorio Nazionale Screening, GISMa e società scientifiche. Linee guida italiane sull\'uso dell\'intelligenza artificiale nello screening e nella diagnosi del tumore della mammella. Gennaio 2026.',
   'Ministero della Salute. Screening oncologici: raccomandazioni per la pianificazione e l\'esecuzione degli screening di popolazione per la prevenzione del cancro della mammella, del cancro della cervice uterina e del cancro del colon retto. Roma, 2006.',
 ];
+// 7/12/2026 secondo livello (richiesta dell'utente: «il secondo livello sono i casi positivi o incerti: tomosintesi, RM
+// mammella con mdc, ecografia e biopsia»). Stesse donne del primo livello (EA1141: mammografia, tomosintesi e RM abbreviata
+// con l'esito); l'ecografia non ha immagini nei dati aperti: si decide se farla, con quello che è stato fatto nello studio.
+function htmlSecondoLivello() {
+  const l = casiSecondo(); if (!l.length) return '';
+  const svolto = (c) => A.GIOCO?.casi?.[c.id] != null;
+  return `<details class="sezione-home" open><summary><h2>Secondo livello <small class="muted">gli esami richiamati</small></h2></summary>
+    <p>Le donne con esito positivo o incerto al primo livello sono richiamate per gli approfondimenti nell'unità di senologia: tomosintesi (e proiezioni aggiuntive), RM della mammella con mezzo di contrasto quando serve, ecografia mirata e, se il reperto resta sospetto, biopsia percutanea. Qui trovi le stesse donne della lettura di primo livello, con i loro esami reali e l'esito (istologia o controllo a 12 mesi).</p>
+    <p class="muted small">Ci arrivi dall'esito della sessione (pulsante «2° livello» accanto agli esami che hai richiamato) o da qui. L'ecografia di queste donne non è nei dati pubblici: decidi se farla e confronti la tua scelta con quella dello studio. Categorie e lessico: BI-RADS v2025.</p>
+    <div class="lista">${l.map((c, i) => `<div class="card caso-c" data-id="${A.esc(c.id)}"><h3>Secondo livello ${i + 1}${svolto(c) ? ` <span class="badge fatto">${A.GIOCO.casi[c.id]}%</span>` : ''}</h3><p class="small">${A.esc(c.titolo || '')}</p></div>`).join('')}</div></details>`;
+}
 function datiScreening(r, opz) {
   const scelte = (r.esito || []).filter((e) => e.stato === 'corretta' || e.stato === 'errata').map((e) => ({ t: opz[e.indice]?.testo || '', z: opz[e.indice]?.sezione, ok: e.stato === 'corretta' }));
   // positivo e incerto mandano entrambi al richiamo (l'incerto, in un programma, va a consenso o terzo lettore)
@@ -596,9 +607,11 @@ function datiScreening(r, opz) {
   const classe = r.screening?.classe || '';
   return { classe, richiamo, incerto, sede: tipo.map((x) => x.t).join('; '),
     sedeOk: classe && classe !== 'normale' && richiamo ? tipo.length > 0 && tipo.every((x) => x.ok) : null,
-    attesa: (r.screening?.lesioni || []).map((l) => [l.sede, l.tipo].filter(Boolean).join(': ')).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join('; ') };
+    attesa: (r.screening?.lesioni || []).map((l) => [l.sede, l.tipo].filter(Boolean).join(': ')).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join('; '),
+    ...(r.screening?.secondo ? { secondo: r.screening.secondo } : {}) };
 }
-const casiScreening = () => A.ELENCO.filter((c) => A.eScreening(c) && (c.visibile !== false || A.ADMIN));   // l'amministratore vede anche le bozze
+const casiScreening = () => A.ELENCO.filter((c) => A.eScreening(c) && c.screening !== 2 && (c.visibile !== false || A.ADMIN));   // 7/12: senza il secondo livello
+const casiSecondo = () => A.ELENCO.filter((c) => c.screening === 2 && (c.visibile !== false || A.ADMIN));   // l'amministratore vede anche le bozze
 const pct = (a, b) => (b ? `${Math.round(a / b * 1000) / 10}`.replace('.', ',') + '%' : '—');
 function storicoScreening() { try { return JSON.parse(localStorage.getItem('quiz-screening-storico') || '[]'); } catch { return []; } }
 function avviaScreening(n, min) {
@@ -655,6 +668,7 @@ async function apriScreening(id = '') {
     <ul><li><b>esami negativi</b>: studio ECOG-ACRIN <b>EA1141</b> (Stati Uniti), screening di donne con mammelle dense; la tomosintesi di screening è stata classificata BI-RADS 1 o 2 e nei 12 mesi successivi non è stato diagnosticato alcun tumore. Si usa la mammografia 2D dello stesso esame;</li>
     <li><b>tumori</b>: <b>Chinese Mammography Database (CMMD)</b>, donne con mammografia bilaterale e carcinoma confermato con la biopsia in una mammella (lato e tipo di lesione dalla tabella clinica, non la sede precisa).</li></ul>
     <p>Le due fonti hanno apparecchi e popolazioni diversi: per non far riconoscere l'esito dall'aspetto delle immagini sono stati uniformati pixel (0,094 mm), contrasto (8 bit, stesso stiramento) ed è stato annerito tutto ciò che sta fuori dalla mammella (marcatori, etichette). Qualche differenza resta: gli esami EA1141 sono tutti di mammelle dense. Sono scelte donne tra 45 e 74 anni dove l'età è nota.</p></details>
+  ${htmlSecondoLivello()}
   ${N ? `<details class="sezione-home"><summary><h2>Studia esame per esame <small class="muted">correzione subito</small></h2></summary><div class="lista">${tutti.map((c, i) => `<div class="card caso-c" data-id="${A.esc(c.id)}"><h3>Esame ${i + 1}${svolto(c) ? ` <span class="badge fatto">${A.GIOCO.casi[c.id]}%</span>` : ''}</h3><div class="tag">${A.esc(c.titolo || '')}</div></div>`).join('')}</div></details>` : ''}
   <details class="sezione-home"><summary><h2>Riferimenti bibliografici</h2></summary><ol class="small">${SCR_RIF.map((r) => `<li>${A.esc(r)}</li>`).join('')}</ol></details>`;
   A.$('#scr-inizia')?.addEventListener('click', () => avviaScreening(+A.$('#scr-n').value, +A.$('#scr-min').value));
@@ -836,9 +850,9 @@ function esitoScreening(e) {
     <p class="muted small">Gli esami sono arricchiti di tumori rispetto allo screening reale, dove ne trova pochi ogni mille donne: il tasso di richiamo non si confronta direttamente con lo standard GISMa (accettabile sotto il 7% ai primi esami e sotto il 5% ai successivi). Con pochi esami le percentuali cambiano molto da una sessione all'altra.</p>
     <table class="tab-esame"><thead><tr><th>#</th><th>Esito di riferimento</th><th>La tua lettura</th><th>Reperto atteso</th><th></th></tr></thead><tbody>
     ${e.casi.map((c, i) => `<tr><td>${i + 1}</td><td>${c.nonSvolto ? '—' : A.esc(nomeCl[c.scr?.classe] || '')}</td><td>${c.nonSvolto ? 'non letto' : `${c.scr?.incerto ? 'Incerto' : c.scr?.richiamo ? 'Positivo' : 'Negativo'}${c.scr?.sede && c.scr.richiamo ? `<br><small>${c.scr.sede.split('; ').map((x) => `<span>${A.esc(x)}</span>`).join('; ')}</small>` : ''}<br>${esitoRiga(c)}`}</td>
-      <td><small>${(c.scr?.attesa || '').split('; ').map((x) => x.split(': ').map((y) => `<span>${A.esc(y)}</span>`).join(': ')).join('; ')}</small></td><td>${c.nonSvolto ? `<a href="#/caso/${A.esc(c.id)}">apri</a>` : `<button class="ghost" data-i="${i}">Correzione</button>`}</td></tr>
+      <td><small>${(c.scr?.attesa || '').split('; ').map((x) => x.split(': ').map((y) => `<span>${A.esc(y)}</span>`).join(': ')).join('; ')}</small></td><td>${c.nonSvolto ? `<a href="#/caso/${A.esc(c.id)}">apri</a>` : `<button class="ghost" data-i="${i}">Correzione</button>${c.scr?.secondo && c.scr.richiamo ? ` <a class="btn primary piccolo" href="#/caso/${A.esc(c.scr.secondo)}" title="Tomosintesi, RM con mdc, ecografia mirata e biopsia della stessa donna">2° livello →</a>` : ''}`}</td></tr>
       <tr class="corr" data-i="${i}" hidden><td colspan="5">${c.opzioni ? `<ul class="corr-opz">${c.opzioni.map((o) => `<li class="${o.s}">${nomi[o.s] || ''} ${A.esc(o.t)}${o.s === 'mancata' ? ' <small>(era corretta, non scelta)</small>' : o.s === 'errata' ? ' <small>(non corretta)</small>' : ''}</li>`).join('')}</ul>` : ''}
-        ${c.spiegazione ? `<div class="spiegazione">${A.esc(c.spiegazione)}</div>` : ''}<p><a href="#/caso/${A.esc(c.id)}">Riapri l'esame con il reperto segnato</a></p></td></tr>`).join('')}
+        ${c.spiegazione ? `<div class="spiegazione">${A.esc(c.spiegazione)}</div>` : ''}<p><a href="#/caso/${A.esc(c.id)}">Riapri l'esame con il reperto segnato</a>${c.scr?.secondo ? ` · <a href="#/caso/${A.esc(c.scr.secondo)}">${c.scr.richiamo ? 'Prosegui al secondo livello →' : 'È stata richiamata nello studio: vedi il secondo livello →'}</a>` : ''}</p></td></tr>`).join('')}
     </tbody></table>
     <p><button id="scr-nuova" class="primary">Nuova sessione</button> <a href="#/screening">Pagina dello screening</a></p>`;
   A.qsAll('.tab-esame button[data-i]').forEach((b) => b.onclick = () => { const r = A.qs1(`tr.corr[data-i="${b.dataset.i}"]`); r.hidden = !r.hidden; });

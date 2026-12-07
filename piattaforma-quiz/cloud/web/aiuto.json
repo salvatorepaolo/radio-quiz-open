@@ -296,7 +296,7 @@
   },
   {
    "id": "screening",
-   "titolo": "Screening mammografico e doppia lettura",
+   "titolo": "Screening mammografico: primo e secondo livello, doppia lettura",
    "per": "tutti",
    "blocchi": [
     "Il pulsante con le due mammelle, nella barra in alto, apre la sezione «Screening». Si leggono mammografie bilaterali come al primo livello di un programma di screening italiano (in genere donne di 50-69 anni, ogni due anni). Ogni esame ha 4 proiezioni (RCC, LCC, RMLO, LMLO) appese a specchio, con la parete toracica al centro e i capezzoli alla stessa altezza; su uno schermo stretto le CC stanno sopra e le MLO sotto. Al primo livello non si scrive il referto e non si dà la categoria BI-RADS: si decide solo se richiamare la donna per gli approfondimenti di secondo livello.",
@@ -311,6 +311,13 @@
     "Sessione di lettura: scegli quanti esami (fino a tutti) e quanti minuti per esame, poi «Inizia la sessione». Gli esami sono scelti a caso; durante la sessione non vedi la correzione e scale, calcolatori e IA sono spenti, come in un esame. Alla fine trovi sensibilità (tumori richiamati), specificità (mammelle sane non richiamate), tasso di richiamo e valore predittivo positivo, poi la correzione esame per esame con il reperto segnato sulle immagini. Le sessioni restano nello storico della pagina (su questo browser).",
     "Confronto con gli altri lettori: nell'esito della sessione, accanto ai tuoi indicatori, c'è la media di tutti gli altri iscritti sugli stessi esami (prima lettura di ognuno; servono almeno 3 letture per esame) e il percentile tra i lettori che hanno letto almeno 10 esami. È lo stesso principio dei test di lettura per i radiologi dello screening (per esempio PERFORMS nel Regno Unito) e degli indicatori di audit.",
     "Attenzione: gli esami sono arricchiti di tumori rispetto allo screening reale, dove se ne trovano pochi ogni mille donne. Il tasso di richiamo di una sessione quindi non si confronta direttamente con gli standard GISMa (accettabile sotto il 7% ai primi esami e sotto il 5% ai successivi).",
+    "Secondo livello (gli esami richiamati):",
+    [
+     "Al secondo livello arrivano le donne con esito positivo o incerto. Gli approfondimenti sono quelli dell'unità di senologia: tomosintesi e proiezioni aggiuntive, ecografia mirata, RM della mammella con mezzo di contrasto quando serve e, se il reperto resta sospetto, biopsia percutanea (agobiopsia).",
+     "Nella piattaforma sono le stesse donne della lettura di primo livello (studio EA1141): nell'esito della sessione, accanto agli esami che hai richiamato, il pulsante «2° livello» apre la loro mammografia, la tomosintesi della mammella del reperto e la RM con mdc. I casi di secondo livello sono anche elencati nella pagina dello screening.",
+     "Domande: che cosa mostra la tomosintesi, se fare l'ecografia mirata (le immagini ecografiche non sono nei dati pubblici: confronti la tua scelta con quella dello studio), che cosa mostra la RM, la categoria BI-RADS v2025 e la condotta (biopsia, controllo a 6 mesi o ritorno allo screening). Poi l'esito reale: istologia della biopsia o controllo.",
+     "Lo studio EA1141 riguarda donne con mammelle dense: alcuni tumori si vedono solo alla RM, e la RM serve anche a valutare l'estensione della malattia prima dell'intervento."
+    ],
     "Doppia lettura con un collega (nella stessa pagina):",
     [
      "1. Scegli il numero di esami (5-40) e i minuti per esame e premi «Crea e invita un collega».",

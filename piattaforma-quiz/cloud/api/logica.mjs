@@ -657,15 +657,21 @@ function casoAtteso(caso) {
 // 1.323 scheda del vetrino per la pagina «Vetrini» (organo, colorazione, ingrandimento, formato del file, campione)
 // screening mammografico (6/12/2026): { mammelle: ['dx'|'sn'], classe: normale|benigno|cancro, lesioni: [{ lato, tipo, sede, e se noti vista, serie, img, x, y, w, h, distorsione }] }
 const CLASSI_SCREENING = ['normale', 'benigno', 'cancro'];
+// 7/12/2026 secondo livello: { livello: 2, primo: <caso di primo livello>, mammelle } (tomosintesi, RM con mdc, ecografia
+// mirata, biopsia della stessa donna); i casi di secondo livello non hanno «classe» e restano fuori dalle sessioni di primo
+// livello, dalla doppia lettura e dal confronto con i lettori. Nel primo livello «secondo» rimanda al caso di secondo livello.
 export function pulisciScreening(s) {
-  if (!s || typeof s !== 'object' || !CLASSI_SCREENING.includes(s.classe)) return null;
+  if (!s || typeof s !== 'object') return null;
   const mammelle = (Array.isArray(s.mammelle) ? s.mammelle : []).filter((m) => m === 'dx' || m === 'sn').slice(0, 2);
   if (!mammelle.length) return null;
+  const idOk = (x) => (typeof x === 'string' && ID_OK.test(x) ? x : '');
+  if (s.livello === 2) return { livello: 2, mammelle, ...(idOk(s.primo) ? { primo: s.primo } : {}), ...(s.fonte ? { fonte: String(s.fonte).slice(0, 120) } : {}) };
+  if (!CLASSI_SCREENING.includes(s.classe)) return null;
   const num = (v) => (Number.isFinite(+v) ? Math.round(+v * 10) / 10 : 0);
   const lesioni = (Array.isArray(s.lesioni) ? s.lesioni : []).slice(0, 8).map((l) => ({ lato: l?.lato === 'sn' ? 'sn' : 'dx', vista: String(l?.vista || '').slice(0, 8),
     serie: Math.max(0, Math.round(+l?.serie || 0)), img: Math.max(0, Math.round(+l?.img || 0)), x: num(l?.x), y: num(l?.y), w: num(l?.w), h: num(l?.h),
     ...(l?.distorsione ? { distorsione: true } : {}), ...(l?.sede ? { sede: String(l.sede).slice(0, 160) } : {}), ...(l?.tipo ? { tipo: String(l.tipo).slice(0, 60) } : {}) }));
-  return { mammelle, classe: s.classe, lesioni, ...(s.fonte ? { fonte: String(s.fonte).slice(0, 120) } : {}) };
+  return { mammelle, classe: s.classe, lesioni, ...(s.fonte ? { fonte: String(s.fonte).slice(0, 120) } : {}), ...(idOk(s.secondo) ? { secondo: s.secondo } : {}) };
 }
 export function pulisciSchedaVetrino(s) {
   if (!s || typeof s !== 'object') return null;
@@ -3149,7 +3155,7 @@ export async function gestisci(req, cfg) {
         ...(c.fonte?.archivio ? { origine: /TCIA|Cancer Imaging Archive/i.test(c.fonte.archivio) ? 'TCIA' : 'Archivio pubblico' } : {}),
         ...(c.area ? { area: c.area } : {}),
         ...(c.scheda_vetrino ? { schedaVetrino: c.scheda_vetrino } : {}),   // 1.323 pagina «Vetrini»
-        ...(c.screening ? { screening: true } : {}),   // 6/12/2026 pagina «Screening»: solo il segno, mai l'esito
+        ...(c.screening ? { screening: c.screening.livello === 2 ? 2 : true } : {}),   // 6/12/2026 pagina «Screening»: solo il segno, mai l'esito (2 = secondo livello)
         ...(c.livelli && Object.keys(c.livelli).length ? { livelli: Object.keys(c.livelli) } : {}),   // 6/12 domande per profilo
         ...(autore ? { visibile: visibile(c), difficoltaDocente: c.difficolta || '', ...(s ? { media: s.media, risposte: s.n } : {}),
           ...(indice ? {} : { aggiornato: c.aggiornato || '', controlli: controlliCaso(c), nOpzioni: (c.opzioni || []).length, nSezioni: (c.sezioni || []).length,
@@ -3330,7 +3336,7 @@ export async function gestisci(req, cfg) {
     if (livelloDomande) resto.livello = livelloDomande;
     if (zona_vetrino && (autore || docente)) resto.zona_vetrino = zona_vetrino;   // agli studenti con la correzione
     // screening: prima della risposta solo quali mammelle si leggono; classe e lesioni con la correzione (autori e docenti subito)
-    if (screening) resto.screening = autore || docente ? screening : { mammelle: screening.mammelle || [] };
+    if (screening) resto.screening = autore || docente ? screening : { mammelle: screening.mammelle || [], ...(screening.livello === 2 ? { livello: 2, primo: screening.primo || '' } : {}) };
     if (comunicazione && (autore || docente)) resto.comunicazione = comunicazione;
     if (correlazioni?.length && (autore || docente)) resto.correlazioni = correlazioni;   // agli studenti con la correzione
     // fonte delle immagini: prima della risposta solo archivio e licenza (agli autori e ai docenti tutto)
