@@ -137,17 +137,6 @@ proxy_request_buffering off;</code></pre></li>
   </ul>
   <p>All variables are explained in <code>.env.esempio</code> and in the repository's <a href="https://github.com/salvatorepaolo/radio-quiz-open/blob/main/piattaforma-quiz/onprem/LEGGIMI.md" rel="noopener">LEGGIMI.md</a> (in Italian).</p>
 
-  <h2 id="optional">Optional parts</h2>
-  <p>Everything else works without Internet. Two features use files that are not in the image: they are added once to the <code>/dati</code> volume and are kept across updates.</p>
-  <ul>
-    <li><b>AI report correction.</b> It uses the open-source Qwen3-4B model (Apache 2.0 licence, about 2.3 GB), which runs in the user's browser. Without the model on the server, AI correction is not offered.
-<pre><code>docker compose exec app node onprem/scarica-modello-referto.mjs</code></pre>
-      During the download the server must reach huggingface.co and github.com. If it cannot, download it from another computer and copy the folder into the volume: the steps are in <code>INSTALLA.md</code>.</li>
-    <li><b>AI bone age.</b> It has a <b>non-commercial licence</b>, because it derives from the RSNA Pediatric Bone Age dataset and the Deeplasia method (CC BY-NC 4.0). Install it only if the institution's use is non-commercial (education, research), accepting the licence:
-<pre><code>docker compose exec app node onprem/scarica-eta-ossea.mjs --accetto-licenza-non-commerciale</code></pre>
-      Without it, the "Bone age" tool keeps only the reference atlas.</li>
-  </ul>
-
   <h2 id="test">Testing the installation</h2>
   <p>You need Node.js 20 or later, on any computer that can reach the server:</p>
 <pre><code>node prova-installazione.mjs https://quiz.hospital.example &lt;CODICE_ADMIN&gt;</code></pre>
@@ -173,7 +162,6 @@ proxy_request_buffering off;</code></pre></li>
     <li>The AI models, which run <b>in the browser</b> and therefore send no images outside:
       <ul>
         <li>TotalSegmentator, MONAI (lung nodules) and SynthSeg, under the Apache 2.0 licence;</li>
-        <li>the CT perfusion network, trained by radio-quiz.it on the UniToBrain collection (CC BY 4.0);</li>
         <li>onnxruntime-web, under the MIT licence.</li>
       </ul>
       The full licences are in the image, under <code>/app/cloud/web/modelli-ia</code>, and on the <a href="licenze.html">Licences and credits</a> page.</li>

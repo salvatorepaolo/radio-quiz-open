@@ -20,13 +20,6 @@ const CLOUD = path.resolve(E.CLOUD || path.join(QUI, '../cloud'));
 const WEB = path.resolve(E.WEB || path.join(CLOUD, 'web'));
 const CASI = path.resolve(E.CARTELLA_CASI || path.join(QUI, 'dati/casi'));
 const BACKUP = path.resolve(E.CARTELLA_BACKUP || path.join(QUI, 'dati/backup'));
-// 7/12/2026 parti facoltative che l'amministratore aggiunge in /dati (non nell'immagine):
-//  - modello del referto con IA (onprem/scarica-modello-referto.sh): le pagine non possono scaricarlo da Hugging Face
-//  - età ossea con IA (onprem/scarica-eta-ossea.sh): licenza non commerciale, si aggiunge solo accettandola
-const DATI = path.resolve(E.CARTELLA_DATI || path.dirname(CASI));
-const FACOLTATIVE = { '/modello-referto/': path.join(DATI, 'modello-referto'), '/lib/eta-ossea/': path.join(DATI, 'eta-ossea') };
-const MODELLO_REFERTO = 'Qwen3-4B-q4f16_1-MLC';
-const modelloReferto = () => fs.existsSync(path.join(DATI, 'modello-referto', MODELLO_REFERTO, 'resolve/main/mlc-chat-config.json')) ? '/modello-referto/' : '';
 const PORTA = Number(E.PORTA || 8080);
 const INDIRIZZO = (E.INDIRIZZO || `http://localhost:${PORTA}`).replace(/\/$/, '');
 const SICURO = E.SICURO ? E.SICURO !== '0' : INDIRIZZO.startsWith('https://');
@@ -71,7 +64,7 @@ let pacs = null;
 try { pacs = creaPACS(E); } catch (e) { console.error('PACS:', e.message); process.exit(1); }
 // 5/12: notifiche push (Web Push) se in .env ci sono VAPID_PUBBLICA e VAPID_PRIVATA (serve l'accesso a Internet verso i servizi push)
 const PUSH = E.VAPID_PUBBLICA && E.VAPID_PRIVATA ? { pubblica: E.VAPID_PUBBLICA, privata: E.VAPID_PRIVATA, contatto: 'mailto:' + (E.EMAIL_AMMINISTRATORE || E.MITTENTE || 'info@radio-quiz.it') } : null;
-const cfg = { onprem: { modelloReferto }, push: PUSH, ldap, pacs: pacs ? { etichetta: pacs.etichetta } : null, hashAdmin: HASH_ADMIN, segreto: E.SEGRETO, magazzino, sicuro: SICURO, indirizzo: INDIRIZZO, inviaEmail, firmaCaricamento, istanza,
+const cfg = { push: PUSH, ldap, pacs: pacs ? { etichetta: pacs.etichetta } : null, hashAdmin: HASH_ADMIN, segreto: E.SEGRETO, magazzino, sicuro: SICURO, indirizzo: INDIRIZZO, inviaEmail, firmaCaricamento, istanza,
   avvisiA: E.RISPONDI_A || '', google: null, linkedin: null, traffico: null, creazione: null };
 
 // ---- guardia delle immagini: la stessa funzione di CloudFront (cookie del caso, serie nascoste, alias)
@@ -164,12 +157,6 @@ const server = http.createServer(async (q, s) => {
       if (!resto.length || resto.some((x) => !x || x === '..' || x.startsWith('_') || x.startsWith('.')) || rel.endsWith('caso.json') || rel.endsWith('.parziale')) return invia(s, 403, {}, 'Forbidden');
       let file; try { file = magazzino._file(id, resto.join('/')); } catch { return invia(s, 403, {}, 'Forbidden'); }
       return serviFile(q, s, file, rel.endsWith('.json') ? { 'cache-control': 'no-cache' } : { 'cache-control': 'private, max-age=604800' });
-    }
-    // parti facoltative in /dati (modello del referto, età ossea): solo file dentro la loro cartella
-    for (const [pref, dir] of Object.entries(FACOLTATIVE)) if (u.pathname.startsWith(pref)) {
-      const f = path.resolve(dir, '.' + decodeURIComponent(u.pathname.slice(pref.length - 1)));
-      if (!f.startsWith(dir + path.sep)) return invia(s, 403, {}, 'Forbidden');
-      return serviFile(q, s, f, { 'cache-control': 'max-age=86400' });
     }
     // pagina del sito: come la CloudFront Function «IndiciCartelle» (cartelle → index.html, manuale del client)
     let pn = decodeURIComponent(u.pathname); if (/^\/client\/manuale-client(\.en)?\.html$/.test(pn)) pn = pn.slice(7);

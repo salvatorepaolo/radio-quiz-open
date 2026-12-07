@@ -29,25 +29,6 @@ Primo accesso: «Entra con un codice» con `CODICE_ADMIN`; poi Gestione → Iscr
 SMTP) oppure account con codice d'accesso. Active Directory (LDAPS) e PACS (DICOMweb oppure DIMSE C-FIND/C-MOVE/C-GET; con C-MOVE aprire la porta 11112 verso il PACS) sono facoltativi: variabili `AD_*` e
 `PACS_*` in `.env`, spiegate nel `LEGGIMI.md` del repository (cartella `piattaforma-quiz/onprem`).
 
-## Parti facoltative
-Tutto il resto funziona senza Internet. Due funzioni hanno bisogno di file che non sono nell'immagine; si aggiungono una
-volta sola nel volume `/dati` e restano anche dopo gli aggiornamenti:
-
-- **Correzione del referto con IA** (modello Qwen3-4B, Apache-2.0, circa 2,3 GB, gira nel browser di chi la usa).
-  Senza il modello sul server la correzione con IA non compare.
-  ```bash
-  docker compose exec app node onprem/scarica-modello-referto.mjs
-  ```
-  Serve che il server raggiunga huggingface.co e github.com durante il download. Se non può: lanciarlo su un altro
-  computer con Node.js (`DATI=./copia node onprem/scarica-modello-referto.mjs` dal codice sorgente) e copiare la
-  cartella `copia/modello-referto` nel volume (`docker compose cp copia/modello-referto app:/dati/`).
-- **Età ossea con IA** (licenza **non commerciale**: dataset RSNA Pediatric Bone Age e metodo Deeplasia, CC BY-NC 4.0).
-  Solo se l'uso dell'ente è non commerciale (formazione, ricerca):
-  ```bash
-  docker compose exec app node onprem/scarica-eta-ossea.mjs --accetto-licenza-non-commerciale
-  ```
-  Senza, lo strumento «Età ossea» resta con il solo atlante di confronto.
-
 ## Verifica
 Con Node.js 20 o più recente, da qualunque computer che raggiunge il server:
 ```bash

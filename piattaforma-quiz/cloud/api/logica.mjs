@@ -1570,9 +1570,7 @@ export async function gestisci(req, cfg) {
   if (parti[1] === 'istanza' && metodo === 'GET') return json(200, { ...IST, ...(cfg.google?.id ? { google: true } : {}), ...(cfg.linkedin?.id ? { linkedin: true } : {}),
     ...(cfg.ldap ? {} : { passkey: true }),
     ...(cfg.ldap ? { ad: { etichetta: String(cfg.ldap.etichetta || 'Account aziendale').slice(0, 80), esempio: String(cfg.ldap.esempio || '').slice(0, 80) } } : {}),
-    ...(cfg.pacs ? { pacs: { etichetta: String(cfg.pacs.etichetta || 'PACS').slice(0, 80) } } : {}),
-    // 7/12/2026 on premise: parti facoltative presenti sul server (modello del referto con IA in /dati)
-    ...(cfg.onprem ? { onprem: true, modelloReferto: cfg.onprem.modelloReferto?.() || '' } : {}) }, { 'cache-control': 'public, max-age=300' });
+    ...(cfg.pacs ? { pacs: { etichetta: String(cfg.pacs.etichetta || 'PACS').slice(0, 80) } } : {}) }, { 'cache-control': 'public, max-age=300' });
   // esito del lavoro di creazione di una piattaforma (AWS CodeBuild, crea-tenant.sh): senza sessione, autorizzato dal
   // gettone monouso consegnato all'avvio (se ne conserva solo l'impronta, scade dopo 3 ore)
   if (parti[1] === 'tenant' && parti[3] === 'esito' && metodo === 'POST' && !AZIENDA && M.leggiAzienda) {

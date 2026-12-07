@@ -7159,9 +7159,6 @@ async function correggiRefertoIA(testo) {
   testo = String(testo || '').trim();
   if (testo.length < 30 || !CLOUD) return;
   let imp; try { imp = await getJSON('/api/impostazioni', { cache: 'no-store' }); } catch { return; }
-  // on premise il modello si scarica solo dal server dell'ospedale (le pagine non possono raggiungere Hugging Face):
-  // senza il modello sul server la correzione non si offre
-  if (ISTANZA.onprem && !ISTANZA.modelloReferto) return;
   if (imp?.refertoLocale || AUTORE || DOCENTE) offriCorrezioneLocale(testo);
 }
 // tabella voce per voce: ogni reperto del referto del docente con l'esito nel referto dello studente
@@ -7191,7 +7188,6 @@ function htmlCorrezione(j, nota) {
 // scarica il modello; il referto e il caso di riferimento restano nel computer di chi la usa
 async function offriCorrezioneLocale(testo) {
   const RL = await modRL(), MI = await import('./marchio-ia.js');   // MI: marcatura AI Act art. 50.2
-  if (ISTANZA.modelloReferto) RL.usaModelloLocale(ISTANZA.modelloReferto);
   const box = $('#q-referto-ia'); if (!box) return;
   box.hidden = false; box.className = 'referto-ia'; MI.smarca(box);
   if (!RL.disponibile()) { box.innerHTML = '<h3>Correzione del referto con IA nel browser</h3><p class="muted small">Il tuo browser non ha WebGPU: prova con Chrome o Edge recenti su un computer (su Safari va attivato WebGPU).</p>'; return; }

@@ -73,7 +73,7 @@ async function prepara(avanzamento) {
   const { CreateMLCEngine } = await libreria();
   for (let prova = 1; !motore; prova++) {
     try {
-      motore = await CreateMLCEngine(MODELLO, { ...opzioniLocali(), initProgressCallback: (r) => avanzamento(r.progress ?? 0, (prova > 1 ? `(tentativo ${prova}) ` : '') + (r.text || '')) }, { context_window_size: 6144 });
+      motore = await CreateMLCEngine(MODELLO, { initProgressCallback: (r) => avanzamento(r.progress ?? 0, (prova > 1 ? `(tentativo ${prova}) ` : '') + (r.text || '')) }, { context_window_size: 6144 });
     } catch (e) {
       if (prova >= 4 || !/network|fetch|cache\.add|failed/i.test(String(e?.message || e)) || /quota/i.test(String(e?.message))) throw e;
       avanzamento(0, `Download interrotto, riprovo (${prova + 1}/4)…`); await new Promise((ok) => setTimeout(ok, 3000 * prova));
@@ -100,19 +100,10 @@ export async function confrontaVoci(voci, sbagliate, testo, avanzamento = () => 
 }
 export const disponibile = () => typeof navigator !== 'undefined' && !!navigator.gpu;
 
-let lib = null, motore = null, BASE_LOCALE = '';
+let lib = null, motore = null;
 async function libreria() { return (lib ||= await import('./lib/webllm.js')); }
-// on premise (7/12/2026): il modello si scarica dal server dell'ospedale (/modello-referto/, cartella /dati/modello-referto
-// preparata con onprem/scarica-modello-referto.sh), non da Hugging Face e GitHub. WebLLM aggiunge «resolve/main/»
-// all'indirizzo del modello: sul server i file stanno in <id>/resolve/main/, la libreria WebGPU in libs/.
-export function usaModelloLocale(base) { BASE_LOCALE = base ? new URL(base, location.origin).href.replace(/\/?$/, '/') : ''; }
-export function configLocale(cfg, base = BASE_LOCALE) {
-  const r = cfg.model_list.find((m) => m.model_id === MODELLO); if (!r) throw new Error('modello non nella libreria: ' + MODELLO);
-  return { ...cfg, model_list: [{ ...r, model: base + MODELLO + '/', model_lib: base + 'libs/' + r.model_lib.split('/').pop() }] };
-}
-function opzioniLocali() { return BASE_LOCALE && lib ? { appConfig: configLocale(lib.prebuiltAppConfig) } : {}; }
 export async function giaScaricato() {
-  try { const L = await libreria(); return await L.hasModelInCache(MODELLO, BASE_LOCALE ? configLocale(L.prebuiltAppConfig) : undefined); } catch { return false; }
+  try { return await (await libreria()).hasModelInCache(MODELLO); } catch { return false; }
 }
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -186,7 +177,7 @@ export async function correggi(atteso, testo, avanzamento = () => {}) {
   // cache del browser, quindi si riprova da dove si era arrivati
   for (let prova = 1; !motore; prova++) {
     try {
-      motore = await CreateMLCEngine(MODELLO, { ...opzioniLocali(), initProgressCallback: (r) => avanzamento(r.progress ?? 0, (prova > 1 ? `(tentativo ${prova}) ` : '') + (r.text || '')) }, { context_window_size: 6144 });
+      motore = await CreateMLCEngine(MODELLO, { initProgressCallback: (r) => avanzamento(r.progress ?? 0, (prova > 1 ? `(tentativo ${prova}) ` : '') + (r.text || '')) }, { context_window_size: 6144 });
     } catch (e) {
       if (prova >= 4 || !/network|fetch|cache\.add|failed/i.test(String(e?.message || e)) || /quota/i.test(String(e?.message))) throw e;
       avanzamento(0, `Download interrotto, riprovo (${prova + 1}/4)…`); await new Promise((ok) => setTimeout(ok, 3000 * prova));
