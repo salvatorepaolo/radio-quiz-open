@@ -113,5 +113,32 @@
    "caso": "caso-tcia-140",
    "testo": "vetrino: carcinoma squamoso del polmone (nidi solidi, cheratinizzazione)"
   }
+ ],
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie del polmone (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "MacMahon H, et al. Guidelines for management of incidental pulmonary nodules detected on CT images: from the Fleischner Society 2017. Radiology 2017;284:228-243.",
+   "doi": "10.1148/radiol.2017161659"
+  },
+  {
+   "tipo": "i",
+   "testo": "Rami-Porta R, et al. The IASLC Lung Cancer Staging Project: proposals for revision of the TNM stage groups in the forthcoming (ninth) edition of the TNM classification for lung cancer. J Thorac Oncol 2024;19:1007-1027.",
+   "doi": "10.1016/j.jtho.2024.02.011"
+  },
+  {
+   "tipo": "i",
+   "testo": "Nicholson AG, et al. The 2021 WHO classification of lung tumors: impact of advances since 2015. J Thorac Oncol 2022;17:362-387.",
+   "doi": "10.1016/j.jtho.2021.11.003"
+  },
+  {
+   "tipo": "l",
+   "testo": "National Lung Screening Trial Research Team. Reduced lung-cancer mortality with low-dose computed tomographic screening. N Engl J Med 2011;365:395-409.",
+   "doi": "10.1056/NEJMoa1102873"
+  }
  ]
 }

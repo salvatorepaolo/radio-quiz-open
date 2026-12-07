@@ -194,6 +194,10 @@ test('link dei casi per i social (/c/<caso>): anteprima del caso di prova, gener
   const b = await pag(`/c/${ALTRO}`);   // caso non di prova: niente titolo, domanda o immagine del caso
   assert.equal(b.stato, 200); assert.match(b.t, /img\/condivisione\.jpg/); assert.doesNotMatch(b.t, /img\/condividi\//);
   const tit = (await chiama('admin', `/api/casi/${ALTRO}/completo`)).j.titolo; assert.ok(!b.t.includes(tit));
+  // 7/12: /c/caso = il caso dell'ultimo spot (link fisso delle bio), con la provenienza
+  const { CASO_SPOT } = await import(pathToFileURL(path.join(QUI, '../api/spot.mjs')).href);
+  const sp = await pag('/c/caso?da=instagram'); assert.equal(sp.stato, 200);
+  assert.match(sp.t, new RegExp(`url=[^"]*/\\?da=instagram#/caso/${CASO_SPOT}`)); assert.match(sp.t, /img\/condividi\//);
   assert.equal((await pag('/c/caso-inesistente-999')).stato, 404); assert.equal((await pag('/c/..%2Fapi')).stato, 404);
   const p = (await chiama('nessuno', '/api/prova')).j; assert.ok(p.casi.every((c) => typeof c.domanda === 'string'));
 });

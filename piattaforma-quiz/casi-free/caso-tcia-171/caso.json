@@ -270,5 +270,27 @@
    "spiegazione": "Nel controllo dopo drenaggio si guardano tre cose: quanta aria resta, dove passa il tubo (i fori laterali devono stare dentro il torace) e se ci sono segni di tensione. Un pneumotorace che persiste con il drenaggio fa pensare a un tubo mal posizionato o a una perdita d'aria.",
    "regola": "Pneumotorace con drenaggio: aria residua, posizione del tubo, tensione."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  },
+  {
+   "tipo": "i",
+   "testo": "Roberts ME, et al. British Thoracic Society guideline for pleural disease. Thorax 2023;78(Suppl 3):s1-s42.",
+   "doi": "10.1136/thorax-2022-219784"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wang X, et al. ChestX-ray8: hospital-scale chest X-ray database and benchmarks on weakly-supervised classification and localization of common thorax diseases. IEEE CVPR 2017:3462-3471.",
+   "doi": "10.1109/CVPR.2017.369"
+  }
+ ]
 }

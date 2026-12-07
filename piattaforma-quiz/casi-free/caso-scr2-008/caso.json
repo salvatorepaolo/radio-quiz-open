@@ -248,5 +248,52 @@
   "panX": 0,
   "panY": 0
  },
- "nota_docente": "Caso creato da Claude il 7/12/2026: secondo livello della donna del caso caso-scr-070. NON ancora rivisto da un medico. Dati EA1141 EA1141-2840098 (tabelle dello studio): reperto mammella sinistra, ore 2, 1.2 cm, BI-RADS 4 alla tomosintesi; RM BI-RADS 1; ecografia mirata non registrata; esito: Biopsia stereotassica: iperplasia duttale atipica (ADH), lesione ad alto rischio. È stata raccomandata l'asportazione chirurgica, ma la paziente non si è presentata. Nessun tumore nei 12 mesi successivi (controllo con tomosintesi e RM a un anno). Un secondo piccolo reperto di 0,4 cm nella stessa mammella si è risolto. Serie: RCC mammografia 2D (primo livello); LCC mammografia 2D (primo livello); RMLO mammografia 2D (primo livello); LMLO mammografia 2D (primo livello); L CC ingrandimento (fattore 1,8) (esame diagnostico); L ML ingrandimento (fattore 1,8) (esame diagnostico); L CC TOMO tomosintesi (strati 2 mm); L MLO TOMO tomosintesi (strati 2 mm); L CC TOMO tomosintesi con compressione mirata (strati 2 mm); RM · AX STIR; RM · AX T1 3D FS 1 PRE + 1 POST · pre-contrasto; RM · AX T1 3D FS 1 PRE + 1 POST · post-contrasto; RM · AX T1 3D FS 1 PRE + 1 POST_SUB. DA CONTROLLARE: sede del reperto negli strati della tomosintesi e nella RM (non segnata), tipo di reperto RM. Guida della biopsia dai codici dello studio senza dizionario (1 ecografica, 2 stereotassica, 5 RM: ricostruiti dai dati, da confermare); istotipo e recettori non usati."
+ "nota_docente": "Caso creato da Claude il 7/12/2026: secondo livello della donna del caso caso-scr-070. NON ancora rivisto da un medico. Dati EA1141 EA1141-2840098 (tabelle dello studio): reperto mammella sinistra, ore 2, 1.2 cm, BI-RADS 4 alla tomosintesi; RM BI-RADS 1; ecografia mirata non registrata; esito: Biopsia stereotassica: iperplasia duttale atipica (ADH), lesione ad alto rischio. È stata raccomandata l'asportazione chirurgica, ma la paziente non si è presentata. Nessun tumore nei 12 mesi successivi (controllo con tomosintesi e RM a un anno). Un secondo piccolo reperto di 0,4 cm nella stessa mammella si è risolto. Serie: RCC mammografia 2D (primo livello); LCC mammografia 2D (primo livello); RMLO mammografia 2D (primo livello); LMLO mammografia 2D (primo livello); L CC ingrandimento (fattore 1,8) (esame diagnostico); L ML ingrandimento (fattore 1,8) (esame diagnostico); L CC TOMO tomosintesi (strati 2 mm); L MLO TOMO tomosintesi (strati 2 mm); L CC TOMO tomosintesi con compressione mirata (strati 2 mm); RM · AX STIR; RM · AX T1 3D FS 1 PRE + 1 POST · pre-contrasto; RM · AX T1 3D FS 1 PRE + 1 POST · post-contrasto; RM · AX T1 3D FS 1 PRE + 1 POST_SUB. DA CONTROLLARE: sede del reperto negli strati della tomosintesi e nella RM (non segnata), tipo di reperto RM. Guida della biopsia dai codici dello studio senza dizionario (1 ecografica, 2 stereotassica, 5 RM: ricostruiti dai dati, da confermare); istotipo e recettori non usati.",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma mammario (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "n",
+   "testo": "GISMa – Gruppo Italiano Screening Mammografico. Raccomandazioni e indicatori per lo screening mammografico.",
+   "url": "https://www.gisma.it"
+  },
+  {
+   "tipo": "n",
+   "testo": "Osservatorio Nazionale Screening (ONS), Ministero della Salute. Programmi di screening oncologici: indicatori e raccomandazioni nazionali (screening mammografico 50-69 anni, esteso a 45-74 in varie Regioni).",
+   "url": "https://www.osservatorionazionalescreening.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Commission Initiative on Breast Cancer (ECIBC). European guidelines on breast cancer screening and diagnosis.",
+   "url": "https://cancer-screening-and-care.jrc.ec.europa.eu/en/ecibc/european-breast-cancer-guidelines"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR BI-RADS Atlas – Breast Imaging Reporting and Data System (mammografia, ecografia, RM; 5ª ed. 2013 e aggiornamento v2025).",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/BI-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Mann RM, et al. Breast cancer screening in women with extremely dense breasts: recommendations of the European Society of Breast Imaging (EUSOBI). Eur Radiol 2022;32:4036-4045.",
+   "doi": "10.1007/s00330-022-08617-6"
+  },
+  {
+   "tipo": "i",
+   "testo": "Mann RM, et al. Breast MRI: EUSOBI recommendations for women's information. Eur Radiol 2015;25:3669-3678.",
+   "doi": "10.1007/s00330-015-3807-z"
+  },
+  {
+   "tipo": "l",
+   "testo": "Mann RM, Cho N, Moy L. Breast MRI: state of the art. Radiology 2019;292:520-536.",
+   "doi": "10.1148/radiol.2019182947"
+  },
+  {
+   "tipo": "l",
+   "testo": "Comstock CE, et al. Comparison of abbreviated breast MRI vs digital breast tomosynthesis for breast cancer detection among women with dense breasts undergoing screening (EA1141). JAMA 2020;323:746-756.",
+   "doi": "10.1001/jama.2020.0572"
+  }
+ ]
 }

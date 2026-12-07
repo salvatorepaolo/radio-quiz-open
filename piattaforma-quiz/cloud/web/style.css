@@ -763,6 +763,9 @@ details.sezione-home[open]>summary{border-bottom:1px solid var(--bord);margin-bo
 .ed-funzioni textarea { width: 100%; }
 #ed-schede { width: 100%; }
 /* esito del caso, confronto con i colleghi, proposte (1.79) */
+.riferimenti-caso { border-left: 4px solid var(--accento, #6b8cae); padding: 4px 10px; margin: 8px 0; }
+.riferimenti-caso summary { cursor: pointer; list-style: none; } .riferimenti-caso summary h3 { display: inline; }
+.riferimenti-caso h4 { margin: 8px 0 2px; font-size: .95em; } .riferimenti-caso ol { margin: 0 0 4px 1.2em; padding: 0; font-size: .9em; } .riferimenti-caso li { margin: 2px 0; }
 .esito-clinico { border-left: 4px solid var(--ok); padding: 4px 10px; margin: 8px 0; background: var(--ok-bg); }
 .cf-tab td { vertical-align: middle; }
 .cf-tab .cf-val { font-weight: 600; }
@@ -3192,3 +3195,6 @@ body.doppia-vista #q-passi, body.doppia-vista #q-nav, body.doppia-vista #q-piu, 
 /* 7/12/2026: pulsante «Condividi su WhatsApp» (colore del marchio, testo scuro per il contrasto) */
 a.btn.wa{background:#25D366;border-color:#25D366;color:#06281a;font-weight:600}
 a.btn.wa:hover{background:#1ebe5a;border-color:#1ebe5a}
+
+/* marcatura dei contenuti generati dall'IA (AI Act art. 50.2, marchio-ia.js) */
+.marchio-ia{display:inline-block;margin:0 0 6px;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--accent,#2563eb) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent,#2563eb) 40%,transparent);font-size:.75rem;font-weight:600;cursor:help}

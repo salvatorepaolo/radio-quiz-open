@@ -169,5 +169,27 @@
    "caso": "caso-tcia-136",
    "testo": "vetrino: carcinoma papillare della tiroide (papille, nuclei chiari con incisure)"
   }
+ ],
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "Pacini F, et al. Italian consensus on diagnosis and treatment of differentiated thyroid cancer: joint statements of six Italian societies. J Endocrinol Invest 2018;41:849-876.",
+   "doi": "10.1007/s40618-018-0884-2"
+  },
+  {
+   "tipo": "i",
+   "testo": "Haugen BR, et al. 2015 American Thyroid Association management guidelines for adult patients with thyroid nodules and differentiated thyroid cancer. Thyroid 2016;26:1-133.",
+   "doi": "10.1089/thy.2015.0020"
+  },
+  {
+   "tipo": "i",
+   "testo": "Russ G, et al. European Thyroid Association guidelines for ultrasound malignancy risk stratification of thyroid nodules in adults: the EU-TIRADS. Eur Thyroid J 2017;6:225-237.",
+   "doi": "10.1159/000478927"
+  },
+  {
+   "tipo": "i",
+   "testo": "Tessler FN, et al. ACR Thyroid Imaging, Reporting and Data System (TI-RADS): white paper of the ACR TI-RADS Committee. J Am Coll Radiol 2017;14:587-595.",
+   "doi": "10.1016/j.jacr.2017.01.046"
+  }
  ]
 }

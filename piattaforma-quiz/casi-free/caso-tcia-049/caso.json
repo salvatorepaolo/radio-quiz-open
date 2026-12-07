@@ -158,5 +158,22 @@
   ],
   "motivo": "Anche un'embolia piccola è un esito critico: va comunicata a voce subito (o almeno entro poche ore se il paziente è stabile) perché la terapia anticoagulante parte dalla diagnosi."
  },
- "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificato sulle immagini: nella sede della maschera FUMPE (immagini 66-74) un ramo arterioso anterolaterale al bronco intermedio destro ha densità di circa 0-150 HU contro circa 250-320 HU del tronco polmonare, compatibile con difetto di riempimento; alterazioni reticolari subpleuriche basali presenti, senza enfisema né versamento. Nessuna correzione.\nDataset FUMPE (figshare, CC BY 4.0), Patient10: un solo trombo nelle maschere (676 voxel, fette 67-74 della serie, righe 251-274, colonne 155-181). Lobo (medio o inferiore) non verificato. Enfisema e alterazioni reticolari basali: lettura di Claude, rivista il 24/10 (vedi sotto).\n[verifica 24/10/2026] Rivisto: trombo segmentario destro nelle immagini 66-74. «Enfisema bilaterale» era sbagliato (LAA−950 circa 0,8%): diventato distrattore. Restano le alterazioni reticolari subpleuriche basali. Reso visibile."
+ "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificato sulle immagini: nella sede della maschera FUMPE (immagini 66-74) un ramo arterioso anterolaterale al bronco intermedio destro ha densità di circa 0-150 HU contro circa 250-320 HU del tronco polmonare, compatibile con difetto di riempimento; alterazioni reticolari subpleuriche basali presenti, senza enfisema né versamento. Nessuna correzione.\nDataset FUMPE (figshare, CC BY 4.0), Patient10: un solo trombo nelle maschere (676 voxel, fette 67-74 della serie, righe 251-274, colonne 155-181). Lobo (medio o inferiore) non verificato. Enfisema e alterazioni reticolari basali: lettura di Claude, rivista il 24/10 (vedi sotto).\n[verifica 24/10/2026] Rivisto: trombo segmentario destro nelle immagini 66-74. «Enfisema bilaterale» era sbagliato (LAA−950 circa 0,8%): diventato distrattore. Restano le alterazioni reticolari subpleuriche basali. Reso visibile.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Konstantinides SV, et al. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543-603.",
+   "doi": "10.1093/eurheartj/ehz405"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "l",
+   "testo": "Qanadli SD, et al. New CT index to quantify arterial obstruction in pulmonary embolism. AJR Am J Roentgenol 2001;176:1415-1420.",
+   "doi": "10.2214/ajr.176.6.1761415"
+  }
+ ]
 }

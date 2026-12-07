@@ -138,5 +138,32 @@
   "campione": "Pezzo operatorio",
   "ingrandimento": "40×",
   "formato": "Aperio SVS"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma mammario (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "n",
+   "testo": "SIAPeC-IAP – Società Italiana di Anatomia Patologica e Citologia Diagnostica. Raccomandazioni e linee guida.",
+   "url": "https://www.siapec.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "International Collaboration on Cancer Reporting (ICCR). Datasets per la refertazione anatomo-patologica.",
+   "url": "https://www.iccr-cancer.org/datasets/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Allison KH, et al. Estrogen and progesterone receptor testing in breast cancer: ASCO/CAP guideline update. J Clin Oncol 2020;38:1346-1366.",
+   "doi": "10.1200/JCO.19.02309"
+  },
+  {
+   "tipo": "i",
+   "testo": "Nielsen TO, et al. Assessment of Ki67 in breast cancer: updated recommendations from the International Ki67 in Breast Cancer Working Group. J Natl Cancer Inst 2021;113:808-819.",
+   "doi": "10.1093/jnci/djaa201"
+  }
+ ]
 }

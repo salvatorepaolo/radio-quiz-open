@@ -169,5 +169,37 @@
   },
   "nota": "Mammella destra: quadrante supero-interno, terzo posteriore (lettura di Claude, da confermare)"
  },
- "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte CMMD D2-0499. Tabella clinica CMMD: tumore R, mass, Luminal A; nessuna lesione nell'altra mammella. Lesione vista sulle immagini da Claude. Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella. [segno Claude 6/12] Reperto segnato nella RCC; sede: quadrante supero-interno, terzo posteriore. Da confermare."
+ "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte CMMD D2-0499. Tabella clinica CMMD: tumore R, mass, Luminal A; nessuna lesione nell'altra mammella. Lesione vista sulle immagini da Claude. Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella. [segno Claude 6/12] Reperto segnato nella RCC; sede: quadrante supero-interno, terzo posteriore. Da confermare.",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "GISMa – Gruppo Italiano Screening Mammografico. Raccomandazioni e indicatori per lo screening mammografico.",
+   "url": "https://www.gisma.it"
+  },
+  {
+   "tipo": "n",
+   "testo": "Osservatorio Nazionale Screening (ONS), Ministero della Salute. Programmi di screening oncologici: indicatori e raccomandazioni nazionali (screening mammografico 50-69 anni, esteso a 45-74 in varie Regioni).",
+   "url": "https://www.osservatorionazionalescreening.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Commission Initiative on Breast Cancer (ECIBC). European guidelines on breast cancer screening and diagnosis.",
+   "url": "https://cancer-screening-and-care.jrc.ec.europa.eu/en/ecibc/european-breast-cancer-guidelines"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR BI-RADS Atlas – Breast Imaging Reporting and Data System (mammografia, ecografia, RM; 5ª ed. 2013 e aggiornamento v2025).",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/BI-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Perry N, et al. European guidelines for quality assurance in breast cancer screening and diagnosis. Fourth edition – summary document. Ann Oncol 2008;19:614-622.",
+   "doi": "10.1093/annonc/mdm481"
+  },
+  {
+   "tipo": "l",
+   "testo": "Cui C, et al. The Chinese Mammography Database (CMMD): an online mammography database with biopsy confirmed types for machine diagnosis of breast. The Cancer Imaging Archive, 2021 (DOI DataCite).",
+   "doi": "10.7937/tcia.eqde-4b16"
+  }
+ ]
 }

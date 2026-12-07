@@ -163,5 +163,12 @@
    "spiegazione": "La qualità della PET con FDG dipende dalla preparazione (digiuno, glicemia, riposo al caldo), dal tempo di attesa standard (circa 60 minuti) e dallo svuotamento della vescica. L'attività somministrata (in MBq) si riporta nel referto; le linee guida EANM indicano attività e tempi.",
    "regola": "PET FDG: digiuno, glicemia, riposo, 60 minuti."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Boellaard R, et al. FDG PET/CT: EANM procedure guidelines for tumour imaging: version 2.0. Eur J Nucl Med Mol Imaging 2015;42:328-354.",
+   "doi": "10.1007/s00259-014-2961-x"
+  }
+ ]
 }

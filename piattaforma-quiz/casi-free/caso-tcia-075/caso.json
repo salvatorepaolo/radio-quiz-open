@@ -129,5 +129,27 @@
    "sezione": 1
   }
  ],
- "aggiornato": "2026-11-05 20:32"
+ "aggiornato": "2026-11-05 20:32",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Tumori del rene (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Coleman R, et al. Bone health in cancer: ESMO clinical practice guidelines. Ann Oncol 2020;31:1650-1663.",
+   "doi": "10.1016/j.annonc.2020.07.019"
+  },
+  {
+   "tipo": "l",
+   "testo": "Fisher CG, et al. A novel classification system for spinal instability in neoplastic disease (SINS): an evidence-based approach and expert consensus from the Spine Oncology Study Group. Spine 2010;35:E1221-E1229.",
+   "doi": "10.1097/BRS.0b013e3181e16ae2"
+  },
+  {
+   "tipo": "l",
+   "testo": "Eisenhauer EA, et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). Eur J Cancer 2009;45:228-247.",
+   "doi": "10.1016/j.ejca.2008.10.026"
+  }
+ ]
 }

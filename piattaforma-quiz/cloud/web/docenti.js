@@ -438,6 +438,7 @@ async function apriRevisione() {
   if (EN) for (const { c, d } of righe) if (d.proposta?.stato !== 'in attesa') testoCaso(c.id, d.nota_docente).then((t) => {
     const pre = A.qs1(`.rv-caso[data-id="${CSS.escape(c.id)}"] .rv-nota`); if (t && pre) { pre.textContent = t; pre.title = 'English translation of the teacher note; the Italian original is in the editor'; } });
   disegnaRegistro();
+  if (A.ADMIN) disegnaDatiPersonali();
   A.qsAll('.rv-anon-box button.rv-anon').forEach((b) => b.onclick = () => controllaAnonimatoProposta(b.closest('.rv-caso'), righe.find((x) => x.c.id === b.closest('.rv-caso').dataset.id)));
   A.qsAll('.rv-no').forEach((b) => b.onclick = async () => {
     const sec = b.closest('.rv-caso'), id = sec.dataset.id, msg = sec.querySelector('.rv-msg'), motivo = sec.querySelector('.rv-motivo').value.trim();
@@ -477,6 +478,41 @@ async function disegnaRegistro() {
       `<tr><td>${A.esc(v.data)}</td><td><a href="#/editor/${A.esc(v.caso)}">${A.esc(v.caso)}</a></td><td>${A.esc(v.nome)}</td><td>${AZ[v.azione] || A.esc(v.azione)}</td><td>${dett(v)}</td></tr>`).join('')}</tbody></table>`
       : '<p class="small muted">Nessun caricamento dal pannello.</p>');
   } catch (e) { box.querySelector('p').textContent = 'Registro non disponibile: ' + e.message; }
+}
+// 7/12/2026: dati che identificano il paziente nei TESTI di tutti i casi (anamnesi, spiegazione, opzioni, note…), solo
+// amministratore. Il server li cerca con dati-personali.mjs e mostra solo forme mascherate (lettere → a, cifre → 9);
+// «Togli i dati personali» li sostituisce con [nome], [data], [struttura]… nei casi scelti. I casi salvati dall'editor
+// sono già puliti a ogni salvataggio: questo serve per quelli arrivati prima o dal Mac.
+async function disegnaDatiPersonali() {
+  const vecchio = A.qs1('#rv-lista .rv-dati-personali'), aperto = !!vecchio?.open;
+  const box = document.createElement('details'); box.className = 'classe rv-dati-personali'; box.open = aperto;
+  box.innerHTML = '<summary><b>Dati personali nei testi dei casi</b> <small class="muted">nomi, date, codici fiscali, telefoni, strutture, età oltre 89 anni</small></summary>'
+    + '<p class="small">Nei testi salvati dall\'editor i dati del paziente si tolgono da soli. Qui si controllano tutti i casi caricati dagli autori; i casi dei dataset pubblici restano come sono.</p>'
+    + '<div class="riga"><button class="ghost dp-controlla">Controlla tutti i casi</button><span class="small muted dp-msg"></span></div><div class="dp-esito"></div>';
+  if (vecchio) vecchio.replaceWith(box); else A.$('#rv-lista').append(box);
+  const msg = box.querySelector('.dp-msg'), esito = box.querySelector('.dp-esito');
+  const mostra = (r) => {
+    if (!r.casi.length) { esito.innerHTML = '<p class="small ok">Nessun dato personale trovato nei testi dei casi.</p>'; return; }
+    esito.innerHTML = `<table class="tab small"><thead><tr><th></th><th>Caso</th><th>Trovati</th><th>Dove e forma (mascherata)</th></tr></thead><tbody>${r.casi.map((c) =>
+      `<tr><td><input type="checkbox" class="dp-scelto" value="${A.esc(c.caso)}" checked></td><td><a href="#/editor/${A.esc(c.caso)}">${A.esc(c.caso)}</a>${c.visibile ? '' : ' <small class="muted">bozza</small>'}</td>`
+      + `<td>${A.esc(c.riassunto)}</td><td>${c.voci.slice(0, 6).map((v) => `${A.esc(v.campo)}: <code>${A.esc(v.forma)}</code>`).join('<br>')}</td></tr>`).join('')}</tbody></table>`
+      + '<div class="riga"><button class="primary dp-togli">Togli i dati personali</button> <small class="muted">dai casi spuntati: il testo trovato diventa [nome], [data], [struttura]…</small></div>';
+    esito.querySelector('.dp-togli').addEventListener('click', async (ev) => {
+      const casi = [...esito.querySelectorAll('.dp-scelto:checked')].map((x) => x.value);
+      if (!casi.length) return;
+      ev.target.disabled = true; msg.textContent = 'Controllo…';
+      try {
+        const p = await A.postJSON('/api/dati-personali', { casi });
+        msg.textContent = `Tolti i dati personali da ${p.puliti} casi.`;
+        mostra(await A.getJSON('/api/dati-personali'));
+      } catch (e) { ev.target.disabled = false; msg.textContent = 'Non riuscito: ' + e.message; }
+    });
+  };
+  box.querySelector('.dp-controlla').addEventListener('click', async (ev) => {
+    ev.target.disabled = true; msg.textContent = 'Controllo…';
+    try { mostra(await A.getJSON('/api/dati-personali')); msg.textContent = ''; } catch (e) { msg.textContent = 'Non riuscito: ' + e.message; }
+    ev.target.disabled = false;
+  });
 }
 // controllo dell'anonimato di un caso proposto: intestazioni di tutti i file (stessa lista bianca dell'anonimizzazione)
 // e testo impresso nelle immagini (stessa ricerca del caricamento), con le anteprime da guardare. Senza esito positivo

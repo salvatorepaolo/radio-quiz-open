@@ -152,5 +152,27 @@
    "opacizzazione"
   ],
   "motivo": "Donna in gravidanza con dispnea: l'angio-TC non è diagnostica (opacizzazione insufficiente delle arterie polmonari), quindi l'embolia NON è esclusa. Il medico che ha in cura la paziente va avvisato a voce entro breve, perché decida un esame alternativo (per esempio la ripetizione con bolo corretto o la scintigrafia perfusoria) o la terapia; scriverlo solo nel referto rischia che «nessuna polmonite» venga letto come esame negativo."
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Simpson S, et al. Radiological Society of North America expert consensus statement on reporting chest CT findings related to COVID-19. Radiol Cardiothorac Imaging 2020;2:e200152.",
+   "doi": "10.1148/ryct.2020200152"
+  },
+  {
+   "tipo": "i",
+   "testo": "Rubin GD, et al. The role of chest imaging in patient management during the COVID-19 pandemic: a multinational consensus statement from the Fleischner Society. Radiology 2020;296:172-180.",
+   "doi": "10.1148/radiol.2020201365"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "i",
+   "testo": "Konstantinides SV, et al. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543-603.",
+   "doi": "10.1093/eurheartj/ehz405"
+  }
+ ]
 }

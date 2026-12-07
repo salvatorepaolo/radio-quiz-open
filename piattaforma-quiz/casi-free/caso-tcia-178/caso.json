@@ -135,5 +135,37 @@
   ],
   "motivo": "Lesione nota in valutazione prima dell'intervento, senza segni di urgenza: referto nei tempi normali."
  },
- "nota_docente": "Caso creato da Claude il 28/11/2026. ReMIND-109 (TCIA, CC BY 4.0), studio preoperatorio: T1 3D dopo mdc, FLAIR 3D, T2 3D (RM Philips Achieva 3 T secondo la tabella clinica). Specchiate in convenzione radiologica. Clinica della collezione: M51, Left Middle Temporal Gyrus, oligodendroglioma IDH+ 1p/19q codeleto MGMT metilato, OMS 2, enhancement sì, eloquente, gyral e subgyral, 23,3 mL. Segmentazione esperta: 57 × 29 mm assiale, 32 mm cranio-caudale; massima nella T1 all'immagine 157, nella FLAIR all'immagine 149. Lettura di Claude, ricontrollata il 28/11: lesione del giro temporale medio sinistro nella T1 152-165 e nella FLAIR 142-163, cisti in T2 (112-126), modesta impregnazione periferica, nessun edema esteso; non c'è la T1 prima del mdc. Serie usata anche per le prove dell'atlante su RM Philips (segnalazione del 28/11). NON ancora rivisto dal medico."
+ "nota_docente": "Caso creato da Claude il 28/11/2026. ReMIND-109 (TCIA, CC BY 4.0), studio preoperatorio: T1 3D dopo mdc, FLAIR 3D, T2 3D (RM Philips Achieva 3 T secondo la tabella clinica). Specchiate in convenzione radiologica. Clinica della collezione: M51, Left Middle Temporal Gyrus, oligodendroglioma IDH+ 1p/19q codeleto MGMT metilato, OMS 2, enhancement sì, eloquente, gyral e subgyral, 23,3 mL. Segmentazione esperta: 57 × 29 mm assiale, 32 mm cranio-caudale; massima nella T1 all'immagine 157, nella FLAIR all'immagine 149. Lettura di Claude, ricontrollata il 28/11: lesione del giro temporale medio sinistro nella T1 152-165 e nella FLAIR 142-163, cisti in T2 (112-126), modesta impregnazione periferica, nessun edema esteso; non c'è la T1 prima del mdc. Serie usata anche per le prove dell'atlante su RM Philips (segnalazione del 28/11). NON ancora rivisto dal medico.",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie cerebrali (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Louis DN, et al. The 2021 WHO classification of tumors of the central nervous system: a summary. Neuro Oncol 2021;23:1231-1251.",
+   "doi": "10.1093/neuonc/noab106"
+  },
+  {
+   "tipo": "i",
+   "testo": "Weller M, et al. EANO guidelines on the diagnosis and treatment of diffuse gliomas of adulthood. Nat Rev Clin Oncol 2021;18:170-186.",
+   "doi": "10.1038/s41571-020-00447-z"
+  },
+  {
+   "tipo": "i",
+   "testo": "Wen PY, et al. RANO 2.0: update to the Response Assessment in Neuro-Oncology criteria for high- and low-grade gliomas in adults. J Clin Oncol 2023;41:5187-5199.",
+   "doi": "10.1200/JCO.23.01059"
+  },
+  {
+   "tipo": "i",
+   "testo": "Ellingson BM, et al. Consensus recommendations for a standardized Brain Tumor Imaging Protocol in clinical trials. Neuro Oncol 2015;17:1188-1198.",
+   "doi": "10.1093/neuonc/nov095"
+  },
+  {
+   "tipo": "l",
+   "testo": "Juvekar P, et al. ReMIND: the Brain Resection Multimodal Imaging Database. Sci Data 2024;11:494.",
+   "doi": "10.1038/s41597-024-03295-z"
+  }
+ ]
 }

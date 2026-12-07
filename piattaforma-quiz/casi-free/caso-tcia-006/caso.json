@@ -128,5 +128,32 @@
    }
   },
   "nota": "Microcalcificazioni pleomorfe a distribuzione segmentaria"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma mammario (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "n",
+   "testo": "GISMa – Gruppo Italiano Screening Mammografico. Raccomandazioni e indicatori per lo screening mammografico.",
+   "url": "https://www.gisma.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Commission Initiative on Breast Cancer (ECIBC). European guidelines on breast cancer screening and diagnosis.",
+   "url": "https://cancer-screening-and-care.jrc.ec.europa.eu/en/ecibc/european-breast-cancer-guidelines"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR BI-RADS Atlas – Breast Imaging Reporting and Data System (mammografia, ecografia, RM; 5ª ed. 2013 e aggiornamento v2025).",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/BI-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Perry N, et al. European guidelines for quality assurance in breast cancer screening and diagnosis. Fourth edition – summary document. Ann Oncol 2008;19:614-622.",
+   "doi": "10.1093/annonc/mdm481"
+  }
+ ]
 }

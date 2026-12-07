@@ -113,5 +113,27 @@
   "colorazione": "Ematossilina-eosina",
   "ingrandimento": "20×",
   "formato": "DICOM"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie del polmone (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "n",
+   "testo": "SIAPeC-IAP – Società Italiana di Anatomia Patologica e Citologia Diagnostica. Raccomandazioni e linee guida.",
+   "url": "https://www.siapec.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "Nicholson AG, et al. The 2021 WHO classification of lung tumors: impact of advances since 2015. J Thorac Oncol 2022;17:362-387.",
+   "doi": "10.1016/j.jtho.2021.11.003"
+  },
+  {
+   "tipo": "i",
+   "testo": "International Collaboration on Cancer Reporting (ICCR). Datasets per la refertazione anatomo-patologica.",
+   "url": "https://www.iccr-cancer.org/datasets/"
+  }
+ ]
 }

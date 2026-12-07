@@ -131,5 +131,32 @@
   "panY": 0,
   "nota": "Pneumotorace apicale destro"
  },
- "aggiornato": "2026-11-05 20:27"
+ "aggiornato": "2026-11-05 20:27",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Rubin GD, et al. The role of chest imaging in patient management during the COVID-19 pandemic: a multinational consensus statement from the Fleischner Society. Radiology 2020;296:172-180.",
+   "doi": "10.1148/radiol.2020201365"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "i",
+   "testo": "ARDS Definition Task Force. Acute respiratory distress syndrome: the Berlin definition. JAMA 2012;307:2526-2533.",
+   "doi": "10.1001/jama.2012.5669"
+  },
+  {
+   "tipo": "i",
+   "testo": "Roberts ME, et al. British Thoracic Society guideline for pleural disease. Thorax 2023;78(Suppl 3):s1-s42.",
+   "doi": "10.1136/thorax-2022-219784"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wong HYF, et al. Frequency and distribution of chest radiographic findings in patients positive for COVID-19. Radiology 2020;296:E72-E78.",
+   "doi": "10.1148/radiol.2020201160"
+  }
+ ]
 }

@@ -141,5 +141,22 @@
   ],
   "motivo": "Sangue nel letto chirurgico dopo craniotomia: il neurochirurgo deve saperlo in giornata per confrontarlo con il decorso atteso."
  },
- "nota_docente": "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1409 (Zenodo 10047292, CC BY 4.0; meta.csv: uomo di 87 anni, «ct head», Siemens Somatom Definition Edge, test set), 105 fette a 1,5 mm, orientamento obliquo conservato, immagini NON modificate. La collezione non dà storia, diagnosi né esami precedenti. Lettura di Claude (convenzione radiologica verificata): craniotomia frontale destra con linee di taglio e foro di trapano; area ipodensa frontale destra 10-20 HU (cavità o edema; la stima di 54 mL include probabilmente parte del ventricolo); componente iperdensa 61 HU in media (fino a 70), 3,3 mL, AP 33 mm, LL 15 mm, CC 30 mm, sulla linea mediana o subito a destra, a ridosso della falce (colonne 56-62, falce a colonna 59 sopra i ventricoli), davanti al corno frontale destro (k 58-78): da distinguere dal sangue lungo la falce o nel setto; raccolta iperdensa 68-75 HU sotto il lembo (circa 10 mm alla fetta k 76, immagine 28); senza mezzo di contrasto (seno sagittale circa 60-70 HU); atrofia, leucoaraiosi; falce in asse. Dubbi: se l'area ipodensa sia cavità o edema; se la raccolta sotto il lembo sia epidurale o subdurale; tempo dall'intervento ignoto. NON ancora rivisto dal medico."
+ "nota_docente": "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1409 (Zenodo 10047292, CC BY 4.0; meta.csv: uomo di 87 anni, «ct head», Siemens Somatom Definition Edge, test set), 105 fette a 1,5 mm, orientamento obliquo conservato, immagini NON modificate. La collezione non dà storia, diagnosi né esami precedenti. Lettura di Claude (convenzione radiologica verificata): craniotomia frontale destra con linee di taglio e foro di trapano; area ipodensa frontale destra 10-20 HU (cavità o edema; la stima di 54 mL include probabilmente parte del ventricolo); componente iperdensa 61 HU in media (fino a 70), 3,3 mL, AP 33 mm, LL 15 mm, CC 30 mm, sulla linea mediana o subito a destra, a ridosso della falce (colonne 56-62, falce a colonna 59 sopra i ventricoli), davanti al corno frontale destro (k 58-78): da distinguere dal sangue lungo la falce o nel setto; raccolta iperdensa 68-75 HU sotto il lembo (circa 10 mm alla fetta k 76, immagine 28); senza mezzo di contrasto (seno sagittale circa 60-70 HU); atrofia, leucoaraiosi; falce in asse. Dubbi: se l'area ipodensa sia cavità o edema; se la raccolta sotto il lembo sia epidurale o subdurale; tempo dall'intervento ignoto. NON ancora rivisto dal medico.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Wen PY, et al. RANO 2.0: update to the Response Assessment in Neuro-Oncology criteria for high- and low-grade gliomas in adults. J Clin Oncol 2023;41:5187-5199.",
+   "doi": "10.1200/JCO.23.01059"
+  },
+  {
+   "tipo": "i",
+   "testo": "Weller M, et al. EANO guidelines on the diagnosis and treatment of diffuse gliomas of adulthood. Nat Rev Clin Oncol 2021;18:170-186.",
+   "doi": "10.1038/s41571-020-00447-z"
+  },
+  {
+   "tipo": "i",
+   "testo": "Ellingson BM, et al. Consensus recommendations for a standardized Brain Tumor Imaging Protocol in clinical trials. Neuro Oncol 2015;17:1188-1198.",
+   "doi": "10.1093/neuonc/nov095"
+  }
+ ]
 }

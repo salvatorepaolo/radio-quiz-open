@@ -196,5 +196,17 @@
    "spiegazione": "La qualità della RM cardiaca dipende da ECG, apnee ripetibili (di solito in espirazione) e pianificazione corretta degli assi. La pila di asse corto completa permette di calcolare volumi, frazione di eiezione e massa; il contrasto serve per l'enhancement tardivo, non per la funzione.",
    "regola": "RM cardiaca: buon ECG, apnee ripetibili, assi corretti."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Kramer CM, et al. Standardized cardiovascular magnetic resonance imaging (CMR) protocols: 2020 update. J Cardiovasc Magn Reson 2020;22:17.",
+   "doi": "10.1186/s12968-020-00607-1"
+  },
+  {
+   "tipo": "i",
+   "testo": "Schulz-Menger J, et al. Standardized image interpretation and post-processing in cardiovascular magnetic resonance – 2020 update. J Cardiovasc Magn Reson 2020;22:19.",
+   "doi": "10.1186/s12968-020-00610-6"
+  }
+ ]
 }

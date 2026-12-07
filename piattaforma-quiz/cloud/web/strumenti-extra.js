@@ -2,6 +2,7 @@
 // Estratto da app.js nella 1.328 (strumenti_claude/divisione/dividi2.mjs) senza modifiche al contenuto, salvo i nomi di
 // app.js letti come A.nome (ponte PONTE_EX) e le istruzioni che app.js eseguiva al caricamento, ora in avvio().
 // Si carica solo quando serve (app.js, caricaExtra): chi non lo usa non lo scarica. Niente import './app.js'.
+import * as MI from './marchio-ia.js';   // marcatura dei risultati dell'IA (AI Act art. 50.2)
 let A = null;
 export const collega = (p) => { A = p; };
 export const NOMI_APP = ["$","CAC","CFIA","CLIENT","ECO","FUS","GIALLO","MPR","P","T","V","aComune","aPaziente","aSchermo","aSchermoPiano","allineate","applica","attiva","autoAllinea","avvisoBreve","bloccoEsame","caricaRaw","ctx","daComune","decodificaDicom","disegna","esc","evidenziaSerie","fettaVicina","getJSON","immagineDi","impostaRiquadri","inserisciNelReferto","intestazioneDicom","inversa","iopComune","modEco","mostraDi","normaleDi","offsetDi","repertiIAConsentiti","ruotaCtx","ruotato","scegliStrumento","seguiNelTempo","selezionaSerie","serieCorrispondente","statoMPR","studioDi","suvizza","tempiTraccia","testoContorno","vdtGiorni","virgola","visibili"];
@@ -333,7 +334,7 @@ async function geoNoduli(cart) {
 }
 function pannelloConfrontoIA() {
   const box = A.$('#cfia-pannello'), d = A.CFIA.dati; if (!box || !d) return;
-  box.hidden = false;
+  box.hidden = false; MI.marca(box, 'TotalSegmentator, MONAI', 'rilevamento', { visibile: false });   // il titolo «🤖 Confronto IA» è l'etichetta visibile
   const testa = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>🤖 Confronto IA con il precedente</b> <a class="small" href="/riferimenti.html#tempo-raddoppio" target="_blank" rel="noopener" title="Formule e articoli di riferimento">📚</a><span class="spacer"></span><button type="button" class="ghost piccolo" id="cfia-chiudi" aria-label="Chiudi">✕</button></div>`;
   if (!A.repertiIAConsentiti()) { box.innerHTML = testa + '<p class="small muted">Il confronto automatico con il precedente si vede dopo la risposta: prima prova da solo a confrontare i due esami.</p>'; legaPannelloCfia(box); return; }
   const mesi = d.intervallo_giorni ? Math.round(d.intervallo_giorni / 30.44) : null, al = d.allineamento || {};
@@ -350,7 +351,7 @@ function pannelloConfrontoIA() {
     <p class="small muted">${A.esc(d.nota)} VDT sotto 400 giorni: crescita sospetta per neoplasia; oltre 600 giorni: crescita lenta o assente.</p>
     <p><button type="button" class="ghost piccolo" id="cfia-referto">Copia nel referto</button></p>`;
   box.querySelectorAll('[data-cfia]').forEach((b) => b.onclick = () => { const [p, a] = b.dataset.cfia.split(','); vaiNoduloIA(p === '' ? null : +p, a === '' ? null : +a); });
-  A.$('#cfia-referto').onclick = () => { const t = A.$('#q-referto'), frase = testoConfrontoIA(d);
+  A.$('#cfia-referto').onclick = () => { const t = A.$('#q-referto'), frase = MI.testoIA(testoConfrontoIA(d), 'TotalSegmentator, MONAI');
     if (t) { t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + frase; t.closest('details')?.setAttribute('open', ''); t.dispatchEvent(new Event('input', { bubbles: true })); }
     else A.inserisciNelReferto(frase);
     A.avvisoBreve('Confronto copiato nel referto'); };
@@ -410,7 +411,7 @@ function testoAssistito() {
 }
 function pannelloAssistito() {
   const box = A.$('#cfia-pannello'); if (!box) return;
-  box.hidden = false;
+  box.hidden = false; MI.smarca(box);   // misure semiautomatiche dell'utente, non dell'IA
   const tor = torace(), L = A.CFIA.lesioni.map((l) => ({ l, d: datiLesione(l) }));
   const and = (d) => (d.crescita ? '<b class="cfia-su">▲ crescita</b>' : d.riduzione ? '▼ ridotta' : '= stabile');
   const righe = L.map(({ d }, i) => !d.att || !d.prec

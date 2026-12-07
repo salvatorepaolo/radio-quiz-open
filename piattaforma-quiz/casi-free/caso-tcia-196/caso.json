@@ -179,5 +179,17 @@
    "spiegazione": "Nel bambino la diagnosi di polmonite è clinica; la RX serve nei casi gravi, dubbi o che non migliorano dopo 48-72 ore. Un'opacità che cancella il margine destro del cuore sta nel lobo medio. Reperto da far confermare dal radiologo: caso in revisione.",
    "regola": "Margine destro del cuore cancellato = lobo medio."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Bradley JS, et al. The management of community-acquired pneumonia in infants and children older than 3 months of age: clinical practice guidelines by PIDS and IDSA. Clin Infect Dis 2011;53:e25-e76.",
+   "doi": "10.1093/cid/cir531"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  }
+ ]
 }

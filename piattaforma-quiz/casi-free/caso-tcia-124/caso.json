@@ -154,5 +154,27 @@
    "caso": "caso-tcia-139",
    "testo": "vetrino: carcinoma epatocellulare ben differenziato"
   }
+ ],
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM, AISF e altre società. Linee guida Epatocarcinoma (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Dietrich CF, et al. Guidelines and good clinical practice recommendations for contrast-enhanced ultrasound (CEUS) in the liver – update 2020 – WFUMB in cooperation with EFSUMB, AFSUMB, AIUM, and FLAUS. Ultraschall Med 2020;41:562-585.",
+   "doi": "10.1055/a-1177-0530"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. LI-RADS v2018 (CT/MRI) e CEUS LI-RADS v2017.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/LI-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Galle PR, et al. (EASL). EASL clinical practice guidelines: management of hepatocellular carcinoma. J Hepatol 2018;69:182-236.",
+   "doi": "10.1016/j.jhep.2018.03.019"
+  }
  ]
 }

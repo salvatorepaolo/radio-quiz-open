@@ -205,5 +205,17 @@
    "spiegazione": "Caso simulato. La cefalea «a rombo di tuono» è un'emorragia subaracnoidea fino a prova contraria. Entro 6 ore la TC senza contrasto è molto sensibile; se è negativa ma il sospetto resta, si valuta la rachicentesi. Con il sangue nelle cisterne si cerca l'aneurisma con l'angio-TC.",
    "regola": "Cefalea a rombo di tuono → TC subito."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Hoh BL, et al. 2023 guideline for the management of patients with aneurysmal subarachnoid hemorrhage: a guideline from the AHA/ASA. Stroke 2023;54:e314-e370.",
+   "doi": "10.1161/STR.0000000000000436"
+  },
+  {
+   "tipo": "l",
+   "testo": "Perry JJ, et al. Clinical decision rules to rule out subarachnoid hemorrhage for acute headache. JAMA 2013;310:1248-1255.",
+   "doi": "10.1001/jama.2013.278018"
+  }
+ ]
 }

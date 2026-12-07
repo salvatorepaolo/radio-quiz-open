@@ -220,5 +220,27 @@
    "spiegazione": "Il versamento pleurico ha sempre una causa da cercare. L'ecografia al letto è rapida, senza radiazioni, distingue liquido e consolidazione, stima la quantità, mostra setti e guida la toracentesi; l'analisi del liquido (criteri di Light) distingue trasudato ed essudato.",
    "regola": "Versamento: ecografia, poi la causa."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  },
+  {
+   "tipo": "i",
+   "testo": "Roberts ME, et al. British Thoracic Society guideline for pleural disease. Thorax 2023;78(Suppl 3):s1-s42.",
+   "doi": "10.1136/thorax-2022-219784"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wang X, et al. ChestX-ray8: hospital-scale chest X-ray database and benchmarks on weakly-supervised classification and localization of common thorax diseases. IEEE CVPR 2017:3462-3471.",
+   "doi": "10.1109/CVPR.2017.369"
+  }
+ ]
 }

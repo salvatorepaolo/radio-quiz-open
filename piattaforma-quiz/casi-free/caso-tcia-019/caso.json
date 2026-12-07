@@ -118,5 +118,27 @@
   "panY": 0,
   "nota": "Parete vescicale posteriore integra; gel in vagina e nel cratere"
  },
- "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini T2 sagittali (12-18), coronali (9-13) e assiali (18-26): parete vescicale posteriore ipointensa continua, massa che improfonta la base vescicale, gel in vagina e nel cratere; corretta nella spiegazione la descrizione della trappola del coronale (il liquido ai lati della massa è urina della vescica improntata, il gel è al centro).\nCaso importato da TCIA il 13/10/2026 (bozza). Reperti letti da Claude sulle immagini, ricontrollati la sera del 13/10.\nRivisto: nel coronale (fette 8-12) la massa sembra endovescicale, ma nel sagittale (fette 11-19) e nell'assiale obliquo (fette 16-28) la parete vescicale posteriore è una linea ipointensa continua; il liquido davanti alla massa è gel nella vagina. Per questo le opzioni non danno più l'infiltrazione vescicale come corretta. Retto (assiale 20-24) compresso; nella parte alta della pelvi (assiale 32-36) tessuto attorno al retto-sigma non chiaramente interpretabile. Lo stadio IVA è quello registrato in TCGA, senza l'organo.\n[controllato e pubblicato il 18/10/2026 su richiesta dell'amministratore («controlla i casi e valida quelli buoni»): parete vescicale posteriore ricontrollata nel sagittale (fette 12-18) e nell'assiale (20-24): linea ipointensa continua; la conclusione rimanda alla cistoscopia, coerente con lo stadio IVA registrato]"
+ "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini T2 sagittali (12-18), coronali (9-13) e assiali (18-26): parete vescicale posteriore ipointensa continua, massa che improfonta la base vescicale, gel in vagina e nel cratere; corretta nella spiegazione la descrizione della trappola del coronale (il liquido ai lati della massa è urina della vescica improntata, il gel è al centro).\nCaso importato da TCIA il 13/10/2026 (bozza). Reperti letti da Claude sulle immagini, ricontrollati la sera del 13/10.\nRivisto: nel coronale (fette 8-12) la massa sembra endovescicale, ma nel sagittale (fette 11-19) e nell'assiale obliquo (fette 16-28) la parete vescicale posteriore è una linea ipointensa continua; il liquido davanti alla massa è gel nella vagina. Per questo le opzioni non danno più l'infiltrazione vescicale come corretta. Retto (assiale 20-24) compresso; nella parte alta della pelvi (assiale 32-36) tessuto attorno al retto-sigma non chiaramente interpretabile. Lo stadio IVA è quello registrato in TCGA, senza l'organo.\n[controllato e pubblicato il 18/10/2026 su richiesta dell'amministratore («controlla i casi e valida quelli buoni»): parete vescicale posteriore ricontrollata nel sagittale (fette 12-18) e nell'assiale (20-24): linea ipointensa continua; la conclusione rimanda alla cistoscopia, coerente con lo stadio IVA registrato]",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie della cervice uterina (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Cibula D, et al. ESGO/ESTRO/ESP guidelines for the management of patients with cervical cancer – update 2023. Radiother Oncol 2023;184:109682.",
+   "doi": "10.1016/j.radonc.2023.109682"
+  },
+  {
+   "tipo": "i",
+   "testo": "Bhatla N, et al. Revised FIGO staging for carcinoma of the cervix uteri. Int J Gynaecol Obstet 2019;145:129-135.",
+   "doi": "10.1002/ijgo.12749"
+  },
+  {
+   "tipo": "i",
+   "testo": "Manganaro L, et al. Staging, recurrence and follow-up of uterine cervical cancer using MRI: updated guidelines of the European Society of Urogenital Radiology after revised FIGO staging 2018. Eur Radiol 2021;31:7802-7816.",
+   "doi": "10.1007/s00330-020-07632-9"
+  }
+ ]
 }

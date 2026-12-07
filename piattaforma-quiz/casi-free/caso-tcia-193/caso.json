@@ -138,5 +138,32 @@
   "url": "https://doi.org/10.5281/zenodo.7153326",
   "citazione": "Hernandez Petzsche M.R., de la Rosa E., Hanning U. et al. (2022). ISLES 2022: A multi-center magnetic resonance imaging stroke lesion segmentation dataset. Scientific Data 9:762. doi:10.1038/s41597-022-01875-5. Dati: Zenodo, doi:10.5281/zenodo.7153326. Immagini convertite dal formato NIfTI in DICOM per il visualizzatore."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per la lacuna del Programma «Deficit neurologico improvviso», dal dataset ISLES 2022 (CC BY 4.0 sulla pagina Zenodo; l'articolo indica CC BY-SA 4.0: in ogni caso licenza aperta), soggetto sub-strokecase0033 (donna di 40 anni, Philips Achieva 3 T secondo il JSON della collezione). Lesione segmentata dalla collezione: circa 45 cm³, corticale-sottocorticale temporale e insulare sinistra con focolai frontali e parietali (immagini DWI 28-56). Da confermare: territorio (ACM sinistra), aspetto embolico, entità della positività FLAIR (lieve) e quindi la conclusione «oltre 4,5 ore»; ADC nella lesione da misurare. La storia clinica è inventata (scenario didattico): la collezione non la fornisce. Immagini già senza teca cranica. — 6/12/2026: messo online su richiesta dell'utente dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare."
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per la lacuna del Programma «Deficit neurologico improvviso», dal dataset ISLES 2022 (CC BY 4.0 sulla pagina Zenodo; l'articolo indica CC BY-SA 4.0: in ogni caso licenza aperta), soggetto sub-strokecase0033 (donna di 40 anni, Philips Achieva 3 T secondo il JSON della collezione). Lesione segmentata dalla collezione: circa 45 cm³, corticale-sottocorticale temporale e insulare sinistra con focolai frontali e parietali (immagini DWI 28-56). Da confermare: territorio (ACM sinistra), aspetto embolico, entità della positività FLAIR (lieve) e quindi la conclusione «oltre 4,5 ore»; ADC nella lesione da misurare. La storia clinica è inventata (scenario didattico): la collezione non la fornisce. Immagini già senza teca cranica. — 6/12/2026: messo online su richiesta dell'utente dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare.",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "ISO-SPREAD – Italian Stroke Organization. Linee guida italiane di prevenzione e trattamento dell'ictus cerebrale.",
+   "url": "https://isa-aii.com/linee-guida/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Powers WJ, et al. Guidelines for the early management of patients with acute ischemic stroke: 2019 update. Stroke 2019;50:e344-e418.",
+   "doi": "10.1161/STR.0000000000000211"
+  },
+  {
+   "tipo": "i",
+   "testo": "Berge E, et al. European Stroke Organisation (ESO) guidelines on intravenous thrombolysis for acute ischaemic stroke. Eur Stroke J 2021;6:I-LXII.",
+   "doi": "10.1177/2396987321989865"
+  },
+  {
+   "tipo": "l",
+   "testo": "Barber PA, et al. Validity and reliability of a quantitative computed tomography score in predicting outcome of hyperacute stroke before thrombolytic therapy (ASPECTS). Lancet 2000;355:1670-1674.",
+   "doi": "10.1016/S0140-6736(00)02237-6"
+  },
+  {
+   "tipo": "l",
+   "testo": "Thomalla G, et al. MRI-guided thrombolysis for stroke with unknown time of onset (WAKE-UP). N Engl J Med 2018;379:611-622.",
+   "doi": "10.1056/NEJMoa1804355"
+  }
+ ]
 }

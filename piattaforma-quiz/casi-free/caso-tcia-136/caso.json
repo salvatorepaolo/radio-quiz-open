@@ -130,5 +130,27 @@
   "colorazione": "Ematossilina-eosina",
   "ingrandimento": "20×",
   "formato": "DICOM"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "Pacini F, et al. Italian consensus on diagnosis and treatment of differentiated thyroid cancer: joint statements of six Italian societies. J Endocrinol Invest 2018;41:849-876.",
+   "doi": "10.1007/s40618-018-0884-2"
+  },
+  {
+   "tipo": "n",
+   "testo": "SIAPeC-IAP – Società Italiana di Anatomia Patologica e Citologia Diagnostica. Raccomandazioni e linee guida.",
+   "url": "https://www.siapec.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "Baloch ZW, et al. Overview of the 2022 WHO classification of thyroid neoplasms. Endocr Pathol 2022;33:27-63.",
+   "doi": "10.1007/s12022-022-09707-3"
+  },
+  {
+   "tipo": "i",
+   "testo": "International Collaboration on Cancer Reporting (ICCR). Datasets per la refertazione anatomo-patologica.",
+   "url": "https://www.iccr-cancer.org/datasets/"
+  }
+ ]
 }

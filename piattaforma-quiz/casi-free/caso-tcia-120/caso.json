@@ -159,5 +159,22 @@
   "dispositivi": "",
   "gravidanza": ""
  },
- "nota_docente": "Caso creato il 25/10/2026 dalla collezione TBAD (figshare 22269091, CC BY 4.0, licenza verificata con l'API di figshare). Volume NRRD (LPS) convertito in DICOM con strumenti_claude/vm/tbad2dcm.py: HU conservate (uint16 = HU+1024, intercetta −1024), convenzione radiologica, fette dalla testa ai piedi, UID nuovi, ImageType DERIVED. Il campo comincia allo stretto toracico superiore: nessun volto. Reperti scritti guardando le immagini e le segmentazioni degli esperti (lume vero/falso, non pubblicate). Paziente cta04: 252 immagini da 2 mm, pixel 0,69 mm. Immagine = 252 − k. Densità mediana del falso lume: img 22 202 HU, img 52 158, img 67 152, img 82 82, img 97 71, img 112 52, img 127 47, img 142 61, img 157 87, img 170 60; lume vero 175-230 HU. Diametro massimo asse corto circa 35 mm (escluso l'arco). Rami: celiaco k122 (img 130), mesenterica superiore k116-106 (img 136-146) e renale destra k90 (img 162) dal lume vero. Cisti epatiche img 125 (circa 0-5 HU, fegato circa 70 HU). Con una sola fase arteriosa trombosi e flusso lento non si distinguono con certezza. [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste le immagini 15-162: ascendente senza flap, falso lume opacizzato nel torace alto e non opacizzato dal torace inferiore all'addome con lume vero compresso; cisti epatica all'immagine 125 rimisurata (circa 5 HU, fegato circa 53 HU in questa fase). Nessuna correzione. Origine dei rami viscerali non ricontrollata indipendentemente (dalla segmentazione degli esperti)."
+ "nota_docente": "Caso creato il 25/10/2026 dalla collezione TBAD (figshare 22269091, CC BY 4.0, licenza verificata con l'API di figshare). Volume NRRD (LPS) convertito in DICOM con strumenti_claude/vm/tbad2dcm.py: HU conservate (uint16 = HU+1024, intercetta −1024), convenzione radiologica, fette dalla testa ai piedi, UID nuovi, ImageType DERIVED. Il campo comincia allo stretto toracico superiore: nessun volto. Reperti scritti guardando le immagini e le segmentazioni degli esperti (lume vero/falso, non pubblicate). Paziente cta04: 252 immagini da 2 mm, pixel 0,69 mm. Immagine = 252 − k. Densità mediana del falso lume: img 22 202 HU, img 52 158, img 67 152, img 82 82, img 97 71, img 112 52, img 127 47, img 142 61, img 157 87, img 170 60; lume vero 175-230 HU. Diametro massimo asse corto circa 35 mm (escluso l'arco). Rami: celiaco k122 (img 130), mesenterica superiore k116-106 (img 136-146) e renale destra k90 (img 162) dal lume vero. Cisti epatiche img 125 (circa 0-5 HU, fegato circa 70 HU). Con una sola fase arteriosa trombosi e flusso lento non si distinguono con certezza. [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste le immagini 15-162: ascendente senza flap, falso lume opacizzato nel torace alto e non opacizzato dal torace inferiore all'addome con lume vero compresso; cisti epatica all'immagine 125 rimisurata (circa 5 HU, fegato circa 53 HU in questa fase). Nessuna correzione. Origine dei rami viscerali non ricontrollata indipendentemente (dalla segmentazione degli esperti).",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Mazzolai L, et al. 2024 ESC guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J 2024;45:3538-3700.",
+   "doi": "10.1093/eurheartj/ehae179"
+  },
+  {
+   "tipo": "i",
+   "testo": "Isselbacher EM, et al. 2022 ACC/AHA guideline for the diagnosis and management of aortic disease. Circulation 2022;146:e334-e482.",
+   "doi": "10.1161/CIR.0000000000001106"
+  },
+  {
+   "tipo": "i",
+   "testo": "Lombardi JV, et al. Society for Vascular Surgery (SVS) and Society of Thoracic Surgeons (STS) reporting standards for type B aortic dissections. J Vasc Surg 2020;71:723-747.",
+   "doi": "10.1016/j.jvs.2019.11.013"
+  }
+ ]
 }

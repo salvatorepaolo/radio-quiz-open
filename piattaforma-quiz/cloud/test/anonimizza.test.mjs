@@ -52,8 +52,12 @@ test('anonimizza: nessun dato del paziente nel file prodotto (verifica e control
   for (const p of vietate) assert.ok(!grezzo.includes(p), `«${p}» ancora nel file`);
   const ds = leggi(out);
   assert.match(testo(ds, 'x00100010'), /^ANONIMO/); assert.equal(testo(ds, 'x00100020'), opz.idCaso);
-  for (const t of ['x00100030', 'x00080020', 'x00080030', 'x00080080', 'x00080090', 'x00321032', 'x00091010', 'x00204000', 'x00101040'])
+  for (const t of ['x00080080', 'x00080090', 'x00321032', 'x00091010', 'x00204000', 'x00101040'])
     assert.equal(ds.elements[t], undefined, `${t} non tolto`);
+  // 7/12/2026: date e ore dell'esame restano, la data di nascita solo come anno (1° gennaio), l'ospedale no
+  assert.equal(testo(ds, 'x00080020'), '20240311'); assert.equal(testo(ds, 'x00080030'), '101500');
+  assert.equal(testo(ds, 'x00100030'), '19800101');
+  assert.equal(testo(ds, 'x00100040'), 'M'); assert.equal(testo(ds, 'x00101010'), '044Y');
 });
 test('anonimizza: i campi tecnici e i pixel restano identici', async () => {
   const f = conPaziente(), ds0 = leggi(f), ds = leggi(await A.anonimizza(f.buffer, opz));
@@ -79,7 +83,7 @@ test('controllaIntestazione: segnala il file con dati del paziente (campi, date,
   const p = A.controllaIntestazione(conPaziente(), opz.idCaso), testoP = p.join(' | ');
   assert.ok(p.includes('nome del paziente non anonimo')); assert.ok(p.includes('codice del paziente diverso dal caso'));
   assert.match(testoP, /campo privato/); assert.match(testoP, /x00100030|x00080020/);
-  assert.doesNotMatch(testoP, /ROSSIGNOLI|SANTACROCE|BIANCHERI|19800101/, 'il controllo non deve mostrare i dati');
+  assert.doesNotMatch(testoP, /ROSSIGNOLI|SANTACROCE|BIANCHERI|19800315/, 'il controllo non deve mostrare i dati');
 });
 test('verifica: trova una parola vietata rimasta in un campo tenuto', () => {
   const f = dicomFinto({ '00100010': ['PN', 'ANONIMO'], '0008103e': ['LO', 'TORACE ROSSIGNOLI'] });

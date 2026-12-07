@@ -222,5 +222,27 @@
    "regola": "Niente marcatore di lato, niente esame completo."
   }
  },
- "acquisizione": true
+ "acquisizione": true,
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "SIOT – Società Italiana di Ortopedia e Traumatologia. Linee guida per la gestione della frattura di femore prossimale nell'anziano (Sistema Nazionale Linee Guida, ISS, 2021).",
+   "url": "https://www.iss.it/snlg"
+  },
+  {
+   "tipo": "i",
+   "testo": "NICE. Hip fracture: management (CG124, aggiornata 2023).",
+   "url": "https://www.nice.org.uk/guidance/cg124"
+  },
+  {
+   "tipo": "i",
+   "testo": "Meinberg EG, et al. Fracture and dislocation classification compendium – 2018 (AO/OTA). J Orthop Trauma 2018;32 Suppl 1:S1-S170.",
+   "doi": "10.1097/BOT.0000000000001063"
+  },
+  {
+   "tipo": "l",
+   "testo": "Abedeen I, et al. FracAtlas: a dataset for fracture classification, localization and segmentation of musculoskeletal radiographs. Sci Data 2023;10:521.",
+   "doi": "10.1038/s41597-023-02432-4"
+  }
+ ]
 }

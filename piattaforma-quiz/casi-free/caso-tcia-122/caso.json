@@ -171,5 +171,37 @@
   "motivo": "Reperto da completare con ecografia, probabilmente benigno: basta il referto."
  },
  "nota_docente": "Caso importato da TCIA (CMMD, D1-1006) il 25/10/2026 (bozza). Controllato il 25/10/2026: immagini, sedi e testi rivisti da un revisore indipendente. Reperti letti da Claude sulle immagini.\nPer i casi D1 CMMD fornisce solo la mammella con il reperto (RCC e RMLO). La tabella dà «benigno» alla biopsia senza istotipo (in passato i benigni CMMD erano stati scartati: qui il caso è usato come trappola della massa circoscritta, dichiarando che l'istotipo non è noto).\nMassa: RCC centro circa x 1227 y 1436, RMLO centro circa x 1148 y 1542; circa 2,6 × 2,1 cm in CC. Margine inferiore circoscritto, superiore in parte oscurato. Piccola calcificazione grossolana anulare di circa 1,5 mm sotto il margine inferiore in entrambe le proiezioni.\nSede dall'orientamento DICOM (RCC P/L: il basso è mediale; RMLO P/FL: il basso è inferiore): circa 1,5 cm mediale e 2 cm sotto il capezzolo → QII, ore 5, terzo anteriore.\nMisure indicative: spaziatura dichiarata da CMMD 0,094 mm (immagini convertite da TIFF a DICOM dalla collezione, 8 bit). Finestra iniziale calcolata dai percentili della mammella. [revisione indipendente 25/10/2026] Controllati: lato destro (RCC P/L, RMLO P/FL; la collezione fornisce solo questa mammella). Massa ovale ad alta densità di circa 2,5 × 2 cm, margine inferiore-anteriore circoscritto, superiore-posteriore in parte oscurato; piccola calcificazione grossolana anulare benigna sotto la massa in entrambe le proiezioni. Nessuna spicula, nessuna calcificazione sospetta. ACR C corretto. BI-RADS 0 con ecografia mirata coerente; esito benigno CMMD dichiarato senza istotipo. Correzione della sede: ricontrollata la posizione del capezzolo, il centro della massa è circa 2,5-2,8 cm dietro al capezzolo, circa 0,8 cm mediale in CC e quasi alla stessa altezza in MLO: retroareolare con prevalenza infero-interna (QII ore 5 mantenuto come sede più vicina); distanza corretta da «2-2,5 cm» a «2,5-3 cm» in opzione e scheda (dist 25 → 28). Distrattori e titolo corretti; intestazioni anonimizzate.",
- "visibile": true
+ "visibile": true,
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma mammario (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "n",
+   "testo": "GISMa – Gruppo Italiano Screening Mammografico. Raccomandazioni e indicatori per lo screening mammografico.",
+   "url": "https://www.gisma.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Commission Initiative on Breast Cancer (ECIBC). European guidelines on breast cancer screening and diagnosis.",
+   "url": "https://cancer-screening-and-care.jrc.ec.europa.eu/en/ecibc/european-breast-cancer-guidelines"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR BI-RADS Atlas – Breast Imaging Reporting and Data System (mammografia, ecografia, RM; 5ª ed. 2013 e aggiornamento v2025).",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/BI-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Perry N, et al. European guidelines for quality assurance in breast cancer screening and diagnosis. Fourth edition – summary document. Ann Oncol 2008;19:614-622.",
+   "doi": "10.1093/annonc/mdm481"
+  },
+  {
+   "tipo": "l",
+   "testo": "Stavros AT, et al. Solid breast nodules: use of sonography to distinguish between benign and malignant lesions. Radiology 1995;196:123-134.",
+   "doi": "10.1148/radiology.196.1.7784555"
+  }
+ ]
 }

@@ -166,5 +166,22 @@
   },
   "nota": "Ispessimento irregolare con componente vegetante della parete gastrica distale (fase venosa)"
  },
- "nota_docente": "[revisione indipendente 06/11/2026] Controllato il 06/11/2026: Verificati sulle immagini (fasi basale, arteriosa tardiva, venosa; anche polmone) ispessimento irregolare con componente vegetante di angolo-antro, impregnazione arteriosa, fegato e peritoneo liberi, nessun testo nei pixel; coerente con GDC (antro, pT4a N2). Corretta l'anamnesi (esame esteso a torace, addome e pelvi); reso visibile.\nBozza creata da Claude il 06/11/2026 (testi letti sulle immagini e sui dati della collezione). CPTAC-STAD C3L-08154 (IDC, CC BY 4.0). Serie native assiali 5 mm Br32: basale (70 img), arteriosa tardiva (131), venosa (138); escluse le ricostruzioni sottili, MPR/MIP, escretoria e topogramma. Dati GDC: maschio, adenocarcinoma, sede Gastric antrum, pT4a pN2 (5/10), IIIA, G4, 5,5 cm, R0.\nReperti letti da Claude: fase venosa img ~66-71 ispessimento irregolare con componente vegetante (circa 4-5 cm, ~60 HU) della parete posteriore/piccola curvatura dello stomaco distale; img 72-77 ispessimento circonferenziale dell'antro di circa 1 cm; fegato senza lesioni evidenti; nessuna ascite evidente; nessun linfonodo chiaramente ingrandito.\nDubbi: 1) età: DICOM 63 anni, GDC 68 alla diagnosi (date spostate): l'intervallo tra TC e diagnosi non è noto, l'anamnesi riporta l'età DICOM; 2) il confine esatto tra angolo e antro e la precisa estensione craniale del tumore sono stimati; 3) non ho identificato con certezza i linfonodi metastatici (N2 istologico): l'opzione lo dice apertamente; 4) i segni di T4a (sierosa) non sono chiaramente visibili e non sono chiesti; 5) l'anamnesi è generica (nessun sintomo fornito dalla collezione)."
+ "nota_docente": "[revisione indipendente 06/11/2026] Controllato il 06/11/2026: Verificati sulle immagini (fasi basale, arteriosa tardiva, venosa; anche polmone) ispessimento irregolare con componente vegetante di angolo-antro, impregnazione arteriosa, fegato e peritoneo liberi, nessun testo nei pixel; coerente con GDC (antro, pT4a N2). Corretta l'anamnesi (esame esteso a torace, addome e pelvi); reso visibile.\nBozza creata da Claude il 06/11/2026 (testi letti sulle immagini e sui dati della collezione). CPTAC-STAD C3L-08154 (IDC, CC BY 4.0). Serie native assiali 5 mm Br32: basale (70 img), arteriosa tardiva (131), venosa (138); escluse le ricostruzioni sottili, MPR/MIP, escretoria e topogramma. Dati GDC: maschio, adenocarcinoma, sede Gastric antrum, pT4a pN2 (5/10), IIIA, G4, 5,5 cm, R0.\nReperti letti da Claude: fase venosa img ~66-71 ispessimento irregolare con componente vegetante (circa 4-5 cm, ~60 HU) della parete posteriore/piccola curvatura dello stomaco distale; img 72-77 ispessimento circonferenziale dell'antro di circa 1 cm; fegato senza lesioni evidenti; nessuna ascite evidente; nessun linfonodo chiaramente ingrandito.\nDubbi: 1) età: DICOM 63 anni, GDC 68 alla diagnosi (date spostate): l'intervallo tra TC e diagnosi non è noto, l'anamnesi riporta l'età DICOM; 2) il confine esatto tra angolo e antro e la precisa estensione craniale del tumore sono stimati; 3) non ho identificato con certezza i linfonodi metastatici (N2 istologico): l'opzione lo dice apertamente; 4) i segni di T4a (sierosa) non sono chiaramente visibili e non sono chiesti; 5) l'anamnesi è generica (nessun sintomo fornito dalla collezione).",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma dello stomaco e della giunzione esofago-gastrica (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Lordick F, et al. Gastric cancer: ESMO clinical practice guideline for diagnosis, treatment and follow-up. Ann Oncol 2022;33:1005-1020.",
+   "doi": "10.1016/j.annonc.2022.07.004"
+  },
+  {
+   "tipo": "i",
+   "testo": "Nagtegaal ID, et al. The 2019 WHO classification of tumours of the digestive system. Histopathology 2020;76:182-188.",
+   "doi": "10.1111/his.13975"
+  }
+ ]
 }

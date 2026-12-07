@@ -193,5 +193,22 @@
    "spiegazione": "Il rischio di rottura dell'aneurisma cresce con il diametro. Nell'uomo si interviene di solito a 5,5 cm, prima se cresce rapidamente o dà sintomi. Dolore addominale o lombare con ipotensione in un paziente con aneurisma è una rottura fino a prova contraria.",
    "regola": "Aneurisma aortico: conta il diametro massimo."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Mazzolai L, et al. 2024 ESC guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J 2024;45:3538-3700.",
+   "doi": "10.1093/eurheartj/ehae179"
+  },
+  {
+   "tipo": "i",
+   "testo": "Wanhainen A, et al. European Society for Vascular Surgery (ESVS) 2024 clinical practice guidelines on the management of abdominal aorto-iliac artery aneurysms. Eur J Vasc Endovasc Surg 2024;67:192-331.",
+   "doi": "10.1016/j.ejvs.2023.11.002"
+  },
+  {
+   "tipo": "i",
+   "testo": "Isselbacher EM, et al. 2022 ACC/AHA guideline for the diagnosis and management of aortic disease. Circulation 2022;146:e334-e482.",
+   "doi": "10.1161/CIR.0000000000001106"
+  }
+ ]
 }

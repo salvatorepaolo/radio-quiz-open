@@ -20,7 +20,7 @@ def finto(**extra):
     ds.BitsAllocated = 16; ds.BitsStored = 12; ds.HighBit = 11; ds.PixelRepresentation = 0; ds.SamplesPerPixel = 1; ds.PixelData = bytes(range(32))
     ds.ImagePositionPatient = [-100, -100, -50]; ds.ImageOrientationPatient = [1, 0, 0, 0, 1, 0]; ds.PixelSpacing = [0.7, 0.7]
     # dati inventati che devono sparire
-    ds.PatientName = "ROSSIGNOLI^MARCELLO"; ds.PatientID = "RSSMRC80A01H501Z"; ds.PatientBirthDate = "19800101"; ds.PatientAddress = "VIA GARIBALDI 12"
+    ds.PatientName = "ROSSIGNOLI^MARCELLO"; ds.PatientID = "RSSMRC80A01H501Z"; ds.PatientBirthDate = "19800315"; ds.PatientAddress = "VIA GARIBALDI 12"
     ds.PatientSex = "M"; ds.PatientAge = "044Y"; ds.StudyDate = "20240311"; ds.StudyTime = "101500"; ds.AccessionNumber = "ACC9988776"
     ds.InstitutionName = "OSPEDALE SANTACROCE"; ds.ReferringPhysicianName = "BIANCHERI^LUIGINO"; ds.OperatorsName = "VERDOLINI^ANSELMO"
     ds.StationName = "TCSTAZIONE7"; ds.DeviceSerialNumber = "SN12345"; ds.ImageComments = "commento con ROSSIGNOLI"; ds.StudyDescription = "TC TORACE ROSSIGNOLI"
@@ -32,7 +32,7 @@ def finto(**extra):
     return ds
 
 
-VIETATE = ["ROSSIGNOLI", "MARCELLO", "RSSMRC80", "GARIBALDI", "19800101", "20240311", "ACC9988776", "SANTACROCE", "BIANCHERI",
+VIETATE = ["ROSSIGNOLI", "MARCELLO", "RSSMRC80", "GARIBALDI", "19800315", "ACC9988776", "SANTACROCE", "BIANCHERI",
            "VERDOLINI", "TCSTAZIONE7", "SN12345", "PRIVATOCOSTRUTTORE", "MEDICORICHIEDENTE", "PACS_OSPEDALE"]
 
 
@@ -50,15 +50,25 @@ class Anonimizza(unittest.TestCase):
     def test_campi_sostituiti_e_tolti(self):
         ds = A.anonimizza_dataset(finto(), CASO, SALE)
         self.assertEqual(str(ds.PatientName), f"ANONIMO^{CASO}"); self.assertEqual(ds.PatientID, CASO); self.assertEqual(ds.PatientIdentityRemoved, "YES")
-        for kw in ["PatientBirthDate", "PatientAddress", "AccessionNumber", "InstitutionName", "ReferringPhysicianName", "OperatorsName",
-                   "StationName", "DeviceSerialNumber", "ImageComments", "StudyDescription", "RequestAttributesSequence", "PatientSex", "PatientAge"]:
+        for kw in ["PatientAddress", "AccessionNumber", "InstitutionName", "ReferringPhysicianName", "OperatorsName",
+                   "StationName", "DeviceSerialNumber", "ImageComments", "StudyDescription", "RequestAttributesSequence"]:
             self.assertFalse(kw in ds and str(ds.get(kw) or ""), kw)
         self.assertFalse(any(t.is_private for t in ds.keys()), "tag privati rimasti")
         self.assertFalse(any(0x6000 <= t.group <= 0x60FF for t in ds.keys()), "overlay rimasti")
         for el in ds.iterall():
-            if el.VR in ("DA", "DT", "TM"): self.assertFalse(el.value, el.keyword)
+            if el.VR in ("DA", "DT", "TM") and el.keyword not in A.DATE_TENUTE and el.keyword != "PatientBirthDate": self.assertFalse(el.value, el.keyword)
             if el.VR == "PN" and el.keyword != "PatientName": self.assertFalse(el.value, el.keyword)
         self.assertNotIn("SourceApplicationEntityTitle", ds.file_meta)
+
+    def test_restano_sesso_eta_date_esame_anno_di_nascita(self):
+        # 7/12/2026: sesso, eta', date e ore dell'esame restano; nascita al 1° gennaio; ospedale tolto
+        ds = A.anonimizza_dataset(finto(AcquisitionDate="20240311", AcquisitionTime="101733"), CASO, SALE)
+        self.assertEqual(ds.PatientSex, "M"); self.assertEqual(ds.PatientAge, "044Y")
+        self.assertEqual(ds.StudyDate, "20240311"); self.assertEqual(ds.StudyTime, "101500")
+        self.assertEqual(ds.AcquisitionDate, "20240311"); self.assertEqual(ds.AcquisitionTime, "101733")
+        self.assertEqual(ds.PatientBirthDate, "19800101")
+        self.assertNotIn("InstitutionName", ds)
+        self.assertEqual(A.nascita_anonima("19800315"), "19800101"); self.assertIsNone(A.nascita_anonima(""))
 
     def test_tecnici_e_pixel_invariati(self):
         a, b = finto(), A.anonimizza_dataset(finto(), CASO, SALE)

@@ -6,13 +6,15 @@ from pydicom.datadict import keyword_for_tag
 BASE = sys.argv[1]
 IDENT = {'InstitutionName','InstitutionAddress','InstitutionalDepartmentName','StationName','DeviceSerialNumber','ReferringPhysicianName',
  'ReferringPhysicianAddress','OperatorsName','PerformingPhysicianName','RequestingPhysician','PhysiciansOfRecord','NameOfPhysiciansReadingStudy',
- 'AccessionNumber','StudyID','OtherPatientIDs','OtherPatientNames','PatientBirthDate','PatientBirthTime','PatientAddress','PatientTelephoneNumbers',
+ 'AccessionNumber','StudyID','OtherPatientIDs','OtherPatientNames','PatientBirthTime','PatientAddress','PatientTelephoneNumbers',
  'PatientMotherBirthName','MilitaryRank','Occupation','AdditionalPatientHistory','PatientComments','IssuerOfPatientID','EthnicGroup',
  'RequestedProcedureID','ScheduledProcedureStepID','PerformedProcedureStepID','PatientInsurancePlanCodeSequence','CountryOfResidence',
  'RegionOfResidence','PatientBirthName','ResponsiblePerson','ResponsibleOrganization','InstitutionCodeSequence','ScheduledPerformingPhysicianName',
  'ContentCreatorName','VerifyingObserverName','PersonName','ReviewerName','DetectorID','PlateID','CassetteID','GantryID'}
 PAROLE = re.compile(r"ospedal|presidio|policlinic|azienda|\bA\.?S\.?P\b|\bA\.?O\.?U?\b|\bA\.?S\.?L\b|irccs|clinica|casa di cura|\bdott|\bdr\.|\bprof\.|cannizzaro|garibaldi|\bvia\b|viale|piazza|\btel\b|@|\b\d{2}[/.-]\d{2}[/.-]\d{4}\b|\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b|\b\d{10,}\b", re.I)
 TESTO = {'LO','SH','ST','LT','UT','PN','UC'}
+# 7/12/2026 (come anonimizza.py e web/anonimizza.js): restano le date dell'esame; la data di nascita solo come AAAA0101
+DATE_TENUTE = {'StudyDate','SeriesDate','AcquisitionDate','ContentDate','AcquisitionDateTime'}
 problemi = collections.defaultdict(collections.Counter); radici = collections.Counter(); sc = collections.Counter(); privati = collections.Counter(); n = 0
 def visita(ds, caso, dentro=''):
     for el in ds:
@@ -32,9 +34,12 @@ def visita(ds, caso, dentro=''):
         if kw == 'PatientID':
             if not re.fullmatch(r'caso-[0-9a-z-]+|prop-[a-z0-9]{8}', str(v)): problemi[caso]['PatientID non del caso'] += 1
             continue
+        if kw == 'PatientBirthDate':
+            if not re.fullmatch(r'(18|19|20)\d{2}0101', str(v).strip()): problemi[caso]['PatientBirthDate presente' + (f' (in {dentro})' if dentro else '')] += 1
+            continue
         if kw in IDENT: problemi[caso][f'{kw} presente' + (f' (in {dentro})' if dentro else '')] += 1; continue
         if el.VR == 'PN': problemi[caso][f'nome di persona in {kw or el.tag}'] += 1; continue
-        if el.VR in ('DA','DT') and kw not in ('',): problemi[caso][f'data in {kw}'] += 1; continue
+        if el.VR in ('DA','DT') and not (kw in DATE_TENUTE and not dentro): problemi[caso][f'data in {kw}'] += 1; continue
         if el.VR in TESTO and PAROLE.search(str(v)): problemi[caso][f'testo sospetto in {kw or el.tag}'] += 1
 for caso in sorted(os.listdir(BASE)):
     cd = os.path.join(BASE, caso)

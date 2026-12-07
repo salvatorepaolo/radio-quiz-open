@@ -156,5 +156,22 @@
    "spiegazione": "La frattura dello scafoide è la più spesso sfuggente nella prima radiografia e, se non trattata, rischia la pseudoartrosi e la necrosi. Con dolore alla tabacchiera anatomica si fanno le proiezioni dedicate; se negative, si immobilizza e si ricontrolla dopo 10-14 giorni oppure si fa una RM.",
    "regola": "Dolore alla tabacchiera = scafoide fino a prova contraria."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Meinberg EG, et al. Fracture and dislocation classification compendium – 2018 (AO/OTA). J Orthop Trauma 2018;32 Suppl 1:S1-S170.",
+   "doi": "10.1097/BOT.0000000000001063"
+  },
+  {
+   "tipo": "i",
+   "testo": "NICE. Fractures (non-complex): assessment and management (NG38, 2016).",
+   "url": "https://www.nice.org.uk/guidance/ng38"
+  },
+  {
+   "tipo": "l",
+   "testo": "Abedeen I, et al. FracAtlas: a dataset for fracture classification, localization and segmentation of musculoskeletal radiographs. Sci Data 2023;10:521.",
+   "doi": "10.1038/s41597-023-02432-4"
+  }
+ ]
 }

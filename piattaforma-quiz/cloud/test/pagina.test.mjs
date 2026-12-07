@@ -139,3 +139,36 @@ test('librerie e modelli distribuiti: ognuno con il testo della sua licenza', ()
   const rotti = [...leggi('licenze.html').matchAll(/href="((?:lib|modelli-ia)\/[^"#?]+)"/g)].map((m) => m[1]).filter((f) => !fs.existsSync(path.join(WEB, f)));
   assert.deepEqual(rotti, [], 'collegamenti a file che non esistono in licenze.html');
 });
+// 7/12/2026: marcatura dei contenuti generati o stimati dall'IA (AI Act art. 50 par. 2, marchio-ia.js)
+test('marcatura IA: funzioni di marchio-ia.js (attributi, etichetta, riga nel testo copiato)', async () => {
+  // senza pagina (node) la lingua è l'italiano
+  const MI = await import('../web/marchio-ia.js');
+  const a = MI.attributi('Qwen3-4B', 'testo', new Date('2026-12-07T18:00:00Z'));
+  for (const x of ['data-ai-generated="true"', 'data-ai-model="Qwen3-4B"', 'data-ai-kind="testo"', 'data-ai-date="2026-12-07T18:00:00.000Z"', `data-ai-schema="${MI.SCHEMA}"`]) assert.ok(a.includes(x), x);
+  assert.match(MI.attributi('x"<y', 'altro'), /data-ai-model="x&quot;&lt;y" data-ai-kind="testo"/);
+  assert.match(MI.etichetta('U-Net'), /class="marchio-ia"[^>]*>🤖 <span>Generato dall'IA<\/span> · U-Net</);
+  const t = MI.testoIA('Età ossea circa 9 anni.  ', 'Deeplasia (RSNA)');
+  assert.equal(t, "Età ossea circa 9 anni.\n[Generato dall'IA (Deeplasia (RSNA)) — radio-quiz.it]");
+  assert.equal(MI.testoIA(t, 'Deeplasia (RSNA)'), t, 'la riga non si ripete');
+  assert.equal(MI.rigaIA('M', true), '[AI-generated (M) — radio-quiz.it]');
+});
+test('marcatura IA: ogni risultato dei modelli di IA porta il marchio', () => {
+  const app = leggi('app.js'), cl = leggi('strumenti-clinici.js'), ex = leggi('strumenti-extra.js');
+  // correzione del referto (Qwen3-4B): marcata dopo il risultato, smarcata quando il riquadro torna ai pulsanti
+  const f = app.slice(app.indexOf('async function offriCorrezioneLocale('), app.indexOf('async function apriVistaReperto('));
+  assert.match(f, /MI\.smarca\(box\)/); assert.match(f, /MI\.marca\(box, 'Qwen3-4B', 'testo'\)/);
+  assert.ok(f.indexOf("MI.marca(box, 'Qwen3-4B'") > f.lastIndexOf('box.innerHTML ='), 'il marchio va messo dopo aver scritto il risultato');
+  // misure e analisi automatiche, noduli polmonari
+  assert.match(app, /return `<span \$\{ATTR_IA\('TotalSegmentator, MONAI', 'stima'\)\}><b>Misure automatiche \(IA\)<\/b>/);
+  const nod = app.slice(app.indexOf('function pannelloNoduli('), app.indexOf('legaTrascinaPannello(box);', app.indexOf('function pannelloNoduli(')));
+  assert.match(nod, /box\.setAttribute\('data-ai-' \+ a, v\)/);
+  // età ossea, perfusione (anche sull'immagine), confronto con il precedente
+  assert.match(cl, /MI\.marca\(el, 'Deeplasia \(RSNA\)', 'stima'\)/); assert.match(cl, /inserisciNelReferto\(MI\.testoIA\(t, 'Deeplasia/);
+  assert.match(cl, /r\.ia \? MI\.attributi\('U-Net \(UniToBrain\)', 'mappa'\)/); assert.match(cl, /CL\.perf\.r\.ia \? MI\.testoIA\(testoPerfusione\(\)/);
+  assert.match(cl, /if \(CL\.perf\.r\.ia\) A\.testoContorno\(MI\.inglese\(\) \? 'AI-generated map/);
+  assert.match(ex, /MI\.marca\(box, 'TotalSegmentator, MONAI', 'rilevamento'/); assert.match(ex, /frase = MI\.testoIA\(testoConfrontoIA\(d\)/);
+  assert.match(ex, /function pannelloAssistito\(\) \{\n[^\n]*\n\s*box\.hidden = false; MI\.smarca\(box\)/);
+  assert.ok(leggi('client/sw.js').includes("'/marchio-ia.js'"), 'marchio-ia.js nella cache del client');
+  assert.match(leggi('style.css'), /\.marchio-ia\{/);
+  const en = JSON.parse(leggi('lingua/en.json')); assert.equal(en["Generato dall'IA"], 'AI-generated');
+});

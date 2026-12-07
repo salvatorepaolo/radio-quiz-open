@@ -151,5 +151,22 @@
   ],
   "motivo": "Embolia polmonare acuta bilaterale: esito critico da comunicare a voce subito e registrare nel referto."
  },
- "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini: difetto di riempimento nell'arteria polmonare destra verso l'ilo (circa 150-154) e arteria lobare inferiore sinistra ipodensa con sottile orletto di mdc dietro il bronco (144-156), reflusso di mdc nelle vene sovraepatiche (circa 64), grasso epicardico senza versamento; testo coerente, nessuna correzione.\nFUMPE Patient17 (CC BY 4.0): CTA ricostruita a 0,5 mm, qui media di 2 strati (1 mm, 237 immagini). Maschere: destra 116k voxel (fette originali 201-367), sinistra 75k (257-356); immagine 150 = fetta originale 300. Rapporto VD/VS non misurato.\n[verifica 24/10/2026] Rivisto: trombo nell'arteria lobare inferiore sinistra (immagini 146-154) e reflusso in cava/sovraepatiche, prima non descritto: sostituita la risposta generica «Valutare il cuore destro». Reso visibile."
+ "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini: difetto di riempimento nell'arteria polmonare destra verso l'ilo (circa 150-154) e arteria lobare inferiore sinistra ipodensa con sottile orletto di mdc dietro il bronco (144-156), reflusso di mdc nelle vene sovraepatiche (circa 64), grasso epicardico senza versamento; testo coerente, nessuna correzione.\nFUMPE Patient17 (CC BY 4.0): CTA ricostruita a 0,5 mm, qui media di 2 strati (1 mm, 237 immagini). Maschere: destra 116k voxel (fette originali 201-367), sinistra 75k (257-356); immagine 150 = fetta originale 300. Rapporto VD/VS non misurato.\n[verifica 24/10/2026] Rivisto: trombo nell'arteria lobare inferiore sinistra (immagini 146-154) e reflusso in cava/sovraepatiche, prima non descritto: sostituita la risposta generica «Valutare il cuore destro». Reso visibile.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Konstantinides SV, et al. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543-603.",
+   "doi": "10.1093/eurheartj/ehz405"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "l",
+   "testo": "Qanadli SD, et al. New CT index to quantify arterial obstruction in pulmonary embolism. AJR Am J Roentgenol 2001;176:1415-1420.",
+   "doi": "10.2214/ajr.176.6.1761415"
+  }
+ ]
 }

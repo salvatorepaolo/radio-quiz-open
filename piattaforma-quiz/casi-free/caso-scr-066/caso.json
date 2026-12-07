@@ -159,5 +159,47 @@
   "panX": 0,
   "panY": 0
  },
- "nota_docente": "Caso creato da Claude il 7/12/2026 (primo livello collegato al secondo livello caso-scr2-004). NON ancora rivisto da un medico. EA1141 EA1141-5219826: densità C, richiamo per reperto della mammella sinistra, ore 9, 1.2 cm, BI-RADS 4 alla tomosintesi; RM BI-RADS 1; esito: Lesione benigna alla biopsia percutanea, poi asportata chirurgicamente (benigna); nessun tumore nei 12 mesi successivi. Tipo di reperto in 2D dedotto dalle tabelle dello studio e dalle immagini: DA CONTROLLARE. Stessa fonte e stesso apparecchio dei normali EA1141 (non dipende più dall'apparecchio)."
+ "nota_docente": "Caso creato da Claude il 7/12/2026 (primo livello collegato al secondo livello caso-scr2-004). NON ancora rivisto da un medico. EA1141 EA1141-5219826: densità C, richiamo per reperto della mammella sinistra, ore 9, 1.2 cm, BI-RADS 4 alla tomosintesi; RM BI-RADS 1; esito: Lesione benigna alla biopsia percutanea, poi asportata chirurgicamente (benigna); nessun tumore nei 12 mesi successivi. Tipo di reperto in 2D dedotto dalle tabelle dello studio e dalle immagini: DA CONTROLLARE. Stessa fonte e stesso apparecchio dei normali EA1141 (non dipende più dall'apparecchio).",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "GISMa – Gruppo Italiano Screening Mammografico. Raccomandazioni e indicatori per lo screening mammografico.",
+   "url": "https://www.gisma.it"
+  },
+  {
+   "tipo": "n",
+   "testo": "Osservatorio Nazionale Screening (ONS), Ministero della Salute. Programmi di screening oncologici: indicatori e raccomandazioni nazionali (screening mammografico 50-69 anni, esteso a 45-74 in varie Regioni).",
+   "url": "https://www.osservatorionazionalescreening.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Commission Initiative on Breast Cancer (ECIBC). European guidelines on breast cancer screening and diagnosis.",
+   "url": "https://cancer-screening-and-care.jrc.ec.europa.eu/en/ecibc/european-breast-cancer-guidelines"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR BI-RADS Atlas – Breast Imaging Reporting and Data System (mammografia, ecografia, RM; 5ª ed. 2013 e aggiornamento v2025).",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/BI-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Perry N, et al. European guidelines for quality assurance in breast cancer screening and diagnosis. Fourth edition – summary document. Ann Oncol 2008;19:614-622.",
+   "doi": "10.1093/annonc/mdm481"
+  },
+  {
+   "tipo": "i",
+   "testo": "Mann RM, et al. Breast cancer screening in women with extremely dense breasts: recommendations of the European Society of Breast Imaging (EUSOBI). Eur Radiol 2022;32:4036-4045.",
+   "doi": "10.1007/s00330-022-08617-6"
+  },
+  {
+   "tipo": "l",
+   "testo": "Bakker MF, et al. Supplemental MRI screening for women with extremely dense breast tissue (DENSE trial). N Engl J Med 2019;381:2091-2102.",
+   "doi": "10.1056/NEJMoa1903986"
+  },
+  {
+   "tipo": "l",
+   "testo": "Comstock CE, et al. Comparison of abbreviated breast MRI vs digital breast tomosynthesis for breast cancer detection among women with dense breasts undergoing screening (EA1141). JAMA 2020;323:746-756.",
+   "doi": "10.1001/jama.2020.0572"
+  }
+ ]
 }

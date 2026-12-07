@@ -146,5 +146,27 @@
   "colorazione": "Ematossilina-eosina",
   "ingrandimento": "20×",
   "formato": "DICOM"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "SIAPeC-IAP – Società Italiana di Anatomia Patologica e Citologia Diagnostica. Raccomandazioni e linee guida.",
+   "url": "https://www.siapec.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "Nagtegaal ID, et al. The 2019 WHO classification of tumours of the digestive system. Histopathology 2020;76:182-188.",
+   "doi": "10.1111/his.13975"
+  },
+  {
+   "tipo": "i",
+   "testo": "Galle PR, et al. (EASL). EASL clinical practice guidelines: management of hepatocellular carcinoma. J Hepatol 2018;69:182-236.",
+   "doi": "10.1016/j.jhep.2018.03.019"
+  },
+  {
+   "tipo": "i",
+   "testo": "International Collaboration on Cancer Reporting (ICCR). Datasets per la refertazione anatomo-patologica.",
+   "url": "https://www.iccr-cancer.org/datasets/"
+  }
+ ]
 }

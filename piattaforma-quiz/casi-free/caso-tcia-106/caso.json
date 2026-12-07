@@ -120,5 +120,27 @@
   ],
   "motivo": "Lesione a rischio di cedimento in un paziente che sta per iniziare la terapia: va segnalata al curante in giornata perché valuti RM, stabilità e radioterapia. Diventerebbe urgente con deficit neurologico o compressione midollare."
  },
- "nota_docente": "Caso creato da Claude il 25/10/2026 da Spinal-Multiple-Myeloma-SEG (IDC, CC BY 4.0), paziente Myel_050, studio 2016-09. Serie: TC convenzionale e Calcium Suppression 50 Index, mediate a 4 strati (0,6 → 2,4 mm) con strumenti_claude/vm/media_strati.py, poi anonimizza.py. Lesioni dalla SEG della collezione (strumenti_claude/vm/seg_lesioni.py): T10 40,2 mL (centro img 140, estensione circa 47 × 46 × 54 mm), T8 2,5 mL (img 115), T9 1,9 mL (img 125), T12 1,0 mL, L2 0,7 mL, altre 17 < 0,5 mL. Densità (ROI 1 cm): T10 5 HU convenzionale, -1 HU soppressione del calcio; L3 sana 141 e -74 HU. Valori bassi al centro di T10: da capire se componente cistica o necrotica. Non verificati: muro posteriore ed estensione epidurale (a vista il canale sembra conservato alle immagini 136-144), masse paravertebrali; altezza di T10 nelle sagittali. [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste le immagini 115-200 in assiale e tre sagittali: T10 con lesione litica espansiva, guscio corticale sottile, corpo largo circa 64 mm contro circa 45 mm di L3; centro di T10 2 HU (convenzionale) e -4 HU (senza calcio); muro posteriore e canale conservati a vista alle immagini 136-148, nessuna massa paravertebrale evidente. Nessuna correzione. Resta non dimostrabile senza RM l'estensione epidurale."
+ "nota_docente": "Caso creato da Claude il 25/10/2026 da Spinal-Multiple-Myeloma-SEG (IDC, CC BY 4.0), paziente Myel_050, studio 2016-09. Serie: TC convenzionale e Calcium Suppression 50 Index, mediate a 4 strati (0,6 → 2,4 mm) con strumenti_claude/vm/media_strati.py, poi anonimizza.py. Lesioni dalla SEG della collezione (strumenti_claude/vm/seg_lesioni.py): T10 40,2 mL (centro img 140, estensione circa 47 × 46 × 54 mm), T8 2,5 mL (img 115), T9 1,9 mL (img 125), T12 1,0 mL, L2 0,7 mL, altre 17 < 0,5 mL. Densità (ROI 1 cm): T10 5 HU convenzionale, -1 HU soppressione del calcio; L3 sana 141 e -74 HU. Valori bassi al centro di T10: da capire se componente cistica o necrotica. Non verificati: muro posteriore ed estensione epidurale (a vista il canale sembra conservato alle immagini 136-144), masse paravertebrali; altezza di T10 nelle sagittali. [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste le immagini 115-200 in assiale e tre sagittali: T10 con lesione litica espansiva, guscio corticale sottile, corpo largo circa 64 mm contro circa 45 mm di L3; centro di T10 2 HU (convenzionale) e -4 HU (senza calcio); muro posteriore e canale conservati a vista alle immagini 136-148, nessuna massa paravertebrale evidente. Nessuna correzione. Resta non dimostrabile senza RM l'estensione epidurale.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Rajkumar SV, et al. International Myeloma Working Group updated criteria for the diagnosis of multiple myeloma. Lancet Oncol 2014;15:e538-e548.",
+   "doi": "10.1016/S1470-2045(14)70442-5"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hillengass J, et al. International Myeloma Working Group consensus recommendations on imaging in monoclonal plasma cell disorders. Lancet Oncol 2019;20:e302-e312.",
+   "doi": "10.1016/S1470-2045(19)30309-2"
+  },
+  {
+   "tipo": "i",
+   "testo": "Coleman R, et al. Bone health in cancer: ESMO clinical practice guidelines. Ann Oncol 2020;31:1650-1663.",
+   "doi": "10.1016/j.annonc.2020.07.019"
+  },
+  {
+   "tipo": "l",
+   "testo": "Messiou C, et al. Guidelines for acquisition, interpretation, and reporting of whole-body MRI in myeloma: Myeloma Response Assessment and Diagnosis System (MY-RADS). Radiology 2019;291:5-13.",
+   "doi": "10.1148/radiol.2019181949"
+  }
+ ]
 }

@@ -146,5 +146,32 @@
  "regola": "Nel bambino il ferro si deposita prima nel fegato: misura sempre fegato e cuore, e nel cuore piccolo tieni la ROI nel miocardio, fuori dal sangue.",
  "nota_docente": "Preparato il 22/11/2026. CHMMOTv1 (Mendeley, CC BY 4.0), paziente 1023 del foglio «With Follow-Up» (F, 6 anni), seconda riga del foglio (T2* cuore 29,6 ms, fegato 2,0 ms). Importate: 1023_3/SR_12 e SR_14 (T2* cuore, 2 fette × 12 echi), 1023_4/SR_3 (T2* fegato, 4 fette × 12 echi); nessuna cine per questo esame. Serie divise per fetta e ordinate per TE con strumenti_claude/chmmot/prepara2.py (pixel non modificati), poi anonimizza.py; descrizioni e numeri di serie ripuliti. L'altro esame della stessa paziente (prima riga: cuore 5,7 ms, fegato 0,3 ms; cartelle 1023_1 e 1023_2) è stato escluso: la collezione non dà l'intervallo né la data delle visite, l'età è 6 anni in entrambe e un miglioramento del cuore da 5,7 a 29,6 ms con ferritina in aumento non è plausibile senza dati; le serie sono in _tcia_grezzi/chmmot/escluse_148_esameA. Immagini: corrispondenza confermata (esame escluso con fegato nero già al primo eco, questo con fegato chiaro al primo eco e nero al quarto). La LIC del foglio (1518) è un refuso: con la formula della collezione R2* 499,7 dà circa 15,8 mg/g. Misure di Claude (strumenti_claude/chmmot/t2star*.py): fegato fetta 2 e 3 (ROI x 165-195, y 265-290) T2* 2,1-2,3 ms con offset; cuore: parete del VS (x 133-139, y 133-139, fetta 1) circa 25 ms; ROI sul setto (x 114-118) 80-120 ms perché il setto è di 2-3 pixel e la ROI prende il sangue. Funzione ventricolare non valutabile (nessuna cine).",
  "id": "caso-tcia-148",
- "visibile": true
+ "visibile": true,
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Thalassaemia International Federation. Guidelines for the management of transfusion dependent β-thalassaemia (4ª ed., 2021).",
+   "url": "https://thalassaemia.org.cy/publications/tif-publications/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Pennell DJ, et al. Cardiovascular function and treatment in β-thalassemia major: a consensus statement from the American Heart Association. Circulation 2013;128:281-308.",
+   "doi": "10.1161/CIR.0b013e31829b2be6"
+  },
+  {
+   "tipo": "i",
+   "testo": "Schulz-Menger J, et al. Standardized image interpretation and post-processing in cardiovascular magnetic resonance – 2020 update. J Cardiovasc Magn Reson 2020;22:19.",
+   "doi": "10.1186/s12968-020-00610-6"
+  },
+  {
+   "tipo": "l",
+   "testo": "Anderson LJ, et al. Cardiovascular T2-star (T2*) magnetic resonance for the early diagnosis of myocardial iron overload. Eur Heart J 2001;22:2171-2179.",
+   "doi": "10.1053/euhj.2001.2822"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wood JC, et al. MRI R2 and R2* mapping accurately estimates hepatic iron concentration in transfusion-dependent thalassemia and sickle cell disease patients. Blood 2005;106:1460-1465.",
+   "doi": "10.1182/blood-2004-10-3982"
+  }
+ ]
 }

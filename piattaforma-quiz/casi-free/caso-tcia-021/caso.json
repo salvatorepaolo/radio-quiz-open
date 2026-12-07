@@ -185,5 +185,22 @@
    "spiegazione": "Il fegato è la sede più frequente di metastasi del tumore del colon. In fase portale le metastasi sono più scure del fegato, spesso con un bordo più chiaro; le cisti invece sono nere come l'acqua, omogenee e a margini netti.",
    "regola": "Tumore del colon: guarda sempre il fegato."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Tumori del colon e del retto (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Cervantes A, et al. Metastatic colorectal cancer: ESMO clinical practice guideline for diagnosis, treatment and follow-up. Ann Oncol 2023;34:10-32.",
+   "doi": "10.1016/j.annonc.2022.10.003"
+  },
+  {
+   "tipo": "l",
+   "testo": "Eisenhauer EA, et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). Eur J Cancer 2009;45:228-247.",
+   "doi": "10.1016/j.ejca.2008.10.026"
+  }
+ ]
 }

@@ -274,5 +274,22 @@
    "spiegazione": "Nel sospetto di sindrome aortica acuta il protocollo comprende spesso una basale (ematoma intramurale) e un'angio-TC arteriosa dai vasi del collo alle femorali, con bolus tracking. La sincronizzazione ECG elimina gli artefatti da pulsazione della radice aortica. I diametri si misurano perpendicolari all'asse del vaso.",
    "regola": "Aorta: dai sovraortici alle femorali, in fase arteriosa."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Mazzolai L, et al. 2024 ESC guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J 2024;45:3538-3700.",
+   "doi": "10.1093/eurheartj/ehae179"
+  },
+  {
+   "tipo": "i",
+   "testo": "Isselbacher EM, et al. 2022 ACC/AHA guideline for the diagnosis and management of aortic disease. Circulation 2022;146:e334-e482.",
+   "doi": "10.1161/CIR.0000000000001106"
+  },
+  {
+   "tipo": "i",
+   "testo": "Lombardi JV, et al. Society for Vascular Surgery (SVS) and Society of Thoracic Surgeons (STS) reporting standards for type B aortic dissections. J Vasc Surg 2020;71:723-747.",
+   "doi": "10.1016/j.jvs.2019.11.013"
+  }
+ ]
 }

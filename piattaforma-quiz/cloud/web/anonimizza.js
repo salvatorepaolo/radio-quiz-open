@@ -4,8 +4,11 @@
    il file viene riscritto qui, e solo la copia anonima viene inviata.
 
    LISTA BIANCA: si conservano solo i campi tecnici elencati sotto.
-   Tutto il resto (nomi, ID, date, orari, ospedale, medici, apparecchio,
-   tag privati, sequenze, overlay, commenti) viene eliminato.
+   Tutto il resto (nomi, ID, ospedale, medici, apparecchio, tag privati,
+   sequenze, overlay, commenti) viene eliminato.
+   7/12/2026 (scelta del progetto): restano sesso, età, date e ore dell'esame
+   (studio, serie, acquisizione, contenuto); la data di nascita resta solo
+   come anno, forzata al 1° gennaio (AAAA0101). L'ospedale si toglie sempre.
    Gli UID vengono rigenerati in modo coerente (le serie restano unite).
    Escluse: secondary capture, structured report, immagini a colori,
    BurnedInAnnotation=YES, tipi immagine da schermata o riepilogo.
@@ -25,7 +28,14 @@ const TENUTI = new Set([
   'x00200011', 'x00200012', 'x00200013', 'x00200020', 'x00200032', 'x00200037', 'x00201040', 'x00201041',
   // pixel
   'x7fe00010',
+  // 7/12/2026: sesso ed età del paziente; date e ore di studio, serie, acquisizione e contenuto
+  'x00100040', 'x00101010',
+  'x00080020', 'x00080021', 'x00080022', 'x00080023', 'x0008002a', 'x00080030', 'x00080031', 'x00080032', 'x00080033',
 ]);
+// date ammesse nel file anonimo (la data di nascita a parte: solo AAAA0101)
+const DATE_TENUTE = new Set(['x00080020', 'x00080021', 'x00080022', 'x00080023', 'x0008002a']);
+/** data di nascita → 1° gennaio dello stesso anno (AAAA0101), o null se non c'è un anno valido */
+export const nascitaAnonima = (v) => { const m = /^((?:18|19|20)\d{2})\d{4}$/.exec(String(v || '').trim()); return m ? m[1] + '0101' : null; };
 const UID_DA_RIGENERARE = new Set(['x00080018', 'x0020000d', 'x0020000e', 'x00200052']);
 // gruppo 0028 (pixel): tenuto, tranne i campi di testo libero (come anonimizza.py, che tiene solo i testi tecnici
 // RescaleType e WindowCenterWidthExplanation). Image Presentation Comments (0028,4000) è testo libero anche senza VR.
@@ -126,7 +136,7 @@ function dataEta(ds) {
     const b = testo(ds, 'x00100030');
     if (/^\d{8}$/.test(b) && /^\d{8}/.test(d)) eta = (+d.slice(0, 4)) - (+b.slice(0, 4)) - (d.slice(4, 8) < b.slice(4, 8) ? 1 : 0);
   }
-  return { data, eta: eta == null ? null : Math.min(eta, 90) };
+  return { data, eta };   // 7/12: l'età resta com'è (prima: al massimo 90)
 }
 /** Fattore SUV (peso corporeo) della PET, calcolato qui: peso, dose e orari non vengono conservati. */
 function fattoreSUV(ds) {
@@ -208,6 +218,7 @@ export function paroleVietate(buf) {
   const ds = dicomParser.parseDicom(new Uint8Array(buf), { untilTag: 'x7fe00010' });
   const out = new Set();
   for (const t of TAG_IDENTIFICATIVI) {
+    if (t === 'x00100030' && nascitaAnonima(testo(ds, t)) === testo(ds, t).trim()) continue;   // già AAAA0101: resta
     for (const p of testo(ds, t).toUpperCase().split(/[\^\s,.;:/\\-]+/)) {
       if (p.length >= 4 && p !== 'ANONIMO' && !/^CASO/.test(p)) out.add(p);   // non i segnaposto già anonimi
     }
@@ -272,7 +283,7 @@ class Scrittore {
 }
 
 // VR di ripiego per i nuovi elementi quando il file è a VR implicito
-const VR_NOTI = { x00100010: 'PN', x00100020: 'LO', x00120062: 'CS', x00120063: 'LO' };
+const VR_NOTI = { x00100010: 'PN', x00100020: 'LO', x00100030: 'DA', x00120062: 'CS', x00120063: 'LO' };
 
 /**
  * Riscrive il file tenendo solo la lista bianca.
@@ -371,6 +382,8 @@ async function scriviAnonimo(byteArray, ds, { idCaso, sale, sost = null, ts: tsN
   const nuovo = (tag, s) => elementi.push({ tag, vr: VR_NOTI[tag], valore: valoreTesto(s, VR_NOTI[tag]) });
   nuovo('x00100010', `ANONIMO^${idCaso}`);
   nuovo('x00100020', idCaso);
+  const nascita = nascitaAnonima(testo(ds, 'x00100030'));
+  if (nascita) nuovo('x00100030', nascita);   // 7/12: solo l'anno, al 1° gennaio
   nuovo('x00120062', 'YES');
   nuovo('x00120063', 'PS3.15 Basic Profile - whitelist');
   elementi.sort((a, b) => (a.tag < b.tag ? -1 : 1));
@@ -408,7 +421,7 @@ async function scriviAnonimo(byteArray, ds, { idCaso, sale, sost = null, ts: tsN
 /** Controllo dell'anonimato di un file già caricato (casi proposti dagli iscritti, prima della pubblicazione):
  *  stessa lista bianca dell'anonimizzazione. Restituisce l'elenco dei problemi (vuoto = intestazione anonima);
  *  non riporta mai i valori trovati, solo il campo. */
-const AGGIUNTI = new Set(['x00100010', 'x00100020', 'x00120062', 'x00120063']);
+const AGGIUNTI = new Set(['x00100010', 'x00100020', 'x00100030', 'x00120062', 'x00120063']);
 const META_OK = new Set(['x00020000', 'x00020001', 'x00020002', 'x00020003', 'x00020010', 'x00020012', 'x00020013']);
 const SOSPETTE = /ospedal|presidio|policlinic|azienda|\basp\b|\baou?\b|\basl\b|irccs|clinica|casa di cura|\bdott|\bdr\.|\bprof\.|\bvia\b|viale|piazza|@|\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b|\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b/i;
 const UID_NOTI = new Set(['x00080016', ...UID_DA_RIGENERARE]);
@@ -421,7 +434,9 @@ export function controllaIntestazione(u8, idCaso) {
     if (parseInt(tag.slice(1, 5), 16) % 2 === 1) { p.add(`campo privato (${tag})`); continue; }
     if (el.items || el.vr === 'SQ') { p.add(`sequenza non prevista (${tag})`); continue; }
     if (!tieni(tag, el.vr) && !AGGIUNTI.has(tag)) { p.add(`campo non ammesso dall'anonimizzazione (${tag})`); continue; }
-    if ((el.vr === 'DA' || el.vr === 'DT') && testo(ds, tag)) p.add(`data presente (${tag})`);
+    // 7/12: ammesse le date dell'esame e la data di nascita solo al 1° gennaio (AAAA0101)
+    if (tag === 'x00100030') { const v = testo(ds, tag).trim(); if (v && nascitaAnonima(v) !== v) p.add(`data di nascita completa (${tag})`); }
+    else if ((el.vr === 'DA' || el.vr === 'DT') && testo(ds, tag) && !DATE_TENUTE.has(tag)) p.add(`data presente (${tag})`);
     if (el.vr === 'PN' && tag !== 'x00100010') p.add(`nome di persona (${tag})`);
     // con VR implicito el.vr manca: gli UID noti non sono testo (1.2.840… sembrava una data: falso allarme, 15/11/2026)
     const vr = el.vr || (UID_NOTI.has(tag) ? 'UI' : tag.startsWith('x0028') ? 'US' : undefined);
@@ -441,7 +456,8 @@ export function verifica(u8, vietate) {
     if (g % 2 === 1) return `tag privato ${tag}`;
     if (['UI', 'OB', 'OW', 'US', 'SS', 'UL', 'SL', 'FL', 'FD', 'AT'].includes(el.vr)) continue;
     const v = testo(ds, tag).toUpperCase();
-    if (/^(x0010|x0012)/.test(tag) && !['x00100010', 'x00100020', 'x00120062', 'x00120063'].includes(tag)) return `campo paziente ${tag}`;
+    if (/^(x0010|x0012)/.test(tag) && !['x00100010', 'x00100020', 'x00100030', 'x00100040', 'x00101010', 'x00120062', 'x00120063'].includes(tag)) return `campo paziente ${tag}`;
+    if (tag === 'x00100030' && nascitaAnonima(v) !== v.trim()) return `data di nascita completa ${tag}`;
     for (const p of vietate) if (p && v.includes(p)) return `"${p}" trovato in ${tag}`;
   }
   return null;

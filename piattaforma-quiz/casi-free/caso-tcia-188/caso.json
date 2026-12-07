@@ -163,5 +163,22 @@
   ],
   "motivo": "Aneurisma non complicato ma di circa 7 cm, con rischio di rottura alto: il richiedente va informato subito perché organizzi in tempi brevi la valutazione chirurgica vascolare."
  },
- "nota_docente": "Caso creato il 4/12/2026 dalla collezione AortaSeg-60 (Zenodo 10.5281/zenodo.18147025, CC0, licenza verificata con l'API di Zenodo; categoria «Anev», aneurisma confermato da due radiologi secondo gli autori). Volume NIfTI convertito in DICOM con strumenti_claude/nuovi_casi/nifti2dcm.py (asse z dell'intestazione rovesciato rispetto all'anatomia: corretto con --inverti_z; controllato che il cuore stia sopra i reni e il fegato a destra), strati di 2,4 mm, campo dal cuore in giù (niente collo né volto). RIVISTO DA CLAUDE il 5/12/2026 immagine per immagine (non è la revisione del medico): la prima versione dava 5,5 cm, che è il diametro del solo lume opacizzato; le calcificazioni parietali sul bordo esterno del tessuto ipodenso mostrano che si tratta di trombo murale, e il diametro esterno è di circa 73 mm trasversale e 75-80 mm antero-posteriore (profili sulle immagini 80 e 84). Renali alle immagini ~56-61, colletto ~62-69 (lume 21-28 mm, circa 2 cm), aneurisma ~70-91, biforcazione ~92 spostata a sinistra; iliaca comune destra con asse corto di 17-21 mm (immagini ~104-114), sinistra 15-17 mm. Comunicazione portata a «urgente» (accettata «differita») per il diametro. Da verificare dal medico: diametro esterno sulle ricostruzioni perpendicolari all'asse, colletto, iliaca comune destra, livello di comunicazione. — 6/12/2026: messo online su richiesta dell'utente dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare."
+ "nota_docente": "Caso creato il 4/12/2026 dalla collezione AortaSeg-60 (Zenodo 10.5281/zenodo.18147025, CC0, licenza verificata con l'API di Zenodo; categoria «Anev», aneurisma confermato da due radiologi secondo gli autori). Volume NIfTI convertito in DICOM con strumenti_claude/nuovi_casi/nifti2dcm.py (asse z dell'intestazione rovesciato rispetto all'anatomia: corretto con --inverti_z; controllato che il cuore stia sopra i reni e il fegato a destra), strati di 2,4 mm, campo dal cuore in giù (niente collo né volto). RIVISTO DA CLAUDE il 5/12/2026 immagine per immagine (non è la revisione del medico): la prima versione dava 5,5 cm, che è il diametro del solo lume opacizzato; le calcificazioni parietali sul bordo esterno del tessuto ipodenso mostrano che si tratta di trombo murale, e il diametro esterno è di circa 73 mm trasversale e 75-80 mm antero-posteriore (profili sulle immagini 80 e 84). Renali alle immagini ~56-61, colletto ~62-69 (lume 21-28 mm, circa 2 cm), aneurisma ~70-91, biforcazione ~92 spostata a sinistra; iliaca comune destra con asse corto di 17-21 mm (immagini ~104-114), sinistra 15-17 mm. Comunicazione portata a «urgente» (accettata «differita») per il diametro. Da verificare dal medico: diametro esterno sulle ricostruzioni perpendicolari all'asse, colletto, iliaca comune destra, livello di comunicazione. — 6/12/2026: messo online su richiesta dell'utente dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Mazzolai L, et al. 2024 ESC guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J 2024;45:3538-3700.",
+   "doi": "10.1093/eurheartj/ehae179"
+  },
+  {
+   "tipo": "i",
+   "testo": "Wanhainen A, et al. European Society for Vascular Surgery (ESVS) 2024 clinical practice guidelines on the management of abdominal aorto-iliac artery aneurysms. Eur J Vasc Endovasc Surg 2024;67:192-331.",
+   "doi": "10.1016/j.ejvs.2023.11.002"
+  },
+  {
+   "tipo": "i",
+   "testo": "Isselbacher EM, et al. 2022 ACC/AHA guideline for the diagnosis and management of aortic disease. Circulation 2022;146:e334-e482.",
+   "doi": "10.1161/CIR.0000000000001106"
+  }
+ ]
 }

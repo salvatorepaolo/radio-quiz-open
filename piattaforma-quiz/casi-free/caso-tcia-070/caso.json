@@ -128,5 +128,22 @@
    "sezione": 1
   }
  ],
- "aggiornato": "2026-11-06 20:58"
+ "aggiornato": "2026-11-06 20:58",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Vahanian A, et al. 2021 ESC/EACTS guidelines for the management of valvular heart disease. Eur Heart J 2022;43:561-632.",
+   "doi": "10.1093/eurheartj/ehab395"
+  },
+  {
+   "tipo": "i",
+   "testo": "Kramer CM, et al. Standardized cardiovascular magnetic resonance imaging (CMR) protocols: 2020 update. J Cardiovasc Magn Reson 2020;22:17.",
+   "doi": "10.1186/s12968-020-00607-1"
+  },
+  {
+   "tipo": "i",
+   "testo": "Schulz-Menger J, et al. Standardized image interpretation and post-processing in cardiovascular magnetic resonance – 2020 update. J Cardiovasc Magn Reson 2020;22:19.",
+   "doi": "10.1186/s12968-020-00610-6"
+  }
+ ]
 }

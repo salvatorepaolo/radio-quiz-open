@@ -127,5 +127,17 @@
    "sezione": 1
   }
  ],
- "aggiornato": "2026-11-05 20:24"
+ "aggiornato": "2026-11-05 20:24",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Goldbrunner R, et al. EANO guideline on the diagnosis and treatment of vestibular schwannoma. Neuro Oncol 2020;22:31-45.",
+   "doi": "10.1093/neuonc/noz153"
+  },
+  {
+   "tipo": "i",
+   "testo": "Louis DN, et al. The 2021 WHO classification of tumors of the central nervous system: a summary. Neuro Oncol 2021;23:1231-1251.",
+   "doi": "10.1093/neuonc/noab106"
+  }
+ ]
 }

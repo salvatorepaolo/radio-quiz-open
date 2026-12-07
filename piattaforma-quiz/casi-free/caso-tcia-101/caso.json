@@ -214,5 +214,17 @@
    "spiegazione": "Caso simulato. Tre o più fratture costali, l'età e la contusione polmonare aumentano il rischio di complicanze respiratorie. Il piccolo pneumotorace anteriore si vede bene in TC e spesso non in RX: va seguito, e drenato se cresce o se il paziente va ventilato.",
    "regola": "Fratture costali multiple: controlla il dolore e il respiro."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Meinberg EG, et al. Fracture and dislocation classification compendium – 2018 (AO/OTA). J Orthop Trauma 2018;32 Suppl 1:S1-S170.",
+   "doi": "10.1097/BOT.0000000000001063"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  }
+ ]
 }

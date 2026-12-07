@@ -148,5 +148,37 @@
    "caso": "caso-tcia-165",
    "testo": "Vetrino della STESSA paziente: carcinoma infiltrante di tipo non speciale, triplo negativo"
   }
+ ],
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma mammario (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR BI-RADS Atlas – Breast Imaging Reporting and Data System (mammografia, ecografia, RM; 5ª ed. 2013 e aggiornamento v2025).",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/BI-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Mann RM, et al. Breast MRI: EUSOBI recommendations for women's information. Eur Radiol 2015;25:3669-3678.",
+   "doi": "10.1007/s00330-015-3807-z"
+  },
+  {
+   "tipo": "i",
+   "testo": "Allison KH, et al. Estrogen and progesterone receptor testing in breast cancer: ASCO/CAP guideline update. J Clin Oncol 2020;38:1346-1366.",
+   "doi": "10.1200/JCO.19.02309"
+  },
+  {
+   "tipo": "l",
+   "testo": "Mann RM, Cho N, Moy L. Breast MRI: state of the art. Radiology 2019;292:520-536.",
+   "doi": "10.1148/radiol.2019182947"
+  },
+  {
+   "tipo": "l",
+   "testo": "Kuhl CK, et al. Dynamic breast MR imaging: are signal intensity time course data useful for differential diagnosis of enhancing lesions? Radiology 1999;211:101-110.",
+   "doi": "10.1148/radiology.211.1.r99ap38101"
+  }
  ]
 }

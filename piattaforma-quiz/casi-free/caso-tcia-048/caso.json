@@ -311,5 +311,22 @@
    "spiegazione": "Nell'angio-TC polmonare il tempo è tutto: il bolus tracking sul tronco polmonare fa partire la scansione al picco arterioso. Flusso alto, bolo compatto con lavaggio di fisiologica e respiro trattenuto senza Valsalva migliorano l'opacizzazione.",
    "regola": "Angio-TC polmonare: bolus tracking sul tronco polmonare."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Konstantinides SV, et al. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543-603.",
+   "doi": "10.1093/eurheartj/ehz405"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "l",
+   "testo": "Qanadli SD, et al. New CT index to quantify arterial obstruction in pulmonary embolism. AJR Am J Roentgenol 2001;176:1415-1420.",
+   "doi": "10.2214/ajr.176.6.1761415"
+  }
+ ]
 }

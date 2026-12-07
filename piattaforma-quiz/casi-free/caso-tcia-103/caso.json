@@ -267,5 +267,17 @@
    "spiegazione": "Caso simulato. Dolore epigastrico improvviso, addome a tavola e uso di FANS: sospetta perforazione. La TC vede anche poche bolle d'aria libera e indica la sede; la RX del torace in piedi può mostrare l'aria sotto il diaframma ma è meno sensibile.",
    "regola": "Aria libera = chirurgo."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Sartelli M, et al. The management of intra-abdominal infections from a global perspective: 2017 WSES guidelines. World J Emerg Surg 2017;12:29.",
+   "doi": "10.1186/s13017-017-0141-6"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  }
+ ]
 }

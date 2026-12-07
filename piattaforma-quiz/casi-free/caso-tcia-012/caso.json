@@ -131,5 +131,27 @@
   "panX": 0,
   "panY": 0,
   "nota": "Massa ipermetabolica del lobo inferiore sinistro, paravertebrale"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie del polmone (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Dingemans AC, et al. Small-cell lung cancer: ESMO clinical practice guidelines for diagnosis, treatment and follow-up. Ann Oncol 2021;32:839-853.",
+   "doi": "10.1016/j.annonc.2021.03.207"
+  },
+  {
+   "tipo": "i",
+   "testo": "Boellaard R, et al. FDG PET/CT: EANM procedure guidelines for tumour imaging: version 2.0. Eur J Nucl Med Mol Imaging 2015;42:328-354.",
+   "doi": "10.1007/s00259-014-2961-x"
+  },
+  {
+   "tipo": "i",
+   "testo": "Rami-Porta R, et al. The IASLC Lung Cancer Staging Project: proposals for revision of the TNM stage groups in the forthcoming (ninth) edition of the TNM classification for lung cancer. J Thorac Oncol 2024;19:1007-1027.",
+   "doi": "10.1016/j.jtho.2024.02.011"
+  }
+ ]
 }

@@ -152,5 +152,27 @@
   "panX": 0,
   "panY": 0,
   "nota": "Focus residuo dell'ischio sinistro"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma della prostata (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Cornford P, et al. EAU-EANM-ESTRO-ESUR-ISUP-SIOG guidelines on prostate cancer – 2024 update. Part I: screening, diagnosis, and local treatment with curative intent. Eur Urol 2024;86:148-163.",
+   "doi": "10.1016/j.eururo.2024.03.027"
+  },
+  {
+   "tipo": "i",
+   "testo": "Fendler WP, et al. PSMA PET/CT: joint EANM procedure guideline/SNMMI procedure standard for prostate cancer imaging 2.0. Eur J Nucl Med Mol Imaging 2023;50:1466-1486.",
+   "doi": "10.1007/s00259-022-06089-w"
+  },
+  {
+   "tipo": "l",
+   "testo": "Eiber M, et al. Prostate Cancer Molecular Imaging Standardized Evaluation (PROMISE): proposed miTNM classification for the interpretation of PSMA-ligand PET. J Nucl Med 2018;59:469-478.",
+   "doi": "10.2967/jnumed.117.198119"
+  }
+ ]
 }

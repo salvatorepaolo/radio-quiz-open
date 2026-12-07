@@ -185,5 +185,17 @@
    "spiegazione": "Nell'occlusione del tenue la causa più frequente sono le aderenze, poi le ernie. La TC con contrasto cerca il punto di passaggio e i segni di strangolamento (parete che non si impregna, liquido, edema del mesentere), che richiedono chirurgia urgente.",
    "regola": "Occlusione: punto di passaggio e sofferenza delle anse."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "ten Broek RPG, et al. Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES. World J Emerg Surg 2018;13:24.",
+   "doi": "10.1186/s13017-018-0185-2"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  }
+ ]
 }

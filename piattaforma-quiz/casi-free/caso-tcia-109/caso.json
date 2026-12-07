@@ -140,5 +140,32 @@
  "regola": "Fegato e cuore si caricano di ferro con tempi diversi: misurali entrambi; ferritina alta non vuol dire cuore carico.",
  "nota_docente": "Controllato il 25/10/2026: dati e preparazione descritti qui sotto. CHMMOTv1 (Mendeley, CC BY 4.0), paziente 2013 del foglio «Without Follow-Up» (M35). Importate: 2013_1/SR_12 (T2* cuore, 3 fette × 12 echi; esclusa SR_13, seconda multi-eco con TE diversi), 2013_1/SR_7 (cine bSSFP 2 camere, 30 fasi), 2013_2/SR_3 (T2* fegato, 4 fette × 12 echi; nel fegato alcuni artefatti ad anello); escluse le altre cine, i localizzatori e le serie a 5 echi. Stessa preparazione del 108 (prepara.py, anonimizza.py, StudyInstanceUID unificato: cuore e fegato a 14 min di distanza). Misure di Claude (indicativo): setto fetta 2 (SliceLocation 30,4) ~43-46 ms con fit log-lineare (il modello con offset è instabile quando il decadimento è lento); fegato fetta 2 ~2 ms. Il valore della collezione è il dato di riferimento. Nella tabella la bilirubina diretta (9,8) è maggiore della totale (0,5): incoerente, non riportata. [revisione indipendente 25/10/2026] Controllati: serie (3 fette cuore in asse corto e 4 fette fegato assiali, 12 echi in ordine crescente di TE: 1,81-17,82 ms cuore, 1,03-15,06 ms fegato; cine bSSFP 2 camere), intestazioni DICOM (nome e ID sostituiti, nessuna data, istituzione, medico, operatore o accession), fonte e licenza CC BY 4.0. Immagini: setto a segnale quasi stabile fino all'ultimo eco; fegato quasi nero dal secondo-terzo eco; la milza (ingrandita) scurisce anch'essa precocemente. Misure del revisore: setto fetta 2 (px x 110-116, y 120-140) segnale da 126 a 99 in 18 ms, T2* log-lineare 60-85 ms secondo la ROI (offset instabile), comunque > 20 ms come la collezione (42,2 ms); fegato fette 2-3 T2* 1,7-1,9 ms con offset, 2,5-2,8 ms troncato; milza ~3-3,7 ms. Correzioni: l'opzione diceva «milza più chiara» come se fosse risparmiata: riscritta indicando che anche la milza è carica di ferro, meno del fegato; nota della misura cardiaca aggiornata (40-80 ms invece di 43-46).",
  "id": "caso-tcia-109",
- "visibile": true
+ "visibile": true,
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Thalassaemia International Federation. Guidelines for the management of transfusion dependent β-thalassaemia (4ª ed., 2021).",
+   "url": "https://thalassaemia.org.cy/publications/tif-publications/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Pennell DJ, et al. Cardiovascular function and treatment in β-thalassemia major: a consensus statement from the American Heart Association. Circulation 2013;128:281-308.",
+   "doi": "10.1161/CIR.0b013e31829b2be6"
+  },
+  {
+   "tipo": "i",
+   "testo": "Schulz-Menger J, et al. Standardized image interpretation and post-processing in cardiovascular magnetic resonance – 2020 update. J Cardiovasc Magn Reson 2020;22:19.",
+   "doi": "10.1186/s12968-020-00610-6"
+  },
+  {
+   "tipo": "l",
+   "testo": "Anderson LJ, et al. Cardiovascular T2-star (T2*) magnetic resonance for the early diagnosis of myocardial iron overload. Eur Heart J 2001;22:2171-2179.",
+   "doi": "10.1053/euhj.2001.2822"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wood JC, et al. MRI R2 and R2* mapping accurately estimates hepatic iron concentration in transfusion-dependent thalassemia and sickle cell disease patients. Blood 2005;106:1460-1465.",
+   "doi": "10.1182/blood-2004-10-3982"
+  }
+ ]
 }

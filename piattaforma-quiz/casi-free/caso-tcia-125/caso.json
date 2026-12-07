@@ -123,5 +123,22 @@
   ],
   "motivo": "Lesione sospetta per malignità da biopsiare: non è un'urgenza, ma il referto deve indicare chiaramente LR-M e la biopsia."
  },
- "nota_docente": "Controllato il 25/10/2026: revisione indipendente su tutte le immagini (dettagli in fondo). Caso creato da Claude il 25/10/2026 da B-mode-and-CEUS-Liver LiverUS-13 (TCIA, CC BY 4.0, diagnosi finale colangiocarcinoma intraepatico). Serie 0: una sola immagine B-mode statica; serie 1: 13 immagini CEUS statiche affiancate al B-mode, a 0:21 (5), 0:55 (2), 2:01 (2), 4:06 (2), 5:58 (2). Filmati non importati (250-980 MB). Conversione in scala di grigi con strumenti_claude/vm/us2dcm.py (originali RGB senza regioni ecografiche); testo nei pixel solo tecnico, controllato a vista. Lettura di Claude: lesione poco visibile in B-mode; a 0:21 impregnazione maggiore del parenchima (rima non certa); a 0:55 già lieve wash-out; a 2:01 wash-out marcato. Sede (lobo/segmento) non indicata nelle immagini (LIVER TRANS); età e sesso non forniti. [revisione indipendente 25/10/2026] Privacy: lette a piena risoluzione tutte le 14 immagini (serie 0 indice 0; serie 1 indici 0-12): testo nei pixel solo tecnico (LIVER TRANS, LOGIQ E9, parametri, C1-6 Abdomen, T1, DUAL CALIPER, pittogramma del corpo nella serie 1 indice 2), banda alta già oscurata; intestazioni pydicom pulite (ANONIMO^caso-tcia-125, nessuna data/istituzione). Reperti verificati anche con ROI lesione/parenchima sul lato contrasto: 0:21 rapporto ~2-2,8 (APHE, non a rima sulle statiche), 0:55 ~0,75 (wash-out precoce), 2:01 ~0,5-0,7, 4:06 ~0,15-0,35 (quasi senza segnale). Categoria CEUS LR-M e biopsia corrette; distrattori sbagliati. Correzioni: precisati i tempi e gli indici delle immagini nelle note (prima: 'immagini 0-4' e tempi senza indici), 'wash-out marcato' riferito a 2-6 minuti, aggiunta frase sull'applicabilità della LI-RADS ai soli pazienti a rischio. Titolo non rivela la diagnosi; fonte TCIA CC BY 4.0 corretta."
+ "nota_docente": "Controllato il 25/10/2026: revisione indipendente su tutte le immagini (dettagli in fondo). Caso creato da Claude il 25/10/2026 da B-mode-and-CEUS-Liver LiverUS-13 (TCIA, CC BY 4.0, diagnosi finale colangiocarcinoma intraepatico). Serie 0: una sola immagine B-mode statica; serie 1: 13 immagini CEUS statiche affiancate al B-mode, a 0:21 (5), 0:55 (2), 2:01 (2), 4:06 (2), 5:58 (2). Filmati non importati (250-980 MB). Conversione in scala di grigi con strumenti_claude/vm/us2dcm.py (originali RGB senza regioni ecografiche); testo nei pixel solo tecnico, controllato a vista. Lettura di Claude: lesione poco visibile in B-mode; a 0:21 impregnazione maggiore del parenchima (rima non certa); a 0:55 già lieve wash-out; a 2:01 wash-out marcato. Sede (lobo/segmento) non indicata nelle immagini (LIVER TRANS); età e sesso non forniti. [revisione indipendente 25/10/2026] Privacy: lette a piena risoluzione tutte le 14 immagini (serie 0 indice 0; serie 1 indici 0-12): testo nei pixel solo tecnico (LIVER TRANS, LOGIQ E9, parametri, C1-6 Abdomen, T1, DUAL CALIPER, pittogramma del corpo nella serie 1 indice 2), banda alta già oscurata; intestazioni pydicom pulite (ANONIMO^caso-tcia-125, nessuna data/istituzione). Reperti verificati anche con ROI lesione/parenchima sul lato contrasto: 0:21 rapporto ~2-2,8 (APHE, non a rima sulle statiche), 0:55 ~0,75 (wash-out precoce), 2:01 ~0,5-0,7, 4:06 ~0,15-0,35 (quasi senza segnale). Categoria CEUS LR-M e biopsia corrette; distrattori sbagliati. Correzioni: precisati i tempi e gli indici delle immagini nelle note (prima: 'immagini 0-4' e tempi senza indici), 'wash-out marcato' riferito a 2-6 minuti, aggiunta frase sull'applicabilità della LI-RADS ai soli pazienti a rischio. Titolo non rivela la diagnosi; fonte TCIA CC BY 4.0 corretta.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Dietrich CF, et al. Guidelines and good clinical practice recommendations for contrast-enhanced ultrasound (CEUS) in the liver – update 2020 – WFUMB in cooperation with EFSUMB, AFSUMB, AIUM, and FLAUS. Ultraschall Med 2020;41:562-585.",
+   "doi": "10.1055/a-1177-0530"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. LI-RADS v2018 (CT/MRI) e CEUS LI-RADS v2017.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/LI-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Vogel A, et al. Biliary tract cancer: ESMO clinical practice guideline for diagnosis, treatment and follow-up. Ann Oncol 2023;34:127-140.",
+   "doi": "10.1016/j.annonc.2022.10.506"
+  }
+ ]
 }

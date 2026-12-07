@@ -181,5 +181,32 @@
   "motivo": "Sospetto carcinoma bilaterale: il medico richiedente va informato perché si organizzino le biopsie; non è un esito critico immediato."
  },
  "nota_docente": "Caso importato da TCIA (CMMD, D2-0565) il 25/10/2026 (bozza). Controllato il 25/10/2026: immagini, sedi e testi rivisti da un revisore indipendente. Reperti letti da Claude sulle immagini.\nLa tabella clinica CMMD ha due righe per D2-0565: massa maligna a sinistra (sottotipo non indicato) e massa maligna a destra (Luminal A): carcinoma bilaterale.\nSedi dall'orientamento DICOM (PatientOrientation): nella LCC (A/R) il basso dell'immagine è mediale; nella LMLO (A/FR) il basso è inferiore. Sinistra: massa all'altezza del capezzolo in CC (centrale) e circa 2,5 cm sopra in MLO → quadranti superiori, ore 12; circa 3,5 cm dal capezzolo; nucleo circa 1,2-1,5 cm. Destra (RCC x 1824 y 1460, RMLO x 1614 y 994): centrale in CC, circa 4 cm sopra il capezzolo in MLO → ore 12; circa 4-4,5 cm dal capezzolo; nucleo circa 1-1,2 cm.\nMisure indicative: spaziatura dichiarata da CMMD 0,094 mm (immagini convertite da TIFF a DICOM dalla collezione, 8 bit, già elaborate). Finestra iniziale calcolata dai percentili della mammella.\nNessun linfonodo ascellare ingrandito evidente a una lettura d'insieme (non inserito tra le risposte). [revisione indipendente 25/10/2026] Controllati sulle 4 proiezioni (lato da ImageLaterality/PatientOrientation): due masse irregolari spiculate ad alta densità, una per lato, ciascuna visibile in CC e MLO; entrambe centrali in CC e sopra il capezzolo in MLO → quadranti superiori, ore 12; nucleo circa 1,2-1,5 cm; distanze dal capezzolo plausibili (sinistra circa 3-4 cm, destra circa 4-5 cm). Composizione ACR B corretta. BI-RADS 5 bilaterale con biopsia di entrambe coerente con l'esito CMMD (maligno bilaterale). Distrattori, scheda (sede, ACR, BI-RADS) e titolo (non rivela la diagnosi) corretti. Intestazioni anonimizzate, nessun dato in sovraimpressione. Nessuna correzione. Annotazione: nella LMLO piccola densità nodulare separata in sede infero-posteriore alla massa (possibile satellite), non inserita nelle risposte; la RM preoperatoria citata nella spiegazione la valuterebbe.",
- "visibile": true
+ "visibile": true,
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma mammario (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "n",
+   "testo": "GISMa – Gruppo Italiano Screening Mammografico. Raccomandazioni e indicatori per lo screening mammografico.",
+   "url": "https://www.gisma.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Commission Initiative on Breast Cancer (ECIBC). European guidelines on breast cancer screening and diagnosis.",
+   "url": "https://cancer-screening-and-care.jrc.ec.europa.eu/en/ecibc/european-breast-cancer-guidelines"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR BI-RADS Atlas – Breast Imaging Reporting and Data System (mammografia, ecografia, RM; 5ª ed. 2013 e aggiornamento v2025).",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/BI-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Perry N, et al. European guidelines for quality assurance in breast cancer screening and diagnosis. Fourth edition – summary document. Ann Oncol 2008;19:614-622.",
+   "doi": "10.1093/annonc/mdm481"
+  }
+ ]
 }

@@ -118,5 +118,22 @@
   ],
   "parole": [],
   "motivo": "Metastasi polmonari in un controllo oncologico: è ciò che il controllo cerca; il medico richiedente le legge nel referto. Una comunicazione tracciata è accettabile se cambia subito la terapia."
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "MacMahon H, et al. Guidelines for management of incidental pulmonary nodules detected on CT images: from the Fleischner Society 2017. Radiology 2017;284:228-243.",
+   "doi": "10.1148/radiol.2017161659"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "l",
+   "testo": "Eisenhauer EA, et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). Eur J Cancer 2009;45:228-247.",
+   "doi": "10.1016/j.ejca.2008.10.026"
+  }
+ ]
 }

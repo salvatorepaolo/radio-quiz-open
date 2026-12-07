@@ -159,5 +159,37 @@
  "nota_docente": "Controllato il 25/10/2026: sede, aspetto e crescita rivisti sulle immagini. NLST soggetto 100012 (IDC; TC Siemens Volume Zoom, 2 mm, filtro B50f). Dati pubblici: F61, fumatrice attiva; T0 scr_res 4 (positivo), T1 scr_res 6 (positivo, altro); anomalia 51 al T0 slice 38 (8 × 5 mm, solida, margini lisci) e al T1 slice 39 (15 × 10 mm, vetro smerigliato secondo il codice, margini spiculati), crescita sì, cambiamento di attenuazione sospetto sì. Cancro: 8140 adenocarcinoma, lc_topog C34.1 (lobo superiore), pT1 N0 M0, stadio IA (7ª ed.), dimensione patologica 20 mm, diagnosi a 454 giorni. Misure di Claude con soglia −300 HU: T0 componente solida max circa 11-13 mm (immagini 37-39), insieme circa 18-20 mm; T1 solido circa 16-17 mm (immagini 39-42), insieme circa 24-25 mm (le misure «insieme» comprendono vasi vicini: indicative). L'indice delle immagini nel visualizzatore = InstanceNumber − 1. Le date sono convenzionali della collezione. Referto del T0 didattico, non originale. [revisione indipendente 25/10/2026] Controllate sulle immagini T0 (indici 34-40) e T1 (indici 36-43): lesione parzialmente solida posteriore del lobo superiore destro con lucenze a bolle e alone di vetro smerigliato, margini più irregolari al T1. Misure del revisore (soglia −300 HU): componente solida asse lungo circa 13-14 mm al T0 e 16-19 mm al T1, area massima da circa 74 a circa 124 mm², volume stimato da circa 0,7 a circa 1,3 cm³ (quasi raddoppiato); lesione nel complesso (soglia −600 HU, comprende vasi vicini) circa 20-22 mm → 23-25 mm. Lung-RADS v2022 4B (4X accettabile) corretto; distrattori, referto didattico del T0, fonte/licenza CC BY 4.0, titolo e DICOM anonimizzati (nessun nome, data o istituzione) verificati. Correzioni: misure della crescita nell'opzione e nel referto del T0 (la componente solida al basale era circa 1-1,4 cm, non 1 cm).",
  "id": "caso-tcia-110",
  "visibile": true,
- "aggiornato": "2026-10-25 20:01"
+ "aggiornato": "2026-10-25 20:01",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie del polmone (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. Lung-RADS v2022 – Lung CT Screening Reporting and Data System.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/Lung-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "MacMahon H, et al. Guidelines for management of incidental pulmonary nodules detected on CT images: from the Fleischner Society 2017. Radiology 2017;284:228-243.",
+   "doi": "10.1148/radiol.2017161659"
+  },
+  {
+   "tipo": "i",
+   "testo": "Rami-Porta R, et al. The IASLC Lung Cancer Staging Project: proposals for revision of the TNM stage groups in the forthcoming (ninth) edition of the TNM classification for lung cancer. J Thorac Oncol 2024;19:1007-1027.",
+   "doi": "10.1016/j.jtho.2024.02.011"
+  },
+  {
+   "tipo": "l",
+   "testo": "National Lung Screening Trial Research Team. Reduced lung-cancer mortality with low-dose computed tomographic screening. N Engl J Med 2011;365:395-409.",
+   "doi": "10.1056/NEJMoa1102873"
+  },
+  {
+   "tipo": "l",
+   "testo": "de Koning HJ, et al. Reduced lung-cancer mortality with volume CT screening in a randomized trial (NELSON). N Engl J Med 2020;382:503-513.",
+   "doi": "10.1056/NEJMoa1911793"
+  }
+ ]
 }

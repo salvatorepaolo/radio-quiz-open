@@ -181,5 +181,32 @@
   "motivo": "Sospetto carcinoma con linfonodo patologico: il medico va informato rapidamente per la biopsia, ma non è un esito critico immediato."
  },
  "nota_docente": "Caso importato da TCIA (CMMD, D2-0724) il 25/10/2026 (bozza). Controllato il 25/10/2026: immagini, sedi e testi rivisti da un revisore indipendente. Reperti letti da Claude sulle immagini.\nMassa: LMLO centro circa x 527 y 1124, LCC centro circa x 367 y 1307; circa 4 × 5 cm. Linfonodo: LMLO in alto, centro circa x 218 y 172, circa 2,6 × 2,4 cm, densità simile alla massa (mediana circa 99 contro 107, grasso circa 19 in unità di grigio), senza ilo adiposo; dietro c'è forse una seconda formazione rotondeggiante più piccola. Nella RMLO in alto c'è una struttura saturata al bordo dell'immagine (circa 250 unità, verosimilmente spalla o braccio), non un linfonodo.\nSede dall'orientamento DICOM: centrale in CC (all'altezza del capezzolo), superiore in MLO. Mammella destra densa senza reperti sospetti evidenti.\nMisure indicative: spaziatura dichiarata da CMMD 0,094 mm (immagini convertite da TIFF a DICOM dalla collezione, 8 bit). Finestra iniziale calcolata dai percentili della mammella. [revisione indipendente 25/10/2026] Controllati: lato sinistro (LCC A/R, LMLO A/FR); nella LMLO grande area-massa ad alta densità di circa 4 × 5 cm nella metà superiore, chiaramente più densa e voluminosa della controlaterale, margini in parte circoscritti e in parte oscurati; nel cavo ascellare sinistro formazione ovale-rotondeggiante omogenea di circa 2,4 × 2,1 cm senza ilo adiposo, compatibile con linfonodo patologico (la struttura saturata in alto nella RMLO è spalla/braccio, correttamente esclusa). ACR C corretto. BI-RADS 5 (accettabile 4C) con biopsia di massa e linfonodo coerente con l'esito (triplo negativo). Distrattori, scheda e titolo (non rivela la diagnosi) corretti; intestazioni anonimizzate. Nessuna correzione. Limiti: la LCC è poco leggibile (mammella piccola, elaborazione della collezione) e la massa vi si separa poco dal tessuto denso; la sede ore 12 è un'approssimazione (centrale in CC, superiore in MLO).",
- "visibile": true
+ "visibile": true,
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma mammario (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "n",
+   "testo": "GISMa – Gruppo Italiano Screening Mammografico. Raccomandazioni e indicatori per lo screening mammografico.",
+   "url": "https://www.gisma.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Commission Initiative on Breast Cancer (ECIBC). European guidelines on breast cancer screening and diagnosis.",
+   "url": "https://cancer-screening-and-care.jrc.ec.europa.eu/en/ecibc/european-breast-cancer-guidelines"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR BI-RADS Atlas – Breast Imaging Reporting and Data System (mammografia, ecografia, RM; 5ª ed. 2013 e aggiornamento v2025).",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/BI-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Perry N, et al. European guidelines for quality assurance in breast cancer screening and diagnosis. Fourth edition – summary document. Ann Oncol 2008;19:614-622.",
+   "doi": "10.1093/annonc/mdm481"
+  }
+ ]
 }

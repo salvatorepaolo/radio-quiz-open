@@ -187,5 +187,22 @@
    "spiegazione": "La laterale si esegue con il lato sinistro al rivelatore, braccia sollevate e in inspirazione; completa la PA nelle zone nascoste. Ogni proiezione in più va giustificata dal quesito (principio di giustificazione, D.Lgs. 101/2020).",
    "regola": "Laterale: sinistra al rivelatore, braccia in alto."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Rubin GD, et al. The role of chest imaging in patient management during the COVID-19 pandemic: a multinational consensus statement from the Fleischner Society. Radiology 2020;296:172-180.",
+   "doi": "10.1148/radiol.2020201365"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wong HYF, et al. Frequency and distribution of chest radiographic findings in patients positive for COVID-19. Radiology 2020;296:E72-E78.",
+   "doi": "10.1148/radiol.2020201160"
+  }
+ ]
 }

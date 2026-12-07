@@ -118,5 +118,32 @@
   "panY": 0,
   "nota": "Testa fetale in assiale"
  },
- "nota_docente": "Caso creato da Claude il 23/11/2026 dalla collezione HC18 (Zenodo 1327317, CC BY 4.0), convertita da PNG in DICOM US con strumenti_claude/eco2d/png2us.py (spaziatura dei pixel dalla collezione); testi da strumenti_claude/eco2d/scrivi_156_164.py. Epoca gestazionale stimata con Hadlock: EG (settimane) = 8,96 + 0,540·CC + 0,0003·CC³, CC in cm. NON ancora rivisto dal medico. HC18 218: CC 171,98 mm, pixel 0,130 mm."
+ "nota_docente": "Caso creato da Claude il 23/11/2026 dalla collezione HC18 (Zenodo 1327317, CC BY 4.0), convertita da PNG in DICOM US con strumenti_claude/eco2d/png2us.py (spaziatura dei pixel dalla collezione); testi da strumenti_claude/eco2d/scrivi_156_164.py. Epoca gestazionale stimata con Hadlock: EG (settimane) = 8,96 + 0,540·CC + 0,0003·CC³, CC in cm. NON ancora rivisto dal medico. HC18 218: CC 171,98 mm, pixel 0,130 mm.",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "SIEOG – Società Italiana di Ecografia Ostetrica e Ginecologica. Linee guida per l'ecografia ostetrica e ginecologica.",
+   "url": "https://www.sieog.it/linee-guida/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Salomon LJ, et al. ISUOG practice guidelines: ultrasound assessment of fetal biometry and growth. Ultrasound Obstet Gynecol 2019;53:715-723.",
+   "doi": "10.1002/uog.20272"
+  },
+  {
+   "tipo": "l",
+   "testo": "Hadlock FP, et al. Estimating fetal age: computer-assisted analysis of multiple fetal growth parameters. Radiology 1984;152:497-501.",
+   "doi": "10.1148/radiology.152.2.6739822"
+  },
+  {
+   "tipo": "l",
+   "testo": "Papageorghiou AT, et al. International standards for fetal growth based on serial ultrasound measurements: the Fetal Growth Longitudinal Study of the INTERGROWTH-21st Project. Lancet 2014;384:869-879.",
+   "doi": "10.1016/S0140-6736(14)61490-2"
+  },
+  {
+   "tipo": "l",
+   "testo": "van den Heuvel TLA, et al. Automated measurement of fetal head circumference using 2D ultrasound images. PLoS One 2018;13:e0200412.",
+   "doi": "10.1371/journal.pone.0200412"
+  }
+ ]
 }

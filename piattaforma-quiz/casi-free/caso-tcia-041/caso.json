@@ -109,5 +109,22 @@
   ],
   "parole": [],
   "motivo": "TC negativa: nessuna comunicazione."
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "MacMahon H, et al. Guidelines for management of incidental pulmonary nodules detected on CT images: from the Fleischner Society 2017. Radiology 2017;284:228-243.",
+   "doi": "10.1148/radiol.2017161659"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. Lung-RADS v2022 – Lung CT Screening Reporting and Data System.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/Lung-RADS"
+  },
+  {
+   "tipo": "l",
+   "testo": "Armato SG 3rd, et al. The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): a completed reference database of lung nodules on CT scans. Med Phys 2011;38:915-931.",
+   "doi": "10.1118/1.3528204"
+  }
+ ]
 }

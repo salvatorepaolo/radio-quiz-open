@@ -118,5 +118,27 @@
   "panY": 0,
   "nota": "Masse annessiali"
  },
- "nota_docente": "[seconda revisione 06/11/2026] esito (a), dubbio risolto: riletta la serie portale (fette 44-113, finestra 40/300) e non c'è liquido libero nello scavo pelvico; le aree ipodense pelviche hanno parete propria e appartengono alle masse annessiali (fette 84-98); non c'è liquido periepatico né nelle docce parieto-coliche (fette 44-80). Opzione sul liquido resa netta: «Nessuna ascite: non si riconosce liquido libero…».\n[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini: masse annessiali bilaterali solido-cistiche con parete/setti captanti (fette 84-97) e infiltrazione del grasso omentale sovramesocolico sinistro e mesenteriale; corretta l'opzione «piccola quantità di liquido libero», non dimostrabile, in «nessuna ascite significativa, al più minima falda pelvica». \nCaso importato da TCIA il 13/10/2026 (bozza). Reperti letti da Claude: da confermare con attenzione (immagini difficili, mezzo di contrasto orale nelle anse).\nMasse pelviche alle fette 80-97; infiltrazione del grasso omentale/mesenterico al livello delle fette 66-80; liquido periepatico scarso da confermare. Non è noto se l'esame sia precedente all'intervento: i dati TCGA-OV non danno la data della chirurgia. Diagnosi istologica di collezione (TCGA-OV = carcinoma sieroso dell'ovaio); grado e stadio del singolo caso non disponibili qui.\n[pubblicato il 13/10/2026 su richiesta dell'amministratore, dopo la revisione di Claude: restano i dubbi scritti sopra]"
+ "nota_docente": "[seconda revisione 06/11/2026] esito (a), dubbio risolto: riletta la serie portale (fette 44-113, finestra 40/300) e non c'è liquido libero nello scavo pelvico; le aree ipodense pelviche hanno parete propria e appartengono alle masse annessiali (fette 84-98); non c'è liquido periepatico né nelle docce parieto-coliche (fette 44-80). Opzione sul liquido resa netta: «Nessuna ascite: non si riconosce liquido libero…».\n[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini: masse annessiali bilaterali solido-cistiche con parete/setti captanti (fette 84-97) e infiltrazione del grasso omentale sovramesocolico sinistro e mesenteriale; corretta l'opzione «piccola quantità di liquido libero», non dimostrabile, in «nessuna ascite significativa, al più minima falda pelvica». \nCaso importato da TCIA il 13/10/2026 (bozza). Reperti letti da Claude: da confermare con attenzione (immagini difficili, mezzo di contrasto orale nelle anse).\nMasse pelviche alle fette 80-97; infiltrazione del grasso omentale/mesenterico al livello delle fette 66-80; liquido periepatico scarso da confermare. Non è noto se l'esame sia precedente all'intervento: i dati TCGA-OV non danno la data della chirurgia. Diagnosi istologica di collezione (TCGA-OV = carcinoma sieroso dell'ovaio); grado e stadio del singolo caso non disponibili qui.\n[pubblicato il 13/10/2026 su richiesta dell'amministratore, dopo la revisione di Claude: restano i dubbi scritti sopra]",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma dell'ovaio (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Colombo N, et al. ESMO-ESGO consensus conference recommendations on ovarian cancer. Ann Oncol 2019;30:672-705.",
+   "doi": "10.1093/annonc/mdz062"
+  },
+  {
+   "tipo": "i",
+   "testo": "Forstner R, et al. ESUR recommendations for MR imaging of the sonographically indeterminate adnexal mass: an update. Eur Radiol 2017;27:2248-2257.",
+   "doi": "10.1007/s00330-016-4600-3"
+  },
+  {
+   "tipo": "l",
+   "testo": "Eisenhauer EA, et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). Eur J Cancer 2009;45:228-247.",
+   "doi": "10.1016/j.ejca.2008.10.026"
+  }
+ ]
 }

@@ -148,5 +148,27 @@
   ],
   "motivo": "Lesione espansiva con edema ed effetto massa: il medico che ha chiesto l'esame va avvisato in giornata per la RM e la valutazione neurochirurgica."
  },
- "nota_docente": "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1150 (Zenodo 10047292, CC BY 4.0; meta.csv: donna di 45 anni, «ct head», Philips Ingenuity Core 128, 100 kV, patologia «unclear»), 101 fette a 1,5 mm, immagini NON modificate. La collezione non dà storia, diagnosi né esami successivi. Lettura di Claude (convenzione radiologica verificata dall'orientamento del NIfTI): lesione destra frontale profonda centrata circa a colonna 80, riga 72, fetta k 56 (immagine 44 dall'alto), 35-40 HU (bianca controlaterale circa 28-31, edema 17-22); edema vasogenico frontale e parietale destro (circa 60 mL, stima grezza); componente di 36-42 HU oltre la linea mediana nel frontale sinistro (fette k 54-62, colonne fino a circa 96; linea mediana della teca a colonna 86): probabile ginocchio del corpo calloso o seconda lesione; in alcune sezioni (k 66) centro un po' meno denso; ventricolo destro compresso, atrio sinistro relativamente ampio; falce non calcificata, spostamento della linea mediana non misurabile con certezza (verificato il 28/11 sera: tolta dalle risposte). Dubbi: corpo calloso o seconda lesione, possibilità che sia un ematoma subacuto isodenso. NON ancora rivisto dal medico."
+ "nota_docente": "CASO REALE inserito da Claude il 28/11/2026. Base: TotalSegmentator v2.0.1 s1150 (Zenodo 10047292, CC BY 4.0; meta.csv: donna di 45 anni, «ct head», Philips Ingenuity Core 128, 100 kV, patologia «unclear»), 101 fette a 1,5 mm, immagini NON modificate. La collezione non dà storia, diagnosi né esami successivi. Lettura di Claude (convenzione radiologica verificata dall'orientamento del NIfTI): lesione destra frontale profonda centrata circa a colonna 80, riga 72, fetta k 56 (immagine 44 dall'alto), 35-40 HU (bianca controlaterale circa 28-31, edema 17-22); edema vasogenico frontale e parietale destro (circa 60 mL, stima grezza); componente di 36-42 HU oltre la linea mediana nel frontale sinistro (fette k 54-62, colonne fino a circa 96; linea mediana della teca a colonna 86): probabile ginocchio del corpo calloso o seconda lesione; in alcune sezioni (k 66) centro un po' meno denso; ventricolo destro compresso, atrio sinistro relativamente ampio; falce non calcificata, spostamento della linea mediana non misurabile con certezza (verificato il 28/11 sera: tolta dalle risposte). Dubbi: corpo calloso o seconda lesione, possibilità che sia un ematoma subacuto isodenso. NON ancora rivisto dal medico.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Louis DN, et al. The 2021 WHO classification of tumors of the central nervous system: a summary. Neuro Oncol 2021;23:1231-1251.",
+   "doi": "10.1093/neuonc/noab106"
+  },
+  {
+   "tipo": "i",
+   "testo": "Weller M, et al. EANO guidelines on the diagnosis and treatment of diffuse gliomas of adulthood. Nat Rev Clin Oncol 2021;18:170-186.",
+   "doi": "10.1038/s41571-020-00447-z"
+  },
+  {
+   "tipo": "i",
+   "testo": "Le Rhun E, et al. EANO-ESMO clinical practice guidelines for diagnosis, treatment and follow-up of patients with brain metastasis from solid tumours. Ann Oncol 2021;32:1332-1347.",
+   "doi": "10.1016/j.annonc.2021.07.016"
+  },
+  {
+   "tipo": "i",
+   "testo": "Ellingson BM, et al. Consensus recommendations for a standardized Brain Tumor Imaging Protocol in clinical trials. Neuro Oncol 2015;17:1188-1198.",
+   "doi": "10.1093/neuonc/nov095"
+  }
+ ]
 }

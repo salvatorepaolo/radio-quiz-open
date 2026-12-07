@@ -27,7 +27,9 @@ const CAMPI = [['00100010', 'PN'], ['00100020', 'LO'], ['00101000', 'LO'], ['001
   ['00080081', 'ST'], ['00080090', 'PN'], ['00080092', 'ST'], ['00081010', 'SH'], ['00081030', 'LO'], ['00081040', 'LO'], ['00081050', 'PN'], ['00081070', 'PN'],
   ['00321032', 'PN'], ['00204000', 'LT'], ['00400254', 'LO'], ['00181000', 'LO'], ['00200010', 'SH'], ['00102000', 'LT'], ['00104000', 'LT'],
   ['00091010', 'LO'], ['00191010', 'LO'], ['00291010', 'LO'], ['00431027', 'SH']];
-const DATE = [['00100030', 'DA'], ['00080020', 'DA'], ['00080021', 'DA'], ['00080030', 'TM']];
+// 7/12/2026: le date e ore dell'esame (0008,0020-0033) restano; si tolgono le altre (es. creazione dell'istanza, 0008,0012-0013)
+// e la data di nascita resta solo come AAAA0101
+const DATE = [['00100030', 'DA'], ['00080012', 'DA'], ['00080013', 'TM']];
 
 function generaFile(seme) {
   const r = caso(seme), n = (k) => Math.floor(r() * k), parola = () => Array.from({ length: 7 + n(5) }, () => LETTERE[n(26)]).join('');
@@ -57,7 +59,7 @@ test(`fuzz: ${semi.length} file con dati inventati in campi e forme diverse — 
     const { file, parole, date, uids } = generaFile(s), out = await A.anonimizza(file.buffer, opz(s));
     for (const p of parole) { assert.ok(!contiene(out, p) && !contiene(out, p.toLowerCase()), `seme ${s}: «${p}» rimasto nel file`); }
     const testi = testiNonUID(out);
-    for (const d of date) assert.ok(!testi.includes(d), `seme ${s}: data o ora ${d} rimasta`);
+    for (const d of date) if (!/^\d{4}0101$/.test(d)) assert.ok(!testi.includes(d), `seme ${s}: data o ora ${d} rimasta`);
     for (const u of uids) assert.ok(!contiene(out, u), `seme ${s}: UID originale rimasto`);
     assert.deepEqual(A.controllaIntestazione(out, opz(s).idCaso), [], `seme ${s}: intestazione sospetta`);
     assert.equal(A.verifica(out, A.paroleVietate(file.buffer)), null, `seme ${s}: la verifica trova ancora qualcosa`);

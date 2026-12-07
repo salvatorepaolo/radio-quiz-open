@@ -114,5 +114,22 @@
   "panY": 0,
   "nota": "Basi polmonari"
  },
- "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificati sulle immagini honeycombing subpleurico basale, reticolazioni e bronchiectasie da trazione; il volume (175 mm) va dai reni circa alla carena, quindi mancano anche gran parte dei lobi superiori: corretti anamnesi e testo sul gradiente (cranio-caudale invece di apico-basale).\nImportato da TCIA il 18/10/2026 su richiesta dell'amministratore («prendile queste tc che sembravano normali»). LIDC-IDRI-0760: nessun nodulo nelle letture LIDC, ma fibrosi polmonare evidente. ATTENZIONE: l'esito è solo la lettura di Claude (honeycombing basale subpleurico, bronchiectasie da trazione): nessuna diagnosi clinica disponibile. Nelle fette alte della TC originale compariva il volto (mento e bocca): tolte 55 fette sopra z +2 mm, quindi mancano gli apici polmonari. Età e sesso non disponibili; anamnesi minima.\n[verifica 24/10/2026] Rivisto in finestra polmonare su tutto il volume: honeycombing e reticolazioni subpleuriche basali con bronchiectasie da trazione, gradiente apico-basale. Testi confermati. Reso visibile."
+ "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificati sulle immagini honeycombing subpleurico basale, reticolazioni e bronchiectasie da trazione; il volume (175 mm) va dai reni circa alla carena, quindi mancano anche gran parte dei lobi superiori: corretti anamnesi e testo sul gradiente (cranio-caudale invece di apico-basale).\nImportato da TCIA il 18/10/2026 su richiesta dell'amministratore («prendile queste tc che sembravano normali»). LIDC-IDRI-0760: nessun nodulo nelle letture LIDC, ma fibrosi polmonare evidente. ATTENZIONE: l'esito è solo la lettura di Claude (honeycombing basale subpleurico, bronchiectasie da trazione): nessuna diagnosi clinica disponibile. Nelle fette alte della TC originale compariva il volto (mento e bocca): tolte 55 fette sopra z +2 mm, quindi mancano gli apici polmonari. Età e sesso non disponibili; anamnesi minima.\n[verifica 24/10/2026] Rivisto in finestra polmonare su tutto il volume: honeycombing e reticolazioni subpleuriche basali con bronchiectasie da trazione, gradiente apico-basale. Testi confermati. Reso visibile.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Raghu G, et al. Idiopathic pulmonary fibrosis (an update) and progressive pulmonary fibrosis in adults: an official ATS/ERS/JRS/ALAT clinical practice guideline. Am J Respir Crit Care Med 2022;205:e18-e47.",
+   "doi": "10.1164/rccm.202202-0399ST"
+  },
+  {
+   "tipo": "i",
+   "testo": "Lynch DA, et al. Diagnostic criteria for idiopathic pulmonary fibrosis: a Fleischner Society white paper. Lancet Respir Med 2018;6:138-153.",
+   "doi": "10.1016/S2213-2600(17)30433-2"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  }
+ ]
 }

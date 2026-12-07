@@ -104,5 +104,27 @@
  "serie_iniziale": 0,
  "riquadri": 2,
  "nota_docente": "Caso nuovo 25/10/2026, Claude. CADICA paziente p3 (42 anni, M, NSTEMI, FE > 55%, fumatore, iperteso, 0 vasi, max < 20%), video v1, v3 (coronaria sinistra), v7, v6 (coronaria destra), 10 fps. La collezione annota solo p0_20 (v1 tratto prossimale della sinistra, v5 non incluso). Distrattore sull'IVA prossimale: in v1 il box p0_20 è sul tratto prossimale. Immagini convertite da PNG, senza calibrazione. Modalità «Altro». [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste le 4 sequenze: tronco, IVA, circonflessa (dominante e ampia) e coronaria destra di calibro regolare, senza stenosi né occlusioni visibili. Nessuna correzione.",
- "id": "caso-tcia-116"
+ "id": "caso-tcia-116",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Byrne RA, et al. 2023 ESC guidelines for the management of acute coronary syndromes. Eur Heart J 2023;44:3720-3826.",
+   "doi": "10.1093/eurheartj/ehad191"
+  },
+  {
+   "tipo": "i",
+   "testo": "Vrints C, et al. 2024 ESC guidelines for the management of chronic coronary syndromes. Eur Heart J 2024;45:3415-3537.",
+   "doi": "10.1093/eurheartj/ehae177"
+  },
+  {
+   "tipo": "i",
+   "testo": "Tamis-Holland JE, et al. Contemporary diagnosis and management of patients with myocardial infarction in the absence of obstructive coronary artery disease: a scientific statement from the AHA. Circulation 2019;139:e891-e908.",
+   "doi": "10.1161/CIR.0000000000000670"
+  },
+  {
+   "tipo": "l",
+   "testo": "Jiménez-Partinen A, et al. CADICA: a new dataset for coronary artery disease detection by using invasive coronary angiography. Expert Syst 2024;41:e13708.",
+   "doi": "10.1111/exsy.13708"
+  }
+ ]
 }

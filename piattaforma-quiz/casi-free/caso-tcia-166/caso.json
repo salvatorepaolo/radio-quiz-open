@@ -276,5 +276,22 @@
    "spiegazione": "I criteri di qualità della RX del torace in PA: identificazione e marcatore di lato, campi polmonari interi dagli apici ai seni costofrenici, inspirazione adeguata, nessuna rotazione, scapole fuori dai polmoni. La distanza di 180 cm e la proiezione PA riducono l'ingrandimento del cuore, così il rapporto cardio-toracico è affidabile.",
    "regola": "Torace PA: inspirazione, rotazione, scapole, campi interi."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wang X, et al. ChestX-ray8: hospital-scale chest X-ray database and benchmarks on weakly-supervised classification and localization of common thorax diseases. IEEE CVPR 2017:3462-3471.",
+   "doi": "10.1109/CVPR.2017.369"
+  }
+ ]
 }

@@ -188,5 +188,32 @@
   "motivo": "Reperto sospetto che richiede biopsia: il medico va informato, ma non è un esito critico immediato."
  },
  "nota_docente": "Caso importato da TCIA (CMMD, D2-0063) il 25/10/2026 (bozza). Controllato il 25/10/2026: immagini, sedi e testi rivisti da un revisore indipendente. Reperti letti da Claude sulle immagini.\nGruppo trovato con un filtro top-hat e guardato a piena risoluzione: RCC centro x 1531 y 985, RMLO centro x 1469 y 1347; estensione circa 1,1 cm in CC e 1,2-1,3 cm in MLO. Sede dall'orientamento DICOM (RCC P/L: il basso è mediale; RMLO P/FL: il basso è inferiore): circa 1,4 cm laterale e 2 cm sopra il capezzolo, circa 2-2,5 cm dal capezzolo → QSE, ore 10, terzo anteriore. Mammella sinistra densa senza reperti sospetti evidenti a una lettura d'insieme.\nMisure indicative: spaziatura dichiarata da CMMD 0,094 mm (immagini convertite da TIFF a DICOM dalla collezione, 8 bit). Finestra iniziale calcolata dai percentili della mammella. [revisione indipendente 25/10/2026] Controllati: lato destro (RCC P/L, RMLO P/FL); gruppo di numerose microcalcificazioni fini pleomorfe raggruppate visibile in CC e MLO, circa 1 cm sotto la cute retroareolare, laterale e superiore al capezzolo (circa 1-1,5 cm) → QSE ore 10 vicino al capezzolo, estensione circa 1-1,3 cm: testi e scheda coerenti. ACR C corretto. BI-RADS 4C (accettabili 4B-5) e biopsia stereotassica coerenti con l'esito (carcinoma Luminal B). Distrattori corretti; titolo neutro; intestazioni anonimizzate. Correzione: aggiunta nella spiegazione una frase sui linfonodi ascellari bilaterali densi senza ilo ben visibile nelle MLO (prima non citati), con indicazione all'ecografia ascellare; non inseriti tra le risposte perché simmetrici e non giudicabili in mammografia.",
- "visibile": true
+ "visibile": true,
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma mammario (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "n",
+   "testo": "GISMa – Gruppo Italiano Screening Mammografico. Raccomandazioni e indicatori per lo screening mammografico.",
+   "url": "https://www.gisma.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Commission Initiative on Breast Cancer (ECIBC). European guidelines on breast cancer screening and diagnosis.",
+   "url": "https://cancer-screening-and-care.jrc.ec.europa.eu/en/ecibc/european-breast-cancer-guidelines"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR BI-RADS Atlas – Breast Imaging Reporting and Data System (mammografia, ecografia, RM; 5ª ed. 2013 e aggiornamento v2025).",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/BI-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Perry N, et al. European guidelines for quality assurance in breast cancer screening and diagnosis. Fourth edition – summary document. Ann Oncol 2008;19:614-622.",
+   "doi": "10.1093/annonc/mdm481"
+  }
+ ]
 }

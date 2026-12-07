@@ -110,5 +110,32 @@
  },
  "nota_docente": "Caso creato da Claude il 26/11/2026 dalla collezione NIH ChestX-ray14 (00012374_000.png, etichette «Nodule»), convertita da PNG 8 bit 1024×1024 in DICOM DX con strumenti_claude/rx/scrivi_166_171.py; pixel 0.418 mm (spaziatura originale × riduzione). Il riquadro NIH (circa 34 × 34 mm) è più grande del nodulo: misurarlo sull'immagine prima di indicarne le dimensioni. [revisione indipendente 26/11/2026] Piccola opacità rotondeggiante nel campo superiore sinistro nel riquadro NIH; resto nella norma. Confermato. NON ancora rivisto dal medico.",
  "localizza": true,
- "checklist": "obbligatoria"
+ "checklist": "obbligatoria",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  },
+  {
+   "tipo": "i",
+   "testo": "MacMahon H, et al. Guidelines for management of incidental pulmonary nodules detected on CT images: from the Fleischner Society 2017. Radiology 2017;284:228-243.",
+   "doi": "10.1148/radiol.2017161659"
+  },
+  {
+   "tipo": "i",
+   "testo": "Callister MEJ, et al. British Thoracic Society guidelines for the investigation and management of pulmonary nodules. Thorax 2015;70 Suppl 2:ii1-ii54.",
+   "doi": "10.1136/thoraxjnl-2015-207168"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wang X, et al. ChestX-ray8: hospital-scale chest X-ray database and benchmarks on weakly-supervised classification and localization of common thorax diseases. IEEE CVPR 2017:3462-3471.",
+   "doi": "10.1109/CVPR.2017.369"
+  }
+ ]
 }

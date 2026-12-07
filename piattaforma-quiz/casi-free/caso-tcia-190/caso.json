@@ -184,5 +184,22 @@
    "spiegazione": "La pancreatite si diagnostica con clinica ed enzimi; la TC con contrasto serve per le complicanze, di solito dopo 72-96 ore. Va sempre cercata la causa: calcoli (ecografia della colecisti) e alcol le più frequenti.",
    "regola": "Pancreatite: TC per le complicanze, non per la diagnosi."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "Italian Association for the Study of the Pancreas (AISP), Pezzilli R, et al. Consensus guidelines on severe acute pancreatitis. Dig Liver Dis 2015;47:532-543.",
+   "doi": "10.1016/j.dld.2015.03.022"
+  },
+  {
+   "tipo": "i",
+   "testo": "Banks PA, et al. Classification of acute pancreatitis – 2012: revision of the Atlanta classification and definitions by international consensus. Gut 2013;62:102-111.",
+   "doi": "10.1136/gutjnl-2012-302779"
+  },
+  {
+   "tipo": "i",
+   "testo": "Working Group IAP/APA Acute Pancreatitis Guidelines. IAP/APA evidence-based guidelines for the management of acute pancreatitis. Pancreatology 2013;13:e1-e15.",
+   "doi": "10.1016/j.pan.2013.07.063"
+  }
+ ]
 }

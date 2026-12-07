@@ -3,6 +3,7 @@
 # anche a mano: bash cloud/test/esegui.sh). Simulatore locale con i casi veri e un database vuoto in memoria:
 # niente viene scritto online né nella cartella dei casi.
 #   anonimizza.test.mjs anonimizzazione DICOM nel browser: dati inventati tolti, pixel e UID, esclusioni, controlli
+#   dati-personali.test.mjs dati del paziente nei TESTI dei casi: regole, niente falsi positivi sui casi veri, API (7/12)
 #   anonimizza-fuzz.test.mjs 1000 DICOM a caso con dati inventati e file rovinati: niente esce (FUZZ_GIRI=n, FUZZ_SEME=n)
 #   anonimizza-py.test.mjs anonimizza.py (Mac): unittest e stessi UID del browser (si salta senza pydicom)
 #   strumenti-py.test.mjs controlla.py e anteprime.py (preparazione dei casi) su casi inventati
@@ -56,7 +57,7 @@ due_tentativi() {   # uso: due_tentativi <file di stato> <argomenti di node --te
   [ $es -eq 0 ] && grep -E '^ *✔' "$giro" | grep -v 'passed on attempt' | sed 's/^ */  ⚠ passati al secondo tentativo: /'
   rm -f "$giro" "$stato"; return $es
 }
-due_tentativi "${TMPDIR:-/tmp}/rq-test-cloud.json" pagina.test.mjs programma.test.mjs scale.test.mjs anonimizza.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs casi.test.mjs traduzioni.test.mjs api.test.mjs api-iscrizione.test.mjs api-google.test.mjs passkey.test.mjs api-passkey.test.mjs api-freno.test.mjs api-sfide.test.mjs api-congressi.test.mjs modelli-referto.test.mjs api-livelli.test.mjs api-proposte.test.mjs api-notifiche.test.mjs api-classe-link.test.mjs api-anonimato.test.mjs ocr.test.mjs fase2-browser.test.mjs vetrino-tiff.test.mjs api-fuzz.test.mjs date.test.mjs formati.test.mjs azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs clinici.test.mjs browser.test.mjs
+due_tentativi "${TMPDIR:-/tmp}/rq-test-cloud.json" pagina.test.mjs programma.test.mjs scale.test.mjs anonimizza.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs casi.test.mjs traduzioni.test.mjs api.test.mjs api-iscrizione.test.mjs api-google.test.mjs passkey.test.mjs api-passkey.test.mjs api-freno.test.mjs api-sfide.test.mjs api-congressi.test.mjs modelli-referto.test.mjs api-livelli.test.mjs api-proposte.test.mjs api-notifiche.test.mjs api-classe-link.test.mjs api-anonimato.test.mjs ocr.test.mjs fase2-browser.test.mjs vetrino-tiff.test.mjs dati-personali.test.mjs api-fuzz.test.mjs date.test.mjs formati.test.mjs azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs clinici.test.mjs browser.test.mjs
 ESITO=$?
 # on premise (piattaforma-quiz/onprem): server unico con un PostgreSQL vero (embedded-postgres, nessuna installazione di sistema).
 # 2/12: un file alla volta: in parallelo i PostgreSQL embedded si disturbano (scadenze e 404 casuali che fermavano la pubblicazione)

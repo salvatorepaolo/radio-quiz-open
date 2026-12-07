@@ -150,5 +150,17 @@
   ],
   "parole": [],
   "motivo": "La massa surrenalica era già nota (riscontro occasionale) e questa TC serve proprio a caratterizzarla: il medico richiedente leggerà il referto, dove vanno scritti il sospetto di carcinoma e il completamento (TC con fase tardiva o RM, valutazione endocrinologica e chirurgica). Una comunicazione tracciata entro pochi giorni è comunque accettabile."
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Fassnacht M, et al. European Society of Endocrinology clinical practice guidelines on the management of adrenal incidentalomas, in collaboration with ENSAT. Eur J Endocrinol 2023;189:G1-G42.",
+   "doi": "10.1093/ejendo/lvad066"
+  },
+  {
+   "tipo": "i",
+   "testo": "Mayo-Smith WW, et al. Management of incidental adrenal masses: a white paper of the ACR Incidental Findings Committee. J Am Coll Radiol 2017;14:1038-1044.",
+   "doi": "10.1016/j.jacr.2017.05.001"
+  }
+ ]
 }

@@ -126,5 +126,37 @@
    "nota": "Il cellule chiare si impregna molto in fase arteriosa; qui l'impregnazione è scarsa."
   }
  ],
- "aggiornato": "2026-11-05 20:29"
+ "aggiornato": "2026-11-05 20:29",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Tumori del rene (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Ljungberg B, et al. European Association of Urology guidelines on renal cell carcinoma: the 2022 update. Eur Urol 2022;82:399-410.",
+   "doi": "10.1016/j.eururo.2022.03.006"
+  },
+  {
+   "tipo": "i",
+   "testo": "Silverman SG, et al. Bosniak classification of cystic renal masses, version 2019: an update proposal and needs assessment. Radiology 2019;292:475-488.",
+   "doi": "10.1148/radiol.2019182646"
+  },
+  {
+   "tipo": "i",
+   "testo": "Moch H, et al. The 2022 World Health Organization classification of tumours of the urinary system and male genital organs – part A: renal, penile, and testicular tumours. Eur Urol 2022;82:458-468.",
+   "doi": "10.1016/j.eururo.2022.06.016"
+  },
+  {
+   "tipo": "l",
+   "testo": "Pedrosa I, Cadeddu JA. How we do it: managing the indeterminate renal mass with the MRI clear cell likelihood score. Radiology 2022;302:256-269.",
+   "doi": "10.1148/radiol.210034"
+  },
+  {
+   "tipo": "l",
+   "testo": "Delahunt B, et al. The International Society of Urological Pathology (ISUP) grading system for renal cell carcinoma and other prognostic parameters. Am J Surg Pathol 2013;37:1490-1504.",
+   "doi": "10.1097/PAS.0b013e318299f0fb"
+  }
+ ]
 }

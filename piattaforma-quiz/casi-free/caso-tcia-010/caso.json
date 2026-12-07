@@ -201,5 +201,22 @@
    "regola": "A letto: togli ciò che puoi dal campo e scrivi AP e posizione."
   }
  },
- "acquisizione": true
+ "acquisizione": true,
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Simpson S, et al. Radiological Society of North America expert consensus statement on reporting chest CT findings related to COVID-19. Radiol Cardiothorac Imaging 2020;2:e200152.",
+   "doi": "10.1148/ryct.2020200152"
+  },
+  {
+   "tipo": "i",
+   "testo": "Rubin GD, et al. The role of chest imaging in patient management during the COVID-19 pandemic: a multinational consensus statement from the Fleischner Society. Radiology 2020;296:172-180.",
+   "doi": "10.1148/radiol.2020201365"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  }
+ ]
 }

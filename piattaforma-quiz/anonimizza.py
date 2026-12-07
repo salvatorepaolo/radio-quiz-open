@@ -12,13 +12,15 @@ Esame grande, una cartella alla volta (stesso SALE casuale per tutte, AGGIUNGI=1
     SALE=<esadecimale casuale> AGGIUNGI=1 python3 anonimizza.py "/cartella/esame/serie2" caso-003
 
 - L'originale NON viene modificato: viene creata una copia in casi/<id_caso>/serie/
-- Rimossi/sostituiti: nome, ID, data di nascita, indirizzo, numeri di accettazione,
-  istituto, reparto, medici, operatori, stazione, numeri di serie apparecchio,
-  tutte le date e gli orari, tutti i tag privati, commenti liberi.
+- Rimossi/sostituiti: nome, ID, indirizzo, numeri di accettazione,
+  istituto (ospedale), reparto, medici, operatori, stazione, numeri di serie apparecchio,
+  tutti i tag privati, commenti liberi.
+- 7/12/2026 (scelta del progetto, come web/anonimizza.js): restano sesso, eta', date e ore
+  dell'esame (studio, serie, acquisizione, contenuto); la data di nascita resta solo come
+  anno, forzata al 1° gennaio (AAAA0101). Le altre date e ore si tolgono.
 - Tutti gli UID vengono rigenerati in modo coerente (le serie restano collegate).
 - Approccio a LISTA BIANCA: ogni campo di testo non esplicitamente tecnico viene
-  eliminato. Nessun dato del paziente (neanche sesso ed eta') ne' della struttura.
-  Se servono eta'/sesso, scriverli nell'anamnesi del caso (caso.json).
+  eliminato. Nessun dato della struttura; del paziente solo sesso, eta' e anno di nascita.
 - Escluse TUTTE le secondary capture (riepiloghi, dose report, screenshot), le immagini
   a colori e quelle con BurnedInAnnotation=YES: possono avere dati scritti nei pixel.
 - Rimossi overlay (gruppi 60xx) e curve (50xx).
@@ -31,7 +33,7 @@ ROOT_UID = "2.25."  # radice UUID-derivata (standard DICOM)
 
 # Tag da svuotare / sostituire (keyword pydicom)
 DA_RIMUOVERE = [
-    "PatientBirthDate", "PatientBirthTime", "PatientAddress", "PatientTelephoneNumbers",
+    "PatientBirthTime", "PatientAddress", "PatientTelephoneNumbers",
     "OtherPatientIDs", "OtherPatientNames", "OtherPatientIDsSequence", "PatientMotherBirthName",
     "MilitaryRank", "EthnicGroup", "Occupation", "AdditionalPatientHistory", "PatientComments",
     "MedicalRecordLocator", "PatientWeight", "PatientSize", "PatientInsurancePlanCodeSequence",
@@ -253,7 +255,17 @@ TESTO_CONSENTITO = {
     "AnatomicalOrientationType", "FrameOfReferenceUID", "PositionReferenceIndicator",
     "ImageOrientationPatient", "ImagePositionPatient", "VOILUTFunction", "PresentationIntentType",
     "ViewPosition", "ImageLaterality", "Laterality",
+    "PatientSex", "PatientAge",   # 7/12/2026: sesso ed eta' restano
 }
+# 7/12/2026: date e ore dell'esame che restano (le altre DA/DT/TM si tolgono); data di nascita solo AAAA0101
+DATE_TENUTE = {"StudyDate", "SeriesDate", "AcquisitionDate", "ContentDate", "AcquisitionDateTime",
+               "StudyTime", "SeriesTime", "AcquisitionTime", "ContentTime"}
+
+
+def nascita_anonima(v):
+    """data di nascita → 1° gennaio dello stesso anno (AAAA0101), o None (come nascitaAnonima di web/anonimizza.js)"""
+    m = re.match(r"^((?:18|19|20)\d{2})\d{4}$", str(v or "").strip())
+    return m.group(1) + "0101" if m else None
 TESTO_VR = {"LO", "SH", "LT", "ST", "UT", "AE", "UC", "UN", "AS", "CS", "UR", "OB_TEXT"}
 
 
@@ -294,6 +306,9 @@ def controlla_conformi(dset):
 
 
 def anonimizza_dataset(ds, id_caso, sale):
+    nascita = nascita_anonima(ds.get("PatientBirthDate", ""))
+    if "PatientBirthDate" in ds:
+        del ds.PatientBirthDate
     ds.remove_private_tags()
     for kw in DA_RIMUOVERE:
         if kw in ds:
@@ -314,12 +329,12 @@ def anonimizza_dataset(ds, id_caso, sale):
                     del dset[elem.tag]  # sequenze non necessarie: via
             elif elem.VR in TESTO_VR and elem.keyword not in TESTO_CONSENTITO:
                 del dset[elem.tag]
-            elif elem.VR in ("DA", "DT", "TM", "PN"):
+            elif elem.VR in ("DA", "DT", "TM", "PN") and not (dset is ds and elem.keyword in DATE_TENUTE):
                 del dset[elem.tag]
     pulisci(ds)
 
     def walker(dset, elem):
-        if elem.VR in ("DA", "DT", "TM", "PN"):
+        if elem.VR in ("DA", "DT", "TM", "PN") and not (dset is ds and elem.keyword in DATE_TENUTE):
             elem.value = ""
         elif elem.VR == "UI" and elem.value:
             kw = elem.keyword
@@ -335,6 +350,8 @@ def anonimizza_dataset(ds, id_caso, sale):
     controlla_conformi(ds)
     ds.PatientName = f"ANONIMO^{id_caso}"
     ds.PatientID = id_caso
+    if nascita:
+        ds.PatientBirthDate = nascita   # 7/12: solo l'anno, al 1° gennaio
     ds.PatientIdentityRemoved = "YES"
     ds.DeidentificationMethod = "PS3.15 Basic Profile - whitelist"
     # meta-informazioni del file
@@ -473,7 +490,7 @@ def dati_studio(ds):
             eta = D.year - B.year - ((D.month, D.day) < (B.month, B.day))
         except ValueError:
             pass
-    return data, (min(eta, 90) if eta is not None else None), fattore_suv(ds)   # oltre 89 anni: «90+»
+    return data, eta, fattore_suv(ds)   # 7/12: l'eta' resta com'e' (prima: al massimo 90)
 
 
 def fattore_suv(ds):

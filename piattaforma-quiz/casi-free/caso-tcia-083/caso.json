@@ -128,5 +128,22 @@
    "sezione": 1
   }
  ],
- "aggiornato": "2026-11-05 20:28"
+ "aggiornato": "2026-11-05 20:28",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Bazot M, et al. European Society of Urogenital Radiology (ESUR) guidelines: MR imaging of pelvic endometriosis. Eur Radiol 2017;27:2765-2775.",
+   "doi": "10.1007/s00330-016-4673-z"
+  },
+  {
+   "tipo": "i",
+   "testo": "Becker CM, et al. ESHRE guideline: endometriosis. Hum Reprod Open 2022;2022:hoac009.",
+   "doi": "10.1093/hropen/hoac009"
+  },
+  {
+   "tipo": "i",
+   "testo": "Thomassin-Naggara I, et al. Ovarian-Adnexal Reporting Data System Magnetic Resonance Imaging (O-RADS MRI) score for risk stratification of sonographically indeterminate adnexal masses. JAMA Netw Open 2020;3:e1919896.",
+   "doi": "10.1001/jamanetworkopen.2019.19896"
+  }
+ ]
 }

@@ -117,5 +117,17 @@
   ],
   "motivo": "Esame eseguito per la biopsia in un paziente con tumore noto: basta il referto."
  },
- "nota_docente": "Caso creato da Claude il 25/10/2026 da CMB-LCA (IDC, CC BY 4.0), paziente MSB-02120, serie «US GUIDED LYMPH NODE SUPERFICIAL BIOPSY» (Philips, 18 immagini, 4 passaggi bioptici «BX 1-4», una con color Doppler). Le misure sono quelle impresse nei pixel dall'operatore (2,78 × 1,74 cm; 2,01 cm; 1,92 × 1,07 cm; 1,21 e 1,67 cm nelle scansioni con sonda lineare ad alta frequenza). Il vaso accanto al linfonodo (immagini 0-2) non è identificato nelle immagini: carotide o giugulare. L'immagine color Doppler (2) è stata portata in scala di grigi dall'anonimizzazione: i segnali di flusso appaiono come macchie bianche e nere. Livello cervicale non indicato. L'istologia non è pubblica. [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste tutte le 18 immagini: linfonodo rotondo ipoecogeno senza ilo (misure impresse 2,78 × 1,74 cm), altri linfonodi simili, vaso anecogeno a parete ecogena accanto (immagini 0-2, con flusso al Doppler), ago nel linfonodo in BX 1-4. Aggiunta nella spiegazione la nota che un linfonodo cervicale non sovraclaveare/scalenico è M1, non N3."
+ "nota_docente": "Caso creato da Claude il 25/10/2026 da CMB-LCA (IDC, CC BY 4.0), paziente MSB-02120, serie «US GUIDED LYMPH NODE SUPERFICIAL BIOPSY» (Philips, 18 immagini, 4 passaggi bioptici «BX 1-4», una con color Doppler). Le misure sono quelle impresse nei pixel dall'operatore (2,78 × 1,74 cm; 2,01 cm; 1,92 × 1,07 cm; 1,21 e 1,67 cm nelle scansioni con sonda lineare ad alta frequenza). Il vaso accanto al linfonodo (immagini 0-2) non è identificato nelle immagini: carotide o giugulare. L'immagine color Doppler (2) è stata portata in scala di grigi dall'anonimizzazione: i segnali di flusso appaiono come macchie bianche e nere. Livello cervicale non indicato. L'istologia non è pubblica. [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste tutte le 18 immagini: linfonodo rotondo ipoecogeno senza ilo (misure impresse 2,78 × 1,74 cm), altri linfonodi simili, vaso anecogeno a parete ecogena accanto (immagini 0-2, con flusso al Doppler), ago nel linfonodo in BX 1-4. Aggiunta nella spiegazione la nota che un linfonodo cervicale non sovraclaveare/scalenico è M1, non N3.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  },
+  {
+   "tipo": "l",
+   "testo": "Ahuja AT, Ying M. Sonographic evaluation of cervical lymph nodes. AJR Am J Roentgenol 2005;184:1691-1699.",
+   "doi": "10.2214/ajr.184.5.01841691"
+  }
+ ]
 }

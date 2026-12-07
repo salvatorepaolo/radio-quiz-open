@@ -100,5 +100,22 @@
   "panY": 0,
   "nota": "Nodulo non adiposo nella porzione distale"
  },
- "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini T1 e T2 FS: voluminosa massa adiposa settata della loggia anteriore (vasto laterale/quadricipite) estesa per circa 28-30 cm, con noduli non adiposi distali (fette ~35-43, il maggiore circa 4 cm) iperintensi in T2 FS; difetti di saturazione prossimali confermati. Nessuna correzione.\nCaso importato da TCIA il 13/10/2026 (bozza). Reperti letti da Claude sulle immagini: da confermare.\nMassa adiposa con setti alle fette 13-34 (T1), nella loggia antero-laterale (vasto laterale); nodulo non adiposo di circa 4 cm alla fetta 35, altre aree non adipose fino alla 44. Difetto di saturazione del grasso in alcune fette della T2 FS (es. 26-32: grasso sottocutaneo e della massa chiaro). Lato: coscia destra come da dati clinici (sede «right quadricep»). Le dimensioni (oltre 20 cm) sono stimate dal numero di fette, spessore/passo 8-9 mm.\n[verifica del 13/10 sera: reperti ricontrollati, confermati]\n[pubblicato il 16/10/2026 su richiesta dell'amministratore («togli la bozza dove siamo sicuri»), dopo la revisione di Claude: restano i dubbi scritti sopra]"
+ "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini T1 e T2 FS: voluminosa massa adiposa settata della loggia anteriore (vasto laterale/quadricipite) estesa per circa 28-30 cm, con noduli non adiposi distali (fette ~35-43, il maggiore circa 4 cm) iperintensi in T2 FS; difetti di saturazione prossimali confermati. Nessuna correzione.\nCaso importato da TCIA il 13/10/2026 (bozza). Reperti letti da Claude sulle immagini: da confermare.\nMassa adiposa con setti alle fette 13-34 (T1), nella loggia antero-laterale (vasto laterale); nodulo non adiposo di circa 4 cm alla fetta 35, altre aree non adipose fino alla 44. Difetto di saturazione del grasso in alcune fette della T2 FS (es. 26-32: grasso sottocutaneo e della massa chiaro). Lato: coscia destra come da dati clinici (sede «right quadricep»). Le dimensioni (oltre 20 cm) sono stimate dal numero di fette, spessore/passo 8-9 mm.\n[verifica del 13/10 sera: reperti ricontrollati, confermati]\n[pubblicato il 16/10/2026 su richiesta dell'amministratore («togli la bozza dove siamo sicuri»), dopo la revisione di Claude: restano i dubbi scritti sopra]",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Sarcomi dei tessuti molli e GIST (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Gronchi A, et al. Soft tissue and visceral sarcomas: ESMO-EURACAN-GENTURIS clinical practice guidelines for diagnosis, treatment and follow-up. Ann Oncol 2021;32:1348-1365.",
+   "doi": "10.1016/j.annonc.2021.07.006"
+  },
+  {
+   "tipo": "i",
+   "testo": "Noebauer-Huhmann IM, et al. Soft tissue tumors in adults: ESSR-approved guidelines for diagnostic imaging. Semin Musculoskelet Radiol 2015;19:475-482.",
+   "doi": "10.1055/s-0035-1569251"
+  }
+ ]
 }

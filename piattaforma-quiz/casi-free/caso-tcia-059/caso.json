@@ -125,5 +125,37 @@
    "nota": "Le lesioni demielinizzanti tumefattive hanno spesso un anello incompleto di impregnazione aperto verso la corteccia e poco effetto massa per la loro dimensione."
   }
  ],
- "aggiornato": "2026-11-05 20:25"
+ "aggiornato": "2026-11-05 20:25",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie cerebrali (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Louis DN, et al. The 2021 WHO classification of tumors of the central nervous system: a summary. Neuro Oncol 2021;23:1231-1251.",
+   "doi": "10.1093/neuonc/noab106"
+  },
+  {
+   "tipo": "i",
+   "testo": "Weller M, et al. EANO guidelines on the diagnosis and treatment of diffuse gliomas of adulthood. Nat Rev Clin Oncol 2021;18:170-186.",
+   "doi": "10.1038/s41571-020-00447-z"
+  },
+  {
+   "tipo": "i",
+   "testo": "Wen PY, et al. RANO 2.0: update to the Response Assessment in Neuro-Oncology criteria for high- and low-grade gliomas in adults. J Clin Oncol 2023;41:5187-5199.",
+   "doi": "10.1200/JCO.23.01059"
+  },
+  {
+   "tipo": "i",
+   "testo": "Ellingson BM, et al. Consensus recommendations for a standardized Brain Tumor Imaging Protocol in clinical trials. Neuro Oncol 2015;17:1188-1198.",
+   "doi": "10.1093/neuonc/nov095"
+  },
+  {
+   "tipo": "l",
+   "testo": "Juvekar P, et al. ReMIND: the Brain Resection Multimodal Imaging Database. Sci Data 2024;11:494.",
+   "doi": "10.1038/s41597-024-03295-z"
+  }
+ ]
 }

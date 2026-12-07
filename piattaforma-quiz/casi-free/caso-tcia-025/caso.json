@@ -100,5 +100,57 @@
   "panY": 0,
   "nota": "Nodulo subsolido del LSS"
  },
- "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini: nodulo prevalentemente a vetro smerigliato spiculato del LSS (fette 62-78), circa 2 cm assiale e 2 cm cranio-caudale, con componente più densa centrale di pochi mm visibile in finestra mediastinica solo come minimo addensamento; coerente con l'istologia della collezione (pT1a, vetro smerigliato 75-100%). Nessuna correzione.\nCaso importato da TCIA il 17/10/2026 (bozza). Reperti letti da Claude sulle immagini e confrontati con la segmentazione del tumore fornita dalla collezione.\nNodulo alle fette ~62-78 (z da −110 a −135 mm). Nella segmentazione della collezione: volume circa 5 mL, densità mediana circa −680 HU, solo l'8% dei voxel sopra −250 HU (componente solida piccola, in parte vasi che attraversano il nodulo). La misura della componente solida in mm è una stima di Claude: da misurare con il calibro."
+ "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini: nodulo prevalentemente a vetro smerigliato spiculato del LSS (fette 62-78), circa 2 cm assiale e 2 cm cranio-caudale, con componente più densa centrale di pochi mm visibile in finestra mediastinica solo come minimo addensamento; coerente con l'istologia della collezione (pT1a, vetro smerigliato 75-100%). Nessuna correzione.\nCaso importato da TCIA il 17/10/2026 (bozza). Reperti letti da Claude sulle immagini e confrontati con la segmentazione del tumore fornita dalla collezione.\nNodulo alle fette ~62-78 (z da −110 a −135 mm). Nella segmentazione della collezione: volume circa 5 mL, densità mediana circa −680 HU, solo l'8% dei voxel sopra −250 HU (componente solida piccola, in parte vasi che attraversano il nodulo). La misura della componente solida in mm è una stima di Claude: da misurare con il calibro.",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie del polmone (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "MacMahon H, et al. Guidelines for management of incidental pulmonary nodules detected on CT images: from the Fleischner Society 2017. Radiology 2017;284:228-243.",
+   "doi": "10.1148/radiol.2017161659"
+  },
+  {
+   "tipo": "i",
+   "testo": "Bankier AA, et al. Recommendations for measuring pulmonary nodules at CT: a statement from the Fleischner Society. Radiology 2017;285:584-600.",
+   "doi": "10.1148/radiol.2017162894"
+  },
+  {
+   "tipo": "i",
+   "testo": "Callister MEJ, et al. British Thoracic Society guidelines for the investigation and management of pulmonary nodules. Thorax 2015;70 Suppl 2:ii1-ii54.",
+   "doi": "10.1136/thoraxjnl-2015-207168"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. Lung-RADS v2022 – Lung CT Screening Reporting and Data System.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/Lung-RADS"
+  },
+  {
+   "tipo": "i",
+   "testo": "Rami-Porta R, et al. The IASLC Lung Cancer Staging Project: proposals for revision of the TNM stage groups in the forthcoming (ninth) edition of the TNM classification for lung cancer. J Thorac Oncol 2024;19:1007-1027.",
+   "doi": "10.1016/j.jtho.2024.02.011"
+  },
+  {
+   "tipo": "i",
+   "testo": "Nicholson AG, et al. The 2021 WHO classification of lung tumors: impact of advances since 2015. J Thorac Oncol 2022;17:362-387.",
+   "doi": "10.1016/j.jtho.2021.11.003"
+  },
+  {
+   "tipo": "l",
+   "testo": "National Lung Screening Trial Research Team. Reduced lung-cancer mortality with low-dose computed tomographic screening. N Engl J Med 2011;365:395-409.",
+   "doi": "10.1056/NEJMoa1102873"
+  },
+  {
+   "tipo": "l",
+   "testo": "de Koning HJ, et al. Reduced lung-cancer mortality with volume CT screening in a randomized trial (NELSON). N Engl J Med 2020;382:503-513.",
+   "doi": "10.1056/NEJMoa1911793"
+  },
+  {
+   "tipo": "l",
+   "testo": "Armato SG 3rd, et al. The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): a completed reference database of lung nodules on CT scans. Med Phys 2011;38:915-931.",
+   "doi": "10.1118/1.3528204"
+  }
+ ]
 }

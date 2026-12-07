@@ -164,5 +164,27 @@
   "panX": 0,
   "panY": 0,
   "nota": "Controllo: captazione fisiologica del miocardio, nessuna captazione patologica"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Linfomi (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Cheson BD, et al. Recommendations for initial evaluation, staging, and response assessment of Hodgkin and non-Hodgkin lymphoma: the Lugano classification. J Clin Oncol 2014;32:3059-3068.",
+   "doi": "10.1200/JCO.2013.54.8800"
+  },
+  {
+   "tipo": "i",
+   "testo": "Barrington SF, et al. Role of imaging in the staging and response assessment of lymphoma: consensus of the International Conference on Malignant Lymphomas Imaging Working Group. J Clin Oncol 2014;32:3048-3058.",
+   "doi": "10.1200/JCO.2013.53.5229"
+  },
+  {
+   "tipo": "i",
+   "testo": "Boellaard R, et al. FDG PET/CT: EANM procedure guidelines for tumour imaging: version 2.0. Eur J Nucl Med Mol Imaging 2015;42:328-354.",
+   "doi": "10.1007/s00259-014-2961-x"
+  }
+ ]
 }

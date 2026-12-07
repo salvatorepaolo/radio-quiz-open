@@ -26,6 +26,9 @@
 import { createHash, createHmac, timingSafeEqual, randomBytes, randomInt, scryptSync } from 'node:crypto';
 import { problemiInsieme as problemiVetrino } from './vetrino-tiff.mjs';
 import { gestisciCongressi } from './congressi.mjs';   // 6/12/2026: congressi e lezioni in aula (platea dal telefono)
+// 7/12/2026: dati che identificano il paziente nei TESTI dei casi (nomi, date, codici fiscali, telefoni, strutture…):
+// tolti a ogni salvataggio, anche sul sito online; stesso file nel browser (web/dati-personali.js)
+import { pulisciTestiCaso, pulisci as pulisciDatiPersonali, controllaCaso as controllaDatiPersonali, riassunto as riassuntoDatiPersonali, daDatasetPubblico } from './dati-personali.mjs';
 import { iscrizioneValida, mandaTutti } from './webpush.mjs';   // 5/12: notifiche push a sito chiuso (Web Push, RFC 8291/8292)   // 1.326: secondo controllo dei vetrini caricati dal pannello
 import { nuovaSfida, dominioDi as dominioPk, verificaCreazione, verificaAccesso } from './passkey.mjs';
 import { LIMITI, ipDi, oraChiave, nuovaProva, controllaProva } from './prova-lavoro.mjs';   // 29/11: freno ai robot sulle iscrizioni   // 29/11: accesso con passkey (WebAuthn)
@@ -426,6 +429,19 @@ export function casoAlLivello(caso, livello) {
   return out;
 }
 const nSezioni = (d) => (Array.isArray(d.sezioni) ? Math.min(d.sezioni.filter((z) => String(z?.nome || '').trim()).length === d.sezioni.length ? d.sezioni.length : 0, 12) : 0);
+// 7/12: riferimenti del caso. Ogni voce: tipo (n = linea guida nazionale, i = internazionale, l = letteratura),
+// citazione, DOI facoltativo (10.xxx/…) e indirizzo facoltativo (solo https)
+export const pulisciRiferimenti = (l) => (Array.isArray(l) ? l : []).filter((x) => x && String(x.testo || '').trim()).slice(0, 20).map((x) => ({
+  tipo: ['n', 'i', 'l'].includes(x.tipo) ? x.tipo : 'l', testo: String(x.testo).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 400),
+  ...(/^10\.\d{4,9}\/\S+$/.test(String(x.doi || '')) ? { doi: String(x.doi).slice(0, 200) } : {}),
+  ...(/^https:\/\/[^\s<>"]+$/.test(String(x.url || '')) ? { url: String(x.url).slice(0, 300) } : {}) }));
+// caso già normalizzato → [caso senza dati personali nei testi, null o { n, riassunto } per l'avviso all'autore].
+// «pubblico»: il caso salvato viene da un dataset pubblico (deciso dal caso già salvato, non da ciò che arriva) → resta com'è
+const senzaDatiPersonali = (c, pubblico = false) => {
+  if (pubblico) return [c, null];
+  const r = pulisciTestiCaso(c);
+  return [r.caso, r.trovati.length ? { n: r.trovati.length, riassunto: riassuntoDatiPersonali(r.trovati) } : null];
+};
 const pulisciCaso = (id, d) => ({
   id,
   titolo: String(d.titolo || '').slice(0, 200),
@@ -495,6 +511,8 @@ const pulisciCaso = (id, d) => ({
   ...(String(d.regola || '').trim() ? { regola: String(d.regola).trim().slice(0, 300) } : {}),
   ...(Array.isArray(d.rassegna) && d.rassegna.some((x) => ID_OK.test(String(x?.caso || ''))) ? { rassegna: d.rassegna.filter((x) => ID_OK.test(String(x?.caso || ''))).slice(0, 8)
     .map((x) => ({ caso: String(x.caso), testo: String(x.testo || '').slice(0, 300) })) } : {}),
+  // 7/12: linee guida nazionali (n), internazionali (i) e letteratura (l) del caso: mostrate solo dopo la risposta
+  ...(pulisciRiferimenti(d.riferimenti).length ? { riferimenti: pulisciRiferimenti(d.riferimenti) } : {}),
   // esito del caso (istologia, follow-up, intervento): mostrato solo dopo la risposta
   ...(String(d.esito_clinico?.testo || '').trim() ? { esito_clinico: { tipo: ['istologia', 'follow-up', 'intervento', 'altro'].includes(d.esito_clinico.tipo) ? d.esito_clinico.tipo : 'altro',
     testo: String(d.esito_clinico.testo).slice(0, 2000) } } : {}),
@@ -2263,6 +2281,26 @@ export async function gestisci(req, cfg) {
       .sort((x, y) => String(y.data).localeCompare(String(x.data))).slice(0, 2000);
     return json(200, righe.map(({ da: _d, ...r }) => r));
   }
+  // 7/12/2026: dati personali nei testi dei casi caricati dagli autori (amministratore; i dataset pubblici restano come sono). GET: elenco in forma mascherata (mai il testo
+  // trovato); POST { casi?: [id] }: li toglie (tutti o solo i casi indicati) e riscrive i caso.json.
+  if (parti[1] === 'dati-personali' && (metodo === 'GET' || metodo === 'POST')) {
+    if (!admin) return json(403, { errore: 'solo amministratore' });
+    const scelti = Array.isArray(dati?.casi) ? new Set(dati.casi.map(String)) : null;
+    const righe = []; let puliti = 0;
+    for (const c of await M.elencoCasi()) {
+      if (daDatasetPubblico(c)) continue;   // dataset pubblici: restano come sono
+      const d = c.proposta?.descrizione ? pulisciDatiPersonali(c.proposta.descrizione) : null;
+      const voci = [...controllaDatiPersonali(c), ...(d?.trovati || []).map((x) => ({ campo: 'proposta.descrizione', ...x }))];
+      if (!voci.length) continue;
+      righe.push({ caso: c.id, titolo: c.titolo || c.id, visibile: visibile(c), n: voci.length, riassunto: riassuntoDatiPersonali(voci), voci: voci.slice(0, 40) });
+      if (metodo === 'POST' && (!scelti || scelti.has(c.id))) {
+        const nuovo = pulisciTestiCaso(c).caso;
+        if (d) nuovo.proposta = { ...nuovo.proposta, descrizione: d.testo };
+        await M.scriviCaso(c.id, nuovo); puliti++;
+      }
+    }
+    return json(200, { casi: righe, ...(metodo === 'POST' ? { puliti } : {}) });
+  }
   if (parti[1] === 'proposte') {
     const tutti = (await M.elencoCasi()).filter((c) => c.proposta);
     if (metodo === 'GET') {
@@ -3209,12 +3247,12 @@ export async function gestisci(req, cfg) {
   if (metodo === 'POST' && azione === '' && !caso && proposta) {  // proposta: bozza con i dati scritti dall'iscritto
     const serie = M.leggiSerie ? await M.leggiSerie(id).catch(() => null) : null;
     if (!Array.isArray(serie) || !serie.length) return json(400, { errore: 'carica prima le immagini' });
-    const descr = String(dati.descrizione || '').trim();
+    const descr = pulisciDatiPersonali(String(dati.descrizione || '').trim()).testo;
     if (descr.length < 20) return json(400, { errore: 'Descrivi cosa mostra l\'esame (almeno una riga).' });
     if (dati.dichiarazione !== true) return json(400, { errore: 'Serve la dichiarazione su anonimato e autorizzazione.' });
-    const base = pulisciCaso(id, { titolo: dati.titolo, quesito: dati.quesito, anamnesi: dati.anamnesi, modalita: dati.modalita, distretto: dati.distretto, opzioni: [],
+    const [base] = senzaDatiPersonali(pulisciCaso(id, { titolo: dati.titolo, quesito: dati.quesito, anamnesi: dati.anamnesi, modalita: dati.modalita, distretto: dati.distretto, opzioni: [],
       domanda: 'Quali dei seguenti reperti sono presenti in questo esame? (seleziona tutte le risposte corrette)',
-      nota_docente: `PROPOSTA DA CONTROLLARE (${io.nome || 'iscritto'}, ${ora16()}): anonimato delle immagini, reperti e domande da scrivere.\n\nDescrizione dell'iscritto:\n${descr.slice(0, 4000)}` });
+      nota_docente: `PROPOSTA DA CONTROLLARE (${io.nome || 'iscritto'}, ${ora16()}): anonimato delle immagini, reperti e domande da scrivere.\n\nDescrizione dell'iscritto:\n${descr.slice(0, 4000)}` }));
     await M.scriviCaso(id, { ...base, visibile: false, proposta: { da: io.id, nome: io.nome || '', data: ora16(), stato: 'in attesa', descrizione: descr.slice(0, 4000) } });
     return json(200, { ok: true, creato: true, proposta: true });
   }
@@ -3224,9 +3262,10 @@ export async function gestisci(req, cfg) {
     const reg = dati.registro && typeof dati.registro === 'object' ? dati.registro : {};
     if (AZIENDA && !CHECKLIST_ANON.every((x) => Array.isArray(reg.checklist) && reg.checklist.includes(x)))
       return json(400, { errore: 'Completa la checklist di anonimato prima di caricare il caso.' });
-    await M.scriviCaso(id, { ...pulisciCaso(id, dati), visibile: false, anonimato: conRegistro(null, voceRegistro(io, 'caricamento', reg), 'da controllare') });
+    const [nuovoCaso, datiPers] = senzaDatiPersonali(pulisciCaso(id, dati));
+    await M.scriviCaso(id, { ...nuovoCaso, visibile: false, anonimato: conRegistro(null, voceRegistro(io, 'caricamento', reg), 'da controllare') });
     if (M.ripristinaCodice) await M.ripristinaCodice(id);         // un codice già eliminato torna utilizzabile
-    return json(200, { ok: true, creato: true });
+    return json(200, { ok: true, creato: true, ...(datiPers ? { datiPersonali: datiPers } : {}) });
   }
   if (!caso || (!autore && !visibile(caso))) return json(404, { errore: 'caso non trovato' });
   // eliminazione (docenti): immagini cancellate, domande archiviate, risultati conservati
@@ -3340,7 +3379,7 @@ export async function gestisci(req, cfg) {
   if (metodo === 'GET' && azione === '') {
     if (ospite) await conta('_provaApri');
     const casoL = casoAlLivello(caso, String(req.query?.livello || ''));   // 6/12 domande per profilo
-    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, anonimato, screening, livelli: _livelli, livelloDomande, ...resto } = casoL;
+    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, riferimenti: _rif, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, anonimato, screening, livelli: _livelli, livelloDomande, ...resto } = casoL;
     if (caso.livelli && Object.keys(caso.livelli).length) resto.livelli = Object.keys(caso.livelli);
     if (livelloDomande) resto.livello = livelloDomande;
     if (zona_vetrino && (autore || docente)) resto.zona_vetrino = zona_vetrino;   // agli studenti con la correzione
@@ -3473,6 +3512,7 @@ export async function gestisci(req, cfg) {
       pubblico.rassegna = cl.rassegna.map((x, k) => (altri[k] && altri[k].visibile !== false ? { ...x, titolo: altri[k].titolo || x.caso, ...(altri[k].modalita === 'Vetrini' ? { vetrino: true } : {}) } : null)).filter(Boolean);
     }
     if (cl.esito_clinico) pubblico.esitoClinico = cl.esito_clinico;
+    if (cl.riferimenti?.length) pubblico.riferimenti = cl.riferimenti;   // 7/12: linee guida e letteratura
     if (cl.screening) pubblico.screening = cl.screening;
     if (cl.fonte) pubblico.fonte = cl.fonte;
     if (Array.isArray(cl.scale) && cl.scale.length) pubblico.scale = cl.scale;
@@ -3507,7 +3547,7 @@ export async function gestisci(req, cfg) {
   }
   if (metodo === 'POST' && azione === '') {
     if (!autore) return json(403, { errore: 'solo autori dei casi' });
-    const nuovo = pulisciCaso(id, dati);
+    const [nuovo, datiPers] = senzaDatiPersonali(pulisciCaso(id, dati), daDatasetPubblico(caso));
     // le funzioni del caso per gli studenti le decide solo l'amministratore: per gli altri autori restano come erano
     if (!admin) for (const f of ['anatomia', 'scelte', 'score']) { delete nuovo[f]; if (caso[f] === false) nuovo[f] = false; }
     if (!admin) { delete nuovo.prova; if (caso.prova === true) nuovo.prova = true; }
@@ -3524,7 +3564,7 @@ export async function gestisci(req, cfg) {
       return json(400, { errore: 'Per renderlo visibile servono almeno 2 opzioni, di cui almeno una corretta. Puoi salvarlo come bozza.' });
     }
     await M.scriviCaso(id, nuovo);
-    return json(200, { ok: true });
+    return json(200, { ok: true, ...(datiPers ? { datiPersonali: datiPers } : {}) });
   }
   return json(404, { errore: 'percorso non valido' });
 }

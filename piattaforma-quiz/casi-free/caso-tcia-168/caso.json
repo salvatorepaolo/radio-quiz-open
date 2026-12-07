@@ -169,5 +169,22 @@
    "spiegazione": "Il rapporto cardio-toracico vale solo in PA e in buona inspirazione: in AP o da sdraiati il cuore sembra più grande. La RX non distingue dilatazione, ipertrofia e versamento pericardico: per questo serve l'ecocardiogramma.",
    "regola": "Cuore grande in RX → ecocardiogramma."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wang X, et al. ChestX-ray8: hospital-scale chest X-ray database and benchmarks on weakly-supervised classification and localization of common thorax diseases. IEEE CVPR 2017:3462-3471.",
+   "doi": "10.1109/CVPR.2017.369"
+  }
+ ]
 }

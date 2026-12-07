@@ -160,5 +160,27 @@
   "nota": "Sera del giorno 3, dopo l'intubazione: tubo endotracheale, sondino orogastrico e catetere giugulare destro; consolidazioni estese"
  },
  "comunicazione": null,
- "nota_docente": "Caso creato da Claude il 21/11/2026 e pubblicato subito visibile su richiesta del responsabile della piattaforma: NON ancora rivisto da un medico. COVID-19-NY-SBU A901027 (CC BY 4.0): donna 18-59 anni (età 42 dall'intestazione), obesità (BMI > 35), diabete, positiva, terapia intensiva, ventilazione invasiva 2 giorni, dimessa dopo 9 giorni. Tre radiografie AP (le tre ore dell'archivio: giorno 0 sera, giorno 3 alle 13 e alle 20); dell'archivio sono state tenute le immagini della serie 2 (ogni radiografia era doppia). Testo nei pixel: solo PORTABLE, SITTING, ett, OGT, central line e la L di lato. DUBBI: posizione esatta delle punte di tubo e catetere non misurabile con certezza (carena poco visibile); i distrattori non affermano posizioni precise.\n[controllo dati 22/11/2026] Testo confrontato con la fonte: dati clinici COVID-19-NY-SBU A901027: donna 18-59 anni (DICOM 42), BMI 39,5, diabete, sintomi da 3 giorni (tosse, dispnea, nausea, diarrea), terapia intensiva, ventilazione invasiva 2 giorni, ricovero 9 giorni. Coerenti diagnosi, sede, lato e stadio; il contenuto didattico resta da rivedere dal medico.\n[revisione approfondita 22/11/2026] Testo e immagini riletti: opacità bilaterali basali al giorno 0, più estese al giorno 3, la sera consolidazione soprattutto a sinistra; tubo e sondino sulla linea mediana; catetere dal collo a destra (giugulare interna) fino alla cava superiore (il tubo laterale con i connettori è esterno). Corretta una nota che citava la febbre (temperatura 37 °C nei dati della collezione). Il contenuto didattico resta da confermare dal medico."
+ "nota_docente": "Caso creato da Claude il 21/11/2026 e pubblicato subito visibile su richiesta del responsabile della piattaforma: NON ancora rivisto da un medico. COVID-19-NY-SBU A901027 (CC BY 4.0): donna 18-59 anni (età 42 dall'intestazione), obesità (BMI > 35), diabete, positiva, terapia intensiva, ventilazione invasiva 2 giorni, dimessa dopo 9 giorni. Tre radiografie AP (le tre ore dell'archivio: giorno 0 sera, giorno 3 alle 13 e alle 20); dell'archivio sono state tenute le immagini della serie 2 (ogni radiografia era doppia). Testo nei pixel: solo PORTABLE, SITTING, ett, OGT, central line e la L di lato. DUBBI: posizione esatta delle punte di tubo e catetere non misurabile con certezza (carena poco visibile); i distrattori non affermano posizioni precise.\n[controllo dati 22/11/2026] Testo confrontato con la fonte: dati clinici COVID-19-NY-SBU A901027: donna 18-59 anni (DICOM 42), BMI 39,5, diabete, sintomi da 3 giorni (tosse, dispnea, nausea, diarrea), terapia intensiva, ventilazione invasiva 2 giorni, ricovero 9 giorni. Coerenti diagnosi, sede, lato e stadio; il contenuto didattico resta da rivedere dal medico.\n[revisione approfondita 22/11/2026] Testo e immagini riletti: opacità bilaterali basali al giorno 0, più estese al giorno 3, la sera consolidazione soprattutto a sinistra; tubo e sondino sulla linea mediana; catetere dal collo a destra (giugulare interna) fino alla cava superiore (il tubo laterale con i connettori è esterno). Corretta una nota che citava la febbre (temperatura 37 °C nei dati della collezione). Il contenuto didattico resta da confermare dal medico.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Rubin GD, et al. The role of chest imaging in patient management during the COVID-19 pandemic: a multinational consensus statement from the Fleischner Society. Radiology 2020;296:172-180.",
+   "doi": "10.1148/radiol.2020201365"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  },
+  {
+   "tipo": "i",
+   "testo": "ARDS Definition Task Force. Acute respiratory distress syndrome: the Berlin definition. JAMA 2012;307:2526-2533.",
+   "doi": "10.1001/jama.2012.5669"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wong HYF, et al. Frequency and distribution of chest radiographic findings in patients positive for COVID-19. Radiology 2020;296:E72-E78.",
+   "doi": "10.1148/radiol.2020201160"
+  }
+ ]
 }

@@ -100,5 +100,22 @@
   "panY": 0,
   "nota": "Infiltrazione della metà inferiore del rene destro"
  },
- "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificato sulle immagini (post-contrasto e tardiva): tessuto ipovascolare infiltrativo del seno e del parenchima della metà inferiore del rene destro, forma del rene conservata; in fase tardiva calici medi e superiori opacizzati, tessuto inferiore ipodenso con opacizzazione scarsa e irregolare dei calici inferiori. Nessuna correzione.\nCaso importato da TCIA il 17/10/2026 (bozza). Sede e dimensioni verificate con la segmentazione della massa fornita dalla collezione (KiTS19); densità misurate da Claude nella segmentazione.\nSegmentazione della «massa» tra z −269 e −326 mm (circa 4,6 × 7 cm): comprende seno e parenchima della metà inferiore. La serie chiamata «arterial» nella collezione mostra già contrasto nelle vie escretrici a sinistra: fase tardiva più che arteriosa, per questo rinominata «post-contrasto». Il mancato riempimento dei calici inferiori a destra va confermato nella fase tardiva (fette ~55-64). Cisti corticale sinistra non inserita tra le risposte.\n[controllato e pubblicato il 18/10/2026 su richiesta dell'amministratore («controlla i casi e valida quelli buoni»): in fase tardiva i calici medi e superiori si opacizzano (47-55), quelli del polo inferiore no e il tessuto resta ipodenso (58-64): reperto confermato]"
+ "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificato sulle immagini (post-contrasto e tardiva): tessuto ipovascolare infiltrativo del seno e del parenchima della metà inferiore del rene destro, forma del rene conservata; in fase tardiva calici medi e superiori opacizzati, tessuto inferiore ipodenso con opacizzazione scarsa e irregolare dei calici inferiori. Nessuna correzione.\nCaso importato da TCIA il 17/10/2026 (bozza). Sede e dimensioni verificate con la segmentazione della massa fornita dalla collezione (KiTS19); densità misurate da Claude nella segmentazione.\nSegmentazione della «massa» tra z −269 e −326 mm (circa 4,6 × 7 cm): comprende seno e parenchima della metà inferiore. La serie chiamata «arterial» nella collezione mostra già contrasto nelle vie escretrici a sinistra: fase tardiva più che arteriosa, per questo rinominata «post-contrasto». Il mancato riempimento dei calici inferiori a destra va confermato nella fase tardiva (fette ~55-64). Cisti corticale sinistra non inserita tra le risposte.\n[controllato e pubblicato il 18/10/2026 su richiesta dell'amministratore («controlla i casi e valida quelli buoni»): in fase tardiva i calici medi e superiori si opacizzano (47-55), quelli del polo inferiore no e il tessuto resta ipodenso (58-64): reperto confermato]",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Tumori del rene (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Rouprêt M, et al. European Association of Urology guidelines on upper urinary tract urothelial carcinoma: 2023 update. Eur Urol 2023;84:49-64.",
+   "doi": "10.1016/j.eururo.2023.03.013"
+  },
+  {
+   "tipo": "i",
+   "testo": "Moch H, et al. The 2022 World Health Organization classification of tumours of the urinary system and male genital organs – part A: renal, penile, and testicular tumours. Eur Urol 2022;82:458-468.",
+   "doi": "10.1016/j.eururo.2022.06.016"
+  }
+ ]
 }

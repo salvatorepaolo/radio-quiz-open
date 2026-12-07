@@ -259,5 +259,22 @@
    "spiegazione": "Caso simulato. Nel sospetto ictus la TC senza contrasto serve prima di tutto a escludere il sangue: se c'è emorragia il percorso cambia completamente (niente trombolisi, gestione della pressione e della coagulazione). L'emorragia del putamen è tipica dell'ipertensione.",
    "regola": "Ictus: TC senza contrasto, subito, per il sangue."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "ISO-SPREAD – Italian Stroke Organization. Linee guida italiane di prevenzione e trattamento dell'ictus cerebrale.",
+   "url": "https://isa-aii.com/linee-guida/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Greenberg SM, et al. 2022 guideline for the management of patients with spontaneous intracerebral hemorrhage: a guideline from the AHA/ASA. Stroke 2022;53:e282-e361.",
+   "doi": "10.1161/STR.0000000000000407"
+  },
+  {
+   "tipo": "l",
+   "testo": "Kothari RU, et al. The ABCs of measuring intracerebral hemorrhage volumes. Stroke 1996;27:1304-1305.",
+   "doi": "10.1161/01.STR.27.8.1304"
+  }
+ ]
 }

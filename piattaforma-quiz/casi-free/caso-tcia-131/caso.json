@@ -165,5 +165,17 @@
    "caso": "caso-tcia-138",
    "testo": "vetrino: adenocarcinoma del colon, il tumore primitivo"
   }
+ ],
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Dietrich CF, et al. Guidelines and good clinical practice recommendations for contrast-enhanced ultrasound (CEUS) in the liver – update 2020 – WFUMB in cooperation with EFSUMB, AFSUMB, AIUM, and FLAUS. Ultraschall Med 2020;41:562-585.",
+   "doi": "10.1055/a-1177-0530"
+  },
+  {
+   "tipo": "i",
+   "testo": "Cervantes A, et al. Metastatic colorectal cancer: ESMO clinical practice guideline for diagnosis, treatment and follow-up. Ann Oncol 2023;34:10-32.",
+   "doi": "10.1016/j.annonc.2022.10.003"
+  }
  ]
 }

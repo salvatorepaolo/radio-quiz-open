@@ -12,7 +12,7 @@ import { TS_DEFLATE, sgonfiaDeflate, TS_LOSSLESS, TS_NATIVI, isAB, isBlob, TS_RL
 // Moduli usati da pochi (anonimizzazione, analisi, eco, RM cardiaca, T2*, referto IA): scaricati la prima volta che servono (1.272).
 const pigro = (url) => { let pr = null; const f = () => (pr ||= import(url).then((m) => (f.m = m)).catch((e) => { pr = null; throw e; })); f.m = null; return f; };
 let CM = null;   // cmr.js, con cmr-ui.js (caricaCmrUi)
-const modAnon = pigro('./anonimizza.js'), modAnalisi = pigro('./analisi.js'), modEco = pigro('./ecosemi.js'), modCmr = pigro('./cmr.js'), modT2s = pigro('./t2star.js'), modRL = pigro('./refertolocale.js');
+const modAnon = pigro('./anonimizza.js'), modAnalisi = pigro('./analisi.js'), modEco = pigro('./ecosemi.js'), modCmr = pigro('./cmr.js'), modT2s = pigro('./t2star.js'), modRL = pigro('./refertolocale.js'), modDP = pigro('./dati-personali.js');
 import { SCALE_INDICE } from './scale-indice.js';
 import * as AE from './atlante-encefalo.js';   // atlante dell'encefalo: giri, lobi, territori arteriosi
 
@@ -1028,8 +1028,8 @@ function testoOre(h) {
   const g = Math.floor(h / 24), o = Math.round(h - g * 24);
   return g ? `+${g} ${IN_INGLESE ? 'd' : 'g'}${o ? ` ${o} h` : ''}` : `+${o} h`;
 }
-const testoEta = (e) => (e == null ? '' : IN_INGLESE ? (e >= 90 ? '90+ years' : `${e} ${e === 1 ? 'year' : 'years'}`)
-  : e >= 90 ? '90+ anni' : `${e} ${e === 1 ? 'anno' : 'anni'}`);
+// 7/12/2026: l'età resta com'è, anche oltre i 90 anni
+const testoEta = (e) => (e == null ? '' : IN_INGLESE ? `${e} ${e === 1 ? 'year' : 'years'}` : `${e} ${e === 1 ? 'anno' : 'anni'}`);
 // data «mag 2003» degli esami: in inglese il mese in inglese (5/12/2026)
 const MESI_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dataInLingua = (d) => { if (!IN_INGLESE || !d) return d; const m = /^([a-z]{3}) (\d{4})$/.exec(d); const i = m ? MESI_IT.indexOf(m[1]) : -1; return i >= 0 ? `${MESI_EN[i]} ${m[2]}` : d; };
@@ -5539,6 +5539,8 @@ function pannelloNoduli() {
   if ($('#nod-avvia')) $('#nod-avvia').onclick = () => { analizzaNoduliClient(P().sIdx); pannelloNoduli(); };
   $('#nod-chiudi').onclick = () => { box.hidden = true; };
   $('#nod-occhio').onclick = () => { NOD.nascosti = !NOD.nascosti; aggiornaBottoneNoduli(); pannelloNoduli(); disegna(); };
+  // marcatura AI Act art. 50.2 (il titolo «Noduli polmonari (IA)» è l'etichetta visibile)
+  for (const [a, v] of [['generated', 'true'], ['model', CLIENT ? 'MONAI RetinaNet' : 'TotalSegmentator, MONAI'], ['kind', 'rilevamento'], ['date', new Date().toISOString()], ['schema', 'radio-quiz/ai-marking/1']]) box.setAttribute('data-ai-' + a, v);
   legaTrascinaPannello(box);
 }
 // ---- atlante dell'encefalo sopra le immagini (come i visualizzatori di neuroradiologia): giri e strutture, lobi,
@@ -6816,6 +6818,7 @@ $('#btn-conferma').addEventListener('click', async () => {
       ${r.esitoClinico ? `<div class="esito-clinico"><h3>Esito: ${esc({ istologia: 'istologia', 'follow-up': 'follow-up', intervento: 'intervento', altro: 'com\'è andata' }[r.esitoClinico.tipo] || 'com\'è andata')}</h3><p>${esc(r.esitoClinico.testo).replace(/\n/g, '<br>')}</p></div>` : ''}
       ${r.screening?.secondo ? `<div class="secondo-livello"><h3>Secondo livello</h3><p>Questa donna è stata richiamata: al secondo livello ci sono la sua tomosintesi e la RM con mezzo di contrasto, poi le decisioni su ecografia mirata e biopsia, con l'esito reale.</p><p><a class="btn primary" href="#/caso/${esc(r.screening.secondo)}">Vai al secondo livello →</a></p></div>` : ''}
       ${r.screening?.livello === 2 && r.screening.primo ? `<p><a href="#/caso/${esc(r.screening.primo)}">← Rivedi la mammografia di primo livello</a> · <a href="#/screening">Screening</a></p>` : ''}
+      ${htmlRiferimenti(r.riferimenti)}
       ${r.lezione ? `<div class="lezione"><h3>Lezione da un errore reale</h3><p>${esc(r.lezione)}</p></div>` : ''}
       ${r.regola ? `<div class="regola"><h3>Regola da ricordare</h3><p>${esc(r.regola)}</p></div>` : ''}
       ${htmlRassegna(r.rassegna)}
@@ -7184,9 +7187,9 @@ function htmlCorrezione(j, nota) {
 // correzione con il modello open source nel browser (refertolocale.js): si avvia solo con un clic, perché la prima volta
 // scarica il modello; il referto e il caso di riferimento restano nel computer di chi la usa
 async function offriCorrezioneLocale(testo) {
-  const RL = await modRL();
+  const RL = await modRL(), MI = await import('./marchio-ia.js');   // MI: marcatura AI Act art. 50.2
   const box = $('#q-referto-ia'); if (!box) return;
-  box.hidden = false; box.className = 'referto-ia';
+  box.hidden = false; box.className = 'referto-ia'; MI.smarca(box);
   if (!RL.disponibile()) { box.innerHTML = '<h3>Correzione del referto con IA nel browser</h3><p class="muted small">Il tuo browser non ha WebGPU: prova con Chrome o Edge recenti su un computer (su Safari va attivato WebGPU).</p>'; return; }
   const gia = await RL.giaScaricato();
   let spazio = '';
@@ -7214,6 +7217,7 @@ async function offriCorrezioneLocale(testo) {
         box.innerHTML = `<h3>Correzione del referto con IA nel browser <span class="ria-voto ${j.voto >= 7 ? 'ok' : j.voto >= 5 ? 'medio' : 'ko'}">${String(j.voto).replace('.', ',')}/10</span></h3>`
           + (j.notaVoto ? `<p class="small muted">${esc(j.notaVoto)}</p>` : '') + htmlCorrezione(j, `Qwen3-4B nel tuo browser, ${Math.round((Date.now() - t0) / 1000)} s. Modello piccolo e sperimentale: giudizio indicativo, che non cambia il punteggio del caso; controlla le liste con la discussione.`);
       }
+      MI.marca(box, 'Qwen3-4B', 'testo');   // etichetta visibile, attributi data-ai-*, riga «Generato dall'IA» copiando
     } catch (e) { st.textContent = /quota|cache\.add/i.test(e.message) ? 'Il browser non è riuscito a salvare il modello: di solito manca spazio sul disco. Servono alcuni GB liberi (il modello occupa circa 2,3 GB e il browser lascia sempre un margine libero). Libera spazio e riprova: la parte già scaricata non va persa.' : /fetch/i.test(e.message) ? 'Download non riuscito: controlla la connessione e riprova.' : 'Non riuscita: ' + e.message; ev.target.disabled = false; }
   };
 }
@@ -7337,6 +7341,7 @@ $('#ed-sez-modello').addEventListener('change', (e) => {
 $('#ed-sez-aggiungi').addEventListener('click', () => rigaSezione());
 async function apriEditor(id) {
   edCaso = await getJSON(`/api/casi/${id}/completo`);
+  setTimeout(avvisoDatiPersonali, 0);
   $('#ed-id').textContent = id;
   const visibileOra = edCaso.visibile !== false;
   $('#ed-visibile').checked = visibileOra;
@@ -7430,13 +7435,43 @@ $('#ed-salva').addEventListener('click', async () => {
     serie_nascoste: [...qsAll('#ed-serie-lista input')].filter((c) => !c.checked).map((c) => +c.dataset.i),
     disposizione: [...qsAll('.ed-disp')].map((s) => s.value).filter((v) => v !== '').map(Number) };
   try {
-    await getJSON(`/api/casi/${edCaso.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dati) });
+    const r = await getJSON(`/api/casi/${edCaso.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dati) });
     edCaso = dati; $('#ed-avviso').hidden = visibile;
+    // 7/12: il server ha tolto dati personali dai testi → l'editor si ricarica con il testo pulito
+    if (r?.datiPersonali) { await apriEditor(edCaso.id); $('#ed-msg').textContent = `Salvato ✓ — tolti dati personali: ${r.datiPersonali.riassunto}. Controlla il testo.`; return; }
     $('#ed-msg').textContent = (visibile ? 'Salvato ✓ — visibile agli studenti' : 'Salvato come bozza ✓')
       + (dati.localizza && !dati.vista?.segno && !dati.zona_vetrino?.domanda ? ' · Attenzione: per la domanda sulla figura manca il segno del reperto (apri il caso, disegna una ROI sul reperto e usa «Imposta la vista del reperto»).' : '');
   } catch (e) { if (!(e instanceof NonAutorizzato)) $('#ed-msg').textContent = 'Errore: ' + e.message; }
 });
 
+// 7/12: linee guida nazionali e internazionali e letteratura del caso, dopo la risposta (DOI → doi.org)
+function htmlRiferimenti(l) {
+  if (!Array.isArray(l) || !l.length) return '';
+  const gruppi = [['n', 'Linee guida nazionali'], ['i', 'Linee guida e raccomandazioni internazionali'], ['l', 'Letteratura scientifica']];
+  const voce = (x) => `<li>${esc(x.testo)}${x.doi ? ` <a href="https://doi.org/${encodeURI(x.doi)}" target="_blank" rel="noopener">doi:${esc(x.doi)}</a>` : x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(new URL(x.url).hostname.replace(/^www\./, ''))} ↗</a>` : ''}</li>`;
+  return `<details class="riferimenti-caso" open><summary><h3>📚 Linee guida e bibliografia</h3></summary>${gruppi.filter(([t]) => l.some((x) => x.tipo === t))
+    .map(([t, nome]) => `<h4>${nome}</h4><ol>${l.filter((x) => x.tipo === t).map(voce).join('')}</ol>`).join('')}</details>`;
+}
+// 7/12: dati che identificano il paziente nei testi dell'editor (dati-personali.js, le stesse regole del server):
+// avviso mentre si scrive, solo in forma riassunta; al salvataggio il server li sostituisce con [nome], [data]…
+let tDatiPers = 0;
+function avvisoDatiPersonali() {
+  clearTimeout(tDatiPers);
+  tDatiPers = setTimeout(async () => {
+    const box = $('#ed-dati-personali'); if (!box) return;
+    if (edCaso?.fonte?.archivio || edCaso?.fonte?.collezione) { box.hidden = true; return; }   // dataset pubblico: resta com'è
+    try {
+      const m = await modDP();
+      const voci = [...qsAll('#vista-editor textarea, #vista-editor input[type="text"], #vista-editor input:not([type])')].flatMap((el) => {
+        const campo = (el.id || el.className || 'testo').replace(/^ed-/, '').replace(/-/g, ' ');
+        return m.trova(el.value, el.id === 'ed-nota-docente' ? { escludi: ['data'] } : {}).map((x) => ({ campo, tipo: x.tipo }));
+      });
+      box.hidden = !voci.length;
+      box.textContent = voci.length ? `⚠ Possibili dati del paziente: ${m.riassunto(voci)}. Al salvataggio saranno sostituiti con [nome], [data], [struttura]…` : '';
+    } catch { box.hidden = true; }
+  }, 400);
+}
+$('#vista-editor').addEventListener('input', avvisoDatiPersonali);
 // ---------------------------------------------------------------- navigazione
 // intestazione «a riquadro» delle pagine (titolo, descrizione e pulsanti): costruita una volta sola dalla struttura esistente
 const ICONE_PAGINE = { tenant: null, analisi: ['📊', 'Risultati dei tuoi studenti: casi, persone, errori più frequenti, referti ed esami.'], classi: ['🗂', ''], percorsi: ['🧭', ''], revisione: ['✅', ''],
@@ -9847,6 +9882,8 @@ $('#gc-ia').addEventListener('change', async (e) => {
   } catch (err) { e.target.checked = !on; $('#gc-msg').textContent = 'Impostazione non salvata: ' + err.message; }
 });
 // misure automatiche dalla segmentazione IA, con i valori di riferimento più usati (stime da verificare)
+// marcatura dei risultati dell'IA (AI Act art. 50.2): stessi attributi di marchio-ia.js, per i riquadri scritti qui
+const ATTR_IA = (modello, tipo) => `data-ai-generated="true" data-ai-model="${modello}" data-ai-kind="${tipo}" data-ai-date="${new Date().toISOString()}" data-ai-schema="radio-quiz/ai-marking/1"`;
 function htmlMisureIA(m) {
   if (!m) return 'Misure non disponibili';
   const cm3 = (x) => `${Math.round(x)} cm³`, cm = (x) => `${x.toFixed(1).replace('.', ',')} cm`, t = (o) => (o?.bordo ? ' <span class="muted">(non tutto nel volume)</span>' : '');
@@ -9871,7 +9908,7 @@ function htmlMisureIA(m) {
   if (m.pancreas) righe.push(`<b>Pancreas</b>: ${cm3(m.pancreas.volume)}`);
   V.misureIA = m;
   const bott = (AUTORE || DOCENTE) && m.fegato?.hu != null ? ' <button type="button" class="ghost piccolo" id="ia-steatosi" title="Apre la scheda Steatosi con le densità misurate: controllale e salvale come risposta del caso">→ scheda Steatosi</button>' : '';
-  return `<b>Misure automatiche (IA)</b> — stime da verificare con il righello e la ROI:<br>${righe.join('<br>') || 'nessuna struttura misurabile in questa serie'}${bott}${htmlAnalisiIA(m.analisi)}`;
+  return `<span ${ATTR_IA('TotalSegmentator, MONAI', 'stima')}><b>Misure automatiche (IA)</b> — stime da verificare con il righello e la ROI:<br>${righe.join('<br>') || 'nessuna struttura misurabile in questa serie'}${bott}${htmlAnalisiIA(m.analisi)}</span>`;
 }
 // gli studenti vedono i reperti trovati dall'IA solo dopo aver risposto (sono la risposta al quesito)
 const repertiIAConsentiti = () => AUTORE || DOCENTE || $('#btn-conferma')?.dataset.stato === 'fatto';

@@ -198,5 +198,32 @@
    "spiegazione": "Le lesioni epatiche ipovascolari differiscono dal fegato di 15-30 HU: con più rumore le più piccole non si separano dal fondo. L'ottimizzazione (ALARA) significa la dose più bassa che risponde al quesito, non la più bassa possibile. Le ricostruzioni iterative aiutano solo se validate per quel compito.",
    "regola": "Basso contrasto richiede dose adeguata."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Tumori del colon e del retto (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "n",
+   "testo": "D.Lgs. 31 luglio 2020, n. 101 (radioprotezione; art. 161: informazione sulla dose nel referto).",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2020-07-31;101"
+  },
+  {
+   "tipo": "i",
+   "testo": "Cervantes A, et al. Metastatic colorectal cancer: ESMO clinical practice guideline for diagnosis, treatment and follow-up. Ann Oncol 2023;34:10-32.",
+   "doi": "10.1016/j.annonc.2022.10.003"
+  },
+  {
+   "tipo": "l",
+   "testo": "Eisenhauer EA, et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). Eur J Cancer 2009;45:228-247.",
+   "doi": "10.1016/j.ejca.2008.10.026"
+  },
+  {
+   "tipo": "l",
+   "testo": "McCollough CH, et al. Low-dose CT for the detection and classification of metastatic liver lesions: results of the 2016 Low Dose CT Grand Challenge. Med Phys 2017;44:e339-e352.",
+   "doi": "10.1002/mp.12345"
+  }
+ ]
 }

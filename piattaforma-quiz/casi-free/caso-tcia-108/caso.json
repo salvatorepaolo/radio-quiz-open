@@ -204,5 +204,32 @@
    "spiegazione": "Il T2* si misura dal decadimento del segnale con il TE in una sequenza gradient-echo multi-eco: il ferro accorcia il T2*. Il setto interventricolare evita gli artefatti da suscettibilità di vene e polmone. I valori soglia (per esempio < 20 ms cuore) valgono a 1,5 T; i controlli vanno fatti con lo stesso protocollo.",
    "regola": "T2*: multi-eco, setto, 1,5 T, stesso protocollo."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Thalassaemia International Federation. Guidelines for the management of transfusion dependent β-thalassaemia (4ª ed., 2021).",
+   "url": "https://thalassaemia.org.cy/publications/tif-publications/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Pennell DJ, et al. Cardiovascular function and treatment in β-thalassemia major: a consensus statement from the American Heart Association. Circulation 2013;128:281-308.",
+   "doi": "10.1161/CIR.0b013e31829b2be6"
+  },
+  {
+   "tipo": "i",
+   "testo": "Schulz-Menger J, et al. Standardized image interpretation and post-processing in cardiovascular magnetic resonance – 2020 update. J Cardiovasc Magn Reson 2020;22:19.",
+   "doi": "10.1186/s12968-020-00610-6"
+  },
+  {
+   "tipo": "l",
+   "testo": "Anderson LJ, et al. Cardiovascular T2-star (T2*) magnetic resonance for the early diagnosis of myocardial iron overload. Eur Heart J 2001;22:2171-2179.",
+   "doi": "10.1053/euhj.2001.2822"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wood JC, et al. MRI R2 and R2* mapping accurately estimates hepatic iron concentration in transfusion-dependent thalassemia and sickle cell disease patients. Blood 2005;106:1460-1465.",
+   "doi": "10.1182/blood-2004-10-3982"
+  }
+ ]
 }

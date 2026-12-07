@@ -144,5 +144,27 @@
   ],
   "motivo": "Malattia nota e già in cura; nessun segno di compressione midollare o di crollo: basta il referto. Un crollo con frammento nel canale o un deficit neurologico richiederebbero una chiamata urgente."
  },
- "nota_docente": "Caso creato da Claude il 25/10/2026 da Spinal-Multiple-Myeloma-SEG (IDC, CC BY 4.0), paziente Myel_008, studio 2014-07. Serie: TC convenzionale e Calcium Suppression 50 Index, entrambe mediate a 4 strati (0,6 → 2,4 mm) con strumenti_claude/vm/media_strati.py, poi anonimizza.py. Lesioni dalla SEG della collezione (strumenti_claude/vm/seg_lesioni.py, indici nella serie pubblicata): T8 20,2 mL (img 109), L1 17,7 mL (img 171), T11 16,7 mL (img 146), T12 16,1 mL (img 158), T9 12,3 mL (img 124), T10 5,9 mL (img 133); 26 piccole lesioni < 1 mL da C2 a L3. Densità misurate da Claude (ROI 1 cm al centro del corpo): convenzionale T9 22, T11 33, T12 25, L1 43 HU, T8 192 HU (disomogenea); vertebre sane circa 130-290 HU. Soppressione del calcio: lesioni 5-20 HU, sane da -37 a -132 HU. Non verificati: muro posteriore e canale su tutti i livelli (a vista integri nelle immagini 109-171), presenza di masse paravertebrali. Clinica dalla tabella TSV della collezione (_tcia_grezzi/clinici/myel/). [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste le immagini 109-190 in assiale (finestra osso) e la sagittale, TC convenzionale e mappa a soppressione del calcio; rimisurate le densità al centro dei corpi (T9 24, T10 35, T11 34, T12 23, L1 45 HU; mappa senza calcio 4-21 HU; L2 sana 184 / -34 HU; T8 al centro 234 / -84 HU, disomogeneo). Corticale e muri posteriori integri a vista, nessun crollo. Corretto: la sostituzione della spongiosa a 20-45 HU riguarda T9-L1, non T8 (opzione 1 e spiegazione)."
+ "nota_docente": "Caso creato da Claude il 25/10/2026 da Spinal-Multiple-Myeloma-SEG (IDC, CC BY 4.0), paziente Myel_008, studio 2014-07. Serie: TC convenzionale e Calcium Suppression 50 Index, entrambe mediate a 4 strati (0,6 → 2,4 mm) con strumenti_claude/vm/media_strati.py, poi anonimizza.py. Lesioni dalla SEG della collezione (strumenti_claude/vm/seg_lesioni.py, indici nella serie pubblicata): T8 20,2 mL (img 109), L1 17,7 mL (img 171), T11 16,7 mL (img 146), T12 16,1 mL (img 158), T9 12,3 mL (img 124), T10 5,9 mL (img 133); 26 piccole lesioni < 1 mL da C2 a L3. Densità misurate da Claude (ROI 1 cm al centro del corpo): convenzionale T9 22, T11 33, T12 25, L1 43 HU, T8 192 HU (disomogenea); vertebre sane circa 130-290 HU. Soppressione del calcio: lesioni 5-20 HU, sane da -37 a -132 HU. Non verificati: muro posteriore e canale su tutti i livelli (a vista integri nelle immagini 109-171), presenza di masse paravertebrali. Clinica dalla tabella TSV della collezione (_tcia_grezzi/clinici/myel/). [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste le immagini 109-190 in assiale (finestra osso) e la sagittale, TC convenzionale e mappa a soppressione del calcio; rimisurate le densità al centro dei corpi (T9 24, T10 35, T11 34, T12 23, L1 45 HU; mappa senza calcio 4-21 HU; L2 sana 184 / -34 HU; T8 al centro 234 / -84 HU, disomogeneo). Corticale e muri posteriori integri a vista, nessun crollo. Corretto: la sostituzione della spongiosa a 20-45 HU riguarda T9-L1, non T8 (opzione 1 e spiegazione).",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Rajkumar SV, et al. International Myeloma Working Group updated criteria for the diagnosis of multiple myeloma. Lancet Oncol 2014;15:e538-e548.",
+   "doi": "10.1016/S1470-2045(14)70442-5"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hillengass J, et al. International Myeloma Working Group consensus recommendations on imaging in monoclonal plasma cell disorders. Lancet Oncol 2019;20:e302-e312.",
+   "doi": "10.1016/S1470-2045(19)30309-2"
+  },
+  {
+   "tipo": "i",
+   "testo": "Coleman R, et al. Bone health in cancer: ESMO clinical practice guidelines. Ann Oncol 2020;31:1650-1663.",
+   "doi": "10.1016/j.annonc.2020.07.019"
+  },
+  {
+   "tipo": "l",
+   "testo": "Messiou C, et al. Guidelines for acquisition, interpretation, and reporting of whole-body MRI in myeloma: Myeloma Response Assessment and Diagnosis System (MY-RADS). Radiology 2019;291:5-13.",
+   "doi": "10.1148/radiol.2019181949"
+  }
+ ]
 }

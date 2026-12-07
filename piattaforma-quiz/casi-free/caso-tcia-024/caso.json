@@ -111,5 +111,22 @@
   "panY": 0,
   "nota": "Ispessimento dell'antro"
  },
- "nota_docente": "Caso importato da TCIA il 15/10/2026 (bozza). Reperti letti da Claude sulle immagini: da confermare.\nIspessimento antro-pilorico alle fette ~62-72; conglomerato linfonodale alle fette ~80-84 (potrebbe essere confuso con la testa del pancreas o il duodeno: da confermare); piccoli linfonodi mesenterici alla fetta ~95. La sede delle metastasi (M1) non è nota e non è stata identificata con certezza: per questo le opzioni non chiedono la M. Stomaco pieno di mezzo di contrasto orale positivo: valutazione della parete limitata.\n[ricontrollato il 15/10: ispessimento antro-pilorico confermato (fette 62-70); la formazione alle fette 78-84 è distinta dal pancreas ma la natura linfonodale resta una lettura, non confermata dai dati]\n[controllato e pubblicato il 18/10/2026 su richiesta dell'amministratore («controlla i casi e valida quelli buoni»): ispessimento antro-pilorico confermato (62-70); la formazione di 3 cm davanti ai vasi mesenterici (78-84) è scritta come «compatibile con» conglomerato linfonodale, sostenuto dall'N3 patologico del registro]"
+ "nota_docente": "Caso importato da TCIA il 15/10/2026 (bozza). Reperti letti da Claude sulle immagini: da confermare.\nIspessimento antro-pilorico alle fette ~62-72; conglomerato linfonodale alle fette ~80-84 (potrebbe essere confuso con la testa del pancreas o il duodeno: da confermare); piccoli linfonodi mesenterici alla fetta ~95. La sede delle metastasi (M1) non è nota e non è stata identificata con certezza: per questo le opzioni non chiedono la M. Stomaco pieno di mezzo di contrasto orale positivo: valutazione della parete limitata.\n[ricontrollato il 15/10: ispessimento antro-pilorico confermato (fette 62-70); la formazione alle fette 78-84 è distinta dal pancreas ma la natura linfonodale resta una lettura, non confermata dai dati]\n[controllato e pubblicato il 18/10/2026 su richiesta dell'amministratore («controlla i casi e valida quelli buoni»): ispessimento antro-pilorico confermato (62-70); la formazione di 3 cm davanti ai vasi mesenterici (78-84) è scritta come «compatibile con» conglomerato linfonodale, sostenuto dall'N3 patologico del registro]",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma dello stomaco e della giunzione esofago-gastrica (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Lordick F, et al. Gastric cancer: ESMO clinical practice guideline for diagnosis, treatment and follow-up. Ann Oncol 2022;33:1005-1020.",
+   "doi": "10.1016/j.annonc.2022.07.004"
+  },
+  {
+   "tipo": "i",
+   "testo": "Nagtegaal ID, et al. The 2019 WHO classification of tumours of the digestive system. Histopathology 2020;76:182-188.",
+   "doi": "10.1111/his.13975"
+  }
+ ]
 }

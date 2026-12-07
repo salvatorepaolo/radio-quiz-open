@@ -3,6 +3,7 @@
 // con atlante di confronto. I calcoli sono in clinici-calcoli.js (provati in node); qui l'interfaccia.
 // Si carica solo quando serve (app.js, caricaClinici), con i nomi di app.js letti come A.nome (ponte PONTE_CL).
 import * as C from './clinici-calcoli.js';
+import * as MI from './marchio-ia.js';   // marcatura dei risultati dell'IA (AI Act art. 50.2)
 let A = null;
 export const collega = (p) => { A = p; };
 const CL = { spessore: 12, perf: null, anca: { modo: 'ai', punti: [], chiave: null, mesi: null, settimane: null }, curve: null, eta: null };
@@ -182,8 +183,8 @@ function pannelloPerfusione() {
     ${requisitiPerf(P_)}
     ${P_.iaDisp ? `<div class="clin-scelte" role="group" aria-label="Metodo"><button class="${r.ia ? '' : 'on'}" data-metodo="classico" title="Deconvoluzione con la curva arteriosa (AIF) scelta automaticamente">Deconvoluzione</button><button class="${r.ia ? 'on' : ''}" data-metodo="ia" title="Rete neurale addestrata sulle mappe di riferimento del dataset UniToBrain: non sceglie AIF e VOF">🤖 Rete neurale</button></div>` : ''}
     <div class="clin-scelte">${Object.entries(NOMI_MAPPE).filter(([k]) => k === 'sintesi' || r.mappe[0]?.[k]).map(([k, [n]]) => `<button class="${k === P_.mappa ? 'on' : ''}" data-mappa="${k}">${r.ia && k === 'tmax' ? 'Delay' : n}</button>`).join('')}</div>
-    <table class="tab small"><tr><th>Core</th><td><b>${v1(v.core, 0)} mL</b></td><th>${r.ia ? 'Delay ≥ 3 s' : 'Tmax &gt; 6 s'}</th><td><b>${v1(v.ipoperfusione, 0)} mL</b></td></tr>
-      <tr><th>Mismatch</th><td>${v1(v.mismatch, 0)} mL</td><th>Rapporto</th><td>${Number.isFinite(v.rapporto) ? v1(v.rapporto, 1) : '—'}</td></tr></table>
+    <div ${r.ia ? MI.attributi('U-Net (UniToBrain)', 'mappa') : ''}>${r.ia ? MI.etichetta('U-Net (UniToBrain)') : ''}<table class="tab small"><tr><th>Core</th><td><b>${v1(v.core, 0)} mL</b></td><th>${r.ia ? 'Delay ≥ 3 s' : 'Tmax &gt; 6 s'}</th><td><b>${v1(v.ipoperfusione, 0)} mL</b></td></tr>
+      <tr><th>Mismatch</th><td>${v1(v.mismatch, 0)} mL</td><th>Rapporto</th><td>${Number.isFinite(v.rapporto) ? v1(v.rapporto, 1) : '—'}</td></tr></table></div>
     <p class="small">${target ? 'Profilo con <b>mismatch</b> nei criteri di tipo DEFUSE 3 (core &lt; 70 mL, rapporto ≥ 1,8, mismatch ≥ 15 mL).' : 'Profilo <b>senza mismatch</b> nei criteri di tipo DEFUSE 3 (core &lt; 70 mL, rapporto ≥ 1,8, mismatch ≥ 15 mL), oppure perfusione normale.'}</p>
     <p class="small muted">${r.ia ? `Soglie per il delay time (Lin et al. 2016): ipoperfusione = delay ≥ 3 s, core = CBF ≤ 30% del tessuto sano dentro il delay ≥ 3 s. CBF del tessuto sano (mediana dove delay &lt; 2 s): ${v1(r.cbfSano, 0)} mL/100 g/min.` : `CBF del tessuto sano (mediana dove Tmax &lt; 4 s): ${v1(r.cbfSano, 0)} mL/100 g/min.`}</p>
     ${r.ia ? `<p class="small muted">Mappe stimate da una rete neurale (U-Net) addestrata da radio-quiz sulle mappe di riferimento del dataset UniToBrain (Perlo et al. 2022, CC BY 4.0), con il metodo di Gava et al. 2023: dalle curve di ogni pixel, senza scegliere AIF e VOF. Errore medio sui pazienti di validazione: ${A.esc(errIA(r.info))}. Funziona al meglio su acquisizioni simili a quelle di addestramento (TC dell'encefalo, 89 tempi in circa 45 s); su altri protocolli i tempi sono interpolati. Strumento didattico: non per decisioni cliniche.</p>` : `<details><summary class="small">Curve arteriosa (AIF) e venosa (VOF)</summary>${curvaSvg([{ nome: 'AIF', colore: '#ff5a5a', punti: aif }, ...(vof ? [{ nome: 'VOF', colore: '#4da3ff', punti: vof }] : [])])}
@@ -197,7 +198,7 @@ function pannelloPerfusione() {
   box().querySelectorAll('[data-mappa]').forEach((b) => b.addEventListener('click', async () => { P_.mappa = b.dataset.mappa; await mostraMappaPerf(); pannelloPerfusione(); }));
   A.$('#clin-perf-vasi')?.addEventListener('change', (e) => { P_.mostraVasi = e.target.checked; A.disegna(); });
   box().querySelectorAll('[data-metodo]').forEach((b) => b.addEventListener('click', () => metodoPerfusione(b.dataset.metodo)));
-  A.$('#clin-perf-ref').addEventListener('click', () => { A.inserisciNelReferto(testoPerfusione()); A.avvisoBreve('Perfusione copiata nel referto'); });
+  A.$('#clin-perf-ref').addEventListener('click', () => { A.inserisciNelReferto(CL.perf.r.ia ? MI.testoIA(testoPerfusione(), 'U-Net (UniToBrain)') : testoPerfusione()); A.avvisoBreve('Perfusione copiata nel referto'); });
 }
 // 6/12/2026: deconvoluzione classica o rete neurale (UniToBrain); le mappe della rete si calcolano una volta e si tengono
 const errIA = (I) => { const e = I?.errore_validazione; return e ? `CBF ${v1(e[0], 1)} mL/100 g/min, CBV ${v1(e[1], 2)} mL/100 g, delay ${v1(e[2], 2)} s` : 'non disponibile'; };
@@ -234,6 +235,8 @@ function disegnaPerfusione(k, g, img) {
   // legenda
   const [nome, un] = nomeMappa(mp.tipo), R = g.R, x0 = R.x + R.w - 34, y0 = R.y + 84, h = Math.min(160, R.h - 80);
   A.ctx.save(); A.ctx.font = '11px system-ui, sans-serif';
+  // mappe calcolate dalla rete neurale: immagini generate dall'IA, scritto sull'immagine (AI Act art. 50.2)
+  if (CL.perf.r.ia) A.testoContorno(MI.inglese() ? 'AI-generated map (U-Net)' : 'Mappa generata dall\'IA (U-Net)', R.x + R.w - 170, y0 - 18, '#ffd166');
   if (mp.tipo === 'sintesi') {
     A.testoContorno('■ core', R.x + R.w - 170, y0, '#ff5050'); A.testoContorno(CL.perf.r.ia ? '■ penombra (delay ≥ 3 s)' : '■ penombra (Tmax > 6 s)', R.x + R.w - 170, y0 + 16, '#40d65a');
   } else {
@@ -449,7 +452,7 @@ export const METODO_ETA = 'confronto visivo con un atlante di radiografie del po
 async function stimaAutomatica(E) {
   const el = A.$('#clin-eta-ia-ris'), p = A.P(), img = p?.img;
   if (!img?.pix) { el.textContent = 'Apri nel riquadro attivo la radiografia della mano.'; return; }
-  el.textContent = 'Calcolo in corso nel browser (l\'immagine non esce dal computer)…';
+  MI.smarca(el); el.textContent = 'Calcolo in corso nel browser (l\'immagine non esce dal computer)…';
   try {
     const M = await import('./eta-ossea-ia.js'), info = await M.infoModello();
     const mesi = await M.stimaIA(img, p.wc, p.ww, E.sesso === 'M', !!A.V.inverti), anni = mesi / 12;
@@ -460,7 +463,8 @@ async function stimaAutomatica(E) {
       <p class="clin-metodo"><b>Metodo:</b> ${A.esc(metodo)}. <b>Vale solo per la radiografia della mano intera (con il polso) in proiezione PA, come quelle dell'addestramento: su un polso da solo, una proiezione laterale o due mani nella stessa immagine il risultato non è affidabile.</b> Il sesso conta (${E.sesso === 'M' ? 'maschio' : 'femmina'}: cambialo sopra se è sbagliato). Licenza non commerciale: solo uso didattico.</p>
       <ol class="muted">${M.BIBLIO_IA.map(([x, d]) => `<li>${A.esc(x)} <a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${d}</a></li>`).join('')}</ol>
       <button id="clin-eta-ia-ref" class="piccolo">Copia nel referto</button>`;
-    A.$('#clin-eta-ia-ref').addEventListener('click', () => { A.inserisciNelReferto(t); A.avvisoBreve('Età ossea copiata nel referto'); });
+    MI.marca(el, 'Deeplasia (RSNA)', 'stima');
+    A.$('#clin-eta-ia-ref').addEventListener('click', () => { A.inserisciNelReferto(MI.testoIA(t, 'Deeplasia (RSNA)')); A.avvisoBreve('Età ossea copiata nel referto'); });
   } catch (e) { console.error(e); el.textContent = 'Stima automatica non disponibile: ' + e.message; }
 }
 export async function apriEtaOssea() {

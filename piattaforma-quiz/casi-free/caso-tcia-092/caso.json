@@ -188,5 +188,57 @@
    "spiegazione": "I noduli subsolidi hanno meno contrasto con il polmone di quelli solidi, e la loro gestione dipende dalla misura della componente solida. Una dose troppo bassa basta per vederli ma non per misurarli. Nei controlli conta la ripetibilità: stesso protocollo, strato e filtro.",
    "regola": "Si vede ≠ si misura."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie del polmone (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "n",
+   "testo": "D.Lgs. 31 luglio 2020, n. 101 (radioprotezione; art. 161: informazione sulla dose nel referto).",
+   "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2020-07-31;101"
+  },
+  {
+   "tipo": "i",
+   "testo": "MacMahon H, et al. Guidelines for management of incidental pulmonary nodules detected on CT images: from the Fleischner Society 2017. Radiology 2017;284:228-243.",
+   "doi": "10.1148/radiol.2017161659"
+  },
+  {
+   "tipo": "i",
+   "testo": "Bankier AA, et al. Recommendations for measuring pulmonary nodules at CT: a statement from the Fleischner Society. Radiology 2017;285:584-600.",
+   "doi": "10.1148/radiol.2017162894"
+  },
+  {
+   "tipo": "i",
+   "testo": "Callister MEJ, et al. British Thoracic Society guidelines for the investigation and management of pulmonary nodules. Thorax 2015;70 Suppl 2:ii1-ii54.",
+   "doi": "10.1136/thoraxjnl-2015-207168"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. Lung-RADS v2022 – Lung CT Screening Reporting and Data System.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/Lung-RADS"
+  },
+  {
+   "tipo": "l",
+   "testo": "National Lung Screening Trial Research Team. Reduced lung-cancer mortality with low-dose computed tomographic screening. N Engl J Med 2011;365:395-409.",
+   "doi": "10.1056/NEJMoa1102873"
+  },
+  {
+   "tipo": "l",
+   "testo": "de Koning HJ, et al. Reduced lung-cancer mortality with volume CT screening in a randomized trial (NELSON). N Engl J Med 2020;382:503-513.",
+   "doi": "10.1056/NEJMoa1911793"
+  },
+  {
+   "tipo": "l",
+   "testo": "Armato SG 3rd, et al. The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): a completed reference database of lung nodules on CT scans. Med Phys 2011;38:915-931.",
+   "doi": "10.1118/1.3528204"
+  },
+  {
+   "tipo": "l",
+   "testo": "McCollough CH, et al. Low-dose CT for the detection and classification of metastatic liver lesions: results of the 2016 Low Dose CT Grand Challenge. Med Phys 2017;44:e339-e352.",
+   "doi": "10.1002/mp.12345"
+  }
+ ]
 }

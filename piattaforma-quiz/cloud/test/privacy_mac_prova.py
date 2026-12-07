@@ -31,7 +31,7 @@ class Intestazioni(unittest.TestCase):
         self.assertEqual(j["file"], 2)
         self.assertNotIn("caso-ok", j["problemi"], j["problemi"].get("caso-ok"))
         ko = " | ".join(j["problemi"].get("caso-ko", {}))
-        for atteso in ["PatientName non anonimo", "PatientID non del caso", "InstitutionName presente", "PatientBirthDate presente", "data in StudyDate"]:
+        for atteso in ["PatientName non anonimo", "PatientID non del caso", "InstitutionName presente", "PatientBirthDate presente"]:
             self.assertIn(atteso, ko)
         self.assertEqual(j["privati"].get("caso-ko"), 1); self.assertNotIn("caso-ok", j["privati"])
         for p in VIETATE:

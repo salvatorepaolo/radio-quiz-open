@@ -100,5 +100,22 @@
   "panY": 0,
   "nota": "Massa iperintensa in T2"
  },
- "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificato sulle immagini (T1 e T2 FS assiali): massa antero-mediale della coscia sinistra, anteriore ai vasi femorali, iperintensa omogenea in T2 FS e ipo-isointensa in T1 senza grasso macroscopico; misure ricontrollate (circa 5 × 6 cm assiali, circa 10-11 cm cranio-caudali), compatibili con il testo. Nessuna correzione.\nCaso importato da TCIA il 13/10/2026 (bozza). Reperti letti da Claude sulle immagini: da confermare.\nMassa alle fette 6-24 della T2 FS (passo 6 mm, circa 11 cm cranio-caudali; asse trasversale circa 6 × 4,7 cm, misura automatica a soglia). Non ci sono sequenze con contrasto nella collezione: il carattere solido si deduce dall'istologia. Lato sinistro come da dati clinici.\n[verifica del 13/10 sera: sede e segnale ricontrollati: massa tra vasto mediale e adduttori, subito anteriore ai vasi femorali superficiali; confermato]\n[pubblicato il 16/10/2026 su richiesta dell'amministratore («togli la bozza dove siamo sicuri»), dopo la revisione di Claude: restano i dubbi scritti sopra]"
+ "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificato sulle immagini (T1 e T2 FS assiali): massa antero-mediale della coscia sinistra, anteriore ai vasi femorali, iperintensa omogenea in T2 FS e ipo-isointensa in T1 senza grasso macroscopico; misure ricontrollate (circa 5 × 6 cm assiali, circa 10-11 cm cranio-caudali), compatibili con il testo. Nessuna correzione.\nCaso importato da TCIA il 13/10/2026 (bozza). Reperti letti da Claude sulle immagini: da confermare.\nMassa alle fette 6-24 della T2 FS (passo 6 mm, circa 11 cm cranio-caudali; asse trasversale circa 6 × 4,7 cm, misura automatica a soglia). Non ci sono sequenze con contrasto nella collezione: il carattere solido si deduce dall'istologia. Lato sinistro come da dati clinici.\n[verifica del 13/10 sera: sede e segnale ricontrollati: massa tra vasto mediale e adduttori, subito anteriore ai vasi femorali superficiali; confermato]\n[pubblicato il 16/10/2026 su richiesta dell'amministratore («togli la bozza dove siamo sicuri»), dopo la revisione di Claude: restano i dubbi scritti sopra]",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Sarcomi dei tessuti molli e GIST (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Gronchi A, et al. Soft tissue and visceral sarcomas: ESMO-EURACAN-GENTURIS clinical practice guidelines for diagnosis, treatment and follow-up. Ann Oncol 2021;32:1348-1365.",
+   "doi": "10.1016/j.annonc.2021.07.006"
+  },
+  {
+   "tipo": "i",
+   "testo": "Noebauer-Huhmann IM, et al. Soft tissue tumors in adults: ESSR-approved guidelines for diagnostic imaging. Semin Musculoskelet Radiol 2015;19:475-482.",
+   "doi": "10.1055/s-0035-1569251"
+  }
+ ]
 }

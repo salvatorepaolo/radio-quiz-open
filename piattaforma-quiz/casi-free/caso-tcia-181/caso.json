@@ -196,5 +196,27 @@
    "spiegazione": "Caso simulato. La TC senza contrasto mostra i segni precoci dell'ischemia (nastro insulare che scompare, corteccia ipodensa) e l'ASPECTS ne misura l'estensione. Con un deficit importante si fa subito l'angio-TC: l'occlusione di un grosso vaso può essere trattata con la trombectomia anche oltre le prime ore in pazienti selezionati.",
    "regola": "Ischemia senza sangue → angio-TC per la trombectomia."
   }
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "ISO-SPREAD – Italian Stroke Organization. Linee guida italiane di prevenzione e trattamento dell'ictus cerebrale.",
+   "url": "https://isa-aii.com/linee-guida/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Powers WJ, et al. Guidelines for the early management of patients with acute ischemic stroke: 2019 update. Stroke 2019;50:e344-e418.",
+   "doi": "10.1161/STR.0000000000000211"
+  },
+  {
+   "tipo": "i",
+   "testo": "Berge E, et al. European Stroke Organisation (ESO) guidelines on intravenous thrombolysis for acute ischaemic stroke. Eur Stroke J 2021;6:I-LXII.",
+   "doi": "10.1177/2396987321989865"
+  },
+  {
+   "tipo": "l",
+   "testo": "Barber PA, et al. Validity and reliability of a quantitative computed tomography score in predicting outcome of hyperacute stroke before thrombolytic therapy (ASPECTS). Lancet 2000;355:1670-1674.",
+   "doi": "10.1016/S0140-6736(00)02237-6"
+  }
+ ]
 }

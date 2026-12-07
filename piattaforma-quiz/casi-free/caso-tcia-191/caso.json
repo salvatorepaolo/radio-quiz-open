@@ -138,5 +138,17 @@
   "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
   "citazione": "Wasserthal J., Breit H.-C., Meyer M.T., et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 2023;5(5):e230024. Dataset: Zenodo, doi:10.5281/zenodo.10047292 (CC BY 4.0). Immagini convertite dal formato NIfTI in DICOM per il visualizzatore (geometria e densità HU conservate).",
   "url": "https://doi.org/10.5281/zenodo.10047292"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "European Association for the Study of the Liver. EASL clinical practice guidelines on the prevention, diagnosis and treatment of gallstones. J Hepatol 2016;65:146-181.",
+   "doi": "10.1016/j.jhep.2016.03.005"
+  },
+  {
+   "tipo": "i",
+   "testo": "Yokoe M, et al. Tokyo Guidelines 2018: diagnostic criteria and severity grading of acute cholecystitis. J Hepatobiliary Pancreat Sci 2018;25:41-54.",
+   "doi": "10.1002/jhbp.515"
+  }
+ ]
 }

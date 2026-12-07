@@ -166,5 +166,22 @@
   "dispositivi": "",
   "gravidanza": ""
  },
- "nota_docente": "Caso creato il 25/10/2026 dalla collezione TBAD (figshare 22269091, CC BY 4.0, licenza verificata con l'API di figshare). Volume NRRD (LPS) convertito in DICOM con strumenti_claude/vm/tbad2dcm.py: HU conservate (uint16 = HU+1024, intercetta −1024), convenzione radiologica, fette dalla testa ai piedi, UID nuovi, ImageType DERIVED. Il campo comincia allo stretto toracico superiore: nessun volto. Reperti scritti guardando le immagini e le segmentazioni degli esperti (lume vero/falso, non pubblicate). Paziente cta03: 433 immagini da 1,5 mm, pixel 0,80 mm. Immagine = 433 − k. Diametro con griglia di 1 cm su img 45 (circa 52-54 mm) e img 86 (circa 57 × 47 mm); la segmentazione dà asse corto 41 mm a img 84 e fino a 65 mm all'arco (dove si somma all'arco: non usato). Arco: flap visibile nella parte distale dell'arco (img 55-62), ascendente indenne. Rami: k232/k224 (img 201/209) celiaco e mesenterica dal lume vero; k216/k208 (img 217/225) renale destra dal falso, sinistra dal vero. Iliaca comune destra con falso lume (k130, img 303). [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste le immagini 40-315 e le sagittali: ascendente senza flap, flap dal tratto distale dell'arco alle iliache (iliaca comune destra a 303), falso lume ampio. Diametro rimisurato perpendicolare all'asse (piani doppio obliqui lungo la linea centrale): immagine 75 lume 46 × 58 mm (equivalente 51 mm), 79 equivalente 48 mm, 83 45 mm, 88 42 mm; inclinazione del vaso circa 30° sull'assiale, quindi le misure assiali (52-57 mm) sovrastimano. Più in alto, al passaggio arco-discendente, le assiali danno 50-56 mm di asse corto ma sono oblique. Corretto «circa 55 mm» in «circa 50-55 mm» in titolo interno, opzioni, note e spiegazione; la conclusione (tipo B ad alto rischio, valutazione per TEVAR) resta valida. Origine dei rami viscerali non ricontrollata indipendentemente (dalla segmentazione degli esperti)."
+ "nota_docente": "Caso creato il 25/10/2026 dalla collezione TBAD (figshare 22269091, CC BY 4.0, licenza verificata con l'API di figshare). Volume NRRD (LPS) convertito in DICOM con strumenti_claude/vm/tbad2dcm.py: HU conservate (uint16 = HU+1024, intercetta −1024), convenzione radiologica, fette dalla testa ai piedi, UID nuovi, ImageType DERIVED. Il campo comincia allo stretto toracico superiore: nessun volto. Reperti scritti guardando le immagini e le segmentazioni degli esperti (lume vero/falso, non pubblicate). Paziente cta03: 433 immagini da 1,5 mm, pixel 0,80 mm. Immagine = 433 − k. Diametro con griglia di 1 cm su img 45 (circa 52-54 mm) e img 86 (circa 57 × 47 mm); la segmentazione dà asse corto 41 mm a img 84 e fino a 65 mm all'arco (dove si somma all'arco: non usato). Arco: flap visibile nella parte distale dell'arco (img 55-62), ascendente indenne. Rami: k232/k224 (img 201/209) celiaco e mesenterica dal lume vero; k216/k208 (img 217/225) renale destra dal falso, sinistra dal vero. Iliaca comune destra con falso lume (k130, img 303). [revisione indipendente 25/10/2026] Controllato il 25/10/2026: viste le immagini 40-315 e le sagittali: ascendente senza flap, flap dal tratto distale dell'arco alle iliache (iliaca comune destra a 303), falso lume ampio. Diametro rimisurato perpendicolare all'asse (piani doppio obliqui lungo la linea centrale): immagine 75 lume 46 × 58 mm (equivalente 51 mm), 79 equivalente 48 mm, 83 45 mm, 88 42 mm; inclinazione del vaso circa 30° sull'assiale, quindi le misure assiali (52-57 mm) sovrastimano. Più in alto, al passaggio arco-discendente, le assiali danno 50-56 mm di asse corto ma sono oblique. Corretto «circa 55 mm» in «circa 50-55 mm» in titolo interno, opzioni, note e spiegazione; la conclusione (tipo B ad alto rischio, valutazione per TEVAR) resta valida. Origine dei rami viscerali non ricontrollata indipendentemente (dalla segmentazione degli esperti).",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Mazzolai L, et al. 2024 ESC guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J 2024;45:3538-3700.",
+   "doi": "10.1093/eurheartj/ehae179"
+  },
+  {
+   "tipo": "i",
+   "testo": "Isselbacher EM, et al. 2022 ACC/AHA guideline for the diagnosis and management of aortic disease. Circulation 2022;146:e334-e482.",
+   "doi": "10.1161/CIR.0000000000001106"
+  },
+  {
+   "tipo": "i",
+   "testo": "Lombardi JV, et al. Society for Vascular Surgery (SVS) and Society of Thoracic Surgeons (STS) reporting standards for type B aortic dissections. J Vasc Surg 2020;71:723-747.",
+   "doi": "10.1016/j.jvs.2019.11.013"
+  }
+ ]
 }

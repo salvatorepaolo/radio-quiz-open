@@ -141,5 +141,32 @@
  "regola": "La ferritina non basta: un fegato grave e un cuore già carico possono esserci anche con ferritina di poco sopra i 1.000 µg/L.",
  "nota_docente": "Preparato il 22/11/2026. CHMMOTv1 (Mendeley, CC BY 4.0), paziente 2003 del foglio «Without Follow-Up» (F, 35 anni). Importate: 2003_1/SR_9 (T2* cuore, 3 fette × 12 echi), 2003_1/SR_6 (cine bSSFP, 30 fasi), 2003_2/SR_3 (T2* fegato, 4 fette × 12 echi). Serie divise per fetta e ordinate per TE con strumenti_claude/chmmot/prepara2.py (pixel non modificati), poi anonimizza.py. Misure di Claude (strumenti_claude/chmmot/t2star*.py): setto fetta 2 (x 114-119, y 110-130) 11,2-11,8 ms; fegato fetta 3 (x 100-160, y 240-290) 1,4 ms con offset, 8,7-9,4 ms log-lineare (pavimento di rumore); milza (x 340-360, y 280-320) circa 0,8 ms con offset. Coerente con la collezione (11,0 e 1,6 ms). Nelle soglie della LIC usate nel caso (> 15 mg/g grave) 19,9 mg/g è «grave»; la collezione lo chiama «Very severe». Le colonne della bilirubina del foglio non sono usate (diretta 2,1 > totale 0,3: incoerenti).",
  "id": "caso-tcia-150",
- "visibile": true
+ "visibile": true,
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Thalassaemia International Federation. Guidelines for the management of transfusion dependent β-thalassaemia (4ª ed., 2021).",
+   "url": "https://thalassaemia.org.cy/publications/tif-publications/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Pennell DJ, et al. Cardiovascular function and treatment in β-thalassemia major: a consensus statement from the American Heart Association. Circulation 2013;128:281-308.",
+   "doi": "10.1161/CIR.0b013e31829b2be6"
+  },
+  {
+   "tipo": "i",
+   "testo": "Schulz-Menger J, et al. Standardized image interpretation and post-processing in cardiovascular magnetic resonance – 2020 update. J Cardiovasc Magn Reson 2020;22:19.",
+   "doi": "10.1186/s12968-020-00610-6"
+  },
+  {
+   "tipo": "l",
+   "testo": "Anderson LJ, et al. Cardiovascular T2-star (T2*) magnetic resonance for the early diagnosis of myocardial iron overload. Eur Heart J 2001;22:2171-2179.",
+   "doi": "10.1053/euhj.2001.2822"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wood JC, et al. MRI R2 and R2* mapping accurately estimates hepatic iron concentration in transfusion-dependent thalassemia and sickle cell disease patients. Blood 2005;106:1460-1465.",
+   "doi": "10.1182/blood-2004-10-3982"
+  }
+ ]
 }

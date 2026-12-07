@@ -124,5 +124,27 @@
   "colorazione": "Ematossilina-eosina",
   "ingrandimento": "20×",
   "formato": "DICOM"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "SIAPeC-IAP – Società Italiana di Anatomia Patologica e Citologia Diagnostica. Raccomandazioni e linee guida.",
+   "url": "https://www.siapec.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "Louis DN, et al. The 2021 WHO classification of tumors of the central nervous system: a summary. Neuro Oncol 2021;23:1231-1251.",
+   "doi": "10.1093/neuonc/noab106"
+  },
+  {
+   "tipo": "i",
+   "testo": "Weller M, et al. EANO guidelines on the diagnosis and treatment of diffuse gliomas of adulthood. Nat Rev Clin Oncol 2021;18:170-186.",
+   "doi": "10.1038/s41571-020-00447-z"
+  },
+  {
+   "tipo": "i",
+   "testo": "International Collaboration on Cancer Reporting (ICCR). Datasets per la refertazione anatomo-patologica.",
+   "url": "https://www.iccr-cancer.org/datasets/"
+  }
+ ]
 }

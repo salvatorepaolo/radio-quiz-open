@@ -107,5 +107,17 @@
   "panY": 0,
   "nota": "Lobi inferiori"
  },
- "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificati sulle immagini bronchiectasie dei lobi inferiori (a grappolo a sinistra, in parte in parenchima atelettasico; dilatate e a pareti spesse a destra, fette 80-110) e versamento pleurico bilaterale in finestra mediastinica; la banda attorno al cuore è grasso (circa −100 HU), non versamento pericardico. Nessuna correzione.\nImportato da TCIA il 20/10/2026 su richiesta dell'amministratore (casi con bronchiectasie al posto della fibrosi cistica, non disponibile in archivi liberi). Trovato scorrendo campioni di ~1.000 TC LIDC. Lettura di Claude: bronchiectasie bilaterali dei lobi inferiori, varicose-cistiche a sinistra; versamento pleurico bilaterale; nessun dato clinico. Tolte le 12 fette più alte (mento/mandibola nel campo). Nodulo LIDC di basso sospetto (malignancy 3) a z ≈ −72/−74, non inserito nelle risposte.\n[verifica 24/10/2026] Rivisto: bronchiectasie bilaterali dei lobi inferiori (a sinistra a grappolo, in parte in parenchima atelettasico), versamento pleurico bilaterale confermato in finestra mediastinica. Aggiunta nella spiegazione la cautela sull'atelettasia. Reso visibile."
+ "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: Verificati sulle immagini bronchiectasie dei lobi inferiori (a grappolo a sinistra, in parte in parenchima atelettasico; dilatate e a pareti spesse a destra, fette 80-110) e versamento pleurico bilaterale in finestra mediastinica; la banda attorno al cuore è grasso (circa −100 HU), non versamento pericardico. Nessuna correzione.\nImportato da TCIA il 20/10/2026 su richiesta dell'amministratore (casi con bronchiectasie al posto della fibrosi cistica, non disponibile in archivi liberi). Trovato scorrendo campioni di ~1.000 TC LIDC. Lettura di Claude: bronchiectasie bilaterali dei lobi inferiori, varicose-cistiche a sinistra; versamento pleurico bilaterale; nessun dato clinico. Tolte le 12 fette più alte (mento/mandibola nel campo). Nodulo LIDC di basso sospetto (malignancy 3) a z ≈ −72/−74, non inserito nelle risposte.\n[verifica 24/10/2026] Rivisto: bronchiectasie bilaterali dei lobi inferiori (a sinistra a grappolo, in parte in parenchima atelettasico), versamento pleurico bilaterale confermato in finestra mediastinica. Aggiunta nella spiegazione la cautela sull'atelettasia. Reso visibile.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Polverino E, et al. European Respiratory Society guidelines for the management of adult bronchiectasis. Eur Respir J 2017;50:1700629.",
+   "doi": "10.1183/13993003.00629-2017"
+  },
+  {
+   "tipo": "i",
+   "testo": "Hansell DM, et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246:697-722.",
+   "doi": "10.1148/radiol.2462070712"
+  }
+ ]
 }

@@ -134,5 +134,37 @@
  "nota_docente": "[revisione indipendente 05/11/2026] Controllato il 05/11/2026: verificato sulle immagini: massa spiculata perilare del lobo superiore sinistro (fette ~84-102), a contatto con l'arteria polmonare sinistra, circa 2,5-3 cm, coerente con titolo, opzioni e vista; nella spiegazione precisato che la retrazione pleurica non è dimostrabile in questo caso.\nCaso importato da TCIA il 12/10/2026 (bozza). Reperti letti da Claude sulle immagini: da confermare.\nMassa alle fette 84-100 (vista sulla 93/273), paramediastinica posteriore del lobo superiore sinistro, vicino all'ilo e all'arco aortico. Diametro stimato a vista circa 3 cm: misurarlo (se > 3 cm è T2a). Linfonodi e mediastino non valutati in dettaglio.\nDiagnosi LIDC: paziente e nodulo 1 maligni, carcinoma polmonare primitivo, con biopsia.\n[verifica 12/10/2026, Claude] La massa è perilare, a contatto con l'arteria polmonare sinistra: in finestra mediastinica non si separa bene dai vasi, quindi il diametro (circa 2,5-3 cm per la parte polmonare) va misurato nel visualizzatore. Tolta la «trazione pleurica» (la linea vicina è la scissura). Segno della vista spostato sulla massa (fetta 93).\n[pubblicato il 13/10/2026 su richiesta dell'amministratore, dopo la revisione di Claude: restano i dubbi scritti sopra]",
  "id": "caso-tcia-005",
  "visibile": true,
- "aggiornato": "2026-11-05 20:19"
+ "aggiornato": "2026-11-05 20:19",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie del polmone (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "MacMahon H, et al. Guidelines for management of incidental pulmonary nodules detected on CT images: from the Fleischner Society 2017. Radiology 2017;284:228-243.",
+   "doi": "10.1148/radiol.2017161659"
+  },
+  {
+   "tipo": "i",
+   "testo": "Rami-Porta R, et al. The IASLC Lung Cancer Staging Project: proposals for revision of the TNM stage groups in the forthcoming (ninth) edition of the TNM classification for lung cancer. J Thorac Oncol 2024;19:1007-1027.",
+   "doi": "10.1016/j.jtho.2024.02.011"
+  },
+  {
+   "tipo": "i",
+   "testo": "Nicholson AG, et al. The 2021 WHO classification of lung tumors: impact of advances since 2015. J Thorac Oncol 2022;17:362-387.",
+   "doi": "10.1016/j.jtho.2021.11.003"
+  },
+  {
+   "tipo": "i",
+   "testo": "Bankier AA, et al. Recommendations for measuring pulmonary nodules at CT: a statement from the Fleischner Society. Radiology 2017;285:584-600.",
+   "doi": "10.1148/radiol.2017162894"
+  },
+  {
+   "tipo": "l",
+   "testo": "National Lung Screening Trial Research Team. Reduced lung-cancer mortality with low-dose computed tomographic screening. N Engl J Med 2011;365:395-409.",
+   "doi": "10.1056/NEJMoa1102873"
+  }
+ ]
 }

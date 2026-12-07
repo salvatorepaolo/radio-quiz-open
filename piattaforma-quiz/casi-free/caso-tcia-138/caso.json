@@ -140,5 +140,32 @@
   "colorazione": "Ematossilina-eosina",
   "ingrandimento": "20×",
   "formato": "DICOM"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Tumori del colon e del retto (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "n",
+   "testo": "SIAPeC-IAP – Società Italiana di Anatomia Patologica e Citologia Diagnostica. Raccomandazioni e linee guida.",
+   "url": "https://www.siapec.it"
+  },
+  {
+   "tipo": "i",
+   "testo": "Argilés G, et al. Localised colon cancer: ESMO clinical practice guidelines for diagnosis, treatment and follow-up. Ann Oncol 2020;31:1291-1305.",
+   "doi": "10.1016/j.annonc.2020.06.022"
+  },
+  {
+   "tipo": "i",
+   "testo": "Nagtegaal ID, et al. The 2019 WHO classification of tumours of the digestive system. Histopathology 2020;76:182-188.",
+   "doi": "10.1111/his.13975"
+  },
+  {
+   "tipo": "i",
+   "testo": "International Collaboration on Cancer Reporting (ICCR). Datasets per la refertazione anatomo-patologica.",
+   "url": "https://www.iccr-cancer.org/datasets/"
+  }
+ ]
 }

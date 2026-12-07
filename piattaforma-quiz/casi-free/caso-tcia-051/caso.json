@@ -154,5 +154,27 @@
   "panX": 0,
   "panY": 0,
   "nota": "Lesione addominale destra anteriore al rene, molto aumentata"
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Melanoma (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Michielin O, et al. Cutaneous melanoma: ESMO clinical practice guidelines for diagnosis, treatment and follow-up. Ann Oncol 2019;30:1884-1901.",
+   "doi": "10.1093/annonc/mdz411"
+  },
+  {
+   "tipo": "i",
+   "testo": "Boellaard R, et al. FDG PET/CT: EANM procedure guidelines for tumour imaging: version 2.0. Eur J Nucl Med Mol Imaging 2015;42:328-354.",
+   "doi": "10.1007/s00259-014-2961-x"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wahl RL, et al. From RECIST to PERCIST: evolving considerations for PET response criteria in solid tumors. J Nucl Med 2009;50 Suppl 1:122S-150S.",
+   "doi": "10.2967/jnumed.108.057307"
+  }
+ ]
 }

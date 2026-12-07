@@ -128,5 +128,37 @@
   ],
   "motivo": "Lesione voluminosa senza erniazione: comunicazione nei tempi brevi."
  },
- "nota_docente": "Caso creato da Claude il 28/11/2026. ReMIND-026 (TCIA, CC BY 4.0), studio preoperatorio: T1 3D dopo mdc (specchiata in convenzione radiologica) e FLAIR 3D sagittale (RM Siemens Avanto 1,5 T secondo la tabella clinica). Clinica della collezione: M27, Right Insular, astrocitoma IDH+ OMS 2, enhancement no, 68,3 mL. Segmentazione esperta: 73 × 47 × 64 mm; massima nella T1 all'immagine 65, nella FLAIR sagittale all'immagine 118. Controllo 28/11 sulle immagini: massa ipointensa in T1 (immagini 50-96) dall'opercolo frontale e dalla sostanza bianca frontale profonda all'insula e al polo temporale destro, corno frontale destro compresso; FLAIR omogeneamente iperintensa (sagittali 100-126); nessuna impregnazione evidente. È la stessa situazione della segnalazione del 28/11 (FLAIR 3D sagittale a 1,5 T): serve anche come prova dell'atlante. NON ancora rivisto dal medico."
+ "nota_docente": "Caso creato da Claude il 28/11/2026. ReMIND-026 (TCIA, CC BY 4.0), studio preoperatorio: T1 3D dopo mdc (specchiata in convenzione radiologica) e FLAIR 3D sagittale (RM Siemens Avanto 1,5 T secondo la tabella clinica). Clinica della collezione: M27, Right Insular, astrocitoma IDH+ OMS 2, enhancement no, 68,3 mL. Segmentazione esperta: 73 × 47 × 64 mm; massima nella T1 all'immagine 65, nella FLAIR sagittale all'immagine 118. Controllo 28/11 sulle immagini: massa ipointensa in T1 (immagini 50-96) dall'opercolo frontale e dalla sostanza bianca frontale profonda all'insula e al polo temporale destro, corno frontale destro compresso; FLAIR omogeneamente iperintensa (sagittali 100-126); nessuna impregnazione evidente. È la stessa situazione della segnalazione del 28/11 (FLAIR 3D sagittale a 1,5 T): serve anche come prova dell'atlante. NON ancora rivisto dal medico.",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie cerebrali (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Louis DN, et al. The 2021 WHO classification of tumors of the central nervous system: a summary. Neuro Oncol 2021;23:1231-1251.",
+   "doi": "10.1093/neuonc/noab106"
+  },
+  {
+   "tipo": "i",
+   "testo": "Weller M, et al. EANO guidelines on the diagnosis and treatment of diffuse gliomas of adulthood. Nat Rev Clin Oncol 2021;18:170-186.",
+   "doi": "10.1038/s41571-020-00447-z"
+  },
+  {
+   "tipo": "i",
+   "testo": "Wen PY, et al. RANO 2.0: update to the Response Assessment in Neuro-Oncology criteria for high- and low-grade gliomas in adults. J Clin Oncol 2023;41:5187-5199.",
+   "doi": "10.1200/JCO.23.01059"
+  },
+  {
+   "tipo": "i",
+   "testo": "Ellingson BM, et al. Consensus recommendations for a standardized Brain Tumor Imaging Protocol in clinical trials. Neuro Oncol 2015;17:1188-1198.",
+   "doi": "10.1093/neuonc/nov095"
+  },
+  {
+   "tipo": "l",
+   "testo": "Juvekar P, et al. ReMIND: the Brain Resection Multimodal Imaging Database. Sci Data 2024;11:494.",
+   "doi": "10.1038/s41597-024-03295-z"
+  }
+ ]
 }

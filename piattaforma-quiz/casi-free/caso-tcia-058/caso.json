@@ -128,5 +128,32 @@
    "sezione": 1
   }
  ],
- "aggiornato": "2026-11-05 20:25"
+ "aggiornato": "2026-11-05 20:25",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Neoplasie cerebrali (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Le Rhun E, et al. EANO-ESMO clinical practice guidelines for diagnosis, treatment and follow-up of patients with brain metastasis from solid tumours. Ann Oncol 2021;32:1332-1347.",
+   "doi": "10.1016/j.annonc.2021.07.016"
+  },
+  {
+   "tipo": "i",
+   "testo": "Wen PY, et al. RANO 2.0: update to the Response Assessment in Neuro-Oncology criteria for high- and low-grade gliomas in adults. J Clin Oncol 2023;41:5187-5199.",
+   "doi": "10.1200/JCO.23.01059"
+  },
+  {
+   "tipo": "i",
+   "testo": "Ellingson BM, et al. Consensus recommendations for a standardized Brain Tumor Imaging Protocol in clinical trials. Neuro Oncol 2015;17:1188-1198.",
+   "doi": "10.1093/neuonc/nov095"
+  },
+  {
+   "tipo": "l",
+   "testo": "Juvekar P, et al. ReMIND: the Brain Resection Multimodal Imaging Database. Sci Data 2024;11:494.",
+   "doi": "10.1038/s41597-024-03295-z"
+  }
+ ]
 }

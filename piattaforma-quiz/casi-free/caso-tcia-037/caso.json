@@ -123,5 +123,17 @@
   ],
   "parole": [],
   "motivo": "Emangioma tipico e cisti semplice: reperti benigni, nessuna comunicazione oltre al referto."
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "European Association for the Study of the Liver. EASL clinical practice guidelines on the management of benign liver tumours. J Hepatol 2016;65:386-398.",
+   "doi": "10.1016/j.jhep.2016.04.001"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  }
+ ]
 }

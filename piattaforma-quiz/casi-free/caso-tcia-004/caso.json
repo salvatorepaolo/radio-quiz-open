@@ -154,5 +154,27 @@
    "caso": "caso-tcia-139",
    "testo": "vetrino: carcinoma epatocellulare ben differenziato (trabecole, arterie «spaiate», cellule chiare)"
   }
+ ],
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM, AISF e altre società. Linee guida Epatocarcinoma (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Galle PR, et al. (EASL). EASL clinical practice guidelines: management of hepatocellular carcinoma. J Hepatol 2018;69:182-236.",
+   "doi": "10.1016/j.jhep.2018.03.019"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. LI-RADS v2018 (CT/MRI) e CEUS LI-RADS v2017.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/LI-RADS"
+  },
+  {
+   "tipo": "l",
+   "testo": "Chernyak V, et al. Liver Imaging Reporting and Data System (LI-RADS) version 2018: imaging of hepatocellular carcinoma in at-risk patients. Radiology 2018;289:816-830.",
+   "doi": "10.1148/radiol.2018181494"
+  }
  ]
 }

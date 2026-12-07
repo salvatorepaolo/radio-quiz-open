@@ -109,5 +109,27 @@
   ],
   "parole": [],
   "motivo": "Metastasi epatiche in una TC di stadiazione: sono la risposta al quesito e il medico richiedente le legge nel referto."
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Tumori del colon e del retto (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Cervantes A, et al. Metastatic colorectal cancer: ESMO clinical practice guideline for diagnosis, treatment and follow-up. Ann Oncol 2023;34:10-32.",
+   "doi": "10.1016/j.annonc.2022.10.003"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Association for the Study of the Liver. EASL clinical practice guidelines on the management of benign liver tumours. J Hepatol 2016;65:386-398.",
+   "doi": "10.1016/j.jhep.2016.04.001"
+  },
+  {
+   "tipo": "l",
+   "testo": "Eisenhauer EA, et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). Eur J Cancer 2009;45:228-247.",
+   "doi": "10.1016/j.ejca.2008.10.026"
+  }
+ ]
 }

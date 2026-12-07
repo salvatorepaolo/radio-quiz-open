@@ -118,5 +118,22 @@
   "panY": 0,
   "nota": "Massa della testa del pancreas"
  },
- "nota_docente": "Caso importato da TCIA il 15/10/2026 (bozza). Reperti letti da Claude sulle immagini: da confermare.\nSede della massa confermata dal contorno RTSTRUCT della collezione (z 218-248 mm, circa 3 × 3 × 3 cm). Fase arteriosa fette ~48-64, fase venosa ~135-155 (ordine dei file). Ricontrollato il 15/10: massa rotondeggiante con centro ipodenso e orletto che si impregna (venosa fette ~137-153, arteriosa ~48-63); colecisti molto distesa; la dilatazione della via biliare principale non è dimostrata con certezza nelle fette viste, per questo l'opzione parla solo di colecisti distesa. Arteria mesenterica superiore circondata da grasso; contatto con la vena mesenterica superiore probabile ma non misurato in gradi. Dotto pancreatico non valutato. Tolte due immagini coronali singole (ricostruzioni di riferimento).\n[pubblicato il 16/10/2026 su richiesta dell'amministratore («togli la bozza dove siamo sicuri»), dopo la revisione di Claude: restano i dubbi scritti sopra]"
+ "nota_docente": "Caso importato da TCIA il 15/10/2026 (bozza). Reperti letti da Claude sulle immagini: da confermare.\nSede della massa confermata dal contorno RTSTRUCT della collezione (z 218-248 mm, circa 3 × 3 × 3 cm). Fase arteriosa fette ~48-64, fase venosa ~135-155 (ordine dei file). Ricontrollato il 15/10: massa rotondeggiante con centro ipodenso e orletto che si impregna (venosa fette ~137-153, arteriosa ~48-63); colecisti molto distesa; la dilatazione della via biliare principale non è dimostrata con certezza nelle fette viste, per questo l'opzione parla solo di colecisti distesa. Arteria mesenterica superiore circondata da grasso; contatto con la vena mesenterica superiore probabile ma non misurato in gradi. Dotto pancreatico non valutato. Tolte due immagini coronali singole (ricostruzioni di riferimento).\n[pubblicato il 16/10/2026 su richiesta dell'amministratore («togli la bozza dove siamo sicuri»), dopo la revisione di Claude: restano i dubbi scritti sopra]",
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma del pancreas esocrino (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Conroy T, et al. Pancreatic cancer: ESMO clinical practice guideline for diagnosis, treatment and follow-up. Ann Oncol 2023;34:987-1002.",
+   "doi": "10.1016/j.annonc.2023.08.009"
+  },
+  {
+   "tipo": "i",
+   "testo": "Al-Hawary MM, et al. Pancreatic ductal adenocarcinoma radiology reporting template: consensus statement of the Society of Abdominal Radiology and the American Pancreatic Association. Radiology 2014;270:248-260.",
+   "doi": "10.1148/radiol.13131184"
+  }
+ ]
 }

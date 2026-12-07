@@ -121,5 +121,32 @@
   "farmaci": "",
   "dispositivi": "",
   "gravidanza": ""
- }
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma della prostata (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Cornford P, et al. EAU-EANM-ESTRO-ESUR-ISUP-SIOG guidelines on prostate cancer – 2024 update. Part I: screening, diagnosis, and local treatment with curative intent. Eur Urol 2024;86:148-163.",
+   "doi": "10.1016/j.eururo.2024.03.027"
+  },
+  {
+   "tipo": "i",
+   "testo": "Turkbey B, et al. Prostate Imaging Reporting and Data System version 2.1: 2019 update of PI-RADS v2. Eur Urol 2019;76:340-351.",
+   "doi": "10.1016/j.eururo.2019.02.033"
+  },
+  {
+   "tipo": "l",
+   "testo": "Kasivisvanathan V, et al. MRI-targeted or standard biopsy for prostate-cancer diagnosis (PRECISION). N Engl J Med 2018;378:1767-1777.",
+   "doi": "10.1056/NEJMoa1801993"
+  },
+  {
+   "tipo": "l",
+   "testo": "Epstein JI, et al. The 2014 ISUP consensus conference on Gleason grading of prostatic carcinoma: definition of grading patterns and proposal for a new grading system. Am J Surg Pathol 2016;40:244-252.",
+   "doi": "10.1097/PAS.0000000000000530"
+  }
+ ]
 }
