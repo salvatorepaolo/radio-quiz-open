@@ -672,12 +672,7 @@
      "id": "bambino-crescita",
      "nome": "Bambino di bassa statura o con crescita anomala: l'età ossea",
      "anno": 2,
-     "casi": [
-      "caso-tcia-212",
-      "caso-tcia-213",
-      "caso-tcia-214",
-      "caso-tcia-215"
-     ]
+     "casi": []
     },
     {
      "id": "bambino-addome",

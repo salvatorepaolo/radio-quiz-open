@@ -405,6 +405,9 @@ if rsync -a --delete --exclude "/casi" --exclude "/esempi/vetrini" --exclude "*.
    && node minifica.mjs .web-pub > .log-minifica.txt 2>&1 && node --check .web-pub/app.js; then
   PUB=".web-pub"; ok "$(tail -1 .log-minifica.txt)"
 else info "riduzione di app.js non riuscita (dettaglio in cloud/.log-minifica.txt): carico i file originali"; fi
+# 7/12/2026: app.js vuoto o troncato (incidente della 1.429, copiato mentre un'altra sessione lo riscriveva): non si pubblica
+DIM_APP=$(wc -c < "${PUB}/app.js" 2>/dev/null || echo 0)
+[ "${DIM_APP}" -gt 100000 ] || { errore "app.js da caricare troppo piccolo (${DIM_APP} byte): forse un'altra sessione lo sta scrivendo. Non pubblico."; fine 1; }
 # da GitHub mancano i file grandi che non sono in git (modelli dell'IA, esempi scaricabili): restano online come sono
 [ -n "${CLOUD}" ] && NOPUB+=(--exclude "modelli-ia/*" --exclude "esempi/*")
 aws s3 sync "${PUB}" "s3://${SITO}/" --delete --exclude "casi/*" --exclude "esempi/vetrini/*" --exclude "*.DS_Store" --exclude "lib/*" "${NOPUB[@]}" \

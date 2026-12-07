@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """togli_casi_nc.py (5/12/2026): toglie dalla copia PUBBLICA del codice (cartella data come argomento) i casi con immagini e dati
-a licenza NON commerciale (fonte.licenza che comincia con «CC BY-NC»). Decisione dell'utente: questi casi stanno solo sul sito
+a licenza NON commerciale (fonte.licenza «CC BY-NC…» oppure «non commerciale» per esteso, es. RSNA). Decisione dell'utente: questi casi stanno solo sul sito
 gratuito radio-quiz.it; non vanno su GitHub pubblico né nelle installazioni on premise (che si costruiscono dalla copia pubblica).
 Toglie: cartelle casi-free/<id>, traduzioni, pagine casi-clinici (e le loro voci nell'indice e nella sitemap), script caso_nc_*.py,
 voci in programma.json, _titoli.json e nella fotografia dei test. Alla fine controlla che nessun file citi più quei casi; se ne trova, esce con errore."""
@@ -9,7 +9,8 @@ PUB = sys.argv[1]; Q = os.path.join(PUB, 'piattaforma-quiz')
 nc, titoli = [], []
 for f in sorted(glob.glob(os.path.join(Q, 'casi-free', '*', 'caso.json'))):
     c = json.load(open(f))
-    if str((c.get('fonte') or {}).get('licenza', '')).upper().startswith('CC BY-NC'):
+    # 7/12/2026: anche le licenze non commerciali scritte per esteso (es. RSNA Bone Age, casi 212-215), non solo «CC BY-NC»
+    if re.search(r'BY-NC|NON[ -]?COMMERCIAL', str((c.get('fonte') or {}).get('licenza', '')).upper()):
         nc.append(os.path.basename(os.path.dirname(f))); titoli.append(c.get('titolo', ''))
 if not nc: print('· nessun caso a licenza non commerciale'); sys.exit(0)
 for cid in nc:
