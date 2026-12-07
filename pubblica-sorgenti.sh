@@ -10,9 +10,6 @@ PUB="${RADICE}/_sorgenti-pubbliche"; REMOTO="https://github.com/salvatorepaolo/r
 [ -z "$(git status --porcelain --untracked-files=no)" ] || echo "· modifiche non salvate: non vanno nella copia pubblica (si pubblica l'ultimo commit)"
 VER="$(cat piattaforma-quiz/cloud/.versione 2>/dev/null || echo '?')"; COMMIT="$(git rev-parse --short HEAD)"
 [ -d "$PUB/.git" ] || git clone -q "$REMOTO" "$PUB" 2>/dev/null || { mkdir -p "$PUB"; git -C "$PUB" init -q -b main; git -C "$PUB" remote add origin "$REMOTO"; }
-# 7/12/2026: la copia pubblica si aggiorna anche da altre cartelle (pubblicazione dall'ultimo commit): ci si allinea a
-# GitHub prima di salvare, altrimenti l'invio è rifiutato. Si pubblica uno stato intero, quindi basta spostare il ramo.
-if git -C "$PUB" fetch -q origin main 2>/dev/null; then git -C "$PUB" reset -q --soft FETCH_HEAD; fi
 # stato attuale, senza storia: tutto quello che git conosce tranne i registri dei controlli
 find "$PUB" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 git archive HEAD | tar -x -C "$PUB"
