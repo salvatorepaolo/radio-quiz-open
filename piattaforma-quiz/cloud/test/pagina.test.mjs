@@ -172,3 +172,25 @@ test('marcatura IA: ogni risultato dei modelli di IA porta il marchio', () => {
   assert.match(leggi('style.css'), /\.marchio-ia\{/);
   const en = JSON.parse(leggi('lingua/en.json')); assert.equal(en["Generato dall'IA"], 'AI-generated');
 });
+// 7/12/2026: segnalazione delle vulnerabilità (security.txt, RFC 9116), SBOM e firma dei rilasci, accessibilità
+test('security.txt valido e non in scadenza, pagina delle vulnerabilità e dell\'accessibilità in italiano e inglese', () => {
+  const st = leggi('.well-known/security.txt'), campi = {};
+  for (const r of st.split('\n')) { const m = r.match(/^([A-Za-z-]+): (.+)$/); if (m) (campi[m[1]] ||= []).push(m[2]); }
+  assert.ok(campi.Contact?.includes('mailto:security@radio-quiz.it'), 'Contact');
+  assert.equal(campi.Expires?.length, 1, 'un solo Expires');
+  const scade = Date.parse(campi.Expires[0]), giorni = (scade - Date.now()) / 864e5;
+  assert.ok(giorni > 30, `security.txt scade il ${campi.Expires[0]}: rinnova la data (Expires, al più un anno avanti)`);
+  assert.ok(giorni <= 366, 'Expires al più un anno avanti (RFC 9116)');
+  assert.equal(campi.Canonical?.[0], 'https://radio-quiz.it/.well-known/security.txt');
+  for (const f of ['qualita.html', 'qualita.en.html']) {
+    const h = leggi(f);
+    for (const id of ['vulnerabilita', 'accessibilita']) { assert.ok(h.includes(`id="${id}"`), `${f}: sezione ${id}`); assert.ok(h.includes(`href="#${id}"`), `${f}: ${id} nell'indice`); }
+    assert.ok(h.includes('mailto:security@radio-quiz.it') && h.includes('/.well-known/security.txt') && h.includes('cosign verify'), f);
+  }
+  const radice = path.join(WEB, '../../..');
+  assert.match(fs.readFileSync(path.join(radice, 'SECURITY.md'), 'utf8'), /security@radio-quiz\.it/);
+  assert.match(fs.readFileSync(path.join(radice, '.gitignore'), 'utf8'), /^!\/SECURITY\.md$/m);
+  assert.match(fs.readFileSync(path.join(WEB, '../lib/stack.mjs'), 'utf8'), /recipients: \[[^\]]*`security@\$\{zona\}`/, 'la posta di security@ arriva');
+  const wf = fs.readFileSync(path.join(radice, '.github/workflows/onpremise.yml'), 'utf8');
+  for (const x of ['id-token: write', 'sbom: true', 'provenance: mode=max', 'cosign sign --yes', 'format: spdx-json', 'format: cyclonedx-json', '.sbom.spdx.json" "radio-quiz-onpremise-$V.sbom.cdx.json"']) assert.ok(wf.includes(x), `onpremise.yml: ${x}`);
+});

@@ -1233,7 +1233,7 @@ a.sp-logo:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.12)
 .acc-stato{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;white-space:nowrap}
 .acc-stato::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mut)}
 .acc-stato.ok::before{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
-.acc-stato.attesa{color:#b5770b}.acc-stato.attesa::before{background:var(--warn)}
+.acc-stato.attesa{color:var(--warn)}.acc-stato.attesa::before{background:var(--warn)}
 .acc-stato.off{color:var(--mut)}
 #vista-account .acc-azioni{white-space:normal}
 #vista-account .acc-azioni button{border-radius:999px;font-size:.8rem;padding:4px 10px}
@@ -3195,6 +3195,22 @@ body.doppia-vista #q-passi, body.doppia-vista #q-nav, body.doppia-vista #q-piu, 
 /* 7/12/2026: pulsante «Condividi su WhatsApp» (colore del marchio, testo scuro per il contrasto) */
 a.btn.wa{background:#25D366;border-color:#25D366;color:#06281a;font-weight:600}
 a.btn.wa:hover{background:#1ebe5a;border-color:#1ebe5a}
+/* nella barra in alto del caso: compatto; sul telefono (barra senza posto) sotto il titolo del pannello del caso */
+a.btn.wa.wa-testa{padding:3px 10px;margin-left:8px;font-size:.85rem;white-space:nowrap}
+.wa-pannello{display:none;margin:-4px 0 10px}
+@media (max-width:700px){a.btn.wa.wa-testa{display:none}.wa-pannello:not([hidden]){display:block}}
 
 /* marcatura dei contenuti generati dall'IA (AI Act art. 50.2, marchio-ia.js) */
 .marchio-ia{display:inline-block;margin:0 0 6px;padding:1px 8px;border-radius:10px;background:color-mix(in srgb,var(--accent,#2563eb) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent,#2563eb) 40%,transparent);font-size:.75rem;font-weight:600;cursor:help}
+/* 7/12/2026: testo dell'autore per lo studio aperto e referto dell'esame precedente; «Studi del caso» nell'editor */
+.studio-info { margin: 4px 0; padding: 6px 10px; border-left: 3px solid var(--accento, #4f7cff); background: color-mix(in srgb, var(--accento, #4f7cff) 8%, transparent); border-radius: 6px; white-space: pre-line; max-height: 9em; overflow: auto; }
+.studio-info .studio-referto { margin-top: 6px; padding-top: 6px; border-top: 1px dashed color-mix(in srgb, currentColor 25%, transparent); }
+.ed-studi-box .ed-studio { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.ed-studi-box .ed-studio:first-of-type { border-top: 0; }
+.ed-studi-box .ed-studio p { margin: 0; }
+.ed-studi-box textarea, .ed-studi-box input:not([type]) { width: 100%; }
+
+/* 7/12/2026: segnalazione di contenuto illecito (DSA) nel dialogo delle segnalazioni; casella di almeno 24 px (WCAG 2.2, 2.5.8) */
+.sg-dsa{border-left:3px solid var(--warn);padding:2px 0 2px 12px;margin:8px 0}
+.sg-dsa .check{display:flex;gap:8px;align-items:flex-start}
+.sg-dsa .check input{width:24px;height:24px;flex:none;margin:0}

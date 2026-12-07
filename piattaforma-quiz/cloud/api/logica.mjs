@@ -370,6 +370,14 @@ function pulisciRichiesta(r) {
     allergie: testoBreve(r.allergie, 200), farmaci: testoBreve(r.farmaci, 300), dispositivi: testoBreve(r.dispositivi, 200), gravidanza: testoBreve(r.gravidanza, 80) };
   return out.reparto || out.priorita || out.lab.length || out.allergie || out.farmaci || out.dispositivi || out.gravidanza ? out : null;
 }
+// 7/12/2026: informazioni per ogni studio del caso (id «n|regione» come nel visualizzatore): quando è stato fatto, testo o
+// anamnesi mostrati quando lo studente apre lo studio, esame precedente con il suo referto, studio «a tappe» (si apre dopo la risposta)
+function pulisciStudiInfo(l) {
+  return (Array.isArray(l) ? l : []).filter((x) => x && /^\d{1,3}\|[^<>\u0000-\u001f]{0,60}$/.test(String(x.id || ''))).slice(0, 20).map((x) => ({ id: String(x.id),
+    ...(String(x.quando || '').trim() ? { quando: testoBreve(x.quando, 60).trim() } : {}), ...(String(x.testo || '').trim() ? { testo: testoBreve(x.testo, 4000).trim() } : {}),
+    ...(x.precedente === true ? { precedente: true } : {}), ...(x.precedente === true && String(x.referto || '').trim() ? { referto: testoBreve(x.referto, 6000).trim() } : {}),
+    ...(x.tappa === true ? { tappa: true } : {}) })).filter((x) => Object.keys(x).length > 1);
+}
 function pulisciPrecedenti(l) {
   return (Array.isArray(l) ? l : []).slice(0, 10).map((x) => ({ data: testoBreve(x?.data, 40), esame: testoBreve(x?.esame, 120), referto: testoBreve(x?.referto, 6000),
     ...(Number.isInteger(x?.serie) && x.serie >= 0 ? { serie: x.serie } : {}), ...(x?.didattico ? { didattico: true } : {}) })).filter((x) => x.referto.trim());
@@ -472,6 +480,7 @@ const pulisciCaso = (id, d) => ({
   // richiesta clinica (impegnativa) e referti degli esami precedenti, come al lavoro
   ...(pulisciRichiesta(d.richiesta) ? { richiesta: pulisciRichiesta(d.richiesta) } : {}),
   ...(pulisciPrecedenti(d.precedenti).length ? { precedenti: pulisciPrecedenti(d.precedenti) } : {}),
+  ...(pulisciStudiInfo(d.studi_info).length ? { studi_info: pulisciStudiInfo(d.studi_info) } : {}),
   // comunicazione dell'esito attesa (esiti critici): livello, destinatari, parole chiave; mai mostrata prima della risposta
   ...(pulisciComunicazione(d.comunicazione) ? { comunicazione: pulisciComunicazione(d.comunicazione) } : {}),
   // appunti per i docenti (fonte dei reperti, cose da verificare): mai mostrati agli studenti
@@ -951,7 +960,7 @@ export const conRegistro = (an, voce, stato) => ({ ...(an || {}), ...(stato ? { 
 const ritardo = (ms) => new Promise((r) => setTimeout(r, ms));
 const EMAIL_OK = /^[^\s@<>",;]{1,64}@[^\s@<>",;]{1,190}\.[a-z]{2,24}$/i;
 // 28/11: tipi delle segnalazioni sul programma
-export const TIPI_SEGNALAZIONE = { errore: 'Qualcosa non funziona', caso: 'Errore in un caso clinico', idea: 'Suggerimento', altro: 'Altro' };
+export const TIPI_SEGNALAZIONE = { errore: 'Qualcosa non funziona', caso: 'Errore in un caso clinico', idea: 'Suggerimento', illecito: 'Contenuto illecito (DSA)', altro: 'Altro' };
 const pulisciEmail = (e) => { const x = String(e || '').trim().toLowerCase().slice(0, 254); return EMAIL_OK.test(x) ? x : ''; };
 // Date «italiane» (1.261, test/date.test.mjs): le scadenze sono giorni del calendario italiano, mentre le date salvate
 // sono in UTC («AAAA-MM-GG HH:MM»). Senza conversione, un compito che scade il 20 restava aperto fino all'1 o alle 2 di
@@ -1986,12 +1995,19 @@ export async function gestisci(req, cfg) {
     if (g0?.id === 'admin' && g0.ruolo === 'admin') chi = { id: 'admin', nome: 'Amministratore' };
     else if (g0?.id) { const a = await M.leggiAccount(g0.id).catch(() => null); if (a && a.attivo !== false) chi = a; }
     const email = chi ? '' : pulisciEmail(dati?.email);
+    // 7/12/2026: contenuto illecito (Reg. UE 2022/2065, DSA, art. 16): dove si trova, perché è illecito, nome ed email di
+    // chi segnala e dichiarazione di buona fede; conferma di ricezione per email (art. 16 par. 4)
+    const dsa = tipo === 'illecito', dove = dsa ? pulisciTesto(dati?.dove, 300) : '';
+    const nomeDsa = dsa ? (chi ? String(chi.nome || '') : pulisciTesto(dati?.nome, 120)) : '', emailDsa = dsa ? (email || pulisciEmail(chi?.email)) : '';
+    if (dsa && (dove.length < 5 || testo.length < 20)) return json(400, { errore: 'Indica dove si trova il contenuto e spiega perché è illecito.' });
+    if (dsa && dati?.buonaFede !== true) return json(400, { errore: 'Serve la dichiarazione di buona fede.' });
+    if (dsa && !chi && (!emailDsa || nomeDsa.length < 3)) return json(400, { errore: 'Per questa segnalazione servono nome ed email.' });
     const adesso = ora16(), diOggi = (await M.elencoSegnalazioni()).filter((s) => String(s.data).slice(0, 10) === adesso.slice(0, 10));
     if (chi && diOggi.filter((s) => s.account === chi.id).length >= 10) return json(429, { errore: 'Hai già mandato 10 segnalazioni oggi: grazie! Riprova domani.' });
     if (!chi && diOggi.filter((s) => !s.account).length >= 50) return json(429, { errore: 'Oggi sono arrivate troppe segnalazioni senza accesso: entra con il tuo account o riprova domani.' });
     const s = { id: adesso.replace(/\D/g, '') + '-' + randomBytes(3).toString('hex'), data: adesso, tipo, testo, stato: 'nuova',
       pagina: pulisciTesto(dati?.pagina, 200), versione: pulisciTesto(dati?.versione, 20), browser: String(req.headers?.['user-agent'] || '').slice(0, 200),
-      ...(chi ? { account: chi.id } : {}), ...(email ? { email } : {}) };
+      ...(chi ? { account: chi.id } : {}), ...(email ? { email } : {}), ...(dsa ? { dove, nome: nomeDsa, buonaFede: true } : {}) };
     await M.scriviSegnalazione(s);
     if (cfg.inviaEmail && cfg.avvisiA) {
       // 28/11: avviso al gestore; «Rispondi» nel programma di posta va direttamente a chi ha scritto, se ha un'email
@@ -2000,11 +2016,19 @@ export async function gestisci(req, cfg) {
       try {
         await cfg.inviaEmail(cfg.avvisiA, `Quiz Radiologia: nuova segnalazione (${TIPI_SEGNALAZIONE[tipo]})`, { ...corpoEmail([
           `Tipo: ${TIPI_SEGNALAZIONE[tipo]}`, `Da: ${autore}${suaEmail ? ' · ' + suaEmail : ' · nessuna email'}`,
-          ...(s.pagina ? [`Pagina: ${sito}${s.pagina.startsWith('/') ? '' : '/'}${s.pagina}`] : []), `Versione: ${s.versione || '—'}`,
+          ...(s.pagina ? [`Pagina: ${sito}${s.pagina.startsWith('/') ? '' : '/'}${s.pagina}`] : []), `Versione: ${s.versione || '—'}`, ...(dsa ? [`Contenuto segnalato: ${dove}`, `Segnalato da: ${nomeDsa || '—'} · ${emailDsa || 'nessuna email'}`, 'Dichiarazione di buona fede: sì', 'Decisione e motivi vanno comunicati a chi ha segnalato e a chi ha pubblicato il contenuto (DSA artt. 16-17).'] : []),
           '', ...(testo.length > 2000 ? testo.slice(0, 2000) + '…' : testo).split('\n'), '',
           suaEmail ? 'Per rispondere basta «Rispondi»: la risposta va direttamente a chi ha scritto.' : 'Chi ha scritto non ha lasciato un\'email.'],
           `${sito}/#/segnalazioni`, { pulsante: 'Apri le segnalazioni' }), ...(suaEmail ? { rispondiA: suaEmail } : {}) });
       } catch (e) { console.error('segnalazione', e?.message || e); }
+    }
+    if (dsa && emailDsa && cfg.inviaEmail) {
+      try {
+        await cfg.inviaEmail(emailDsa, 'Quiz Radiologia: abbiamo ricevuto la tua segnalazione', corpoEmail([
+          `Abbiamo ricevuto la tua segnalazione di contenuto illecito (codice ${s.id}).`, `Contenuto segnalato: ${dove}`, '',
+          'La esaminiamo senza ritardo: ti comunicheremo per email la decisione e i motivi. Per aggiungere informazioni rispondi a questo messaggio.',
+          'Regolamento (UE) 2022/2065 sui servizi digitali, art. 16.'], radice(cfg.indirizzo)));
+      } catch (e) { console.error('conferma segnalazione', e?.message || e); }
     }
     return json(200, { ok: true });
   }
@@ -3210,7 +3234,9 @@ export async function gestisci(req, cfg) {
         ...(c.livelli && Object.keys(c.livelli).length ? { livelli: Object.keys(c.livelli) } : {}),   // 6/12 domande per profilo
         ...(autore ? { visibile: visibile(c), difficoltaDocente: c.difficolta || '', ...(s ? { media: s.media, risposte: s.n } : {}),
           ...(indice ? {} : { aggiornato: c.aggiornato || '', controlli: controlliCaso(c), nOpzioni: (c.opzioni || []).length, nSezioni: (c.sezioni || []).length,
-            ...(c.proposta ? { proposta: { stato: c.proposta.stato, nome: c.proposta.nome, data: c.proposta.data } } : {}) }) } : {}) };
+            ...(c.proposta ? { proposta: { stato: c.proposta.stato, nome: c.proposta.nome, data: c.proposta.data } } : {}),
+            // 7/12: «I miei casi»: caricati dall'autore (registro dei caricamenti) o proposti da lui
+            ...((c.anonimato?.registro || []).some((v) => v.da === io.id && (v.azione === 'caricamento' || v.azione === 'aggiunta')) || c.proposta?.da === io.id ? { mio: true } : {}) }) } : {}) };
     }));
   }
   const id = parti[2];

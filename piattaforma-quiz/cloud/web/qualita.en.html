@@ -67,6 +67,8 @@
     <li><a href="#limiti">Known limitations</a></li>
     <li><a href="#strumenti">Tools used</a></li>
     <li><a href="#segnalazioni">Reporting problems</a></li>
+    <li><a href="#vulnerabilita">Reporting a vulnerability</a></li>
+    <li><a href="#accessibilita">Accessibility</a></li>
   </ol>
 
   <h2 id="privacy">1. Privacy by design</h2>
@@ -221,8 +223,28 @@
   </table></div>
 
   <h2 id="segnalazioni">9. Reporting problems</h2>
-  <p>Found an error in a case, a security problem or data that should not be there? Write to <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>; for privacy, to <a href="mailto:privacy@radio-quiz.it">privacy@radio-quiz.it</a>. Security reports are handled with priority: please do not disclose them before the problem is fixed.</p>
-  <p class="muto">Page updated November 2026.</p>
+  <p>Found an error in a case, a security problem or data that should not be there? Write to <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>; for privacy, to <a href="mailto:privacy@radio-quiz.it">privacy@radio-quiz.it</a>. Security vulnerabilities have their own procedure: <a href="#vulnerabilita">Reporting a vulnerability</a>.</p>
+  <h2 id="vulnerabilita">10. Reporting a vulnerability</h2>
+  <p>Email <a href="mailto:security@radio-quiz.it">security@radio-quiz.it</a>, in Italian or English, without opening a public issue. The same information is in <a href="/.well-known/security.txt">/.well-known/security.txt</a> (RFC 9116 format) and in <code>SECURITY.md</code> in the <a href="https://github.com/salvatorepaolo/radio-quiz-open">public source code</a>.</p>
+  <ul>
+    <li><b>What to include.</b> What you found and where (website, downloadable viewer or on-premise version, with the version number), how to reproduce it and the impact you expect.</li>
+    <li><b>Timing.</b> We acknowledge within 3 working days. Serious vulnerabilities are fixed as soon as possible, normally within 30 days; others in the next version.</li>
+    <li><b>Coordinated disclosure.</b> Please do not make the vulnerability public before it is fixed, at most 90 days after the report. If you wish, we will thank you by name on this page.</li>
+    <li><b>Good-faith research.</b> Do not access other people's data, do not use real patient data and do not run attacks that slow down the service. Research that follows these rules will not be pursued.</li>
+    <li><b>Supported versions.</b> The online website and the latest on-premise release receive fixes. Security fixes for hospital installations are announced in the GitHub release notes; update with <code>./aggiorna.sh</code>.</li>
+    <li><b>Components and signature of on-premise releases.</b> Each release includes the full list of components (SBOM) in SPDX and CycloneDX format. The Docker image is signed with Sigstore by the GitHub Actions workflow of the public source code and carries provenance and SBOM attestations. To verify it:<br><code>cosign verify ghcr.io/salvatorepaolo/radio-quiz-onpremise:1.NNN \<br>&nbsp;&nbsp;--certificate-identity-regexp '^https://github\.com/salvatorepaolo/radio-quiz-open/\.github/workflows/onpremise\.yml@' \<br>&nbsp;&nbsp;--certificate-oidc-issuer https://token.actions.githubusercontent.com</code></li>
+  </ul>
+  <p class="muto">Acknowledgments: no vulnerability reports so far.</p>
+
+  <h2 id="accessibilita">11. Accessibility</h2>
+  <p>The goal is level AA of the WCAG 2.2 guidelines, referenced by the European standard EN 301 549. The site is <b>partially compliant</b>: the text parts are; radiological images, by their nature, are not (see the limitations below).</p>
+  <ul>
+    <li><b>How it is checked.</b> An automated test with axe-core applies the WCAG 2.0, 2.1 and 2.2 level A and AA rules to 17 pages: home page, sign-in, case list, case with viewer, answer result, case management, statistics, help, account, editor, phone and downloadable viewer. It also checks that the Tab key reaches the controls with visible focus, that 200% zoom needs no horizontal scrolling and that the page language, Italian or English, is declared.</li>
+    <li><b>Last check.</b> 7 December 2026: no violations of the automated rules after fixing the contrast of a label in case management.</li>
+    <li><b>Known limitations.</b> Radiological images and the tools that work on them (ruler, ROI, MPR, 3D, maps and circles drawn on the images) require sight and a mouse or touch and have no equivalent text alternative: reading an image is the skill the platform trains. Questions, answers, explanations, reports and AI results are text, reachable by keyboard and readable by screen readers. Text drawn on the images is not read by screen readers.</li>
+    <li><b>Report an accessibility problem.</b> With the 💬 “Feedback and suggestions” button, from any page and even without an account, or at <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>. We reply within 30 days. If the reply does not satisfy you, you can contact the Agency for Digital Italy (AgID), which supervises the accessibility of services.</li>
+  </ul>
+  <p class="muto">Page updated December 2026.</p>
 </main>
 </body>
 </html>

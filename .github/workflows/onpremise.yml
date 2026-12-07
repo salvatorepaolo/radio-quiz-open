@@ -12,6 +12,8 @@ on:
 permissions:
   contents: write     # crea il rilascio
   packages: write     # pubblica l'immagine su ghcr.io
+  id-token: write     # 7/12/2026: firma Sigstore senza chiavi (identità del workflow)
+  attestations: write # attestazioni di provenienza e SBOM
 
 concurrency:
   group: onpremise
@@ -105,8 +107,12 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pubblica l'immagine (amd64 + arm64)
+        id: push
         uses: docker/build-push-action@v6
         with:
+          # 7/12/2026: attestazioni SBOM e di provenienza (SLSA) dentro il registro, accanto all'immagine
+          sbom: true
+          provenance: mode=max
           context: piattaforma-quiz
           file: piattaforma-quiz/onprem/Dockerfile
           platforms: linux/amd64,linux/arm64
@@ -120,6 +126,44 @@ jobs:
             org.opencontainers.image.description=Piattaforma open source per l'addestramento dei radiologi su casi DICOM, installabile in ospedale
             org.opencontainers.image.licenses=EUPL-1.2
             org.opencontainers.image.version=${{ steps.v.outputs.versione }}
+
+      # 7/12/2026 (Cyber Resilience Act, sicurezza della catena di fornitura): firma dell'immagine con Sigstore, senza
+      # chiavi da custodire (certificato legato a questo workflow), ed elenco dei componenti (SBOM) allegato al rilascio
+      - uses: sigstore/cosign-installer@v3
+
+      - name: Firma dell'immagine (Sigstore)
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          cosign sign --yes "$IMMAGINE@$DIGEST"
+          cosign verify "$IMMAGINE@$DIGEST" \
+            --certificate-identity-regexp "^https://github\.com/${{ github.repository }}/\.github/workflows/onpremise\.yml@" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
+          echo "Firmata e verificata: $IMMAGINE@$DIGEST"
+
+      - name: SBOM (SPDX)
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ env.IMMAGINE }}@${{ steps.push.outputs.digest }}
+          format: spdx-json
+          output-file: radio-quiz-onpremise-${{ steps.v.outputs.versione }}.sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: SBOM (CycloneDX)
+        uses: anchore/sbom-action@v0
+        with:
+          image: ${{ env.IMMAGINE }}@${{ steps.push.outputs.digest }}
+          format: cyclonedx-json
+          output-file: radio-quiz-onpremise-${{ steps.v.outputs.versione }}.sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+
+      - name: SBOM non vuote
+        run: |
+          V=${{ steps.v.outputs.versione }}
+          n=$(jq '.packages | length' "radio-quiz-onpremise-$V.sbom.spdx.json"); echo "SPDX: $n componenti"; [ "$n" -gt 50 ]
+          n=$(jq '.components | length' "radio-quiz-onpremise-$V.sbom.cdx.json"); echo "CycloneDX: $n componenti"; [ "$n" -gt 50 ]
 
       - name: Rilascio su GitHub
         env:
@@ -139,8 +183,15 @@ jobs:
           Istruzioni complete in \`INSTALLA.md\` dentro lo zip. Immagine: \`$IMMAGINE:$V\` (amd64 e arm64).
 
           Uso didattico, non è un dispositivo medico. Licenza EUPL-1.2; modelli di IA Apache 2.0, onnxruntime-web MIT.
+
+          **Sicurezza**: elenco dei componenti (SBOM) in \`radio-quiz-onpremise-$V.sbom.spdx.json\` e \`.sbom.cdx.json\`. Immagine firmata con Sigstore (\`${{ steps.push.outputs.digest }}\`); verifica:
+          \`\`\`bash
+          cosign verify $IMMAGINE:$V --certificate-identity-regexp '^https://github\.com/${{ github.repository }}/\.github/workflows/onpremise\.yml@' --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          \`\`\`
+          Vulnerabilità: security@radio-quiz.it (vedi SECURITY.md).
           FINE
           sed -i 's/^          //' note.md
           gh release delete "$T" -y --cleanup-tag 2>/dev/null || true
           gh release create "$T" "radio-quiz-onpremise-$V.zip" "radio-quiz-onpremise-$V.zip.sha256" \
+            "radio-quiz-onpremise-$V.sbom.spdx.json" "radio-quiz-onpremise-$V.sbom.cdx.json" \
             --title "On premise $V" --notes-file note.md --target "$GITHUB_SHA" --latest

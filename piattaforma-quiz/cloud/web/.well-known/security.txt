@@ -1,0 +1,9 @@
+# Segnalazione delle vulnerabilità di sicurezza di Quiz Radiologia (radio-quiz.it), formato RFC 9116.
+# Vale per il sito, il visualizzatore scaricabile e la versione on premise (immagine Docker e pacchetto di installazione).
+Contact: mailto:security@radio-quiz.it
+Contact: https://github.com/salvatorepaolo/radio-quiz-open/security
+Expires: 2027-11-30T23:00:00.000Z
+Preferred-Languages: it, en
+Canonical: https://radio-quiz.it/.well-known/security.txt
+Policy: https://radio-quiz.it/qualita.html#vulnerabilita
+Acknowledgments: https://radio-quiz.it/qualita.html#vulnerabilita

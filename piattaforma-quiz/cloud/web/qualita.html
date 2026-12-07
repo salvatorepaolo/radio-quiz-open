@@ -67,6 +67,8 @@
     <li><a href="#limiti">Limiti noti</a></li>
     <li><a href="#strumenti">Strumenti usati</a></li>
     <li><a href="#segnalazioni">Segnalazioni</a></li>
+    <li><a href="#vulnerabilita">Segnalare una vulnerabilità</a></li>
+    <li><a href="#accessibilita">Accessibilità</a></li>
   </ol>
 
   <h2 id="privacy">1. Privacy fin dalla progettazione</h2>
@@ -221,8 +223,28 @@
   </table></div>
 
   <h2 id="segnalazioni">9. Segnalazioni</h2>
-  <p>Hai trovato un errore in un caso, un problema di sicurezza o un dato che non dovrebbe esserci? Scrivi a <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>; per la privacy a <a href="mailto:privacy@radio-quiz.it">privacy@radio-quiz.it</a>. Le segnalazioni di sicurezza vengono trattate con priorità: ti chiediamo di non divulgarle prima che il problema sia corretto.</p>
-  <p class="muto">Pagina aggiornata a novembre 2026.</p>
+  <p>Hai trovato un errore in un caso, un problema di sicurezza o un dato che non dovrebbe esserci? Scrivi a <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>; per la privacy a <a href="mailto:privacy@radio-quiz.it">privacy@radio-quiz.it</a>. Per le vulnerabilità di sicurezza c'è una procedura a parte: <a href="#vulnerabilita">Segnalare una vulnerabilità</a>.</p>
+  <h2 id="vulnerabilita">10. Segnalare una vulnerabilità</h2>
+  <p>Scrivi a <a href="mailto:security@radio-quiz.it">security@radio-quiz.it</a>, in italiano o in inglese, senza aprire una segnalazione pubblica. Gli stessi dati sono in <a href="/.well-known/security.txt">/.well-known/security.txt</a> (formato RFC 9116) e in <code>SECURITY.md</code> nel <a href="https://github.com/salvatorepaolo/radio-quiz-open">codice pubblico</a>.</p>
+  <ul>
+    <li><b>Che cosa indicare.</b> Che cosa hai trovato e dove (sito, visualizzatore scaricabile o versione on premise, con il numero di versione), come riprodurlo e l'impatto che ti aspetti.</li>
+    <li><b>Tempi.</b> Confermiamo la ricezione entro 3 giorni lavorativi. Le vulnerabilità gravi si correggono il prima possibile, di norma entro 30 giorni; le altre nella versione successiva.</li>
+    <li><b>Divulgazione coordinata.</b> Ti chiediamo di non rendere pubblica la vulnerabilità prima della correzione, al più tardi 90 giorni dopo la segnalazione. Se lo desideri, ti ringraziamo per nome in questa pagina.</li>
+    <li><b>Ricerca in buona fede.</b> Non accedere a dati di altri, non usare dati reali di pazienti e non provare attacchi che rallentano il servizio. Chi rispetta queste regole non sarà oggetto di azioni da parte nostra.</li>
+    <li><b>Versioni supportate.</b> Ricevono correzioni il sito online e l'ultimo rilascio on premise. Le correzioni di sicurezza per le installazioni negli ospedali sono annunciate nelle note di rilascio su GitHub; si aggiorna con <code>./aggiorna.sh</code>.</li>
+    <li><b>Componenti e firma dei rilasci on premise.</b> Ogni rilascio contiene l'elenco completo dei componenti (SBOM) in formato SPDX e CycloneDX. L'immagine Docker è firmata con Sigstore dal workflow di GitHub Actions del codice pubblico e porta le attestazioni di provenienza e SBOM. Per verificarla:<br><code>cosign verify ghcr.io/salvatorepaolo/radio-quiz-onpremise:1.NNN \<br>&nbsp;&nbsp;--certificate-identity-regexp '^https://github\.com/salvatorepaolo/radio-quiz-open/\.github/workflows/onpremise\.yml@' \<br>&nbsp;&nbsp;--certificate-oidc-issuer https://token.actions.githubusercontent.com</code></li>
+  </ul>
+  <p class="muto">Ringraziamenti: finora nessuna segnalazione di vulnerabilità.</p>
+
+  <h2 id="accessibilita">11. Accessibilità</h2>
+  <p>L'obiettivo è il livello AA delle linee guida WCAG 2.2, richiamate dalla norma europea EN 301 549. Il sito è <b>parzialmente conforme</b>: le parti testuali lo sono; le immagini radiologiche, per loro natura, no (vedi i limiti qui sotto).</p>
+  <ul>
+    <li><b>Come si verifica.</b> Una prova automatica con axe-core applica le regole WCAG 2.0, 2.1 e 2.2 di livello A e AA a 17 pagine: pagina iniziale, accesso, elenco dei casi, caso con visualizzatore, esito della risposta, gestione dei casi, statistiche, aiuto, account, editor, telefono e visualizzatore scaricabile. Controlla anche che con il tasto Tab si raggiungano i comandi e il fuoco si veda, che con lo zoom al 200% non serva scorrere in orizzontale e che sia dichiarata la lingua della pagina, italiana o inglese.</li>
+    <li><b>Ultima verifica.</b> 7 dicembre 2026: nessuna violazione delle regole automatiche dopo la correzione del contrasto di un'etichetta nella gestione dei casi.</li>
+    <li><b>Limiti noti.</b> Le immagini radiologiche e gli strumenti che vi lavorano sopra (righello, ROI, MPR, 3D, mappe e cerchi disegnati sulle immagini) richiedono la vista e il mouse o il tocco e non hanno un'alternativa testuale equivalente: leggere un'immagine è l'abilità che la piattaforma allena. Domande, risposte, spiegazioni, referti e risultati dell'IA sono testo, raggiungibile da tastiera e leggibile dai lettori di schermo. Le scritte disegnate sulle immagini non sono lette dai lettori di schermo.</li>
+    <li><b>Segnala un problema di accessibilità.</b> Con il pulsante 💬 «Segnalazioni e suggerimenti», da ogni pagina e anche senza account, oppure a <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>. Rispondiamo entro 30 giorni. Se la risposta non ti soddisfa puoi rivolgerti all'Agenzia per l'Italia Digitale (AgID), che vigila sull'accessibilità dei servizi.</li>
+  </ul>
+  <p class="muto">Pagina aggiornata a dicembre 2026.</p>
 </main>
 </body>
 </html>

@@ -726,6 +726,32 @@ async function pianoRiquadro(piano, k = V.attivo) {
 // paziente). Righe dell'immagine = destra dello schermo, colonne = giù: la fetta appare raddrizzata come nella vista.
 const croce3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const unit3 = (a) => { const n = Math.hypot(...a) || 1; return a.map((x) => x / n); };
+// 7/12: interpolazione dei piani ricostruiti (obliqui e precedente ricostruito sul piano dell'attuale), scelta in
+// ⚙ Personalizza: trilineare (predefinita) o B-spline cubica (Thévenaz, Blu, Unser, IEEE TMI 2000) in interpola.js.
+// I coefficienti B-spline si calcolano una volta per volume in un worker (interpola-worker.js); nel frattempo e per i
+// volumi troppo grandi si usa la convoluzione cubica di Keys, che non ha bisogno di coefficienti. Tutto nel browser.
+const INTERP = { m: null, p: null, inCorso: new WeakSet() };
+const modoInterp = () => (PREF.interp === 'cubica' ? 'cubica' : 'lineare');
+function caricaInterp() { return (INTERP.p ||= import('./interpola.js').then((m) => (INTERP.m = m)).catch((e) => { INTERP.p = null; throw e; })); }
+function coefPronti(vol) {
+  if (vol._coefBS) return 'cubica';
+  if (vol.W * vol.H * vol.N > INTERP.m.MAX_VOXEL_BS || INTERP.inCorso.has(vol)) return 'keys';
+  INTERP.inCorso.add(vol);
+  const w = new Worker(new URL('./interpola-worker.js', import.meta.url), { type: 'module' });
+  w.onmessage = (e) => { w.terminate(); Object.defineProperty(vol, '_coefBS', { value: e.data, configurable: true }); ridisegnaRicostruiti(vol); };
+  w.onerror = () => w.terminate();
+  w.postMessage({ dati: vol.dati, W: vol.W, H: vol.H, N: vol.N });
+  return 'keys';
+}
+// riquadri con immagini ricostruite (da questo volume, o tutte se vol manca): si ricalcolano con l'interpolazione attuale
+async function ridisegnaRicostruiti(vol) {
+  for (const [p, k] of visibili()) {
+    const f = p.frames[p.idx]; if (!f?.virt) continue;
+    if (vol && f.vol !== vol && f.resl?.griglia !== vol) continue;
+    p.cache.clear(); await mostraDi(k, p.idx, { sincro: false }).catch(() => {});
+  }
+  disegna();
+}
 function geometriaObliqua(vol, pv) {
   const su = unit3(pv.su), H = unit3(croce3(su, pv.normale)), D = su.map((x) => -x), N = unit3(croce3(H, D));
   const A = vol.assi, sp = vol.sp, c = pv.centro, ang = [];
@@ -744,8 +770,10 @@ function fettaObliqua(vol, o, t) {
   const ipp = [0, 1, 2].map((q) => o.O[q] + t * o.dz * o.N[q]);
   const vox = (v) => [0, 1, 2].map((a) => dot3(v, A[a]) / sp[a]);          // da mm (direzione) a passi di voxel
   const q0 = vox([0, 1, 2].map((q) => ipp[q] - vol.origine[q])), dx = vox(o.H.map((x) => x * o.px)), dy = vox(o.D.map((x) => x * o.px));
-  const fuori = /CT/.test(vol.meta.modalita || '') ? -1024 : 0, pix = new Float32Array(o.cols * o.rows);
-  for (let y = 0; y < o.rows; y++) {
+  const fuori = /CT/.test(vol.meta.modalita || '') ? -1024 : 0;
+  let pix = new Float32Array(o.cols * o.rows), metodo = 'lineare';
+  if (modoInterp() !== 'lineare' && INTERP.m) ({ pix, metodo } = INTERP.m.fettaRegolare(vol, q0, dx, dy, o.cols, o.rows, fuori, coefPronti(vol)));
+  else for (let y = 0; y < o.rows; y++) {
     let i = q0[0] + y * dy[0], j = q0[1] + y * dy[1], k = q0[2] + y * dy[2];
     for (let x = 0, w = y * o.cols; x < o.cols; x++, w++, i += dx[0], j += dx[1], k += dx[2]) {
       if (i < 0 || j < 0 || k < 0 || i > W - 1 || j > Hh - 1 || k > NN - 1) { pix[w] = fuori; continue; }
@@ -759,7 +787,7 @@ function fettaObliqua(vol, o, t) {
     }
   }
   return { ...vol.meta, rows: o.rows, cols: o.cols, pix, slope: 1, inter: 0, spCol: o.px, spRow: o.px, spessore: o.dz, ipp, iop: [...o.H, ...o.D],
-    posizione: dot3(ipp, o.N), parete: null, box: null, proiezione: false, riformattata: 'obliqua', tipoImmagine: 'DERIVED\\SECONDARY\\MPR' };
+    posizione: dot3(ipp, o.N), parete: null, box: null, proiezione: false, riformattata: 'obliqua', interpolazione: metodo, tipoImmagine: 'DERIVED\\SECONDARY\\MPR' };
 }
 async function serieDalPiano(si, pv, nome, k = V.attivo) {
   for (let n = 0; n < 50 && !(P(k).img && P(k).sIdx === si); n++) await pausa(100);   // il 2D si sta riaprendo
@@ -1048,14 +1076,28 @@ function etichettaStudio(id) {
   const st = V.studi.find((x) => x.id === id);
   if (!st) return '';
   const stessi = V.studi.filter((x) => x.regione === st.regione), regioni = new Set(V.studi.map((x) => x.regione)).size;
-  const tipo = trLingua(stessi.length === 1 ? (regioni > 1 ? '' : 'Esame') : st === stessi[stessi.length - 1] ? 'Attuale' : 'Pregresso');
+  // 7/12: trLingua restituisce null in italiano: senza «?? x» le linguette perdevano «Esame / Attuale / Pregresso»
+  const it = (x) => (x ? trLingua(x) ?? x : '');
+  const tipo = it(stessi.length === 1 ? (regioni > 1 ? '' : 'Esame') : st === stessi[stessi.length - 1] ? 'Attuale' : 'Pregresso');
   // con molti controlli: numero d'ordine (1 = il più vecchio) e intervallo dal primo esame, se noto
   const ord = stessi.length > 2 ? `${stessi.indexOf(st) + 1}/${stessi.length}` : '';
-  return [regioni > 1 ? st.regione : '', [tipo, ord].filter(Boolean).join(' '), testoOre(st.ore), dataStudioVisibile(st, stessi), stessi.some((x) => x.eta !== st.eta) ? testoEta(st.eta) : (st === stessi[stessi.length - 1] || stessi.length === 1 ? testoEta(st.eta) : '')].filter(Boolean).join(' · ');
+  // 7/12: studio segnato dall'autore come esame precedente, e «quando» scritto dall'autore (es. «dopo 3 mesi»)
+  const inf = infoStudio(id), tipoS = inf?.precedente ? it('Pregresso') : tipo;
+  return [regioni > 1 ? st.regione : '', [tipoS, ord].filter(Boolean).join(' '), inf?.quando || '', testoOre(st.ore), dataStudioVisibile(st, stessi), stessi.some((x) => x.eta !== st.eta) ? testoEta(st.eta) : (st === stessi[stessi.length - 1] || stessi.length === 1 ? testoEta(st.eta) : '')].filter(Boolean).join(' · ');
 }
 const nomeSerie = (s) => { const st = studioDi(s); return V.studi.length ? `${etichettaStudio(st.id)} · ${st.nome}` : s.descrizione; };
+// 7/12/2026: informazioni dell'autore per ogni studio (studi_info del caso): testo o anamnesi dello studio, referto
+// dell'esame precedente; si mostrano sopra le serie quando lo studente apre lo studio
+const infoStudio = (id) => (Array.isArray(V.caso?.studi_info) ? V.caso.studi_info.find((x) => x.id === id) : null) || null;
+function mostraInfoStudio(id) {
+  const box = $('#studio-info'); if (!box) return;
+  const x = id ? infoStudio(id) : null, ref = x?.precedente && x.referto;
+  box.hidden = !x || !(x.testo || ref);
+  box.innerHTML = box.hidden ? '' : `${x.quando ? `<b>${esc(x.quando)}</b>${x.testo ? ' · ' : ''}` : ''}${x.testo ? esc(x.testo) : ''}`
+    + (ref ? `<div class="studio-referto"><b>Referto dell'esame precedente</b><br>${esc(x.referto)}</div>` : '');
+}
 function mostraLinguetta(id) {
-  V.linguetta = id;
+  V.linguetta = id; mostraInfoStudio(id);
   qsAll('#tab-studi button').forEach((b) => { b.classList.toggle('on', b.dataset.n === id); b.setAttribute('aria-selected', String(b.dataset.n === id)); });
   qsAll('#lista-serie .s').forEach((b) => { b.hidden = id != null && b.dataset.studio !== id; });
 }
@@ -1757,6 +1799,7 @@ async function attivaDiffPrec(on) {
       if (rr.nmi > rr.iniziale) V.offset[q.img.for] = { ...rr.T, ruotato: true };
     }
     stato('Leggo il precedente…');
+    await caricaReg().catch(() => {});   // 7/12: normalizzazione RM di Nyúl e, se calcolata, deformabile
     DIFF.vol = await volumeCompleto(si, (i, n) => stato(`Leggo il precedente ${i}/${n}`));
     if (!DIFF.vol) throw new Error('serie del precedente non utilizzabile');
     DIFF.rif = { si, nome: `${etichettaStudio(prec.id) || prec.data} · ${studioDi(V.serie[si]).nome}` }; DIFF.studio = st.id;
@@ -1780,15 +1823,18 @@ function mappaDiffPrec(img) {
   const W = img.cols, H = img.rows, Tc = offsetDi(img.for), Tr = offsetDi(DIFF.vol.for);
   const daPix = (x, y) => inversa(Tr, applica(Tc, aPaziente(img, { x, y })));
   const o = daPix(0, 0), ex = daPix(1, 0), ey = daPix(0, 1), dx = [0, 1, 2].map((i) => ex[i] - o[i]), dy = [0, 1, 2].map((i) => ey[i] - o[i]);
-  const rif = new Float32Array(W * H).fill(NaN), att = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = y * W + x; att[j] = img.pix[j] * img.slope + img.inter; const v = DIFF.vol.valore([o[0] + dx[0] * x + dy[0] * y, o[1] + dx[1] * x + dy[1] * y, o[2] + dx[2] * x + dy[2] * y]); if (v != null) rif[j] = v; }
+  const rif = new Float32Array(W * H).fill(NaN), att = new Float32Array(W * H), def = deformazioneDi(img.for, DIFF.vol.for);   // 7/12: deformabile se calcolata
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const j = y * W + x; att[j] = img.pix[j] * img.slope + img.inter; const v = DIFF.vol.valore(def ? def.daComune(applica(Tc, aPaziente(img, { x, y }))) : [o[0] + dx[0] * x + dy[0] * y, o[1] + dx[1] * x + dy[1] * y, o[2] + dx[2] * x + dy[2] * y]); if (v != null) rif[j] = v; }
   // tessuto: sopra il 20% del 99° percentile in entrambi; normalizzazione con il rapporto delle mediane del tessuto
   const camp = []; for (let j = 0; j < att.length; j += 3) camp.push(att[j]); camp.sort((a, b) => a - b);
   const tc = img.modalita === 'CT', p99 = camp[Math.floor(camp.length * 0.99)] || 1, sogliaT = tc ? -100 : 0.2 * p99;
   const ra = [], rb = []; for (let j = 0; j < att.length; j += 2) if (att[j] > sogliaT && rif[j] > (tc ? -100 : sogliaT * 0.5)) { ra.push(att[j]); rb.push(rif[j]); }
   if (ra.length < 200) return null;
   const med = (v) => { const a = v.slice().sort((x, y) => x - y); return a[a.length >> 1]; };
-  const scala = tc ? 1 : med(ra) / Math.max(1e-6, med(rb));
+  // RM: normalizzazione delle intensità del precedente con i punti di riferimento dell'istogramma (Nyúl, Udupa,
+  // Zhang, IEEE TMI 2000) quando registra.js è già caricato, altrimenti il rapporto delle mediane
+  const scala = tc ? 1 : med(ra) / Math.max(1e-6, med(rb)), norm = tc ? null : DEF.m ? DEF.m.nyul(ra, rb) : null;
+  if (norm) for (let j = 0; j < rif.length; j++) if (!Number.isNaN(rif[j])) rif[j] = norm(rif[j]) / scala;
   // maschera del tessuto da confrontare: in TC solo i tessuti molli (−50…150 HU nei due esami: niente osso né aria,
   // dove un decimo di millimetro di disallineamento dà differenze enormi); in RM sopra la soglia; poi erosa di 2 pixel
   const dentro = (a, b) => (tc ? a >= -50 && a <= 150 && b >= -50 && b <= 150 : a > sogliaT && b * scala > sogliaT);
@@ -2759,6 +2805,56 @@ async function autoAllinea() {
 }
 const aComuneDa = (rif, q) => applica(offsetDi(rif), q);
 
+// ---- 7/12: COREGISTRAZIONE DEFORMABILE del precedente (registra.js, in un worker: tutto nel browser). Dopo la rigida
+// (traslazione + rotazione) si cercano un'affine a 12 gradi di libertà e una deformazione B-spline (griglia di controllo
+// 50 → 25 mm) che massimizzano l'informazione mutua di Mattes. Il risultato vale per la coppia di esami (frame of
+// reference) e per la rigida da cui è partito: se la rigida cambia («Allinea»), non si usa più.
+const DEF = { mappe: new Map(), m: null, p: null, inCorso: false };
+function caricaReg() { return (DEF.p ||= import('./registra.js').then((m) => (DEF.m = m)).catch((e) => { DEF.p = null; throw e; })); }
+const stessaT = (a, b) => a && b && a.R.every((x, i) => Math.abs(x - b.R[i]) < 1e-9) && a.t.every((x, i) => Math.abs(x - b.t[i]) < 1e-6);
+// trasformazione deformabile da coordinate comuni dell'esame «forA» a coordinate dell'esame «forB» (null se non c'è)
+function deformazioneDi(forA, forB) {
+  const d = DEF.mappe.get(forA + '|' + forB);
+  if (!d || !DEF.m || !stessaT(d.TA, offsetDi(forA)) || !stessaT(d.TB, offsetDi(forB))) return null;
+  return d.f || (d.f = { daComune: (x) => inversa(d.TB, DEF.m.applicaRegistrazione(d.R, x)), R: d.R });
+}
+async function deformaPrecedente(on = true) {
+  const btn = $('#btn-deforma');
+  if (!on) { DEF.mappe.clear(); btn?.classList.remove('on'); await ridisegnaRicostruiti(); if (DIFF.attiva) for (const [, k] of visibili()) await aggiornaDiffPrec(k); avvisoBreve('Coregistrazione rigida (traslazione e rotazione)'); return; }
+  if (DEF.inCorso) return;
+  // coppie: riquadro A con ogni riquadro ricostruito sul suo piano, oppure il confronto (sottrazione) con il precedente
+  const a = P(0), coppie = [];
+  for (const [b, j] of visibili()) if (j > 0 && b.piano === 'riallineato' && b.img) coppie.push([a.sIdx, b.sIdx]);
+  if (!coppie.length && DIFF.attiva && DIFF.rif) coppie.push([P().sIdx, DIFF.rif.si]);
+  if (!coppie.length) { avvisoBreve('Prima affianca i due esami e ricostruisci il precedente sul piano dell\'attuale (⇄), oppure attiva il confronto con il precedente'); return; }
+  const box = $('#caricamento'), stato = (t) => { box.hidden = false; box.textContent = t; };
+  DEF.inCorso = true;
+  try {
+    await Promise.all([caricaReg(), caricaInterp()]);
+    for (const [sa, sb] of coppie) {
+      stato('Coregistrazione deformabile: leggo gli esami…');
+      const [vA, vB] = await Promise.all([volumeDi(sa), volumeDi(sb)]);
+      const forA = vA.meta.for, forB = vB.meta.for, TA = offsetDi(forA), TB = offsetDi(forB);
+      const rid = (v) => { const r = DEF.m.ridotto(v, 2); return { W: r.W, H: r.H, N: r.N, dati: r.dati, assi: r.assi, sp: r.sp, origine: r.origine }; };
+      const vF = rid(vA), vM = rid(vB), t0 = performance.now();
+      const R = await new Promise((ok, ko) => {
+        const w = new Worker(new URL('./registra-worker.js', import.meta.url), { type: 'module' });
+        w.onmessage = (e) => { if (e.data.stato) stato('Coregistrazione deformabile · ' + e.data.stato); else { w.terminate(); e.data.errore ? ko(new Error(e.data.errore)) : ok(e.data.fatto); } };
+        w.onerror = (e) => { w.terminate(); ko(new Error(e.message || 'worker')); };
+        w.postMessage({ vF, vM, TF: { R: TA.R, t: TA.t }, TM: { R: TB.R, t: TB.t }, deformabile: true }, [vF.dati.buffer, vM.dati.buffer]);
+      });
+      DEF.mappe.set(forA + '|' + forB, { R, TA: { R: TA.R.slice(), t: TA.t.slice() }, TB: { R: TB.R.slice(), t: TB.t.slice() }, secondi: (performance.now() - t0) / 1000 });
+      T.deformabile = true;
+      avvisoBreve(`Coregistrazione deformabile fatta in ${Math.round((performance.now() - t0) / 1000)} s · informazione mutua ${R.mi0.toFixed(3)} → ${R.miFinale.toFixed(3)}. Controlla sempre sulle immagini.`);
+    }
+    btn?.classList.add('on');
+    await ridisegnaRicostruiti();
+    if (DIFF.attiva) for (const [, k] of visibili()) await aggiornaDiffPrec(k);
+  } catch (e) { console.error(e); avvisoBreve('Coregistrazione deformabile non riuscita: ' + e.message); }
+  finally { DEF.inCorso = false; box.hidden = true; }
+}
+$('#btn-deforma')?.addEventListener('click', () => deformaPrecedente(!$('#btn-deforma').classList.contains('on')));
+
 // ---- 11/11: precedente RICOSTRUITO SUL PIANO DELL'ATTUALE. Dopo la coregistrazione (traslazione + rotazione) ogni
 // immagine del riquadro B è il volume del precedente campionato esattamente sul piano dell'immagine corrispondente
 // del riquadro A: stesso livello, stessa inclinazione, stessa posizione nel campo; scorrendo A, B mostra lo stesso
@@ -2768,13 +2864,23 @@ async function fettaRiallineata(f) {
   const W = im.cols, H = im.rows, Tc = offsetDi(im.for), Tr = offsetDi(r.vol.for);
   const daPix = (x, y) => inversa(Tr, applica(Tc, aPaziente(im, { x, y })));
   const o = daPix(0, 0), ex = daPix(1, 0), ey = daPix(0, 1), dx = [0, 1, 2].map((i) => ex[i] - o[i]), dy = [0, 1, 2].map((i) => ey[i] - o[i]);
-  const pix = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  let pix = new Float32Array(W * H), metodo = 'lineare';
+  const def = deformazioneDi(im.for, r.vol.for);
+  if (def || (r.griglia && modoInterp() !== 'lineare' && INTERP.m)) {
+    // 7/12: sulla griglia del volume (interpola.js), anche con la deformazione B-spline della coregistrazione
+    const g = r.griglia, M = INTERP.m, modo = !g ? null : modoInterp() !== 'lineare' && M ? coefPronti(g) : 'lineare';
+    if (def && !g) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = r.vol.valore(def.daComune(applica(Tc, aPaziente(im, { x, y })))); pix[y * W + x] = v ?? r.fuori; }
+    else if (def) { const f = M.interpolatore(g, modo).f;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = M.aVoxel(g, def.daComune(applica(Tc, aPaziente(im, { x, y }))));
+        pix[y * W + x] = q[0] < 0 || q[1] < 0 || q[2] < 0 || q[0] > g.W - 1 || q[1] > g.H - 1 || q[2] > g.N - 1 ? r.fuori : f(q[0], q[1], q[2]); } metodo = modo; }
+    else { const a = M.aVoxel(g, o), ax = M.aVoxel(g, ex), ay = M.aVoxel(g, ey);
+      ({ pix, metodo } = M.fettaRegolare(g, a, [0, 1, 2].map((i) => ax[i] - a[i]), [0, 1, 2].map((i) => ay[i] - a[i]), W, H, r.fuori, modo)); }
+  } else for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const v = r.vol.valore([o[0] + dx[0] * x + dy[0] * y, o[1] + dx[1] * x + dy[1] * y, o[2] + dx[2] * x + dy[2] * y]);
     pix[y * W + x] = v ?? r.fuori;
   }
   return { ...r.meta, rows: H, cols: W, pix, slope: 1, inter: 0, spCol: im.spCol, spRow: im.spRow, spessore: im.spessore, ipp: im.ipp, iop: im.iop, for: im.for,
-    posizione: im.posizione, parete: null, box: null, proiezione: false, riformattata: 'riallineato', tipoImmagine: 'DERIVED\\SECONDARY\\REFORMATTED' };
+    posizione: im.posizione, parete: null, box: null, proiezione: false, riformattata: 'riallineato', interpolazione: metodo, deformabile: !!def, tipoImmagine: 'DERIVED\\SECONDARY\\REFORMATTED' };
 }
 // tutti i riquadri di altri esami (B, C, D…) si ricostruiscono sul piano del riquadro A
 async function riallineaPrecedente(on = true) {
@@ -2793,8 +2899,9 @@ async function riallineaPrecedente(on = true) {
       if (!vol) continue;
       const { pix, ...meta } = vol.fette[Math.floor(vol.fette.length / 2)];
       const fuori = /CT/.test(meta.modalita || '') ? -1024 : 0, wc = b.wc, ww = b.ww;
+      const griglia = await volumeDi(si).catch(() => null);   // 7/12: per la cubica e la deformazione (serie non contigua: null)
       b.token++; b.piano = 'riallineato'; b.cache.clear(); b.img = null;
-      b.frames = a.frames.map((fa, i) => ({ url: `resl:${si}:${a.sIdx}:${i}:${j}`, virt: true, resl: { vol, src: fa, meta, fuori }, buf: 1, pos: fa.pos, iop: fa.iop, for: fa.for }));
+      b.frames = a.frames.map((fa, i) => ({ url: `resl:${si}:${a.sIdx}:${i}:${j}`, virt: true, resl: { vol, src: fa, meta, fuori, griglia }, buf: 1, pos: fa.pos, iop: fa.iop, for: fa.for }));
       b.zoom = a.zoom; b.panX = a.panX; b.panY = a.panY; b.rot = a.rot; b.fl = a.fl; b.wc = wc; b.ww = ww; b.wl0 = true;
       await mostraDi(j, a.idx, { sincro: false }); fatti++;
     }
@@ -3507,7 +3614,7 @@ $('#btn-tasti')?.addEventListener('click', mostraTasti);
 const FINESTRE_BASE = [['1', 'Addome', 40, 400], ['2', 'Polmone', -600, 1500], ['3', 'Osso', 400, 1800], ['4', 'Encefalo', 40, 80], ['5', 'Angio', 200, 600], ['6', 'Mediastino', 50, 350], ['7', 'Fegato', 60, 160], ['8', '', null, null], ['9', '', null, null]];
 const TASTI_BASE = { misura: 'r', roi: 'e', zoom: 'z', wl: 'w', assiale: 'a', coronale: 'c', sagittale: 's' };
 const NOMI_AZIONI = { misura: 'Distanza', roi: 'ROI ellittica', zoom: 'Zoom', wl: 'Finestra/livello', assiale: 'Assiale', coronale: 'Coronale', sagittale: 'Sagittale' };
-let PREF = { finestre: null, tasti: null };
+let PREF = { finestre: null, tasti: null, interp: 'lineare' };
 try { PREF = { ...PREF, ...JSON.parse(localStorage.getItem('rq-preferenze') || '{}') }; } catch {}
 const finestrePersonali = () => (PREF.finestre || FINESTRE_BASE).filter((f) => f[1] && Number.isFinite(+f[2]) && +f[3] > 0);
 const tastiPersonali = () => ({ ...TASTI_BASE, ...(PREF.tasti || {}) });
@@ -3530,8 +3637,11 @@ function apriPersonalizza() {
     ${fin.map(([t, n, c, w]) => `<tr><td><b>${t}</b></td><td><input data-f="${t}" data-c="n" value="${esc(n || '')}" placeholder="—"></td><td><input data-f="${t}" data-c="c" type="number" value="${c ?? ''}"></td><td><input data-f="${t}" data-c="w" type="number" min="1" value="${w ?? ''}"></td></tr>`).join('')}</table>
     <h4>Tasti degli strumenti</h4><div class="pers-tasti">${Object.keys(TASTI_BASE).map((k) => `<label>${NOMI_AZIONI[k]} <input data-t="${k}" maxlength="1" value="${esc(ta[k])}"></label>`).join('')}</div>
     <p class="muted small">Esc (scorri), spazio (cine), 0 (finestra automatica), L, H, I, ? restano fissi.</p>
+    <h4>Piani ricostruiti</h4><p><label>Interpolazione <select id="pers-interp"><option value="lineare">Trilineare (veloce)</option><option value="cubica">B-spline cubica (bordi più nitidi, 3-4 volte più lenta)</option></select></label></p>
+    <p class="muted small">Vale per i piani obliqui e per il precedente ricostruito sul piano dell'attuale. Calcolo nel browser. Thévenaz P., Blu T., Unser M., «Interpolation revisited», IEEE Trans Med Imaging 2000;19:739-758.</p>
     <p id="pers-stato" class="stato"></p>
     <p><button type="button" class="primary" id="pers-salva">Salva</button> <button type="button" id="pers-base">Ripristina le predefinite</button> <button type="button" class="ghost" id="pers-chiudi">Chiudi</button></p>`;
+  d.querySelector('#pers-interp').value = modoInterp();
   d.querySelector('#pers-chiudi').onclick = () => d.close();
   d.querySelector('#pers-base').onclick = () => { PREF = { finestre: null, tasti: null }; try { localStorage.removeItem('rq-preferenze'); } catch {} applicaPreferenze(); d.close(); avvisoBreve('Finestre e tasti predefiniti ripristinati.'); };
   d.querySelector('#pers-salva').onclick = () => {
@@ -3540,12 +3650,15 @@ function apriPersonalizza() {
     const usati = Object.values(t), fissi = ['l', 'h', 'i', ' ', '?', ...'0123456789'];
     const doppio = usati.find((x, i) => usati.indexOf(x) !== i), fisso = usati.find((x) => fissi.includes(x));
     if (doppio || fisso) { d.querySelector('#pers-stato').textContent = doppio ? `Il tasto «${doppio}» è usato due volte.` : `Il tasto «${fisso}» è già usato dal visualizzatore.`; return; }
-    PREF = { finestre: f, tasti: t }; try { localStorage.setItem('rq-preferenze', JSON.stringify(PREF)); } catch {}
+    const interp = d.querySelector('#pers-interp').value, cambia = interp !== modoInterp();
+    PREF = { finestre: f, tasti: t, interp }; try { localStorage.setItem('rq-preferenze', JSON.stringify(PREF)); } catch {}
     applicaPreferenze(); d.close(); avvisoBreve('Finestre e tasti salvati in questo browser.');
+    if (cambia) (interp === 'lineare' ? Promise.resolve() : caricaInterp()).then(() => ridisegnaRicostruiti()).catch((e) => avvisoBreve('Interpolazione non disponibile: ' + e.message));
   };
   d.showModal();
 }
 applicaPreferenze();
+if (modoInterp() !== 'lineare') caricaInterp().catch(() => {});
 // mostra il tasto accanto alla voce del menu
 function etichetteTastiFinestra() {
   const mappa = TASTI_FINESTRA[V._menuFinestre || 'TC'] || {};
@@ -4863,10 +4976,18 @@ try { applicaVisTema(localStorage.getItem('quiz-vis-tema') === 'chiaro' ? 'chiar
 $('#btn-vis-tema')?.addEventListener('click', () => { applicaVisTema(document.documentElement.dataset.vis === 'chiaro' ? 'scuro' : 'chiaro'); try { disegna(); } catch {} });
 // ---------------------------------------------------------------- 28/11: segnalazioni e suggerimenti da ogni pagina
 // pulsante 💬 in alto, link nel piede e nel menu del profilo: modulo sopra la pagina, anche senza accesso
+// 7/12/2026: «contenuto illecito» (DSA art. 16): indirizzo del contenuto, nome ed email di chi segnala, buona fede
+function aggiornaSgDsa() {
+  const d = $('#dlg-segnala'), b = $('#sg-dsa'); if (!d || !b) return;
+  const dsa = d.querySelector('input[name="sg-tipo"]:checked')?.value === 'illecito';
+  b.hidden = !dsa; $('#sg-nome-riga').hidden = !!UTENTE;
+  $('#sg-email-lab').textContent = dsa ? 'Email (serve per la conferma e per la decisione)' : 'Email per la risposta (facoltativa)';
+  if (dsa && !$('#sg-dove').value) $('#sg-dove').value = location.href.slice(0, 300);
+}
 function apriSegnala(tipo) {
   const d = $('#dlg-segnala'); if (!d) return;
   if (tipo) { const r = d.querySelector(`input[name="sg-tipo"][value="${tipo}"]`); if (r) r.checked = true; }
-  $('#sg-email-riga').hidden = !!UTENTE; $('#sg-esito').textContent = ''; $('#sg-esito').className = 'small'; $('#sg-invia').disabled = false;
+  $('#sg-email-riga').hidden = !!UTENTE; aggiornaSgDsa(); $('#sg-esito').textContent = ''; $('#sg-esito').className = 'small'; $('#sg-invia').disabled = false;
   $('#menu-utente')?.removeAttribute('open');
   if (!d.open) d.showModal();
   $('#sg-testo').focus();
@@ -4876,15 +4997,23 @@ function apriSegnala(tipo) {
   b?.addEventListener('click', () => { let caso = false; try { caso = !$('#vista-caso').hidden; } catch {} apriSegnala(caso ? 'caso' : ''); });
   document.addEventListener('click', (e) => { const a = e.target.closest?.('[data-segnala]'); if (!a) return; e.preventDefault(); apriSegnala(a.dataset.segnala || ''); });
   $('#sg-annulla')?.addEventListener('click', () => $('#dlg-segnala').close());
+  $('#dlg-segnala')?.addEventListener('change', (e) => { if (e.target?.name === 'sg-tipo') aggiornaSgDsa(); });
   $('#sg-form')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const testo = $('#sg-testo').value.trim(), es = $('#sg-esito');
     if (testo.length < 5) { es.className = 'small ko'; es.textContent = 'Scrivi almeno qualche parola.'; $('#sg-testo').focus(); return; }
+    const tipo = $('#dlg-segnala').querySelector('input[name="sg-tipo"]:checked')?.value || 'altro', dsa = tipo === 'illecito';
+    const noDsa = (t, el) => { es.className = 'small ko'; es.textContent = t; el?.focus(); };
+    if (dsa && testo.length < 20) return noDsa('Spiega perché il contenuto è illecito (almeno qualche riga).', $('#sg-testo'));
+    if (dsa && $('#sg-dove').value.trim().length < 5) return noDsa('Indica dove si trova il contenuto.', $('#sg-dove'));
+    if (dsa && !UTENTE && $('#sg-nome').value.trim().length < 3) return noDsa('Scrivi nome e cognome.', $('#sg-nome'));
+    if (dsa && !UTENTE && !$('#sg-email').value.trim()) return noDsa('Scrivi la tua email: serve per la conferma e la decisione.', $('#sg-email'));
+    if (dsa && !$('#sg-buonafede').checked) return noDsa('Serve la dichiarazione di buona fede.', $('#sg-buonafede'));
     $('#sg-invia').disabled = true; es.className = 'small'; es.textContent = 'Invio…';
     try {
-      await postJSON('/api/segnalazioni', { tipo: $('#dlg-segnala').querySelector('input[name="sg-tipo"]:checked')?.value || 'altro', testo,
+      await postJSON('/api/segnalazioni', { tipo, testo, ...(dsa ? { dove: $('#sg-dove').value.trim(), nome: UTENTE ? '' : $('#sg-nome').value.trim(), buonaFede: true } : {}),
         email: UTENTE ? '' : $('#sg-email').value.trim(), sito: $('#sg-sito').value, pagina: (location.pathname + location.hash).slice(0, 200), versione: VERSIONE.versione || '' });
-      $('#sg-testo').value = ''; es.className = 'small ok'; es.textContent = 'Grazie! La segnalazione è arrivata.';
+      $('#sg-testo').value = ''; es.className = 'small ok'; es.textContent = dsa ? 'Segnalazione ricevuta: ti abbiamo mandato una conferma per email.' : 'Grazie! La segnalazione è arrivata.'; if (dsa) { $('#sg-dove').value = ''; $('#sg-buonafede').checked = false; }
       setTimeout(() => { const d = $('#dlg-segnala'); if (d.open) d.close(); }, 2200);
     } catch (err) { es.className = 'small ko'; es.textContent = err?.message || 'Invio non riuscito: riprova.'; $('#sg-invia').disabled = false; }
   });
@@ -5332,10 +5461,14 @@ function aggiornaChiuse() {
   const fatto = $('#btn-conferma').dataset.stato === 'fatto', sez = V.caso?.sezioni || [];
   QZ.chiuse = new Set(fatto ? [] : sez.map((z, n) => (z.scopri && Number.isInteger(z.serie) && n > QZ.raggiunto ? z.serie : null)).filter((x) => x != null));
   const tappa = Object.fromEntries(sez.map((z, n) => [z.serie, n + 1]).filter(([x], n) => sez[n].scopri && x != null));
+  // 7/12/2026: studi «a tappe» (studi_info): le loro serie e la loro linguetta si aprono solo dopo la risposta
+  const tappeStudi = new Set((V.caso?.studi_info || []).filter((x) => x.tappa).map((x) => x.id));
+  if (!fatto && tappeStudi.size) for (const s of V.serie) if (tappeStudi.has(studioDi(s).id)) QZ.chiuse.add(s._i);
+  qsAll('#tab-studi button[data-n]').forEach((b) => { b.hidden = !fatto && tappeStudi.has(b.dataset.n); });
   qsAll('#lista-serie .s').forEach((b) => {
-    const chiusa = QZ.chiuse.has(V.serie[+b.dataset.i]?._i);
+    const chiusa = QZ.chiuse.has(V.serie[+b.dataset.i]?._i), t = tappa[V.serie[+b.dataset.i]?._i];
     b.disabled = chiusa; b.classList.toggle('chiusa', chiusa);
-    b.title = chiusa ? `Si apre alla tappa ${tappa[V.serie[+b.dataset.i]._i]}: rispondi prima alle domande precedenti` : (b.querySelector('.s-nome')?.textContent || '');
+    b.title = chiusa ? (t ? `Si apre alla tappa ${t}: rispondi prima alle domande precedenti` : 'Si apre dopo la tua risposta') : (b.querySelector('.s-nome')?.textContent || '');
   });
 }
 // 1.323: testo della domanda sul vetrino; con «chiedi» il caso dice che cosa cercare (in grassetto, frase a parte per la traduzione)
@@ -6068,6 +6201,7 @@ async function calcolaCorpoClient(si, q) {
     const conta = new Uint32Array(256); for (let i = 0; i < r.lab.length; i++) conta[r.lab[i]]++;
     CRP.pronti.set(k, { geo: r.geo, lab: r.lab, fs: null, conta, lut: {}, cl: { nome: C.MODELLI[q].nome, ms: r.ms, parti: r.parti, quanti: r.quanti } });
     CRP.stato = null; CRP.on = true; if (CRP.modo === 'fegato') CRP.modo = 'scheletro';
+    if (MPR.attivo && MPR.serieIA && MPR.serieIA === V.serie[si]) caricaIA(MPR.serieIA, MPR.token).catch(() => {});   // 7/12: voci IA anche nell'MPR
     mostra(); disegna();
   } catch (e) { CRP.stato = { msg: 'Calcolo non riuscito: ' + (e?.message || e) + '. Prova il modello veloce o chiudi altre schede.' }; mostra(); }
 }
@@ -6826,7 +6960,7 @@ $('#btn-conferma').addEventListener('click', async () => {
       <div id="sponsor-caso" class="sp-slot" hidden></div>
 `;
     mostraSponsor($('#sponsor-caso'), 'caso');
-    b.textContent = 'Riprova'; b.dataset.stato = 'fatto'; aggiornaBottoneVetrini();
+    b.textContent = 'Riprova'; b.dataset.stato = 'fatto'; aggiornaBottoneVetrini(); aggiornaChiuse();   // 7/12: si aprono gli studi a tappe
     if (r.correlazioni?.length) { V.caso.correlazioni = r.correlazioni; aggiornaCorrelazioni(); }
     if (r.zonaVetrino) mostraZonaVetrino(r.zonaVetrino, r.localizzazione); setTimeout(() => { try { aggiornaBottoneNoduli(); disegna(); } catch {} }, 50);
     correggiRefertoIA($('#q-referto').value);
@@ -6867,7 +7001,7 @@ function aggiungiCondivisioneCaso(r) {
     const dopo = qs1('#q-esito .esito-azioni') || qs1('#q-esito .esito-testa'); if (!dopo) return;
     const box = document.createElement('div'); box.className = 'esito-condividi' + (r.punteggio >= 70 ? ' forte' : '');
     // 27/11: dopo una buona risposta il passaparola in evidenza (ogni sfida è un link mandato a un collega)
-    box.innerHTML = `${r.punteggio >= 70 ? `<p class="ec-tit"><b>${r.perfetta ? 'Risposta esatta!' : 'Bel risultato!'}</b> Sfida un collega su questo caso: vediamo chi lo legge meglio.</p>` : ''}<button type="button" class="${r.punteggio >= 70 ? 'primary' : 'ghost'}" id="btn-sfida-caso">🏁 Sfida un amico su questo caso</button>${AZIENDA() ? '' : `<a class="btn wa" id="btn-wa-caso" href="${esc(linkWhatsApp(`Ho appena letto questo caso su Quiz Radiologia: ${V.caso.titolo || 'un caso di radiologia'}. Tu che cosa vedi?`, V.caso.id))}" target="_blank" rel="noopener">💬 WhatsApp</a><button type="button" class="ghost" id="btn-cartolina">📸 Condividi il risultato</button>`}<p class="stato small" id="esito-condividi-msg" role="status"></p><div id="cartolina-box" hidden></div>`;
+    box.innerHTML = `${r.punteggio >= 70 ? `<p class="ec-tit"><b>${r.perfetta ? 'Risposta esatta!' : 'Bel risultato!'}</b> Sfida un collega su questo caso: vediamo chi lo legge meglio.</p>` : ''}<button type="button" class="${r.punteggio >= 70 ? 'primary' : 'ghost'}" id="btn-sfida-caso">🏁 Sfida un amico su questo caso</button>${AZIENDA() ? '' : `<a class="btn wa" id="btn-wa-caso" href="${esc(linkWhatsApp(`Ho appena letto questo caso su Quiz Radiologia: ${titoloPrima(V.caso, false, true) || 'un caso di radiologia'}. Tu che cosa vedi?`, V.caso.id))}" target="_blank" rel="noopener">💬 WhatsApp</a><button type="button" class="ghost" id="btn-cartolina">📸 Condividi il risultato</button>`}<p class="stato small" id="esito-condividi-msg" role="status"></p><div id="cartolina-box" hidden></div>`;
     dopo.after(box);
     const msg = (t) => { const m = $('#esito-condividi-msg'); if (m) m.textContent = t; };
     $('#btn-sfida-caso').onclick = async (e) => {
@@ -7073,6 +7207,21 @@ function iniziaQui() {
 }
 // 7/12/2026: condivisione su WhatsApp: apre l'app (o WhatsApp Web sul computer) con testo e link già scritti.
 // Il link /c/<caso>?da=whatsapp mostra l'anteprima del caso e fa contare la provenienza; mai la risposta nel testo.
+// 7/12/2026: «Condividi» nella barra in alto del caso, anche prima di rispondere (tutti, amministratore compreso);
+// non nelle piattaforme delle aziende, nel visualizzatore scaricabile, nelle finestre aggiunte e durante un esame
+function condividiTesta() {
+  let a = $('#btn-wa-testa');
+  if (!a) { const t = $('#titolo-caso'); if (!t) return; a = document.createElement('a'); a.id = 'btn-wa-testa'; a.className = 'btn wa wa-testa'; a.target = '_blank'; a.rel = 'noopener';
+    a.title = 'Manda questo caso su WhatsApp (senza la risposta): chi lo riceve lo apre dal link'; a.innerHTML = '<span aria-hidden="true">💬</span><span class="et"> Condividi</span>'; t.after(a); }
+  const g = leggiSessione('quiz-giro', null), inEsame = g?.tipo === 'esame' && g.casi?.includes(V.caso?.id);
+  const si = !!V.caso && !CLIENT && !FINESTRA_N && !AZIENDA() && !inEsame && /^caso-[a-z0-9-]{1,40}$/i.test(V.caso.id || '') && !$('#vista-caso').hidden;
+  a.hidden = !si; if (si) a.href = linkWhatsApp(`${titoloPrima(V.caso, false, true) || 'Un caso di radiologia'}: che cosa vedi? Prova a rispondere su Quiz Radiologia.`, V.caso.id);
+  // sul telefono la barra in alto non ha posto: lo stesso pulsante sotto il titolo del pannello del caso (lo mostra il CSS)
+  let p = $('#wa-pannello');
+  if (!p) { const q = $('#q-titolo'); if (!q) return; p = document.createElement('p'); p.id = 'wa-pannello'; p.className = 'wa-pannello';
+    p.innerHTML = '<a class="btn wa" target="_blank" rel="noopener">💬 Condividi su WhatsApp</a>'; q.after(p); }
+  p.hidden = !si; if (si) p.firstChild.href = a.href;
+}
 function linkWhatsApp(testo, id) { return 'https://wa.me/?text=' + encodeURIComponent(`${testo} ${location.origin}/c/${id}?da=whatsapp`); }
 // 27/11: casi di prova (si aprono senza iscrizione): «Manda il caso a un collega» con il link per i social /c/<caso>
 function aggiungiMandaCaso() {
@@ -7080,7 +7229,7 @@ function aggiungiMandaCaso() {
   elencoProva().then((p) => {
     if (!p.casi.some((c) => c.id === V.caso?.id) || qs1('#q-esito .manda-caso')) return;
     const dopo = qs1('#q-esito .esito-condividi') || qs1('#q-esito .guida-dopo') || qs1('#q-esito .esito-azioni') || qs1('#q-esito .esito-testa'); if (!dopo) return;
-    const url = `${location.origin}/c/${V.caso.id}?da=amico`, testo = `${V.caso.titolo || 'Un caso di radiologia'}: che cosa vedi? Si apre senza iscriversi.`;
+    const url = `${location.origin}/c/${V.caso.id}?da=amico`, testo = `${titoloPrima(V.caso, false, true) || 'Un caso di radiologia'}: che cosa vedi? Si apre senza iscriversi.`;
     const d = document.createElement('div'); d.className = 'manda-caso';
     d.innerHTML = `<a class="btn wa" href="${esc(linkWhatsApp(testo, V.caso.id))}" target="_blank" rel="noopener" data-wa>💬 Condividi su WhatsApp</a><button type="button" class="ghost" data-manda>🔗 Manda il caso a un collega</button><span class="muted small">Lo apre subito, anche senza account.</span><span class="stato small" data-msg></span>`;
     d.querySelector('[data-manda]').onclick = async () => {
@@ -7369,6 +7518,7 @@ async function apriEditor(id) {
     ${CLOUD ? `<button type="button" class="ghost piccolo" data-vedi="${i}" title="Guarda le immagini della serie e scegli quelle da togliere">Vedi / togli</button>` : ''}</div>`).join('') || '<p class="muted small">Nessuna serie.</p>';
   $('#ed-immagini').hidden = true; $('#ed-immagini-stato').textContent = '';
   qsAll('#ed-serie-lista [data-vedi]').forEach((b) => b.onclick = () => apriImmaginiSerie(id, +b.dataset.vedi));
+  disegnaStudiEditor(serie);   // 7/12: testo, precedente e tappe per ogni studio
   $('#ed-aggiungi').hidden = !CLOUD; $('#ed-scarica').hidden = true;   // nessuna esportazione delle immagini dalla piattaforma, neanche dei casi del docente
   $('#ed-tempi').hidden = !CLOUD || new Set(serie.map((x) => studioDi(x).n)).size < 2;
   const opz = '<option value="">—</option>' + serie.map((x, i) => `<option value="${i}">${esc(x.descrizione)}</option>`).join('');
@@ -7414,6 +7564,25 @@ $('#ed-elimina-ok').addEventListener('click', async () => {
 });
 $('#ed-aggiungi').addEventListener('click', () => rigaOpzione({}, qs1('.ed-opz') ? 'distrattore' : 'principale'));
 $('#ed-annulla').addEventListener('click', () => { location.hash = `#/caso/${edCaso.id}`; });
+// 7/12/2026: «Studi del caso» nell'editor: uno per studio (stesso raggruppamento del visualizzatore, «Studio N · …» e distretto)
+function disegnaStudiEditor(serie) {
+  const studi = new Map();
+  for (const s of serie) { const st = studioDi(s); if (!studi.has(st.id)) studi.set(st.id, { ...st, nomi: [] }); studi.get(st.id).nomi.push(st.nome); }
+  const info = new Map((edCaso.studi_info || []).map((x) => [x.id, x])), piu = studi.size > 1;
+  $('#ed-studi-box').hidden = !studi.size;
+  $('#ed-studi').innerHTML = [...studi.values()].sort((a, b) => a.regione.localeCompare(b.regione) || a.n - b.n).map((st) => { const x = info.get(st.id) || {};
+    return `<div class="ed-studio" data-id="${esc(st.id)}"><p><b>Studio ${st.n}${st.regione ? ` · ${esc(st.regione)}` : ''}</b> <small class="muted">${esc(st.nomi.slice(0, 3).join(', '))}${st.nomi.length > 3 ? ` e altre ${st.nomi.length - 3} serie` : ''}</small></p>
+      <label class="small">Quando <input class="ed-st-quando" maxlength="60" placeholder="es. alla diagnosi, dopo 3 mesi, dopo la terapia" value="${esc(x.quando || '')}"></label>
+      <label class="small">Testo o anamnesi di questo studio <textarea class="ed-st-testo" rows="2" maxlength="4000" placeholder="Lo studente lo legge quando apre questo studio">${esc(x.testo || '')}</textarea></label>
+      <label class="spunta small"><input type="checkbox" class="ed-st-prec"${x.precedente ? ' checked' : ''}> <span>Esame precedente, da confrontare con l'attuale</span></label>
+      <label class="small ed-st-ref"${x.precedente ? '' : ' hidden'}>Referto dell'esame precedente <textarea class="ed-st-referto" rows="2" maxlength="6000">${esc(x.referto || '')}</textarea></label>
+      <label class="spunta small"><input type="checkbox" class="ed-st-tappa"${x.tappa ? ' checked' : ''}${piu ? '' : ' disabled'}> <span>A tappe: si apre solo dopo la risposta dello studente${piu ? '' : ' (serve almeno un altro studio)'}</span></label></div>`; }).join('');
+  qsAll('#ed-studi .ed-st-prec').forEach((c) => c.onchange = () => { c.closest('.ed-studio').querySelector('.ed-st-ref').hidden = !c.checked; });
+}
+const datiStudiEditor = () => [...qsAll('#ed-studi .ed-studio')].map((d) => { const v = (c) => d.querySelector(c).value.trim(), prec = d.querySelector('.ed-st-prec').checked;
+  return { id: d.dataset.id, ...(v('.ed-st-quando') ? { quando: v('.ed-st-quando') } : {}), ...(v('.ed-st-testo') ? { testo: v('.ed-st-testo') } : {}),
+    ...(prec ? { precedente: true, ...(v('.ed-st-referto') ? { referto: v('.ed-st-referto') } : {}) } : {}), ...(d.querySelector('.ed-st-tappa').checked ? { tappa: true } : {}) }; })
+  .filter((x) => Object.keys(x).length > 1);
 // «Lo stesso segno in altri casi»: una riga per caso, «caso-120 | lesione escavata con livello idroaereo»
 const leggiRassegna = (t) => String(t || '').split('\n').map((r) => r.trim()).filter(Boolean).map((r) => { const [c, ...x] = r.split('|');
   return { caso: c.trim(), testo: x.join('|').trim() }; }).filter((x) => /^[a-z0-9_-]{1,40}$/i.test(x.caso)).slice(0, 8);
@@ -7436,7 +7605,7 @@ $('#ed-salva').addEventListener('click', async () => {
   const dati = { ...edCaso, titolo: $('#ed-titolo').value, distretto: $('#ed-distretto').value, quesito: $('#ed-quesito').value,
     difficolta: $('#ed-difficolta').value, anamnesi: $('#ed-anamnesi').value, domanda: $('#ed-domanda').value, ...datiRichiestaEditor(),
     spiegazione: $('#ed-spiegazione').value, nota_docente: $('#ed-nota-docente').value, localizza: $('#ed-localizza').checked, localizza_modo: $('#ed-localizza-modo').value, ia: $('#ed-ia').checked, anatomia: $('#ed-f-anatomia').checked, scelte: $('#ed-f-scelte').checked, score: $('#ed-f-score').checked, checklist: $('#ed-checklist')?.value || undefined, mancato: $('#ed-mancato').checked, lezione: $('#ed-lezione').value, regola: $('#ed-regola').value, rassegna: leggiRassegna($('#ed-rassegna').value), esito_clinico: { tipo: $('#ed-esito-tipo').value, testo: $('#ed-esito').value }, acquisizione: $('#ed-acquisizione').checked, schede: [...$('#ed-schede').selectedOptions].map((o) => o.value), opzioni, sezioni, visibile, modalita: $('#ed-modalita').value, serie_iniziale: sv === '' ? null : Number(sv), riquadri: Number($('#ed-riquadri').value) || 0,
-    serie_nascoste: [...qsAll('#ed-serie-lista input')].filter((c) => !c.checked).map((c) => +c.dataset.i),
+    serie_nascoste: [...qsAll('#ed-serie-lista input')].filter((c) => !c.checked).map((c) => +c.dataset.i), studi_info: datiStudiEditor(),
     disposizione: [...qsAll('.ed-disp')].map((s) => s.value).filter((v) => v !== '').map(Number) };
   try {
     const r = await getJSON(`/api/casi/${edCaso.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dati) });
@@ -7507,6 +7676,7 @@ function vista(nome) {
   if (nome !== 'caso') document.body.classList.remove('caso-screening');
   for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening']) $(`#vista-${v}`).hidden = v !== nome;
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
+  if (nome !== 'caso') for (const w of [$('#btn-wa-testa'), $('#wa-pannello')]) if (w) w.hidden = true;
   // menù «Gestione»: amministratori (casi, aziende, account), referenti (account), docenti (classi, specializzandi, risultati)
   $('#mg-casi').hidden = !(AUTORE && CLOUD); $('#btn-nuovo-menu').hidden = !(AUTORE && CLOUD);
   // 3/12: «Importa dal PACS» solo on premise con il PACS configurato (PACS_URL), per i docenti autori dei casi
@@ -7641,6 +7811,7 @@ async function apriCaso(id, locale = null) {
   const caso = locale ? locale.caso : await getJSON(`/api/casi/${id}${liv ? `?livello=${liv}` : ''}`); if (vecchia()) return;
   V.caso = caso; V.scaleMie = {}; V.scalaManuale = {};
   $('#titolo-caso').textContent = titoloPrima(V.caso, GIOCO && GIOCO.casi?.[V.caso.id] != null) || id;
+  condividiTesta();
   aggiornaAvvisoScale();
   adattaStrumenti();
   const serie = locale ? structuredClone(locale.serie) : await getJSON(`/casi/${id}/serie.json`, { cache: 'no-store' }); if (vecchia()) return;
@@ -7679,13 +7850,14 @@ async function apriCaso(id, locale = null) {
   V.linguetta = null;
   // linguette: prima l'esame attuale, poi i pregressi dal più recente
   $('#tab-studi').hidden = !V.studi.length;
-  $('#btn-confronta').hidden = V.studi.length < 2; if ($('#btn-riallinea')) { $('#btn-riallinea').hidden = V.studi.length < 2; $('#btn-riallinea').classList.remove('on'); } if ($('#btn-confronta-tutti')) $('#btn-confronta-tutti').hidden = V.studi.length < 2;   // con almeno due esami, anche di distretti diversi
+  $('#btn-confronta').hidden = V.studi.length < 2; if ($('#btn-riallinea')) { $('#btn-riallinea').hidden = V.studi.length < 2; $('#btn-riallinea').classList.remove('on'); } if ($('#btn-deforma')) { $('#btn-deforma').hidden = V.studi.length < 2; $('#btn-deforma').classList.remove('on'); } DEF.mappe.clear(); if ($('#btn-confronta-tutti')) $('#btn-confronta-tutti').hidden = V.studi.length < 2;   // con almeno due esami, anche di distretti diversi
   caricaConfrontoIA();
   V.confrontoPrec = null;
   const ordineTab = [...V.studi].sort((x, y) => x.regione.localeCompare(y.regione) || y.n - x.n);
   $('#tab-studi').innerHTML = ordineTab.map((st) => { const e = etichettaStudio(st.id);
     return `<button role="tab" aria-selected="${V.studi.length === 1}" data-n="${esc(st.id)}" class="${/Pregresso/.test(e) ? 'pregresso' : 'attuale'}${V.studi.length === 1 ? ' on' : ''}">${esc(e)}${CLIENT && V.studi.length > 1 ? `<span class="tab-chiudi" data-chiudi="${esc(st.id)}" title="Chiudi questo esame" role="button" aria-label="Chiudi questo esame">✕</span>` : ''}</button>`; }).join('');
   if (CLIENT) { PAZ_STUDIO.clear(); aggiornaTabPaziente(); }
+  mostraInfoStudio(V.studi.length === 1 ? V.studi[0].id : V.serie[0] ? studioDi(V.serie[0]).id : null);
   $('#lista-serie').innerHTML = V.serie.map((s, i) => { const st = studioDi(s), multi = V.studi.length > 0;
     return `<button class="s${nascoste.has(s._i) ? ' nascosta' : ''}" draggable="true" data-i="${i}" data-studio="${esc(st.id)}" title="${esc(multi ? st.nome : s.descrizione)}"><span class="s-nome">${esc(multi ? st.nome : s.descrizione)}</span><small>${s.files.length} immagini${nascoste.has(s._i) ? ' · nascosta agli studenti' : ''}</small></button>`; }).join('');
   anteprimeSerie();
@@ -7845,9 +8017,9 @@ let filtroOrigine = leggiSessione('quiz-origine', 'Polime');
 // titolo prima della risposta: solo l'esame (la parte prima dei due punti). «RM dei reni: grossa massa renale sinistra»
 // diventa «RM dei reni»: il reperto non si legge nel titolo prima di aver guardato le immagini. Dopo la risposta,
 // per autori e docenti e nell'editor si vede il titolo intero.
-function titoloPrima(c, fatto = false) {
+function titoloPrima(c, fatto = false, perAltri = false) {   // perAltri (7/12): testo da mandare ad altri, mai la diagnosi, chiunque lo mandi
   const t = String(c?.titolo || c?.id || '');
-  if (fatto || AUTORE || DOCENTE) return t;
+  if (fatto || (!perAltri && (AUTORE || DOCENTE))) return t;
   const k = t.indexOf(': '); if (k < 4) return t;
   // vetrini: dopo «Vetrino:» c'è il problema clinico (nodulo tiroideo, massa renale), non la diagnosi; prima l'elenco mostrava
   // per tutti solo «Vetrino»
@@ -10025,7 +10197,11 @@ async function geoIA(cart) {
   const g = await GEO_IA.get(k); if (g?.scartata) throw new Error('segmentazione IA scartata dai controlli automatici'); return g;
 }
 async function caricaIA(s, mio) {
-  const sel = $('#mpr-seg'); sel.querySelector('optgroup[data-ia]')?.remove(); MPR.ia = null;
+  const sel = $('#mpr-seg'); sel.querySelector('optgroup[data-ia]')?.remove(); MPR.ia = null; MPR.serieIA = s;
+  // 7/12: atlante del corpo calcolato su questo computer (TotalSegmentator nel browser, corpo-client.js): il modello si
+  // scarica, il calcolo resta locale; «Fegato» e le voci IA usano questo invece delle regole classiche
+  const loc = s && MPR.modulo?.unita?.() === 'HU' && MPR.modulo?.segmentaIA ? corpoDi(V.serie.indexOf(s)) : null;
+  if (loc?.geo?.etichette && loc.lab && (CLIENT || corpoConsentito())) { MPR.ia = { geo: loc.geo, lab: loc.lab, locale: true }; menuIA(sel, loc.geo, 'Con IA su questo computer (TotalSegmentator)'); return; }
   if (V.caso?.ia === false || !s?.files?.length || MPR.modulo?.unita?.() !== 'HU' || !MPR.modulo?.segmentaIA) return;
   if (!(await impostazioniIA()) || mio !== MPR.token) return;
   const cartella = s.files[0].split('/')[1];
@@ -10036,16 +10212,21 @@ async function caricaIA(s, mio) {
     const geo = await geoIA(cartella); attesa.remove();
     if (mio !== MPR.token || !geo?.etichette) return;
     MPR.ia = { geo, url: `/casi/${V.caso.id}/ia/${cartella}.lab.gz`, urlX: `/casi/${V.caso.id}/ia/${cartella}.x.gz`, lab: null };
+    menuIA(sel, geo, 'Con IA (TotalSegmentator)');
+  } catch { attesa.remove(); /* nessuna segmentazione IA per questa serie */ }
+}
+function menuIA(sel, geo, titolo) {
+  {
     // reperti e analisi aggiuntive (emorragia, ventricoli, versamenti, noduli…): agli studenti dopo la risposta
     const conX = geo.etichette_x && repertiIAConsentiti();
     const voci = Object.entries({ ...geo.etichette, ...(conX ? geo.etichette_x : {}) }).map(([k, n]) => ({ k: +k, n, g: gruppoIA(n), t: nomeIA(n) }));
     const gruppi = Object.keys(IA_GRUPPI).filter((g) => voci.some((v) => v.g === g));
-    const og = document.createElement('optgroup'); og.label = 'Con IA (TotalSegmentator)'; og.dataset.ia = '1';
+    const og = document.createElement('optgroup'); og.label = titolo; og.dataset.ia = '1';
     og.innerHTML = `<option value="ia:misure">IA: misure automatiche (aorta, milza, reni, fegato, L1, L3, enfisema, calcio coronarico…)</option><option value="ia:tutto">IA: tutte le strutture (${voci.length})</option>`
       + gruppi.map((g) => `<option value="ia:g:${g}">IA: ${IA_GRUPPI[g][0]}</option>`).join('')
       + voci.filter((v) => v.g !== 'ossa' || !/vertebrae|rib_/.test(v.n)).sort((a, b) => a.t.localeCompare(b.t, 'it')).map((v) => `<option value="ia:${v.k}">IA: ${esc(v.t)}</option>`).join('');
     sel.insertBefore(og, sel.querySelector('option[value="via"]'));
-  } catch { attesa.remove(); /* nessuna segmentazione IA per questa serie */ }
+  }
 }
 async function segmentaConIA(v) {
   const ia = MPR.ia; if (!ia) return { ok: false, motivo: 'segmentazione IA non disponibile per questa serie' };

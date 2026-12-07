@@ -649,6 +649,7 @@
     <h3><span class="serie-tit">Serie</span><button id="btn-serie" type="button" class="btn-serie" title="Nascondi la barra delle serie (più spazio alle immagini)" aria-expanded="true">Serie ▾</button><button id="btn-serie-finestra" type="button" class="btn-serie btn-serie-fin" title="Apri le serie in una finestra separata (spostala su un altro monitor)">⧉</button></h3>
     <div class="serie-corpo">
       <div id="tab-studi" class="tab-studi" role="tablist" aria-label="Studi della paziente" hidden></div>
+      <div id="studio-info" class="studio-info small" role="note" hidden></div>
       <div id="lista-serie"></div>
     </div>
   </aside>
@@ -823,6 +824,7 @@
         <button id="btn-confronta" class="ico" hidden aria-label="Confronta con il precedente" title="Confronta con un altro esame: l'esame del riquadro attivo a sinistra, l'altro a destra (prima i precedenti, anche di altri distretti, poi i successivi) con la serie corrispondente, sincronizzati (studi diversi: coregistrazione automatica). Clic ripetuti: l'esame successivo della lista"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="9" height="14" rx="1.5"/><rect x="13" y="5" width="9" height="14" rx="1.5"/><path d="M9 3l-2 2 2 2M15 21l2-2-2-2"/></svg></button>
         <button id="btn-confronta-tutti" class="ico" type="button" hidden aria-label="Confronta fino a 4 esami" title="Confronta fino a 4 esami insieme (anche fatti su apparecchi diversi): A = esame del riquadro attivo, gli altri allineati e ricostruiti sul suo piano, sincronizzati"><b style="font-size:11px;line-height:18px">⊞4</b></button>
         <button id="btn-riallinea" class="ico" type="button" title="Precedente ricostruito sul piano dell'attuale (B segue A punto per punto, anche se il paziente era posizionato diversamente); di nuovo: immagini originali del precedente" aria-label="Precedente sul piano dell'attuale"><b style="font-size:13px;line-height:18px">⇄</b></button>
+        <button id="btn-deforma" class="ico" type="button" hidden title="Coregistrazione deformabile del precedente (affine + B-spline, informazione mutua): segue anche respiro e organi che cambiano forma. Calcolo nel browser, 10-60 secondi. Di nuovo: torna alla rigida" aria-label="Coregistrazione deformabile"><b style="font-size:13px;line-height:18px">〰</b></button>
         <span id="sincro-wrap" hidden>
         <label class="check ico-check" title="Sincronizza (Ctrl+J): stessa posizione, zoom e spostamento nei riquadri con lo stesso piano; linee di riferimento tra piani diversi"><input type="checkbox" id="sincro" checked><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></label>
         <button id="btn-allinea" title="Coregistrazione di studi diversi: clicca lo stesso punto anatomico in due riquadri" aria-label="Allinea" class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
@@ -1296,7 +1298,7 @@
   <label class="spunta gc-ia"><input type="checkbox" id="gc-referto-locale"> <span><b>Correzione del referto con IA open source nel browser</b> (sperimentale): dopo la risposta chi ha un browser con WebGPU può far correggere il referto da Qwen3-4B (Apache-2.0) sul proprio computer, con WebLLM. Nessun costo per il servizio e il referto non esce dal computer; la prima volta il browser scarica il modello (circa 2,3 GB). Modello piccolo: giudizio indicativo, non cambia il punteggio. Autori e docenti la possono provare anche se spenta.</span></label>
   </details>
   <div class="gc-filtri"><div class="riga gc-barra"><input id="gc-filtro" placeholder="🔍 Filtra per titolo, sospetto, codice…">
-    <select id="gc-stato" aria-label="Stato dei casi"><option value="">Tutti</option><option value="bozza">Solo bozze</option><option value="visibile">Solo visibili</option><option value="problemi">Con controlli da fare</option><option value="pronti">Bozze pronte da pubblicare</option></select>
+    <select id="gc-stato" aria-label="Stato dei casi"><option value="">Tutti</option><option value="bozza">Solo bozze</option><option value="visibile">Solo visibili</option><option value="problemi">Con controlli da fare</option><option value="pronti">Bozze pronte da pubblicare</option><option value="miei">I miei casi</option></select>
     <select id="gc-metodica" aria-label="Metodica"><option value="">Tutte le metodiche</option></select>
     <select id="gc-distretto" aria-label="Distretto"><option value="">Tutti i distretti</option></select></div>
   <div class="riga gc-barra"><span id="gc-sel" class="muted small"></span><span class="spacer"></span>
@@ -1526,6 +1528,11 @@
       <label>C <select class="ed-disp"></select></label><label>D <select class="ed-disp"></select></label>
     </div>
   </fieldset>
+  <fieldset class="ed-studi-box" id="ed-studi-box" hidden>
+    <legend>Studi del caso</legend>
+    <p class="muted small">Per ogni studio (anche di metodiche diverse: aggiungili con «＋ Aggiungi immagini»): quando è stato fatto, il testo o l'anamnesi che lo studente legge quando lo apre, se è un esame precedente con il suo referto, e se si apre solo dopo la risposta (caso a tappe).</p>
+    <div id="ed-studi"></div>
+  </fieldset>
   <label>Domanda <input id="ed-domanda"></label>
   <fieldset class="ed-sezioni-box">
     <legend>Referto guidato per distretti <span class="muted small">— facoltativo: lo studente risponde un distretto alla volta, nell'ordine indicato (es. TC total body: encefalo → torace → addome). In ogni distretto conviene un'opzione «nessun reperto significativo».</span></legend>
@@ -1587,10 +1594,18 @@
     <label><input type="radio" name="sg-tipo" value="errore" checked> 🐞 Qualcosa non funziona</label>
     <label><input type="radio" name="sg-tipo" value="caso"> 🩻 Errore in un caso clinico</label>
     <label><input type="radio" name="sg-tipo" value="idea"> 💡 Suggerimento</label>
+    <label><input type="radio" name="sg-tipo" value="illecito"> ⚖️ Contenuto illecito o che viola diritti</label>
     <label><input type="radio" name="sg-tipo" value="altro"> ✉️ Altro</label>
   </fieldset>
   <label class="sg-campo"><span>Descrivi</span><textarea id="sg-testo" rows="6" maxlength="3000" placeholder="Che cosa stavi facendo, che cosa è successo, che cosa ti aspettavi"></textarea></label>
-  <label class="sg-campo" id="sg-email-riga" hidden><span>Email per la risposta (facoltativa)</span><input id="sg-email" type="email" maxlength="200" autocomplete="email"></label>
+  <label class="sg-campo" id="sg-email-riga" hidden><span id="sg-email-lab">Email per la risposta (facoltativa)</span><input id="sg-email" type="email" maxlength="200" autocomplete="email"></label>
+  <!-- 7/12/2026: contenuto illecito, Regolamento (UE) 2022/2065 (DSA) art. 16 -->
+  <div id="sg-dsa" class="sg-dsa" hidden>
+    <p class="small">Segnalazione di contenuto illecito (art. 16 del Regolamento UE 2022/2065 sui servizi digitali). Nel testo spiega perché il contenuto è illecito. Ti confermiamo la ricezione per email e ti comunichiamo la decisione con i motivi.</p>
+    <label class="sg-campo"><span>Dove si trova il contenuto (indirizzo della pagina o del caso)</span><input id="sg-dove" type="text" maxlength="300"></label>
+    <label class="sg-campo" id="sg-nome-riga"><span>Nome e cognome</span><input id="sg-nome" type="text" maxlength="120" autocomplete="name"></label>
+    <label class="check small"><input type="checkbox" id="sg-buonafede"> Dichiaro in buona fede che le informazioni della segnalazione sono esatte e complete</label>
+  </div>
   <label class="sg-trappola" aria-hidden="true">Sito <input id="sg-sito" tabindex="-1" autocomplete="off"></label>
   <p class="small muted">Insieme al testo inviamo la pagina in cui sei, la versione del sito e il tipo di browser, per capire meglio il problema. Non scrivere dati di pazienti.</p>
   <p id="sg-esito" class="small" role="status"></p>

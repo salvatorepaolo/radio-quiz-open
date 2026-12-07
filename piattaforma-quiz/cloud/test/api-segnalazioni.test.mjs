@@ -51,3 +51,23 @@ test('segnalazioni: da ospite e da iscritto, robot ignorati, solo l\'amministrat
   for (let i = 0; i < 9; i++) await chiama('spec', '/api/segnalazioni', { tipo: 'idea', testo: 'Idea numero ' + i });
   assert.equal((await chiama('spec', '/api/segnalazioni', { tipo: 'idea', testo: 'Una di troppo' })).stato, 429, 'al più 10 al giorno');
 });
+// 7/12/2026: contenuto illecito (Reg. UE 2022/2065, DSA, art. 16): dati obbligatori e conferma di ricezione a chi segnala
+test('segnalazioni: contenuto illecito (DSA) con dati obbligatori e conferma per email', async () => {
+  const base = { tipo: 'illecito', testo: 'Questa immagine è coperta da diritto d\'autore e pubblicata senza permesso', dove: '/#/caso/caso-tcia-001' };
+  const pieno = { ...base, nome: 'Rita Rossi', email: 'Rita@Esempio.it', buonaFede: true };
+  assert.equal((await chiama('nessuno', '/api/segnalazioni', { ...pieno, buonaFede: undefined })).stato, 400, 'senza buona fede');
+  assert.equal((await chiama('nessuno', '/api/segnalazioni', { ...pieno, nome: '' })).stato, 400, 'senza nome');
+  assert.equal((await chiama('nessuno', '/api/segnalazioni', { ...pieno, email: '' })).stato, 400, 'senza email');
+  assert.equal((await chiama('nessuno', '/api/segnalazioni', { ...pieno, dove: '' })).stato, 400, 'senza indirizzo del contenuto');
+  assert.equal((await chiama('nessuno', '/api/segnalazioni', { ...pieno, testo: 'è illecito' })).stato, 400, 'senza motivazione');
+  assert.equal((await chiama('nessuno', '/api/segnalazioni', pieno)).stato, 200);
+  const posta = await (await fetch(BASE + '/__posta')).json();
+  const conferma = posta.find((m) => m.a === 'rita@esempio.it');
+  assert.ok(conferma, 'conferma di ricezione a chi segnala'); assert.match(conferma.testo, /caso-tcia-001/); assert.match(conferma.testo, /art\. 16/);
+  const avviso = posta.find((m) => /Contenuto illecito/.test(m.o));
+  assert.match(avviso.testo, /Rita Rossi · rita@esempio\.it/); assert.match(avviso.testo, /buona fede: sì/); assert.equal(avviso.rispondiA, 'rita@esempio.it');
+  const s = (await chiama('admin', '/api/segnalazioni')).j.find((x) => x.tipo === 'illecito');
+  assert.equal(s.dove, '/#/caso/caso-tcia-001'); assert.equal(s.nome, 'Rita Rossi'); assert.equal(s.email, 'rita@esempio.it'); assert.equal(s.buonaFede, true);
+  // da iscritto: nome ed email dall'account
+  assert.equal((await chiama('spec', '/api/segnalazioni', { ...base, buonaFede: true })).stato, 429, 'lo studente ha già finito le 10 del giorno');
+});

@@ -22,6 +22,8 @@ import vtkVolumeMapper from '@kitware/vtk.js/Rendering/Core/VolumeMapper';
 import vtkColorTransferFunction from '@kitware/vtk.js/Rendering/Core/ColorTransferFunction';
 import vtkPiecewiseFunction from '@kitware/vtk.js/Common/DataModel/PiecewiseFunction';
 
+import { ritaglia, frangi, aggancia as agganciaVaso, percorsoMinimo, bordoFWHM } from '../web/vaso.js';   // 7/12: linea centrale e bordo FWHM
+import { affina as affinaLevelSet } from '../web/levelset.js';   // 7/12: contorno attivo geodetico sulle segmentazioni a regole
 const { ViewportType, OrientationAxis, BlendModes } = Enums;
 const { MouseBindings, KeyboardBindings } = TEnums;
 // tasti del mouse come nel 2D (scelta del docente): destro = finestra/livello, rotellina premuta = zoom, Maiusc + sinistro = sposta
@@ -1486,6 +1488,29 @@ function encefalo(R, corpo) {
   return { maschera: dilataIn(m, c, W, H, N, 1) };
 }
 /** tipo: 'polmoni' | 'fegato' | null (toglie); seme: punto del mondo (centro del mirino) per il fegato */
+function levelSetComponenti(R, m) {
+  const { W, H, N } = R, n = W * H * N, lab = new Int32Array(n), coda = new Int32Array(n), comp = [];
+  for (let p = 0; p < n; p++) {
+    if (!m[p] || lab[p]) continue;
+    const L = comp.length + 1; let qi = 0, qn = 0; coda[qn++] = p; lab[p] = L; const lo = [W, H, N], hi = [0, 0, 0];
+    while (qi < qn) { const q = coda[qi++], i = q % W, j = ((q / W) | 0) % H, k = (q / (W * H)) | 0;
+      if (i < lo[0]) lo[0] = i; if (j < lo[1]) lo[1] = j; if (k < lo[2]) lo[2] = k; if (i > hi[0]) hi[0] = i; if (j > hi[1]) hi[1] = j; if (k > hi[2]) hi[2] = k;
+      for (const [r, ok] of [[q - 1, i > 0], [q + 1, i < W - 1], [q - W, j > 0], [q + W, j < H - 1], [q - W * H, k > 0], [q + W * H, k < N - 1]]) if (ok && m[r] && !lab[r]) { lab[r] = L; coda[qn++] = r; } }
+    comp.push({ L, n: qn, lo, hi });
+  }
+  const vv = R.sp[0] * R.sp[1] * R.sp[2], out = new Uint8Array(n); let prima = 0, dopo = 0, iter = 0;
+  for (const c of comp) {
+    if (c.n * vv < 5000) continue;   // sotto 5 cm³: si lascia com'è
+    const marg = [0, 1, 2].map((q) => Math.ceil(8 / R.sp[q])), lo = c.lo.map((x, q) => Math.max(0, x - marg[q])), hi = c.hi.map((x, q) => Math.min([W, H, N][q] - 1, x + marg[q]));
+    const box = ritaglia({ W, H, N, dati: R.r, sp: R.sp }, lo, hi), bm = new Uint8Array(box.W * box.H * box.N);
+    for (let k = 0; k < box.N; k++) for (let j = 0; j < box.H; j++) for (let i = 0; i < box.W; i++) bm[(k * box.H + j) * box.W + i] = lab[((k + lo[2]) * H + j + lo[1]) * W + i + lo[0]] === c.L ? 1 : 0;
+    const r = affinaLevelSet(box, bm); let nd = 0; for (const x of r.maschera) nd += x; iter = Math.max(iter, r.iter);
+    const usa = nd >= c.n * 0.5 ? r.maschera : bm; prima += c.n; dopo += nd >= c.n * 0.5 ? nd : c.n;
+    for (let k = 0; k < box.N; k++) for (let j = 0; j < box.H; j++) for (let i = 0; i < box.W; i++) if (usa[(k * box.H + j) * box.W + i]) out[((k + lo[2]) * H + j + lo[1]) * W + i + lo[0]] = 1;
+  }
+  if (!prima) return null;
+  return { m: out, prima: prima * vv / 1000, dopo: dopo * vv / 1000, iter };
+}
 export async function segmenta(tipo, { seme = null } = {}) {
   if (!motore || !VOL) return { ok: false };
   if (!tipo) {
@@ -1516,6 +1541,13 @@ export async function segmenta(tipo, { seme = null } = {}) {
     const r = fegato(R, C, polmoni(R, C), seme);
     if (r.errore) return { ok: false, motivo: r.errore };
     m = r.maschera; info = { intervallo: r.intervallo };
+  }
+  // 7/12: fegato, reni e vescica affinati con il contorno attivo geodetico (levelset.js): via i ponti verso organi della
+  // stessa densità e i bordi a gradini; ogni componente (i due reni) a parte. Se il risultato perde più di metà del
+  // volume si tiene la maschera delle regole.
+  if (['fegato', 'reni', 'vescica'].includes(tipo) && m) {
+    try { const t0 = performance.now(), r = levelSetComponenti(R, m); if (r) { m = r.m; info = { ...info, levelSet: { prima: r.prima, dopo: r.dopo, iter: r.iter, ms: Math.round(performance.now() - t0) } }; } }
+    catch (e) { console.warn('contorno attivo non riuscito', e); }
   }
   let nv = 0; for (let p = 0; p < m.length; p++) nv += m[p];
   const volume = nv * R.sp[0] * R.sp[1] * R.sp[2] / 1000;
@@ -2065,6 +2097,7 @@ async function vr3dEtichetteVoxel(Lr, R, colori) {
 }
 
 // ---- analisi del vaso: linea centrale automatica tra i punti cliccati, CPR e diametri lungo il vaso
+let metodoLinea = 'frangi';
 function percorsoNelVaso(R, m, a, b) {
   const { W, H, N } = R;
   // riquadro attorno ai due punti (+3 cm), dentro il quale si cerca il percorso
@@ -2105,16 +2138,31 @@ function percorsoNelVaso(R, m, a, b) {
   const via = []; for (let q = sb; q >= 0; q = da[q]) { const i = q % bw, j = ((q / bw) | 0) % bh, k = (q / (bw * bh)) | 0; via.push(aMondo(R, i + lo[0], j + lo[1], k + lo[2])); if (q === sa) break; }
   return via.reverse();
 }
+// 7/12: linea centrale come percorso minimo sulla vesselness di Frangi (fast marching + discesa del gradiente, vaso.js),
+// nel riquadro attorno ai due punti (+2 cm). null se il vaso non si vede (TC senza contrasto): si usa il metodo di prima.
+function percorsoFrangi(R, a, b) {
+  const { W, H, N } = R, marg = [0, 1, 2].map((q) => Math.ceil(20 / R.sp[q]));
+  const lo = [0, 1, 2].map((q) => Math.max(0, Math.min(a[q], b[q]) - marg[q])), hi = [0, 1, 2].map((q) => Math.min([W, H, N][q] - 1, Math.max(a[q], b[q]) + marg[q]));
+  if ((hi[0] - lo[0] + 1) * (hi[1] - lo[1] + 1) * (hi[2] - lo[2] + 1) > 6e6) return null;   // tratto troppo lungo per un solo riquadro
+  const box = ritaglia({ W, H, N, dati: R.r, sp: R.sp }, lo, hi), mn = Math.min(...R.sp);
+  const V = frangi(box, { scale: [1.5, 3, 6, 10].filter((s) => s >= mn * 0.8) });
+  const pa = agganciaVaso(box, V, a.map((x, q) => x - lo[q]), 6), pb = agganciaVaso(box, V, b.map((x, q) => x - lo[q]), 6);
+  if (!pa || !pb) return null;
+  const vv = (p) => V[(p[2] * box.H + p[1]) * box.W + p[0]];
+  if (vv(pa) < 0.05 || vv(pb) < 0.05) return null;
+  const via = percorsoMinimo(box, V, pa, pb);
+  return via ? via.map((p) => aMondo(R, p[0] + lo[0], p[1] + lo[1], p[2] + lo[2])) : null;
+}
 export async function analisiVaso() {
   if (!cpr || cpr.punti.length < 2 || !VOL) return { ok: false, motivo: 'servono almeno due punti sul vaso' };
-  if (!vasiR) {
-    const R = ridotta(), C = VOL.unita === 'HU' ? mascheraCorpo(2).dentro : new Uint8Array(R.r.length).fill(1);
-    vasiR = { m: vasi(R, C).m, R };
-  }
-  const { m, R } = vasiR, clic = cpr.punti.slice();
+  const R = ridottaC(), clic = cpr.punti.slice();
+  const maschera = () => { if (!vasiR || vasiR.R !== R) { const C = VOL.unita === 'HU' ? mascheraCorpo(2).dentro : new Uint8Array(R.r.length).fill(1); vasiR = { m: vasi(R, C).m, R }; } return vasiR.m; };
   let via = [];
+  metodoLinea = 'frangi';
   for (let s = 0; s < clic.length - 1; s++) {
-    const p = percorsoNelVaso(R, m, daMondo(R, clic[s]), daMondo(R, clic[s + 1]));
+    const a = daMondo(R, clic[s]), b = daMondo(R, clic[s + 1]);
+    let p = null; try { p = percorsoFrangi(R, a, b); } catch (e) { console.warn('linea centrale con Frangi non riuscita', e); }
+    if (!p) { metodoLinea = 'soglia'; p = percorsoNelVaso(R, maschera(), a, b); }
     if (!p) return { ok: false, motivo: `non trovo un vaso continuo tra il punto ${s + 1} e il punto ${s + 2}: avvicina i punti o mettili al centro del vaso` };
     via = via.concat(s ? p.slice(1) : p);
   }
@@ -2124,7 +2172,21 @@ export async function analisiVaso() {
   for (let i = 1; i < lisc.length; i++) { acc += lung(sotto(lisc[i], lisc[i - 1])); if (acc >= 3) { punti.push(lisc[i]); acc = 0; } }
   if (lung(sotto(punti[punti.length - 1], lisc[lisc.length - 1])) > 0.5) punti.push(lisc[lisc.length - 1]);
   cpr.punti = punti; cpr.clic = clic; disegnaPuntiCPR();
-  return { ok: true, ...profiloVaso() };
+  return { ok: true, metodo: metodoLinea, ...profiloVaso() };
+}
+// 7/12: raggi del lume con il bordo a metà altezza (FWHM, vaso.js). Primo giro con la soglia di prima (raggio
+// approssimato), poi il tessuto attorno = mediana dei valori tra 1,5·r + 1 mm e 1,5·r + 3 mm su tutti i raggi, e il
+// bordo dove il profilo scende a (lume + tessuto)/2, interpolato tra due campioni. Se il contrasto è troppo basso
+// si tengono i raggi del primo giro.
+function raggiLume(c, dirs, ic, soglia, dmax) {
+  const ds = 0.2, prof = dirs.map((D) => { const v = []; for (let d = 0; d <= dmax + 1e-9; d += ds) { const x = campiona([0, 1, 2].map((q) => c[q] + D[q] * d)); v.push(x); if (x == null) break; } return v; });
+  const r0 = prof.map((v) => { let r = 0; for (let t = 0; t < v.length; t++) { if (v[t] == null || v[t] < soglia) break; r = t * ds; } return r + 0.1; });
+  const fuori = [];
+  prof.forEach((v, t) => { const a = Math.round((1.5 * r0[t] + 1) / ds), b = Math.round((1.5 * r0[t] + 3) / ds); for (let q = a; q <= b && q < v.length; q++) if (v[q] != null) fuori.push(v[q]); });
+  if (fuori.length < dirs.length) return { r: r0, fondo: null };
+  fuori.sort((x, y) => x - y); const fondo = fuori[fuori.length >> 1];
+  if (!(ic - fondo > (VOL.unita === 'HU' ? 60 : 0.2 * Math.abs(ic)))) return { r: r0, fondo: null };
+  return { r: prof.map((v, t) => { const x = bordoFWHM(v, ds, ic, fondo); return x == null ? r0[t] : Math.min(x, r0[t] * 1.5 + 1); }), fondo };
 }
 /** diametri nelle sezioni perpendicolari alla linea centrale, ogni millimetro */
 function profiloVaso() {
@@ -2140,9 +2202,8 @@ function profiloVaso() {
     const v0 = campiona(c); if (v0 != null) { ic += v0; nc++; }
     if (!nc) { out.push(null); continue; }
     ic /= nc; const soglia = ct ? Math.max(100, (ic + 20) / 2) : ic / 2;
-    const r = [];
-    for (let t = 0; t < RAGGI; t++) { const a = t * 2 * Math.PI / RAGGI, D = [0, 1, 2].map((q) => A[q] * Math.cos(a) + B[q] * Math.sin(a));
-      let rr = 0; for (let d = 0.2; d <= 25; d += 0.2) { const v = campiona([0, 1, 2].map((q) => c[q] + D[q] * d)); if (v == null || v < soglia) break; rr = d; } r.push(rr + 0.1); }
+    const dirs = Array.from({ length: RAGGI }, (_, t) => { const a = t * 2 * Math.PI / RAGGI; return [0, 1, 2].map((q) => A[q] * Math.cos(a) + B[q] * Math.sin(a)); });
+    const r = raggiLume(c, dirs, ic, soglia, 40).r;
     let area = 0; for (let t = 0; t < RAGGI; t++) area += 0.5 * r[t] * r[(t + 1) % RAGGI] * Math.sin(2 * Math.PI / RAGGI);
     let dmin = Infinity, dmax = 0; for (let t = 0; t < RAGGI / 2; t++) { const d = r[t] + r[t + RAGGI / 2]; if (d < dmin) dmin = d; if (d > dmax) dmax = d; }
     out.push({ s: i, area, deq: 2 * Math.sqrt(area / Math.PI), dmin, dmax });
@@ -2211,10 +2272,10 @@ function misuraSezione(c, A, B) {
   ic /= nc; const soglia = ct ? Math.max(100, (ic + 20) / 2) : ic / 2, opac = !ct || ic >= 110;   // TC senza contrasto: il lume non si distingue
   const rl = [], re = [], ia = iaVaso && etichettaIn(c) === iaVaso.id;
   if (!opac && !ia) return null;
+  if (opac) rl.push(...raggiLume(c, Array.from({ length: RAGGI_D }, (_, t) => dir(t)), ic, soglia, 60).r);
   for (let t = 0; t < RAGGI_D; t++) {
     const D = dir(t);
-    let r = 0; for (let d = 0.2; d <= 45; d += 0.2) { const v = campiona([0, 1, 2].map((q) => c[q] + D[q] * d)); if (v == null || v < soglia) break; r = d; }
-    rl.push(r + 0.1);
+    if (!opac) rl.push(0.1);
     if (ia) { let rr = 0, buchi = 0; for (let d = 0.25; d <= 70; d += 0.25) { if (etichettaIn([0, 1, 2].map((q) => c[q] + D[q] * d)) === iaVaso.id) { rr = d; buchi = 0; } else if (++buchi > 8) break; } re.push(rr + 0.5); }
   }
   // i raggi che escono lungo un ramo (arterie renali, tronco celiaco) non sono il diametro del vaso:

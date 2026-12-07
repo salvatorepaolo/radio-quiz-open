@@ -90,7 +90,11 @@ async function analizzaFile(files) {
     // si salva solo la differenza, mai la data o l'ora
     const t0 = Math.min(...[...perSerie.values()].map((s) => A.istanteDicom(s.dataStudio)).filter(Number.isFinite));
     for (const s of perSerie.values()) { const t = A.istanteDicom(s.dataStudio); s.ore = Number.isFinite(t) && Number.isFinite(t0) && studi.length > 1 ? Math.round((t - t0) / 360000) / 10 : null; }
-    if (studi.length > 1) for (const s of perSerie.values()) { const n = studi.indexOf(s.studio) + 1; s.nStudio = n; s.descrizione = `Studio ${n} · ${s.data ? s.data + ' · ' : ''}${s.descrizione}`; }
+    // 7/12/2026: immagini aggiunte a un caso esistente: gli studi nuovi continuano la numerazione del caso (Studio 2, 3…),
+    // così un esame di un'altra metodica (o un controllo) resta uno studio a sé, con la sua linguetta e il suo testo
+    let base = 0;
+    if (NC.aggiungiA && !NC.proposta) try { base = Math.max(1, ...(await A.getJSON(`/casi/${encodeURIComponent(NC.aggiungiA)}/serie.json`, { cache: 'no-store' })).map((x) => +(/^Studio (\d+) · /.exec(x.descrizione || '')?.[1] || 1))); } catch {}
+    if (studi.length > 1 || base) for (const s of perSerie.values()) { const n = base + studi.indexOf(s.studio) + 1; s.nStudio = n; s.descrizione = `Studio ${n} · ${s.data ? s.data + ' · ' : ''}${s.descrizione}`; }
     const distretti = [...new Set([...perSerie.values()].map((s) => s.regione).filter(Boolean))];
     A.$('#nc-distretti-riga').hidden = distretti.length < 2;
     A.$('#nc-distretti-elenco').textContent = distretti.join(', ');
@@ -685,7 +689,7 @@ function filtratiGC() {
   const f = A.normal(A.$('#gc-filtro').value), st = A.$('#gc-stato').value, me = A.$('#gc-metodica').value, di = A.$('#gc-distretto').value;
   const l = GC.casi.filter((c) => (!f || A.normal([c.id, c.titolo, c.quesito].join(' ')).includes(f)) && (!me || A.metodicaDi(c) === me) && (!di || c.distretto === di)
     && (!st || (st === 'bozza' && c.visibile === false) || (st === 'visibile' && c.visibile !== false) || (st === 'problemi' && c.controlli?.length)
-      || (st === 'pronti' && c.visibile === false && !c.controlli?.length)));
+      || (st === 'pronti' && c.visibile === false && !c.controlli?.length) || (st === 'miei' && c.mio)));
   const { campo, verso } = GC.ord;
   return l.sort((a, b) => { const x = valoreGC(a, campo), y = valoreGC(b, campo); return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'it', { numeric: true })) * verso; });
 }

@@ -174,7 +174,7 @@ export class QuizStack extends Stack {
         inoltra.addToRolePolicy(new iam.PolicyStatement({ actions: ['ses:SendEmail', 'ses:SendRawEmail'], resources: ['*'] }));
         const regole = new ses.ReceiptRuleSet(this, 'RegolePosta', {
           rules: [{
-            recipients: [`privacy@${zona}`, `info@${zona}`, `avvisi@${zona}`],   // le risposte agli avvisi arrivano al gestore
+            recipients: [`privacy@${zona}`, `info@${zona}`, `avvisi@${zona}`, `security@${zona}`],   // le risposte agli avvisi arrivano al gestore; security@: vulnerabilità (.well-known/security.txt)
             scanEnabled: true,
             tlsPolicy: ses.TlsPolicy.REQUIRE,
             actions: [

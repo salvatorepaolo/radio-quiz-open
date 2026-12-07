@@ -38,6 +38,9 @@ test('prima visita: si apre il caso del giorno da ospite; «Entra» porta all\'a
   await p.waitForSelector('#vista-caso:not([hidden])', { timeout: 20000 });
   await p.waitForSelector('#guida-barra.ospite:not([hidden])', { timeout: 15000 });
   assert.match(await p.textContent('#guida-barra'), /Stai provando senza account/);
+  // 7/12: «Condividi» nella barra in alto già prima di rispondere
+  await p.waitForSelector('#btn-wa-testa:not([hidden])', { timeout: 10000 });
+  assert.match(await p.$eval('#btn-wa-testa', (x) => x.href), /^https:\/\/wa\.me\/\?text=.*da%3Dwhatsapp$/);
   // risposta da ospite: compare «Condividi su WhatsApp» con il link wa.me e la provenienza
   for (let k = 0; k < 15; k++) {
     await p.evaluate(() => { const i = [...document.querySelectorAll('#q-form input[type=checkbox], #q-form input[type=radio]')].find((x) => x.offsetParent); if (i && !i.checked) i.click(); i?.closest('.opz')?.querySelector('button[data-conf]')?.click(); });
@@ -77,5 +80,14 @@ test('dashboard: «Cosa dicono i numeri» non rompe la pagina', { skip: salta() 
   await p.waitForFunction(() => document.querySelector('#tr-corpo')?.dataset.pronto === '1' || /Traffico/.test(document.querySelector('#tr-corpo')?.textContent || ''), null, { timeout: 20000 });
   await p.waitForTimeout(1000);
   assert.doesNotMatch(await p.textContent('#tr-corpo'), /is not a function|undefined/);
+  // l'amministratore vede «Condividi» nel caso, e il testo non contiene la parte del titolo dopo i due punti (la diagnosi)
+  const casi = await p.evaluate(async () => (await (await fetch('/api/casi')).json()));
+  const c = casi.find((x) => /^(TC|RM|RX)[^:]*: .{6,}/.test(x.titolo || '')) || casi[0];
+  await p.goto(B + `#/caso/${c.id}`); await p.waitForSelector('#btn-wa-testa:not([hidden])', { timeout: 20000 });
+  const testo = decodeURIComponent((await p.$eval('#btn-wa-testa', (x) => x.href)).split('text=')[1]);
+  const dopo = (c.titolo.split(': ')[1] || '').trim();
+  if (dopo) assert.ok(!testo.includes(dopo), `il testo svela la diagnosi: ${testo}`);
+  await p.goto(B + '#/'); await p.waitForTimeout(500);
+  assert.equal(await p.$eval('#btn-wa-testa', (x) => x.hidden), true, 'fuori dal caso il pulsante resta');
   controllaErrori('dashboard');
 });
