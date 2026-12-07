@@ -73,26 +73,28 @@ function trImbuto(i) {
 function trLettura(d, n) {
   const P = (Array.isArray(d.provenienze) ? d.provenienze : []).filter((x) => x.visite > 0), I = d.imbuto || {}, G = d.giorni || [];
   const nome = (k) => NOMI_ORIGINI[k] || k, pc = (a, b) => (b ? Math.round(100 * a / b) : 0), V = [];
+  // articolo davanti alla percentuale: «l'11%», «l'80%», «il 35%»
+  const il = (v) => ([1, 8, 11, 18].includes(v) || (v >= 80 && v < 90) ? 'l\'' : 'il ') + v + '%', Il = (v) => il(v).replace(/^./, (c) => c.toUpperCase());
   const totVis = P.reduce((t, x) => t + x.visite, 0);
   if (totVis < 20) return '';
   // canale che converte di più (almeno 10 visite, per non leggere troppo in pochi numeri)
   const conv = P.filter((x) => x.visite >= 10 && x.iscrizioni > 0).sort((a, b) => b.iscrizioni / b.visite - a.iscrizioni / a.visite);
   if (conv.length) { const x = conv[0], tutti = P.reduce((t, y) => t + y.iscrizioni, 0);
-    V.push(['✅', `<b>${A.esc(nome(x.da))}</b> è il canale che converte di più: ${trNum(100 * x.iscrizioni / x.visite, 1)} iscrizioni ogni 100 visite (${trNum(x.iscrizioni)} su ${trNum(x.visite)}${tutti ? `, il ${pc(x.iscrizioni, tutti)}% di tutte le iscrizioni` : ''}). Conviene puntare lì.`]); }
+    V.push(['✅', `<b>${A.esc(nome(x.da))}</b> è il canale che converte di più: ${trNum(100 * x.iscrizioni / x.visite, 1)} iscrizioni ogni 100 visite (${trNum(x.iscrizioni)} su ${trNum(x.visite)}${tutti ? `, ${il(pc(x.iscrizioni, tutti))} di tutte le iscrizioni` : ''}). Conviene puntare lì.`]); }
   // canali con visite ma nessuna iscrizione
   const vuoti = P.filter((x) => x.visite >= 15 && !x.iscrizioni && x.da !== 'diretto');
   if (vuoti.length) V.push(['⚠️', `${vuoti.map((x) => `<b>${A.esc(nome(x.da))}</b> (${trNum(x.visite)})`).join(', ')}: visite ma nessuna iscrizione. Portano curiosi più che utenti: bene per farsi conoscere, poco per crescere.`]);
   // provenienza sconosciuta
   const dir = P.find((x) => x.da === 'diretto');
-  if (dir && pc(dir.visite, totVis) >= 30) V.push(['🔗', `Il ${pc(dir.visite, totVis)}% delle visite arriva senza provenienza (indirizzo scritto, WhatsApp, app). Usa sempre i link con l'etichetta <code>?da=…</code> (qui sotto, in «Casi da condividere») per sapere quale canale funziona.`]);
+  if (dir && pc(dir.visite, totVis) >= 30) V.push(['🔗', `${Il(pc(dir.visite, totVis))} delle visite arriva senza provenienza (indirizzo scritto, WhatsApp, app). Usa sempre i link con l'etichetta <code>?da=…</code> (qui sotto, in «Casi da condividere») per sapere quale canale funziona.`]);
   // dove si perdono: visite che non aprono un caso
   if (I.visite >= 20) { const ap = pc(I.provaApri, I.visite);
-    if (ap < 40) V.push(['🚪', `Solo il ${ap}% delle visite apre un caso di prova: gli altri si fermano prima. Dal 7/12 chi arriva per la prima volta vede subito il caso del giorno: se la percentuale sale, funziona.`]);
-    else V.push(['🚪', `Il ${ap}% delle visite apre un caso di prova.`]);
+    if (ap < 40) V.push(['🚪', `Solo ${il(ap)} delle visite apre un caso di prova: gli altri si fermano prima. Dal 7/12 chi arriva per la prima volta vede subito il caso del giorno: se la percentuale sale, funziona.`]);
+    else V.push(['🚪', `${Il(ap)} delle visite apre un caso di prova.`]);
     if (I.provaApri >= 10 && I.iscrizioni) V.push(['📝', `Ogni 100 casi di prova aperti si iscrivono circa ${trNum(100 * I.iscrizioni / I.provaApri, 0)} persone.`]); }
   // chi si iscrive resta?
   if (I.iscrizioni >= 5) { const t = pc(I.tornati, I.iscrizioni), c = pc(I.primoCaso, I.iscrizioni);
-    V.push([t >= 40 ? '🔁' : '⚠️', `Dopo l'iscrizione il ${c}% risolve un caso e il ${t}% torna un altro giorno${t >= 40 ? ': per una piattaforma nuova è un buon segno.' : ': conviene dare un motivo per tornare (caso del giorno, promemoria).'}`]); }
+    V.push([t >= 40 ? '🔁' : '⚠️', `Dopo l'iscrizione ${il(c)} risolve un caso e ${il(t)} torna un altro giorno${t >= 40 ? ': per una piattaforma nuova è un buon segno.' : ': conviene dare un motivo per tornare (caso del giorno, promemoria).'}`]); }
   // tendenza delle iscrizioni, metà periodo contro metà periodo
   const m = Math.floor(G.length / 2), som = (l) => l.reduce((t, g) => t + (g.iscrizioni || 0), 0), a0 = som(G.slice(0, m)), a1 = som(G.slice(G.length - m));
   if (a0 + a1 >= 5) V.push([a1 >= a0 ? '📈' : '📉', `Iscrizioni: ${trNum(a1)} negli ultimi ${m} giorni contro ${trNum(a0)} nei ${m} giorni prima.`]);
