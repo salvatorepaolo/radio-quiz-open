@@ -8,6 +8,15 @@
 // tagliato tra −50 e 400 HU.
 const BASE = '/modelli-ia/perfusione-v1/';
 let sessione = null, info = null;
+// 7/12/2026: modello e metadati salvati alla prima apertura in una cache del browser: dopo, la rete funziona anche senza
+// connessione (visualizzatore client installato, service worker client/sw.js: /modelli-ia/ si legge dalle cache)
+const CACHE = 'rq-modelli-perfusione-v1';
+async function prendi(f) {
+  const url = BASE + f;
+  try { const c = await caches.open(CACHE), g = await c.match(url); if (g) return g;
+    const r = await fetch(url); if (r.ok) await c.put(url, r.clone()); return r; }
+  catch { return fetch(url); }   // cache non disponibile (navigazione privata): solo rete
+}
 export const BIBLIO_PERF_IA = [
   ['Perlo D. et al. UniToBrain dataset: a Brain Perfusion Dataset. arXiv:2208.00650, 2022 (dati di addestramento, CC BY 4.0).', '10.48550/arXiv.2208.00650'],
   ['Gava U.A. et al. Neural network-derived perfusion maps: a model-free approach to computed tomography perfusion in patients with acute ischemic stroke. Front Neuroinform 2023;17:852105 (metodo).', '10.3389/fninf.2023.852105'],
@@ -16,13 +25,14 @@ export const BIBLIO_PERF_IA = [
 ];
 export async function infoModello() {
   if (info) return info;
-  const r = await fetch(BASE + 'perfusione.json'); if (!r.ok) throw new Error('modello non disponibile'); return (info = await r.json());
+  const r = await prendi('perfusione.json'); if (!r.ok) throw new Error('modello non disponibile'); return (info = await r.json());
 }
 async function carica() {
   if (sessione) return sessione;
   const ort = await import('./lib/ort/ort.wasm.min.mjs');
   ort.env.wasm.wasmPaths = '/lib/ort/'; ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1;
-  sessione = { ort, s: await ort.InferenceSession.create(BASE + 'perfusione.onnx', { executionProviders: ['wasm'] }) };
+  const r = await prendi('perfusione.onnx'); if (!r.ok) throw new Error('modello non disponibile');
+  sessione = { ort, s: await ort.InferenceSession.create(new Uint8Array(await r.arrayBuffer()), { executionProviders: ['wasm'] }) };
   return sessione;
 }
 const pausa = () => new Promise((r) => setTimeout(r, 0));
