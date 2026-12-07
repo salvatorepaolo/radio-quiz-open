@@ -10,6 +10,8 @@
 !onprem/ad.mjs
 !onprem/pacs.mjs
 !onprem/prova-installazione.mjs
+!onprem/scarica-modello-referto.mjs
+!onprem/scarica-eta-ossea.mjs
 cloud/web/**/*.bak*
 cloud/web/backup_vista
 cloud/web/esempi/vetrini
