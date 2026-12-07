@@ -1234,7 +1234,7 @@ export async function avvisoRevisori(cfg, oggi = new Date(), { forza = false, no
   const testoNota = String(nota || '').trim().slice(0, 4000).split('\n').map((r) => r.trimEnd());
   let inviati = 0;
   for (const a of await M.elencoAccount()) {
-    if (!a.revisore || !a.autore || a.ruolo !== 'docente' || !a.email || a.attivo === false || a.stato === 'attesa') continue;
+    if (!a.revisore || !a.email || a.attivo === false || a.stato === 'attesa') continue;
     if (!forza && (a.avvisi === false || (a.avvisoRevisore && a.avvisoRevisore > soglia))) continue;
     const r = [`Ciao ${a.nome},`, casi.length === 1 ? 'c\'è 1 caso in attesa della tua revisione medica su Quiz Radiologia:'
       : `ci sono ${casi.length} casi in attesa della tua revisione medica su Quiz Radiologia:`];
@@ -1348,9 +1348,9 @@ const eDocente = (a) => a && a.attivo !== false && a.stato !== 'attesa' && (a.ru
 async function profiloDi(a, M) {
   const tutti = a.id === 'admin' ? [] : await M.elencoAccount();
   const docenti = (a.docenti || []).map((d) => tutti.find((x) => x.id === d)).filter(eDocente).map((x) => ({ id: x.id, nome: x.nome }));
-  return { id: a.id, ruolo: a.ruolo === 'referente' ? 'docente' : a.ruolo, nome: a.nome, autore: a.ruolo === 'admin' || (a.ruolo === 'docente' && !!a.autore),
+  return { id: a.id, ruolo: a.ruolo === 'referente' ? 'docente' : a.ruolo, nome: a.nome, autore: a.ruolo === 'admin' || !!a.autore,
     email: a.email || '', categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', docenti, avvisi: a.avvisi !== false,
-    settimana: a.settimana === true, richiamo: a.richiamo === true, revisore: a.ruolo === 'admin' || (a.ruolo === 'docente' && !!a.autore && !!a.revisore), creato: a.creato || '',
+    settimana: a.settimana === true, richiamo: a.richiamo === true, revisore: a.ruolo === 'admin' || !!a.revisore, creato: a.creato || '',
     noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, passkey: (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' })), profilo: profiloDidattico(a.categoria),
     seguaci: a.ruolo === 'docente' ? tutti.filter((x) => (x.docenti || []).includes(a.id) && x.attivo !== false).length : 0 };
 }
@@ -2010,7 +2010,8 @@ export async function gestisci(req, cfg) {
   const admin = io.ruolo === 'admin';
   if (IST.blocco && !admin) return json(403, { errore: messaggioBlocco(IST), blocco: IST.blocco });
   const docente = admin || io.ruolo === 'docente' || io.ruolo === 'referente';   // classi, compiti, analisi
-  const autore = admin || (io.ruolo === 'docente' && !!io.autore);              // casi comuni
+  // 7/12: autore dei casi e revisore sono permessi a sé, dati dall'amministratore a qualunque account (non solo ai docenti)
+  const autore = admin || !!io.autore;              // casi comuni
   // ambito: l'amministratore vede tutti; il docente chi lo ha scelto come riferimento (e sé stesso)
   const nelMioAmbito = (a) => admin || a?.id === io.id || (Array.isArray(a?.docenti) && a.docenti.includes(io.id));
   const accountAmbito = async () => (await M.elencoAccount()).filter((a) => a.stato !== 'attesa' && nelMioAmbito(a));
@@ -2088,7 +2089,7 @@ export async function gestisci(req, cfg) {
       if (AZIENDA) return json(403, { errore: 'Il ruolo lo assegna l\'amministratore della piattaforma.' });
       if (dati.docente && io.noDocente) return json(403, { errore: 'L\'amministratore ha disattivato la funzione docente per questo account.' });
       nuovo.ruolo = dati.docente ? 'docente' : 'specializzando';
-      if (!dati.docente) nuovo.autore = false;
+      // 7/12: il permesso di autore (dato dall'amministratore) resta anche se l'iscritto cambia ruolo
       // il ruolo è nel gettone: con il ruolo nuovo serve un gettone nuovo
       if (nuovo.ruolo !== io.ruolo) gettone = { 'set-cookie': `quiz=${creaGettone(cfg.segreto, nuovo.ruolo, io.id)}; Max-Age=${DURATA}; ${opzCookie}` };
     }
@@ -2526,7 +2527,7 @@ export async function gestisci(req, cfg) {
         if (!cfg.inviaEmail) return json(503, { errore: 'Invio delle email non disponibile.' });
         const { t, salvato } = nuovoGettone(24 * 7);
         const acc = { id: randomBytes(6).toString('hex'), nome, ruolo, email, pw: '', hash: '', attivo: true, stato: '', creato: ora16(),
-          autore: ruolo === 'docente' && !!dati.autore, categoria: CATEGORIE[dati.categoria] ? dati.categoria : (ruolo === 'specializzando' ? 'specializzando' : ''),
+          autore: ruolo !== 'admin' && !!dati.autore, categoria: CATEGORIE[dati.categoria] ? dati.categoria : (ruolo === 'specializzando' ? 'specializzando' : ''),
           sede: pulisciTesto(dati.sede || '', 120), docenti: [], avvisi: true, invitato: ora16(), reset: { ...salvato, inviato: Date.now() } };
         await M.scriviAccount(acc);
         try { await cfg.inviaEmail(email, ...testoInvito(nome, cfg.indirizzo, `${acc.id}.${t}`, ruolo, IST.nome)); }
@@ -2535,7 +2536,7 @@ export async function gestisci(req, cfg) {
       }
       const codice = generaCodice();
       const acc = { id: randomBytes(5).toString('hex'), nome, ruolo, hash: impronta(codice), attivo: true, creato: ora16(),
-        email, autore: ruolo === 'docente' && !!dati.autore, categoria: CATEGORIE[dati.categoria] ? dati.categoria : '', docenti: [] };
+        email, autore: ruolo !== 'admin' && !!dati.autore, categoria: CATEGORIE[dati.categoria] ? dati.categoria : '', docenti: [] };
       await M.scriviAccount(acc);
       return json(200, { account: pubblicoAccount(acc), codice });
     }
@@ -2571,10 +2572,9 @@ export async function gestisci(req, cfg) {
       if (typeof dati.nome === 'string' && dati.nome.trim()) nuovo.nome = pulisciTesto(dati.nome, 80);
       if (ruoliConsentiti.includes(dati.ruolo)) {
         nuovo.ruolo = dati.ruolo;
-        if (dati.ruolo !== 'docente') nuovo.autore = false;
       }
       // l'amministratore può togliere (e bloccare) la funzione docente a un account, o sbloccarla
-      if (typeof dati.noDocente === 'boolean') { nuovo.noDocente = dati.noDocente; if (dati.noDocente && nuovo.ruolo === 'docente') { nuovo.ruolo = 'specializzando'; nuovo.autore = false; } }
+      if (typeof dati.noDocente === 'boolean') { nuovo.noDocente = dati.noDocente; if (dati.noDocente && nuovo.ruolo === 'docente') nuovo.ruolo = 'specializzando'; }
       if (typeof dati.attivo === 'boolean') nuovo.attivo = dati.attivo;
       if (dati.conferma === true) { nuovo.stato = ''; nuovo.conferma = null; }   // conferma manuale dell'iscrizione
       if (typeof dati.email === 'string') {
@@ -2582,10 +2582,10 @@ export async function gestisci(req, cfg) {
         if (email && (await perEmail(email))?.id && (await perEmail(email)).id !== id) return json(400, { errore: 'indirizzo già usato da un altro account' });
         nuovo.email = email;
       }
-      if (typeof dati.autore === 'boolean') nuovo.autore = dati.autore && nuovo.ruolo === 'docente';
-      // 27/11: revisore dei casi (pagina «Casi da rivedere», conferma della revisione): solo un docente autore dei casi
+      // 7/12: autore dei casi e revisore (pagina «Casi da rivedere», conferma della revisione) sono permessi indipendenti
+      // dal ruolo: l'amministratore li dà a qualunque account (docente, specializzando, studente, tecnico…); l'amministratore li ha già di suo
+      if (typeof dati.autore === 'boolean') nuovo.autore = dati.autore;
       if (typeof dati.revisore === 'boolean') nuovo.revisore = dati.revisore;
-      nuovo.revisore = !!nuovo.revisore && nuovo.ruolo === 'docente' && !!nuovo.autore;
       // docenti di riferimento assegnati dall'amministratore: l'iscritto riceve un avviso e può toglierli dal suo profilo
       let aggiunti = [];
       if (Array.isArray(dati.docenti)) {
@@ -3124,9 +3124,9 @@ export async function gestisci(req, cfg) {
     return json(404, { errore: 'percorso non valido' });
   }
 
-  // ---------------- revisione dei casi (27/11): il revisore (docente autore scelto dall'amministratore) vede i casi da
+  // ---------------- revisione dei casi (27/11): il revisore (account qualunque scelto dall'amministratore, 7/12) vede i casi da
   // rivedere (scritti da Claude o con dubbi aperti nella nota) e conferma o chiede correzioni; tutto resta nel caso
-  const revisore = admin || (io.ruolo === 'docente' && !!io.autore && !!io.revisore);
+  const revisore = admin || !!io.revisore;
   if (parti[1] === 'revisione' && parti[2] === 'casi' && parti.length === 3 && metodo === 'GET') {
     if (!revisore) return json(403, { errore: 'solo il revisore dei casi' });
     return json(200, cruscottoRevisione(await M.elencoCasi(), M.risultati ? await statistiche(M) : {}));

@@ -119,8 +119,8 @@
      "Studente: chiunque si registri (studenti di medicina e delle professioni sanitarie, specializzandi, radiologi, medici di altre specialità, tecnici di radiologia). Risolve i casi, segue i propri progressi e sceglie i propri docenti di riferimento.",
      "Docente: un iscritto che si dichiara docente, all'iscrizione o dal profilo, senza bisogno di approvazione. Compone classi e assegna casi a chi lo ha scelto come riferimento e ne vede risultati e progressi.",
      "Amministratore del servizio: carica e corregge i casi, decide quali sono visibili, dà a un docente la funzione di autore o di revisore e, se serve, interviene sugli account.",
-     "Autore: un docente a cui l'amministratore dà questa funzione. Crea e corregge i casi dal sito, controlla le proposte degli iscritti e decide se pubblicarle.",
-     "Revisore: un docente autore incaricato dall'amministratore di rivedere i casi. In «Gestione → Revisione delle bozze» trova il cruscotto dei casi da rivedere (motivo, uso da parte degli studenti, media) e in ogni caso sceglie «✅ Confermo» o «✏️ Da correggere» con una nota."
+     "Autore: qualunque iscritto (docente, specializzando, studente, tecnico) a cui l'amministratore dà questa funzione. Crea e corregge i casi dal sito, controlla le proposte degli iscritti e decide se pubblicarle.",
+     "Revisore: qualunque iscritto incaricato dall'amministratore di rivedere i casi; non serve che sia docente né autore. In «Gestione → Revisione delle bozze» (per chi non è autore «Casi da rivedere») trova il cruscotto dei casi da rivedere (motivo, uso da parte degli studenti, media) e in ogni caso sceglie «✅ Confermo» o «✏️ Da correggere» con una nota."
     ],
     "I casi sono comuni a tutti. Un docente vede solo i risultati di chi lo ha scelto; ognuno può scegliere più docenti e toglierli quando vuole."
    ]

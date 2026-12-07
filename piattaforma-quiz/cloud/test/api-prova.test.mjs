@@ -136,9 +136,25 @@ test('revisione dei casi: solo il revisore, conferma e richiesta di correzione r
   // la revisione resta quando un autore salva il caso
   assert.equal((await chiama('doc', `/api/casi/${DA_RIVEDERE}`, { ...c, revisione: { esito: 'falso' } })).stato, 200);
   assert.equal((await chiama('admin', `/api/casi/${DA_RIVEDERE}/completo`)).j.revisione.esito, 'confermato');
-  // tolto il ruolo di autore, niente più revisore
+  // 7/12: autore e revisore sono permessi indipendenti: tolto l'autore, resta revisore
   assert.equal((await chiama('admin', `/api/account/${ck.docId}`, { autore: false })).stato, 200);
-  assert.equal((await chiama('admin', '/api/account')).j.find((a) => a.id === ck.docId).revisore, false);
+  assert.equal((await chiama('admin', '/api/account')).j.find((a) => a.id === ck.docId).revisore, true);
+  assert.equal((await chiama('doc', '/api/revisione/casi')).stato, 200);
+});
+
+test('revisore e autore anche senza essere docenti (7/12)', async () => {
+  const spec = (await chiama('admin', '/api/account')).j.find((a) => a.nome === 'Spe Prova');
+  assert.equal(spec.ruolo, 'specializzando');
+  assert.equal((await chiama('admin', `/api/account/${spec.id}`, { revisore: true })).stato, 200);
+  const io = (await chiama('spec', '/api/io')).j;
+  assert.equal(io.revisore, true); assert.equal(io.autore, false); assert.equal(io.ruolo, 'specializzando');
+  assert.equal((await chiama('spec', '/api/revisione/casi')).stato, 200, 'revisore non docente');
+  assert.equal((await chiama('admin', `/api/account/${spec.id}`, { autore: true })).stato, 200);
+  const io2 = (await chiama('spec', '/api/io')).j;
+  assert.equal(io2.autore, true); assert.equal(io2.ruolo, 'specializzando', 'resta specializzando');
+  assert.equal((await chiama('spec', `/api/casi/${PROVA}/completo`)).stato, 200, 'autore non docente legge il caso completo');
+  assert.equal((await chiama('admin', `/api/account/${spec.id}`, { autore: false, revisore: false })).stato, 200);
+  assert.equal((await chiama('spec', '/api/revisione/casi')).stato, 403);
 });
 
 test('caso della settimana: scelta nel profilo e disiscrizione dal link', async () => {

@@ -119,8 +119,8 @@
      "Student: anyone who registers (medical and health profession students, residents, radiologists, physicians of other specialties, radiologic technologists). Students solve cases, track their own progress and choose their own reference teachers.",
      "Teacher: a registered user who declares themselves a teacher, at registration or from the profile, with no need for approval. Teachers create classes and assign cases to those who chose them as reference, and see their results and progress.",
      "Service administrator: uploads and corrects cases, decides which are visible, gives a teacher the author or reviewer role and, if needed, acts on accounts.",
-     "Author: a teacher given this role by the administrator. Creates and edits cases on the site, checks the cases proposed by members and decides whether to publish them.",
-     "Reviewer: a teacher-author appointed by the administrator to review the cases. In “Manage → Draft review” they find the dashboard of cases to review (reason, use by students, average score) and in each case choose “✅ I confirm” or “✏️ Needs changes” with a note."
+     "Author: any member (teacher, resident, student, radiographer) given this role by the administrator. Creates and edits cases on the site, checks the cases proposed by members and decides whether to publish them.",
+     "Reviewer: any member appointed by the administrator to review the cases; they need not be a teacher or an author. In “Manage → Draft review” (“Cases to review” for non-authors) they find the dashboard of cases to review (reason, use by students, average score) and in each case choose “✅ I confirm” or “✏️ Needs changes” with a note."
     ],
     "Cases are common to everyone. A teacher sees only the results of those who chose them; each person can choose several teachers and remove them at any time."
    ]

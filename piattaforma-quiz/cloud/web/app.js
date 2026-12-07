@@ -7468,8 +7468,8 @@ function vista(nome) {
   { const m = $('#mg-pacs'); if (m) { m.hidden = !(AUTORE && CLOUD && ISTANZA.pacs); if (ISTANZA.pacs?.etichetta) m.querySelector('.pacs-etichetta').textContent = ISTANZA.pacs.etichetta; } }
   { const m = $('#mg-congressi'); if (m) m.hidden = !((DOCENTE || AUTORE) && CLOUD); }
   $('#mg-spec').hidden = !(DOCENTE && CLOUD); $('#mg-cruscotto').hidden = !(DOCENTE && CLOUD);
-  $('#menu-gestione').hidden = !(CLOUD && DOCENTE); $('#menu-gestione').open = false;
-  $('#btn-classi').hidden = !(DOCENTE && CLOUD); $('#btn-percorsi-doc').hidden = !(DOCENTE && CLOUD); $('#mg-revisione').hidden = !(AUTORE && CLOUD);
+  $('#menu-gestione').hidden = !(CLOUD && (DOCENTE || AUTORE || UTENTE?.revisore)); $('#menu-gestione').open = false;   // 7/12: anche autori e revisori non docenti
+  $('#btn-classi').hidden = !(DOCENTE && CLOUD); $('#btn-percorsi-doc').hidden = !(DOCENTE && CLOUD); $('#mg-revisione').hidden = !((AUTORE || UTENTE?.revisore) && CLOUD);
   $('#btn-nuovo').hidden = !(AUTORE && CLOUD);
   $('#btn-account').hidden = !ADMIN; $('#mg-statistiche').hidden = !ADMIN; { const m = $('#mg-segnalazioni'); if (m) m.hidden = !ADMIN || !CLOUD; } $('#mg-sponsor').hidden = !ADMIN || AZIENDA(); $('#mg-tenant').hidden = !ADMIN || AZIENDA();
   $('#btn-editor').hidden = !(AUTORE && nome === 'caso');
@@ -8815,7 +8815,7 @@ async function router() {
     else if (tipo === 'classi' && DOCENTE && CLOUD) { vista('classi'); await apriClassi(); }
     else if (tipo === 'percorsi' && DOCENTE && CLOUD) { vista('percorsi'); await apriPercorsiDoc(); }
     else if (tipo === 'segnalazioni' && ADMIN && CLOUD) { vista('segnalazioni'); await apriSegnalazioni(); }
-    else if (tipo === 'revisione' && AUTORE && CLOUD) { vista('revisione'); await apriRevisione(); }
+    else if (tipo === 'revisione' && (AUTORE || UTENTE?.revisore) && CLOUD) { vista('revisione'); await apriRevisione(); }
     else if ((tipo === 'statistiche' || tipo === 'sponsor') && ADMIN) { vista('statistiche'); apriTraffico(); await apriSponsor(); if (tipo === 'sponsor') $('#sp-gest').scrollIntoView({ block: 'start' }); }
     else if (tipo === 'tenant' && ADMIN && !AZIENDA()) { vista('tenant'); await apriTenant(); }
     else if (tipo === 'account' && ADMIN) { vista('account'); $('#acc-codice').hidden = true; await apriAccount(); }
@@ -9093,7 +9093,14 @@ let caricaDocenti_P = null;
 const caricaDocenti = () => (caricaDocenti_P ||= import('./docenti.js').then((m) => { m.collega(PONTE_DOC); m.avvio(); return m; }).catch((e) => { caricaDocenti_P = null; throw e; }));
 function apriNuovo(...a) { return caricaDocenti().then((m) => m.apriNuovo(...a)); }
 function apriClassi(...a) { return caricaDocenti().then((m) => m.apriClassi(...a)); }
-function apriRevisione(...a) { casiDaRivedere(); return caricaDocenti().then((m) => m.apriRevisione(...a)); }
+// 7/12: il revisore che non è autore vede solo i casi da rivedere (le bozze sono degli autori)
+function apriRevisione(...a) {
+  casiDaRivedere(); const solo = !AUTORE;
+  const h = $('#vista-revisione h1'); if (h) h.textContent = solo ? 'Casi da rivedere' : 'Revisione delle bozze';
+  for (const sel of ['#vista-revisione a[href="#/gestione-casi"]', '#vista-revisione > p.muted']) { const n = $(sel); if (n) n.hidden = solo; }
+  if (solo) { $('#rv-lista').innerHTML = ''; return Promise.resolve(); }
+  return caricaDocenti().then((m) => m.apriRevisione(...a));
+}
 function apriPercorsiDoc(...a) { return caricaDocenti().then((m) => m.apriPercorsiDoc(...a)); }
 function apriGestioneCasi(...a) { return caricaDocenti().then((m) => m.apriGestioneCasi(...a)); }
 function apriAnalisi(...a) { return caricaDocenti().then((m) => m.apriAnalisi(...a)); }

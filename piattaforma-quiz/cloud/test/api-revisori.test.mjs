@@ -23,11 +23,11 @@ const CASI = [
 
 test('avviso ai revisori: solo i revisori, elenco dei casi da rivedere, una volta a settimana, nota e invio forzato', async () => {
   const { cfg, acc, email } = prepara([doc('rev', { revisore: true }), doc('altro'), doc('rev-spento', { revisore: true, avvisi: false }),
-    { ...doc('stud', { revisore: true }), ruolo: 'specializzando' }], CASI);
+    { ...doc('stud', { revisore: true, autore: false }), ruolo: 'specializzando' }], CASI);   // 7/12: revisore anche senza essere docente
   const lun = new Date('2026-11-30T07:00:00Z');
   const r = await L.avvisoRevisori(cfg, lun);
-  assert.deepEqual(r, { inviati: 1, casi: 2 });
-  assert.equal(email.length, 1); assert.equal(email[0].a, 'rev@esempio.test');
+  assert.deepEqual(r, { inviati: 2, casi: 2 });
+  assert.equal(email.length, 2); assert.equal(email[0].a, 'rev@esempio.test'); assert.equal(email[1].a, 'stud@esempio.test');
   assert.match(email[0].oggetto, /2 casi da rivedere/);
   assert.match(email[0].testo, /n\. 001 · Uno \(non ancora rivisto dal medico\)/);
   assert.match(email[0].testo, /n\. 003 · Tre \(dubbi aperti nella nota\)/);
@@ -38,7 +38,7 @@ test('avviso ai revisori: solo i revisori, elenco dei casi da rivedere, una volt
   assert.equal((await L.avvisoRevisori(cfg, new Date('2026-12-01T07:00:00Z'))).inviati, 0);
   // invio forzato dall'amministratore, con nota: anche a chi ha spento gli avvisi automatici
   const f = await L.avvisoRevisori(cfg, new Date('2026-12-01T08:00:00Z'), { forza: true, nota: 'Domande:\n– caso 031: Bosniak?' });
-  assert.equal(f.inviati, 2);
+  assert.equal(f.inviati, 3);
   assert.match(email.at(-1).testo, /caso 031: Bosniak\?/);
   // nessun caso da rivedere: nessuna email
   const vuoto = prepara([doc('rev', { revisore: true })], [CASI[1]]);
