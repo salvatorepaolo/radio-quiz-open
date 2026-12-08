@@ -6,8 +6,8 @@
 # li contiene già. Senza modelli la piattaforma funziona lo stesso, ma senza le funzioni di IA nel visualizzatore.
 #   bash onprem/scarica-modelli.sh            (dalla cartella piattaforma-quiz)
 set -euo pipefail
-VER=modelli-ia-2
-SHA=c2b4dfdfadf800159acf8d9c7bbe89ca95ab002cd34964ac2ba1ae38679d0fbe
+VER=modelli-ia-3   # 8/12/2026: perfusione-v2 (strati vicini, protocolli diversi)
+SHA=02cf3d142dbf39762961778efd41acebbc082a6195427e1b267ec7c0edc81b53
 URL="https://github.com/salvatorepaolo/radio-quiz-open/releases/download/${VER}/${VER}.tar.gz"
 cd "$(dirname "$0")/../cloud/web"
 TMP="$(mktemp)"; trap 'rm -f "$TMP"' EXIT

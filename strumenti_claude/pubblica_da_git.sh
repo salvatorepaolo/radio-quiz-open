@@ -61,7 +61,7 @@ echo "· copia separata pronta: $N_COP file o cartelle ignorati da git copiati, 
 [ -n "${SOLO_COPIA:-}" ] && { echo "· SOLO_COPIA: mi fermo qui, la copia resta in $WT"; exit 0; }
 # --- pubblicazione dalla copia
 export RADICE_Q="$WT/$Q"
-( cd "$WT/$Q/cloud" && bash pubblica.command ); E=$?
+( cd "$WT/$Q/cloud" && bash pubblica.command < /dev/null ); E=$?   # < /dev/null: in screen «Premi invio» aspetterebbe per sempre
 # --- quello che la pubblicazione scrive e serve anche dopo: torna nella cartella di lavoro
 C="$R/$Q/cloud"; W="$WT/$Q/cloud"
 NV=$(cat "$W/.versione" 2>/dev/null || echo 0); NM=$(cat "$C/.versione" 2>/dev/null || echo 0)
