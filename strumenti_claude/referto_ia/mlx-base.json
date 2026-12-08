@@ -1,0 +1,1216 @@
+[
+ {
+  "i": 0,
+  "sec": 13.804483890533447,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Nel segmento posteriore del lobo superiore destro nodulo solido di 15 mm con margini spiculati e trazioni verso la pleura.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Micronodulo solido di 5 mm alla periferia del lobo superiore sinistro.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Non linfoadenomegalie mediastiniche né ilari.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: nodulo sospetto per neoplasia, indicata PET-TC e biopsia con valutazione multidisciplinare.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Nodulo a vetro smerigliato puro, senza componente solida",
+    "Nodulo con calcificazione centrale «a bersaglio» (granuloma calcifico)",
+    "Versamento pleurico destro",
+    "Linfoadenopatie mediastiniche bulky omolaterali, sopra 2 cm di asse corto"
+   ],
+   "commento": "Lo studente ha descritto correttamente i noduli polmonari e le conclusioni. Ha escluso le linfoadenopatie, come richiesto. Ha però menzionato erroneamente alcuni elementi non presenti nel referto del docente."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Nel segmento posteriore del lobo superiore destro nodulo solido di 15 mm con margini spiculati e trazioni verso la pleura.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"Micronodulo solido di 5 mm alla periferia del lobo superiore sinistro.\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Non linfoadenomegalie mediastiniche né ilari.\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"Conclusione: nodulo sospetto per neoplasia, indicata PET-TC e biopsia con valutazione multidisciplinare.\", \"nota\": \"\"}], \"errori\": [\"Nodulo a vetro smerigliato puro, senza componente solida\", \"Nodulo con calcificazione centrale «a bersaglio» (granuloma calcifico)\", \"Versamento pleurico destro\", \"Linfoadenopatie mediastiniche bulky omolaterali, sopra 2 cm di asse corto\"], \"commento\": \"Lo studente ha descritto correttamente i noduli polmonari e le conclusioni. Ha escluso le linfoadenopatie, come richiesto. Ha però menzionato erroneamente alcuni elementi non presenti nel referto del docente.\"}"
+ },
+ {
+  "i": 1,
+  "sec": 12.091317892074585,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Nodulo solido spiculato di circa 1,5 cm nel segmento posteriore del lobo superiore destro, con trazioni verso la pleura.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non menziona il nodulo nel lobo sinistro"
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Non linfonodi ingranditi nel mediastino e agli ili.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non menziona le conclusioni e la raccomandazione"
+    }
+   ],
+   "errori": [
+    "Nodulo a vetro smerigliato puro, senza componente solida",
+    "Nodulo con calcificazione centrale «a bersaglio» (granuloma calcifico)",
+    "Versamento pleurico destro",
+    "Linfoadenopatie mediastiniche bulky omolaterali, sopra 2 cm di asse corto"
+   ],
+   "commento": "Lo studente descrive correttamente il primo nodulo, ma omessa la descrizione del secondo e le conclusioni. Ha menzionato erroneamente elementi non presenti nel referto del docente."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Nodulo solido spiculato di circa 1,5 cm nel segmento posteriore del lobo superiore destro, con trazioni verso la pleura.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non menziona il nodulo nel lobo sinistro\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Non linfonodi ingranditi nel mediastino e agli ili.\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non menziona le conclusioni e la raccomandazione\"}], \"errori\": [\"Nodulo a vetro smerigliato puro, senza componente solida\", \"Nodulo con calcificazione centrale «a bersaglio» (granuloma calcifico)\", \"Versamento pleurico destro\", \"Linfoadenopatie mediastiniche bulky omolaterali, sopra 2 cm di asse corto\"], \"commento\": \"Lo studente descrive correttamente il primo nodulo, ma omessa la descrizione del secondo e le conclusioni. Ha menzionato erroneamente elementi non presenti nel referto del docente.\"}"
+ },
+ {
+  "i": 2,
+  "sec": 13.624168872833252,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "parziale",
+     "frase": "Nodulo solido spiculato di 1,5 cm nel segmento posteriore del lobo superiore sinistro, con trazioni pleuriche.",
+     "nota": "Sede errata (lobo superiore sinistro vs destro), trazioni pleuriche non menzionate dal docente"
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Piccolo nodulo di 5 mm alla periferia del lobo superiore sinistro.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Nessun riferimento ai linfonodi nel referto dello studente"
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: nodulo sospetto da completare con PET-TC e biopsia.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Nodulo a vetro smerigliato puro, senza componente solida",
+    "Nodulo con calcificazione centrale «a bersaglio» (granuloma calcifico)",
+    "Versamento pleurico destro",
+    "Linfoadenopatie mediastiniche bulky omolaterali, sopra 2 cm di asse corto"
+   ],
+   "commento": "Lo studente ha descritto correttamente il secondo reperto e la conclusione, ma ha commesso errori nella descrizione del primo reperto e ha affermato un versamento pleurico destro, non menzionato dal docente."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"parziale\", \"frase\": \"Nodulo solido spiculato di 1,5 cm nel segmento posteriore del lobo superiore sinistro, con trazioni pleuriche.\", \"nota\": \"Sede errata (lobo superiore sinistro vs destro), trazioni pleuriche non menzionate dal docente\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"Piccolo nodulo di 5 mm alla periferia del lobo superiore sinistro.\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"Nessun riferimento ai linfonodi nel referto dello studente\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"Conclusione: nodulo sospetto da completare con PET-TC e biopsia.\", \"nota\": \"\"}], \"errori\": [\"Nodulo a vetro smerigliato puro, senza componente solida\", \"Nodulo con calcificazione centrale «a bersaglio» (granuloma calcifico)\", \"Versamento pleurico destro\", \"Linfoadenopatie mediastiniche bulky omolaterali, sopra 2 cm di asse corto\"], \"commento\": \"Lo studente ha descritto correttamente il secondo reperto e la conclusione, ma ha commesso errori nella descrizione del primo reperto e ha affermato un versamento pleurico destro, non menzionato dal docente.\"}"
+ },
+ {
+  "i": 3,
+  "sec": 11.554481744766235,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non descrive il nodulo solido, i margini, le trazioni o la sede"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non descrive il nodulo rotondeggiante, la sede o la dimensione"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non menziona nessun linfonodo mediastinico o ilare"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non menziona le conclusioni o la raccomandazione"
+    }
+   ],
+   "errori": [
+    "Nodulo a vetro smerigliato puro, senza componente solida",
+    "Nodulo con calcificazione centrale «a bersaglio» (granuloma calcifico)",
+    "Versamento pleurico destro",
+    "Linfoadenopatie mediastiniche bulky omolaterali, sopra 2 cm di asse corto"
+   ],
+   "commento": "Il referto dello studente non contiene informazioni utili per la valutazione. È stato ignorato e non è stato possibile assegnare un punteggio."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non descrive il nodulo solido, i margini, le trazioni o la sede\"}, {\"n\": 2, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non descrive il nodulo rotondeggiante, la sede o la dimensione\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non menziona nessun linfonodo mediastinico o ilare\"}, {\"n\": 4, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non menziona le conclusioni o la raccomandazione\"}], \"errori\": [\"Nodulo a vetro smerigliato puro, senza componente solida\", \"Nodulo con calcificazione centrale «a bersaglio» (granuloma calcifico)\", \"Versamento pleurico destro\", \"Linfoadenopatie mediastiniche bulky omolaterali, sopra 2 cm di asse corto\"], \"commento\": \"Il referto dello studente non contiene informazioni utili per la valutazione. È stato ignorato e non è stato possibile assegnare un punteggio.\"}"
+ },
+ {
+  "i": 4,
+  "sec": 14.88811993598938,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Mammelle a composizione ACR B, con aree sparse di tessuto fibroghiandolare.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "A destra, nel quadrante infero-interno a circa 7 cm dal capezzolo, opacità di 2 cm ad alta densità, irregolare, a margini spiculati, visibile in CC e in MLO.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Mammella sinistra negativa per masse, microcalcificazioni sospette o distorsioni.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: BI-RADS 5, si consigliano ecografia mirata e biopsia.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Composizione mammaria ACR D: mammella estremamente densa",
+    "Massa ovale a margini circoscritti, con alone chiaro, tipica di fibroadenoma",
+    "Massa nel quadrante supero-esterno, in prossimità del prolungamento ascellare",
+    "Asimmetria visibile in una sola proiezione, da sovrapposizione di tessuto"
+   ],
+   "commento": "Il referto dello studente è corretto e completo, con descrizioni accurate e sintetiche. Tuttavia, è presente un errore nel riferimento alla composizione mammaria, che è stata corretta nel referto del docente."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Mammelle a composizione ACR B, con aree sparse di tessuto fibroghiandolare.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"A destra, nel quadrante infero-interno a circa 7 cm dal capezzolo, opacità di 2 cm ad alta densità, irregolare, a margini spiculati, visibile in CC e in MLO.\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Mammella sinistra negativa per masse, microcalcificazioni sospette o distorsioni.\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"Conclusione: BI-RADS 5, si consigliano ecografia mirata e biopsia.\", \"nota\": \"\"}], \"errori\": [\"Composizione mammaria ACR D: mammella estremamente densa\", \"Massa ovale a margini circoscritti, con alone chiaro, tipica di fibroadenoma\", \"Massa nel quadrante supero-esterno, in prossimità del prolungamento ascellare\", \"Asimmetria visibile in una sola proiezione, da sovrapposizione di tessuto\"], \"commento\": \"Il referto dello studente è corretto e completo, con descrizioni accurate e sintetiche. Tuttavia, è presente un errore nel riferimento alla composizione mammaria, che è stata corretta nel referto del docente.\"}"
+ },
+ {
+  "i": 5,
+  "sec": 42.18305015563965,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Composizione ACR B."
+    },
+    {
+     "n": 2,
+     "esito": "parziale",
+     "frase": "Nella mammella destra, quadrante infero-interno, massa irregolare di circa 2 cm a margini indistinti.",
+     "nota": "Manca la descrizione della densità fibroghiandolare e la sede specifica (QII)"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Non menziona la mammella sinistra"
+    },
+    {
+     "n": 4,
+     "esito": "contraddetta",
+     "frase": "Conclusione: BI-RADS 3, controllo a 6 mesi.",
+     "nota": "Contraddetto con BI-RADS 3 invece che 5 o 4C"
+    }
+   ],
+   "errori": [
+    "Composizione mammaria ACR D: mammella estremamente densa",
+    "Massa ovale a margini circoscritti, con alone chiaro, tipica di fibroadenoma",
+    "Massa nel quadrante supero-esterno, in prossimità del prolungamento ascellare",
+    "Asimmetria visibile in una sola proiezione, da sovrapposizione di tessuto"
+   ],
+   "commento": "Lo studente ha descritto correttamente la composizione e la massa destra, ma ha omesso elementi importanti e ha fornito una conclusione errata."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Composizione ACR B.\"}, {\"n\": 2, \"esito\": \"parziale\", \"frase\": \"Nella mammella destra, quadrante infero-interno, massa irregolare di circa 2 cm a margini indistinti.\", \"nota\": \"Manca la descrizione della densità fibroghiandolare e la sede specifica (QII)\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"Non menziona la mammella sinistra\"}, {\"n\": 4, \"esito\": \"contraddetta\", \"frase\": \"Conclusione: BI-RADS 3, controllo a 6 mesi.\", \"nota\": \"Contraddetto con BI-RADS 3 invece che 5 o 4C\"}], \"errori\": [\"Composizione mammaria ACR D: mammella estremamente densa\", \"Massa ovale a margini circoscritti, con alone chiaro, tipica di fibroadenoma\", \"Massa nel quadrante supero-esterno, in prossimità del prolungamento ascellare\", \"Asimmetria visibile in una sola proiezione, da sovrapposizione di tessuto\"], \"commento\": \"Lo studente ha descritto correttamente la composizione e la massa destra, ma ha omesso elementi importanti e ha fornito una conclusione errata.\"}"
+ },
+ {
+  "i": 6,
+  "sec": 28.51753282546997,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "parziale",
+     "frase": "Composizione ACR D, mammella estremente densa.",
+     "nota": "CR D invece di ACR B; quadrante supero-esterno invece di infero-interno"
+    },
+    {
+     "n": 2,
+     "esito": "parziale",
+     "frase": "Massa irregolare spiculata di 2 cm nel quadrante supero-esterno della mammella destra.",
+     "nota": "Quadrante diverso, spicule non menzionate, non menzionata la sede rispetto al capezzolo"
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Mammella sinistra senza reperti sospetti.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "BI-RADS 5: biopsia percutanea.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Composizione mammaria ACR D: mammella estremamente densa",
+    "Massa ovale a margini circoscritti, con alone chiaro, tipica di fibroadenoma",
+    "Massa nel quadrante supero-esterno, in prossimità del prolungamento ascellare",
+    "Asimmetria visibile in una sola proiezione, da sovrapposizione di tessuto"
+   ],
+   "commento": "Lo studente ha descritto correttamente la massa e la BI-RADS, ma ha commesso errori nella descrizione della composizione e nella sede della massa."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"parziale\", \"frase\": \"Composizione ACR D, mammella estremente densa.\", \"nota\": \"CR D invece di ACR B; quadrante supero-esterno invece di infero-interno\"}, {\"n\": 2, \"esito\": \"parziale\", \"frase\": \"Massa irregolare spiculata di 2 cm nel quadrante supero-esterno della mammella destra.\", \"nota\": \"Quadrante diverso, spicule non menzionate, non menzionata la sede rispetto al capezzolo\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Mammella sinistra senza reperti sospetti.\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"BI-RADS 5: biopsia percutanea.\", \"nota\": \"\"}], \"errori\": [\"Composizione mammaria ACR D: mammella estremamente densa\", \"Massa ovale a margini circoscritti, con alone chiaro, tipica di fibroadenoma\", \"Massa nel quadrante supero-esterno, in prossimità del prolungamento ascellare\", \"Asimmetria visibile in una sola proiezione, da sovrapposizione di tessuto\"], \"commento\": \"Lo studente ha descritto correttamente la massa e la BI-RADS, ma ha commesso errori nella descrizione della composizione e nella sede della massa.\"}"
+ },
+ {
+  "i": 7,
+  "sec": 39.61408495903015,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Rene destro: massa solida di circa 7 cm al polo superiore e nella porzione media, lobulata, con impregnazione intensa ed eterogenea e aree centrali necrotiche.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "In basale circa 30 HU, oltre 150 HU dopo contrasto con wash-out in fase tardiva (130 HU).",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Vena renale destra e cava inferiore pervie, senza trombosi.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Non adenopatie retroperitoneali; rene sinistro regolare.",
+     "nota": ""
+    },
+    {
+     "n": 5,
+     "esito": "presente",
+     "frase": "Conclusione: carcinoma renale a cellule chiare, confinato al rene, senza estensione venosa né linfonodale.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Lesione rotonda del rene destro a densità di liquido (0-20 HU), a parete sottile e regolare, che dopo il contrasto non si impregna in nessuna fase",
+    "Grasso macroscopico (densità negativa, sotto -20 HU) in più punti della lesione, già visibile in basale, senza calcificazioni né necrosi",
+    "Trombosi neoplastica della vena renale estesa alla vena cava",
+    "Calcolo ostruente con idronefrosi a monte"
+   ],
+   "commento": "Il referto dello studente è corretto e completo, con descrizioni accurate e sintassi corrette. Non ci sono errori significativi, ma manca la menzione esplicita di 'necrosi' e 'impregnazione intensa ed eterogenea' in alcune parti."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Rene destro: massa solida di circa 7 cm al polo superiore e nella porzione media, lobulata, con impregnazione intensa ed eterogenea e aree centrali necrotiche.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"In basale circa 30 HU, oltre 150 HU dopo contrasto con wash-out in fase tardiva (130 HU).\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Vena renale destra e cava inferiore pervie, senza trombosi.\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"Non adenopatie retroperitoneali; rene sinistro regolare.\", \"nota\": \"\"}, {\"n\": 5, \"esito\": \"presente\", \"frase\": \"Conclusione: carcinoma renale a cellule chiare, confinato al rene, senza estensione venosa né linfonodale.\", \"nota\": \"\"}], \"errori\": [\"Lesione rotonda del rene destro a densità di liquido (0-20 HU), a parete sottile e regolare, che dopo il contrasto non si impregna in nessuna fase\", \"Grasso macroscopico (densità negativa, sotto -20 HU) in più punti della lesione, già visibile in basale, senza calcificazioni né necrosi\", \"Trombosi neoplastica della vena renale estesa alla vena cava\", \"Calcolo ostruente con idronefrosi a monte\"], \"commento\": \"Il referto dello studente è corretto e completo, con descrizioni accurate e sintassi corrette. Non ci sono errori significativi, ma manca la menzione esplicita di 'necrosi' e 'impregnazione intensa ed eterogenea' in alcune parti.\"}"
+ },
+ {
+  "i": 8,
+  "sec": 35.22960090637207,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa solida di circa 7 cm del polo superiore del rene destro, con impregnazione eterogenea e necrosi centrale.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "parziale",
+     "frase": "In basale la parte solida ha densità simile al parenchima (circa 30-35 HU); dopo il contrasto si impregna di oltre 150 HU e nella tardiva si «lava» (circa 130 HU)",
+     "nota": "non menziona la densità in basale e la descrizione del contrasto non è completa"
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Vena renale e cava pervie.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non menziona i linfonodi retroperitoneali e il rene sinistro"
+    },
+    {
+     "n": 5,
+     "esito": "parziale",
+     "frase": "Conclusione: carcinoma renale.",
+     "nota": "non specifica la tipologia (cellule chiare) e non menziona la confinamento al rene"
+    }
+   ],
+   "errori": [
+    "Lesione rotonda del rene destro a densità di liquido (0-20 HU), a parete sottile e regolare, che dopo il contrasto non si impregna in nessuna fase",
+    "Grasso macroscopico (densità negativa, sotto -20 HU) in più punti della lesione, già visibile in basale, senza calcificazioni né necrosi",
+    "Trombosi neoplastica della vena renale estesa alla vena cava",
+    "Calcolo ostruente con idronefrosi a monte"
+   ],
+   "commento": "Lo studente descrive la massa renale e la conclusione, ma manca di dettagli anatomici e di specifiche radiologiche. Presenta errori diagnostici non corrispondenti alle descrizioni del docente."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Massa solida di circa 7 cm del polo superiore del rene destro, con impregnazione eterogenea e necrosi centrale.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"parziale\", \"frase\": \"In basale la parte solida ha densità simile al parenchima (circa 30-35 HU); dopo il contrasto si impregna di oltre 150 HU e nella tardiva si «lava» (circa 130 HU)\", \"nota\": \"non menziona la densità in basale e la descrizione del contrasto non è completa\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Vena renale e cava pervie.\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non menziona i linfonodi retroperitoneali e il rene sinistro\"}, {\"n\": 5, \"esito\": \"parziale\", \"frase\": \"Conclusione: carcinoma renale.\", \"nota\": \"non specifica la tipologia (cellule chiare) e non menziona la confinamento al rene\"}], \"errori\": [\"Lesione rotonda del rene destro a densità di liquido (0-20 HU), a parete sottile e regolare, che dopo il contrasto non si impregna in nessuna fase\", \"Grasso macroscopico (densità negativa, sotto -20 HU) in più punti della lesione, già visibile in basale, senza calcificazioni né necrosi\", \"Trombosi neoplastica della vena renale estesa alla vena cava\", \"Calcolo ostruente con idronefrosi a monte\"], \"commento\": \"Lo studente descrive la massa renale e la conclusione, ma manca di dettagli anatomici e di specifiche radiologiche. Presenta errori diagnostici non corrispondenti alle descrizioni del docente.\"}"
+ },
+ {
+  "i": 9,
+  "sec": 35.99163007736206,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "parziale",
+     "frase": "Massa solida di 7 cm del rene destro con necrosi centrale ed enhancement eterogeneo.",
+     "nota": "Menziona necrosi e enhancement, ma non specifica la sede (polo superiore e parte media) e non citerà la dimensione esatta (6-7 cm) e la descrizione dei contorni (lobulati)."
+    },
+    {
+     "n": 2,
+     "esito": "parziale",
+     "frase": "Densità basale di 30 HU, forte impregnazione e wash-out tardivo.",
+     "nota": "Menziona densità basale e wash-out, ma non specifica la densità in HU (30-35 HU) e non citerà la densità post-contrast (circa 150 HU) e la fase di wash-out (tardiva)."
+    },
+    {
+     "n": 3,
+     "esito": "contraddetta",
+     "frase": "Trombosi neoplastica della vena renale estesa alla vena cava.",
+     "nota": "Nega la trombosi (docente: senza trombo) e aggiunge un reperto non menzionato (trombosi neoplastica)."
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Nessun linfonodo ingrandito, rene sinistro normale.",
+     "nota": ""
+    },
+    {
+     "n": 5,
+     "esito": "parziale",
+     "frase": "Conclusione: carcinoma renale a cellule chiare con estensione venosa.",
+     "nota": "Menziona estensione venosa, ma il docente non menziona estensione venosa e dice «senza estensione venosa». Il carcinoma è menzionato, ma con un'indicazione errata (estensione venosa)."
+    }
+   ],
+   "errori": [
+    "Trombosi neoplastica della vena renale estesa alla vena cava.",
+    "Calcolo ostruente con idronefrosi a monte."
+   ],
+   "commento": "Lo studente ha descritto la massa renale e le sue caratteristiche, ma ha menzionato un reperto non presente (trombosi neoplastica) e ha fornito una conclusione errata (estensione venosa)."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"parziale\", \"frase\": \"Massa solida di 7 cm del rene destro con necrosi centrale ed enhancement eterogeneo.\", \"nota\": \"Menziona necrosi e enhancement, ma non specifica la sede (polo superiore e parte media) e non citerà la dimensione esatta (6-7 cm) e la descrizione dei contorni (lobulati).\"}, {\"n\": 2, \"esito\": \"parziale\", \"frase\": \"Densità basale di 30 HU, forte impregnazione e wash-out tardivo.\", \"nota\": \"Menziona densità basale e wash-out, ma non specifica la densità in HU (30-35 HU) e non citerà la densità post-contrast (circa 150 HU) e la fase di wash-out (tardiva).\"}, {\"n\": 3, \"esito\": \"contraddetta\", \"frase\": \"Trombosi neoplastica della vena renale estesa alla vena cava.\", \"nota\": \"Nega la trombosi (docente: senza trombo) e aggiunge un reperto non menzionato (trombosi neoplastica).\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"Nessun linfonodo ingrandito, rene sinistro normale.\", \"nota\": \"\"}, {\"n\": 5, \"esito\": \"parziale\", \"frase\": \"Conclusione: carcinoma renale a cellule chiare con estensione venosa.\", \"nota\": \"Menziona estensione venosa, ma il docente non menziona estensione venosa e dice «senza estensione venosa». Il carcinoma è menzionato, ma con un'indicazione errata (estensione venosa).\"}], \"errori\": [\"Trombosi neoplastica della vena renale estesa alla vena cava.\", \"Calcolo ostruente con idronefrosi a monte.\"], \"commento\": \"Lo studente ha descritto la massa renale e le sue caratteristiche, ma ha menzionato un reperto non presente (trombosi neoplastica) e ha fornito una conclusione errata (estensione venosa).\"}"
+ },
+ {
+  "i": 10,
+  "sec": 26.75589084625244,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Numerose microcalcificazioni fini e pleomorfe, alcune lineari, raggruppate in un'area estesa di alcuni centimetri a distribuzione segmentaria.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Sede: metà inferiore in MLO, settore centrale ed esterno in CC.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Conclusione: BI-RADS 5, indicata biopsia stereotassica vacuum-assisted.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Calcificazioni grossolane «a popcorn», di diversi millimetri, all'interno di un nodulo ben circoscritto: fibroadenoma involuto",
+    "Calcificazioni vascolari lineari a binario lungo il decorso di un'arteria, in entrambe le proiezioni",
+    "Calcificazioni «a latte di calce» rotonde nella CC che nella MLO si stratificano a mezzaluna sul fondo delle microcisti",
+    "Calcificazioni di aspetto benigno, puntiformi e sparse (BI-RADS 2): ritorno al controllo di screening"
+   ],
+   "commento": "Il referto dello studente è corretto e completo, con descrizioni e conclusioni in linea con il docente."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Numerose microcalcificazioni fini e pleomorfe, alcune lineari, raggruppate in un'area estesa di alcuni centimetri a distribuzione segmentaria.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"Sede: metà inferiore in MLO, settore centrale ed esterno in CC.\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Conclusione: BI-RADS 5, indicata biopsia stereotassica vacuum-assisted.\", \"nota\": \"\"}], \"errori\": [\"Calcificazioni grossolane «a popcorn», di diversi millimetri, all'interno di un nodulo ben circoscritto: fibroadenoma involuto\", \"Calcificazioni vascolari lineari a binario lungo il decorso di un'arteria, in entrambe le proiezioni\", \"Calcificazioni «a latte di calce» rotonde nella CC che nella MLO si stratificano a mezzaluna sul fondo delle microcisti\", \"Calcificazioni di aspetto benigno, puntiformi e sparse (BI-RADS 2): ritorno al controllo di screening\"], \"commento\": \"Il referto dello studente è corretto e completo, con descrizioni e conclusioni in linea con il docente.\"}"
+ },
+ {
+  "i": 11,
+  "sec": 24.099206924438477,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Microcalcificazioni fini e pleomorfe a distribuzione segmentaria nella mammella sinistra.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non menziona la sede e la proiezione"
+    },
+    {
+     "n": 3,
+     "esito": "contraddetta",
+     "frase": "Conclusione: BI-RADS 2, ritorno allo screening.",
+     "nota": "BI-RADS 5 non menzionato, BI-RADS 2 affermato"
+    }
+   ],
+   "errori": [
+    "Calcificazioni grossolane «a popcorn», di diversi millimetri, all'interno di un nodulo ben circoscritto: fibroadenoma involuto",
+    "Calcificazioni vascolari lineari a binario lungo il decorso di un'arteria, in entrambe le proiezioni",
+    "Calcificazioni «a latte di calce» rotonde nella CC che nella MLO si stratificano a mezzaluna sul fondo delle microcisti",
+    "Calcificazioni di aspetto benigno, puntiformi e sparse (BI-RADS 2): ritorno al controllo di screening"
+   ],
+   "commento": "Lo studente ha descritto le microcalcificazioni con termini corretti, ma non ha menzionato la sede e le proiezioni. La conclusione è errata in quanto afferma BI-RADS 2 mentre il docente indica BI-RADS 5."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Microcalcificazioni fini e pleomorfe a distribuzione segmentaria nella mammella sinistra.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non menziona la sede e la proiezione\"}, {\"n\": 3, \"esito\": \"contraddetta\", \"frase\": \"Conclusione: BI-RADS 2, ritorno allo screening.\", \"nota\": \"BI-RADS 5 non menzionato, BI-RADS 2 affermato\"}], \"errori\": [\"Calcificazioni grossolane «a popcorn», di diversi millimetri, all'interno di un nodulo ben circoscritto: fibroadenoma involuto\", \"Calcificazioni vascolari lineari a binario lungo il decorso di un'arteria, in entrambe le proiezioni\", \"Calcificazioni «a latte di calce» rotonde nella CC che nella MLO si stratificano a mezzaluna sul fondo delle microcisti\", \"Calcificazioni di aspetto benigno, puntiformi e sparse (BI-RADS 2): ritorno al controllo di screening\"], \"commento\": \"Lo studente ha descritto le microcalcificazioni con termini corretti, ma non ha menzionato la sede e le proiezioni. La conclusione è errata in quanto afferma BI-RADS 2 mentre il docente indica BI-RADS 5.\"}"
+ },
+ {
+  "i": 12,
+  "sec": 29.735212087631226,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "parziale",
+     "frase": "Calcificazioni grossolane a popcorn in un nodulo circoscritto nella metà inferiore della mammella sinistra in MLO, centro-esterne in CC.",
+     "nota": "Menzione di calcificazioni grossolane e nodulo, ma non microcalcificazioni pleomorfe e segmentaria"
+    },
+    {
+     "n": 2,
+     "esito": "parziale",
+     "frase": "Calcificazioni grossolane a popcorn in un nodulo circoscritto nella metà inferiore della mammella sinistra in MLO, centro-esterne in CC.",
+     "nota": "Menzione di MLO e CC, ma non l'area occupa la metà inferiore e la parte centrale ed esterna"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Non menziona microcalcificazioni sospette e BI-RADS 5"
+    }
+   ],
+   "errori": [
+    "Calcificazioni grossolane «a popcorn», di diversi millimetri, all'interno di un nodulo ben circoscritto: fibroadenoma involuto",
+    "Calcificazioni «a latte di calce» rotonde nella CC che nella MLO si stratificano a mezzaluna sul fondo delle microcisti",
+    "Calcificazioni di aspetto benigno, puntiformi e sparse (BI-RADS 2): ritorno al controllo di screening"
+   ],
+   "commento": "Lo studente menziona calcificazioni grossolane e un fibroadenoma, ma non le microcalcificazioni pleomorfe e la BI-RADS 5. Errori nel referto: calcificazioni a popcorn, calcificazioni a latte di calce e calcificazioni puntiformi e sparse."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"parziale\", \"frase\": \"Calcificazioni grossolane a popcorn in un nodulo circoscritto nella metà inferiore della mammella sinistra in MLO, centro-esterne in CC.\", \"nota\": \"Menzione di calcificazioni grossolane e nodulo, ma non microcalcificazioni pleomorfe e segmentaria\"}, {\"n\": 2, \"esito\": \"parziale\", \"frase\": \"Calcificazioni grossolane a popcorn in un nodulo circoscritto nella metà inferiore della mammella sinistra in MLO, centro-esterne in CC.\", \"nota\": \"Menzione di MLO e CC, ma non l'area occupa la metà inferiore e la parte centrale ed esterna\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"Non menziona microcalcificazioni sospette e BI-RADS 5\"}], \"errori\": [\"Calcificazioni grossolane «a popcorn», di diversi millimetri, all'interno di un nodulo ben circoscritto: fibroadenoma involuto\", \"Calcificazioni «a latte di calce» rotonde nella CC che nella MLO si stratificano a mezzaluna sul fondo delle microcisti\", \"Calcificazioni di aspetto benigno, puntiformi e sparse (BI-RADS 2): ritorno al controllo di screening\"], \"commento\": \"Lo studente menziona calcificazioni grossolane e un fibroadenoma, ma non le microcalcificazioni pleomorfe e la BI-RADS 5. Errori nel referto: calcificazioni a popcorn, calcificazioni a latte di calce e calcificazioni puntiformi e sparse.\"}"
+ },
+ {
+  "i": 13,
+  "sec": 26.797306060791016,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa centrale del lobo inferiore sinistro, ilare e paravertebrale, a margini irregolari, con SUVmax 11.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Linfonodi ilari sinistri ipermetabolici.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Multipli focolai ipermetabolici epatici e un accumulo al surrene sinistro (SUVmax 17), da metastasi.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: neoplasia polmonare sinistra in stadio IV per metastasi epatiche e surrenalica; tipizzazione istologica e terapia sistemica.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Versamento pleurico massivo sinistro",
+    "Neoplasia polmonare con malattia limitata al torace, senza metastasi a distanza (gli accumuli epatici sono fisiologici): paziente candidato a lobectomia con linfadenectomia ilo-mediastinica",
+    "Quadro infiammatorio-infettivo con captazione aspecifica nel polmone, nei linfonodi e nel fegato: terapia antibiotica e PET-TC di controllo a 2 mesi"
+   ],
+   "commento": "Lo studente ha descritto correttamente i reperti principali. Ha menzionato i focolai epatici e il surrene, ma ha escluso la possibilità di versamento pleurico e ha fornito una diagnosi errata sullo stadio e la terapia."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Massa centrale del lobo inferiore sinistro, ilare e paravertebrale, a margini irregolari, con SUVmax 11.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"Linfonodi ilari sinistri ipermetabolici.\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Multipli focolai ipermetabolici epatici e un accumulo al surrene sinistro (SUVmax 17), da metastasi.\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"Conclusione: neoplasia polmonare sinistra in stadio IV per metastasi epatiche e surrenalica; tipizzazione istologica e terapia sistemica.\", \"nota\": \"\"}], \"errori\": [\"Versamento pleurico massivo sinistro\", \"Neoplasia polmonare con malattia limitata al torace, senza metastasi a distanza (gli accumuli epatici sono fisiologici): paziente candidato a lobectomia con linfadenectomia ilo-mediastinica\", \"Quadro infiammatorio-infettivo con captazione aspecifica nel polmone, nei linfonodi e nel fegato: terapia antibiotica e PET-TC di controllo a 2 mesi\"], \"commento\": \"Lo studente ha descritto correttamente i reperti principali. Ha menzionato i focolai epatici e il surrene, ma ha escluso la possibilità di versamento pleurico e ha fornito una diagnosi errata sullo stadio e la terapia.\"}"
+ },
+ {
+  "i": 14,
+  "sec": 28.605629920959473,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "parziale",
+     "frase": "Massa ipermetabolica del lobo inferiore sinistro (SUVmax 11) con linfonodi ilari omolaterali FDG-avidi",
+     "nota": "manca la descrizione della sede centrale e paravertebrale, manca la descrizione dei margini e l'indicazione di SUVmax circa 11"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non menziona linfonodi ilari sinistri ipermetabolici"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non menziona focolai ipermetabolici multipli nel fegato e un focolaio nella regione del surrene sinistro"
+    },
+    {
+     "n": 4,
+     "esito": "contraddetta",
+     "frase": "Conclusione: malattia limitata al torace, paziente candidato a lobectomia",
+     "nota": "contraddice la conclusione del docente che indica stadio IV"
+    }
+   ],
+   "errori": [
+    "Versamento pleurico massivo sinistro",
+    "Neoplasia polmonare con malattia limitata al torace, senza metastasi a distanza (gli accumuli epatici sono fisiologici): paziente candidato a lobectomia con linfadenectomia ilo-mediastinica",
+    "Quadro infiammatorio-infettivo con captazione aspecifica nel polmone, nei linfonodi e nel fegato: terapia antibiotica e PET-TC di controllo a 2 mesi"
+   ],
+   "commento": "Lo studente ha descritto parzialmente la massa polmonare e ha contraddetto la conclusione del docente, inoltre ha inserito affermazioni errate sullo stato clinico e la terapia."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"parziale\", \"frase\": \"Massa ipermetabolica del lobo inferiore sinistro (SUVmax 11) con linfonodi ilari omolaterali FDG-avidi\", \"nota\": \"manca la descrizione della sede centrale e paravertebrale, manca la descrizione dei margini e l'indicazione di SUVmax circa 11\"}, {\"n\": 2, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non menziona linfonodi ilari sinistri ipermetabolici\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non menziona focolai ipermetabolici multipli nel fegato e un focolaio nella regione del surrene sinistro\"}, {\"n\": 4, \"esito\": \"contraddetta\", \"frase\": \"Conclusione: malattia limitata al torace, paziente candidato a lobectomia\", \"nota\": \"contraddice la conclusione del docente che indica stadio IV\"}], \"errori\": [\"Versamento pleurico massivo sinistro\", \"Neoplasia polmonare con malattia limitata al torace, senza metastasi a distanza (gli accumuli epatici sono fisiologici): paziente candidato a lobectomia con linfadenectomia ilo-mediastinica\", \"Quadro infiammatorio-infettivo con captazione aspecifica nel polmone, nei linfonodi e nel fegato: terapia antibiotica e PET-TC di controllo a 2 mesi\"], \"commento\": \"Lo studente ha descritto parzialmente la massa polmonare e ha contraddetto la conclusione del docente, inoltre ha inserito affermazioni errate sullo stato clinico e la terapia.\"}"
+ },
+ {
+  "i": 15,
+  "sec": 23.404947996139526,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa del lobo inferiore sinistro ipermetabolica (SUVmax 11) con linfonodi ilari sinistri captanti.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "linfonodi ilari sinistri captanti.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Metastasi epatiche multiple e surrenalica sinistra.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "contraddetta",
+     "frase": "Stadio IV: istologia e terapia sistemica.",
+     "nota": "Contraddetta con versamento pleurico massivo sinistro."
+    }
+   ],
+   "errori": [
+    "Versamento pleurico massivo sinistro",
+    "Neoplasia polmonare con malattia limitata al torace, senza metastasi a distanza (gli accumuli epatici sono fisiologici): paziente candidato a lobectomia con linfadenectomia ilo-mediastinica",
+    "Quadro infiammatorio-infettivo con captazione aspecifica nel polmone, nei linfonodi e nel fegato: terapia antibiotica e PET-TC di controllo a 2 mesi"
+   ],
+   "commento": "Lo studente ha descritto correttamente la massa polmonare e le metastasi, ma ha aggiunto un referto errato sul versamento pleurico e ha espresso un'opinione clinica errata sullo stadio e la terapia."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Massa del lobo inferiore sinistro ipermetabolica (SUVmax 11) con linfonodi ilari sinistri captanti.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"linfonodi ilari sinistri captanti.\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Metastasi epatiche multiple e surrenalica sinistra.\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"contraddetta\", \"frase\": \"Stadio IV: istologia e terapia sistemica.\", \"nota\": \"Contraddetta con versamento pleurico massivo sinistro.\"}], \"errori\": [\"Versamento pleurico massivo sinistro\", \"Neoplasia polmonare con malattia limitata al torace, senza metastasi a distanza (gli accumuli epatici sono fisiologici): paziente candidato a lobectomia con linfadenectomia ilo-mediastinica\", \"Quadro infiammatorio-infettivo con captazione aspecifica nel polmone, nei linfonodi e nel fegato: terapia antibiotica e PET-TC di controllo a 2 mesi\"], \"commento\": \"Lo studente ha descritto correttamente la massa polmonare e le metastasi, ma ha aggiunto un referto errato sul versamento pleurico e ha espresso un'opinione clinica errata sullo stadio e la terapia.\"}"
+ },
+ {
+  "i": 16,
+  "sec": 28.703180074691772,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Voluminosa lesione a contenuto prevalentemente adiposo nella loggia anteriore della coscia destra, nel quadricipite, lunga oltre 20 cm, iperintensa in T1 e soppressa con la saturazione del grasso",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Distalmente setti spessi e irregolari e noduli non adiposi, iperintensi in T2 con saturazione del grasso",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Conclusione: tumore lipomatoso atipico / liposarcoma ben differenziato; invio a un centro sarcomi e biopsia delle componenti non adipose",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Piccola lesione adiposa sottocutanea della coscia, omogenea e capsulata, senza setti spessi né noduli non adiposi",
+    "Raccolta fluida intramuscolare con livello fluido-fluido e alone di edema, come da ematoma in fase subacuta",
+    "Lipoma intramuscolare benigno, anche se voluminoso e con qualche setto: asportazione chirurgica semplice in qualunque ospedale, senza biopsia né altri accertamenti preliminari",
+    "Ematoma intramuscolare in organizzazione dopo un trauma misconosciuto: nessuna biopsia né invio specialistico, controllo RM tra 6 settimane"
+   ],
+   "commento": "Il referto dello studente descrive correttamente la massa, le sue caratteristiche e la conclusione. Le affermazioni errate riferiscono di un quadro diverso, come un lipoma o un ematoma, che non corrispondono al referto del docente."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Voluminosa lesione a contenuto prevalentemente adiposo nella loggia anteriore della coscia destra, nel quadricipite, lunga oltre 20 cm, iperintensa in T1 e soppressa con la saturazione del grasso\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"Distalmente setti spessi e irregolari e noduli non adiposi, iperintensi in T2 con saturazione del grasso\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Conclusione: tumore lipomatoso atipico / liposarcoma ben differenziato; invio a un centro sarcomi e biopsia delle componenti non adipose\", \"nota\": \"\"}], \"errori\": [\"Piccola lesione adiposa sottocutanea della coscia, omogenea e capsulata, senza setti spessi né noduli non adiposi\", \"Raccolta fluida intramuscolare con livello fluido-fluido e alone di edema, come da ematoma in fase subacuta\", \"Lipoma intramuscolare benigno, anche se voluminoso e con qualche setto: asportazione chirurgica semplice in qualunque ospedale, senza biopsia né altri accertamenti preliminari\", \"Ematoma intramuscolare in organizzazione dopo un trauma misconosciuto: nessuna biopsia né invio specialistico, controllo RM tra 6 settimane\"], \"commento\": \"Il referto dello studente descrive correttamente la massa, le sue caratteristiche e la conclusione. Le affermazioni errate riferiscono di un quadro diverso, come un lipoma o un ematoma, che non corrispondono al referto del docente.\"}"
+ },
+ {
+  "i": 17,
+  "sec": 43.27477502822876,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Voluminosa massa nella loggia anteriore della coscia destra (quadricipite), estesa per oltre 20 cm, a prevalente contenuto adiposo: iperintensa in T1 con perdita di segnale nella sequenza con saturazione del grasso",
+     "nota": "non menziona le caratteristiche T1 e T2"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non descrive i setti e le aree nodulari non adipose"
+    },
+    {
+     "n": 3,
+     "esito": "contraddetta",
+     "frase": "Tumore lipomatoso atipico / liposarcoma ben differenziato: invio a un centro di riferimento per sarcomi e biopsia mirata alle componenti non adipose prima di qualunque intervento (reperto principale)",
+     "nota": "menziona un lipoma intramuscolare e asportazione chirurgica, contraddittorio rispetto alla diagnosi del docente"
+    }
+   ],
+   "errori": [
+    "Piccola lesione adiposa sottocutanea della coscia, omogenea e capsulata, senza setti spessi né noduli non adiposi",
+    "Raccolta fluida intramuscolare con livello fluido-fluido e alone di edema, come da ematoma in fase subacuta",
+    "Lipoma intramuscolare benigno, anche se voluminoso e con qualche setto: asportazione chirurgica semplice in qualunque ospedale, senza biopsia né altri accertamenti preliminari",
+    "Ematoma intramuscolare in organizzazione dopo un trauma misconosciuto: nessuna biopsia né invio specialistico, controllo RM tra 6 settimane"
+   ],
+   "commento": "Lo studente descrive la massa in modo corretto, ma manca di dettagli T1 e T2 e non conferma la diagnosi del docente. Le affermazioni errate menzionate sono non corrispondenti al referto del docente."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Voluminosa massa nella loggia anteriore della coscia destra (quadricipite), estesa per oltre 20 cm, a prevalente contenuto adiposo: iperintensa in T1 con perdita di segnale nella sequenza con saturazione del grasso\", \"nota\": \"non menziona le caratteristiche T1 e T2\"}, {\"n\": 2, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non descrive i setti e le aree nodulari non adipose\"}, {\"n\": 3, \"esito\": \"contraddetta\", \"frase\": \"Tumore lipomatoso atipico / liposarcoma ben differenziato: invio a un centro di riferimento per sarcomi e biopsia mirata alle componenti non adipose prima di qualunque intervento (reperto principale)\", \"nota\": \"menziona un lipoma intramuscolare e asportazione chirurgica, contraddittorio rispetto alla diagnosi del docente\"}], \"errori\": [\"Piccola lesione adiposa sottocutanea della coscia, omogenea e capsulata, senza setti spessi né noduli non adiposi\", \"Raccolta fluida intramuscolare con livello fluido-fluido e alone di edema, come da ematoma in fase subacuta\", \"Lipoma intramuscolare benigno, anche se voluminoso e con qualche setto: asportazione chirurgica semplice in qualunque ospedale, senza biopsia né altri accertamenti preliminari\", \"Ematoma intramuscolare in organizzazione dopo un trauma misconosciuto: nessuna biopsia né invio specialistico, controllo RM tra 6 settimane\"], \"commento\": \"Lo studente descrive la massa in modo corretto, ma manca di dettagli T1 e T2 e non conferma la diagnosi del docente. Le affermazioni errate menzionate sono non corrispondenti al referto del docente.\"}"
+ },
+ {
+  "i": 18,
+  "sec": 36.14224195480347,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa adiposa di oltre 20 cm nel quadricipite della coscia sinistra.",
+     "nota": "Sede: coscia sinistra (docente: coscia destra)."
+    },
+    {
+     "n": 2,
+     "esito": "parziale",
+     "frase": "Setti spessi e componenti nodulari non adipose nella parte distale.",
+     "nota": "Caratteristiche: iperintensa in T1, iperintense in T2 con saturazione del grasso non menzionate."
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Sospetto liposarcoma ben differenziato: biopsia in un centro di riferimento per sarcomi.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Piccola lesione adiposa sottocutanea della coscia, omogenea e capsulata, senza setti spessi né noduli non adiposi",
+    "Raccolta fluida intramuscolare con livello fluido-fluido e alone di edema, come da ematoma in fase subacuta",
+    "Lipoma intramuscolare benigno, anche se voluminoso e con qualche setto: asportazione chirurgica semplice in qualunque ospedale, senza biopsia né altri accertamenti preliminari",
+    "Ematoma intramuscolare in organizzazione dopo un trauma misconosciuto: nessuna biopsia né invio specialistico, controllo RM tra 6 settimane"
+   ],
+   "commento": "Lo studente descrive correttamente la massa adiposa e i setti, ma sbaglia la sede (sinistra vs destra). Le conclusioni sono parzialmente corrette, ma mancano dettagli T1 e T2."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Massa adiposa di oltre 20 cm nel quadricipite della coscia sinistra.\", \"nota\": \"Sede: coscia sinistra (docente: coscia destra).\"}, {\"n\": 2, \"esito\": \"parziale\", \"frase\": \"Setti spessi e componenti nodulari non adipose nella parte distale.\", \"nota\": \"Caratteristiche: iperintensa in T1, iperintense in T2 con saturazione del grasso non menzionate.\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Sospetto liposarcoma ben differenziato: biopsia in un centro di riferimento per sarcomi.\", \"nota\": \"\"}], \"errori\": [\"Piccola lesione adiposa sottocutanea della coscia, omogenea e capsulata, senza setti spessi né noduli non adiposi\", \"Raccolta fluida intramuscolare con livello fluido-fluido e alone di edema, come da ematoma in fase subacuta\", \"Lipoma intramuscolare benigno, anche se voluminoso e con qualche setto: asportazione chirurgica semplice in qualunque ospedale, senza biopsia né altri accertamenti preliminari\", \"Ematoma intramuscolare in organizzazione dopo un trauma misconosciuto: nessuna biopsia né invio specialistico, controllo RM tra 6 settimane\"], \"commento\": \"Lo studente descrive correttamente la massa adiposa e i setti, ma sbaglia la sede (sinistra vs destra). Le conclusioni sono parzialmente corrette, ma mancano dettagli T1 e T2.\"}"
+ },
+ {
+  "i": 19,
+  "sec": 35.58864116668701,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Voluminosa massa della cervice di circa 8 cm, a segnale intermedio in T2, che sostituisce la cervice ed espande il segmento uterino inferiore.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Margini irregolari con spiculature nel grasso parametriale sinistro, da invasione parametriale.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Piani adiposi con vescica e retto conservati.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: carcinoma della cervice localmente avanzato FIGO IIB, indicazione a chemioradioterapia concomitante.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Sottile ispessimento endometriale regolare, con cervice di dimensioni normali, senza massa cervicale né alterazioni del segnale dello stroma",
+    "Massa ben capsulata di circa 5 cm a segnale molto basso in T2 con aspetto «a vortice», che sposta la cervice, come da leiomioma",
+    "Infiltrazione della mucosa vescicale con tessuto che protrude nel lume",
+    "Carcinoma della cervice confinato alla cervice, con anello stromale integro e parametri liberi (FIGO IB): indicazione a isterectomia radicale con linfadenectomia"
+   ],
+   "commento": "Il referto dello studente è corretto e completo, con descrizioni accurate e conclusioni coerenti con il referto del docente."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Voluminosa massa della cervice di circa 8 cm, a segnale intermedio in T2, che sostituisce la cervice ed espande il segmento uterino inferiore.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"Margini irregolari con spiculature nel grasso parametriale sinistro, da invasione parametriale.\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Piani adiposi con vescica e retto conservati.\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"Conclusione: carcinoma della cervice localmente avanzato FIGO IIB, indicazione a chemioradioterapia concomitante.\", \"nota\": \"\"}], \"errori\": [\"Sottile ispessimento endometriale regolare, con cervice di dimensioni normali, senza massa cervicale né alterazioni del segnale dello stroma\", \"Massa ben capsulata di circa 5 cm a segnale molto basso in T2 con aspetto «a vortice», che sposta la cervice, come da leiomioma\", \"Infiltrazione della mucosa vescicale con tessuto che protrude nel lume\", \"Carcinoma della cervice confinato alla cervice, con anello stromale integro e parametri liberi (FIGO IB): indicazione a isterectomia radicale con linfadenectomia\"], \"commento\": \"Il referto dello studente è corretto e completo, con descrizioni accurate e conclusioni coerenti con il referto del docente.\"}"
+ },
+ {
+  "i": 20,
+  "sec": 28.528849124908447,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "contraddetta",
+     "frase": "Massa cervicale di circa 8 cm a segnale intermedio in T2",
+     "nota": "Nega l'espansione del segmento uterino inferiore e l'assenza di invasione parametriale"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Non menziona l'irregolarità dei margini e le spiculature"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Non menziona i piani adiposi, la vescica e il retto"
+    },
+    {
+     "n": 4,
+     "esito": "contraddetta",
+     "frase": "Conclusione: FIGO IB, isterectomia radicale",
+     "nota": "Nega l'invazione parametriale e l'indicazione alla chemio-radioterapia"
+    }
+   ],
+   "errori": [
+    "Sottile ispessimento endometriale regolare, con cervice di dimensioni normali, senza massa cervicale né alterazioni del segnale dello stroma",
+    "Massa ben capsulata di circa 5 cm a segnale molto basso in T2 con aspetto «a vortice», che sposta la cervice, come da leiomioma",
+    "Infiltrazione della mucosa vescicale con tessuto che protrude nel lume",
+    "Carcinoma della cervice confinato alla cervice, con anello stromale integro e parametri liberi (FIGO IB): indicazione a isterectomia radicale con linfadenectomia"
+   ],
+   "commento": "Lo studente descrive una massa cervicale di 8 cm, ma nega l'espansione uterina e l'invazione parametriale. Non menziona i parametri vicini e le caratteristiche del FIGO."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"contraddetta\", \"frase\": \"Massa cervicale di circa 8 cm a segnale intermedio in T2\", \"nota\": \"Nega l'espansione del segmento uterino inferiore e l'assenza di invasione parametriale\"}, {\"n\": 2, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"Non menziona l'irregolarità dei margini e le spiculature\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"Non menziona i piani adiposi, la vescica e il retto\"}, {\"n\": 4, \"esito\": \"contraddetta\", \"frase\": \"Conclusione: FIGO IB, isterectomia radicale\", \"nota\": \"Nega l'invazione parametriale e l'indicazione alla chemio-radioterapia\"}], \"errori\": [\"Sottile ispessimento endometriale regolare, con cervice di dimensioni normali, senza massa cervicale né alterazioni del segnale dello stroma\", \"Massa ben capsulata di circa 5 cm a segnale molto basso in T2 con aspetto «a vortice», che sposta la cervice, come da leiomioma\", \"Infiltrazione della mucosa vescicale con tessuto che protrude nel lume\", \"Carcinoma della cervice confinato alla cervice, con anello stromale integro e parametri liberi (FIGO IB): indicazione a isterectomia radicale con linfadenectomia\"], \"commento\": \"Lo studente descrive una massa cervicale di 8 cm, ma nega l'espansione uterina e l'invazione parametriale. Non menziona i parametri vicini e le caratteristiche del FIGO.\"}"
+ },
+ {
+  "i": 21,
+  "sec": 28.22410297393799,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa cervicale di 8 cm a segnale intermedio in T2 con invasione del parametrio sinistro.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "parziale",
+     "frase": "Invasione del parametrio sinistro.",
+     "nota": "Manca la descrizione del margine e delle spiculature nel grasso parametriale sinistro"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Non menziona la vescica e il retto"
+    },
+    {
+     "n": 4,
+     "esito": "parziale",
+     "frase": "Conclusione: FIGO IIB, chemioradioterapia.",
+     "nota": "Non menziona l'isterectomia radicale e la causa della conclusione"
+    }
+   ],
+   "errori": [
+    "Sottile ispessimento endometriale regolare, con cervice di dimensioni normali, senza massa cervicale né alterazioni del segnale dello stroma",
+    "Massa ben capsulata di circa 5 cm a segnale molto basso in T2 con aspetto «a vortice», che sposta la cervice, come da leiomioma",
+    "Infiltrazione della mucosa vescicale con tessuto che protrude nel lume",
+    "Carcinoma della cervice confinato alla cervice, con anello stromale integro e parametri liberi (FIGO IB): indicazione a isterectomia radicale con linfadenectomia"
+   ],
+   "commento": "Lo studente descrive correttamente la massa cervicale e la conclusione FIGO IIB, ma manca la descrizione completa del reperto e non menziona gli organi vicini come vescica e retto."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Massa cervicale di 8 cm a segnale intermedio in T2 con invasione del parametrio sinistro.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"parziale\", \"frase\": \"Invasione del parametrio sinistro.\", \"nota\": \"Manca la descrizione del margine e delle spiculature nel grasso parametriale sinistro\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"Non menziona la vescica e il retto\"}, {\"n\": 4, \"esito\": \"parziale\", \"frase\": \"Conclusione: FIGO IIB, chemioradioterapia.\", \"nota\": \"Non menziona l'isterectomia radicale e la causa della conclusione\"}], \"errori\": [\"Sottile ispessimento endometriale regolare, con cervice di dimensioni normali, senza massa cervicale né alterazioni del segnale dello stroma\", \"Massa ben capsulata di circa 5 cm a segnale molto basso in T2 con aspetto «a vortice», che sposta la cervice, come da leiomioma\", \"Infiltrazione della mucosa vescicale con tessuto che protrude nel lume\", \"Carcinoma della cervice confinato alla cervice, con anello stromale integro e parametri liberi (FIGO IB): indicazione a isterectomia radicale con linfadenectomia\"], \"commento\": \"Lo studente descrive correttamente la massa cervicale e la conclusione FIGO IIB, ma manca la descrizione completa del reperto e non menziona gli organi vicini come vescica e retto.\"}"
+ },
+ {
+  "i": 22,
+  "sec": 25.27367091178894,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Nodulo di circa 2 cm, quasi isoecogeno in B-mode, adiacente al ramo portale destro.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "In fase arteriosa iperenhancement diffuso, non ad anello, con un vaso afferente.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Wash-out tardivo, moderato a 2:52 e marcato a 4:08.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: CEUS LR-5, epatocarcinoma; discussione multidisciplinare.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Nodulo nettamente ipoecogeno con alone ipoecogeno periferico, ben visibile in B-mode",
+    "In fase arteriosa impregnazione periferica ad anello (rim) con centro ipovascolare",
+    "Il nodulo resta ipoimpregnato in tutte le fasi (lesione ipovascolare)",
+    "Emangioma tipico: impregnazione periferica nodulare con riempimento centripeto progressivo, iso- o iperecogeno in tardiva senza wash-out; lesione benigna, nessun controllo"
+   ],
+   "commento": "Lo studente descrive correttamente i reperti principali, ma manca la descrizione del nodulo come quasi isoecogeno e la sede specifica (ramo portale destro)."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Nodulo di circa 2 cm, quasi isoecogeno in B-mode, adiacente al ramo portale destro.\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"In fase arteriosa iperenhancement diffuso, non ad anello, con un vaso afferente.\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Wash-out tardivo, moderato a 2:52 e marcato a 4:08.\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"Conclusione: CEUS LR-5, epatocarcinoma; discussione multidisciplinare.\", \"nota\": \"\"}], \"errori\": [\"Nodulo nettamente ipoecogeno con alone ipoecogeno periferico, ben visibile in B-mode\", \"In fase arteriosa impregnazione periferica ad anello (rim) con centro ipovascolare\", \"Il nodulo resta ipoimpregnato in tutte le fasi (lesione ipovascolare)\", \"Emangioma tipico: impregnazione periferica nodulare con riempimento centripeto progressivo, iso- o iperecogeno in tardiva senza wash-out; lesione benigna, nessun controllo\"], \"commento\": \"Lo studente descrive correttamente i reperti principali, ma manca la descrizione del nodulo come quasi isoecogeno e la sede specifica (ramo portale destro).\"}"
+ },
+ {
+  "i": 23,
+  "sec": 27.35566997528076,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "parziale",
+     "frase": "Nodulo di 2 cm accanto al ramo portale destro, isoecogeno.",
+     "nota": "Mancano dettagli sull'ubicazione esatta e la descrizione del nodulo in B-mode"
+    },
+    {
+     "n": 2,
+     "esito": "parziale",
+     "frase": "In fase arteriosa enhancement periferico ad anello con centro ipovascolare.",
+     "nota": "Descrizione imprecisa e non conforme alla descrizione del docente"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Non menziona la wash-out e le fasi tardive"
+    },
+    {
+     "n": 4,
+     "esito": "contraddetta",
+     "frase": "Conclusione: LR-M, biopsia.",
+     "nota": "Conclusione errata e non conforme al referto del docente"
+    }
+   ],
+   "errori": [
+    "Nodulo nettamente ipoecogeno con alone ipoecogeno periferico, ben visibile in B-mode",
+    "In fase arteriosa impregnazione periferica ad anello (rim) con centro ipovascolare",
+    "Il nodulo resta ipoimpregnato in tutte le fasi (lesione ipovascolare)",
+    "Emangioma tipico: impregnazione periferica nodulare con riempimento centripeto progressivo, iso- o iperecogeno in tardiva senza wash-out; lesione benigna, nessun controllo"
+   ],
+   "commento": "Lo studente ha descritto in modo impreciso e non conforme i reperti richiesti. Ha fornito una conclusione errata e non ha menzionato i dettagli delle fasi tardive e della wash-out."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"parziale\", \"frase\": \"Nodulo di 2 cm accanto al ramo portale destro, isoecogeno.\", \"nota\": \"Mancano dettagli sull'ubicazione esatta e la descrizione del nodulo in B-mode\"}, {\"n\": 2, \"esito\": \"parziale\", \"frase\": \"In fase arteriosa enhancement periferico ad anello con centro ipovascolare.\", \"nota\": \"Descrizione imprecisa e non conforme alla descrizione del docente\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"Non menziona la wash-out e le fasi tardive\"}, {\"n\": 4, \"esito\": \"contraddetta\", \"frase\": \"Conclusione: LR-M, biopsia.\", \"nota\": \"Conclusione errata e non conforme al referto del docente\"}], \"errori\": [\"Nodulo nettamente ipoecogeno con alone ipoecogeno periferico, ben visibile in B-mode\", \"In fase arteriosa impregnazione periferica ad anello (rim) con centro ipovascolare\", \"Il nodulo resta ipoimpregnato in tutte le fasi (lesione ipovascolare)\", \"Emangioma tipico: impregnazione periferica nodulare con riempimento centripeto progressivo, iso- o iperecogeno in tardiva senza wash-out; lesione benigna, nessun controllo\"], \"commento\": \"Lo studente ha descritto in modo impreciso e non conforme i reperti richiesti. Ha fornito una conclusione errata e non ha menzionato i dettagli delle fasi tardive e della wash-out.\"}"
+ },
+ {
+  "i": 24,
+  "sec": 30.545786142349243,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "contraddetta",
+     "frase": "Nodulo nettamente ipoecogeno con alone periferico, di 2 cm, presso il ramo portale destro.",
+     "nota": "Nodulo ipoecogeno con alone periferico, mentre il docente descrive un nodulo quasi isoecogeno e poco riconoscibile in B-mode."
+    },
+    {
+     "n": 2,
+     "esito": "parziale",
+     "frase": "Iperenhancement arterioso non a orletto e wash-out tardivo moderato.",
+     "nota": "Menzione di 'iperenhancement arterioso non a orletto' è corretta, ma manca la descrizione della fase arteriosa e l'impregnazione diffusa."
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Nessuna menzione del wash-out a 2:52 e 4:08."
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "CEUS LR-5, epatocarcinoma.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Nodulo nettamente ipoecogeno con alone periferico, ben visibile in B-mode",
+    "In fase arteriosa impregnazione periferica ad anello (rim) con centro ipovascolare",
+    "Il nodulo resta ipoimpregnato in tutte le fasi (lesione ipovascolare)",
+    "Emangioma tipico: impregnazione periferica nodulare con riempimento centripeto progressivo, iso- o iperecogeno in tardiva senza wash-out; lesione benigna, nessun controllo"
+   ],
+   "commento": "Lo studente descrive il nodulo con un'ipoechogenità e un alone periferico, mentre il docente lo descrive quasi isoecogeno e poco riconoscibile. Manca la descrizione delle fasi arteriose e del wash-out a 2:52 e 4:08."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"contraddetta\", \"frase\": \"Nodulo nettamente ipoecogeno con alone periferico, di 2 cm, presso il ramo portale destro.\", \"nota\": \"Nodulo ipoecogeno con alone periferico, mentre il docente descrive un nodulo quasi isoecogeno e poco riconoscibile in B-mode.\"}, {\"n\": 2, \"esito\": \"parziale\", \"frase\": \"Iperenhancement arterioso non a orletto e wash-out tardivo moderato.\", \"nota\": \"Menzione di 'iperenhancement arterioso non a orletto' è corretta, ma manca la descrizione della fase arteriosa e l'impregnazione diffusa.\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"Nessuna menzione del wash-out a 2:52 e 4:08.\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"CEUS LR-5, epatocarcinoma.\", \"nota\": \"\"}], \"errori\": [\"Nodulo nettamente ipoecogeno con alone periferico, ben visibile in B-mode\", \"In fase arteriosa impregnazione periferica ad anello (rim) con centro ipovascolare\", \"Il nodulo resta ipoimpregnato in tutte le fasi (lesione ipovascolare)\", \"Emangioma tipico: impregnazione periferica nodulare con riempimento centripeto progressivo, iso- o iperecogeno in tardiva senza wash-out; lesione benigna, nessun controllo\"], \"commento\": \"Lo studente descrive il nodulo con un'ipoechogenità e un alone periferico, mentre il docente lo descrive quasi isoecogeno e poco riconoscibile. Manca la descrizione delle fasi arteriose e del wash-out a 2:52 e 4:08.\"}"
+ },
+ {
+  "i": 25,
+  "sec": 25.15251612663269,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Al giorno 0 campi polmonari senza addensamenti; ai giorni 2 e 7 comparsa e poi aumento di opacità a vetro smerigliato e consolidazioni a chiazze, bilaterali, a prevalenza periferica e dei campi medi e inferiori (reperto principale)",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Nessun versamento pleurico significativo e nessun pneumotorace",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Un primo radiogramma normale non esclude la polmonite COVID-19: le opacità compaiono di solito dopo alcuni giorni dai sintomi",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Polmonite virale bilaterale, quadro tipico di COVID-19, in peggioramento al giorno 7: correlare con saturazione e clinica",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Consolidazione lobare singola con broncogramma aereo (polmonite batterica lobare)",
+    "Versamento pleurico bilaterale abbondante",
+    "Opacità perilari «ad ali di farfalla» con linee B di Kerley e versamento (edema cardiogeno)",
+    "Esame normale in tutti i controlli: nessun addensamento"
+   ],
+   "commento": "Il referto dello studente è corretto e completo. Non presenta errori significativi."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"presente\", \"frase\": \"Al giorno 0 campi polmonari senza addensamenti; ai giorni 2 e 7 comparsa e poi aumento di opacità a vetro smerigliato e consolidazioni a chiazze, bilaterali, a prevalenza periferica e dei campi medi e inferiori (reperto principale)\", \"nota\": \"\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"Nessun versamento pleurico significativo e nessun pneumotorace\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Un primo radiogramma normale non esclude la polmonite COVID-19: le opacità compaiono di solito dopo alcuni giorni dai sintomi\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"Polmonite virale bilaterale, quadro tipico di COVID-19, in peggioramento al giorno 7: correlare con saturazione e clinica\", \"nota\": \"\"}], \"errori\": [\"Consolidazione lobare singola con broncogramma aereo (polmonite batterica lobare)\", \"Versamento pleurico bilaterale abbondante\", \"Opacità perilari «ad ali di farfalla» con linee B di Kerley e versamento (edema cardiogeno)\", \"Esame normale in tutti i controlli: nessun addensamento\"], \"commento\": \"Il referto dello studente è corretto e completo. Non presenta errori significativi.\"}"
+ },
+ {
+  "i": 26,
+  "sec": 24.71349310874939,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "parziale",
+     "frase": "Al giorno 0 campi polmonari senza addensamenti; ai giorni 2 e 7 comparsa e poi aumento di opacità a vetro smerigliato e consolidazioni a chiazze, bilaterali, a prevalenza periferica e dei campi medi e inferiori (reperto principale)",
+     "nota": "non descrive la progressione e i dettagli delle opacità"
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Nessun versamento pleurico significativo e nessun pneumotorace",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non menziona la relazione con la polmonite COVID-19 e la progressione"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non menziona le conclusioni e la correlazione con la saturazione e la clinica"
+    }
+   ],
+   "errori": [
+    "Consolidazione lobare singola con broncogramma aereo (polmonite batterica lobare)",
+    "Versamento pleurico bilaterale abbondante",
+    "Opacità perilari «ad ali di farfalla» con linee B di Kerley e versamento (edema cardiogeno)",
+    "Esame normale in tutti i controlli: nessun addensamento"
+   ],
+   "commento": "Lo studente ha descritto correttamente la mancanza di versamento e pneumotorace, ma ha omesso dettagli importanti sulle opacità e le conclusioni. Ha inoltre menzionato affermazioni errate come la polmonite batterica e l'edema cardiogeno."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"parziale\", \"frase\": \"Al giorno 0 campi polmonari senza addensamenti; ai giorni 2 e 7 comparsa e poi aumento di opacità a vetro smerigliato e consolidazioni a chiazze, bilaterali, a prevalenza periferica e dei campi medi e inferiori (reperto principale)\", \"nota\": \"non descrive la progressione e i dettagli delle opacità\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"Nessun versamento pleurico significativo e nessun pneumotorace\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non menziona la relazione con la polmonite COVID-19 e la progressione\"}, {\"n\": 4, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"non menziona le conclusioni e la correlazione con la saturazione e la clinica\"}], \"errori\": [\"Consolidazione lobare singola con broncogramma aereo (polmonite batterica lobare)\", \"Versamento pleurico bilaterale abbondante\", \"Opacità perilari «ad ali di farfalla» con linee B di Kerley e versamento (edema cardiogeno)\", \"Esame normale in tutti i controlli: nessun addensamento\"], \"commento\": \"Lo studente ha descritto correttamente la mancanza di versamento e pneumotorace, ma ha omesso dettagli importanti sulle opacità e le conclusioni. Ha inoltre menzionato affermazioni errate come la polmonite batterica e l'edema cardiogeno.\"}"
+ },
+ {
+  "i": 27,
+  "sec": 22.78903603553772,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "parziale",
+     "frase": "Ai giorni 2 e 7 opacità a vetro smerigliato e consolidazioni periferiche bilaterali, in aumento.",
+     "nota": "Menzione di opacità e consolidazioni, ma non specifica la sede e la sede non è corretta (il docente dice «campi medi e inferiori»)"
+    },
+    {
+     "n": 2,
+     "esito": "contraddetta",
+     "frase": "Versamento pleurico bilaterale abbondante.",
+     "nota": "Il docente dice «nessun versamento pleurico significativo»"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Il docente parla di «un primo radiogramma normale» e di «nessun pneumotorace»; lo studente non menziona questi aspetti"
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Polmonite COVID-19 in peggioramento.",
+     "nota": "Esatto"
+    }
+   ],
+   "errori": [
+    "Consolidazione lobare singola con broncogramma aereo (polmonite batterica lobare)",
+    "Versamento pleurico bilaterale abbondante",
+    "Opacità perilari «ad ali di farfalla» con linee B di Kerley e versamento (edema cardiogeno)",
+    "Esame normale in tutti i controlli: nessun addensamento"
+   ]
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"parziale\", \"frase\": \"Ai giorni 2 e 7 opacità a vetro smerigliato e consolidazioni periferiche bilaterali, in aumento.\", \"nota\": \"Menzione di opacità e consolidazioni, ma non specifica la sede e la sede non è corretta (il docente dice «campi medi e inferiori»)\"}, {\"n\": 2, \"esito\": \"contraddetta\", \"frase\": \"Versamento pleurico bilaterale abbondante.\", \"nota\": \"Il docente dice «nessun versamento pleurico significativo»\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"Il docente parla di «un primo radiogramma normale» e di «nessun pneumotorace»; lo studente non menziona questi aspetti\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"Polmonite COVID-19 in peggioramento.\", \"nota\": \"Esatto\"}], \"errori\": [\"Consolidazione lobare singola con broncogramma aereo (polmonite batterica lobare)\", \"Versamento pleurico bilaterale abbondante\", \"Opacità perilari «ad ali di farfalla» con linee B di Kerley e versamento (edema cardiogeno)\", \"Esame normale in tutti i controlli: nessun addensamento\"]}"
+ },
+ {
+  "i": 28,
+  "sec": 25.68142819404602,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Al giorno 8 pneumotorace destro apicale e laterale: linea pleurica viscerale con ipertrasparenza priva di trama vascolare.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Opacità bilaterali a chiazze invariate rispetto al giorno 6 e stabili al giorno 9.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Opacità bilaterali a chiazze invariate rispetto al giorno 6 e stabili al giorno 9.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: pneumotorace destro in ARDS, comunicato subito al rianimatore per il drenaggio.",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Opacità invariate, nessun reperto nuovo",
+    "Pneumotorace sinistro",
+    "La linea all'apice destro è una piega cutanea",
+    "Reperto stabile: controllo radiografico a letto tra una settimana"
+   ],
+   "commento": "Lo studente ha descritto correttamente i reperti principali e le conclusioni. Tuttavia, ha menzionato erroneamente alcuni elementi come 'opacità invariate, nessun reperto nuovo' e ha fornito informazioni non richieste come 'reperto stabile: controllo radiografico a letto tra una settimana'."
+  },
+  "testo": "{\n  \"voci\": [\n    {\n      \"n\": 1,\n      \"esito\": \"presente\",\n      \"frase\": \"Al giorno 8 pneumotorace destro apicale e laterale: linea pleurica viscerale con ipertrasparenza priva di trama vascolare.\",\n      \"nota\": \"\"\n    },\n    {\n      \"n\": 2,\n      \"esito\": \"presente\",\n      \"frase\": \"Opacità bilaterali a chiazze invariate rispetto al giorno 6 e stabili al giorno 9.\",\n      \"nota\": \"\"\n    },\n    {\n      \"n\": 3,\n      \"esito\": \"presente\",\n      \"frase\": \"Opacità bilaterali a chiazze invariate rispetto al giorno 6 e stabili al giorno 9.\",\n      \"nota\": \"\"\n    },\n    {\n      \"n\": 4,\n      \"esito\": \"presente\",\n      \"frase\": \"Conclusione: pneumotorace destro in ARDS, comunicato subito al rianimatore per il drenaggio.\",\n      \"nota\": \"\"\n    }\n  ],\n  \"errori\": [\n    \"Opacità invariate, nessun reperto nuovo\",\n    \"Pneumotorace sinistro\",\n    \"La linea all'apice destro è una piega cutanea\",\n    \"Reperto stabile: controllo radiografico a letto tra una settimana\"\n  ],\n  \"commento\": \"Lo studente ha descritto correttamente i reperti principali e le conclusioni. Tuttavia, ha menzionato erroneamente alcuni elementi come 'opacità invariate, nessun reperto nuovo' e ha fornito informazioni non richieste come 'reperto stabile: controllo radiografico a letto tra una settimana'.\"\n}"
+ },
+ {
+  "i": 29,
+  "sec": 20.71376895904541,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "parziale",
+     "frase": "Nessun reperto nuovo: controllo radiografico tra una settimana.",
+     "nota": "Menzione del pneumotorace destro mancante, descrizione incompleta del pneumotorace"
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Opacità polmonari bilaterali diffuse invariate rispetto al giorno 6",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Menzione del controllo radiografico tra una settimana non corrispondente al referto del docente"
+    },
+    {
+     "n": 4,
+     "esito": "contraddetta",
+     "frase": "Nessun reperto nuovo: controllo radiografico tra una settimana.",
+     "nota": "Menzione del pneumotorace destro mancante, descrizione incompleta del pneumotorace"
+    }
+   ],
+   "errori": [
+    "Opacità invariate, nessun reperto nuovo",
+    "Pneumotorace sinistro",
+    "La linea all'apice destro è una piega cutanea",
+    "Reperto stabile: controllo radiografico a letto tra una settimana"
+   ],
+   "commento": "Lo studente non ha menzionato il pneumotorace destro e ha descritto in modo impreciso il controllo radiografico."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"parziale\", \"frase\": \"Nessun reperto nuovo: controllo radiografico tra una settimana.\", \"nota\": \"Menzione del pneumotorace destro mancante, descrizione incompleta del pneumotorace\"}, {\"n\": 2, \"esito\": \"presente\", \"frase\": \"Opacità polmonari bilaterali diffuse invariate rispetto al giorno 6\", \"nota\": \"\"}, {\"n\": 3, \"esito\": \"assente\", \"frase\": \"\", \"nota\": \"Menzione del controllo radiografico tra una settimana non corrispondente al referto del docente\"}, {\"n\": 4, \"esito\": \"contraddetta\", \"frase\": \"Nessun reperto nuovo: controllo radiografico tra una settimana.\", \"nota\": \"Menzione del pneumotorace destro mancante, descrizione incompleta del pneumotorace\"}], \"errori\": [\"Opacità invariate, nessun reperto nuovo\", \"Pneumotorace sinistro\", \"La linea all'apice destro è una piega cutanea\", \"Reperto stabile: controllo radiografico a letto tra una settimana\"], \"commento\": \"Lo studente non ha menzionato il pneumotorace destro e ha descritto in modo impreciso il controllo radiografico.\"}"
+ },
+ {
+  "i": 30,
+  "sec": 20.274266958236694,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "contraddetta",
+     "frase": "Pneumotorace sinistro apicale al giorno 8",
+     "nota": "nella voce 1 del docente è destro, mentre lo studente dice sinistro"
+    },
+    {
+     "n": 2,
+     "esito": "parziale",
+     "frase": "Opacità bilaterali invariate rispetto al giorno 6",
+     "nota": "il docente dice 'opacità polmonari bilaterali diffuse a chiazze' mentre lo studente dice 'opacità bilaterali'"
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Opacità bilaterali invariate rispetto al giorno 6 e stabili al giorno 9",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Comunicazione immediata al rianimatore per il drenaggio",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Opacità invariate, nessun reperto nuovo",
+    "Pneumotorace sinistro",
+    "La linea all'apice destro è una piega cutanea",
+    "Reperto stabile: controllo radiografico a letto tra una settimana"
+   ],
+   "commento": "Lo studente ha descritto in modo impreciso il pneumotorace e ha menzionato un reperto non corretto."
+  },
+  "testo": "{\"voci\": [{\"n\": 1, \"esito\": \"contraddetta\", \"frase\": \"Pneumotorace sinistro apicale al giorno 8\", \"nota\": \"nella voce 1 del docente è destro, mentre lo studente dice sinistro\"}, {\"n\": 2, \"esito\": \"parziale\", \"frase\": \"Opacità bilaterali invariate rispetto al giorno 6\", \"nota\": \"il docente dice 'opacità polmonari bilaterali diffuse a chiazze' mentre lo studente dice 'opacità bilaterali'\"}, {\"n\": 3, \"esito\": \"presente\", \"frase\": \"Opacità bilaterali invariate rispetto al giorno 6 e stabili al giorno 9\", \"nota\": \"\"}, {\"n\": 4, \"esito\": \"presente\", \"frase\": \"Comunicazione immediata al rianimatore per il drenaggio\", \"nota\": \"\"}], \"errori\": [\"Opacità invariate, nessun reperto nuovo\", \"Pneumotorace sinistro\", \"La linea all'apice destro è una piega cutanea\", \"Reperto stabile: controllo radiografico a letto tra una settimana\"], \"commento\": \"Lo studente ha descritto in modo impreciso il pneumotorace e ha menzionato un reperto non corretto.\"}"
+ }
+]

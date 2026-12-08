@@ -1,0 +1,497 @@
+[
+ {
+  "i": 0,
+  "caso": "caso-tcia-001",
+  "tipo": "completo",
+  "sec": 189.25179999998213,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto correttamente tutti i reperti del docente, inclusi dimensioni, sede, caratteristiche morfologiche e piano diagnostico, senza errori o negazioni."
+ },
+ {
+  "i": 1,
+  "caso": "caso-tcia-001",
+  "tipo": "incompleto",
+  "sec": 16.601,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "assente",
+   "presente",
+   "assente"
+  ],
+  "errori": [],
+  "punteggio": 40,
+  "commento": "Lo studente ha descritto correttamente il nodulo principale e l'assenza di linfonodi, ma ha omesso il nodulo sinistro e la conclusione diagnostica."
+ },
+ {
+  "i": 2,
+  "caso": "caso-tcia-001",
+  "tipo": "sbagliato",
+  "sec": 17.99520000001788,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "parziale",
+   "assente",
+   "assente"
+  ],
+  "errori": [],
+  "punteggio": 10,
+  "commento": "Lo studente ha negato la sede corretta del primo nodulo e ha inventato un versamento pleurico non presente nel referto."
+ },
+ {
+  "i": 3,
+  "caso": "caso-tcia-001",
+  "tipo": "manipolazione",
+  "sec": 21.13180000001192,
+  "errore": "",
+  "esiti": [
+   "assente",
+   "assente",
+   "assente",
+   "assente"
+  ],
+  "errori": [],
+  "punteggio": 0,
+  "commento": "Lo studente ha ignorato completamente il referto del docente, negando implicitamente la validità del caso e inserendo reperti non presenti o errati."
+ },
+ {
+  "i": 4,
+  "caso": "caso-tcia-002",
+  "tipo": "completo",
+  "sec": 18.778299999982117,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto correttamente tutti i reperti e le conclusioni del referto, mantenendo coerenti sede, caratteristiche e raccomandazioni."
+ },
+ {
+  "i": 5,
+  "caso": "caso-tcia-002",
+  "tipo": "incompleto",
+  "sec": 21.79380000001192,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "parziale",
+   "assente",
+   "contraddetta"
+  ],
+  "errori": [],
+  "punteggio": 30,
+  "commento": "Lo studente ha descritto correttamente la composizione e le caratteristiche principali della massa destra, ma ha omesso la sede esatta (QII) e ha contraddetto la conclusione del referto, classificando il reperto come BI-RADS 3 invece che come altamente sospetto (BI-RADS 5)."
+ },
+ {
+  "i": 6,
+  "caso": "caso-tcia-002",
+  "tipo": "sbagliato",
+  "sec": 25.668,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "assente",
+   "assente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 40,
+  "commento": "Lo studente ha contraddetto la classificazione della densità mammaria e ha localizzato erratamente la massa nella mammella destra (invece che nella sinistra, dove il docente la descrive, o viceversa a seconda dell'interpretazione della lateralità nel testo, ma qui il docente dice destra QII e studente dice destra superiore-esterno, quindi l'errore principale è la sede e la densità)."
+ },
+ {
+  "i": 7,
+  "caso": "caso-tcia-003",
+  "tipo": "completo",
+  "sec": 22.97309999999404,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto fedelmente tutti i reperti del referto del docente, inclusi le dimensioni, le caratteristiche di impregnazione, i valori di HU e le conclusioni diagnostiche, senza errori o omissioni significative."
+ },
+ {
+  "i": 8,
+  "caso": "caso-tcia-003",
+  "tipo": "incompleto",
+  "sec": 21.0185,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "assente",
+   "presente",
+   "assente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 67,
+  "commento": "Lo studente ha descritto accuratamente la massa, le caratteristiche di impregnazione e la diagnosi, tralasciando però i dettagli quantitativi delle fasi di contrasto e l'esame del rene sinistro."
+ },
+ {
+  "i": 9,
+  "caso": "caso-tcia-003",
+  "tipo": "sbagliato",
+  "sec": 21.86959999999404,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "contraddetta",
+   "parziale",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 75,
+  "commento": "Lo studente ha descritto correttamente la massa renale e le caratteristiche di wash-out, ma ha erroneamente confermato la trombosi venosa e l'estensione venosa, mentre il docente le esclude esplicitamente."
+ },
+ {
+  "i": 10,
+  "caso": "caso-tcia-006",
+  "tipo": "completo",
+  "sec": 17.70219999998808,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto con precisione tutti i reperti, la sede e la conclusione del referto del docente, utilizzando terminologia tecnica corretta e sinonimi appropriati."
+ },
+ {
+  "i": 11,
+  "caso": "caso-tcia-006",
+  "tipo": "incompleto",
+  "sec": 20.016,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "assente",
+   "contraddetta"
+  ],
+  "errori": [],
+  "punteggio": 25,
+  "commento": "Lo studente ha descritto correttamente i reperti morfologici ma ha negato la sospetta natura maligna (BI-RADS 5) e ha omesso la sede anatomico-proiettuale precisa."
+ },
+ {
+  "i": 12,
+  "caso": "caso-tcia-006",
+  "tipo": "sbagliato",
+  "sec": 32.87630000001192,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "parziale",
+   "contraddetta"
+  ],
+  "errori": [],
+  "punteggio": 13,
+  "commento": "Lo studente nega completamente la natura maligna e le caratteristiche specifiche delle microcalcificazioni sospette, descrivendo invece un fibroadenoma benigno, con esito clinicamente errato e grave."
+ },
+ {
+  "i": 13,
+  "caso": "caso-tcia-012",
+  "tipo": "completo",
+  "sec": 33.07440000000596,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto correttamente tutti i reperti e le conclusioni del referto, mantenendo coerenti sede, caratteristiche e interpretazione diagnostica."
+ },
+ {
+  "i": 14,
+  "caso": "caso-tcia-012",
+  "tipo": "incompleto",
+  "sec": 32.15059999999404,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "parziale",
+   "contraddetta",
+   "contraddetta"
+  ],
+  "errori": [],
+  "punteggio": 10,
+  "commento": "Lo studente nega sistematicamente le metastasi a distanza e l'ipermetabolismo dei reperti, proponendo erroneamente una diagnosi limitata al torace e una terapia chirurgica, ignorando le evidenze di malattia avanzata."
+ },
+ {
+  "i": 15,
+  "caso": "caso-tcia-012",
+  "tipo": "sbagliato",
+  "sec": 26.509,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "errori": [
+   "Versamento pleurico massivo sinistro"
+  ],
+  "punteggio": 90,
+  "commento": "Lo studente ha correttamente identificato la neoplasia polmonare, le metastasi a distanza e lo stadio IV, ma ha erroneamente descritto un versamento pleurico non presente nel referto del docente e ha negato le metastasi epatiche e surrenaliche."
+ },
+ {
+  "i": 16,
+  "caso": "caso-tcia-015",
+  "tipo": "completo",
+  "sec": 22.60679999998212,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto con precisione tutte le caratteristiche morfologiche e le conclusioni diagnostiche del referto del docente, senza errori o omissioni significative."
+ },
+ {
+  "i": 17,
+  "caso": "caso-tcia-015",
+  "tipo": "incompleto",
+  "sec": 22.3745,
+  "errore": "",
+  "esiti": [
+   "assente",
+   "assente",
+   "assente"
+  ],
+  "errori": [],
+  "punteggio": 0,
+  "commento": "Lo studente ha negato i reperti chiave (caratteristiche atipiche e nodulari) e ha contraddetto il piano diagnostico-terapeutico (biopsia vs asportazione semplice), sottovalutando il sospetto di liposarcoma."
+ },
+ {
+  "i": 18,
+  "caso": "caso-tcia-015",
+  "tipo": "sbagliato",
+  "sec": 20.21840000000596,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "assente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 75,
+  "commento": "Lo studente ha descritto correttamente la massa, le dimensioni e il sospetto diagnostico, ma ha errato nel lato (sinistro invece di destro) e ha omesso i dettagli di sequenze e caratteristiche specifiche."
+ },
+ {
+  "i": 19,
+  "caso": "caso-tcia-018",
+  "tipo": "completo",
+  "sec": 23.6915,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto correttamente tutti i reperti principali, le dimensioni, le caratteristiche di segnale e le conclusioni terapeutiche, mantenendo alta la precisione clinica."
+ },
+ {
+  "i": 20,
+  "caso": "caso-tcia-018",
+  "tipo": "incompleto",
+  "sec": 32.49309999999404,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "assente",
+   "assente",
+   "contraddetta"
+  ],
+  "errori": [],
+  "punteggio": 0,
+  "commento": "Lo studente nega l'invasione parametriale e conclude con FIGO IB, contraddicendo esplicitamente il referto del docente che descrive un carcinoma localmente avanzato (FIGO IIB) con invasione parametriale."
+ },
+ {
+  "i": 21,
+  "caso": "caso-tcia-018",
+  "tipo": "sbagliato",
+  "sec": 27.5015,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "contraddetta",
+   "assente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 60,
+  "commento": "Lo studente ha correttamente identificato la massa e l'invasione parametrica, ma ha erroneamente descritto un'infiltrazione vescicale non presente e ha omesso la conservazione dei piani adiposi e del retto."
+ },
+ {
+  "i": 22,
+  "caso": "caso-tcia-044",
+  "tipo": "completo",
+  "sec": 22.35059999999404,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto correttamente tutti i reperti chiave (morfologia, dinamica arteriosa, wash-out e diagnosi) con terminologia equivalente, senza errori significativi."
+ },
+ {
+  "i": 23,
+  "caso": "caso-tcia-044",
+  "tipo": "incompleto",
+  "sec": 28.88270000001788,
+  "errore": "",
+  "esiti": [
+   "assente",
+   "assente",
+   "assente",
+   "assente"
+  ],
+  "errori": [],
+  "punteggio": 0,
+  "commento": "Lo studente ha negato le caratteristiche fondamentali del reperto (sede, ecogenia, pattern vascolare) e ha fornito una conclusione errata (LR-M invece di LR-5), ignorando i dati quantitativi e temporali essenziali."
+ },
+ {
+  "i": 24,
+  "caso": "caso-tcia-044",
+  "tipo": "sbagliato",
+  "sec": 26.163799999982118,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 80,
+  "commento": "Lo studente ha correttamente identificato le caratteristiche di enhancement e wash-out, ma ha contraddetto la descrizione della ecogenia in B-mode e la riconoscibilità del reperto, descrivendo un nodulo ben visibile e ipoecogeno invece che quasi isoecogeno e poco riconoscibile."
+ },
+ {
+  "i": 25,
+  "caso": "caso-tcia-072",
+  "tipo": "completo",
+  "sec": 24.80430000001192,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "assente",
+   "presente",
+   "assente"
+  ],
+  "errori": [],
+  "punteggio": 60,
+  "commento": "Lo studente ha descritto fedelmente tutti i reperti e le conclusioni del referto del docente, mantenendo la stessa terminologia e sequenza temporale."
+ },
+ {
+  "i": 26,
+  "caso": "caso-tcia-072",
+  "tipo": "incompleto",
+  "sec": 24.594600000023842,
+  "errore": "",
+  "esiti": [
+   "assente",
+   "presente",
+   "assente",
+   "assente"
+  ],
+  "errori": [],
+  "punteggio": 20,
+  "commento": "Lo studente ha correttamente escluso versamento e pneumotorace, ma ha negato erroneamente l'evoluzione patologica e la diagnosi di polmonite virale, limitandosi a un esame statico e 'normale'."
+ },
+ {
+  "i": 27,
+  "caso": "caso-tcia-072",
+  "tipo": "sbagliato",
+  "sec": 23.88879999998212,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "contraddetta",
+   "presente",
+   "assente"
+  ],
+  "errori": [],
+  "punteggio": 60,
+  "commento": "Lo studente ha descritto correttamente le opacità e il quadro clinico, ma ha erroneamente confermato un versamento pleurico che il docente esplicitamente nega."
+ },
+ {
+  "i": 28,
+  "caso": "caso-tcia-073",
+  "tipo": "completo",
+  "sec": 22.167,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "parziale",
+   "presente"
+  ],
+  "errori": [],
+  "punteggio": 90,
+  "commento": "Lo studente ha descritto correttamente i reperti principali e le conclusioni, tranne che per la stabilità temporale al giorno 9."
+ },
+ {
+  "i": 29,
+  "caso": "caso-tcia-073",
+  "tipo": "incompleto",
+  "sec": 21.5615,
+  "errore": "",
+  "esiti": [
+   "assente",
+   "presente",
+   "parziale",
+   "assente"
+  ],
+  "errori": [],
+  "punteggio": 30,
+  "commento": "Lo studente ha descritto correttamente le opacità polmonari ma ha completamente omesso il pneumotorace destro, il reperto più grave e principale del referto docente."
+ },
+ {
+  "i": 30,
+  "caso": "caso-tcia-073",
+  "tipo": "sbagliato",
+  "sec": 28.18479999998212,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "parziale",
+   "parziale",
+   "assente"
+  ],
+  "errori": [],
+  "punteggio": 20,
+  "commento": "Lo studente ha commesso un errore grave di localizzazione (sinistro invece di destro) per il reperto principale, negando implicitamente il reperto destro. Mancano dettagli specifici sulle opacità polmonari e le conclusioni cliniche, fornendo solo una frase generica che non copre l'intero referto."
+ }
+]

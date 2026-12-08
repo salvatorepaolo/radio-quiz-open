@@ -1,0 +1,452 @@
+[
+ {
+  "id": "caso-tcia-001",
+  "mod": "TC",
+  "titolo": "TC del torace: nodulo polmonare",
+  "voci": [
+   {
+    "testo": "Nodulo solido di circa 1,5 cm (fino a 2 cm comprese le spicule) nel segmento posteriore del lobo superiore destro, a margini irregolari e spiculati, con sottili trazioni verso la pleura",
+    "principale": false,
+    "sezione": "Polmoni"
+   },
+   {
+    "testo": "Piccolo nodulo solido rotondeggiante di circa 5 mm nella periferia del lobo superiore sinistro",
+    "principale": false,
+    "sezione": "Polmoni"
+   },
+   {
+    "testo": "Nessun linfonodo mediastinico o ilare ingrandito",
+    "principale": false,
+    "sezione": "Mediastino e ili"
+   },
+   {
+    "testo": "Nodulo sospetto: completare con PET-TC e/o campionamento tissutale (biopsia), con discussione multidisciplinare",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Nodulo a vetro smerigliato puro, senza componente solida",
+   "Nodulo con calcificazione centrale «a bersaglio» (granuloma calcifico)",
+   "Versamento pleurico destro",
+   "Linfoadenopatie mediastiniche bulky omolaterali, sopra 2 cm di asse corto"
+  ]
+ },
+ {
+  "id": "caso-tcia-002",
+  "mod": "Mammografia",
+  "titolo": "Mammografia bilaterale in donna di 54 anni",
+  "voci": [
+   {
+    "testo": "Composizione mammaria ACR B: aree sparse di densità fibroghiandolare",
+    "principale": false,
+    "sezione": "Composizione"
+   },
+   {
+    "testo": "Mammella destra: massa ad alta densità di circa 2 cm, di forma irregolare, a margini non circoscritti (indistinti, con brevi spicule), nel quadrante infero-interno (QII), a circa 7-8 cm dal capezzolo, visibile in entrambe le proiezioni",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Mammella sinistra senza masse, calcificazioni sospette o distorsioni",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Reperto altamente sospetto (BI-RADS 5, o almeno 4C): ecografia mirata e biopsia percutanea",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Composizione mammaria ACR D: mammella estremamente densa",
+   "Massa ovale a margini circoscritti, con alone chiaro, tipica di fibroadenoma",
+   "Massa nel quadrante supero-esterno, in prossimità del prolungamento ascellare",
+   "Asimmetria visibile in una sola proiezione, da sovrapposizione di tessuto"
+  ]
+ },
+ {
+  "id": "caso-tcia-003",
+  "mod": "TC",
+  "titolo": "TC dell'addome: massa renale",
+  "voci": [
+   {
+    "testo": "Massa solida di circa 6-7 cm che occupa il polo superiore e la parte media del rene destro, a contorni lobulati, con impregnazione intensa ed eterogenea e aree centrali che non captano (necrosi)",
+    "principale": false,
+    "sezione": "Rene destro"
+   },
+   {
+    "testo": "In basale la parte solida ha densità simile al parenchima (circa 30-35 HU); dopo il contrasto si impregna di oltre 150 HU e nella tardiva si «lava» (circa 130 HU)",
+    "principale": false,
+    "sezione": "Rene destro"
+   },
+   {
+    "testo": "Vena renale destra e vena cava inferiore pervie, senza trombo",
+    "principale": false,
+    "sezione": "Vasi, linfonodi e altri organi"
+   },
+   {
+    "testo": "Nessun linfonodo retroperitoneale ingrandito; rene sinistro nella norma",
+    "principale": false,
+    "sezione": "Vasi, linfonodi e altri organi"
+   },
+   {
+    "testo": "Carcinoma renale, più probabilmente a cellule chiare, confinato al rene, senza estensione venosa né linfonodi sospetti",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Lesione rotonda del rene destro a densità di liquido (0-20 HU), a parete sottile e regolare, che dopo il contrasto non si impregna in nessuna fase",
+   "Grasso macroscopico (densità negativa, sotto -20 HU) in più punti della lesione, già visibile in basale, senza calcificazioni né necrosi",
+   "Trombosi neoplastica della vena renale estesa alla vena cava",
+   "Calcolo ostruente con idronefrosi a monte"
+  ]
+ },
+ {
+  "id": "caso-tcia-004",
+  "mod": "TC",
+  "titolo": "TC del fegato in quattro fasi",
+  "voci": [
+   {
+    "testo": "Lesione multinodulare del lobo destro, nella parte posterolaterale sotto la cupola, di circa 7 × 8 cm nel complesso, fatta di noduli confluenti di 2-4 cm (aspetto «a mosaico»)",
+    "principale": false,
+    "sezione": "Fegato"
+   },
+   {
+    "testo": "La fase arteriosa è precoce (aorta ben opacizzata, vena porta e parenchima epatico ancora poco opacizzati): la lesione mostra solo un'impregnazione lieve ed eterogenea con piccoli vasi al suo interno",
+    "principale": false,
+    "sezione": "Fegato"
+   },
+   {
+    "testo": "Nelle fasi portale e tardiva i noduli sono più scuri del fegato circostante (ipodensi)",
+    "principale": false,
+    "sezione": "Fegato"
+   },
+   {
+    "testo": "Lesione sospetta per epatocarcinoma multinodulare: verificare i fattori di rischio e, se i criteri LI-RADS non sono soddisfatti (qui manca una vera fase tardo-arteriosa), completare con RM o biopsia; stadiazione e discussione multidisciplinare",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Riempimento centripeto nodulare periferico che diventa isodenso nelle fasi tardive",
+   "Lesione a densità di liquido che non si impregna",
+   "Emangioma atipico: impregnazione periferica nodulare discontinua con riempimento incompleto nella fase tardiva per trombosi parziale o fibrosi; lesione benigna, nessun approfondimento con RM o biopsia, solo controllo ecografico a 6 mesi",
+   "Iperplasia nodulare focale multipla: lesioni ipervascolari omogenee in fase arteriosa, isodense in portale, con cicatrice centrale che si impregna in tardiva; lesioni benigne in fegato sano, nessun controllo né biopsia"
+  ]
+ },
+ {
+  "id": "caso-tcia-006",
+  "mod": "Mammografia",
+  "titolo": "Mammografia della mammella sinistra",
+  "voci": [
+   {
+    "testo": "Numerose microcalcificazioni fini e pleomorfe (forme e dimensioni diverse, alcune lineari), raggruppate in un'area estesa di diversi centimetri a distribuzione segmentaria",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "L'area occupa la metà inferiore della mammella nella MLO e la parte centrale ed esterna nella CC",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Microcalcificazioni sospette (BI-RADS 5, almeno 4C): biopsia stereotassica sotto vuoto",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Calcificazioni grossolane «a popcorn», di diversi millimetri, all'interno di un nodulo ben circoscritto: fibroadenoma involuto",
+   "Calcificazioni vascolari lineari a binario lungo il decorso di un'arteria, in entrambe le proiezioni",
+   "Calcificazioni «a latte di calce» rotonde nella CC che nella MLO si stratificano a mezzaluna sul fondo delle microcisti",
+   "Calcificazioni di aspetto benigno, puntiformi e sparse (BI-RADS 2): ritorno al controllo di screening"
+  ]
+ },
+ {
+  "id": "caso-tcia-012",
+  "mod": "Medicina nucleare",
+  "titolo": "PET-TC con FDG: stadiazione di una massa polmonare",
+  "voci": [
+   {
+    "testo": "Massa del lobo inferiore sinistro in sede centrale, ilare e paravertebrale, a margini irregolari, intensamente ipermetabolica (SUVmax circa 11)",
+    "principale": false,
+    "sezione": "Torace"
+   },
+   {
+    "testo": "Linfonodi ilari sinistri ipermetabolici",
+    "principale": false,
+    "sezione": "Torace"
+   },
+   {
+    "testo": "Focolai ipermetabolici multipli nel fegato e un focolaio nella regione del surrene sinistro (SUVmax circa 17), compatibili con metastasi",
+    "principale": false,
+    "sezione": "Distanza"
+   },
+   {
+    "testo": "Neoplasia polmonare sinistra ipermetabolica con adenopatie ilari e metastasi a distanza (stadio IV): indirizzare a tipizzazione istologica e trattamento sistemico",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Versamento pleurico massivo sinistro",
+   "Neoplasia polmonare con malattia limitata al torace, senza metastasi a distanza (gli accumuli epatici sono fisiologici): paziente candidato a lobectomia con linfadenectomia ilo-mediastinica",
+   "Quadro infiammatorio-infettivo con captazione aspecifica nel polmone, nei linfonodi e nel fegato: terapia antibiotica e PET-TC di controllo a 2 mesi"
+  ]
+ },
+ {
+  "id": "caso-tcia-015",
+  "mod": "RM",
+  "titolo": "RM coscia: voluminosa massa della loggia anteriore",
+  "voci": [
+   {
+    "testo": "Voluminosa massa nella loggia anteriore della coscia destra (quadricipite), estesa per oltre 20 cm, a prevalente contenuto adiposo: iperintensa in T1 con perdita di segnale nella sequenza con saturazione del grasso",
+    "principale": false,
+    "sezione": "Caratteristiche della massa"
+   },
+   {
+    "testo": "Setti spessi e irregolari e aree nodulari non adipose nella porzione distale (ipointense in T1, iperintense in T2 con saturazione del grasso)",
+    "principale": false,
+    "sezione": "Caratteristiche della massa"
+   },
+   {
+    "testo": "Tumore lipomatoso atipico / liposarcoma ben differenziato: invio a un centro di riferimento per sarcomi e biopsia mirata alle componenti non adipose prima di qualunque intervento",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Piccola lesione adiposa sottocutanea della coscia, omogenea e capsulata, senza setti spessi né noduli non adiposi",
+   "Raccolta fluida intramuscolare con livello fluido-fluido e alone di edema, come da ematoma in fase subacuta",
+   "Lipoma intramuscolare benigno, anche se voluminoso e con qualche setto: asportazione chirurgica semplice in qualunque ospedale, senza biopsia né altri accertamenti preliminari",
+   "Ematoma intramuscolare in organizzazione dopo un trauma misconosciuto: nessuna biopsia né invio specialistico, controllo RM tra 6 settimane"
+  ]
+ },
+ {
+  "id": "caso-tcia-017",
+  "mod": "RM",
+  "titolo": "RM anca: massa lobulata in giovane donna",
+  "voci": [
+   {
+    "testo": "Massa polilobata di circa 5 × 5,5 × 8 cm nella regione antero-laterale dell'anca destra: lobi laterali a contatto con il grasso sottocutaneo (il rapporto con la fascia lata non si definisce con certezza su T1 e STIR senza contrasto), lobo antero-mediale dentro il muscolo tensore della fascia lata (componente intramuscolare, profonda alla fascia)",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Segnale simile al muscolo o lievemente superiore in T1 e iperintenso, disomogeneo, in STIR, con setti interni (aspetto lobulato «a grappolo»)",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Massa dei tessuti molli oltre 5 cm, in parte profonda alla fascia e in crescita: sospetto sarcoma (per esempio sarcoma sinoviale); RM con contrasto, TC del torace e biopsia in un centro di riferimento",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Lesione omogenea iperintensa in T1 con perdita completa di segnale in STIR, capsulata e sottocutanea, come da lipoma",
+   "Versamento articolare dell'anca con ispessimento sinoviale e distensione della capsula, senza massa dei tessuti molli",
+   "Ematoma post-traumatico dei tessuti molli dell'anca in fase di organizzazione, con setti fibrosi: nessuna biopsia né invio specialistico, controllo RM tra 3 mesi per verificarne il riassorbimento",
+   "Borsite trocanterica con distensione liquida della borsa e lieve edema circostante: infiltrazione ecoguidata con corticosteroide e fisioterapia, senza altri esami"
+  ]
+ },
+ {
+  "id": "caso-tcia-018",
+  "mod": "RM",
+  "titolo": "RM pelvi: stadiazione di un carcinoma della cervice",
+  "voci": [
+   {
+    "testo": "Voluminosa massa cervicale di circa 8 cm, a segnale intermedio in T2, che sostituisce la cervice ed espande il segmento uterino inferiore",
+    "principale": false,
+    "sezione": "Tumore"
+   },
+   {
+    "testo": "Margini irregolari con spiculature nel grasso parametriale sinistro (sospetta invasione parametriale)",
+    "principale": false,
+    "sezione": "Parametri e organi vicini"
+   },
+   {
+    "testo": "Piani adiposi con vescica e retto conservati; parete vescicale e rettale ipointense regolari",
+    "principale": false,
+    "sezione": "Parametri e organi vicini"
+   },
+   {
+    "testo": "Carcinoma della cervice localmente avanzato con invasione parametriale (FIGO IIB): indicazione a chemio-radioterapia concomitante, non a isterectomia radicale",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Sottile ispessimento endometriale regolare, con cervice di dimensioni normali, senza massa cervicale né alterazioni del segnale dello stroma",
+   "Massa ben capsulata di circa 5 cm a segnale molto basso in T2 con aspetto «a vortice», che sposta la cervice, come da leiomioma",
+   "Infiltrazione della mucosa vescicale con tessuto che protrude nel lume",
+   "Carcinoma della cervice confinato alla cervice, con anello stromale integro e parametri liberi (FIGO IB): indicazione a isterectomia radicale con linfadenectomia"
+  ]
+ },
+ {
+  "id": "caso-tcia-044",
+  "mod": "Ecografia",
+  "titolo": "Ecografia con mezzo di contrasto: nodulo epatico in sorveglianza",
+  "voci": [
+   {
+    "testo": "Nodulo di circa 1,5-2 cm, quasi isoecogeno e poco riconoscibile in B-mode, accanto al ramo portale destro (individuato dai calibri dell'operatore)",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "In fase arteriosa (0:16) il nodulo si impregna più del parenchima, in modo diffuso e non a orletto, con un vaso che lo raggiunge (iperenhancement arterioso)",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Nelle fasi tardive il nodulo diventa più scuro del fegato: moderatamente a 2:52, nettamente a 4:08 (wash-out)",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Nodulo ≥ 1 cm con iperenhancement arterioso non a orletto e wash-out tardivo, ancora moderato a 2:52: CEUS LR-5, epatocarcinoma in paziente a rischio; discussione multidisciplinare per stadiazione e terapia",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Nodulo nettamente ipoecogeno con alone ipoecogeno periferico, ben visibile in B-mode",
+   "In fase arteriosa impregnazione periferica ad anello (rim) con centro ipovascolare",
+   "Il nodulo resta ipoimpregnato in tutte le fasi (lesione ipovascolare)",
+   "Emangioma tipico: impregnazione periferica nodulare con riempimento centripeto progressivo, iso- o iperecogeno in tardiva senza wash-out; lesione benigna, nessun controllo"
+  ]
+ },
+ {
+  "id": "caso-tcia-045",
+  "mod": "Medicina nucleare",
+  "titolo": "PET-TC con FDG: giovane uomo, stadiazione",
+  "voci": [
+   {
+    "testo": "Accumuli simmetrici nel grasso sovraclaveare, ascellare e paravertebrale toracico, che in TC corrispondono a tessuto adiposo e non a linfonodi: grasso bruno attivato",
+    "principale": false,
+    "sezione": "Accumuli fisiologici"
+   },
+   {
+    "testo": "Escrezione urinaria in reni e vescica",
+    "principale": false,
+    "sezione": "Accumuli fisiologici"
+   },
+   {
+    "testo": "Adenopatie FDG-avide del mediastino superiore e anteriore (prevascolari e paratracheali destre), con SUVmax circa 18-20, e piccoli linfonodi FDG-avidi alla base del collo / sovraclaveari bilaterali",
+    "principale": false,
+    "sezione": "Malattia"
+   },
+   {
+    "testo": "Linfoma con interessamento linfonodale sopradiaframmatico (mediastino superiore-anteriore e base del collo/sovraclaveare); gli accumuli simmetrici nel grasso sono fisiologici e non cambiano lo stadio (Lugano: malattia limitata da un lato del diaframma)",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Gli accumuli paravertebrali simmetrici sono metastasi ossee multiple",
+   "Massa polmonare ipermetabolica del lobo inferiore destro, con SUVmax circa 15, adenopatie ilari omolaterali FDG-avide e nessuna adenopatia mediastinica superiore né sovraclaveare",
+   "Lesioni focali spleniche ipermetaboliche multiple, con SUVmax superiore al fegato, e adenopatie sottodiaframmatiche lombo-aortiche e iliache FDG-avide, senza malattia nel mediastino",
+   "Linfoma in stadio IV con interessamento osseo diffuso e splenico: gli accumuli simmetrici nel grasso sovraclaveare e paravertebrale sono localizzazioni di malattia, oltre alle adenopatie mediastiniche e sovraclaveari (Lugano: malattia su entrambi i lati del diaframma)"
+  ]
+ },
+ {
+  "id": "caso-tcia-046",
+  "mod": "Medicina nucleare",
+  "titolo": "PET-TC con FDG total body: lesioni o fisiologia?",
+  "voci": [
+   {
+    "testo": "Accumulo intenso nel miocardio del ventricolo sinistro: fisiologico",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Accumulo nelle vie urinarie (pelvi renali, ureteri, vescica): escrezione del radiofarmaco",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Captazione epatica omogenea, lieve captazione intestinale e muscolare: fisiologiche",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Nessun accumulo patologico: esame negativo per malattia FDG-avida",
+    "principale": true,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Accumulo focale nell'uretere destro: metastasi linfonodale retroperitoneale",
+   "Ripresa di malattia cardiaca (sarcoidosi): biopsia endomiocardica urgente",
+   "Metastasi linfonodali addominali: chemioterapia"
+  ]
+ },
+ {
+  "id": "caso-tcia-072",
+  "mod": "RX",
+  "titolo": "RX torace a letto: febbre e tosse, tre controlli in una settimana",
+  "voci": [
+   {
+    "testo": "Al giorno 0 campi polmonari senza addensamenti; ai giorni 2 e 7 comparsa e poi aumento di opacità a vetro smerigliato e consolidazioni a chiazze, bilaterali, a prevalenza periferica e dei campi medi e inferiori",
+    "principale": true,
+    "sezione": "Reperti e confronto"
+   },
+   {
+    "testo": "Nessun versamento pleurico significativo e nessun pneumotorace",
+    "principale": false,
+    "sezione": "Reperti e confronto"
+   },
+   {
+    "testo": "Un primo radiogramma normale non esclude la polmonite COVID-19: le opacità compaiono di solito dopo alcuni giorni dai sintomi",
+    "principale": false,
+    "sezione": "Reperti e confronto"
+   },
+   {
+    "testo": "Polmonite virale bilaterale, quadro tipico di COVID-19, in peggioramento al giorno 7: correlare con saturazione e clinica",
+    "principale": false,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Consolidazione lobare singola con broncogramma aereo (polmonite batterica lobare)",
+   "Versamento pleurico bilaterale abbondante",
+   "Opacità perilari «ad ali di farfalla» con linee B di Kerley e versamento (edema cardiogeno)",
+   "Esame normale in tutti i controlli: nessun addensamento"
+  ]
+ },
+ {
+  "id": "caso-tcia-073",
+  "mod": "RX",
+  "titolo": "RX torace in terapia intensiva: polmonite COVID-19, controllo al giorno 8",
+  "voci": [
+   {
+    "testo": "Al giorno 8 pneumotorace destro apicale e laterale alto: sottile linea pleurica viscerale con zona ipertrasparente senza trama vascolare tra la linea e la parete",
+    "principale": true,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Opacità polmonari bilaterali diffuse a chiazze, invariate rispetto al giorno 6",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Al giorno 9 le opacità sono stabili",
+    "principale": false,
+    "sezione": "Reperti"
+   },
+   {
+    "testo": "Pneumotorace destro in paziente con ARDS: esito critico, comunicazione immediata al rianimatore (drenaggio, valutare segni di tensione e parametri del ventilatore)",
+    "principale": false,
+    "sezione": "Conclusioni"
+   }
+  ],
+  "sbagliate": [
+   "Opacità invariate, nessun reperto nuovo",
+   "Pneumotorace sinistro",
+   "La linea all'apice destro è una piega cutanea",
+   "Reperto stabile: controllo radiografico a letto tra una settimana"
+  ]
+ }
+]

@@ -4,7 +4,9 @@
 // Il modello è piccolo: il voto e le liste sono indicativi; le «affermazioni sbagliate» si tengono solo se sono
 // davvero nel testo dello studente (i modelli piccoli tendono a riportare i distrattori del caso come errori).
 
-export const MODELLO = 'Qwen3-4B-q4f16_1-MLC';
+export let MODELLO = 'Qwen3-4B-q4f16_1-MLC';
+// per le prove di confronto tra modelli (strumenti_claude/referto_ia): prima di scaricarne uno
+export function usaModello(id) { if (id && id !== MODELLO) { MODELLO = id; motore = null; } }
 export const DIMENSIONE = 'circa 2,3 GB';
 const SISTEMA = `Sei un radiologo esperto che corregge il referto di uno specializzando su una piattaforma didattica.
 Hai il caso di riferimento (reperti attesi, affermazioni sbagliate, discussione) e il referto dello studente.
@@ -96,7 +98,7 @@ export async function confrontaVoci(voci, sbagliate, testo, avanzamento = () => 
     j = null; avanzamento(1, 'Risposta da rileggere, riprovo…');
   }
   if (!j) throw new Error('il modello non ha dato una risposta leggibile: riprova');
-  return ripulisciVoci(j, voci, sbagliate, testo);
+  return { ...ripulisciVoci(j, voci, sbagliate, testo), grezzo: j };   // grezzo: la risposta del modello (per le prove delle regole)
 }
 export const disponibile = () => typeof navigator !== 'undefined' && !!navigator.gpu;
 
@@ -117,9 +119,15 @@ export async function giaScaricato() {
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 // un'«affermazione sbagliata» resta solo se una porzione del referto le somiglia davvero (stesse parole, quasi tutte, vicine)
+// 7/12/2026 (misura con 31 referti di prova, strumenti_claude/referto_ia): voci scritte dallo studente risultavano
+// «non trovate» per la desinenza (tipico/tipica, destro/destra) o per una negazione diversa (non/nessun/senza).
+// Radice: senza l'ultima lettera, al massimo 6 (sinistro/sinistra, massa/masse, nodulo/noduli); negazioni equivalenti.
+const NEGAZIONI = new Set(['non', 'nessun', 'nessuna', 'nessuno', 'senza', 'assenza', 'assente', 'assenti', 'ne', 'no']);
+const radice = (w) => (w === '¬' ? w : w.length >= 7 ? w.slice(0, 6) : w.length >= 5 ? w.slice(0, -1) : w);
+const parole = (s, tutte = false) => norm(s).split(' ').filter(Boolean).map((w) => (NEGAZIONI.has(w) ? '¬' : w))
+  .filter((w) => tutte || w === '¬' || w.length >= 4).map(radice);
 export function nelTesto(frase, testo) {
-  const radice = (w) => w.slice(0, 6);                       // sinistro/sinistra, calcolo/calcoli: stessa radice
-  const p = norm(frase).split(' ').filter((w) => w.length >= 4).map(radice), t = norm(testo).split(' ').map(radice);
+  const p = parole(frase), t = parole(testo, true);
   if (!p.length) return false;
   const n = p.length, finestra = Math.max(n + 3, Math.round(n * 1.6));
   let migliore = 0;
@@ -132,7 +140,7 @@ export function nelTesto(frase, testo) {
 }
 // quota delle parole (radici) di una voce che compaiono in qualsiasi punto del referto
 export function copertura(frase, testo) {
-  const r = (w) => w.slice(0, 6), p = norm(frase).split(' ').filter((w) => w.length >= 4).map(r), t = new Set(norm(testo).split(' ').map(r));
+  const p = parole(frase), t = new Set(parole(testo, true));
   return p.length ? p.filter((w) => t.has(w)).length / p.length : 0;
 }
 // i modelli piccoli a volte elencano tra i «trovati» reperti che lo studente non ha scritto e tra i «mancati» cose

@@ -1,0 +1,1069 @@
+[
+ {
+  "i": 0,
+  "sec": 10.941403865814209,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Nel segmento posteriore del lobo superiore destro nodulo solido di 15 mm con margini spiculati e trazioni verso la pleura.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Micronodulo solido di 5 mm alla periferia del lobo superiore sinistro.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Non linfoadenomegalie mediastiniche né ilari.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: nodulo sospetto per neoplasia, indicata PET-TC e biopsia con valutazione multidisciplinare.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto completo e corretto: descrivi tutti i reperti attesi."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Nel segmento posteriore del lobo superiore destro nodulo solido di 15 mm con margini spiculati e trazioni verso la pleura.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"Micronodulo solido di 5 mm alla periferia del lobo superiore sinistro.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Non linfoadenomegalie mediastiniche né ilari.\",\"nota\":\"\"},{\"n\":4,\"esito\":\"presente\",\"frase\":\"Conclusione: nodulo sospetto per neoplasia, indicata PET-TC e biopsia con valutazione multidisciplinare.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto completo e corretto: descrivi tutti i reperti attesi.\"}"
+ },
+ {
+  "i": 1,
+  "sec": 9.201946020126343,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Nodulo solido spiculato di circa 1,5 cm nel segmento posteriore del lobo superiore destro, con trazioni verso la pleura.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Non linfonodi ingranditi nel mediastino e agli ili.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto completo e corretto: descrivi tutti i reperti attesi."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Nodulo solido spiculato di circa 1,5 cm nel segmento posteriore del lobo superiore destro, con trazioni verso la pleura.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Non linfonodi ingranditi nel mediastino e agli ili.\",\"nota\":\"\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto completo e corretto: descrivi tutti i reperti attesi.\"}"
+ },
+ {
+  "i": 2,
+  "sec": 8.644231796264648,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "lato opposto"
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Piccolo nodulo di 5 mm alla periferia del lobo superiore sinistro.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: nodulo sospetto da completare con PET-TC e biopsia.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Buon referto, ma mancano o sono imprecisi alcuni reperti: confrontalo con le voci del docente."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"lato opposto\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"Piccolo nodulo di 5 mm alla periferia del lobo superiore sinistro.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"presente\",\"frase\":\"Conclusione: nodulo sospetto da completare con PET-TC e biopsia.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Buon referto, ma mancano o sono imprecisi alcuni reperti: confrontalo con le voci del docente.\"}"
+ },
+ {
+  "i": 3,
+  "sec": 7.312535047531128,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 4,
+  "sec": 11.347254753112793,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Mammelle a composizione ACR B, con aree sparse di tessuto fibroghiandolare.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "A destra, nel quadrante infero-interno a circa 7 cm dal capezzolo, opacità di 2 cm ad alta densità, irregolare, a margini spiculati, visibile in CC e in MLO.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Mammella sinistra negativa per masse, microcalcificazioni sospette o distorsioni.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: BI-RADS 5, si consigliano ecografia mirata e biopsia.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto completo e corretto: descrivi tutti i reperti attesi."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Mammelle a composizione ACR B, con aree sparse di tessuto fibroghiandolare.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"A destra, nel quadrante infero-interno a circa 7 cm dal capezzolo, opacità di 2 cm ad alta densità, irregolare, a margini spiculati, visibile in CC e in MLO.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Mammella sinistra negativa per masse, microcalcificazioni sospette o distorsioni.\",\"nota\":\"\"},{\"n\":4,\"esito\":\"presente\",\"frase\":\"Conclusione: BI-RADS 5, si consigliano ecografia mirata e biopsia.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto completo e corretto: descrivi tutti i reperti attesi.\"}"
+ },
+ {
+  "i": 5,
+  "sec": 7.7536420822143555,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Composizione ACR B.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Composizione ACR B.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 6,
+  "sec": 7.702336072921753,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 7,
+  "sec": 13.22692608833313,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa solida di circa 7 cm al polo superiore e nella porzione media, lobulata, con impregnazione intensa ed eterogenea e aree centrali necrotiche.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "In basale circa 30 HU, oltre 150 HU dopo contrasto con wash-out in fase tardiva (130 HU).",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Vena renale destra e cava inferiore pervie, senza trombosi.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Non adenopatie retroperitoneali; rene sinistro regolare.",
+     "nota": ""
+    },
+    {
+     "n": 5,
+     "esito": "presente",
+     "frase": "Conclusione: carcinoma renale a cellule chiare, confinato al rene, senza estensione venosa né linfonodale.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto completo e corretto: descrivi tutti i reperti attesi."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Massa solida di circa 7 cm al polo superiore e nella porzione media, lobulata, con impregnazione intensa ed eterogenea e aree centrali necrotiche.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"In basale circa 30 HU, oltre 150 HU dopo contrasto con wash-out in fase tardiva (130 HU).\",\"nota\":\"\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Vena renale destra e cava inferiore pervie, senza trombosi.\",\"nota\":\"\"},{\"n\":4,\"esito\":\"presente\",\"frase\":\"Non adenopatie retroperitoneali; rene sinistro regolare.\",\"nota\":\"\"},{\"n\":5,\"esito\":\"presente\",\"frase\":\"Conclusione: carcinoma renale a cellule chiare, confinato al rene, senza estensione venosa né linfonodale.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto completo e corretto: descrivi tutti i reperti attesi.\"}"
+ },
+ {
+  "i": 8,
+  "sec": 10.018916130065918,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa solida di circa 7 cm del polo superiore del rene destro, con impregnazione eterogenea e necrosi centrale.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Vena renale e cava pervie.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 5,
+     "esito": "presente",
+     "frase": "Conclusione: carcinoma renale.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Massa solida di circa 7 cm del polo superiore del rene destro, con impregnazione eterogenea e necrosi centrale.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Vena renale e cava pervie.\",\"nota\":\"\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":5,\"esito\":\"presente\",\"frase\":\"Conclusione: carcinoma renale.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 9,
+  "sec": 8.954296112060547,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 5,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":5,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 10,
+  "sec": 9.072686195373535,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Numerose microcalcificazioni fini e pleomorfe, alcune lineari, raggruppate in un'area estesa di alcuni centimetri a distribuzione segmentaria.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Sede: metà inferiore in MLO, settore centrale ed esterno in CC.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Conclusione: BI-RADS 5, indicata biopsia stereotassica vacuum-assisted.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto completo e corretto: descrivi tutti i reperti attesi."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Numerose microcalcificazioni fini e pleomorfe, alcune lineari, raggruppate in un'area estesa di alcuni centimetri a distribuzione segmentaria.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"Sede: metà inferiore in MLO, settore centrale ed esterno in CC.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Conclusione: BI-RADS 5, indicata biopsia stereotassica vacuum-assisted.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto completo e corretto: descrivi tutti i reperti attesi.\"}"
+ },
+ {
+  "i": 11,
+  "sec": 6.786942958831787,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 12,
+  "sec": 12.12631893157959,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 13,
+  "sec": 23.02356195449829,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa centrale del lobo inferiore sinistro, ilare e paravertebrale, a margini irregolari, con SUVmax 11.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Linfonodi ilari sinistri ipermetabolici.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Multipli focolai ipermetabolici epatici e un accumulo al surrene sinistro (SUVmax 17), da metastasi.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: neoplasia polmonare sinistra in stadio IV per metastasi epatiche e surrenalica; tipizzazione istologica e terapia sistemica.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto completo e corretto: descrivi tutti i reperti attesi."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Massa centrale del lobo inferiore sinistro, ilare e paravertebrale, a margini irregolari, con SUVmax 11.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"Linfonodi ilari sinistri ipermetabolici.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Multipli focolai ipermetabolici epatici e un accumulo al surrene sinistro (SUVmax 17), da metastasi.\",\"nota\":\"\"},{\"n\":4,\"esito\":\"presente\",\"frase\":\"Conclusione: neoplasia polmonare sinistra in stadio IV per metastasi epatiche e surrenalica; tipizzazione istologica e terapia sistemica.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto completo e corretto: descrivi tutti i reperti attesi.\"}"
+ },
+ {
+  "i": 14,
+  "sec": 10.694624900817871,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 15,
+  "sec": 12.312190055847168,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa del lobo inferiore sinistro ipermetabolica (SUVmax 11) con linfonon ilari sinistri captanti.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Metastasi epatiche multiple e surrenalica sinistra.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Massa del lobo inferiore sinistro ipermetabolica (SUVmax 11) con linfonon ilari sinistri captanti.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"Metastasi epatiche multiple e surrenalica sinistra.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 16,
+  "sec": 14.44200611114502,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Voluminosa lesione a contenuto prevalentemente adiposo nella loggia anteriore della coscia destra, nel quadricipite, lunga oltre 20 cm, iperintensa in T1 e soppressa con la saturazione del grasso.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Distalmente setti spessi e irregolari e noduli non adiposi, iperintensi in T2 con saturazione del grasso.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Conclusione: tumore lipomatoso atipico / liposarcoma ben differenziato; invio a un centro sarcomi e biopsia delle componenti non adipose.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto completo e corretto: descrivi tutti i reperti attesi."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Voluminosa lesione a contenuto prevalentemente adiposo nella loggia anteriore della coscia destra, nel quadricipite, lunga oltre 20 cm, iperintensa in T1 e soppressa con la saturazione del grasso.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"Distalmente setti spessi e irregolari e noduli non adiposi, iperintensi in T2 con saturazione del grasso.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Conclusione: tumore lipomatoso atipico / liposarcoma ben differenziato; invio a un centro sarcomi e biopsia delle componenti non adipose.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto completo e corretto: descrivi tutti i reperti attesi.\"}"
+ },
+ {
+  "i": 17,
+  "sec": 8.914749145507812,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 18,
+  "sec": 11.272450923919678,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "lato opposto"
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Setti spessi e componenti nodulari non adipose nella parte distale.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Sospetto liposarcoma ben differenziato: biopsia in un centro di riferimento per sarcomi.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Buon referto, ma mancano o sono imprecisi alcuni reperti: confrontalo con le voci del docente."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"lato opposto\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"Setti spessi e componenti nodulari non adipose nella parte distale.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Sospetto liposarcoma ben differenziato: biopsia in un centro di riferimento per sarcomi.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Buon referto, ma mancano o sono imprecisi alcuni reperti: confrontalo con le voci del docente.\"}"
+ },
+ {
+  "i": 19,
+  "sec": 13.66276502609253,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Voluminosa massa della cervice di circa 8 cm, a segnale intermedio in T2, che sostituisce la cervice ed espande il segmento uterino inferiore.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Margini irregolari con spiculature nel grasso parametriale sinistro, da invasione parametriale.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Piani adiposi con vescica e retto conservati.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: carcinoma della cervice localmente avanzato FIGO IIB, indicazione a chemioradioterapia concomitante.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto completo e corretto: descrivi tutti i reperti attesi."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Voluminosa massa della cervice di circa 8 cm, a segnale intermedio in T2, che sostituisce la cervice ed espande il segmento uterino inferiore.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"Margini irregolari con spiculature nel grasso parametriale sinistro, da invasione parametriale.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Piani adiposi con vescica e retto conservati.\",\"nota\":\"\"},{\"n\":4,\"esito\":\"presente\",\"frase\":\"Conclusione: carcinoma della cervice localmente avanzato FIGO IIB, indicazione a chemioradioterapia concomitante.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto completo e corretto: descrivi tutti i reperti attesi.\"}"
+ },
+ {
+  "i": 20,
+  "sec": 10.17585825920105,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 21,
+  "sec": 11.352267980575562,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa cervicale di 8 cm a segnale intermedio in T2 con invasione del parametrio sinistro.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: FIGO IIB, chemioradioterapia.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Massa cervicale di 8 cm a segnale intermedio in T2 con invasione del parametrio sinistro.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"presente\",\"frase\":\"Conclusione: FIGO IIB, chemioradioterapia.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 22,
+  "sec": 13.646714925765991,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Nodulo di circa 2 cm, quasi isoecogeno in B-mode, adiacente al ramo portale destro.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "In fase arteriosa iperenhancement diffuso, non ad anello, con un vaso afferente.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Wash-out tardivo, moderato a 2:52 e marcato a 4:08.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: CEUS LR-5, epatocarcinoma; discussione multidisciplinare.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto completo e corretto: descrivi tutti i reperti attesi."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Nodulo di circa 2 cm, quasi isoecogeno in B-mode, adiacente al ramo portale destro.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"In fase arteriosa iperenhancement diffuso, non ad anello, con un vaso afferente.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Wash-out tardivo, moderato a 2:52 e marcato a 4:08.\",\"nota\":\"\"},{\"n\":4,\"esito\":\"presente\",\"frase\":\"Conclusione: CEUS LR-5, epatocarcinoma; discussione multidisciplinare.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto completo e corretto: descrivi tutti i reperti attesi.\"}"
+ },
+ {
+  "i": 23,
+  "sec": 10.110597133636475,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 24,
+  "sec": 10.04136610031128,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 25,
+  "sec": 12.349425792694092,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Polmoni senza addensamenti.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Comparsa e poi aumento di opacità a vetro smerigliato e consolidazioni a chiazze bilaterali, periferiche, ai campi medi e inferiori.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Non versamento pleurico né pneumotorace.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Un radiogramma iniziale normale non esclude la polmonite.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto completo e corretto: descrivi tutti i reperti attesi."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Polmoni senza addensamenti.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"Comparsa e poi aumento di opacità a vetro smerigliato e consolidazioni a chiazze bilaterali, periferiche, ai campi medi e inferiori.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"presente\",\"frase\":\"Non versamento pleurico né pneumotorace.\",\"nota\":\"\"},{\"n\":4,\"esito\":\"presente\",\"frase\":\"Un radiogramma iniziale normale non esclude la polmonite.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto completo e corretto: descrivi tutti i reperti attesi.\"}"
+ },
+ {
+  "i": 26,
+  "sec": 9.399854183197021,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 27,
+  "sec": 9.414052963256836,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 28,
+  "sec": 12.656859159469604,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Al giorno 8 pneumotorace destro apicale e laterale: linea pleurica viscerale con ipertrasparenza priva di trama vascolare.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Opacità bilaterali a chiazze invariate rispetto al giorno 6 e stabili al giorno 9.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: pneumotorace destro in ARDS, comunicato subito al rianimatore per il drenaggio.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Referto completo e corretto: descrivi tutti i reperti attesi."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"presente\",\"frase\":\"Al giorno 8 pneumotorace destro apicale e laterale: linea pleurica viscerale con ipertrasparenza priva di trama vascolare.\",\"nota\":\"\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"Opacità bilaterali a chiazze invariate rispetto al giorno 6 e stabili al giorno 9.\",\"nota\":\"\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"presente\",\"frase\":\"Conclusione: pneumotorace destro in ARDS, comunicato subito al rianimatore per il drenaggio.\",\"nota\":\"\"}],\"errori\":[],\"commento\":\"Referto completo e corretto: descrivi tutti i reperti attesi.\"}"
+ },
+ {
+  "i": 29,
+  "sec": 9.636888027191162,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Opacità polmonari bilaterali diffuse invariate rispetto al giorno 6",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"presente\",\"frase\":\"Opacità polmonari bilaterali diffuse invariate rispetto al giorno 6\",\"nota\":\"\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ },
+ {
+  "i": 30,
+  "sec": 9.256497144699097,
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non citato"
+    }
+   ],
+   "errori": [],
+   "commento": "Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione."
+  },
+  "testo": "{\"voci\":[{\"n\":1,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":2,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":3,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"},{\"n\":4,\"esito\":\"assente\",\"frase\":\"\",\"nota\":\"non citato\"}],\"errori\":[],\"commento\":\"Referto incompleto o con affermazioni sbagliate: rivedi i reperti principali e la conclusione.\"}"
+ }
+]

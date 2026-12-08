@@ -32,6 +32,13 @@ test('referto con IA on premise: modello e libreria dal server dell\'ospedale, n
   assert.deepEqual(c.model_list[0].overrides, { context_window_size: 4096 });
   assert.ok(!JSON.stringify(c).includes('huggingface') && !JSON.stringify(c).includes('githubusercontent'));
 });
+test('nelTesto e copertura: desinenze e negazioni equivalenti (misura del 7/12/2026 sui referti di prova)', () => {
+  assert.ok(RL.nelTesto('Nessun versamento pleurico significativo e nessun pneumotorace', 'Non versamento pleurico né pneumotorace.'));
+  assert.ok(RL.nelTesto('quadro tipico di polmonite', 'polmonite virale, quadro tipica'));
+  assert.equal(RL.copertura('massa destra', 'masse a destro'), 1);
+  assert.ok(!RL.nelTesto('versamento pleurico destro', 'versamento pleurico sinistro'), 'il lato resta diverso');
+  assert.ok(!RL.nelTesto('pneumotorace iperteso', 'Parenchima polmonare normale, non lesioni.'));
+});
 test('copertura: quota delle parole della voce presenti nel referto', () => {
   assert.equal(RL.copertura('nodulo polmonare spiculato', 'nodulo polmonare spiculato al lobo superiore'), 1);
   assert.equal(RL.copertura('nodulo polmonare spiculato', 'nodulo epatico'), 1 / 3);

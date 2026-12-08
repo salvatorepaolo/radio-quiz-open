@@ -1,5 +1,7 @@
-Perfusione TC con rete neurale — modello radio-quiz «perfusione-v1» (7/12/2026).
-Rete: U-Net 2D con il tempo come canali (89 immagini ogni 0,5 s), con un ramo che vede tutto lo strato; 2,08 milioni di pesi.
+Perfusione TC con rete neurale — modello radio-quiz «perfusione-v2» (8/12/2026; sostituisce perfusione-v1).
+Rete: U-Net 2D con il tempo come canali (89 immagini ogni 0,5 s) dello strato e dei due strati vicini (2,5D), con un ramo che
+vede tutto lo strato; 2,09 milioni di pesi. Addestrata anche su protocolli di acquisizione simulati (un'immagine ogni 0,8-3 s,
+25-44 s), riportati sulla griglia di 0,5 s come nel browser.
 Metodo: Gava U.A. et al., Neural network-derived perfusion maps: a model-free approach to computed tomography perfusion
 in patients with acute ischemic stroke. Front Neuroinform 2023;17:852105. doi:10.3389/fninf.2023.852105
 Addestrata da radio-quiz.it sulle mappe di riferimento (CBF, CBV, delay time, MTT, TTP) del dataset UniToBrain:

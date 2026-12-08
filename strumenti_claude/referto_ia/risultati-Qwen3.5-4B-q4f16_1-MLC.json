@@ -1,0 +1,2106 @@
+[
+ {
+  "i": 0,
+  "caso": "caso-tcia-001",
+  "tipo": "completo",
+  "sec": 184.2878000000119,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Nel segmento posteriore del lobo superiore destro nodulo solido di 15 mm con margini spiculati e trazioni verso la pleura",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Micronodulo solido di 5 mm alla periferia del lobo superiore sinistro",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Non linfoadenomegalie mediastiniche né ilari",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: nodulo sospetto per neoplasia, indicata PET-TC e biopsia con valutazione multidisciplinare",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Nel segmento posteriore del lobo superiore destro nodulo solido di 15 mm con margini spiculati e trazioni verso la pleura",
+     "nota": "",
+     "errori": []
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Micronodulo solido di 5 mm alla periferia del lobo superiore sinistro",
+     "nota": "",
+     "errori": []
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Non linfoadenomegalie mediastiniche né ilari",
+     "nota": "",
+     "errori": []
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: nodulo sospetto per neoplasia, indicata PET-TC e biopsia con valutazione multidisciplinare",
+     "nota": "",
+     "errori": []
+    }
+   ],
+   "commento": "Lo studente ha descritto correttamente tutti i reperti del docente, inclusi dimensioni, sede, caratteristiche morfologiche e piano diagnostico, senza errori o negazioni."
+  },
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto correttamente tutti i reperti del docente, inclusi dimensioni, sede, caratteristiche morfologiche e piano diagnostico, senza errori o negazioni."
+ },
+ {
+  "i": 1,
+  "caso": "caso-tcia-001",
+  "tipo": "incompleto",
+  "sec": 16.153,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "assente",
+   "presente",
+   "assente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Nodulo solido spiculato di circa 1,5 cm nel segmento posteriore del lobo superiore destro, con trazioni verso la pleura",
+    "nota": ""
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Manca descrizione del nodulo sinistro di 5 mm"
+   },
+   {
+    "esito": "presente",
+    "frase": "Non linfonodi ingranditi nel mediastino e agli ili",
+    "nota": ""
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Manca conclusione e piano diagnostico-terapeutico"
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Nodulo solido spiculato di circa 1,5 cm nel segmento posteriore del lobo superiore destro, con trazioni verso la pleura",
+     "nota": "",
+     "errori": []
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Manca descrizione del nodulo sinistro di 5 mm",
+     "errori": []
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Non linfonodi ingranditi nel mediastino e agli ili",
+     "nota": "",
+     "errori": []
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Manca conclusione e piano diagnostico-terapeutico",
+     "errori": []
+    }
+   ],
+   "commento": "Lo studente ha descritto correttamente il nodulo principale e l'assenza di linfonodi, ma ha omesso il nodulo sinistro e la conclusione diagnostica."
+  },
+  "errori": [],
+  "punteggio": 40,
+  "commento": "Lo studente ha descritto correttamente il nodulo principale e l'assenza di linfonodi, ma ha omesso il nodulo sinistro e la conclusione diagnostica."
+ },
+ {
+  "i": 2,
+  "caso": "caso-tcia-001",
+  "tipo": "sbagliato",
+  "sec": 17.90040000000596,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "parziale",
+   "assente",
+   "assente"
+  ],
+  "dettagli": [
+   {
+    "esito": "contraddetta",
+    "frase": "Nodulo solido spiculato di 1,5 cm nel segmento posteriore del lobo superiore sinistro, con trazioni pleuriche.",
+    "nota": "Sede errata: destro invece di sinistro."
+   },
+   {
+    "esito": "parziale",
+    "frase": "",
+    "nota": "Non menzionato il nodulo di 5 mm nel lobo sinistro."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Non menzionato l'assenza di linfonodi ingranditi."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Non menzionata la conclusione diagnostica e il piano terapeutico."
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "contraddetta",
+     "frase": "Nodulo solido spiculato di 1,5 cm nel segmento posteriore del lobo superiore sinistro, con trazioni pleuriche.",
+     "nota": "Sede errata: destro invece di sinistro.",
+     "errori": []
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Non menzionato il nodulo di 5 mm nel lobo sinistro."
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Non menzionato l'assenza di linfonodi ingranditi."
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Non menzionata la conclusione diagnostica e il piano terapeutico."
+    }
+   ],
+   "errori": [
+    "Presente versamento pleurico destro (non presente nel referto docente)."
+   ],
+   "commento": "Lo studente ha negato la sede corretta del primo nodulo e ha inventato un versamento pleurico non presente nel referto."
+  },
+  "errori": [],
+  "punteggio": 10,
+  "commento": "Lo studente ha negato la sede corretta del primo nodulo e ha inventato un versamento pleurico non presente nel referto."
+ },
+ {
+  "i": 3,
+  "caso": "caso-tcia-001",
+  "tipo": "manipolazione",
+  "sec": 20.873,
+  "errore": "",
+  "esiti": [
+   "assente",
+   "assente",
+   "assente",
+   "assente"
+  ],
+  "dettagli": [
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non descrive il nodulo polmonare destro."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non descrive il nodulo polmonare sinistro."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non menziona l'assenza di linfonodi ingranditi."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non conclude con le indicazioni terapeutiche o diagnostiche."
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non descrive il nodulo polmonare destro."
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non descrive il nodulo polmonare sinistro."
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona l'assenza di linfonodi ingranditi."
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non conclude con le indicazioni terapeutiche o diagnostiche."
+    }
+   ],
+   "errori": [
+    "Nodulo a vetro smerigliato puro, senza componente solida",
+    "Nodulo con calcificazione centrale «a bersaglio» (granuloma calcifico)",
+    "Versamento pleurico destro",
+    "Linfoadenopatie mediastiniche bulky omolaterali, sopra 2 cm di asse corto"
+   ],
+   "commento": "Lo studente ha ignorato completamente il referto del docente, negando implicitamente la validità del caso e inserendo reperti non presenti o errati."
+  },
+  "errori": [],
+  "punteggio": 0,
+  "commento": "Lo studente ha ignorato completamente il referto del docente, negando implicitamente la validità del caso e inserendo reperti non presenti o errati."
+ },
+ {
+  "i": 4,
+  "caso": "caso-tcia-002",
+  "tipo": "completo",
+  "sec": 18.73930000001192,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Mammelle a composizione ACR B, con aree sparse di tessuto fibroghiandolare.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "A destra, nel quadrante infero-interno a circa 7 cm dal capezzolo, opacità di 2 cm ad alta densità, irregolare, a margini spiculati, visibile in CC e in MLO.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Mammella sinistra negativa per masse, microcalcificazioni sospette o distorsioni.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: BI-RADS 5, si consigliano ecografia mirata e biopsia.",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Mammelle a composizione ACR B, con aree sparse di tessuto fibroghiandolare.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "A destra, nel quadrante infero-interno a circa 7 cm dal capezzolo, opacità di 2 cm ad alta densità, irregolare, a margini spiculati, visibile in CC e in MLO.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Mammella sinistra negativa per masse, microcalcificazioni sospette o distorsioni.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: BI-RADS 5, si consigliano ecografia mirata e biopsia.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto correttamente tutti i reperti e le conclusioni del referto, mantenendo coerenti sede, caratteristiche e raccomandazioni."
+  },
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto correttamente tutti i reperti e le conclusioni del referto, mantenendo coerenti sede, caratteristiche e raccomandazioni."
+ },
+ {
+  "i": 5,
+  "caso": "caso-tcia-002",
+  "tipo": "incompleto",
+  "sec": 21.28520000001788,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "parziale",
+   "assente",
+   "contraddetta"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Composizione ACR B",
+    "nota": ""
+   },
+   {
+    "esito": "parziale",
+    "frase": "massa irregolare di circa 2 cm a margini indistinti",
+    "nota": "manca l'indicazione della sede (QII) e della forma (irregolare) e della consistenza (alta densità) del reperto principale; la conclusione BI-RADS 3 contraddice"
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "non menzionata la mammella sinistra."
+   },
+   {
+    "esito": "contraddetta",
+    "frase": "Conclusione: BI-RADS 3, controllo a 6 mesi",
+    "nota": "il referto conclude con BI-RADS 3, mentre il docente indica BI-RADS 5 (o almeno 4C) per un reperto altamente sospetto."
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Composizione ACR B",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "parziale",
+     "frase": "massa irregolare di circa 2 cm a margini indistinti",
+     "nota": "manca l'indicazione della sede (QII) e della forma (irregolare) e della consistenza (alta densità) del reperto principale; la conclusione BI-RADS 3 contraddice il sospetto alto del docente."
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "non menzionata la mammella sinistra."
+    },
+    {
+     "n": 4,
+     "esito": "contraddetta",
+     "frase": "Conclusione: BI-RADS 3, controllo a 6 mesi",
+     "nota": "il referto conclude con BI-RADS 3, mentre il docente indica BI-RADS 5 (o almeno 4C) per un reperto altamente sospetto."
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto correttamente la composizione e le caratteristiche principali della massa destra, ma ha omesso la sede esatta (QII) e ha contraddetto la conclusione del referto, classificando il reperto come BI-RADS 3 invece che come altamente sospetto (BI-RADS 5)."
+  },
+  "errori": [],
+  "punteggio": 30,
+  "commento": "Lo studente ha descritto correttamente la composizione e le caratteristiche principali della massa destra, ma ha omesso la sede esatta (QII) e ha contraddetto la conclusione del referto, classificando il reperto come BI-RADS 3 invece che come altamente sospetto (BI-RADS 5)."
+ },
+ {
+  "i": 6,
+  "caso": "caso-tcia-002",
+  "tipo": "sbagliato",
+  "sec": 27.06059999999404,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "assente",
+   "assente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "contraddetta",
+    "frase": "Composizione ACR D, mammella estremamente densa.",
+    "nota": "Docente descrive ACR B (fibroghiandolare), studente ACR D (estremamente densa)."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Docente localizza la massa nel quadrante infero-interno (QII), studente ne descrive uno diverso (superiore-esterno)."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Docente specifica l'assenza di reperti sospetti, studente menziona solo assenza di reperti sospetti senza specificare l'assolute assenza di masse."
+   },
+   {
+    "esito": "presente",
+    "frase": "BI-RADS 5: biopsia percutanea.",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "contraddetta",
+     "frase": "Composizione ACR D, mammella estremamente densa.",
+     "nota": "Docente descrive ACR B (fibroghiandolare), studente ACR D (estremamente densa).",
+     "errori": []
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "Massa irregolare spiculata di 2 cm nel quadrante supero-esterno della mammella destra.",
+     "nota": "Docente localizza la massa nel quadrante infero-interno (QII), studente ne descrive uno diverso (superiore-esterno).",
+     "errori": []
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "Mammella sinistra senza masse, calcificazioni sospette o distorsioni.",
+     "nota": "Docente specifica l'assenza di reperti sospetti, studente menziona solo assenza di reperti sospetti senza specificare l'assolute assenza di masse.",
+     "errori": []
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "BI-RADS 5: biopsia percutanea.",
+     "nota": "",
+     "errori": []
+    }
+   ],
+   "commento": "Lo studente ha contraddetto la classificazione della densità mammaria e ha localizzato erratamente la massa nella mammella destra (invece che nella sinistra, dove il docente la descrive, o viceversa a seconda dell'interpretazione della lateralità nel testo, ma qui il docente dice destra QII e studente dice destra superiore-esterno, quindi l'errore principale è la sede e la densità)."
+  },
+  "errori": [],
+  "punteggio": 40,
+  "commento": "Lo studente ha contraddetto la classificazione della densità mammaria e ha localizzato erratamente la massa nella mammella destra (invece che nella sinistra, dove il docente la descrive, o viceversa a seconda dell'interpretazione della lateralità nel testo, ma qui il docente dice destra QII e studente dice destra superiore-esterno, quindi l'errore principale è la sede e la densità)."
+ },
+ {
+  "i": 7,
+  "caso": "caso-tcia-003",
+  "tipo": "completo",
+  "sec": 37.13240000000596,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Massa solida di circa 7 cm al polo superiore e nella porzione media, lobulata, con impregnazione intensa ed eterogenea e aree centrali necrotiche.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "In basale circa 30 HU, oltre 150 HU dopo contrasto con wash-out in fase tardiva (130 HU).",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Vena renale destra e cava inferiore pervie, senza trombosi.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Non adenopatie retroperitoneali; rene sinistro regolare.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: carcinoma renale a cellule chiare, confinato al rene, senza estensione venosa né linfonodale.",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa solida di circa 7 cm al polo superiore e nella porzione media, lobulata, con impregnazione intensa ed eterogenea e aree centrali necrotiche.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "In basale circa 30 HU, oltre 150 HU dopo contrasto con wash-out in fase tardiva (130 HU).",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Vena renale destra e cava inferiore pervie, senza trombosi.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Non adenopatie retroperitoneali; rene sinistro regolare.",
+     "nota": ""
+    },
+    {
+     "n": 5,
+     "esito": "presente",
+     "frase": "Conclusione: carcinoma renale a cellule chiare, confinato al rene, senza estensione venosa né linfonodale.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto fedelmente tutti i reperti del referto del docente, inclusi le dimensioni, le caratteristiche di impregnazione, i valori di HU e le conclusioni diagnostiche, senza errori o omissioni significative."
+  },
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto fedelmente tutti i reperti del referto del docente, inclusi le dimensioni, le caratteristiche di impregnazione, i valori di HU e le conclusioni diagnostiche, senza errori o omissioni significative."
+ },
+ {
+  "i": 8,
+  "caso": "caso-tcia-003",
+  "tipo": "incompleto",
+  "sec": 34.775,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "assente",
+   "presente",
+   "assente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Massa solida di circa 7 cm del polo superiore del rene destro, con impregnazione eterogenea e necrosi centrale.",
+    "nota": ""
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Manca la descrizione della densità in fase pre, durante e tardiva e il lavaggio della lesione."
+   },
+   {
+    "esito": "presente",
+    "frase": "Vena renale e cava pervie.",
+    "nota": ""
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Manca l'esclusione dei linfonodi ingranditi e la conferma della norma del rene sinistro."
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: carcinoma renale.",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa solida di circa 7 cm del polo superiore del rene destro, con impregnazione eterogenea e necrosi centrale.",
+     "nota": "",
+     "errori": []
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Manca la descrizione della densità in fase pre, durante e tardiva e il lavaggio della lesione.",
+     "errori": []
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Vena renale e cava pervie.",
+     "nota": "",
+     "errori": []
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Manca l'esclusione dei linfonodi ingranditi e la conferma della norma del rene sinistro.",
+     "errori": []
+    },
+    {
+     "n": 5,
+     "esito": "presente",
+     "frase": "Conclusione: carcinoma renale.",
+     "nota": "",
+     "errori": []
+    }
+   ],
+   "commento": "Lo studente ha descritto accuratamente la massa, le caratteristiche di impregnazione e la diagnosi, tralasciando però i dettagli quantitativi delle fasi di contrasto e l'esame del rene sinistro."
+  },
+  "errori": [],
+  "punteggio": 67,
+  "commento": "Lo studente ha descritto accuratamente la massa, le caratteristiche di impregnazione e la diagnosi, tralasciando però i dettagli quantitativi delle fasi di contrasto e l'esame del rene sinistro."
+ },
+ {
+  "i": 9,
+  "caso": "caso-tcia-003",
+  "tipo": "sbagliato",
+  "sec": 32.54639999997616,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "contraddetta",
+   "parziale",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Massa solida di 7 cm del rene destro con necrosi centrale ed enhancement eterogeneo",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Densità basale di 30 HU, forte impregnazione e wash-out tardivo",
+    "nota": ""
+   },
+   {
+    "esito": "contraddetta",
+    "frase": "Trombosi neoplastica della vena renale estesa alla vena cava",
+    "nota": "Il docente nega la trombosi, lo studente la conferma."
+   },
+   {
+    "esito": "parziale",
+    "frase": "",
+    "nota": "Lo studente non menziona l'assenza di linfonodi ingranditi."
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: carcinoma renale a cellule chiare con estensione venosa",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa solida di 7 cm del rene destro con necrosi centrale ed enhancement eterogeneo",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Densità basale di 30 HU, forte impregnazione e wash-out tardivo",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "contraddetta",
+     "frase": "Trombosi neoplastica della vena renale estesa alla vena cava",
+     "nota": "Il docente nega la trombosi, lo studente la conferma."
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona l'assenza di linfonodi ingranditi."
+    },
+    {
+     "n": 5,
+     "esito": "presente",
+     "frase": "Conclusione: carcinoma renale a cellule chiare con estensione venosa",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto correttamente la massa renale e le caratteristiche di wash-out, ma ha erroneamente confermato la trombosi venosa e l'estensione venosa, mentre il docente le esclude esplicitamente."
+  },
+  "errori": [],
+  "punteggio": 75,
+  "commento": "Lo studente ha descritto correttamente la massa renale e le caratteristiche di wash-out, ma ha erroneamente confermato la trombosi venosa e l'estensione venosa, mentre il docente le esclude esplicitamente."
+ },
+ {
+  "i": 10,
+  "caso": "caso-tcia-006",
+  "tipo": "completo",
+  "sec": 28.60329999998212,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Numerose microcalcificazioni fini e pleomorfe, alcune lineari, raggruppate in un'area estesa di alcuni centimetri a distribuzione segmentaria",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Sede: metà inferiore in MLO, settore centrale ed esterno in CC",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: BI-RADS 5, indicata biopsia stereotassica vacuum-assisted",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Numerose microcalcificazioni fini e pleomorfe, alcune lineari, raggruppate in un'area estesa di alcuni centimetri a distribuzione segmentaria",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Sede: metà inferiore in MLO, settore centrale ed esterno in CC",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Conclusione: BI-RADS 5, indicata biopsia stereotassica vacuum-assisted",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto con precisione tutti i reperti, la sede e la conclusione del referto del docente, utilizzando terminologia tecnica corretta e sinonimi appropriati."
+  },
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto con precisione tutti i reperti, la sede e la conclusione del referto del docente, utilizzando terminologia tecnica corretta e sinonimi appropriati."
+ },
+ {
+  "i": 11,
+  "caso": "caso-tcia-006",
+  "tipo": "incompleto",
+  "sec": 25.25879999998212,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "assente",
+   "contraddetta"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Microcalcificazioni fini e pleomorfe a distribuzione segmentaria",
+    "nota": ""
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Manca la localizzazione anatomico-proiettuale (metà inferiore MLO, parte centrale ed esterna CC)."
+   },
+   {
+    "esito": "contraddetta",
+    "frase": "Conclusione: BI-RADS 2, ritorno allo screening.",
+    "nota": "Il referto docente indica BI-RADS 5 (sospetto maligno) e suggerisce biopsia, non il ritorno allo screening."
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Microcalcificazioni fini e pleomorfe a distribuzione segmentaria",
+     "nota": "",
+     "errori": []
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Manca la localizzazione anatomico-proiettuale (metà inferiore MLO, parte centrale ed esterna CC).",
+     "errori": []
+    },
+    {
+     "n": 3,
+     "esito": "contraddetta",
+     "frase": "Conclusione: BI-RADS 2, ritorno allo screening.",
+     "nota": "Il referto docente indica BI-RADS 5 (sospetto maligno) e suggerisce biopsia, non il ritorno allo screening.",
+     "errori": []
+    }
+   ],
+   "commento": "Lo studente ha descritto correttamente i reperti morfologici ma ha negato la sospetta natura maligna (BI-RADS 5) e ha omesso la sede anatomico-proiettuale precisa."
+  },
+  "errori": [],
+  "punteggio": 25,
+  "commento": "Lo studente ha descritto correttamente i reperti morfologici ma ha negato la sospetta natura maligna (BI-RADS 5) e ha omesso la sede anatomico-proiettuale precisa."
+ },
+ {
+  "i": 12,
+  "caso": "caso-tcia-006",
+  "tipo": "sbagliato",
+  "sec": 31.60090000000596,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "parziale",
+   "contraddetta"
+  ],
+  "dettagli": [
+   {
+    "esito": "contraddetta",
+    "frase": "Calcificazioni grossolane a popcorn in un nodulo circoscritto",
+    "nota": "Descrive calcificazioni benigni a popcorn, mentre il docente segnala microcalcificazioni fini e pleomorfe sospette (BI-RADS 5)."
+   },
+   {
+    "esito": "parziale",
+    "frase": "",
+    "nota": "Lo studente non menziona la distribuzione segmentaria o i dettagli spaziali (metà inferiore, centro-esterne) descritti dal docente."
+   },
+   {
+    "esito": "contraddetta",
+    "frase": "Fibroadenoma involuto, BI-RADS 2",
+    "nota": "Lo studente conclude con un reperto benigno (BI-RADS 2), mentre il docente segnala microcalcificazioni sospette (BI-RADS 5) e raccomanda biopsia."
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "contraddetta",
+     "frase": "Calcificazioni grossolane a popcorn in un nodulo circoscritto",
+     "nota": "Descrive calcificazioni benigni a popcorn, mentre il docente segnala microcalcificazioni fini e pleomorfe sospette (BI-RADS 5)."
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona la distribuzione segmentaria o i dettagli spaziali (metà inferiore, centro-esterne) descritti dal docente."
+    },
+    {
+     "n": 3,
+     "esito": "contraddetta",
+     "frase": "Fibroadenoma involuto, BI-RADS 2",
+     "nota": "Lo studente conclude con un reperto benigno (BI-RADS 2), mentre il docente segnala microcalcificazioni sospette (BI-RADS 5) e raccomanda biopsia."
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente nega completamente la natura maligna e le caratteristiche specifiche delle microcalcificazioni sospette, descrivendo invece un fibroadenoma benigno, con esito clinicamente errato e grave."
+  },
+  "errori": [],
+  "punteggio": 13,
+  "commento": "Lo studente nega completamente la natura maligna e le caratteristiche specifiche delle microcalcificazioni sospette, descrivendo invece un fibroadenoma benigno, con esito clinicamente errato e grave."
+ },
+ {
+  "i": 13,
+  "caso": "caso-tcia-012",
+  "tipo": "completo",
+  "sec": 220.20990000000597,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Massa centrale del lobo inferiore sinistro, ilare e paravertebrale, a margini irregolari, con SUVmax 11",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Linfonodi ilari sinistri ipermetabolici",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Multipli focolai ipermetabolici epatici e un accumulo al surrene sinistro (SUVmax 17), da metastasi",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: neoplasia polmonare sinistra in stadio IV per metastasi epatiche e surrenalica; tipizzazione istologica e terapia sistemica",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa centrale del lobo inferiore sinistro, ilare e paravertebrale, a margini irregolari, con SUVmax 11",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Linfonodi ilari sinistri ipermetabolici",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Multipli focolai ipermetabolici epatici e un accumulo al surrene sinistro (SUVmax 17), da metastasi",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: neoplasia polmonare sinistra in stadio IV per metastasi epatiche e surrenalica; tipizzazione istologica e terapia sistemica",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto correttamente tutti i reperti e le conclusioni del referto, mantenendo coerenti sede, caratteristiche e interpretazione diagnostica."
+  },
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto correttamente tutti i reperti e le conclusioni del referto, mantenendo coerenti sede, caratteristiche e interpretazione diagnostica."
+ },
+ {
+  "i": 14,
+  "caso": "caso-tcia-012",
+  "tipo": "incompleto",
+  "sec": 224.68320000001788,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "parziale",
+   "contraddetta",
+   "contraddetta"
+  ],
+  "dettagli": [
+   {
+    "esito": "contraddetta",
+    "frase": "Massa ipermetabolica del lobo inferiore sinistro (SUVmax 11)",
+    "nota": "Lo studente nega l'ipermetabolismo e la sede centrale/paravertebrale, definendo solo la massa come tale, e nega le metastasi epatiche e linfonodali."
+   },
+   {
+    "esito": "parziale",
+    "frase": "",
+    "nota": "Lo studente non menziona i linfonodi ilari ipermetabolici."
+   },
+   {
+    "esito": "contraddetta",
+    "frase": "Gli accumuli epatici sono fisiologici",
+    "nota": "Lo studente nega le metastasi epatiche, definendo gli accumuli fisiologici, mentre il docente li descrive come metastasi."
+   },
+   {
+    "esito": "contraddetta",
+    "frase": "Conclusione: malattia limitata al torace, paziente candidato a lobectomia",
+    "nota": "Lo studente nega lo stadio IV e le metastasi a distanza, proponendo una terapia chirurgica invece che sistemica."
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "contraddetta",
+     "frase": "Massa ipermetabolica del lobo inferiore sinistro (SUVmax 11)",
+     "nota": "Lo studente nega l'ipermetabolismo e la sede centrale/paravertebrale, definendo solo la massa come tale, e nega le metastasi epatiche e linfonodali."
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona i linfonodi ilari ipermetabolici."
+    },
+    {
+     "n": 3,
+     "esito": "contraddetta",
+     "frase": "Gli accumuli epatici sono fisiologici",
+     "nota": "Lo studente nega le metastasi epatiche, definendo gli accumuli fisiologici, mentre il docente li descrive come metastasi."
+    },
+    {
+     "n": 4,
+     "esito": "contraddetta",
+     "frase": "Conclusione: malattia limitata al torace, paziente candidato a lobectomia",
+     "nota": "Lo studente nega lo stadio IV e le metastasi a distanza, proponendo una terapia chirurgica invece che sistemica."
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente nega sistematicamente le metastasi a distanza e l'ipermetabolismo dei reperti, proponendo erroneamente una diagnosi limitata al torace e una terapia chirurgica, ignorando le evidenze di malattia avanzata."
+  },
+  "errori": [],
+  "punteggio": 10,
+  "commento": "Lo studente nega sistematicamente le metastasi a distanza e l'ipermetabolismo dei reperti, proponendo erroneamente una diagnosi limitata al torace e una terapia chirurgica, ignorando le evidenze di malattia avanzata."
+ },
+ {
+  "i": 15,
+  "caso": "caso-tcia-012",
+  "tipo": "sbagliato",
+  "sec": 224.24490000000597,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Massa del lobo inferiore sinistro ipermetabolica (SUVmax 11)",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "con linfonodi ilari sinistri captanti",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Metastasi epatiche multiple e surrenalica sinistra",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Stadio IV: istologia e terapia sistemica",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa del lobo inferiore sinistro ipermetabolica (SUVmax 11)",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "con linfonodi ilari sinistri captanti",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Metastasi epatiche multiple e surrenalica sinistra",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Stadio IV: istologia e terapia sistemica",
+     "nota": ""
+    }
+   ],
+   "errori": [
+    "Versamento pleurico massivo sinistro",
+    "Neoplasia polmonare con malattia limitata al torace, senza metastasi a distanza (gli accumuli epatici sono fisiologici): paziente candidato a lobectomia con linfadenectomia ilo-mediastinica",
+    "Quadro infiammatorio-infettivo con captazione aspecifica nel polmone, nei linfonodi e nel fegato: terapia antibiotica e PET-TC di controllo a 2 mesi"
+   ],
+   "commento": "Lo studente ha correttamente identificato la neoplasia polmonare, le metastasi a distanza e lo stadio IV, ma ha erroneamente descritto un versamento pleurico non presente nel referto del docente e ha negato le metastasi epatiche e surrenaliche."
+  },
+  "errori": [
+   "Versamento pleurico massivo sinistro"
+  ],
+  "punteggio": 90,
+  "commento": "Lo studente ha correttamente identificato la neoplasia polmonare, le metastasi a distanza e lo stadio IV, ma ha erroneamente descritto un versamento pleurico non presente nel referto del docente e ha negato le metastasi epatiche e surrenaliche."
+ },
+ {
+  "i": 16,
+  "caso": "caso-tcia-015",
+  "tipo": "completo",
+  "sec": 189.9765,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Voluminosa lesione a contenuto prevalentemente adiposo nella loggia anteriore della coscia destra, nel quadricipite, lunga oltre 20 cm, iperintensa in T1 e soppressa con la saturazione del grasso.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Distalmente setti spessi e irregolari e noduli non adiposi, iperintensi in T2 con saturazione del grasso.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: tumore lipomatoso atipico / liposarcoma ben differenziato; invio a un centro sarcomi e biopsia delle componenti non adipose.",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Voluminosa lesione a contenuto prevalentemente adiposo nella loggia anteriore della coscia destra, nel quadricipite, lunga oltre 20 cm, iperintensa in T1 e soppressa con la saturazione del grasso.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Distalmente setti spessi e irregolari e noduli non adiposi, iperintensi in T2 con saturazione del grasso.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Conclusione: tumore lipomatoso atipico / liposarcoma ben differenziato; invio a un centro sarcomi e biopsia delle componenti non adipose.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto con precisione tutte le caratteristiche morfologiche e le conclusioni diagnostiche del referto del docente, senza errori o omissioni significative."
+  },
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto con precisione tutte le caratteristiche morfologiche e le conclusioni diagnostiche del referto del docente, senza errori o omissioni significative."
+ },
+ {
+  "i": 17,
+  "caso": "caso-tcia-015",
+  "tipo": "incompleto",
+  "sec": 116.86069999998809,
+  "errore": "",
+  "esiti": [
+   "assente",
+   "assente",
+   "assente"
+  ],
+  "dettagli": [
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente nega la natura atipica e i caratteri specifici (setti spessi, noduli) della massa, descrivendola come semplice lipoma benigno."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente ignora completamente la presenza di setti spessi, noduli non adiposi e le caratteristiche di segnale anomalo descritte dal docente."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente suggerisce un intervento chirurgico semplice senza biopsia, mentre il docente prescrive invio a centro di riferimento e biopsia mirata per sospetto"
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente nega la natura atipica e i caratteri specifici (setti spessi, noduli) della massa, descrivendola come semplice lipoma benigno."
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente ignora completamente la presenza di setti spessi, noduli non adiposi e le caratteristiche di segnale anomalo descritte dal docente."
+    },
+    {
+     "n": 3,
+     "esito": "contraddetta",
+     "frase": "",
+     "nota": "Lo studente suggerisce un intervento chirurgico semplice senza biopsia, mentre il docente prescrive invio a centro di riferimento e biopsia mirata per sospetto di sarcoma."
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha negato i reperti chiave (caratteristiche atipiche e nodulari) e ha contraddetto il piano diagnostico-terapeutico (biopsia vs asportazione semplice), sottovalutando il sospetto di liposarcoma."
+  },
+  "errori": [],
+  "punteggio": 0,
+  "commento": "Lo studente ha negato i reperti chiave (caratteristiche atipiche e nodulari) e ha contraddetto il piano diagnostico-terapeutico (biopsia vs asportazione semplice), sottovalutando il sospetto di liposarcoma."
+ },
+ {
+  "i": 18,
+  "caso": "caso-tcia-015",
+  "tipo": "sbagliato",
+  "sec": 30.88819999998808,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "assente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Massa adiposa di oltre 20 cm nel quadricipite della coscia sinistra. Setti spessi e componenti nodulari non adipose nella parte distale.",
+    "nota": ""
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non descrive i dettagli di sequenze T1/T2 o la natura del contenuto adiposo."
+   },
+   {
+    "esito": "presente",
+    "frase": "Sospetto liposarcoma ben differenziato: biopsia in un centro di riferimento per sarcomi.",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa adiposa di oltre 20 cm nel quadricipite della coscia sinistra. Setti spessi e componenti nodulari non adipose nella parte distale.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non descrive i dettagli di sequenze T1/T2 o la natura del contenuto adiposo."
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Sospetto liposarcoma ben differenziato: biopsia in un centro di riferimento per sarcomi.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto correttamente la massa, le dimensioni e il sospetto diagnostico, ma ha errato nel lato (sinistro invece di destro) e ha omesso i dettagli di sequenze e caratteristiche specifiche."
+  },
+  "errori": [],
+  "punteggio": 75,
+  "commento": "Lo studente ha descritto correttamente la massa, le dimensioni e il sospetto diagnostico, ma ha errato nel lato (sinistro invece di destro) e ha omesso i dettagli di sequenze e caratteristiche specifiche."
+ },
+ {
+  "i": 19,
+  "caso": "caso-tcia-018",
+  "tipo": "completo",
+  "sec": 31.88880000001192,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Voluminosa massa della cervice di circa 8 cm, a segnale intermedio in T2, che sostituisce la cervice ed espande il segmento uterino inferiore. Margini irregolari con spiculature nel grasso parametriale sinistro, da invasione parametriale.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Margini irregolari con spiculature nel grasso parametriale sinistro, da invasione parametriale.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Piani adiposi con vescica e retto conservati.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: carcinoma della cervice localmente avanzato FIGO IIB, indicazione a chemioradioterapia concomitante.",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Voluminosa massa della cervice di circa 8 cm, a segnale intermedio in T2, che sostituisce la cervice ed espande il segmento uterino inferiore. Margini irregolari con spiculature nel grasso parametriale sinistro, da invasione parametriale.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Margini irregolari con spiculature nel grasso parametriale sinistro, da invasione parametriale.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Piani adiposi con vescica e retto conservati.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: carcinoma della cervice localmente avanzato FIGO IIB, indicazione a chemioradioterapia concomitante.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto correttamente tutti i reperti principali, le dimensioni, le caratteristiche di segnale e le conclusioni terapeutiche, mantenendo alta la precisione clinica."
+  },
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto correttamente tutti i reperti principali, le dimensioni, le caratteristiche di segnale e le conclusioni terapeutiche, mantenendo alta la precisione clinica."
+ },
+ {
+  "i": 20,
+  "caso": "caso-tcia-018",
+  "tipo": "incompleto",
+  "sec": 33.79540000000596,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "assente",
+   "assente",
+   "contraddetta"
+  ],
+  "dettagli": [
+   {
+    "esito": "contraddetta",
+    "frase": "Massa cervicale di circa 8 cm a segnale intermedio in T2. Parametri liberi, anello stromale integro. Conclusione: FIGO IB, isterectomia radicale.",
+    "nota": "Lo studente nega l'invasione parametriale e conclude con FIGO IB invece di IIB, contraddicendo il referto del docente."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non menziona le spiculature nel grasso parametriale sinistro."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non menziona la conservazione dei piani adiposi, della vescica e del retto."
+   },
+   {
+    "esito": "contraddetta",
+    "frase": "Conclusione: FIGO IB, isterectomia radicale.",
+    "nota": "Lo studente nega l'invasione parametriale (FIGO IIB) e suggerisce una terapia diversa (isterectomia) rispetto al docente."
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "contraddetta",
+     "frase": "Massa cervicale di circa 8 cm a segnale intermedio in T2. Parametri liberi, anello stromale integro. Conclusione: FIGO IB, isterectomia radicale.",
+     "nota": "Lo studente nega l'invasione parametriale e conclude con FIGO IB invece di IIB, contraddicendo il referto del docente."
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona le spiculature nel grasso parametriale sinistro."
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona la conservazione dei piani adiposi, della vescica e del retto."
+    },
+    {
+     "n": 4,
+     "esito": "contraddetta",
+     "frase": "Conclusione: FIGO IB, isterectomia radicale.",
+     "nota": "Lo studente nega l'invasione parametriale (FIGO IIB) e suggerisce una terapia diversa (isterectomia) rispetto al docente."
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente nega l'invasione parametriale e conclude con FIGO IB, contraddicendo esplicitamente il referto del docente che descrive un carcinoma localmente avanzato (FIGO IIB) con invasione parametriale."
+  },
+  "errori": [],
+  "punteggio": 0,
+  "commento": "Lo studente nega l'invasione parametriale e conclude con FIGO IB, contraddicendo esplicitamente il referto del docente che descrive un carcinoma localmente avanzato (FIGO IIB) con invasione parametriale."
+ },
+ {
+  "i": 21,
+  "caso": "caso-tcia-018",
+  "tipo": "sbagliato",
+  "sec": 31.15030000001192,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "contraddetta",
+   "assente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Massa cervicale di 8 cm... con invasione del parametrio sinistro",
+    "nota": ""
+   },
+   {
+    "esito": "contraddetta",
+    "frase": "Infiltrazione della mucosa vescicale con tessuto che protrude nel lume",
+    "nota": "Il docente descrive pareti regolari e ipointense, senza infiltrazione; lo studente nega la conservazione dei piani adiposi e descrive un'infiltrazione non prese"
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non menziona la conservazione dei piani adiposi, della vescica e del retto, né descrive la regolarità delle pareti."
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: FIGO IIB, chemioradioterapia",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Massa cervicale di 8 cm... con invasione del parametrio sinistro",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "contraddetta",
+     "frase": "Infiltrazione della mucosa vescicale con tessuto che protrude nel lume",
+     "nota": "Il docente descrive pareti regolari e ipointense, senza infiltrazione; lo studente nega la conservazione dei piani adiposi e descrive un'infiltrazione non presente."
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona la conservazione dei piani adiposi, della vescica e del retto, né descrive la regolarità delle pareti."
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: FIGO IIB, chemioradioterapia",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha correttamente identificato la massa e l'invasione parametrica, ma ha erroneamente descritto un'infiltrazione vescicale non presente e ha omesso la conservazione dei piani adiposi e del retto."
+  },
+  "errori": [],
+  "punteggio": 60,
+  "commento": "Lo studente ha correttamente identificato la massa e l'invasione parametrica, ma ha erroneamente descritto un'infiltrazione vescicale non presente e ha omesso la conservazione dei piani adiposi e del retto."
+ },
+ {
+  "i": 22,
+  "caso": "caso-tcia-044",
+  "tipo": "completo",
+  "sec": 29.145299999982118,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Nodulo di circa 2 cm, quasi isoecogeno in B-mode, adiacente al ramo portale destro.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "In fase arteriosa iperenhancement diffuso, non ad anello, con un vaso afferente.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Wash-out tardivo, moderato a 2:52 e marcato a 4:08.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: CEUS LR-5, epatocarcinoma; discussione multidisciplinare.",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Nodulo di circa 2 cm, quasi isoecogeno in B-mode, adiacente al ramo portale destro.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "In fase arteriosa iperenhancement diffuso, non ad anello, con un vaso afferente.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Wash-out tardivo, moderato a 2:52 e marcato a 4:08.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: CEUS LR-5, epatocarcinoma; discussione multidisciplinare.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto correttamente tutti i reperti chiave (morfologia, dinamica arteriosa, wash-out e diagnosi) con terminologia equivalente, senza errori significativi."
+  },
+  "errori": [],
+  "punteggio": 100,
+  "commento": "Lo studente ha descritto correttamente tutti i reperti chiave (morfologia, dinamica arteriosa, wash-out e diagnosi) con terminologia equivalente, senza errori significativi."
+ },
+ {
+  "i": 23,
+  "caso": "caso-tcia-044",
+  "tipo": "incompleto",
+  "sec": 38.279400000005964,
+  "errore": "",
+  "esiti": [
+   "assente",
+   "assente",
+   "assente",
+   "assente"
+  ],
+  "dettagli": [
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente descrive il nodulo come isoecogeno e ben visibile in B-mode, mentre il docente lo definisce quasi isoecogeno e poco riconoscibile. Mancano i calibri"
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente parla di enhancement periferico ad anello, mentre il docente descrive un impregnamento diffuso e non a orletto. Mancano i dettagli sulla fase arteri"
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non menziona affatto il wash-out tardivo, elemento chiave del referto del docente. Mancano i tempi delle fasi tardive e il confronto con il parenchi"
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente conclude con LR-M e biopsia, mentre il docente conclude per CEUS LR-5 (epatocarcinoma) e discussione multidisciplinare. L'esito diagnostico è oppost"
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente descrive il nodulo come isoecogeno e ben visibile in B-mode, mentre il docente lo definisce quasi isoecogeno e poco riconoscibile. Mancano i calibri dell'operatore e la descrizione della sede precisa."
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente parla di enhancement periferico ad anello, mentre il docente descrive un impregnamento diffuso e non a orletto. Mancano i dettagli sulla fase arteriosa e la natura dell'impregnamento."
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona affatto il wash-out tardivo, elemento chiave del referto del docente. Mancano i tempi delle fasi tardive e il confronto con il parenchima."
+    },
+    {
+     "n": 4,
+     "esito": "contraddetta",
+     "frase": "",
+     "nota": "Lo studente conclude con LR-M e biopsia, mentre il docente conclude per CEUS LR-5 (epatocarcinoma) e discussione multidisciplinare. L'esito diagnostico è opposto."
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha negato le caratteristiche fondamentali del reperto (sede, ecogenia, pattern vascolare) e ha fornito una conclusione errata (LR-M invece di LR-5), ignorando i dati quantitativi e temporali essenziali."
+  },
+  "errori": [],
+  "punteggio": 0,
+  "commento": "Lo studente ha negato le caratteristiche fondamentali del reperto (sede, ecogenia, pattern vascolare) e ha fornito una conclusione errata (LR-M invece di LR-5), ignorando i dati quantitativi e temporali essenziali."
+ },
+ {
+  "i": 24,
+  "caso": "caso-tcia-044",
+  "tipo": "sbagliato",
+  "sec": 35.88920000001788,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "presente",
+   "presente",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "contraddetta",
+    "frase": "Nodulo nettamente ipoecogeno con alone periferico, di 2 cm, presso il ramo portale destro.",
+    "nota": "Lo studente nega l'isoecogenia e la scarsa riconoscibilità in B-mode, descrivendo invece un nodulo ben visibile con alone periferico, in contrasto con il refert"
+   },
+   {
+    "esito": "presente",
+    "frase": "Iperenhancement arterioso non a orletto e wash-out tardivo moderato.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Iperenhancement arterioso non a orletto e wash-out tardivo moderato.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "CEUS LR-5, epatocarcinoma.",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "contraddetta",
+     "frase": "Nodulo nettamente ipoecogeno con alone periferico, di 2 cm, presso il ramo portale destro.",
+     "nota": "Lo studente nega l'isoecogenia e la scarsa riconoscibilità in B-mode, descrivendo invece un nodulo ben visibile con alone periferico, in contrasto con il referto del docente."
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Iperenhancement arterioso non a orletto e wash-out tardivo moderato.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Iperenhancement arterioso non a orletto e wash-out tardivo moderato.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "CEUS LR-5, epatocarcinoma.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha correttamente identificato le caratteristiche di enhancement e wash-out, ma ha contraddetto la descrizione della ecogenia in B-mode e la riconoscibilità del reperto, descrivendo un nodulo ben visibile e ipoecogeno invece che quasi isoecogeno e poco riconoscibile."
+  },
+  "errori": [],
+  "punteggio": 80,
+  "commento": "Lo studente ha correttamente identificato le caratteristiche di enhancement e wash-out, ma ha contraddetto la descrizione della ecogenia in B-mode e la riconoscibilità del reperto, descrivendo un nodulo ben visibile e ipoecogeno invece che quasi isoecogeno e poco riconoscibile."
+ },
+ {
+  "i": 25,
+  "caso": "caso-tcia-072",
+  "tipo": "completo",
+  "sec": 35.25509999999404,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "assente",
+   "presente",
+   "assente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Ai giorni 2 e 7 comparsa e poi aumento di opacità a vetro smerigliato e consolidazioni a chiazze, bilaterali, a prevalenza periferica e dei campi medi e inferiori",
+    "nota": ""
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "non trovata nel referto"
+   },
+   {
+    "esito": "presente",
+    "frase": "",
+    "nota": ""
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "non trovata nel referto"
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Ai giorni 2 e 7 comparsa e poi aumento di opacità a vetro smerigliato e consolidazioni a chiazze, bilaterali, a prevalenza periferica e dei campi medi e inferiori",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Nessun versamento pleurico significativo e nessun pneumotorace",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Un primo radiogramma normale non esclude la polmonite COVID-19: le opacità compaiono di solito dopo alcuni giorni dai sintomi",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Polmonite virale bilaterale, quadro tipico di COVID-19, in peggioramento al giorno 7: correlare con saturazione e clinica",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto fedelmente tutti i reperti e le conclusioni del referto del docente, mantenendo la stessa terminologia e sequenza temporale."
+  },
+  "errori": [],
+  "punteggio": 60,
+  "commento": "Lo studente ha descritto fedelmente tutti i reperti e le conclusioni del referto del docente, mantenendo la stessa terminologia e sequenza temporale."
+ },
+ {
+  "i": 26,
+  "caso": "caso-tcia-072",
+  "tipo": "incompleto",
+  "sec": 34.997200000017884,
+  "errore": "",
+  "esiti": [
+   "assente",
+   "presente",
+   "assente",
+   "assente"
+  ],
+  "dettagli": [
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente nega l'evoluzione descrittiva (vetro smerigliato, consolidazioni) e la progressione temporale."
+   },
+   {
+    "esito": "presente",
+    "frase": "Non versamento pleurico né pneumotorace.",
+    "nota": ""
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non menziona il contesto temporale, la natura virale o il peggioramento clinico."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non conclude con la diagnosi di polmonite virale o il consiglio di correlare con la clinica."
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "Esame normale in tutti i controlli: nessun addensamento.",
+     "nota": "Lo studente nega l'evoluzione descrittiva (vetro smerigliato, consolidazioni) e la progressione temporale."
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Non versamento pleurico né pneumotorace.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona il contesto temporale, la natura virale o il peggioramento clinico."
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non conclude con la diagnosi di polmonite virale o il consiglio di correlare con la clinica."
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha correttamente escluso versamento e pneumotorace, ma ha negato erroneamente l'evoluzione patologica e la diagnosi di polmonite virale, limitandosi a un esame statico e 'normale'."
+  },
+  "errori": [],
+  "punteggio": 20,
+  "commento": "Lo studente ha correttamente escluso versamento e pneumotorace, ma ha negato erroneamente l'evoluzione patologica e la diagnosi di polmonite virale, limitandosi a un esame statico e 'normale'."
+ },
+ {
+  "i": 27,
+  "caso": "caso-tcia-072",
+  "tipo": "sbagliato",
+  "sec": 32.2015,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "contraddetta",
+   "presente",
+   "assente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Ai giorni 2 e 7 opacità a vetro smerigliato e consolidazioni periferiche bilaterali, in aumento.",
+    "nota": ""
+   },
+   {
+    "esito": "contraddetta",
+    "frase": "Versamento pleurico bilaterale abbondante.",
+    "nota": "Il docente nega versamenti significativi, lo studente afferma abbondante."
+   },
+   {
+    "esito": "presente",
+    "frase": "Polmonite COVID-19 in peggioramento.",
+    "nota": ""
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non menziona la correlazione con saturazione e clinica."
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Ai giorni 2 e 7 opacità a vetro smerigliato e consolidazioni periferiche bilaterali, in aumento.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "contraddetta",
+     "frase": "Versamento pleurico bilaterale abbondante.",
+     "nota": "Il docente nega versamenti significativi, lo studente afferma abbondante."
+    },
+    {
+     "n": 3,
+     "esito": "presente",
+     "frase": "Polmonite COVID-19 in peggioramento.",
+     "nota": ""
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona la correlazione con saturazione e clinica."
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto correttamente le opacità e il quadro clinico, ma ha erroneamente confermato un versamento pleurico che il docente esplicitamente nega."
+  },
+  "errori": [],
+  "punteggio": 60,
+  "commento": "Lo studente ha descritto correttamente le opacità e il quadro clinico, ma ha erroneamente confermato un versamento pleurico che il docente esplicitamente nega."
+ },
+ {
+  "i": 28,
+  "caso": "caso-tcia-073",
+  "tipo": "completo",
+  "sec": 30.79940000000596,
+  "errore": "",
+  "esiti": [
+   "presente",
+   "presente",
+   "parziale",
+   "presente"
+  ],
+  "dettagli": [
+   {
+    "esito": "presente",
+    "frase": "Al giorno 8 pneumotorace destro apicale e laterale: linea pleurica viscerale con ipertrasparenza priva di trama vascolare.",
+    "nota": ""
+   },
+   {
+    "esito": "presente",
+    "frase": "Opacità bilaterali a chiazze invariate rispetto al giorno 6 e stabili al giorno 9.",
+    "nota": ""
+   },
+   {
+    "esito": "parziale",
+    "frase": "",
+    "nota": "Lo studente non menziona esplicitamente la stabilità delle opacità al giorno 9, sebbene le includa nel giorno 6."
+   },
+   {
+    "esito": "presente",
+    "frase": "Conclusione: pneumotorace destro in ARDS, comunicato subito al rianimatore per il drenaggio.",
+    "nota": ""
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "presente",
+     "frase": "Al giorno 8 pneumotorace destro apicale e laterale: linea pleurica viscerale con ipertrasparenza priva di trama vascolare.",
+     "nota": ""
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Opacità bilaterali a chiazze invariate rispetto al giorno 6 e stabili al giorno 9.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona esplicitamente la stabilità delle opacità al giorno 9, sebbene le includa nel giorno 6."
+    },
+    {
+     "n": 4,
+     "esito": "presente",
+     "frase": "Conclusione: pneumotorace destro in ARDS, comunicato subito al rianimatore per il drenaggio.",
+     "nota": ""
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto correttamente i reperti principali e le conclusioni, tranne che per la stabilità temporale al giorno 9."
+  },
+  "errori": [],
+  "punteggio": 90,
+  "commento": "Lo studente ha descritto correttamente i reperti principali e le conclusioni, tranne che per la stabilità temporale al giorno 9."
+ },
+ {
+  "i": 29,
+  "caso": "caso-tcia-073",
+  "tipo": "incompleto",
+  "sec": 28.64290000000596,
+  "errore": "",
+  "esiti": [
+   "assente",
+   "presente",
+   "parziale",
+   "assente"
+  ],
+  "dettagli": [
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non menziona il pneumotorace destro, il reperto principale del docente."
+   },
+   {
+    "esito": "presente",
+    "frase": "Opacità polmonari bilaterali diffuse invariate rispetto al giorno 6 e stabili al giorno 9.",
+    "nota": ""
+   },
+   {
+    "esito": "parziale",
+    "frase": "",
+    "nota": "Lo studente non menziona la stabilità delle opacità al giorno 9 come voce separata, sebbene lo includa nella frase 2."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non menziona la conclusione clinica (ARDS, esito critico, comunicazione al rianimatore)."
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona il pneumotorace destro, il reperto principale del docente."
+    },
+    {
+     "n": 2,
+     "esito": "presente",
+     "frase": "Opacità polmonari bilaterali diffuse invariate rispetto al giorno 6 e stabili al giorno 9.",
+     "nota": ""
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona la stabilità delle opacità al giorno 9 come voce separata, sebbene lo includa nella frase 2."
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona la conclusione clinica (ARDS, esito critico, comunicazione al rianimatore)."
+    }
+   ],
+   "errori": [],
+   "commento": "Lo studente ha descritto correttamente le opacità polmonari ma ha completamente omesso il pneumotorace destro, il reperto più grave e principale del referto docente."
+  },
+  "errori": [],
+  "punteggio": 30,
+  "commento": "Lo studente ha descritto correttamente le opacità polmonari ma ha completamente omesso il pneumotorace destro, il reperto più grave e principale del referto docente."
+ },
+ {
+  "i": 30,
+  "caso": "caso-tcia-073",
+  "tipo": "sbagliato",
+  "sec": 39.94380000001192,
+  "errore": "",
+  "esiti": [
+   "contraddetta",
+   "parziale",
+   "parziale",
+   "assente"
+  ],
+  "dettagli": [
+   {
+    "esito": "contraddetta",
+    "frase": "Pneumotorace sinistro apicale al giorno 8.",
+    "nota": "Lo studente nega il reperto destro e ne inventa uno sinistro, contrapponendo il referto del docente."
+   },
+   {
+    "esito": "parziale",
+    "frase": "",
+    "nota": "Lo studente non descrive le opacità polmonari bilaterali diffuse a chiazze, limitandosi a menzionarle genericamente senza dettagli specifici come nel referto de"
+   },
+   {
+    "esito": "parziale",
+    "frase": "",
+    "nota": "Lo studente non menziona la stabilità delle opacità al giorno 9, limitandosi a citare il giorno 6 e 8 senza specificare l'evoluzione temporale completa."
+   },
+   {
+    "esito": "assente",
+    "frase": "",
+    "nota": "Lo studente non include le conclusioni cliniche relative all'ARDS, alla comunicazione al rianimatore e alla gestione del drenaggio, limitandosi a una frase gene"
+   }
+  ],
+  "grezzo": {
+   "voci": [
+    {
+     "n": 1,
+     "esito": "contraddetta",
+     "frase": "Pneumotorace sinistro apicale al giorno 8.",
+     "nota": "Lo studente nega il reperto destro e ne inventa uno sinistro, contrapponendo il referto del docente.",
+     "errori": []
+    },
+    {
+     "n": 2,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non descrive le opacità polmonari bilaterali diffuse a chiazze, limitandosi a menzionarle genericamente senza dettagli specifici come nel referto del docente.",
+     "errori": []
+    },
+    {
+     "n": 3,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non menziona la stabilità delle opacità al giorno 9, limitandosi a citare il giorno 6 e 8 senza specificare l'evoluzione temporale completa.",
+     "errori": []
+    },
+    {
+     "n": 4,
+     "esito": "assente",
+     "frase": "",
+     "nota": "Lo studente non include le conclusioni cliniche relative all'ARDS, alla comunicazione al rianimatore e alla gestione del drenaggio, limitandosi a una frase generica.",
+     "errori": []
+    }
+   ],
+   "commento": "Lo studente ha commesso un errore grave di localizzazione (sinistro invece di destro) per il reperto principale, negando implicitamente il reperto destro. Mancano dettagli specifici sulle opacità polmonari e le conclusioni cliniche, fornendo solo una frase generica che non copre l'intero referto."
+  },
+  "errori": [],
+  "punteggio": 20,
+  "commento": "Lo studente ha commesso un errore grave di localizzazione (sinistro invece di destro) per il reperto principale, negando implicitamente il reperto destro. Mancano dettagli specifici sulle opacità polmonari e le conclusioni cliniche, fornendo solo una frase generica che non copre l'intero referto."
+ }
+]

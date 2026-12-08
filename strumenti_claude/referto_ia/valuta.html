@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Prova della correzione del referto</title>
+<pre id="log">avvio…</pre>
+<script type="module">
+// Prova dei modelli per la correzione del referto voce per voce, con lo stesso codice della piattaforma
+// (refertolocale.js: prompt, schema JSON, regole di ripulitura). ?modello=<id WebLLM>
+import * as RL from '/refertolocale.js';
+const log = (s) => { document.getElementById('log').textContent += '\n' + s; };
+const q = new URLSearchParams(location.search); RL.usaModello(q.get('modello'));
+const prove = (await (await fetch('/prove/prove.json')).json()).prove, casi = await (await fetch('/prove/voci.json')).json();
+window.risultati = []; window.fine = false;
+try {
+  const da = Number(q.get('da') || 0);
+  for (const [i, p] of prove.entries()) {
+    if (i < da || (q.has('solo') && i !== Number(q.get('solo')))) continue;
+    const c = casi.find((x) => x.id === p.caso), t0 = performance.now();
+    let r, errore = '';
+    try { r = await RL.confrontaVoci(c.voci, c.sbagliate, p.testo, (f, m) => { if (f < 1 && i === 0) document.title = `${Math.round(f * 100)}% ${m.slice(0, 40)}`; }, c.titolo); }
+    catch (e) { errore = String(e?.message || e); }
+    const sec = (performance.now() - t0) / 1000;
+    window.risultati.push({ i, caso: p.caso, tipo: p.tipo, sec, errore, esiti: r?.voci.map((v) => v.esito) || [], dettagli: r?.voci.map((v) => ({ esito: v.esito, frase: v.frase, nota: v.nota })) || [], grezzo: r?.grezzo || null, errori: r?.errori || [], punteggio: r?.punteggio ?? null, commento: r?.commento || '' });
+    log(`${i + 1}/${prove.length} ${p.caso} ${p.tipo}: ${errore || r.voci.map((v) => v.esito[0]).join('')} ${r?.punteggio ?? ''} (${sec.toFixed(0)} s)`);
+  }
+} catch (e) { log('ERRORE ' + e.message); window.errore = String(e.message); }
+window.fine = true; log('fine');
+</script>

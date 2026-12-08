@@ -6,14 +6,16 @@
 // Ingresso come nell'addestramento: strato ridotto di un fattore intero a circa 256×256, 89 tempi ogni 0,5 s dall'inizio
 // (interpolati; dopo l'ultima immagine si ripete l'ultima), aumento di densità = HU meno la media dei primi 3 tempi,
 // tagliato tra −50 e 400 HU.
-const BASE = '/modelli-ia/perfusione-v1/';
+const BASE = '/modelli-ia/perfusione-v2/';   // 8/12/2026: v2 = modello 6 (strati vicini, protocolli diversi)
 let sessione = null, info = null;
 // 7/12/2026: modello e metadati salvati alla prima apertura in una cache del browser: dopo, la rete funziona anche senza
 // connessione (visualizzatore client installato, service worker client/sw.js: /modelli-ia/ si legge dalle cache)
-const CACHE = 'rq-modelli-perfusione-v1';
+const CACHE = 'rq-modelli-perfusione-v2';
+let vecchie = false;
 async function prendi(f) {
   const url = BASE + f;
-  try { const c = await caches.open(CACHE), g = await c.match(url); if (g) return g;
+  try { if (!vecchie) { vecchie = true; for (const k of await caches.keys()) if (k.startsWith('rq-modelli-perfusione-') && k !== CACHE) await caches.delete(k); }
+    const c = await caches.open(CACHE), g = await c.match(url); if (g) return g;
     const r = await fetch(url); if (r.ok) await c.put(url, r.clone()); return r; }
   catch { return fetch(url); }   // cache non disponibile (navigazione privata): solo rete
 }

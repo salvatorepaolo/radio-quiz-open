@@ -1,5 +1,5 @@
 # Perfusione TC con IA: esporta la rete addestrata in ONNX per il browser (onnxruntime-web) e scrive il file di metadati.
-# Uso: python esporta.py <migliore.pt> <cartella di uscita, es. web/modelli-ia/perfusione-v1>
+# Uso: python esporta.py <migliore.pt> <cartella di uscita, es. web/modelli-ia/perfusione-v2>
 import sys, os, json, importlib.util, torch, numpy as np
 pt, OUT = sys.argv[1], sys.argv[2]; os.makedirs(OUT, exist_ok=True)
 os.environ.setdefault('SOLO_RETE', '1')
