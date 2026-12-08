@@ -1,0 +1,8 @@
+SynthSeg 1.0 — segmentazione dell'encefalo per TC e RM di qualunque contrasto e risoluzione.
+Autori: B. Billot, D.N. Greve, O. Puonti, A. Thielscher, K. Van Leemput, B. Fischl, A.V. Dalca, J.E. Iglesias.
+Articolo: SynthSeg: Segmentation of brain MRI scans of any contrast and resolution without retraining,
+Medical Image Analysis 86 (2023) 102789. doi:10.1016/j.media.2023.102789
+Codice e modello (synthseg_1.0.h5): https://github.com/BBillot/SynthSeg — licenza Apache 2.0 (LICENSE-SynthSeg-Apache-2.0.txt).
+synthseg.onnx: la stessa rete (U-Net, 13,2 milioni di parametri) convertita in ONNX con tf2onnx, pesi invariati
+(strumenti_claude/encefalo/synthseg_onnx.py). Eseguita nel browser con onnxruntime-web (MIT, LICENSE-onnxruntime-web.txt):
+le immagini non lasciano il computer.
