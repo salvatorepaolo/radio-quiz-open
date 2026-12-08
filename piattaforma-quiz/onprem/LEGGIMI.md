@@ -120,6 +120,16 @@ e risposta, poi li cancella.
 per esempio il PACS DICOMweb), `CARTELLA_CASI`, `CARTELLA_BACKUP`, `MAX_FILE_MB` (4096), `ORA_LAVORO` (6), `BACKUP_DA_TENERE` (30).
 Il server non parte senza `SEGRETO` lungo e senza codice dell'amministratore.
 
+## Aggiornamenti (8/12/2026)
+Il server controlla un minuto dopo l'avvio e poi ogni 24 ore i rilasci `onpremise-1.NNN` del repository pubblico
+(`AGGIORNAMENTI_URL`, predefinito l'API di GitHub di radio-quiz-open) e li confronta con `VERSIONE_ONPREM`, la versione
+scritta nell'immagine dal workflow (`sviluppo` se costruita dai sorgenti: in quel caso non segnala mai «disponibile»).
+`GET /aggiornamenti` (solo l'amministratore, `?ora=1` ricontrolla subito, al massimo una volta al minuto) dà
+`{ versione, ultima: { versione, data, url, note }, disponibile, controllato, errore }`; il sito mostra l'avviso
+all'amministratore. Con la posta configurata, un'email a `CONTATTO` una volta per versione (`/dati/aggiornamento-avvisato.txt`).
+`AGGIORNAMENTI=0` spegne il controllo. L'aggiornamento resta un comando dell'amministratore: `rilascio/aggiorna.sh`
+(anche `--controlla` e `--se-nuova` per cron).
+
 ## Prove
 `npm install && npm test` (in `onprem/`): avvia un PostgreSQL vero in una cartella temporanea (embedded-postgres, nessuna
 installazione di sistema) e prova pagina e intestazioni, accesso, caricamento firmato (firme alterate o scadute e percorsi

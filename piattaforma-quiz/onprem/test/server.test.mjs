@@ -159,3 +159,34 @@ test('backup del database in JSON compresso', async () => {
   const b = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ENV.CARTELLA_BACKUP, f))));
   assert.ok(b.voci.some((v) => v.pk === 'ACCOUNT') && b.voci.some((v) => v.pk === 'ELIMINATO' && v.sk === ID));
 });
+
+test('aggiornamenti: ultimo rilascio on premise dal repository pubblico (finto), solo per l\'amministratore', async () => {
+  const http = await import('node:http'), pr = await porta();
+  const rilasci = [
+    { tag_name: 'modelli-ia-3', draft: false, prerelease: false },
+    { tag_name: 'onpremise-1.459', draft: false, prerelease: false, html_url: 'https://github.com/x/r/releases/tag/onpremise-1.459', body: 'vecchia' },
+    { tag_name: 'onpremise-1.460', draft: false, prerelease: false, html_url: 'https://github.com/x/r/releases/tag/onpremise-1.460', body: 'novità di prova', published_at: '2026-12-08T04:00:00Z' },
+    { tag_name: 'onpremise-1.999', draft: true, prerelease: false },
+    { tag_name: 'onpremise-1.998', draft: false, prerelease: true },
+  ];
+  const finto = http.createServer((q, s) => { s.writeHead(200, { 'content-type': 'application/json' }); s.end(JSON.stringify(rilasci)); });
+  await new Promise((r) => finto.listen(pr, r));
+  try {
+    const conf = { AGGIORNAMENTI_URL: `http://localhost:${pr}/releases`, AGGIORNAMENTI_RITARDO_MS: '50' };
+    await ferma(); await avvia({ ...conf, VERSIONE_ONPREM: '1.459' }); await new Promise((r) => setTimeout(r, 600));
+    assert.equal((await utente()('/aggiornamenti')).stato, 401, 'senza accesso');
+    assert.equal((await stud('/aggiornamenti')).stato, 403, 'lo specializzando non lo vede');
+    const a = (await admin('/aggiornamenti')).j;
+    assert.equal(a.versione, '1.459'); assert.equal(a.ultima?.versione, '1.460', 'la più nuova, senza bozze né pre-rilasci né modelli');
+    assert.equal(a.disponibile, true); assert.equal(a.errore, null); assert.match(a.ultima.note, /novità di prova/);
+    await ferma(); await avvia({ ...conf, VERSIONE_ONPREM: '1.460' }); await new Promise((r) => setTimeout(r, 600));
+    assert.equal((await admin('/aggiornamenti')).j.disponibile, false, 'già aggiornato');
+    await ferma(); await avvia({ ...conf, VERSIONE_ONPREM: '1.459', AGGIORNAMENTI: '0' }); await new Promise((r) => setTimeout(r, 600));
+    const spento = (await admin('/aggiornamenti')).j;
+    assert.equal(spento.attivo, false); assert.equal(spento.ultima, null, 'AGGIORNAMENTI=0: nessuna richiesta all\'esterno');
+    await ferma(); await avvia({ AGGIORNAMENTI_URL: 'http://localhost:1/nessuno', AGGIORNAMENTI_RITARDO_MS: '50', VERSIONE_ONPREM: '1.459' }); await new Promise((r) => setTimeout(r, 800));
+    const ko = (await admin('/aggiornamenti')).j;
+    assert.equal(ko.disponibile, false); assert.ok(ko.errore, 'senza Internet: errore annotato, il server resta su');
+    assert.equal((await admin('/salute')).stato, 200);
+  } finally { finto.close(); }
+});

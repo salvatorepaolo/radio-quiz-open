@@ -10,7 +10,9 @@ COPY cloud/web ./cloud/web
 COPY onprem/server.mjs onprem/magazzino-pg.mjs onprem/ad.mjs onprem/pacs.mjs onprem/prova-installazione.mjs onprem/scarica-modello-referto.mjs onprem/scarica-eta-ossea.mjs ./onprem/
 # permessi dei file indipendenti da quelli della copia di lavoro (solo lettura per tutti, scrittura solo in /dati)
 RUN chmod -R a+rX,go-w /app && mkdir -p /dati/casi /dati/backup /dati/modello-referto /dati/eta-ossea && chown -R node:node /dati
-ENV NODE_ENV=production PORTA=8080 CARTELLA_CASI=/dati/casi CARTELLA_BACKUP=/dati/backup
+# versione dell'immagine (la passa il workflow onpremise): il server la confronta con l'ultimo rilascio pubblico
+ARG VERSIONE_ONPREM=sviluppo
+ENV NODE_ENV=production PORTA=8080 CARTELLA_CASI=/dati/casi CARTELLA_BACKUP=/dati/backup VERSIONE_ONPREM=${VERSIONE_ONPREM}
 USER node
 EXPOSE 8080
 VOLUME ["/dati"]

@@ -57,12 +57,27 @@ Crea un caso e uno specializzando di prova (immagine sintetica, nessun dato real
 dell'anonimato, guardia delle immagini e risposta, poi cancella tutto.
 
 ## Aggiornamento
+Il server controlla ogni giorno se sul repository pubblico c'è una versione più nuova
+(https://github.com/salvatorepaolo/radio-quiz-open/releases, rilasci «On premise 1.NNN»). Se c'è:
+- l'amministratore vede nel sito un avviso con la versione in uso, quella nuova e il comando per aggiornare;
+- con la posta configurata (`SMTP_HOST`, `MITTENTE`) arriva un'email a `CONTATTO`, una volta per versione.
+
+Serve l'accesso a Internet del server verso `api.github.com`. Senza, mettere `AGGIORNAMENTI=0` in `.env`; con un mirror
+interno dei rilasci, `AGGIORNAMENTI_URL`.
+
 ```bash
-./aggiorna.sh            # ultima versione
-./aggiorna.sh 1.390      # una versione precisa
+./aggiorna.sh               # ultima versione pubblicata
+./aggiorna.sh 1.460         # una versione precisa
+./aggiorna.sh --controlla   # dice solo se c'è una versione più nuova
+./aggiorna.sh --se-nuova    # aggiorna solo se c'è una versione più nuova
 ```
 Fa prima un backup del database in `backup/`. I dati stanno nei volumi Docker `pgdati` e `quizdati` e restano.
-Per restare su una versione fissa: `VERSIONE=1.390` in `.env`.
+La versione scelta si scrive in `.env` (`VERSIONE=…`); per restare su una versione fissa basta non aggiornare.
+
+Aggiornamento automatico (facoltativo), per esempio ogni domenica alle 3, con `crontab -e`:
+```
+0 3 * * 0  cd /percorso/radio-quiz-onpremise && ./aggiorna.sh --se-nuova >> aggiorna.log 2>&1
+```
 
 ## Backup
 Ogni giorno alle 06:00 la piattaforma salva il database in `/dati/backup` (ultimi 30). Va copiato fuori dal server con

@@ -137,11 +137,55 @@ async function carica(q, s, u) {
   } catch (e) { out.destroy(); fs.rmSync(tmp, { force: true }); return invia(s, e.stato || 500, {}, e.stato ? e.message : 'errore'); }
 }
 
+// ---- 8/12/2026 aggiornamenti: ogni giorno si guarda l'ultimo rilascio on premise sul repository pubblico
+// (github.com/salvatorepaolo/radio-quiz-open, rilasci «onpremise-1.NNN»). Se è più nuovo di questa installazione,
+// l'amministratore lo vede nel sito (GET /aggiornamenti) e riceve un'email (una volta per versione, se c'è la posta).
+// L'aggiornamento lo fa l'amministratore sul server con ./aggiorna.sh (backup del database, nuova immagine, riavvio).
+// AGGIORNAMENTI=0 lo spegne (server senza Internet); AGGIORNAMENTI_URL per un indirizzo diverso (mirror interno).
+const VERSIONE = E.VERSIONE_ONPREM || 'sviluppo';
+const URL_RILASCI = E.AGGIORNAMENTI_URL || 'https://api.github.com/repos/salvatorepaolo/radio-quiz-open/releases?per_page=50';
+const numeroV = (v) => { const m = /^(\d+)\.(\d+)$/.exec(String(v || '')); return m ? Number(m[1]) * 1e6 + Number(m[2]) : null; };
+let aggiornamento = { attivo: E.AGGIORNAMENTI !== '0', versione: VERSIONE, ultima: null, disponibile: false, controllato: null, errore: null };
+async function controllaAggiornamenti() {
+  if (!aggiornamento.attivo) return aggiornamento;
+  try {
+    const r = await fetch(URL_RILASCI, { headers: { accept: 'application/vnd.github+json', 'user-agent': `radio-quiz-onpremise/${VERSIONE}` }, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const elenco = (await r.json()).filter((x) => !x.draft && !x.prerelease && /^onpremise-\d+\.\d+$/.test(x.tag_name || ''))
+      .map((x) => ({ versione: x.tag_name.slice('onpremise-'.length), data: x.published_at, url: x.html_url, note: String(x.body || '').slice(0, 3000) }))
+      .sort((a, b) => numeroV(b.versione) - numeroV(a.versione));
+    if (!elenco.length) throw new Error('nessun rilascio on premise trovato');
+    const ultima = elenco[0], nostra = numeroV(VERSIONE);
+    aggiornamento = { ...aggiornamento, ultima, disponibile: nostra != null && numeroV(ultima.versione) > nostra, controllato: new Date().toISOString(), errore: null };
+    if (aggiornamento.disponibile && inviaEmail && E.CONTATTO) {
+      const f = path.join(DATI, 'aggiornamento-avvisato.txt'); let gia = ''; try { gia = fs.readFileSync(f, 'utf8').trim(); } catch {}
+      if (gia !== ultima.versione) {
+        await inviaEmail(E.CONTATTO, `Quiz Radiologia: disponibile la versione ${ultima.versione}`, { testo:
+          `Sul server ${INDIRIZZO} è in uso la versione ${VERSIONE}; è disponibile la ${ultima.versione} (${ultima.url}).\n\n` +
+          `Per aggiornare, nella cartella dell'installazione sul server:\n  ./aggiorna.sh ${ultima.versione}\n` +
+          `(prima fa il backup del database; i dati restano).\n\nNovità:\n${ultima.note}\n` });
+        fs.writeFileSync(f, ultima.versione);
+      }
+    }
+  } catch (e) { aggiornamento = { ...aggiornamento, controllato: new Date().toISOString(), errore: String(e.message || e) }; }
+  return aggiornamento;
+}
+if (aggiornamento.attivo) { setTimeout(controllaAggiornamenti, Number(E.AGGIORNAMENTI_RITARDO_MS || 60000)).unref(); setInterval(controllaAggiornamenti, 24 * 3600 * 1000).unref(); }
+let ultimoForzato = 0;
+
 const server = http.createServer(async (q, s) => {
   try {
     const u = new URL(q.url, 'http://x');
     if (u.pathname === '/salute') { await pool.query('SELECT 1'); return invia(s, 200, { 'content-type': 'text/plain' }, 'ok'); }
     if (u.pathname.startsWith('/carica/')) return await carica(q, s, u);
+    if (u.pathname === '/aggiornamenti') {   // solo l'amministratore (stessa sessione del sito); ?ora=1 ricontrolla subito
+      const io = await gestisci({ metodo: 'GET', percorso: '/api/io', query: {}, headers: { cookie: q.headers.cookie || '' }, corpo: '' }, cfg);
+      let p = null; try { p = io.stato === 200 ? JSON.parse(io.corpo) : null; } catch {}
+      if (!p) return invia(s, 401, {}, 'accesso richiesto');
+      if (p.ruolo !== 'admin') return invia(s, 403, {}, 'solo l\'amministratore');
+      if (u.searchParams.get('ora') === '1' && Date.now() - ultimoForzato > 60000) { ultimoForzato = Date.now(); await controllaAggiornamenti(); }
+      return invia(s, 200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, JSON.stringify(aggiornamento));
+    }
     if (u.pathname === '/pacs' || u.pathname.startsWith('/pacs/')) {
       if (!pacs) return invia(s, 404, {}, 'PACS non configurato');
       // chi chiede: la stessa sessione del sito (cookie), letta dall'API; solo autori dei casi (e amministratore)

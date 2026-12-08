@@ -121,6 +121,7 @@ function impostaUtente(d) {
   $('#btn-profilo').hidden = ADMIN;
   if (!GIOCO) caricaProgressi().catch(() => {});
   if (!CLIENT) caricaNotifiche().then((m) => m.attiva()).catch(() => {});   // 5/12: campanella 🔔
+  if (ADMIN && !CLIENT) import('./aggiornamenti-onprem.js').then((m) => m.controlla()).catch(() => {});   // 8/12: on premise, avviso di una versione più nuova
 }
 // 5/12: notifiche della campanella (notifiche.js, caricato dopo l'accesso)
 const PONTE_NT = { get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get ADMIN() { return ADMIN; }, get DOCENTE() { return DOCENTE; }, get UTENTE() { return UTENTE; }, get avvisoBreve() { return avvisoBreve; } };

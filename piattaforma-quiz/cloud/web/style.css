@@ -3214,3 +3214,7 @@ a.btn.wa.wa-testa{padding:3px 10px;margin-left:8px;font-size:.85rem;white-space:
 .sg-dsa{border-left:3px solid var(--warn);padding:2px 0 2px 12px;margin:8px 0}
 .sg-dsa .check{display:flex;gap:8px;align-items:flex-start}
 .sg-dsa .check input{width:24px;height:24px;flex:none;margin:0}
+/* 8/12/2026 on premise: avviso all'amministratore di una versione più nuova (aggiornamenti-onprem.js) */
+.avviso-aggiornamento{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;padding:8px 14px;background:var(--warn-bg);color:var(--txt);border-bottom:1px solid var(--warn);font-size:.9rem}
+.avviso-aggiornamento code{background:var(--pan2);padding:1px 6px;border-radius:4px;user-select:all}
+.avviso-aggiornamento button{margin-left:auto}

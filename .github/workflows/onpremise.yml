@@ -58,6 +58,7 @@ jobs:
           context: piattaforma-quiz
           file: piattaforma-quiz/onprem/Dockerfile
           platforms: linux/amd64
+          build-args: VERSIONE_ONPREM=${{ steps.v.outputs.versione }}
           load: true
           tags: ${{ env.IMMAGINE }}:${{ steps.v.outputs.versione }}
 
@@ -95,6 +96,9 @@ jobs:
           # parti facoltative assenti: la piattaforma lo sa e non offre le funzioni (nessun collegamento esterno)
           curl -fsS http://localhost:8080/api/istanza | tee /dev/stderr | grep -q '"onprem":true'
           curl -fsS http://localhost:8080/api/istanza | grep -q '"modelloReferto":""'
+          # versione dentro l'immagine (per il controllo degli aggiornamenti) e controllo riservato all'amministratore
+          docker compose exec -T app printenv VERSIONE_ONPREM | tee /dev/stderr | grep -qx "${{ steps.v.outputs.versione }}"
+          s=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080/aggiornamenti"); echo "aggiornamenti senza accesso → $s"; [ "$s" = 401 ]
           s=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080/lib/eta-ossea/eta-ossea.json"); echo "età ossea senza pacchetto → $s"; [ "$s" = 404 ]
           s=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8080/modello-referto/../segreti"); echo "fuori cartella → $s"; [ "$s" != 200 ]
           docker compose logs app | tail -30
@@ -116,6 +120,7 @@ jobs:
           context: piattaforma-quiz
           file: piattaforma-quiz/onprem/Dockerfile
           platforms: linux/amd64,linux/arm64
+          build-args: VERSIONE_ONPREM=${{ steps.v.outputs.versione }}
           push: true
           tags: |
             ${{ env.IMMAGINE }}:${{ steps.v.outputs.versione }}
