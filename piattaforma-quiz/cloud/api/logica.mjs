@@ -26,6 +26,7 @@
 import { createHash, createHmac, timingSafeEqual, randomBytes, randomInt, scryptSync } from 'node:crypto';
 import { problemiInsieme as problemiVetrino } from './vetrino-tiff.mjs';
 import { gestisciCongressi } from './congressi.mjs';   // 6/12/2026: congressi e lezioni in aula (platea dal telefono)
+import { VOCI as RIF_VOCI, REGOLE as RIF_REGOLE, DISTRETTI as RIF_DISTRETTI, PREDEFINITI as RIF_PREDEFINITI } from './riferimenti-base.mjs';   // 8/12: linee guida dei casi nuovi
 import { CASO_SPOT } from './spot.mjs';   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
 // 7/12/2026: dati che identificano il paziente nei TESTI dei casi (nomi, date, codici fiscali, telefoni, strutture…):
 // tolti a ogni salvataggio, anche sul sito online; stesso file nel browser (web/dati-personali.js)
@@ -451,6 +452,16 @@ const senzaDatiPersonali = (c, pubblico = false) => {
   const r = pulisciTestiCaso(c);
   return [r.caso, r.trovati.length ? { n: r.trovati.length, riassunto: riassuntoDatiPersonali(r.trovati) } : null];
 };
+// 8/12: linee guida e letteratura di un caso senza riferimenti propri (caso nuovo, anche dall'editor): la regola che
+// corrisponde prima nel titolo interno, titolo, quesito, modalità e distretto (stesse regole di assegna_casi.py)
+export function riferimentiPredefiniti(c) {
+  const voci = (k) => k.map((x) => RIF_VOCI[x]).filter(Boolean).sort((a, b) => 'nil'.indexOf(a.tipo) - 'nil'.indexOf(b.tipo));
+  if (c?.screening && typeof c.screening === 'object') return voci(RIF_REGOLE[c.screening.livello === 2 ? 0 : 1][1]);
+  const t = ['titolo_interno', 'titolo', 'quesito', 'modalita', 'distretto'].map((k) => String(c?.[k] || '')).join(' ');
+  let meglio = null;
+  RIF_REGOLE.forEach(([re, k]) => { const m = new RegExp(re, 'i').exec(t); if (m && (!meglio || m.index < meglio[0])) meglio = [m.index, k]; });
+  return voci(meglio ? meglio[1] : RIF_DISTRETTI[c?.distretto] || RIF_PREDEFINITI);
+}
 const pulisciCaso = (id, d) => ({
   id,
   titolo: String(d.titolo || '').slice(0, 200),
@@ -3542,7 +3553,7 @@ export async function gestisci(req, cfg) {
       pubblico.rassegna = cl.rassegna.map((x, k) => (altri[k] && altri[k].visibile !== false ? { ...x, titolo: altri[k].titolo || x.caso, ...(altri[k].modalita === 'Vetrini' ? { vetrino: true } : {}) } : null)).filter(Boolean);
     }
     if (cl.esito_clinico) pubblico.esitoClinico = cl.esito_clinico;
-    if (cl.riferimenti?.length) pubblico.riferimenti = cl.riferimenti;   // 7/12: linee guida e letteratura
+    pubblico.riferimenti = cl.riferimenti?.length ? cl.riferimenti : riferimentiPredefiniti(cl);   // 7/12: linee guida e letteratura; 8/12: predefinite per i casi nuovi
     if (cl.screening) pubblico.screening = cl.screening;
     if (cl.fonte) pubblico.fonte = cl.fonte;
     if (Array.isArray(cl.scale) && cl.scale.length) pubblico.scale = cl.scale;

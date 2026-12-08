@@ -104,6 +104,117 @@ M={
 'caso-tcia-151':['DISCO'],'caso-tcia-152':['DISCO'],'caso-tcia-153':['DISCO'],'caso-tcia-154':['DISCO'],'caso-tcia-155':['DISCO'],'caso-tcia-161':['DISCO'],
 
 }
+# 8/12: REGOLE per i casi nuovi (non presenti in M): parole del titolo interno, del titolo, del quesito, della modalità e del
+# distretto, prima regola che corrisponde. Le stesse regole valgono sul server (cloud/api/riferimenti-base.mjs, generato
+# con --esporta): un caso nuovo, anche fatto dall'editor del sito, ha subito le linee guida senza toccare questo file.
+# Espressioni semplici (alternative, senza \b), uguali in Python e in JavaScript, senza distinzione di maiuscole.
+REGOLE=[
+ (r'screening.*secondo livello|secondo livello.*screening',['aiom_mammella','gisma','min_screening','ecibc','birads','eusobi_dense','eusobi_mri','mann_mri']),
+ (r'screening mammograf|mammografia di screening',['gisma','min_screening','ecibc','birads','perry2008']),
+ (r'vetrin.*mammari|mammari.*vetrin|mammella.*vetrini|vetrini.*mammella',['MAMMO_VETRINO']),
+ (r'mammella.*ecografia|ecografia.*mammella|bi-rads.*ecograf',['MAMMO_ECO']),
+ (r'mammella.*rm|rm.*mammella|rm mammaria',['MAMMO_RM']),
+ (r'mammograf|mammella|mammari|bi-rads',['MAMMO']),
+ (r'embolia polmonare',['EP']),
+ (r'dissezione aortica|dissezione dell.aorta',['DISSEZIONE']),
+ (r'aneurism.*aort',['AAA']),
+ (r'coronari|stemi|minoca',['CORONARIE']),
+ (r'sovraccarico di ferro|t2\*|emocromatosi|talassemi',['FERRO']),
+ (r'stenosi aortica|valvol',['esc_valvole','scmr_protocolli','scmr_postproc']),
+ (r'rm cardiaca|cardiomiopat|miocardit',['scmr_protocolli','scmr_postproc']),
+ (r'covid.*rx|rx.*covid',['COVID_RX']),
+ (r'covid|sars-cov',['COVID_TC']),
+ (r'nodul.*polmon|polmon.*nodul|lung-rads|fleischner',['POLMONE_NODULO']),
+ (r'carcinoma polmonare|adenocarcinoma polmonare|tumore del polmone|carcinoma squamoso del (lsd|lss|lid|lis|polmone)',['POLMONE_TUMORE']),
+ (r'interstiz|uip|fibrosi polmonare',['ipf2022','fleischner_uip','glossario']),
+ (r'bronchiectas',['ers_bronchiectasie','glossario']),
+ (r'pneumotorace|versamento pleurico',['RX_TORACE','bts_pleura']),
+ (r'polmonite.*(bambin|pediatric|prescolare)|(bambin|pediatric|prescolare).*polmonite',['cap_pediatrica','glossario']),
+ (r'polmonite',['cap_ats','glossario']),
+ (r'urotelial.*(pelvi|uretere|alta via)',['aiom_rene','eau_utuc','who_urinario']),
+ (r'(rene|renale).*(rm|risonanza)|(rm|risonanza).*(rene|renale)',['RENE_RM']),
+ (r'rene |reni |renale|renali|bosniak',['RENE_MASSA']),
+ (r'surren',['ese_surrene','acr_surrene']),
+ (r'prostat|pi-rads',['PROSTATA']),
+ (r'vescic',['aiom_vescica','eau_mibc','virads']),
+ (r'cervice',['CERVICE']),
+ (r'endometriosi|endometriom',['esur_endometriosi','eshre_endometriosi','orads_mri']),
+ (r'endometri',['aiom_endometrio','esgo_endometrio','figo2023','esur_endometrio']),
+ (r'ovai|annessial|o-rads',['aiom_ovaio','esgo_ovaio','esur_ovaio','orads_mri']),
+ (r'circonferenza cranica|biometria fetale|fetal|gravidanz',['FETO']),
+ (r'epatocarcinoma|li-rads|carcinoma epatocellulare',['HCC']),
+ (r'ceus|ecografia con mezzo di contrasto',['CEUS']),
+ (r'colangiocarcinoma',['efsumb_ceus','lirads','esmo_biliare']),
+ (r'metastasi epatich',['META_FEGATO']),
+ (r'emangioma epatic|cisti epatic|adenoma epatic|iperplasia nodulare focale',['easl_benigni','acr_ac']),
+ (r'ascesso epatic',['efsumb_ceus','wses_iai']),
+ (r'pancreatite|pancreas aumentato|peripancreatic',['aisp_pancreatite','atlanta','iap_apa']),
+ (r'pancrea',['aiom_pancreas','esmo_pancreas','pdac_template']),
+ (r'giunzione esofago-gastrica|esofag',['aiom_esofago','esmo_esofago']),
+ (r'stomaco|gastric',['STOMACO']),
+ (r'colon|retto|colorettal',['aiom_colon','esmo_colon']),
+ (r'colecist|calcoli biliari|colelitiasi',['easl_calcoli','tokyo2018']),
+ (r'appendic|linfoadenite mesenteric',['wses_appendicite','acr_ac']),
+ (r'occlusione intestinale|subocclusione|ileo|anse del tenue',['bologna_occlusione','acr_ac']),
+ (r'perforazione|pneumoperitoneo',['wses_iai','acr_ac']),
+ (r'milza|splenic|trauma addominal',['aast2018','wses_milza']),
+ (r'glioblastoma|glioma|astrocitoma|oligodendroglioma|dnet',['GLIOMA']),
+ (r'intra-assiale|lesione cerebrale|massa cerebrale',['who_cns5','eano_gliomi','eano_metastasi','btip']),
+ (r'metastas.*(encefal|cerebr|frontal|parietal|temporal|occipital)',['META_ENCEFALO']),
+ (r'schwannoma',['SCHWANNOMA']),
+ (r'ictus|infarto ischemico|ischemia cerebrale|cerebrale media|aspects',['ICTUS']),
+ (r'emorragia subaracnoidea',['aha_esa','ottawa_esa']),
+ (r'ematoma (subdurale|epidurale|extradurale)|trauma cranico',['btf_tbi','canadian_head']),
+ (r'ematoma intraparenchimale|emorragia cerebrale|emorragia intraparenchimale',['aha_ich','abc2','isospread']),
+ (r'linfoma|deauville',['PET_LINFOMA']),
+ (r'melanoma',['aiom_melanoma','esmo_melanoma','eanm_fdg']),
+ (r'mieloma',['MIELOMA']),
+ (r'metastas.*(oss|vertebr|rachide|litich|blastic)',['METASTASI_RACHIDE']),
+ (r'sarcoma|liposarcoma|tessuti molli',['SARCOMA']),
+ (r'tiroide|tiroidea|ti-rads',['it_tiroide','ata2015','eutirads','acr_tirads']),
+ (r'linfonod.*cervical|cervical.*linfonod',['ahuja_linfonodi','acr_ac']),
+ (r'eta ossea|età ossea',['ETA_OSSEA']),
+ (r'salter|polso pediatric|frattura a toro|buckle',['POLSO_PED']),
+ (r'femore prossimale|collo femorale|frattura di femore',['snlg_femore','nice_femore','ao_ota']),
+ (r'frattur',['FRATTURA']),
+ (r'disco |dischi|discal|ernia|pfirrmann|modic|listesi|lombare',['DISCO']),
+ (r'craniotom|cavità chirurgica|residuo o recidiva',['rano2','eano_gliomi','btip']),
+ (r'noduli epatici|lesioni epatiche',['efsumb_ceus','esmo_crc_met','acr_ac']),
+ (r'pet-tc|fdg|psma',['eanm_fdg']),
+]
+# se nessuna regola corrisponde: per distretto, poi le raccomandazioni generali di refertazione
+DISTRETTI={'Torace':['RX_TORACE'],'Mammella':['MAMMO'],'Encefalo':['who_cns5','aha_ictus','acr_ac'],'Rene':['RENE_MASSA'],'Prostata':['PROSTATA'],
+ 'Fegato':['HCC'],'Pancreas':['aiom_pancreas','esmo_pancreas'],'Cuore':['scmr_protocolli','scmr_postproc','esc_ccs2024'],'Rachide':['DISCO'],
+ 'Muscolo-scheletrico':['ao_ota','acr_ac'],'Ostetricia':['FETO'],'Pelvi':['acr_ac','esur_endometrio'],'Collo':['acr_ac','ata2015'],
+ 'Surrene':['ese_surrene','acr_surrene'],'Vescica':['aiom_vescica','eau_mibc'],'Stomaco':['STOMACO'],'Esofago':['aiom_esofago','esmo_esofago']}
+PREDEFINITI=['sirm_atto','acr_ac','esr_referto']
+import re as _re
+def testo_regole(c): return ' '.join(str(c.get(k) or '') for k in ('titolo_interno','titolo','quesito','modalita','distretto'))
+def per_regole(c):
+    # la regola che corrisponde PRIMA nel testo (il titolo interno comincia dalla diagnosi principale); a pari posizione
+    # l'ordine della lista. I casi di screening (campo «screening») hanno le loro voci.
+    sc=c.get('screening')
+    if isinstance(sc,dict) and sc: return REGOLE[0][1] if sc.get('livello')==2 else REGOLE[1][1]
+    t=testo_regole(c); best=None
+    for k,(pat,ks) in enumerate(REGOLE):
+        m=_re.search(pat,t,_re.I)
+        if m and (best is None or m.start()<best[0]): best=(m.start(),k,ks)
+    return best[2] if best else DISTRETTI.get(c.get('distretto'),PREDEFINITI)
+def esporta(dest):
+    # modulo per il server: voci della biblioteca, regole già espanse (chiavi semplici) e predefiniti
+    usate=set()
+    reg=[[p,espandi(k)] for p,k in REGOLE]; dis={d:espandi(k) for d,k in DISTRETTI.items()}; pre=espandi(PREDEFINITI)
+    for _,k in reg: usate.update(k)
+    for k in dis.values(): usate.update(k)
+    usate.update(pre)
+    voci={k:{'tipo':L[k][0],'testo':L[k][1],**({'doi':L[k][2]} if L[k][2] else {}),**({'url':L[k][3]} if L[k][3] else {})} for k in sorted(usate)}
+    js=('// riferimenti-base.mjs: GENERATO da strumenti_claude/riferimenti/assegna_casi.py --esporta (non modificare a mano).\n'
+        '// Linee guida e letteratura per i casi senza riferimenti propri (casi nuovi, anche dall\'editor): regole sulle parole del caso.\n'
+        f'export const VOCI = {json.dumps(voci,ensure_ascii=False,indent=0)};\n'
+        f'export const REGOLE = {json.dumps(reg,ensure_ascii=False)};\n'
+        f'export const DISTRETTI = {json.dumps(dis,ensure_ascii=False)};\n'
+        f'export const PREDEFINITI = {json.dumps(pre,ensure_ascii=False)};\n')
+    open(dest,'w').write(js); print('esportato',dest,len(voci),'voci',len(reg),'regole')
 def espandi(ks):
     out=[]
     for k in ks:
@@ -115,6 +226,7 @@ def per_caso(c):
     i=c['id']
     ti=c.get('titolo_interno','')
     if i in M: ks=espandi(M[i])
+    elif not (i.startswith('caso-scr') or ti.startswith('Età ossea') or 'ppendic' in ti): ks=espandi(per_regole(c))
     # casi a licenza non commerciale (solo sul sito gratuito): regole sul contenuto, senza ID, perché la copia pubblica
     # del codice non deve citarli (togli_casi_nc.py)
     elif ti.startswith('Età ossea'): ks=espandi(['ETA_OSSEA']+(['gnrh_consenso'] if 'pubertà iniziata' in ti else []))
@@ -128,6 +240,16 @@ def per_caso(c):
     ks=sorted(ks,key=lambda k:ORD[L[k][0]])
     return [{'tipo':L[k][0],'testo':L[k][1],**({'doi':L[k][2]} if L[k][2] else {}),**({'url':L[k][3]} if L[k][3] else {})} for k in ks]
 if __name__=='__main__':
+    if '--esporta' in sys.argv: esporta('/Volumes/Caloggero/piattaforma-quiz/cloud/api/riferimenti-base.mjs')
+    if '--prova' in sys.argv:   # 8/12: le regole sui casi già mappati a mano: quanti avrebbero almeno una voce in comune
+        tot=uguali=0
+        for f in sorted(glob.glob(CF+'*/caso.json')):
+            c=json.load(open(f))
+            if c.get('visibile')==False or c['id'] not in M: continue
+            tot+=1; a_=set(espandi(M[c['id']])); r_=set(espandi(per_regole(c)))
+            if a_&r_: uguali+=1
+            else: print('  regole diverse:',c['id'],c.get('titolo_interno','')[:60],'→',sorted(r_)[:4])
+        print('regole coerenti con la mappa a mano:',uguali,'su',tot)
     scrivi='--scrivi' in sys.argv; manca=[]; n=0
     for f in sorted(glob.glob(CF+'*/caso.json')):
         c=json.load(open(f))
