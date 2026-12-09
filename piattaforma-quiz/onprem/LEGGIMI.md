@@ -138,9 +138,10 @@ pacchetti Debian dell'immagine (`dpkg-query`, ecosistema `Debian:12`). L'inventa
 costruisce (`/app/inventario.json`, Dockerfile). Gravità dal punteggio CVSS v3 (calcolato dal vettore) o dal bollettino;
 per pacchetto la versione che corregge tutte le vulnerabilità trovate.
 - Server: 90 s dopo l'avvio e poi ogni 24 ore; `GET /vulnerabilita` (solo l'amministratore, `?ora=1`); email a `CONTATTO`
-  per le nuove critiche o gravi (`/dati/vulnerabilita-avvisate.txt`). `VULNERABILITA=0` lo spegne, `VULNERABILITA_URL`
+  per le nuove critiche o gravi con una correzione già pubblicata (`/dati/vulnerabilita-avvisate.txt`). `VULNERABILITA=0` lo spegne, `VULNERABILITA_URL`
   per un mirror, `INVENTARIO` per un altro file.
-- Sito: Gestione → «Sicurezza dei componenti» e avviso in alto per le gravi (`cloud/web/aggiornamenti-onprem.js`).
+- Sito: Gestione → «Sicurezza dei componenti» e avviso in alto per le gravi con correzione (`cloud/web/aggiornamenti-onprem.js`).
+- Immagine: base `node:22-trixie-slim` (Debian 13) con gli aggiornamenti di sicurezza al momento della costruzione.
 - Rilascio: il workflow onpremise controlla l'immagine appena costruita, mette il rapporto nel riepilogo del giro e nelle
   note, e lo allega al rilascio; non ferma il rilascio.
 - Riga di comando: `node vulnerabilita.mjs --controlla [inventario.json] [--md] [--json file]` (uscita 2 con vulnerabilità

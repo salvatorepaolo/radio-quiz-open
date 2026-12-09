@@ -188,14 +188,16 @@ async function controllaVulnerabilita() {
     const inv = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : V.inventario({ radice: path.join(QUI, '..'), sistema: false });
     const r = await V.controlla(inv, { url: E.VULNERABILITA_URL || V.OSV });
     vulnerabilita = { ...vulnerabilita, controllato: r.controllato, errore: null, rapporto: { ...r, riassunto: V.riassunto(r), pacchetti: V.perPacchetto(r) } };
-    const gravi = r.vulnerabilita.filter((x) => x.gravita === 'critica' || x.gravita === 'alta');
+    // email solo per le critiche e gravi che un aggiornamento può correggere (versione che le corregge già pubblicata): le
+    // altre restano nell'elenco del sito, senza avvisi che non si possono seguire
+    const gravi = r.vulnerabilita.filter((x) => (x.gravita === 'critica' || x.gravita === 'alta') && x.corretta.length);
     if (gravi.length && inviaEmail && E.CONTATTO) {
       const reg = path.join(DATI, 'vulnerabilita-avvisate.txt'); let gia = new Set(); try { gia = new Set(fs.readFileSync(reg, 'utf8').split('\n').filter(Boolean)); } catch {}
       const nuove = gravi.filter((x) => !gia.has(x.pacchetto + '|' + x.id));
       if (nuove.length) {
         await inviaEmail(E.CONTATTO, `Quiz Radiologia: ${nuove.length} ${nuove.length === 1 ? 'nuova vulnerabilità grave' : 'nuove vulnerabilità gravi'} nei componenti`, { testo:
           `Sul server ${INDIRIZZO} (versione ${VERSIONE}) il controllo con il database pubblico OSV ha trovato:\n\n${V.testo(r)}\n\n` +
-          `Si correggono aggiornando la piattaforma quando esce una versione con le librerie aggiornate (./aggiorna.sh). Dettagli nel sito: Gestione → Sicurezza dei componenti.\n` });
+          `Per ognuna esiste già una versione corretta del componente: si correggono aggiornando la piattaforma quando esce la versione che la include (./aggiorna.sh). Dettagli nel sito: Gestione → Sicurezza dei componenti.\n` });
         fs.writeFileSync(reg, [...gia, ...nuove.map((x) => x.pacchetto + '|' + x.id)].join('\n') + '\n');
       }
     }

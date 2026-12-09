@@ -1,8 +1,9 @@
 # Quiz Radiologia on premise. Si costruisce dalla cartella piattaforma-quiz:
 #   docker compose -f onprem/docker-compose.yml up -d --build
-FROM node:22-bookworm-slim
-# 9/12/2026: aggiornamenti di sicurezza di Debian 12 al momento della costruzione (l'immagine di base può essere indietro:
-# il controllo OSV del rilascio 1.464 trovava zlib, util-linux, pam, libzstd… con la correzione già pubblicata per bookworm)
+# 9/12/2026: base Debian 13 (trixie) invece di 12: nella 1.465 restavano 2 vulnerabilità critiche e 13 gravi in pacchetti di
+# Debian 12 senza correzione per quel rilascio (glibc, zlib, pam…), diverse corrette solo in Debian 13. Poi gli aggiornamenti
+# di sicurezza al momento della costruzione (l'immagine di base può essere indietro).
+FROM node:22-trixie-slim
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY onprem/package.json onprem/package-lock.json ./onprem/

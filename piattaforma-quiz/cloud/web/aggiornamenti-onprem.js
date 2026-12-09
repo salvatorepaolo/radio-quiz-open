@@ -28,7 +28,7 @@ export async function controlla() {
 
 // ---- 9/12/2026 sicurezza dei componenti: vulnerabilità note (database pubblico OSV) delle librerie del server, del browser e
 // dei pacchetti del sistema dell'immagine (onprem/vulnerabilita.mjs, GET /vulnerabilita). Voce «Sicurezza dei componenti» nel
-// menu Gestione; avviso in alto solo per le vulnerabilità critiche o gravi (✕ lo nasconde fino a un elenco diverso).
+// menu Gestione; avviso in alto solo per le critiche o gravi con una correzione disponibile (✕ lo nasconde fino a un elenco diverso).
 const CHIAVE_V = 'rq-vulnerabilita-nascoste';
 const COLORE = { critica: '#b3261e', alta: '#d9480f', media: '#b08900', bassa: '#5c7c5c', 'non indicata': '#777' };
 const data = (t) => { try { return new Date(t).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'); } catch { return t || ''; } };
@@ -42,12 +42,13 @@ async function sicurezza() {
     g.appendChild(a);
   }
   const v = await leggi(); const r = v?.rapporto; if (!r) return;
-  const gravi = r.vulnerabilita.filter((x) => x.gravita === 'critica' || x.gravita === 'alta');
+  // avviso solo per le critiche e gravi con una correzione già pubblicata (quelle senza restano nell'elenco)
+  const gravi = r.vulnerabilita.filter((x) => (x.gravita === 'critica' || x.gravita === 'alta') && x.corretta?.length);
   const firma = gravi.map((x) => x.pacchetto + '|' + x.id).sort().join(',');
   if (!gravi.length || document.getElementById('avviso-vulnerabilita')) return;
   try { if (localStorage.getItem(CHIAVE_V) === firma) return; } catch {}
   const d = document.createElement('div'); d.id = 'avviso-vulnerabilita'; d.className = 'avviso-aggiornamento'; d.setAttribute('role', 'status');
-  d.innerHTML = `<span>🛡 <b>${esc(r.riassunto)}</b></span> <span>Si correggono con il prossimo aggiornamento della piattaforma.</span>
+  d.innerHTML = `<span>🛡 <b>${gravi.length} ${gravi.length === 1 ? 'vulnerabilità grave con correzione disponibile' : 'vulnerabilità gravi con correzione disponibile'}</b> (${esc(r.riassunto)})</span> <span>Si correggono con un aggiornamento della piattaforma.</span>
     <a href="#" class="dett">Dettagli</a> <button type="button" class="piccolo" aria-label="Chiudi">✕</button>`;
   d.querySelector('.dett').addEventListener('click', (e) => { e.preventDefault(); apriSicurezza(); });
   d.querySelector('button').addEventListener('click', () => { try { localStorage.setItem(CHIAVE_V, firma); } catch {} d.remove(); });
