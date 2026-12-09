@@ -106,7 +106,12 @@ export function cvss3(vettore) {
 }
 export const GRAVITA = ['critica', 'alta', 'media', 'bassa', 'non indicata'];
 const daPunteggio = (s) => (s == null ? null : s >= 9 ? 'critica' : s >= 7 ? 'alta' : s >= 4 ? 'media' : s > 0 ? 'bassa' : null);
-export function gravita(v) {
+// Debian: urgenza della distribuzione per quel rilascio («unimportant» = secondo il team di sicurezza Debian non riguarda
+// l'uso normale del pacchetto, per esempio un problema solo in un programma non installato): conta come bassa
+const debianUrgenza = (v, c) => (/:/.test(c?.ecosistema || '') ? (v.affected || []).find((a) => a.package?.name === c.nome && a.package?.ecosystem === c.ecosistema)?.ecosystem_specific?.urgency : null);
+export function gravita(v, c = null) {
+  const urg = debianUrgenza(v, c);
+  if (urg === 'unimportant') return { gravita: 'bassa', punteggio: null, debian: urg };
   let s = null;
   for (const x of v.severity || []) if (/^CVSS_V3/.test(x.type)) { const p = cvss3(x.score); if (p != null) s = Math.max(s ?? 0, p); }
   const g = daPunteggio(s);
@@ -119,7 +124,9 @@ export function gravita(v) {
 export function corretta(v, c) {
   const fix = new Set();
   for (const a of v.affected || []) {
-    if (a.package?.name !== c.nome || String(a.package?.ecosystem || '').split(':')[0] !== c.ecosistema.split(':')[0]) continue;
+    // stesso rilascio della distribuzione (Debian:12 non si corregge con una versione di Debian:13)
+    const eco = String(a.package?.ecosystem || '');
+    if (a.package?.name !== c.nome || (c.ecosistema.includes(':') ? eco !== c.ecosistema : eco.split(':')[0] !== c.ecosistema)) continue;
     for (const r of a.ranges || []) for (const e of r.events || []) if (e.fixed) fix.add(e.fixed);
   }
   return [...fix];
@@ -149,7 +156,7 @@ export async function controlla(inv, { url = OSV, fetch: f = globalThis.fetch, p
       const v = dettagli.get(id) || { id };
       // un bollettino «ritirato» non è più una vulnerabilità
       if (v.withdrawn) continue;
-      const g = gravita(v), alias = (v.aliases || []).filter((a) => /^(CVE|GHSA)-/.test(a));
+      const g = gravita(v, c), alias = (v.aliases || []).filter((a) => /^(CVE|GHSA)-/.test(a));
       voci.push({ pacchetto: c.nome, versione: c.versione, ecosistema: c.ecosistema, dove: c.dove, id, alias, ...g,
         titolo: String(v.summary || v.details || '').split('\n')[0].slice(0, 200), corretta: corretta(v, c), url: `https://osv.dev/vulnerability/${encodeURIComponent(id)}` });
     }

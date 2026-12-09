@@ -88,3 +88,12 @@ test('componenti del browser allineati al motore 3D (rigenerare con --componenti
   const attuale = V.componentiWeb().componenti.map((c) => `${c.nome}@${c.versione}`).sort();
   assert.deepEqual(salvato, attuale);
 });
+test('Debian: correzioni solo dello stesso rilascio, «unimportant» conta come bassa', () => {
+  const c = { ecosistema: 'Debian:12', nome: 'glibc', versione: '2.36-9' };
+  const v = { id: 'DEBIAN-CVE-1', severity: [{ type: 'CVSS_V3', score: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H' }],
+    affected: [{ package: { name: 'glibc', ecosystem: 'Debian:12' }, ecosystem_specific: { urgency: 'unimportant' }, ranges: [{ events: [{ introduced: '0' }] }] },
+      { package: { name: 'glibc', ecosystem: 'Debian:13' }, ranges: [{ events: [{ introduced: '0' }, { fixed: '2.41-12+deb13u4' }] }] }] };
+  assert.deepEqual(V.corretta(v, c), [], 'la correzione di Debian 13 non vale per Debian 12');
+  assert.equal(V.gravita(v, c).gravita, 'bassa');
+  assert.equal(V.gravita({ ...v, affected: [{ ...v.affected[0], ecosystem_specific: {} }] }, c).gravita, 'critica', 'senza urgenza Debian: dal CVSS');
+});
