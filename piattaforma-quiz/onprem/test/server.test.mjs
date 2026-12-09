@@ -190,3 +190,29 @@ test('aggiornamenti: ultimo rilascio on premise dal repository pubblico (finto),
     assert.equal((await admin('/salute')).stato, 200);
   } finally { finto.close(); }
 });
+test('vulnerabilità note dei componenti (OSV finto): solo per l\'amministratore, con le versioni che le correggono', async () => {
+  const http = await import('node:http'), pv = await porta();
+  const inv = path.join(TMP, 'inventario.json');
+  fs.writeFileSync(inv, JSON.stringify({ componenti: [{ ecosistema: 'npm', nome: 'libz', versione: '2.0.0', dove: 'server' }, { ecosistema: 'npm', nome: 'sana', versione: '1.0.0', dove: 'browser' }] }));
+  const finto = http.createServer(async (q, s) => {
+    let b = ''; for await (const c of q) b += c;
+    if (q.url === '/v1/querybatch') { const j = JSON.parse(b); s.writeHead(200, { 'content-type': 'application/json' }); return s.end(JSON.stringify({ results: j.queries.map((x) => ({ vulns: x.package.name === 'libz' ? [{ id: 'GHSA-prova' }] : [] })) })); }
+    s.writeHead(200, { 'content-type': 'application/json' });
+    s.end(JSON.stringify({ id: 'GHSA-prova', aliases: ['CVE-2026-9999'], summary: 'prova', database_specific: { severity: 'HIGH' }, affected: [{ package: { name: 'libz', ecosystem: 'npm' }, ranges: [{ events: [{ fixed: '2.0.1' }] }] }] }));
+  });
+  await new Promise((r) => finto.listen(pv, r));
+  try {
+    await ferma(); await avvia({ VULNERABILITA_URL: `http://localhost:${pv}/v1`, VULNERABILITA_RITARDO_MS: '50', INVENTARIO: inv, AGGIORNAMENTI: '1', AGGIORNAMENTI_URL: 'http://localhost:1/x' });
+    await new Promise((r) => setTimeout(r, 800));
+    assert.equal((await utente()('/vulnerabilita')).stato, 401, 'senza accesso');
+    assert.equal((await stud('/vulnerabilita')).stato, 403, 'lo specializzando non lo vede');
+    const v = (await admin('/vulnerabilita')).j;
+    assert.equal(v.errore, null); assert.equal(v.rapporto.totale, 1);
+    assert.equal(v.rapporto.pacchetti[0].pacchetto, 'libz'); assert.equal(v.rapporto.pacchetti[0].corretta, '2.0.1'); assert.equal(v.rapporto.pacchetti[0].gravita, 'alta');
+    assert.match(v.rapporto.riassunto, /1 vulnerabilità nota in 2 componenti: 1 grave/);
+    await ferma(); await avvia({ VULNERABILITA: '0', VULNERABILITA_URL: `http://localhost:${pv}/v1`, VULNERABILITA_RITARDO_MS: '50', INVENTARIO: inv }); await new Promise((r) => setTimeout(r, 600));
+    const spento = (await admin('/vulnerabilita')).j;
+    assert.equal(spento.attivo, false); assert.equal(spento.rapporto, null, 'VULNERABILITA=0: nessuna richiesta all\'esterno');
+    assert.equal((await admin('/salute')).stato, 200);
+  } finally { finto.close(); }
+});

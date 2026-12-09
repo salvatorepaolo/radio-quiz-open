@@ -130,6 +130,22 @@ all'amministratore. Con la posta configurata, un'email a `CONTATTO` una volta pe
 `AGGIORNAMENTI=0` spegne il controllo. L'aggiornamento resta un comando dell'amministratore: `rilascio/aggiorna.sh`
 (anche `--controlla` e `--se-nuova` per cron).
 
+## Vulnerabilità note dei componenti (9/12/2026)
+`vulnerabilita.mjs` interroga il database pubblico OSV (`api.osv.dev`, `querybatch` e `vulns/ID`) con l'inventario dei
+componenti: librerie di produzione del server (`package-lock.json`), librerie del browser (`cloud/web/lib/componenti.json`,
+da rigenerare con `node vulnerabilita.mjs --componenti-web` quando cambia il motore 3D o una libreria in `web/lib`) e
+pacchetti Debian dell'immagine (`dpkg-query`, ecosistema `Debian:12`). L'inventario si scrive nell'immagine quando si
+costruisce (`/app/inventario.json`, Dockerfile). Gravità dal punteggio CVSS v3 (calcolato dal vettore) o dal bollettino;
+per pacchetto la versione che corregge tutte le vulnerabilità trovate.
+- Server: 90 s dopo l'avvio e poi ogni 24 ore; `GET /vulnerabilita` (solo l'amministratore, `?ora=1`); email a `CONTATTO`
+  per le nuove critiche o gravi (`/dati/vulnerabilita-avvisate.txt`). `VULNERABILITA=0` lo spegne, `VULNERABILITA_URL`
+  per un mirror, `INVENTARIO` per un altro file.
+- Sito: Gestione → «Sicurezza dei componenti» e avviso in alto per le gravi (`cloud/web/aggiornamenti-onprem.js`).
+- Rilascio: il workflow onpremise controlla l'immagine appena costruita, mette il rapporto nel riepilogo del giro e nelle
+  note, e lo allega al rilascio; non ferma il rilascio.
+- Riga di comando: `node vulnerabilita.mjs --controlla [inventario.json] [--md] [--json file]` (uscita 2 con vulnerabilità
+  critiche). Il controllo quotidiano del sito (`strumenti_claude/controllo_quotidiano.mjs`) lo usa per il browser e il server.
+
 ## Prove
 `npm install && npm test` (in `onprem/`): avvia un PostgreSQL vero in una cartella temporanea (embedded-postgres, nessuna
 installazione di sistema) e prova pagina e intestazioni, accesso, caricamento firmato (firme alterate o scadute e percorsi

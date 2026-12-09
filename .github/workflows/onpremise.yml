@@ -62,6 +62,21 @@ jobs:
           load: true
           tags: ${{ env.IMMAGINE }}:${{ steps.v.outputs.versione }}
 
+      # 9/12/2026: vulnerabilità note dei componenti dell'immagine (librerie del server e del browser, pacchetti Debian), dal
+      # database pubblico OSV, con la versione che corregge ognuna: nel riepilogo del giro, nelle note e allegate al rilascio.
+      # Non ferma il rilascio (avviso se ce ne sono di critiche): la stessa verifica gira ogni giorno sulle installazioni.
+      - name: Vulnerabilità note dei componenti (OSV)
+        id: osv
+        run: |
+          V=${{ steps.v.outputs.versione }}
+          docker run --rm --entrypoint cat "$IMMAGINE:$V" /app/inventario.json > inventario.json
+          set +e; node piattaforma-quiz/onprem/vulnerabilita.mjs --controlla inventario.json --md --json "radio-quiz-onpremise-$V.vulnerabilita.json" > osv.md; es=$?; set -e
+          cat osv.md; cat osv.md >> "$GITHUB_STEP_SUMMARY"
+          [ -s "radio-quiz-onpremise-$V.vulnerabilita.json" ] || exit 1
+          R=$(node -e "import('./piattaforma-quiz/onprem/vulnerabilita.mjs').then((V) => console.log(V.riassunto(require('./radio-quiz-onpremise-$V.vulnerabilita.json'))))")
+          echo "riassunto=$R" >> "$GITHUB_OUTPUT"
+          [ "$es" -eq 2 ] && echo "::warning::vulnerabilità critiche nei componenti: $R" || true
+
       - name: Pacchetto di installazione
         run: |
           V=${{ steps.v.outputs.versione }}
@@ -193,10 +208,11 @@ jobs:
           \`\`\`bash
           cosign verify $IMMAGINE:$V --certificate-identity-regexp '^https://github\.com/${{ github.repository }}/\.github/workflows/onpremise\.yml@' --certificate-oidc-issuer https://token.actions.githubusercontent.com
           \`\`\`
-          Vulnerabilità: security@radio-quiz.it (vedi SECURITY.md).
+          Vulnerabilità note al momento del rilascio (database OSV): ${{ steps.osv.outputs.riassunto }}; elenco con le versioni che le correggono in \`radio-quiz-onpremise-$V.vulnerabilita.json\`. Sull'installazione il controllo si ripete ogni giorno (Gestione → Sicurezza dei componenti).
+          Segnalare una vulnerabilità: security@radio-quiz.it (vedi SECURITY.md).
           FINE
           sed -i 's/^          //' note.md
           gh release delete "$T" -y --cleanup-tag 2>/dev/null || true
           gh release create "$T" "radio-quiz-onpremise-$V.zip" "radio-quiz-onpremise-$V.zip.sha256" \
-            "radio-quiz-onpremise-$V.sbom.spdx.json" "radio-quiz-onpremise-$V.sbom.cdx.json" \
+            "radio-quiz-onpremise-$V.sbom.spdx.json" "radio-quiz-onpremise-$V.sbom.cdx.json" "radio-quiz-onpremise-$V.vulnerabilita.json" \
             --title "On premise $V" --notes-file note.md --target "$GITHUB_SHA" --latest

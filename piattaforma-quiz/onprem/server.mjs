@@ -173,6 +173,38 @@ async function controllaAggiornamenti() {
 if (aggiornamento.attivo) { setTimeout(controllaAggiornamenti, Number(E.AGGIORNAMENTI_RITARDO_MS || 60000)).unref(); setInterval(controllaAggiornamenti, 24 * 3600 * 1000).unref(); }
 let ultimoForzato = 0;
 
+// ---- 9/12/2026 vulnerabilità note dei componenti (vulnerabilita.mjs, database pubblico OSV): una volta al giorno, insieme
+// al controllo degli aggiornamenti. Inventario scritto nell'immagine quando si costruisce (/app/inventario.json: librerie del
+// server, librerie del browser, pacchetti Debian); in sviluppo si legge dai package-lock. L'amministratore vede l'elenco nel
+// sito (GET /vulnerabilita) con la versione che corregge ogni pacchetto; email per le nuove vulnerabilità critiche o gravi.
+// Si correggono con l'aggiornamento della piattaforma (./aggiorna.sh). VULNERABILITA=0 lo spegne; VULNERABILITA_URL per un
+// mirror interno dell'API di OSV. Le richieste a OSV contengono solo nomi e versioni dei componenti, nessun dato.
+let vulnerabilita = { attivo: E.VULNERABILITA !== '0' && E.AGGIORNAMENTI !== '0', versione: VERSIONE, controllato: null, errore: null, rapporto: null };
+async function controllaVulnerabilita() {
+  if (!vulnerabilita.attivo) return vulnerabilita;
+  try {
+    const V = await import('./vulnerabilita.mjs');
+    const f = E.INVENTARIO || path.join(QUI, '../inventario.json');
+    const inv = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : V.inventario({ radice: path.join(QUI, '..'), sistema: false });
+    const r = await V.controlla(inv, { url: E.VULNERABILITA_URL || V.OSV });
+    vulnerabilita = { ...vulnerabilita, controllato: r.controllato, errore: null, rapporto: { ...r, riassunto: V.riassunto(r), pacchetti: V.perPacchetto(r) } };
+    const gravi = r.vulnerabilita.filter((x) => x.gravita === 'critica' || x.gravita === 'alta');
+    if (gravi.length && inviaEmail && E.CONTATTO) {
+      const reg = path.join(DATI, 'vulnerabilita-avvisate.txt'); let gia = new Set(); try { gia = new Set(fs.readFileSync(reg, 'utf8').split('\n').filter(Boolean)); } catch {}
+      const nuove = gravi.filter((x) => !gia.has(x.pacchetto + '|' + x.id));
+      if (nuove.length) {
+        await inviaEmail(E.CONTATTO, `Quiz Radiologia: ${nuove.length} ${nuove.length === 1 ? 'nuova vulnerabilità grave' : 'nuove vulnerabilità gravi'} nei componenti`, { testo:
+          `Sul server ${INDIRIZZO} (versione ${VERSIONE}) il controllo con il database pubblico OSV ha trovato:\n\n${V.testo(r)}\n\n` +
+          `Si correggono aggiornando la piattaforma quando esce una versione con le librerie aggiornate (./aggiorna.sh). Dettagli nel sito: Gestione → Sicurezza dei componenti.\n` });
+        fs.writeFileSync(reg, [...gia, ...nuove.map((x) => x.pacchetto + '|' + x.id)].join('\n') + '\n');
+      }
+    }
+  } catch (e) { vulnerabilita = { ...vulnerabilita, controllato: new Date().toISOString(), errore: String(e.message || e) }; }
+  return vulnerabilita;
+}
+if (vulnerabilita.attivo) { setTimeout(controllaVulnerabilita, Number(E.VULNERABILITA_RITARDO_MS || 90000)).unref(); setInterval(controllaVulnerabilita, 24 * 3600 * 1000).unref(); }
+let ultimoForzatoV = 0;
+
 const server = http.createServer(async (q, s) => {
   try {
     const u = new URL(q.url, 'http://x');
@@ -185,6 +217,14 @@ const server = http.createServer(async (q, s) => {
       if (p.ruolo !== 'admin') return invia(s, 403, {}, 'solo l\'amministratore');
       if (u.searchParams.get('ora') === '1' && Date.now() - ultimoForzato > 60000) { ultimoForzato = Date.now(); await controllaAggiornamenti(); }
       return invia(s, 200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, JSON.stringify(aggiornamento));
+    }
+    if (u.pathname === '/vulnerabilita') {   // solo l'amministratore; ?ora=1 ricontrolla subito (al massimo una volta al minuto)
+      const io = await gestisci({ metodo: 'GET', percorso: '/api/io', query: {}, headers: { cookie: q.headers.cookie || '' }, corpo: '' }, cfg);
+      let p = null; try { p = io.stato === 200 ? JSON.parse(io.corpo) : null; } catch {}
+      if (!p) return invia(s, 401, {}, 'accesso richiesto');
+      if (p.ruolo !== 'admin') return invia(s, 403, {}, 'solo l\'amministratore');
+      if (u.searchParams.get('ora') === '1' && Date.now() - ultimoForzatoV > 60000) { ultimoForzatoV = Date.now(); await controllaVulnerabilita(); }
+      return invia(s, 200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }, JSON.stringify(vulnerabilita));
     }
     if (u.pathname === '/pacs' || u.pathname.startsWith('/pacs/')) {
       if (!pacs) return invia(s, 404, {}, 'PACS non configurato');

@@ -65,6 +65,17 @@ Il server controlla ogni giorno se sul repository pubblico c'è una versione pi�
 Serve l'accesso a Internet del server verso `api.github.com`. Senza, mettere `AGGIORNAMENTI=0` in `.env`; con un mirror
 interno dei rilasci, `AGGIORNAMENTI_URL`.
 
+### Sicurezza dei componenti
+Ogni giorno il server controlla anche le **vulnerabilità note** dei suoi componenti (librerie del server e del browser,
+pacchetti del sistema dell'immagine) nel database pubblico [OSV](https://osv.dev): a OSV vanno solo nomi e versioni dei
+componenti, nessun dato. L'amministratore vede l'elenco nel sito, **Gestione → Sicurezza dei componenti**, con la gravità
+e, pacchetto per pacchetto, la versione che corregge; se ce ne sono di critiche o gravi compare anche un avviso in alto e,
+con la posta configurata, arriva un'email a `CONTATTO` (una volta per vulnerabilità). Si correggono aggiornando la
+piattaforma (`./aggiorna.sh`) quando esce la versione con le librerie aggiornate. Ogni rilascio porta l'elenco
+`radio-quiz-onpremise-1.NNN.vulnerabilita.json` del giorno in cui è stato fatto.
+Serve l'accesso a `api.osv.dev`; `VULNERABILITA=0` spegne il controllo (si spegne anche con `AGGIORNAMENTI=0`),
+`VULNERABILITA_URL` per un mirror interno dell'API di OSV.
+
 ```bash
 ./aggiorna.sh               # ultima versione pubblicata
 ./aggiorna.sh 1.460         # una versione precisa

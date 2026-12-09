@@ -12,6 +12,7 @@
 !onprem/prova-installazione.mjs
 !onprem/scarica-modello-referto.mjs
 !onprem/scarica-eta-ossea.mjs
+!onprem/vulnerabilita.mjs
 cloud/web/**/*.bak*
 cloud/web/backup_vista
 cloud/web/esempi/vetrini

@@ -2,7 +2,7 @@
 // Non modifica nulla: solo letture, come un visitatore e come l'amministratore.
 // Controlla: pagine e file principali (con i tempi), intestazioni di sicurezza, certificato, API riservate chiuse a chi non
 // ha fatto l'accesso, bozze non raggiungibili, testi vietati, accesso, apertura di tre casi con le immagini (uno fisso e due
-// che cambiano ogni giorno), visualizzatore client, strumenti 3D.
+// che cambiano ogni giorno), visualizzatore client, strumenti 3D, vulnerabilità note dei componenti (OSV).
 // Scrive /tmp/controllo_quotidiano.txt ed esce con 1 se qualcosa non va (controllo_quotidiano.sh avvisa per email).
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import tls from 'node:tls';
 const T = '/Volumes/Caloggero/piattaforma-quiz/cloud/test/';
@@ -34,9 +34,9 @@ if (lenti.length) problemi.push(`risposte lente (oltre 5 s): ${lenti.join(', ')}
   // pagine raggiunte da link del sito (il manuale del client si apre da /client/ anche prima che parta il service worker)
   for (const u of ['/client/', '/client/manuale-client.html', '/client/manuale-client.en.html', '/manuale-client.html', '/qualita.html', '/qualita.en.html', '/licenze.html']) {
     const st = (await tempo(u)).r?.status; if (st !== 200) problemi.push(`${u}: risponde ${st || 'nulla'}`); }
-  // autore: il nome compare solo come firma (piede e crediti, scelta del 21/11); nessuna email diversa da quelle @radio-quiz.it
+  // autore: il nome compare solo come firma (piede e crediti, scelta del 21/11; dal 7/12 il nome nel piede è un link a «Chi l'ha realizzato»); nessuna email diversa da quelle @radio-quiz.it
   for (const u of ['/', '/licenze.html', '/manuale-client.html']) { const t = await (await tempo(u)).r?.text().catch(() => '') || '';
-    if (u !== '/manuale-client.html' && !/realizzato dall'<b>Ing\. Salvatore Paolo Buemi<\/b>/.test(t)) problemi.push(`${u}: manca la firma dell'autore`);
+    if (u !== '/manuale-client.html' && !/realizzato dall'(<a [^>]*>)?<b>Ing\. Salvatore Paolo Buemi<\/b>/.test(t)) problemi.push(`${u}: manca la firma dell'autore`);
     const altre = [...new Set(t.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) || [])].filter((e) => !/@radio-quiz\.it$/i.test(e) && !/^(nome|esempio|mario\.rossi)@/i.test(e) && !/@(example|esempio)\./i.test(e));
     if (altre.length) problemi.push(`${u}: email non del sito: ${altre.join(', ')}`); }
 }
@@ -98,8 +98,9 @@ try {
       if (!btn) problemi.push('[vetrino] il pulsante del vetrino non compare nel caso 003');
       else {
         await btn.click(); let col = 0, secondo = false;
+        // 9/12: primo tentativo di 40 s (sul sito vero il vetrino del caso 003 compare dopo circa 20 s a cache fredda)
         // 27/11: se il tessuto non si vede (una volta 0 byte scaricati, Mac appena svegliato) si riapre il caso e si riprova una volta
-        for (let k = 0; k < 24 && col < 0.05; k++) { if (k === 12) { secondo = true; await p.goto(B + '/#/'); await p.waitForTimeout(1000); await p.goto(B + '/#/caso/caso-tcia-003'); const b2 = await p.waitForSelector('#btn-vetrini:not([hidden])', { timeout: 30000 }).catch(() => null); if (!b2) break; await b2.click(); }
+        for (let k = 0; k < 28 && col < 0.05; k++) { if (k === 16) { secondo = true; await p.goto(B + '/#/'); await p.waitForTimeout(1000); await p.goto(B + '/#/caso/caso-tcia-003'); const b2 = await p.waitForSelector('#btn-vetrini:not([hidden])', { timeout: 30000 }).catch(() => null); if (!b2) break; await b2.click(); }
           await p.waitForTimeout(2500); col = await p.evaluate(() => { for (const c of document.querySelectorAll('.vista-vetrino canvas, #vista-vetrino canvas')) { if (!c.width || !c.offsetWidth) continue; try { const t = document.createElement('canvas'); t.width = 64; t.height = 64; const g = t.getContext('2d'); g.drawImage(c, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) > 30) n++; if (n) return n / 4096; } catch {} } return 0; }); }
         if (col < 0.05) problemi.push('[vetrino] il tessuto del vetrino non si vede');
         if (intere) problemi.push(`[vetrino] ${intere} file del vetrino scaricati interi invece che a parti`);
@@ -130,6 +131,16 @@ try {
     else note.push('firewall: nessuna richiesta oltre il limite per indirizzo nelle ultime 24 ore');
   }
 } catch (e) { note.push('firewall: conteggio non letto (' + e.message.split('\n')[0].slice(0, 80) + ')'); }
+// 7. vulnerabilità note (9/12/2026, onprem/vulnerabilita.mjs, database pubblico OSV): librerie che girano nel browser del
+// sito (cloud/web/lib/componenti.json) e del server on premise; i pacchetti Debian si controllano nel workflow onpremise.
+// Le critiche e le gravi sono problemi, le altre una nota.
+try {
+  const V = await import('/Volumes/Caloggero/piattaforma-quiz/onprem/vulnerabilita.mjs');
+  const r = await V.controlla(V.inventario({ radice: '/Volumes/Caloggero/piattaforma-quiz', sistema: false }));
+  const gravi = V.perPacchetto(r).filter((e) => e.gravita === 'critica' || e.gravita === 'alta');
+  if (gravi.length) problemi.push(`[vulnerabilità] ${V.riassunto(r)}; gravi: ${gravi.map((e) => `${e.pacchetto} ${e.versione} (${e.dove.split(' ')[0]}) → ${e.corretta || 'senza correzione'}`).join('; ')}`);
+  else note.push('vulnerabilità: ' + V.riassunto(r));
+} catch (e) { note.push('vulnerabilità: controllo non riuscito (' + String(e.message).slice(0, 80) + ')'); }
 const testo = `Controllo automatico di ${B} (${new Date().toLocaleString('it-IT')}):\n` + (problemi.length ? [...new Set(problemi)].map((x) => '- ' + x).join('\n') : 'tutto a posto.') + '\n' + note.map((x) => '  · ' + x).join('\n');
 fs.writeFileSync('/tmp/controllo_quotidiano.txt', testo + '\n'); console.log(testo);
 process.exit(problemi.length ? 1 : 0);

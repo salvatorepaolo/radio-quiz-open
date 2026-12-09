@@ -1,0 +1,258 @@
+{
+ "nota": "Componenti che girano nel browser. Si rigenera con: node onprem/vulnerabilita.mjs --componenti-web [metafile del motore 3D]",
+ "nelMotore": [
+  "@cornerstonejs/calculate-suv",
+  "@cornerstonejs/core",
+  "@cornerstonejs/metadata",
+  "@cornerstonejs/tools",
+  "@cornerstonejs/utils",
+  "@kitware/vtk.js",
+  "@oozcitak/dom",
+  "@oozcitak/infra",
+  "@oozcitak/url",
+  "@oozcitak/util",
+  "clipper2-ts",
+  "comlink",
+  "d3-array",
+  "d3-color",
+  "d3-format",
+  "d3-interpolate",
+  "d3-scale",
+  "d3-time",
+  "d3-time-format",
+  "dcmjs",
+  "fast-deep-equal",
+  "fflate",
+  "gl-matrix",
+  "internmap",
+  "js-yaml",
+  "lodash.get",
+  "seedrandom",
+  "spark-md5",
+  "xmlbuilder2"
+ ],
+ "componenti": [
+  {
+   "ecosistema": "npm",
+   "nome": "dicom-parser",
+   "versione": "1.8.12",
+   "dove": "browser (lib/dicomParser.min.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "openseadragon",
+   "versione": "6.1.1",
+   "dove": "browser (lib/openseadragon.min.js, vetrini)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "onnxruntime-web",
+   "versione": "1.31.1",
+   "dove": "browser (lib/ort, modelli di IA)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@cornerstonejs/dicom-image-loader",
+   "versione": "4.15.3",
+   "dove": "browser (lib/codec/jpegimage.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "qrcode-generator",
+   "versione": "2.0.4",
+   "dove": "browser (lib/qrcode.mjs)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@mlc-ai/web-llm",
+   "versione": "0.2.85",
+   "dove": "browser (lib/webllm.js, referto con IA)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "jpegxr",
+   "versione": "0.3.0",
+   "dove": "browser (lib/jpegxr.mjs, vetrini)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@cornerstonejs/calculate-suv",
+   "versione": "1.0.3",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@cornerstonejs/core",
+   "versione": "5.19.4",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@cornerstonejs/metadata",
+   "versione": "5.19.4",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@cornerstonejs/tools",
+   "versione": "5.19.4",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@cornerstonejs/utils",
+   "versione": "5.19.4",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@kitware/vtk.js",
+   "versione": "36.4.1",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@oozcitak/dom",
+   "versione": "2.0.2",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@oozcitak/infra",
+   "versione": "2.0.2",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@oozcitak/url",
+   "versione": "3.0.0",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "@oozcitak/util",
+   "versione": "10.0.0",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "clipper2-ts",
+   "versione": "2.0.1",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "comlink",
+   "versione": "4.4.2",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "d3-array",
+   "versione": "3.2.4",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "d3-color",
+   "versione": "3.1.1",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "d3-format",
+   "versione": "3.1.3",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "d3-interpolate",
+   "versione": "3.0.1",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "d3-scale",
+   "versione": "4.0.2",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "d3-time",
+   "versione": "3.1.1",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "d3-time-format",
+   "versione": "4.1.1",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "dcmjs",
+   "versione": "0.52.0",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "gl-matrix",
+   "versione": "3.4.4",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "fast-deep-equal",
+   "versione": "3.1.3",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "fflate",
+   "versione": "0.7.5",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "gl-matrix",
+   "versione": "3.4.3",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "internmap",
+   "versione": "2.0.3",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "js-yaml",
+   "versione": "4.3.2",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "lodash.get",
+   "versione": "4.4.2",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "seedrandom",
+   "versione": "3.0.5",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "spark-md5",
+   "versione": "3.0.2",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  },
+  {
+   "ecosistema": "npm",
+   "nome": "xmlbuilder2",
+   "versione": "4.0.3",
+   "dove": "browser (motore 3D, lib/mpr3d.js)"
+  }
+ ]
+}

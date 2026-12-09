@@ -7678,6 +7678,7 @@ function vista(nome) {
   for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening']) $(`#vista-${v}`).hidden = v !== nome;
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
   if (nome !== 'caso') for (const w of [$('#btn-wa-testa'), $('#wa-pannello')]) if (w) w.hidden = true;
+  if (nome !== 'caso' && !CLIENT) chiudiVetrinoPieno();
   // menù «Gestione»: amministratori (casi, aziende, account), referenti (account), docenti (classi, specializzandi, risultati)
   $('#mg-casi').hidden = !(AUTORE && CLOUD); $('#btn-nuovo-menu').hidden = !(AUTORE && CLOUD);
   // 3/12: «Importa dal PACS» solo on premise con il PACS configurato (PACS_URL), per i docenti autori dei casi
@@ -7802,7 +7803,7 @@ async function livelloDomande(id) {
 }
 async function apriCaso(id, locale = null) {
   barraEssenziale();
-  chiudiVetrinoIncorporato();
+  chiudiVetrinoIncorporato(); if (!CLIENT) chiudiVetrinoPieno();
   $('#q-promemoria').hidden = true;
   // generazione: se si apre un altro caso mentre questo carica, la chiamata vecchia si ferma (non sovrascrive V.caso/V.serie)
   const gen = V.genCaso = (V.genCaso || 0) + 1, vecchia = () => gen !== V.genCaso;
@@ -12294,6 +12295,13 @@ async function vetriniDisponibili() {
     V.vetriniPronti = out;
   }
   return V.vetriniPronti;
+}
+// 9/12: il vetrino a tutto schermo si chiude quando si lascia il caso (home, altra pagina, altro caso). Prima restava
+// aperto sopra tutto: tornando alla home e di nuovo al caso la pagina restava coperta dal vetrino (controllo quotidiano).
+function chiudiVetrinoPieno() {
+  const f = $('#vista-vetrino'); if (!f || f.hidden) return;
+  if (VT_APERTO && f.contains(VT_APERTO.viewer?.element || null)) { VT_APERTO.chiudi(); VT_APERTO = null; }
+  f.hidden = true;
 }
 function chiudiVetrinoIncorporato() {
   const b = $('#vt-incorporato'); if (!b) return;
