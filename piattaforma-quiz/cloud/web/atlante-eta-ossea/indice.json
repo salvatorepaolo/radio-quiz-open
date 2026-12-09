@@ -1,0 +1,273 @@
+{
+"fonte": "GRAZPEDWRI-DX (Nagy et al., Scientific Data 2022)",
+"licenza": "CC BY 4.0",
+"doi": "10.6084/m9.figshare.14825193",
+"immagini": [
+{
+"file": "F_1.jpg",
+"sesso": "F",
+"eta": 1.1,
+"lato": "L",
+"origine": "1992_0785479114_01_WRI-L1_F001"
+},
+{
+"file": "F_1_5.jpg",
+"sesso": "F",
+"eta": 1.5,
+"lato": "L",
+"origine": "1369_0474628604_01_WRI-L1_F001"
+},
+{
+"file": "F_2.jpg",
+"sesso": "F",
+"eta": 1.9,
+"lato": "L",
+"origine": "0670_0611715826_01_WRI-L1_F001"
+},
+{
+"file": "F_2_5.jpg",
+"sesso": "F",
+"eta": 2.5,
+"lato": "L",
+"origine": "2218_0440918314_01_WRI-L1_F002"
+},
+{
+"file": "F_3.jpg",
+"sesso": "F",
+"eta": 3.2,
+"lato": "L",
+"origine": "1594_0889140806_01_WRI-L1_F003"
+},
+{
+"file": "F_4.jpg",
+"sesso": "F",
+"eta": 3.9,
+"lato": "L",
+"origine": "5498_0923156787_01_WRI-L1_F003"
+},
+{
+"file": "F_5.jpg",
+"sesso": "F",
+"eta": 4.9,
+"lato": "L",
+"origine": "3681_0975257870_01_WRI-L1_F004"
+},
+{
+"file": "F_6.jpg",
+"sesso": "F",
+"eta": 6.0,
+"lato": "L",
+"origine": "3591_1214210651_01_WRI-L1_F006"
+},
+{
+"file": "F_7.jpg",
+"sesso": "F",
+"eta": 7.1,
+"lato": "L",
+"origine": "1052_1006075165_01_WRI-L1_F007"
+},
+{
+"file": "F_8.jpg",
+"sesso": "F",
+"eta": 8.0,
+"lato": "L",
+"origine": "1817_0906174581_01_WRI-L1_F008"
+},
+{
+"file": "F_9.jpg",
+"sesso": "F",
+"eta": 9.0,
+"lato": "L",
+"origine": "3440_0944719120_02_WRI-L1_F009"
+},
+{
+"file": "F_10.jpg",
+"sesso": "F",
+"eta": 10.0,
+"lato": "L",
+"origine": "1941_0727551755_01_WRI-L1_F010"
+},
+{
+"file": "F_11.jpg",
+"sesso": "F",
+"eta": 11.0,
+"lato": "L",
+"origine": "0293_1205392421_01_WRI-L1_F011"
+},
+{
+"file": "F_12.jpg",
+"sesso": "F",
+"eta": 12.0,
+"lato": "L",
+"origine": "3740_0889161355_01_WRI-L1_F012"
+},
+{
+"file": "F_13.jpg",
+"sesso": "F",
+"eta": 13.0,
+"lato": "L",
+"origine": "1957_0941076066_01_WRI-L1_F013"
+},
+{
+"file": "F_14.jpg",
+"sesso": "F",
+"eta": 14.0,
+"lato": "L",
+"origine": "0048_0915621999_01_WRI-L1_F014"
+},
+{
+"file": "F_15.jpg",
+"sesso": "F",
+"eta": 15.0,
+"lato": "L",
+"origine": "2239_0960369445_01_WRI-L1_F015"
+},
+{
+"file": "F_16.jpg",
+"sesso": "F",
+"eta": 16.0,
+"lato": "L",
+"origine": "0602_0247084664_01_WRI-L1_F016"
+},
+{
+"file": "F_17.jpg",
+"sesso": "F",
+"eta": 17.0,
+"lato": "L",
+"origine": "1411_0517013711_01_WRI-L1_F017"
+},
+{
+"file": "M_1.jpg",
+"sesso": "M",
+"eta": 0.9,
+"lato": "R",
+"origine": "2834_0434835410_01_WRI-R1_M000"
+},
+{
+"file": "M_1_5.jpg",
+"sesso": "M",
+"eta": 1.5,
+"lato": "R",
+"origine": "5744_0460766743_01_WRI-R1_M001"
+},
+{
+"file": "M_2.jpg",
+"sesso": "M",
+"eta": 2.1,
+"lato": "L",
+"origine": "5827_0968883603_01_WRI-L1_M002"
+},
+{
+"file": "M_2_5.jpg",
+"sesso": "M",
+"eta": 2.6,
+"lato": "L",
+"origine": "3938_0565304974_01_WRI-L1_M002"
+},
+{
+"file": "M_3.jpg",
+"sesso": "M",
+"eta": 2.9,
+"lato": "L",
+"origine": "3480_0970508877_01_WRI-L1_M002"
+},
+{
+"file": "M_4.jpg",
+"sesso": "M",
+"eta": 4.1,
+"lato": "L",
+"origine": "5646_0535457860_01_WRI-L1_M004"
+},
+{
+"file": "M_5.jpg",
+"sesso": "M",
+"eta": 5.0,
+"lato": "L",
+"origine": "0291_0396313610_01_WRI-L1_M005"
+},
+{
+"file": "M_6.jpg",
+"sesso": "M",
+"eta": 6.0,
+"lato": "L",
+"origine": "0961_0648749664_01_WRI-L1_M006"
+},
+{
+"file": "M_7.jpg",
+"sesso": "M",
+"eta": 6.9,
+"lato": "L",
+"origine": "2052_0772209753_01_WRI-L1_M006"
+},
+{
+"file": "M_8.jpg",
+"sesso": "M",
+"eta": 8.0,
+"lato": "L",
+"origine": "1926_1112012400_01_WRI-L1_M008"
+},
+{
+"file": "M_9.jpg",
+"sesso": "M",
+"eta": 8.9,
+"lato": "L",
+"origine": "1753_1053357916_01_WRI-L1_M008"
+},
+{
+"file": "M_10.jpg",
+"sesso": "M",
+"eta": 10.0,
+"lato": "L",
+"origine": "0216_0408696064_01_WRI-L1_M010"
+},
+{
+"file": "M_11.jpg",
+"sesso": "M",
+"eta": 11.0,
+"lato": "L",
+"origine": "0193_1085827603_02_WRI-L1_M011"
+},
+{
+"file": "M_12.jpg",
+"sesso": "M",
+"eta": 12.0,
+"lato": "L",
+"origine": "0857_0795567778_01_WRI-L1_M012"
+},
+{
+"file": "M_13.jpg",
+"sesso": "M",
+"eta": 13.0,
+"lato": "L",
+"origine": "1648_0178171073_01_WRI-L1_M013"
+},
+{
+"file": "M_14.jpg",
+"sesso": "M",
+"eta": 14.0,
+"lato": "L",
+"origine": "1478_0265582818_01_WRI-L1_M014"
+},
+{
+"file": "M_15.jpg",
+"sesso": "M",
+"eta": 15.0,
+"lato": "L",
+"origine": "0178_0154573379_02_WRI-L1_M015"
+},
+{
+"file": "M_16.jpg",
+"sesso": "M",
+"eta": 16.0,
+"lato": "L",
+"origine": "0912_0478020512_01_WRI-L1_M016"
+},
+{
+"file": "M_17.jpg",
+"sesso": "M",
+"eta": 17.0,
+"lato": "L",
+"origine": "5119_1193478282_01_WRI-L1_M017"
+}
+]
+}
