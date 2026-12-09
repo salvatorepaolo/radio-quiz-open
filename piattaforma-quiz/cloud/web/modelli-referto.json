@@ -1,0 +1,267 @@
+{
+ "nota": "Modelli di referto strutturato per distretto, secondo le linee guida internazionali (ESR, ACR, RSNA e i sistemi RADS) e della SIRM; i riferimenti di ogni modello sono in riferimenti.html#modello-<id>. I titoli in MAIUSCOLO seguiti da «:» e i segnaposto «…» non contano nella valutazione automatica del referto.",
+ "modelli": [
+  {
+   "id": "tc-torace",
+   "nome": "TC torace",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-torace",
+   "testo": "TECNICA: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nPARENCHIMA POLMONARE: …\nNODULI (SEDE, DIAMETRO MEDIO, TIPO, FLEISCHNER O LUNG-RADS): …\nVIE AEREE: …\nPLEURA: …\nMEDIASTINO E ILI (LINFONODI IN ASSE CORTO): …\nCUORE E GRANDI VASI: …\nPARETE TORACICA E OSSA: …\nADDOME SUPERIORE INCLUSO: …\nREPERTI INCIDENTALI: …\nRISPOSTA ALLA TERAPIA (RECIST), SE IN TRATTAMENTO: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-addome",
+   "nome": "TC addome e pelvi",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Addome",
+    "Fegato",
+    "Rene",
+    "Pancreas",
+    "Stomaco",
+    "Surrene",
+    "Pelvi"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-addome",
+   "testo": "TECNICA E FASI: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nFEGATO (LI-RADS SE A RISCHIO DI HCC): …\nVIE BILIARI E COLECISTI: …\nPANCREAS: …\nMILZA: …\nSURRENI: …\nRENI E VIE URINARIE (BOSNIAK PER LE CISTI): …\nSTOMACO E INTESTINO: …\nLINFONODI (ASSE CORTO): …\nPERITONEO E VERSAMENTO: …\nVASI: …\nORGANI PELVICI: …\nOSSA E PARETI: …\nBASI POLMONARI: …\nREPERTI INCIDENTALI: …\nRISPOSTA ALLA TERAPIA (RECIST), SE IN TRATTAMENTO: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-oncologica",
+   "nome": "TC oncologica (stadiazione e risposta, SIRM-AIOM)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace",
+    "Addome",
+    "Fegato",
+    "Rene",
+    "Pancreas",
+    "Stomaco",
+    "Surrene",
+    "Pelvi"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-oncologica",
+   "testo": "FASE (STADIAZIONE, VALUTAZIONE DELLA TERAPIA, FOLLOW-UP): …\nTECNICA E FASI: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO (DATA DELL'ESAME DI RIFERIMENTO): …\nTUMORE PRIMITIVO (SEDE, DIMENSIONI, ESTENSIONE): …\nLINFONODI LOCOREGIONALI: …\nLINFONODI A DISTANZA: …\nMETASTASI EPATICHE: …\nMETASTASI POLMONARI: …\nMETASTASI ENCEFALICHE (SE INCLUSO): …\nALTRI ORGANI E SCHELETRO: …\nPERITONEO (PERITONEAL CANCER INDEX): …\nLESIONI BERSAGLIO E SOMMA DEI DIAMETRI (RECIST): …\nCOMPLICANZE DELLA TERAPIA: …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-encefalo",
+   "nome": "TC encefalo",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Encefalo"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-encefalo",
+   "testo": "TECNICA: …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nPARENCHIMA CEREBRALE (ASPECTS SE ISCHEMIA ACUTA): …\nSOSTANZA BIANCA: …\nEMORRAGIE E RACCOLTE EXTRA-ASSIALI: …\nSPAZI LIQUORALI E LINEA MEDIANA: …\nFOSSA CRANICA POSTERIORE: …\nTECA CRANICA E SENI PARANASALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-encefalo",
+   "nome": "RM encefalo",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Encefalo"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-encefalo",
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCONFRONTO: …\nPARENCHIMA E SOSTANZA BIANCA (FAZEKAS): …\nDIFFUSIONE: …\nSUSCETTIBILITA' (MICROSANGUINAMENTI): …\nIMPREGNAZIONE DOPO CONTRASTO: …\nSPAZI LIQUORALI E LINEA MEDIANA: …\nFOSSA CRANICA POSTERIORE: …\nVUOTI DI FLUSSO: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-prostata",
+   "nome": "RM prostata (PI-RADS v2.1)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Prostata"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-prostata",
+   "testo": "TECNICA (T2, DWI/ADC, DCE): …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nQUALITA' DELL'ESAME: …\nCONFRONTO: …\nVOLUME PROSTATICO E PSA-DENSITY: …\nZONA PERIFERICA: …\nZONA DI TRANSIZIONE: …\nLESIONE INDICE (SETTORE E DIMENSIONI): …\nT2: …\nDWI/ADC: …\nDCE: …\nCATEGORIA PI-RADS (PER LESIONE): …\nCAPSULA E VESCICOLE SEMINALI: …\nLINFONODI E OSSA: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-pelvi",
+   "nome": "RM pelvi femminile (cervice, FIGO)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Pelvi"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-pelvi",
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCONFRONTO: …\nUTERO E CERVICE: …\nLESIONE (SEDE E DIMENSIONI): …\nPARAMETRI: …\nVAGINA: …\nVESCICA E RETTO: …\nURETERI E IDRONEFROSI: …\nLINFONODI PELVICI E LOMBOAORTICI: …\nOVAIE E ANNESSI (O-RADS MRI SE MASSA): …\nSTADIO FIGO 2018: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "mammografia",
+   "nome": "Mammografia (BI-RADS)",
+   "metodiche": [
+    "Mammografia"
+   ],
+   "distretti": [
+    "Mammella"
+   ],
+   "fonti": "/riferimenti.html#modello-mammografia",
+   "testo": "INDICAZIONE (SCREENING O CLINICA): …\nTECNICA E PROIEZIONI: …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nCOMPOSIZIONE DELLA MAMMELLA (A-D): …\nMAMMELLA DESTRA: …\nMAMMELLA SINISTRA: …\nCALCIFICAZIONI (MORFOLOGIA E DISTRIBUZIONE): …\nREPERTI SECONDARI (DISTORSIONE, CUTE, CAPEZZOLO): …\nLINFONODI (INTRAMAMMARI E ASCELLARI): …\nBI-RADS DESTRA: …\nBI-RADS SINISTRA: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI (GESTIONE SECONDO BI-RADS): …"
+  },
+  {
+   "id": "rx-torace",
+   "nome": "RX torace",
+   "metodiche": [
+    "RX"
+   ],
+   "distretti": [
+    "Torace"
+   ],
+   "fonti": "/riferimenti.html#modello-rx-torace",
+   "testo": "TECNICA E PROIEZIONI (POSIZIONE, QUALITA'): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nPARENCHIMA POLMONARE: …\nSENI COSTOFRENICI E PLEURA: …\nILI E MEDIASTINO: …\nOMBRA CARDIACA: …\nSCHELETRO E PARTI MOLLI: …\nDISPOSITIVI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "pet-fdg",
+   "nome": "PET-TC FDG",
+   "metodiche": [
+    "Medicina nucleare"
+   ],
+   "distretti": [],
+   "fonti": "/riferimenti.html#modello-pet-fdg",
+   "testo": "TECNICA (GLICEMIA, DIGIUNO, TEMPO DI ACQUISIZIONE): …\nRADIOFARMACO E ATTIVITA' SOMMINISTRATA (MBQ): …\nCLASSE DI DOSE (I-IV): …\nTC (A BASSA DOSE O CON MEZZO DI CONTRASTO): …\nCONFRONTO: …\nRIFERIMENTI (SUV MEDIASTINO E FEGATO): …\nCOLLO: …\nTORACE: …\nADDOME E PELVI: …\nSCHELETRO E MIDOLLO: …\nCAPTAZIONI FISIOLOGICHE O NON SPECIFICHE: …\nDEAUVILLE E LUGANO (LINFOMA): …\nRISPOSTA METABOLICA (PERCIST), SE IN TRATTAMENTO: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "eco-addome",
+   "nome": "Ecografia addome",
+   "metodiche": [
+    "Ecografia"
+   ],
+   "distretti": [
+    "Addome"
+   ],
+   "fonti": "/riferimenti.html#modello-eco-addome",
+   "testo": "TECNICA (SONDA E CONDIZIONI DELL'ESAME): …\nCONFRONTO: …\nFEGATO (US LI-RADS SE IN SORVEGLIANZA): …\nVIE BILIARI E COLECISTI: …\nPANCREAS: …\nMILZA: …\nRENI: …\nAORTA: …\nVESCICA: …\nLIQUIDO LIBERO: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rx-msk",
+   "nome": "RX muscolo-scheletrico (trauma)",
+   "metodiche": [
+    "RX"
+   ],
+   "distretti": [
+    "Muscolo-scheletrico"
+   ],
+   "fonti": "/riferimenti.html#modello-rx-msk",
+   "testo": "TECNICA E PROIEZIONI: …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nALLINEAMENTO E RAPPORTI ARTICOLARI: …\nFRATTURE (SEDE, SCOMPOSIZIONE, CLASSE AO/OTA): …\nCARTILAGINI DI ACCRESCIMENTO (ETA' EVOLUTIVA): …\nSPAZI ARTICOLARI: …\nPARTI MOLLI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-msk",
+   "nome": "RM muscolo-scheletrica (articolazioni e parti molli)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Muscolo-scheletrico"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-msk",
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCONFRONTO: …\nOSSO E MIDOLLO OSSEO: …\nCARTILAGINE E SPAZI ARTICOLARI: …\nMENISCHI / LABBRO / FIBROCARTILAGINI: …\nLEGAMENTI E TENDINI: …\nMUSCOLI E PARTI MOLLI: …\nVERSAMENTO E SINOVIA: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-rachide",
+   "nome": "TC rachide",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Rachide"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-rachide",
+   "testo": "TECNICA: …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nALLINEAMENTO: …\nSOMI VERTEBRALI (FRATTURE, ALTEZZA): …\nELEMENTI POSTERIORI: …\nDISCHI (PROTRUSIONE, ERNIA, ESTRUSIONE): …\nCANALE VERTEBRALE E FORAMI DI CONIUGAZIONE: …\nPARTI MOLLI PARAVERTEBRALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-addome",
+   "nome": "RM addome (fegato, vie biliari, pancreas, reni)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Addome",
+    "Fegato",
+    "Rene",
+    "Pancreas",
+    "Surrene"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-addome",
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (EXTRACELLULARE O EPATOSPECIFICO): …\nCONFRONTO: …\nFEGATO (LI-RADS SE A RISCHIO DI HCC): …\nVIE BILIARI E COLECISTI: …\nPANCREAS: …\nMILZA: …\nSURRENI: …\nRENI (BOSNIAK PER LE CISTI): …\nLINFONODI: …\nVASI: …\nLIQUIDO LIBERO: …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-mammella",
+   "nome": "RM mammella (BI-RADS)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Mammella"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-mammella",
+   "testo": "INDICAZIONE: …\nTECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCONFRONTO: …\nTESSUTO FIBROGHIANDOLARE (A-D) ED ENHANCEMENT DI FONDO: …\nMAMMELLA DESTRA: …\nMAMMELLA SINISTRA: …\nSEGNALE T2 (IPERINTENSO / NON IPERINTENSO): …\nDIFFUSIONE (DWI), SE ACQUISITA: …\nCINETICA DELL'ENHANCEMENT (FASE PRECOCE E TARDIVA): …\nLINFONODI (INTRAMAMMARI E ASCELLARI): …\nCATEGORIA BI-RADS: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI (GESTIONE SECONDO BI-RADS): …"
+  },
+  {
+   "id": "rm-cuore",
+   "nome": "RM cardiaca",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Cuore"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-cuore",
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nQUALITA' DELL'ESAME E RITMO: …\nCONFRONTO: …\nVENTRICOLO SINISTRO (VOLUMI, FE, MASSA): …\nVENTRICOLO DESTRO: …\nCINETICA SEGMENTARIA (17 SEGMENTI): …\nATRI: …\nVALVOLE E FLUSSI: …\nCARATTERIZZAZIONE TISSUTALE (T1, T2, T2 STAR, ECV): …\nENHANCEMENT TARDIVO (SEDE, PATTERN, ESTENSIONE): …\nPERICARDIO: …\nREPERTI EXTRACARDIACI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "eco-collo",
+   "nome": "Ecografia del collo (tiroide)",
+   "metodiche": [
+    "Ecografia"
+   ],
+   "distretti": [
+    "Collo"
+   ],
+   "fonti": "/riferimenti.html#modello-eco-collo",
+   "testo": "TECNICA: …\nCONFRONTO: …\nTIROIDE (DIMENSIONI ED ECOSTRUTTURA): …\nNODULI (SEDE, DIMENSIONI, TI-RADS): …\nPARATIROIDI: …\nLINFONODI LATEROCERVICALI: …\nGHIANDOLE SALIVARI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI (AGOASPIRATO O CONTROLLO): …"
+  },
+  {
+   "id": "ecocardio",
+   "nome": "Ecocardiogramma",
+   "metodiche": [
+    "Altro",
+    "Ecocardio"
+   ],
+   "distretti": [
+    "Cuore"
+   ],
+   "fonti": "/riferimenti.html#modello-ecocardio",
+   "testo": "FINESTRE E QUALITA': …\nCONFRONTO: …\nVENTRICOLO SINISTRO (DIMENSIONI, FE): …\nCINETICA SEGMENTARIA: …\nFUNZIONE DIASTOLICA: …\nVENTRICOLO DESTRO: …\nATRI: …\nVALVOLE: …\nPERICARDIO: …\nAORTA E VENA CAVA: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "anatomia-patologica",
+   "nome": "Anatomia patologica (vetrino)",
+   "metodiche": [
+    "Vetrini"
+   ],
+   "distretti": [],
+   "fonti": "/riferimenti.html#modello-anatomia-patologica",
+   "testo": "MATERIALE E DATI CLINICI: …\nDESCRIZIONE MICROSCOPICA: …\nISTOTIPO: …\nGRADO: …\nMITOSI: …\nINVASIONE LINFOVASCOLARE E PERINEURALE: …\nMARGINI: …\nIMMUNOISTOCHIMICA E BIOMARCATORI: …\nSTADIO PATOLOGICO (PTNM): …\nDIAGNOSI: …\nNOTE E COMMENTI: …"
+  },
+  {
+   "id": "rm-generica",
+   "nome": "Schema generico",
+   "metodiche": [],
+   "distretti": [],
+   "fonti": "/riferimenti.html#modello-rm-generica",
+   "testo": "TECNICA: …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCLASSE DI DOSE (SE RADIAZIONI IONIZZANTI): …\nCONFRONTO: …\nREPERTI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  }
+ ]
+}
