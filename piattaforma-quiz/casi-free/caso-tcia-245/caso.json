@@ -29,11 +29,11 @@
    "nota": "Nelle mappe Tmax della collezione l'area > 6 s occupa gran parte del territorio della cerebrale media in più strati: circa 187 mL nel tessuto (circa 124 mL > 10 s)."
   },
   {
-   "testo": "Nucleo con flusso molto ridotto piccolo e profondo (nuclei della base, insula)",
+   "testo": "Nucleo piccolo in sede profonda (regione dei nuclei della base e della corona radiata), con CBF e CBV molto ridotti",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Il CBF sotto il 30% del lato sano riguarda un'area piccola in sede profonda: circa 22 mL nelle mappe della collezione. Nella diffusione RM della collezione il nucleo è di circa 18 mL."
+   "nota": "Il CBF sotto il 30% del lato sano riguarda un'area piccola in sede profonda: circa 22 mL nelle mappe della collezione. Nella diffusione RM della collezione il nucleo è di circa 18 mL. Nel nucleo, rispetto al lato speculare: CBF circa 32%, CBV circa 36%; alla TC basale densità appena più bassa (circa 6-7 HU in due strati)."
   },
   {
    "testo": "L'area ipoperfusa e il nucleo coincidono: non c'è tessuto a rischio",
@@ -54,7 +54,7 @@
    "corretta": true,
    "tipo": "principale",
    "sezione": 1,
-   "nota": "Nucleo circa 18-22 mL (diffusione e mappe), Tmax > 6 s circa 187 mL: nucleo < 70 mL, rapporto > 1,8, differenza > 15 mL. Nello studio DEFUSE 3 questi pazienti, trattati tra 6 e 16 ore, hanno avuto un esito migliore con la trombectomia. La decisione richiede angio-TC, clinica e tempi. Gli strumenti della piattaforma su questo esame danno volumi diversi: deconvoluzione nucleo 35 mL, Tmax > 6 s 63 mL (rapporto 1,8); rete neurale nucleo 19 mL, delay ≥ 3 s 91 mL (rapporto 4,7). Il protocollo (un'immagine al secondo, strati da 10 mm) è diverso da quello per cui sono tarati: per la risposta valgono le mappe della collezione e la diffusione RM. I volumi dipendono dal software: anche questo fa parte della lettura."
+   "nota": "Nucleo circa 18-22 mL (diffusione e mappe), Tmax > 6 s circa 187 mL: nucleo < 70 mL, rapporto > 1,8, differenza > 15 mL. Nello studio DEFUSE 3 questi pazienti, trattati tra 6 e 16 ore, hanno avuto un esito migliore con la trombectomia. La decisione richiede angio-TC, clinica e tempi. Gli strumenti della piattaforma su questo esame danno volumi diversi: deconvoluzione nucleo 35 mL, Tmax > 6 s 63 mL (rapporto 1,8); rete neurale nucleo 19 mL, delay ≥ 3 s 91 mL (rapporto 4,7). Il protocollo (un'immagine al secondo, strati da 10 mm) è diverso da quello per cui sono tarati: per la risposta valgono le mappe della collezione e la diffusione RM. I volumi dipendono dal software: anche questo fa parte della lettura. Con l'ictus al risveglio e questo mismatch, dove è previsto si può valutare anche la trombolisi guidata dalla perfusione (studio EXTEND, fino a 9 ore dal punto medio del sonno), se non ci sono controindicazioni."
   },
   {
    "testo": "Oltre le 6 ore la trombectomia è esclusa in ogni caso",
@@ -127,6 +127,11 @@
    "tipo": "l",
    "testo": "Hakim A. et al. Predicting infarct core from computed tomography perfusion in acute ischemia with machine learning: lessons from the ISLES challenge. Stroke 2021;52:2328-2337.",
    "doi": "10.1161/STROKEAHA.120.030696"
+  },
+  {
+   "tipo": "l",
+   "testo": "Ma H. et al. Thrombolysis guided by perfusion imaging up to 9 hours after onset of stroke (EXTEND). N Engl J Med 2019;380:1795-1803.",
+   "doi": "10.1056/NEJMoa1813046"
   }
  ],
  "fonte": {
@@ -139,5 +144,5 @@
   "url": "https://doi.org/10.5281/zenodo.17736412",
   "citazione": "Hakim A. et al. Predicting infarct core from computed tomography perfusion in acute ischemia with machine learning: lessons from the ISLES challenge. Stroke 2021;52:2328-2337. Cereda C.W. et al. A benchmarking tool to evaluate computer tomography perfusion infarct core predictions against a DWI standard. J Cereb Blood Flow Metab 2016;36:1780-1789. Dati: Zenodo, doi:10.5281/zenodo.17736412 (CC BY 4.0; Open Database License 1.0). Immagini riscritte in nuovi DICOM per il visualizzatore, senza dati del paziente."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude l'11/12/2026 da ISLES 2018 (Train_57, case_88). Storia clinica e tempi inventati (scenario didattico). Il nucleo di riferimento è la maschera disegnata sulla diffusione RM fatta entro 3 ore dalla TC (collezione): 17,5 mL. Mappe della collezione nel tessuto: Tmax > 6 s 187,0 mL, > 10 s 124,0 mL, CBF < 30% del sano 22,2 mL. ATTENZIONE: l'affine dei NIfTI è l'identità, quindi il lato non è documentato; il caso non chiede il lato. L'intervallo di 1 s tra gli istanti è quello dichiarato dalla collezione (non c'è l'ora per immagine). Sedi (profonda, anteriore, territorio della cerebrale media) e ipodensità alla TC lette da Claude sulle immagini: da confermare. Volumi degli strumenti della piattaforma (prova nel browser 11/12): deconvoluzione nucleo 35 mL, Tmax > 6 s 63 mL (rapporto 1,8); rete neurale nucleo 19 mL, delay ≥ 3 s 91 mL (rapporto 4,7)."
+ "nota_docente": "Da controllare dal docente: caso creato da Claude l'11/12/2026 da ISLES 2018 (Train_57, case_88). Storia clinica e tempi inventati (scenario didattico). Il nucleo di riferimento è la maschera disegnata sulla diffusione RM fatta entro 3 ore dalla TC (collezione): 17,5 mL. Mappe della collezione nel tessuto: Tmax > 6 s 187,0 mL, > 10 s 124,0 mL, CBF < 30% del sano 22,2 mL. ATTENZIONE: l'affine dei NIfTI è l'identità, quindi il lato non è documentato; il caso non chiede il lato. L'intervallo di 1 s tra gli istanti è quello dichiarato dalla collezione (non c'è l'ora per immagine). Sedi (profonda, anteriore, territorio della cerebrale media) e ipodensità alla TC lette da Claude sulle immagini: da confermare. Volumi degli strumenti della piattaforma (prova nel browser 11/12): deconvoluzione nucleo 35 mL, Tmax > 6 s 63 mL (rapporto 1,8); rete neurale nucleo 19 mL, delay ≥ 3 s 91 mL (rapporto 4,7). REVISIONE CRITICA (11/12, Claude, non medico): serie «TC» di ISLES = basale della perfusione (identica ai primi istanti), rinominata; densità, CBF e CBV del nucleo misurati contro il lato speculare."
 }

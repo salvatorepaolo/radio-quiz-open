@@ -774,7 +774,7 @@
   ]
  },
  {
-  "descrizione": "TC senza contrasto (stessi strati della perfusione)",
+  "descrizione": "TC basale della perfusione (prima del contrasto, bassa dose; stessi strati)",
   "numero": 2,
   "files": [
    "serie/0002_TC/img_00001.dcm",
