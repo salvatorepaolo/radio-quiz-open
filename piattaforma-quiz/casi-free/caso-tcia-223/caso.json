@@ -1,0 +1,143 @@
+{
+ "id": "caso-tcia-223",
+ "visibile": true,
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "titolo": "Ecografia delle vene della gamba: polpaccio gonfio",
+ "distretto": "Arti inferiori",
+ "modalita": "Ecografia",
+ "difficolta": "Base",
+ "titolo_interno": "Trombosi venosa profonda prossimale estesa della gamba destra: femorale comune, femorale e poplitea non comprimibili (ThrombUS+ GR1-0004)",
+ "quesito": "sospetta trombosi venosa profonda della gamba destra",
+ "anamnesi": "Uomo di 55 anni con la gamba destra gonfia e dolente: sospetta trombosi venosa profonda. Ecografia venosa con compressione della gamba destra in quattro punti, dall'inguine al ginocchio. Scenario didattico per i sintomi: la collezione indica solo il sospetto clinico, età e sesso.",
+ "domanda": "Le vene si comprimono? Dove c'è la trombosi e che cosa scrivi nella conclusione?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi nei quattro punti di compressione?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "La vena femorale comune all'inguine non si chiude con la compressione e contiene materiale ecogeno",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Nel filmato della vena femorale comune la vena resta aperta e tonda anche quando la sonda preme: è il segno della trombosi (manca la comprimibilità). Il trombo può essere ecogeno o quasi anecogeno: decide la compressione, non l'aspetto."
+  },
+  {
+   "testo": "Anche la vena femorale a metà coscia e la vena poplitea non si comprimono",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "La trombosi si estende lungo l'asse venoso profondo fino al ginocchio: l'estensione va scritta nel referto, perché orienta la durata e il tipo di terapia."
+  },
+  {
+   "testo": "Tutte le vene si comprimono completamente",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Tre punti su quattro non si comprimono: l'esame non è negativo."
+  },
+  {
+   "testo": "Cisti di Baker rotta nel cavo popliteo",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Nei filmati non c'è una raccolta nel cavo popliteo dietro i condili: la struttura che non si chiude è la vena."
+  },
+  {
+   "testo": "Trombosi venosa profonda prossimale (femorale comune, femorale e poplitea) della gamba destra: comunicazione nella stessa giornata al medico richiedente per la terapia anticoagulante; valutare i sintomi di embolia polmonare",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "La trombosi venosa profonda prossimale si tratta: secondo le linee guida ESVS 2021 l'anticoagulazione si inizia subito. Se il paziente ha dispnea, dolore toracico o tachicardia va cercata l'embolia polmonare."
+  },
+  {
+   "testo": "Trombosi venosa superficiale della grande safena: solo calze elastiche",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Le vene che non si comprimono sono quelle profonde (femorale comune, femorale e poplitea), non la grande safena."
+  },
+  {
+   "testo": "Esame negativo: si può escludere la trombosi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La vena femorale comune, la femorale e la poplitea non si comprimono."
+  }
+ ],
+ "spiegazione": "L'ecografia con compressione è l'esame di primo livello nel sospetto di trombosi venosa profonda. Il criterio principale è uno solo: la vena normale, premuta con la sonda in sezione trasversale, si chiude del tutto; se le pareti non si toccano, nel lume c'è un trombo. Il colore e il Doppler aiutano, ma non sostituiscono la compressione. Si esamina almeno la vena femorale comune all'inguine e la vena poplitea (esame «a due punti», da ripetere dopo una settimana se negativo e la probabilità clinica resta alta), meglio tutto l'asse dall'inguine alla caviglia, comprese le vene del polpaccio (raccomandazioni della Society of Radiologists in Ultrasound, 2018). Qui la vena femorale comune, la femorale e la poplitea non si comprimono: trombosi venosa profonda prossimale estesa. Nel referto: vene coinvolte, estensione prossimale (se arriva all'inguine, valutare le vene iliache), trombo occlusivo o no, gamba controlaterale se indicato; comunicazione al medico nella stessa giornata. Nota: immagini dalla collezione pubblica ThrombUS+ (CC BY 4.0); la collezione non dà la storia clinica completa e non ha le vene del polpaccio.",
+ "regola": "Vena che non si chiude sotto la sonda = trombosi, anche se il trombo non si vede. Scrivi quali vene e fin dove arriva.",
+ "vista": {
+  "serie": 0,
+  "idx": 20,
+  "zoom": 1.2,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Vena femorale comune destra: non si comprime"
+ },
+ "comunicazione": {
+  "livello": "urgente",
+  "accettabili": [
+   "immediata"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "trombosi",
+   "femorale"
+  ],
+  "motivo": "Trombosi venosa profonda prossimale: la terapia anticoagulante va iniziata subito, quindi il medico va avvisato nella stessa giornata."
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Needleman L, et al. Ultrasound for lower extremity deep venous thrombosis: multidisciplinary recommendations from the Society of Radiologists in Ultrasound Consensus Conference. Circulation 2018;137:1505-1515.",
+   "doi": "10.1161/CIRCULATIONAHA.117.030687"
+  },
+  {
+   "tipo": "i",
+   "testo": "Kakkos SK, et al. European Society for Vascular Surgery (ESVS) 2021 clinical practice guidelines on the management of venous thrombosis. Eur J Vasc Endovasc Surg 2021;61:9-82.",
+   "doi": "10.1016/j.ejvs.2020.09.023"
+  },
+  {
+   "tipo": "i",
+   "testo": "Konstantinides SV, et al. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543-603.",
+   "doi": "10.1093/eurheartj/ehz405"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wells PS, et al. Evaluation of D-dimer in the diagnosis of suspected deep-vein thrombosis. N Engl J Med 2003;349:1227-1235.",
+   "doi": "10.1056/NEJMoa023153"
+  },
+  {
+   "tipo": "l",
+   "testo": "Didaskalou S, et al. A dataset for benchmarking machine learning models for autonomous deep vein thrombosis detection based on compression ultrasound videos. BIOSTEC 2026, HEALTHINF: 853-862.",
+   "doi": "10.5220/0014741500004070"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Society of Radiology. Good practice for radiological reporting: guidelines from the European Society of Radiology (ESR). Insights Imaging 2011;2:93-96.",
+   "doi": "10.1007/s13244-011-0066-7"
+  }
+ ],
+ "fonte": {
+  "archivio": "Zenodo (ThrombUS+), non TCIA",
+  "collezione": "ThrombUS+ Ultrasound Dataset #1 – Compression Ultrasound Videos (training set)",
+  "soggetto": "GR1-0004, gamba destra",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://zenodo.org/records/17659415",
+  "doi": "10.5281/zenodo.17659415",
+  "citazione": "ThrombUS+ Consortium. ThrombUS+ Ultrasound Dataset #1 – Compression Ultrasound Videos – Training Set. Zenodo, 2025 (CC BY 4.0). Didaskalou S, et al. BIOSTEC 2026. Immagini anonimizzate di nuovo e riordinate in un esame per gamba; testi e annotazioni di Quiz Radiologia."
+ },
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 10/12/2026 per l'argomento «Gamba gonfia e dolente» (capitoli ESR B-I-2 e B-I-4), che era senza casi. Collezione ThrombUS+ (CC BY 4.0), soggetto GR1-0004, gamba destra (uomo, 55 anni). Esperto della collezione: femorale comune, femorale e poplitea comprimibilità 0, trombosi sì; giunzione safeno-femorale comprimibilità 2, trombosi no. Da confermare sulle immagini: aspetto del trombo, se è occlusivo, l'estensione prossimale. La collezione dà, per ogni filmato, la comprimibilità (2 completa, 1 parziale, 0 nessuna) e la trombosi secondo l'esperto che ha eseguito l'esame; mancano le vene del polpaccio, il Doppler (tranne un filmato) e la storia clinica oltre a età, sesso, peso e altezza. Revisione severa di Claude (11/12/2026, criterio di un radiologo con lunga esperienza): femorale comune, femorale e poplitea non si chiudono e contengono materiale ecogeno: confermato. La giunzione safeno-femorale nel filmato si appiattisce ma non scompare e ha materiale ecogeno al centro: la risposta «alla giunzione le vene si comprimono» (etichetta della collezione) è stata tolta perché l'immagine non la dimostra. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
+}

@@ -12,5 +12,5 @@ const presente = fs.existsSync(PY) && spawnSync(PY, ['-c', 'import pydicom, nump
 test('controlla.py e anteprime.py: dati del paziente bloccati senza ripeterli, avvisi, anteprime in HU senza dati', { skip: !presente && 'manca il Python con pydicom' }, () => {
   const r = spawnSync(PY, ['-m', 'unittest', '-v', 'strumenti_prova'], { cwd: QUI, encoding: 'utf8', timeout: 600000 });
   assert.equal(r.status, 0, (r.stderr || '').slice(-3000));
-  assert.match(r.stderr, /Ran 7 tests/);
+  assert.match(r.stderr, /Ran 8 tests/);
 });

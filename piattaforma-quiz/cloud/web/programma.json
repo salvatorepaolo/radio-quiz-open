@@ -22,6 +22,9 @@
       "caso-tcia-111",
       "caso-tcia-112",
       "caso-tcia-169"
+     ],
+     "esr": [
+      "B-I-3"
      ]
     },
     {
@@ -34,6 +37,11 @@
       "caso-tcia-012",
       "caso-tcia-026",
       "caso-tcia-170"
+     ],
+     "esr": [
+      "B-I-3",
+      "B-II-3",
+      "B-II-11"
      ]
     },
     {
@@ -48,6 +56,9 @@
       "caso-tcia-170",
       "caso-tcia-171",
       "caso-tcia-175"
+     ],
+     "esr": [
+      "B-I-3"
      ]
     },
     {
@@ -61,6 +72,9 @@
       "caso-tcia-142",
       "caso-tcia-175",
       "caso-tcia-176"
+     ],
+     "esr": [
+      "B-I-3"
      ]
     },
     {
@@ -70,6 +84,10 @@
      "casi": [
       "caso-tcia-043",
       "caso-tcia-047"
+     ],
+     "esr": [
+      "B-I-3",
+      "B-II-3"
      ]
     },
     {
@@ -81,6 +99,10 @@
       "caso-tcia-048",
       "caso-tcia-049",
       "caso-tcia-052"
+     ],
+     "esr": [
+      "B-I-3",
+      "B-I-4"
      ]
     },
     {
@@ -92,6 +114,10 @@
       "caso-tcia-101",
       "caso-tcia-167",
       "caso-tcia-171"
+     ],
+     "esr": [
+      "B-I-3",
+      "B-I-4"
      ]
     }
    ]
@@ -109,6 +135,10 @@
       "caso-tcia-118",
       "caso-tcia-119",
       "caso-tcia-120"
+     ],
+     "esr": [
+      "B-I-2",
+      "B-I-4"
      ]
     },
     {
@@ -119,6 +149,10 @@
       "caso-tcia-114",
       "caso-tcia-115",
       "caso-tcia-116"
+     ],
+     "esr": [
+      "B-I-2",
+      "B-II-2"
      ]
     },
     {
@@ -128,6 +162,10 @@
      "casi": [
       "caso-tcia-070",
       "caso-tcia-071"
+     ],
+     "esr": [
+      "B-I-2",
+      "B-II-2"
      ]
     },
     {
@@ -140,6 +178,12 @@
       "caso-tcia-148",
       "caso-tcia-149",
       "caso-tcia-150"
+     ],
+     "esr": [
+      "B-I-2",
+      "B-I-5",
+      "B-II-2",
+      "B-II-5"
      ]
     },
     {
@@ -149,13 +193,46 @@
      "casi": [
       "caso-tcia-188",
       "caso-tcia-200"
+     ],
+     "esr": [
+      "B-I-2"
      ]
     },
     {
      "id": "ictus-vasi",
      "nome": "Vasi del collo e intracranici nell'ictus",
      "anno": 2,
-     "casi": []
+     "casi": [],
+     "esr": [
+      "B-I-2",
+      "B-I-10"
+     ]
+    },
+    {
+     "id": "gamba-gonfia",
+     "nome": "Gamba gonfia e dolente",
+     "anno": 1,
+     "casi": [
+      "caso-tcia-223",
+      "caso-tcia-224",
+      "caso-tcia-225"
+     ],
+     "esr": [
+      "B-I-2",
+      "B-I-4"
+     ]
+    },
+    {
+     "id": "ischemia-arto",
+     "nome": "Dolore al cammino o arto freddo",
+     "anno": 2,
+     "casi": [
+      "caso-tcia-233"
+     ],
+     "esr": [
+      "B-I-2",
+      "B-II-2"
+     ]
     }
    ]
   },
@@ -170,6 +247,10 @@
      "casi": [
       "caso-tcia-100",
       "caso-tcia-101"
+     ],
+     "esr": [
+      "B-I-4",
+      "B-II-4"
      ]
     },
     {
@@ -181,6 +262,10 @@
       "caso-tcia-190",
       "caso-tcia-192",
       "caso-tcia-189"
+     ],
+     "esr": [
+      "B-I-4",
+      "B-I-5"
      ]
     },
     {
@@ -188,14 +273,23 @@
      "nome": "Addome disteso e vomito: occlusione",
      "anno": 1,
      "casi": [
-      "caso-tcia-192"
+      "caso-tcia-192",
+      "caso-tcia-237"
+     ],
+     "esr": [
+      "B-I-4",
+      "B-I-5"
      ]
     },
     {
      "id": "fossa-iliaca",
      "nome": "Dolore in fossa iliaca destra",
      "anno": 1,
-     "casi": []
+     "casi": [],
+     "esr": [
+      "B-I-4",
+      "B-I-5"
+     ]
     },
     {
      "id": "colica",
@@ -203,6 +297,10 @@
      "anno": 1,
      "casi": [
       "caso-tcia-189"
+     ],
+     "esr": [
+      "B-I-4",
+      "B-I-12"
      ]
     },
     {
@@ -212,6 +310,10 @@
      "casi": [
       "caso-tcia-190",
       "caso-tcia-191"
+     ],
+     "esr": [
+      "B-I-4",
+      "B-I-5"
      ]
     }
    ]
@@ -231,6 +333,9 @@
       "caso-tcia-125",
       "caso-tcia-129",
       "caso-tcia-145"
+     ],
+     "esr": [
+      "B-I-5"
      ]
     },
     {
@@ -241,6 +346,9 @@
       "caso-tcia-004",
       "caso-tcia-044",
       "caso-tcia-128"
+     ],
+     "esr": [
+      "B-I-5"
      ]
     },
     {
@@ -253,6 +361,11 @@
       "caso-tcia-090",
       "caso-tcia-105",
       "caso-tcia-131"
+     ],
+     "esr": [
+      "B-I-5",
+      "B-II-5",
+      "B-II-11"
      ]
     },
     {
@@ -262,6 +375,10 @@
      "casi": [
       "caso-tcia-023",
       "caso-tcia-146"
+     ],
+     "esr": [
+      "B-I-5",
+      "B-II-5"
      ]
     },
     {
@@ -274,6 +391,10 @@
       "caso-tcia-127",
       "caso-tcia-130",
       "caso-tcia-135"
+     ],
+     "esr": [
+      "B-I-5",
+      "B-II-5"
      ]
     }
    ]
@@ -308,6 +429,11 @@
       "caso-tcia-087",
       "caso-tcia-088",
       "caso-tcia-089"
+     ],
+     "esr": [
+      "B-I-12",
+      "B-II-11",
+      "B-II-13"
      ]
     },
     {
@@ -315,7 +441,12 @@
      "nome": "Massa del surrene",
      "anno": 2,
      "casi": [
-      "caso-tcia-009"
+      "caso-tcia-009",
+      "caso-tcia-236"
+     ],
+     "esr": [
+      "B-I-12",
+      "B-II-13"
      ]
     },
     {
@@ -325,6 +456,9 @@
      "casi": [
       "caso-tcia-134",
       "caso-tcia-195"
+     ],
+     "esr": [
+      "B-I-12"
      ]
     },
     {
@@ -336,6 +470,10 @@
       "caso-tcia-030",
       "caso-tcia-039",
       "caso-tcia-040"
+     ],
+     "esr": [
+      "B-I-12",
+      "B-II-13"
      ]
     }
    ]
@@ -353,6 +491,11 @@
       "caso-tcia-019",
       "caso-tcia-032",
       "caso-tcia-033"
+     ],
+     "esr": [
+      "B-I-6",
+      "B-II-6",
+      "B-II-11"
      ]
     },
     {
@@ -364,6 +507,10 @@
       "caso-tcia-082",
       "caso-tcia-083",
       "caso-tcia-132"
+     ],
+     "esr": [
+      "B-I-6",
+      "B-II-6"
      ]
     },
     {
@@ -374,6 +521,9 @@
       "caso-tcia-162",
       "caso-tcia-163",
       "caso-tcia-164"
+     ],
+     "esr": [
+      "B-I-6"
      ]
     },
     {
@@ -389,6 +539,9 @@
       "caso-tcia-122",
       "caso-tcia-123",
       "caso-tcia-143"
+     ],
+     "esr": [
+      "B-I-1"
      ]
     },
     {
@@ -464,6 +617,9 @@
       "caso-scr-068",
       "caso-scr-069",
       "caso-scr-070"
+     ],
+     "esr": [
+      "B-I-1"
      ]
     },
     {
@@ -479,6 +635,10 @@
       "caso-scr2-006",
       "caso-scr2-007",
       "caso-scr2-008"
+     ],
+     "esr": [
+      "B-I-1",
+      "B-II-1"
      ]
     },
     {
@@ -491,6 +651,9 @@
       "caso-tcia-158",
       "caso-tcia-159",
       "caso-tcia-160"
+     ],
+     "esr": [
+      "B-I-1"
      ]
     },
     {
@@ -501,6 +664,10 @@
       "caso-tcia-055",
       "caso-tcia-056",
       "caso-tcia-147"
+     ],
+     "esr": [
+      "B-I-1",
+      "B-II-1"
      ]
     }
    ]
@@ -516,7 +683,12 @@
      "casi": [
       "caso-tcia-177",
       "caso-tcia-181",
-      "caso-tcia-193"
+      "caso-tcia-193",
+      "caso-tcia-211"
+     ],
+     "esr": [
+      "B-I-4",
+      "B-I-10"
      ]
     },
     {
@@ -526,6 +698,10 @@
      "casi": [
       "caso-tcia-182",
       "caso-tcia-183"
+     ],
+     "esr": [
+      "B-I-4",
+      "B-I-10"
      ]
     },
     {
@@ -545,6 +721,11 @@
       "caso-tcia-178",
       "caso-tcia-180",
       "caso-tcia-184"
+     ],
+     "esr": [
+      "B-I-10",
+      "B-II-10",
+      "B-II-11"
      ]
     },
     {
@@ -555,6 +736,10 @@
       "caso-tcia-064",
       "caso-tcia-179",
       "caso-tcia-185"
+     ],
+     "esr": [
+      "B-I-10",
+      "B-II-10"
      ]
     },
     {
@@ -565,13 +750,26 @@
       "caso-tcia-020",
       "caso-tcia-064",
       "caso-tcia-194"
+     ],
+     "esr": [
+      "B-I-7",
+      "B-I-10",
+      "B-II-7",
+      "B-II-10"
      ]
     },
     {
      "id": "sostanza-bianca",
      "nome": "Lesioni della sostanza bianca e nuove lesioni nei controlli",
      "anno": 3,
-     "casi": []
+     "casi": [
+      "caso-tcia-210",
+      "caso-tcia-216"
+     ],
+     "esr": [
+      "B-I-10",
+      "B-II-10"
+     ]
     },
     {
      "id": "collo",
@@ -580,6 +778,10 @@
      "casi": [
       "caso-tcia-107",
       "caso-tcia-133"
+     ],
+     "esr": [
+      "B-I-7",
+      "B-II-7"
      ]
     },
     {
@@ -593,6 +795,21 @@
       "caso-tcia-154",
       "caso-tcia-155",
       "caso-tcia-161"
+     ],
+     "esr": [
+      "B-I-9",
+      "B-I-10"
+     ]
+    },
+    {
+     "id": "seni-orbita",
+     "nome": "Seni paranasali, orbita e massiccio facciale",
+     "anno": 2,
+     "casi": [
+      "caso-tcia-226"
+     ],
+     "esr": [
+      "B-I-7"
      ]
     }
    ]
@@ -615,6 +832,10 @@
       "caso-tcia-172",
       "caso-tcia-173",
       "caso-tcia-174"
+     ],
+     "esr": [
+      "B-I-4",
+      "B-I-9"
      ]
     },
     {
@@ -625,6 +846,10 @@
       "caso-tcia-015",
       "caso-tcia-016",
       "caso-tcia-017"
+     ],
+     "esr": [
+      "B-I-9",
+      "B-II-9"
      ]
     },
     {
@@ -639,6 +864,23 @@
       "caso-tcia-076",
       "caso-tcia-104",
       "caso-tcia-106"
+     ],
+     "esr": [
+      "B-I-9",
+      "B-II-9",
+      "B-II-11"
+     ]
+    },
+    {
+     "id": "distorsione",
+     "nome": "Ginocchio o spalla dolenti dopo una distorsione",
+     "anno": 2,
+     "casi": [
+      "caso-tcia-099",
+      "caso-tcia-228"
+     ],
+     "esr": [
+      "B-I-9"
      ]
     }
    ]
@@ -657,6 +899,10 @@
       "caso-tcia-096",
       "caso-tcia-097",
       "caso-tcia-173"
+     ],
+     "esr": [
+      "B-I-9",
+      "B-I-11"
      ]
     },
     {
@@ -666,19 +912,80 @@
      "casi": [
       "caso-tcia-176",
       "caso-tcia-196"
+     ],
+     "esr": [
+      "B-I-11"
      ]
     },
     {
      "id": "bambino-crescita",
      "nome": "Bambino di bassa statura o con crescita anomala: l'età ossea",
      "anno": 2,
-     "casi": []
+     "casi": [],
+     "esr": [
+      "B-I-11",
+      "B-II-12"
+     ]
     },
     {
      "id": "bambino-addome",
      "nome": "Bambino con dolore addominale o vomito",
      "anno": 2,
-     "casi": []
+     "casi": [],
+     "esr": [
+      "B-I-4",
+      "B-I-11",
+      "B-II-12"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "interventistica",
+   "nome": "Radiologia interventistica",
+   "temi": [
+    {
+     "id": "sanguinamento",
+     "nome": "Sanguinamento attivo: trovarlo e decidere il trattamento",
+     "anno": 3,
+     "casi": [
+      "caso-tcia-227",
+      "caso-tcia-100"
+     ],
+     "esr": [
+      "B-I-4",
+      "B-I-8",
+      "B-II-4",
+      "B-II-8"
+     ]
+    },
+    {
+     "id": "procedura-guidata",
+     "nome": "Biopsia o drenaggio guidati: pianificare l'accesso",
+     "anno": 3,
+     "casi": [
+      "caso-tcia-229",
+      "caso-tcia-230",
+      "caso-tcia-231"
+     ],
+     "esr": [
+      "B-I-8",
+      "B-II-8"
+     ]
+    },
+    {
+     "id": "dopo-trattamento",
+     "nome": "Fegato dopo un trattamento locoregionale: ha risposto?",
+     "anno": 3,
+     "casi": [
+      "caso-tcia-217",
+      "caso-tcia-235"
+     ],
+     "esr": [
+      "B-I-8",
+      "B-II-8",
+      "B-II-11"
+     ]
     }
    ]
   },
@@ -694,6 +1001,10 @@
       "caso-tcia-045",
       "caso-tcia-050",
       "caso-tcia-144"
+     ],
+     "esr": [
+      "B-I-13",
+      "B-II-11"
      ]
     },
     {
@@ -703,7 +1014,11 @@
      "casi": [
       "caso-tcia-050",
       "caso-tcia-051",
-      "caso-tcia-053"
+      "caso-tcia-053",
+      "caso-tcia-217"
+     ],
+     "esr": [
+      "B-II-11"
      ]
     },
     {
@@ -716,6 +1031,9 @@
       "caso-tcia-050",
       "caso-tcia-051",
       "caso-tcia-144"
+     ],
+     "esr": [
+      "B-I-13"
      ]
     }
    ]
@@ -732,6 +1050,10 @@
       "caso-tcia-090",
       "caso-tcia-091",
       "caso-tcia-092"
+     ],
+     "esr": [
+      "B-I-14",
+      "B-I-15"
      ]
     },
     {
@@ -748,9 +1070,313 @@
       "caso-tcia-165",
       "caso-tcia-186",
       "caso-tcia-187"
+     ],
+     "esr": [
+      "B-II-11"
+     ]
+    },
+    {
+     "id": "comunicazione",
+     "nome": "A chi e quando comunicare il reperto",
+     "anno": 1,
+     "casi": [
+      "caso-tcia-014",
+      "caso-tcia-048",
+      "caso-tcia-049",
+      "caso-tcia-052",
+      "caso-tcia-058",
+      "caso-tcia-066",
+      "caso-tcia-073",
+      "caso-tcia-094",
+      "caso-tcia-100",
+      "caso-tcia-101",
+      "caso-tcia-102",
+      "caso-tcia-103",
+      "caso-tcia-108",
+      "caso-tcia-114",
+      "caso-tcia-118",
+      "caso-tcia-119",
+      "caso-tcia-120",
+      "caso-tcia-171",
+      "caso-tcia-177",
+      "caso-tcia-181",
+      "caso-tcia-182",
+      "caso-tcia-183",
+      "caso-tcia-184",
+      "caso-tcia-185",
+      "caso-tcia-188",
+      "caso-tcia-192",
+      "caso-tcia-193"
+     ],
+     "esr": [
+      "B-I-17"
+     ]
+    },
+    {
+     "id": "informatica-dati",
+     "nome": "Immagini, archivio e protezione dei dati",
+     "anno": 3,
+     "casi": [
+      "caso-tcia-238",
+      "caso-tcia-240",
+      "caso-tcia-239"
+     ],
+     "esr": [
+      "B-I-16",
+      "B-II-14"
+     ]
+    },
+    {
+     "id": "ricerca-sostenibilita",
+     "nome": "Ricerca e sostenibilità",
+     "anno": 3,
+     "casi": [
+      "caso-tcia-239",
+      "caso-tcia-241"
+     ],
+     "esr": [
+      "B-I-18",
+      "B-I-19"
+     ]
+    },
+    {
+     "id": "ia-referto",
+     "nome": "Intelligenza artificiale e referto strutturato",
+     "anno": 3,
+     "casi": [
+      "caso-tcia-242",
+      "caso-tcia-243"
+     ],
+     "esr": [
+      "B-I-16",
+      "B-I-17",
+      "B-II-14"
      ]
     }
    ]
   }
- ]
+ ],
+ "esr": {
+  "titolo": "European Training Curriculum for Radiology",
+  "ente": "European Society of Radiology (ESR)",
+  "edizione": "aggiornamento 2025 (marzo 2025), livelli I (anni 1-3) e II (anni 4-5)",
+  "url": "https://www.myesr.org/app/uploads/2025/02/ESR_2025_European_Training_Curriculum_Level_I_II.pdf",
+  "nota": "Livello I: capitoli clinici e trasversali; livello II: le stesse specialità approfondite, più l'imaging oncologico e l'informatica. Informatica, ricerca e sostenibilità si allenano con domande di metodo sulle immagini dei casi. Nel livello II vanno gli argomenti degli anni avanzati di ogni specialità. Corrispondenza tra argomenti e capitoli scritta per radio-quiz, da rivedere con i docenti.",
+  "capitoli": [
+   {
+    "codice": "B-I-1",
+    "nome": "Radiologia senologica",
+    "en": "Breast Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-2",
+    "nome": "Radiologia cardiaca e vascolare",
+    "en": "Cardiac and Vascular Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-3",
+    "nome": "Radiologia toracica",
+    "en": "Chest Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-4",
+    "nome": "Radiologia d'urgenza",
+    "en": "Emergency Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-5",
+    "nome": "Radiologia gastrointestinale e addominale",
+    "en": "Gastrointestinal and Abdominal Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-6",
+    "nome": "Radiologia ginecologica e ostetrica",
+    "en": "Gynaecological and Obstetric Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-7",
+    "nome": "Radiologia testa-collo",
+    "en": "Head and Neck Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-8",
+    "nome": "Radiologia interventistica",
+    "en": "Interventional Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-9",
+    "nome": "Radiologia muscoloscheletrica",
+    "en": "Musculoskeletal Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-10",
+    "nome": "Neuroradiologia",
+    "en": "Neuroradiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-11",
+    "nome": "Radiologia pediatrica",
+    "en": "Paediatric Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-12",
+    "nome": "Radiologia urogenitale",
+    "en": "Urogenital Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-13",
+    "nome": "Medicina nucleare (formazione di base)",
+    "en": "Nuclear Medicine as basic training",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-14",
+    "nome": "Radioprotezione",
+    "en": "Radiation Protection Education and Training",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-15",
+    "nome": "Principi della tecnologia delle immagini",
+    "en": "Principles of Imaging Technology & Molecular Imaging",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-16",
+    "nome": "Principi di informatica dell'imaging medico",
+    "en": "Principles of Medical Imaging Informatics",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-17",
+    "nome": "Comunicazione e gestione",
+    "en": "Communication and Management",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-18",
+    "nome": "Ricerca e medicina basata sulle prove",
+    "en": "Research and Evidence-Based Medicine",
+    "livello": 1
+   },
+   {
+    "codice": "B-I-19",
+    "nome": "Sostenibilità in radiologia",
+    "en": "Sustainability in Radiology",
+    "livello": 1
+   },
+   {
+    "codice": "B-II-1",
+    "nome": "Radiologia senologica (2° livello)",
+    "en": "Breast Radiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-2",
+    "nome": "Radiologia cardiaca e vascolare (2° livello)",
+    "en": "Cardiac and Vascular Radiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-3",
+    "nome": "Radiologia toracica (2° livello)",
+    "en": "Chest Radiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-4",
+    "nome": "Radiologia d'urgenza (2° livello)",
+    "en": "Emergency Radiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-5",
+    "nome": "Radiologia gastrointestinale e addominale (2° livello)",
+    "en": "Gastrointestinal and Abdominal Radiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-6",
+    "nome": "Radiologia ginecologica e ostetrica (2° livello)",
+    "en": "Gynaecological and Obstetric Radiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-7",
+    "nome": "Radiologia testa-collo (2° livello)",
+    "en": "Head and Neck Radiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-8",
+    "nome": "Radiologia interventistica (2° livello)",
+    "en": "Interventional Radiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-9",
+    "nome": "Radiologia muscoloscheletrica (2° livello)",
+    "en": "Musculoskeletal Radiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-10",
+    "nome": "Neuroradiologia (2° livello)",
+    "en": "Neuroradiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-11",
+    "nome": "Imaging oncologico (2° livello)",
+    "en": "Oncologic Imaging (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-12",
+    "nome": "Radiologia pediatrica (2° livello)",
+    "en": "Paediatric Radiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-13",
+    "nome": "Radiologia urogenitale (2° livello)",
+    "en": "Urogenital Radiology (Level II)",
+    "livello": 2
+   },
+   {
+    "codice": "B-II-14",
+    "nome": "Informatica dell'imaging medico (2° livello)",
+    "en": "Medical Imaging Informatics (Level II)",
+    "livello": 2
+   }
+  ],
+  "livelli": [
+   {
+    "livello": 1,
+    "nome": "Livello I",
+    "en": "Level I",
+    "anni": "anni 1-3",
+    "anni_en": "years 1-3"
+   },
+   {
+    "livello": 2,
+    "nome": "Livello II",
+    "en": "Level II",
+    "anni": "anni 4-5",
+    "anni_en": "years 4-5"
+   }
+  ]
+ }
 }

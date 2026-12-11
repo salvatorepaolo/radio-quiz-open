@@ -49,6 +49,25 @@ export function riepilogo(P, elenco, gioco, soglia, fino = 0) {
   const tot = (k) => aree.reduce((s, x) => s + x[k], 0);
   return { aree, perAnno, conCasi: tot('conCasi'), coperti: tot('coperti'), affrontati: tot('affrontati') };
 }
+// 10/12: curriculum europeo ESR (European Training Curriculum for Radiology, aggiornamento 2025). Ogni argomento ha i
+// suoi capitoli («esr» in programma.json); per capitolo: argomenti, casi diversi, argomenti con casi e coperti
+export function perCapitolo(P, elenco, gioco, soglia) {
+  const temi = P.aree.flatMap((a) => a.temi.map((t) => ({ t, st: statoTema(t, elenco, gioco, soglia) })));
+  return (P.esr?.capitoli || []).map((c) => {
+    const miei = temi.filter(({ t }) => (t.esr || []).includes(c.codice)), casi = new Set(miei.flatMap(({ st }) => st.casi));
+    const conCasi = miei.filter(({ st }) => st.casi.length), coperti = conCasi.filter(({ st }) => st.coperto).length;
+    const superati = new Set(conCasi.flatMap(({ st }) => st.superati));
+    return { c, temi: miei.length, casi: casi.size, conCasi: conCasi.length, coperti, superati: superati.size, completo: conCasi.length > 0 && coperti === conCasi.length, argomenti: conCasi.map(({ t }) => t.nome) };
+  });
+}
+// 10/12: curriculum ESR completato = tutti i capitoli che hanno casi con tutti i loro argomenti coperti (i capitoli
+// ancora senza casi non contano: non si possono allenare). Dà il certificato scaricabile in PDF.
+// 11/12: due livelli (I = anni 1-3, II = anni 4-5), ognuno col suo certificato: con «livello» contano solo i suoi capitoli
+export const livelloCap = (c) => c.livello || (/^B-II-/.test(c.codice) ? 2 : 1);
+export function statoEsr(capitoli, livello) {
+  const conCasi = capitoli.filter((x) => x.conCasi && (!livello || livelloCap(x.c) === livello)), completi = conCasi.filter((x) => x.completo);
+  return { capitoli: conCasi.length, completi: completi.length, completo: conCasi.length > 0 && completi.length === conCasi.length };
+}
 // punteggio migliore per caso di un account, dalle righe dei risultati (come /api/io/progressi)
 export function migliori(righe, account) {
   const casi = {};
@@ -57,7 +76,7 @@ export function migliori(righe, account) {
 }
 
 // ------------------------------------------------------------------ pagina
-let VISTA = { fino: null, altro: null };   // anno scelto; altro = { id, nome, anno, casi } quando un docente guarda uno specializzando
+let VISTA = { fino: null, altro: null, esr: null };   // esr: capitolo scelto (filtra gli argomenti)   // anno scelto; altro = { id, nome, anno, casi } quando un docente guarda uno specializzando
 export async function apriProgramma() {
   const box = A.$('#confronto-corpo'), esc = A.esc;
   box.innerHTML = '<h1>Programma</h1><p class="muted">Carico…</p>';
@@ -73,10 +92,12 @@ function disegna(box, P) {
   const avvii = {}, lacune = [];
   for (const a of P.aree) for (const t of a.temi) if (!statoTema(t, A.ELENCO, null, soglia).casi.length) lacune.push(`${a.nome}: ${t.nome}`);
   const docente = A.DOCENTE && !altro;
-  const aree = R.aree.filter((x) => x.temi.length).map((x) => {
+  const capNome = new Map((P.esr?.capitoli || []).map((c) => [c.codice, c.nome]));
+  const etEsr = (t) => (t.esr || []).map((k) => `<button type="button" class="prg-esr-chip${k === VISTA.esr ? ' attiva' : ''}" data-esr="${esc(k)}" title="Curriculum europeo ESR: ${esc(k)} ${esc(capNome.get(k) || '')}">${esc(k)}</button>`).join('');
+  const aree = R.aree.map((x) => ({ ...x, temi: VISTA.esr ? x.temi.filter(({ t }) => (t.esr || []).includes(VISTA.esr)) : x.temi })).filter((x) => x.temi.length).map((x) => {
     const righe = x.temi.map(({ t, st }) => {
       const etAnno = `<span class="prg-anno${t.anno === fino ? ' prg-anno-mio' : ''}" title="anno di corso">${t.anno || 1}°</span>`;
-      if (!st.casi.length) return `<li class="prg-tema prg-vuoto"><span class="prg-nome">${etAnno} ${esc(t.nome)}</span><span class="muted small">nessun caso ancora</span></li>`;
+      if (!st.casi.length) return `<li class="prg-tema prg-vuoto"><span class="prg-nome">${etAnno} ${esc(t.nome)} ${etEsr(t)}</span><span class="muted small">nessun caso ancora</span></li>`;
       const pc = Math.round(st.superati.length / st.casi.length * 100);
       if (st.proposta.length) avvii[t.id] = { titolo: t.nome, casi: st.proposta };
       const stato = st.completo ? '<span class="ok small">✓ completo</span>' : st.coperto ? '<span class="ok small">✓ coperto</span>' : '';
@@ -84,7 +105,7 @@ function disegna(box, P) {
       const assegna = A.DOCENTE ? `<button class="ghost piccolo" data-assegna="${esc(t.id)}" title="Assegna i casi di questo argomento a una classe">📌 Assegna</button>` : '';
       // i casi già svolti si possono rivedere per titolo (dopo la risposta il titolo non svela più nulla)
       const svolti = altro ? [] : st.fatti.map((id) => `<a href="#/caso/${encodeURIComponent(id)}" class="${(giochi?.casi?.[id] ?? 0) >= soglia ? 'ok' : 'ko'}">${esc(perId.get(id)?.titolo || id)}</a> <small>${giochi.casi[id]}%</small>`);
-      return `<li class="prg-tema${st.coperto ? ' prg-coperto' : ''}"><span class="prg-nome">${etAnno} ${esc(t.nome)}</span>
+      return `<li class="prg-tema${st.coperto ? ' prg-coperto' : ''}"><span class="prg-nome">${etAnno} ${esc(t.nome)} ${etEsr(t)}</span>
         <span class="prg-dati"><span class="gioco-barra"><span style="width:${pc}%"></span></span><small>${st.fatti.length}/${st.casi.length} svolti · ${st.superati.length} superati</small>
         ${stato}${azione}${assegna}</span>
         ${svolti.length ? `<details class="prg-svolti"><summary>Casi svolti</summary>${svolti.join(' · ')}</details>` : ''}</li>`;
@@ -95,6 +116,24 @@ function disegna(box, P) {
   const lac = (A.AUTORE || A.ADMIN) && !altro && lacune.length
     ? `<details class="prg-lacune"><summary><b>Lacune dell'archivio: ${lacune.length} argomenti senza casi</b></summary><ul>${lacune.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
        <p class="muted small">La mappa è in web/programma.json: quando aggiungi un caso, mettilo nel suo argomento.</p></details>` : '';
+  // riquadro del curriculum ESR: un capitolo per riga, con argomenti, casi e (per chi è collegato) argomenti coperti
+  const E = P.esr, capitoli = E ? perCapitolo(P, A.ELENCO, giochi, soglia) : [];
+  const esrBox = E ? `<details class="prg-esr" open><summary><b>🇪🇺 Curriculum europeo ESR</b> <span class="muted small">${esc(E.titolo)} · <span>${esc(E.edizione)}</span></span></summary>
+      <p class="muted small">Ogni argomento è collegato ai capitoli del curriculum di formazione della ${esc(E.ente)}. Clicca un capitolo per vedere solo i suoi argomenti.
+        <a href="${esc(E.url)}" target="_blank" rel="noopener">Il curriculum (PDF) ↗</a></p>
+      ${[1, 2].map((L) => { const cl = capitoli.filter(({ c }) => livelloCap(c) === L); if (!cl.length) return '';
+        const LL = L === 1 ? 'I' : 'II', s = statoEsr(capitoli, L);
+        return `<h3 class="prg-esr-livello">Livello ${LL} <small class="muted">${L === 1 ? 'anni 1-3' : 'anni 4-5'}</small></h3>
+      <div class="prg-esr-griglia">${cl.map(({ c, temi, casi, conCasi, coperti }) => {
+        const pc = conCasi ? Math.round(coperti / conCasi * 100) : 0, vuoto = !casi;
+        return `<button type="button" class="prg-esr-cap${c.codice === VISTA.esr ? ' attiva' : ''}${vuoto ? ' scoperto' : ''}" data-esr="${esc(c.codice)}">
+          <b>${esc(c.codice)}</b> <span>${esc(c.nome)}</span>
+          <small>${temi} ${temi === 1 ? 'argomento' : 'argomenti'} · ${casi} ${casi === 1 ? 'caso' : 'casi'}${vuoto ? ' · <span class="ko">ancora scoperto</span>' : ''}</small>
+          ${giochi && conCasi ? `<span class="gioco-barra"><span style="width:${pc}%"></span></span><small>${coperti}/${conCasi} coperti</small>` : ''}</button>`; }).join('')}</div>
+      ${giochi && !altro ? (s.completo ? `<p class="riga prg-esr-cert"><b>🎓 Hai completato il livello ${LL}: tutti i ${s.capitoli} capitoli con casi.</b> <button type="button" class="primary piccolo" data-cert-esr="${L}">Scarica il certificato «Livello ${LL}» (PDF)</button></p>`
+          : `<p class="muted small prg-esr-cert">🎓 Livello ${LL}, capitoli completati: ${s.completi}/${s.capitoli}. Quando tutti i capitoli con casi hanno tutti gli argomenti coperti, qui scarichi il certificato «Livello ${LL}» in PDF.</p>`) : ''}`; }).join('')}
+      ${VISTA.esr ? `<p class="riga"><button type="button" class="ghost piccolo" data-esr="">Mostra tutti i capitoli</button></p>` : ''}
+      <p class="muted small">${esc(E.nota)}</p></details>` : '';
   const scelte = [...ANNI.map((n) => [n, `fino al ${n}° anno`]), [0, 'tutti gli anni']]
     .map(([n, et]) => `<button type="button" class="prg-pill${n === fino ? ' attiva' : ''}" data-fino="${n}">${et}${n && n === mioAnno ? (altro ? ' (il suo)' : ' (il tuo)') : ''}</button>`).join('');
   const anni = giochi ? `<div class="prg-anni">${ANNI.map((n) => { const s = R.perAnno[n], pc = s.conCasi ? Math.round(s.coperti / s.conCasi * 100) : 0;
@@ -105,18 +144,22 @@ function disegna(box, P) {
   box.innerHTML = `<h1>Programma</h1>${testa}
     <p class="muted">Gli argomenti della specializzazione come problemi clinici, divisi per anno di corso: per ognuno vedi quanti casi ${altro ? 'ha' : 'hai'} svolto e superato (≥${soglia}%).
       Un argomento è <b>coperto</b> con ${MIN_COPERTO} casi superati (o tutti, se ne ha meno). Gli argomenti non dicono la diagnosi: la ${altro ? 'si scopre' : 'scopri'} risolvendo il caso.</p>
+    ${esrBox}
     <div class="prg-scelta" role="group" aria-label="Anno di corso">${scelte}</div>
     ${giochi ? `<div class="esame-sintesi st-sintesi"><div><div class="grande">${R.affrontati}/${R.conCasi}</div><small>argomenti affrontati</small></div><div><div class="grande">${R.coperti}</div><small>argomenti coperti</small></div></div>${anni}
       ${altro ? '' : '<p class="riga"><button type="button" class="ghost piccolo" data-riepilogo>🖨 Riepilogo per il tutor</button></p>'}`
       : '<p class="muted">Accedi per vedere cosa hai già coperto.</p>'}
     ${docente ? '<details class="prg-docente" id="prg-docente"><summary><b>I tuoi specializzandi</b> <span class="muted small">a che punto sono nel programma</span></summary><div class="prg-doc-corpo muted">Carico…</div></details>' : ''}
     ${lac}${aree}`;
+  box.querySelectorAll('[data-esr]').forEach((b) => { b.onclick = () => { const k = b.dataset.esr || null; VISTA.esr = k === VISTA.esr ? null : k; disegna(box, P);
+    if (VISTA.esr) box.querySelector('.prg-area')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   box.querySelectorAll('[data-fino]').forEach((b) => { b.onclick = () => { VISTA.fino = Number(b.dataset.fino); disegna(box, P); }; });
   box.querySelector('[data-torna]')?.addEventListener('click', () => { VISTA = { fino: null, altro: null }; disegna(box, P); });
   box.querySelector('[data-riepilogo]')?.addEventListener('click', () => stampaRiepilogo(P));
   box.querySelectorAll('button[data-tema]').forEach((b) => { b.onclick = () => { const g = avvii[b.dataset.tema];
     A.iniziaGiro({ tipo: 'percorso', id: 'programma-' + b.dataset.tema, titolo: g.titolo, casi: g.casi }, g.casi[0]); }; });
   box.querySelectorAll('button[data-attestato]').forEach((b) => { b.onclick = () => stampaAttestato(P, b.dataset.attestato); });
+  box.querySelectorAll('[data-cert-esr]').forEach((b) => b.addEventListener('click', () => stampaCertificatoEsr(P, Number(b.dataset.certEsr) || 1)));
   box.querySelectorAll('button[data-assegna]').forEach((b) => { b.onclick = () => assegna(b, P); });
   const dd = box.querySelector('#prg-docente');
   if (dd) dd.addEventListener('toggle', () => { if (dd.open && !dd.dataset.caricato) { dd.dataset.caricato = '1'; specializzandi(dd.querySelector('.prg-doc-corpo'), box, P); } });
@@ -183,6 +226,32 @@ function stampaAttestato(P, idArea) {
     <div class="firma"><span>Data: ${A.oggi()} · codice ${codice}</span><span>Il responsabile della formazione</span></div></div>
     ${A.bottoneLinkedIn(`Programma, area «${x.a.nome}» – Quiz Radiologia`, fine, codice)}`);
 }
+// 10/12: certificato del curriculum europeo ESR, in italiano e in inglese (si stampa o si salva in PDF dalla finestra).
+// Lo rilascia Quiz Radiologia, non l'ESR: lo dice il certificato stesso. 11/12: un certificato per livello (I e II)
+function stampaCertificatoEsr(P, livello = 1) {
+  const esc = A.esc, E = P.esr, tutti = perCapitolo(P, A.ELENCO, A.GIOCO, A.SOGLIA_SUPERATO), s = statoEsr(tutti, livello); if (!E || !s.completo) return;
+  const LL = livello === 2 ? 'II' : 'I', cap = tutti.filter((x) => livelloCap(x.c) === livello);
+  const codici = new Set(cap.map((x) => x.c.codice)), temiL = P.aree.flatMap((a) => a.temi).filter((t) => (t.esr || []).some((k) => codici.has(k)));
+  const righe = cap.filter((x) => x.conCasi), sup = new Set(temiL.flatMap((t) => statoTema(t, A.ELENCO, A.GIOCO, A.SOGLIA_SUPERATO).superati)).size;
+  const fine = fineArea(temiL.map((t) => ({ st: statoTema(t, A.ELENCO, A.GIOCO, A.SOGLIA_SUPERATO) }))), nome = nomeUtente();
+  const codice = A.codiceAttestato(nome, livello === 2 ? 'curriculum-esr-2' : 'curriculum-esr', fine, sup);
+  A.stampa(`Certificato curriculum ESR – Livello ${LL}`, `<style>@page{size:A4;margin:9mm}.att.esr{max-width:820px;padding:20px 30px;margin:8px auto}.att.esr h1{font-size:23px;margin:4px 0 0}.att.esr .nome{font-size:23px;margin:8px 0}
+    .att.esr .perc{font-size:17px;margin:6px 0 8px}.att .en{color:#555;font-size:11.5px;font-style:italic}.att.esr .firma{margin-top:22px}
+    .att table{margin:10px 0 2px;font-size:10.5px;text-align:left}.att th,.att td{padding:2.5px 5px}.att td.n{text-align:right}.att .nota{font-size:9.5px;color:#555;margin-top:10px;text-align:left}
+    @media print{body{margin:0}}</style>
+    <div class="att esr"><div class="muted">Quiz Radiologia · formazione in diagnostica per immagini</div>
+    <h1>CERTIFICATO DI COMPLETAMENTO · LIVELLO ${LL}</h1><div class="en">Certificate of completion · Level ${LL}</div>
+    <div>si attesta che <span class="en">· this is to certify that</span></div><div class="nome">${esc(nome)}</div>
+    <div>ha coperto tutti gli argomenti del programma collegati ai capitoli del <b>Livello ${LL}</b> (${livello === 2 ? 'anni 4-5' : 'anni 1-3'}) del</div><div class="perc">${esc(E.titolo)}<br><small>${esc(E.ente)} · aggiornamento 2025</small></div>
+    <div class="en">has covered all programme topics mapped to the Level ${LL} chapters (${livello === 2 ? 'years 4-5' : 'years 1-3'}) of the ESR European Training Curriculum for Radiology (2025 update)</div>
+    <div>${s.capitoli} capitoli, ${sup} casi clinici superati (punteggio ≥ ${A.SOGLIA_SUPERATO}%)${fine ? `, completato il ${esc(dataIt(fine))}` : ''}.</div>
+    <table><thead><tr><th>Capitolo / Chapter</th><th class="n">Argomenti coperti</th><th class="n">Casi superati</th></tr></thead><tbody>
+    ${righe.map((x) => `<tr><td><b>${esc(x.c.codice)}</b> ${esc(x.c.nome)}${x.c.en ? ` <span class="en">· ${esc(x.c.en)}</span>` : ''}</td><td class="n">${x.coperti}/${x.conCasi}</td><td class="n">${x.superati}</td></tr>`).join('')}</tbody></table>
+    <div class="firma"><span>Data: ${A.oggi()} · codice ${codice}</span><span>Il responsabile della formazione</span></div>
+    <div class="nota">Certificato rilasciato da Quiz Radiologia (radio-quiz.it), strumento di formazione: non è rilasciato né riconosciuto dalla European Society of Radiology e non è un titolo. La corrispondenza tra argomenti e capitoli del curriculum è di Quiz Radiologia. Un argomento è coperto con ${MIN_COPERTO} casi superati (o tutti, se ne ha meno).<br>
+    <i>Issued by Quiz Radiologia (radio-quiz.it), a training tool: it is neither issued nor endorsed by the European Society of Radiology and is not a qualification. The mapping between topics and curriculum chapters is Quiz Radiologia's own.</i></div></div>
+    ${A.bottoneLinkedIn(`Programma mappato sul curriculum europeo ESR, livello ${LL} – Quiz Radiologia`, fine, codice)}`);
+}
 function stampaRiepilogo(P) {
   const esc = A.esc, soglia = A.SOGLIA_SUPERATO, R = riepilogo(P, A.ELENCO, A.GIOCO, soglia, 0), anno = annoDi(A.UTENTE);
   const righe = R.aree.flatMap((x) => x.temi.filter(({ st }) => st.casi.length).map(({ t, st }) => ({ area: x.a.nome, t, st })))
@@ -192,8 +261,11 @@ function stampaRiepilogo(P) {
     <h2>Per anno di corso</h2><p>${ANNI.map((n) => `${n}° anno: ${R.perAnno[n].coperti}/${R.perAnno[n].conCasi} argomenti coperti`).join(' · ')}.<br>
     Un argomento è coperto con ${MIN_COPERTO} casi superati (punteggio ≥ ${soglia}%), o tutti se ne ha meno.
     Aree completate: ${R.aree.filter((x) => x.completa).map((x) => esc(x.a.nome)).join(', ') || 'nessuna'}.</p>
-    <h2>Argomenti</h2><table><thead><tr><th>Anno</th><th>Area</th><th>Argomento</th><th class="n">Svolti</th><th class="n">Superati</th><th class="n">Disponibili</th><th>Stato</th></tr></thead><tbody>
-    ${righe.map(({ area, t, st }) => `<tr><td>${t.anno || 1}°</td><td>${esc(area)}</td><td>${esc(t.nome)}</td><td class="n">${st.fatti.length}</td><td class="n">${st.superati.length}</td><td class="n">${st.casi.length}</td>
+    ${P.esr ? `<h2>Curriculum europeo ESR</h2><p class="muted">${esc(P.esr.titolo)} (${esc(P.esr.ente)}), ${esc(P.esr.edizione)}.</p>
+      <table><thead><tr><th>Capitolo</th><th class="n">Argomenti con casi</th><th class="n">Coperti</th></tr></thead><tbody>
+      ${perCapitolo(P, A.ELENCO, A.GIOCO, soglia).filter((x) => x.conCasi).map(({ c, conCasi, coperti }) => `<tr><td>${esc(c.codice)} ${esc(c.nome)}</td><td class="n">${conCasi}</td><td class="n">${coperti}</td></tr>`).join('')}</tbody></table>` : ''}
+    <h2>Argomenti</h2><table><thead><tr><th>Anno</th><th>Area</th><th>Argomento</th><th>ESR</th><th class="n">Svolti</th><th class="n">Superati</th><th class="n">Disponibili</th><th>Stato</th></tr></thead><tbody>
+    ${righe.map(({ area, t, st }) => `<tr><td>${t.anno || 1}°</td><td>${esc(area)}</td><td>${esc(t.nome)}</td><td>${esc((t.esr || []).join(', '))}</td><td class="n">${st.fatti.length}</td><td class="n">${st.superati.length}</td><td class="n">${st.casi.length}</td>
       <td class="${st.coperto ? 'ok' : ''}">${st.completo ? 'completo' : st.coperto ? 'coperto' : st.fatti.length ? 'in corso' : 'da iniziare'}</td></tr>`).join('')}</tbody></table>
     <p class="muted" style="margin-top:18px">Strumento didattico, non è un dispositivo medico. Il riepilogo riporta i risultati dei casi di allenamento della piattaforma.</p>`);
 }

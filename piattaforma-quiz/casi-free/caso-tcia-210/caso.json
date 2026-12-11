@@ -1,8 +1,8 @@
 {
  "id": "caso-tcia-210",
- "visibile": false,
+ "visibile": true,
  "titolo": "Sclerosi multipla: controllo annuale",
- "titolo_interno": "Sclerosi multipla recidivante-remittente: nuove lesioni FLAIR della sostanza bianca al controllo a 380 giorni (attività radiologica) (Ljubljana long-MR-MS patient05) — DA CONFERMARE",
+ "titolo_interno": "Sclerosi multipla recidivante-remittente: nuove lesioni FLAIR della sostanza bianca al controllo a 380 giorni (attività radiologica) (Ljubljana long-MR-MS patient05)",
  "distretto": "Encefalo",
  "modalita": "RM",
  "difficolta": "Intermedio",
@@ -34,13 +34,6 @@
    "tipo": "secondario",
    "sezione": 0,
    "nota": "Usa «Confronta con il precedente» e poi «Lesioni nuove»: lo strumento allinea i due esami e mostra le zone comparse o più intense. Immagini 11-17 dell'esame attuale: lesione ovale di circa 1,5 cm sul piano assiale (circa 2 cm in altezza) nella sostanza bianca sopraventricolare destra (a sinistra nell'immagine). Un anno prima lì c'erano al massimo piccoli focolai: è nuova o molto ingrandita. I due esami non hanno le fette nella stessa posizione: confrontali dopo l'allineamento («Confronta con il precedente»). Lo strumento «Lesioni nuove» la trova per prima, ma segnala anche zone false nel grasso delle orbite e nel cuoio capelluto, da scartare."
-  },
-  {
-   "testo": "Alcune lesioni sono più piccole o meno evidenti di un anno fa",
-   "corretta": true,
-   "tipo": "secondario",
-   "sezione": 0,
-   "nota": "È frequente: le lesioni attive si riducono nei mesi successivi. Una lesione più piccola non cambia il giudizio se ne compaiono di nuove."
   },
   {
    "testo": "Lesioni nuove a forma di cuneo nella corteccia, come infarti",
@@ -136,5 +129,5 @@
   "doi": "10.1007/s12021-016-9301-1",
   "citazione": "Lesjak Ž., Pernuš F., Likar B., Špiclin Ž. (2016). Validation of White-Matter Lesion Change Detection Methods on a Novel Publicly Available MRI Image Database. Neuroinformatics 14:403-420. doi:10.1007/s12021-016-9301-1. Immagini convertite dal formato NIfTI in DICOM per il visualizzatore."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per lo strumento «Lesioni nuove» (punto debole: mancava un caso vero di SM con controllo), dal database longitudinale di Lubiana (CC BY), patient05 (donna, 35 anni al primo esame, SM recidivante-remittente, 380 giorni tra gli esami). Secondo la segmentazione dei cambiamenti della collezione: tre lesioni nuove principali (circa 2,6 cm³ e 0,6 cm³ a sinistra, 0,5 cm³ a destra) e alcune piccole lesioni ridotte. Rilettura critica di Claude (6/12): la lesione nuova principale è nel centro semiovale DESTRO (immagini 11-17 dell'esame attuale, circa 1,5 × 2 cm, 1,7 cm³ con una soglia semplice; il lato è dall'orientamento DICOM: righe verso la sinistra del paziente). Nello studio 1 nella stessa zona ci sono al massimo piccoli focolai, ma le fette dei due esami non coincidono. Lesioni note: poche (meno di una decina), piccole, ovali, nel centro semiovale dei due lati; nessuna sottotentoriale evidente. Manca la T1 dopo contrasto. Lo strumento «Lesioni nuove» la trova per prima (circa 3 cm³), più falsi segnali in orbite e cuoio capelluto. Comunicazione: differita (al neurologo), non immediata. Da confermare dal docente: numero delle lesioni nuove e conclusione. La storia clinica è inventata (scenario didattico). FLAIR 2D assiali 3 mm, volto rimosso dalla collezione."
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 5/12/2026 per lo strumento «Lesioni nuove» (punto debole: mancava un caso vero di SM con controllo), dal database longitudinale di Lubiana (CC BY), patient05 (donna, 35 anni al primo esame, SM recidivante-remittente, 380 giorni tra gli esami). Secondo la segmentazione dei cambiamenti della collezione: tre lesioni nuove principali (circa 2,6 cm³ e 0,6 cm³ a sinistra, 0,5 cm³ a destra) e alcune piccole lesioni ridotte. Rilettura critica di Claude (6/12): la lesione nuova principale è nel centro semiovale DESTRO (immagini 11-17 dell'esame attuale, circa 1,5 × 2 cm, 1,7 cm³ con una soglia semplice; il lato è dall'orientamento DICOM: righe verso la sinistra del paziente). Nello studio 1 nella stessa zona ci sono al massimo piccoli focolai, ma le fette dei due esami non coincidono. Lesioni note: poche (meno di una decina), piccole, ovali, nel centro semiovale dei due lati; nessuna sottotentoriale evidente. Manca la T1 dopo contrasto. Lo strumento «Lesioni nuove» la trova per prima (circa 3 cm³), più falsi segnali in orbite e cuoio capelluto. Comunicazione: differita (al neurologo), non immediata. Da confermare dal docente: numero delle lesioni nuove e conclusione. La storia clinica è inventata (scenario didattico). FLAIR 2D assiali 3 mm, volto rimosso dalla collezione. Revisione severa di Claude (11/12/2026, criterio di un radiologo con lunga esperienza): confronto allo stesso livello anatomico (il secondo esame è spostato di circa 2 immagini): lesione di circa 1,5 cm con satelliti nel centro semiovale destro (immagini 13-15) dove un anno prima c'erano focolai di 6-8 mm; lesione nuova ad anello all'immagine 11. Tolta come risposta giusta «alcune lesioni sono più piccole»: con fette non coincidenti non si può affermare. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
 }

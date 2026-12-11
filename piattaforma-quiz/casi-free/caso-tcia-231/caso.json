@@ -1,0 +1,171 @@
+{
+ "id": "caso-tcia-231",
+ "visibile": true,
+ "titolo": "Ecografia e CEUS del fegato: ascesso piccolo, aspirare o drenare?",
+ "titolo_interno": "Ascesso epatico di circa 1,8 cm, mal visibile in B-mode: antibiotici e aspirazione con ago sotto guida CEUS, catetere non necessario (immagini del caso 145, LiverUS-92)",
+ "distretto": "Addome",
+ "quesito": "ascesso epatico: aspirazione o drenaggio",
+ "modalita": "Ecografia",
+ "difficolta": "Avanzato",
+ "anamnesi": "Paziente adulto con febbre e una lesione focale del fegato. La CEUS mostra l'aspetto di un ascesso: anello che si impregna e centro che non si impregna mai, di circa 1,8 cm, poco visibile in B-mode. L'infettivologo chiede se va drenato. Età, sesso e dati clinici non disponibili: scenario didattico.",
+ "domanda": "Trova la lesione e decidi trattamento e via di accesso.",
+ "sezioni": [
+  {
+   "nome": "Trattamento",
+   "domanda": "Quali affermazioni sono corrette?"
+  },
+  {
+   "nome": "Accesso",
+   "domanda": "Come raggiungi la lesione?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Che cosa proponi?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Ascesso piccolo (sotto 3 cm): antibiotici; aspirazione con ago per la coltura o se non migliora; il catetere di solito non serve",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Sotto i 3 cm gli antibiotici bastano spesso, con l'aspirazione per identificare il germe; il catetere si riserva agli ascessi più grandi (soprattutto oltre 5 cm) o che non rispondono."
+  },
+  {
+   "testo": "Emocolture e, se si aspira, invio del materiale per la coltura",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il germe guida la terapia antibiotica."
+  },
+  {
+   "testo": "Catetere di drenaggio sempre, qualunque sia la dimensione",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "In un ascesso di 1,8 cm un catetere è difficile da posizionare e non aggiunge beneficio rispetto all'aspirazione."
+  },
+  {
+   "testo": "Resezione chirurgica come prima scelta",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La chirurgia si riserva ai fallimenti del trattamento percutaneo o a complicanze (rottura, peritonite)."
+  },
+  {
+   "testo": "La lesione si vede poco in B-mode: usare la guida CEUS (o la fusione con TC o RM) per centrarla",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Con il contrasto il centro non impregnato si vede bene e l'ago si guida dentro la cavità."
+  },
+  {
+   "testo": "Percorso attraverso fegato sano, evitando vasi, vie biliari e recesso pleurico; per via intercostale l'ago passa sul margine superiore della costa",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Vasi e nervo intercostali corrono sul margine inferiore di ogni costa."
+  },
+  {
+   "testo": "Ago lungo il margine inferiore della costa",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "È lì che passano arteria, vena e nervo intercostali."
+  },
+  {
+   "testo": "Passare attraverso la colecisti per avere un tragitto più breve",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La colecisti non si attraversa: rischio di peritonite biliare."
+  },
+  {
+   "testo": "Antibiotici e aspirazione ecoguidata (guida CEUS) per la coltura; controllo ecografico; catetere solo se l'ascesso cresce o non risponde",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "È l'approccio graduato suggerito per gli ascessi piccoli."
+  },
+  {
+   "testo": "Catetere pigtail subito, poi antibiotici",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Per un ascesso di 1,8 cm è sproporzionato."
+  },
+  {
+   "testo": "Nessun trattamento: è una cisti semplice",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Una cisti non ha l'anello che si impregna, e il paziente ha la febbre."
+  }
+ ],
+ "spiegazione": "Nell'ascesso epatico piogenico la dimensione orienta la scelta: sotto i 3 cm spesso bastano gli antibiotici, con l'aspirazione con ago per la coltura o se non c'è risposta; tra 3 e 5 cm aspirazione o catetere; oltre i 5 cm, o se multiloculato o denso, il catetere di drenaggio dà risultati migliori dell'aspirazione (Zerem 2007). Qui l'ascesso è di circa 1,8 cm e si vede poco in B-mode: se si aspira, la guida CEUS (o la fusione con TC/RM) permette di centrare la cavità. Il percorso passa per fegato sano, evita vasi, vie biliari, colecisti e recesso pleurico; per via intercostale l'ago scorre sul margine superiore della costa sottostante. Prima: coagulazione e farmaci secondo le linee guida SIR. Nota: diagnosi finale della collezione (ascesso); febbre e richiesta dell'infettivologo sono scenario didattico.",
+ "regola": "Ascesso epatico: sotto 3 cm antibiotici ± aspirazione, oltre 5 cm catetere; ago sul margine superiore della costa.",
+ "esito_clinico": {
+  "tipo": "diagnosi",
+  "testo": "Ascesso epatico (diagnosi finale della collezione B-mode-and-CEUS-Liver: «Benign mass: abscess»)."
+ },
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "B-mode-and-CEUS-Liver",
+  "soggetto": "LiverUS-92",
+  "doi": "10.7937/TCIA.2021.v4z7-tc39",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Eisenbrey J., Lyshchik A., Wessner C. (2021). Ultrasound data of a variety of liver masses (B-mode-and-CEUS-Liver) [Data set]. The Cancer Imaging Archive.",
+  "url": "https://www.cancerimagingarchive.net/collection/b-mode-and-ceus-liver/"
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "localizza": true,
+ "vista": {
+  "serie": 1,
+  "idx": 5,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 855,
+    "y": 271
+   },
+   "b": {
+    "x": 925,
+    "y": 341
+   }
+  },
+  "nota": "1:25 dopo il contrasto: centro senza impregnazione, circa 1,8 cm"
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Dietrich CF, et al. Guidelines and good clinical practice recommendations for contrast-enhanced ultrasound (CEUS) in the liver – update 2020 – WFUMB in cooperation with EFSUMB, AFSUMB, AIUM, and FLAUS. Ultraschall Med 2020;41:562-585.",
+   "doi": "10.1055/a-1177-0530"
+  },
+  {
+   "tipo": "l",
+   "testo": "Lardière-Deguelte S, et al. Hepatic abscess: diagnosis and management. J Visc Surg 2015;152:231-243.",
+   "doi": "10.1016/j.jviscsurg.2015.01.013"
+  },
+  {
+   "tipo": "l",
+   "testo": "Zerem E, Hadzic A. Sonographically guided percutaneous catheter drainage versus needle aspiration in the management of pyogenic liver abscess. AJR 2007;189:W138-W142.",
+   "doi": "10.2214/ajr.07.2173"
+  },
+  {
+   "tipo": "i",
+   "testo": "Wallace MJ, et al. Quality improvement guidelines for percutaneous drainage/aspiration of abscess and fluid collections. J Vasc Interv Radiol 2010;21:431-435.",
+   "doi": "10.1016/j.jvir.2009.12.398"
+  },
+  {
+   "tipo": "i",
+   "testo": "Patel IJ, et al. Society of Interventional Radiology consensus guidelines for the periprocedural management of thrombotic and bleeding risk in patients undergoing percutaneous image-guided interventions. J Vasc Interv Radiol 2019;30:1168-1184.",
+   "doi": "10.1016/j.jvir.2019.04.017"
+  }
+ ],
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 10/12/2026 per l'argomento «Biopsia o drenaggio guidati: pianificare l'accesso» (capitolo ESR B-I-8), che non aveva casi. Immagini del caso caso-tcia-145 (stessa fonte e licenza), domande nuove sulla procedura; script strumenti_claude/nuovi_casi/caso_procedure_229_231.py. Soglie dimensionali da Lardière-Deguelte 2015. Revisione di Claude (10/12, sera): il riquadro del reperto, nel caso 145 una linea di misura, è stato allargato all'intera cavità (circa 70 pixel) per la domanda sulla figura. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
+}

@@ -274,6 +274,7 @@ export async function apri({ elementi, fette, wc = 40, ww = 400, modalita = 'CT'
   suMisura = onMisura;
   const v = verificaVolume(fette);
   if (!v.ok) throw new Error(v.motivo);
+  APERTO = { modalita, wc, ww };
   const volume = creaVolume(v.ordinate, v.dz, v.normale, modalita, wc, ww);
   motore = new RenderingEngine(ID_MOTORE);
   motore.setViewports([
@@ -345,6 +346,42 @@ export async function apri({ elementi, fette, wc = 40, ww = 400, modalita = 'CT'
   try { await csUtils.jumpToSlice(elementi.assiale, { imageIndex: Math.floor(v.ordinate.length / 2) }); } catch {}
   motore.render();
   return { fette: v.ordinate.length, mancanti: v.mancanti || 0, dz: v.dz, dimensioni: [fette[0].cols, fette[0].rows, v.ordinate.length] };
+}
+
+// ---- 10/12: volume a risoluzione crescente (esami grandi). app.js apre l'MPR con una immagine su quattro
+// (anteprima: si guarda, si scorre, si ruota e si misura subito), legge le altre e poi chiama sostituisciVolume:
+// il volume intero prende il posto dell'anteprima nelle stesse viste, con le stesse posizioni delle camere, finestre e
+// spessori. Misure e linee restano (sono in coordinate del paziente). Le elaborazioni (segmentazioni, 3D elaborato,
+// fusione, analisi del vaso, ritaglio, endoscopia) aspettano da sole il volume intero, così non lavorano su quello ridotto.
+let APERTO = null, pieno = null;
+export function segnaAnteprima() { if (!pieno) { let r; const p = new Promise((x) => { r = x; }); pieno = { p, r }; } }
+export const inAnteprima = () => !!pieno;
+function liberaAttese() { const x = pieno; pieno = null; x?.r(); }
+async function attendiPieno() { if (pieno) await pieno.p; }
+export async function sostituisciVolume(fette) {
+  if (!motore || !VOL || !APERTO) { liberaAttese(); return { ok: false, motivo: 'MPR chiuso' }; }
+  const v = verificaVolume(fette);
+  if (!v.ok) { liberaAttese(); return { ok: false, motivo: v.motivo }; }
+  const mpr = [VP.assiale, VP.coronale, VP.sagittale], vp = (id) => motore.getViewport(id);
+  const prima = Object.fromEntries(mpr.map((id) => [id, { cam: vp(id).getCamera(), voi: vp(id).getProperties?.()?.voiRange, spessore: vp(id).getSlabThickness?.(), blend: vp(id).getBlendMode?.() }]));
+  const cam3 = vp(VP.vr).getCamera(), vecchio = idVolume;
+  creaVolume(v.ordinate, v.dz, v.normale, APERTO.modalita, APERTO.wc, APERTO.ww);   // nuovo idVolume e VOL
+  cache3d.clear(); cacheCorpo = null; cacheCorpo3d = null; vasiR = null; cacheR = null; cacheL = null; cacheCalcio = null;
+  await setVolumesForViewports(motore, [{ volumeId: idVolume }], mpr);
+  if (!idVR && !(idPet && petMip3d)) await setVolumesForViewports(motore, volumiVR(), [VP.vr]);
+  for (const id of mpr) {
+    const x = prima[id], w = vp(id);
+    if (x.voi) w.setProperties({ voiRange: x.voi });
+    if (x.blend != null) w.setBlendMode(x.blend);
+    if (x.spessore) w.setSlabThickness(x.spessore);
+    w.setCamera(x.cam);
+  }
+  modo3d(); vp(VP.vr).setCamera(cam3);
+  if (idPet && aspettoPet) aspettoFusione(aspettoPet);
+  motore.render();
+  try { if (vecchio && vecchio !== idVolume) cache.removeVolumeLoadObject(vecchio); } catch {}
+  liberaAttese();
+  return { ok: true, fette: v.ordinate.length, dz: v.dz };
 }
 
 // zoom trascinando: Cornerstone cambia la scala di 5 × spostamento / altezza della vista (nelle viste piccole a sinistra
@@ -460,6 +497,7 @@ function registraLut(mappa = CALDO) {
  * max: valore in cima alla scala colori; opacita: 0..1
  */
 export async function fusione({ fette = null, max = 1, opacita = 0.5, mappa = CALDO, mip3d = false, soglia = 0.15 } = {}) {
+  await attendiPieno();
   if (!motore || !idVolume) return;
   const mpr = [VP.assiale, VP.coronale, VP.sagittale];
   const voi = Object.fromEntries(mpr.map((id) => [id, motore.getViewport(id).getProperties().voiRange]));
@@ -579,6 +617,7 @@ export function orientaPiani({ X, D, S, centro }) {
 export function ridimensiona() { try { motore?.resize(true, true); } catch {} }
 
 export function chiudi() {
+  APERTO = null; liberaAttese();
   for (const [el, tipo, f] of CLIC_CENTRO.splice(0)) el.removeEventListener(tipo, f);
   try { for (const [el, f] of vertAscolto) el.removeEventListener(Enums.Events.IMAGE_RENDERED, f); } catch {} vertAscolto = []; vertebre = null;
   // prima si disattivano gli strumenti, così tolgono i loro ascoltatori dagli elementi
@@ -696,6 +735,7 @@ function mascheraGabbia() {
 let idVR = null, cacheCorpo = null;
 /** 3D (volume rendering) senza lettino e/o senza osso; la vista MPR resta sul volume originale */
 export async function volume3d({ lettino = false, osso = false, gabbia = false, preset } = {}) {
+  await attendiPieno();
   if (vista3d) return vista3d({ tipo: preset || presetVR || 'CT-AAA', lettino: !lettino, osso, gabbia });
   if (!motore || !VOL) return { ok: false };
   if (VOL.unita !== 'HU') return { ok: false, motivo: 'solo per la TC' };
@@ -856,6 +896,7 @@ let baseVR = null, tagli = [], mipVR = false, vistaCorrente = null;
 const TORACE = ['CT-Chest-Vessels', 'CT-Pulmonary-Arteries', 'CT-Lung'];
 /** tipo: id del menu (preset vtk o QR-…); lettino = true per lasciarlo (di base si toglie); osso / gabbia: toglierli */
 export async function vista3d({ tipo, lettino = false, osso = false, gabbia = false } = {}) {
+  await attendiPieno();
   if (!motore || !VOL) return { ok: false };
   registraPresetQR();
   const ct = VOL.unita === 'HU', [W0, H0, N] = VOL.dim, info = {};
@@ -1008,6 +1049,7 @@ function applicaTaglio(t, d, g) {
 }
 /** poli: punti [x, y] in pixel CSS della vista 3D (larghezza w, altezza h) */
 export async function taglia(poli, w, h) {
+  await attendiPieno();
   if (!motore || !baseVR || poli.length < 3) return { ok: false };
   const cv = new OffscreenCanvas(Math.round(w), Math.round(h)), cx = cv.getContext('2d');
   cx.beginPath(); poli.forEach(([x, y], i) => (i ? cx.lineTo(x, y) : cx.moveTo(x, y))); cx.closePath(); cx.fillStyle = '#fff'; cx.fill();
@@ -1512,6 +1554,7 @@ function levelSetComponenti(R, m) {
   return { m: out, prima: prima * vv / 1000, dopo: dopo * vv / 1000, iter };
 }
 export async function segmenta(tipo, { seme = null } = {}) {
+  await attendiPieno();
   if (!motore || !VOL) return { ok: false };
   if (!tipo) {
     const eraVasi = !!segInfo?.vr; segInfo = null; await mettiSeg(null);
@@ -1708,6 +1751,7 @@ export function misureIA({ geo, lab }) {
  *  (mondo LPS, metà risoluzione), lab = Uint8Array (strato, riga, colonna), scelte = { etichetta: [r, g, b] }.
  *  Le etichette si riportano sulla griglia ridotta del volume aperto (vicino più prossimo). */
 export async function segmentaIA({ geo, lab, scelte, preset = 'solido' }) {
+  await attendiPieno();
   if (!motore || !VOL) return { ok: false };
   const R = ridotta(), { W, H, N } = R, n = W * H * N, [LW, LH, LN] = geo.dim, out = new Uint8Array(n), sel = new Uint8Array(256);
   for (const k of Object.keys(scelte)) sel[+k] = 1;
@@ -2138,22 +2182,50 @@ function percorsoNelVaso(R, m, a, b) {
   const via = []; for (let q = sb; q >= 0; q = da[q]) { const i = q % bw, j = ((q / bw) | 0) % bh, k = (q / (bw * bh)) | 0; via.push(aMondo(R, i + lo[0], j + lo[1], k + lo[2])); if (q === sa) break; }
   return via.reverse();
 }
+// raggio approssimato del vaso attorno al voxel p (mm): mediana, su 26 direzioni, della distanza a cui il valore scende
+// sotto la metà tra il centro e 0 HU (TC) o la metà del centro; 0 se il punto non è opacizzato
+function raggioGrezzo(R, p) {
+  const { W, H, N } = R, at = (i, j, k) => (i < 0 || j < 0 || k < 0 || i >= W || j >= H || k >= N ? null : R.r[(k * H + j) * W + i]);
+  const c = at(...p); if (c == null) return 0;
+  const ct = VOL.unita === 'HU'; if (ct && c < 150) return 0;
+  const sog = ct ? (c + 20) / 2 : c / 2, d = [];
+  for (let z = -1; z <= 1; z++) for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) {
+    if (!x && !y && !z) continue; const L = Math.hypot(x * R.sp[0], y * R.sp[1], z * R.sp[2]);
+    let t = 1; for (; t < 60; t++) { const v = at(p[0] + x * t, p[1] + y * t, p[2] + z * t); if (v == null || v < sog) break; }
+    d.push(t * L);
+  }
+  d.sort((u, v) => u - v); return d[d.length >> 1];
+}
 // 7/12: linea centrale come percorso minimo sulla vesselness di Frangi (fast marching + discesa del gradiente, vaso.js),
 // nel riquadro attorno ai due punti (+2 cm). null se il vaso non si vede (TC senza contrasto): si usa il metodo di prima.
 function percorsoFrangi(R, a, b) {
-  const { W, H, N } = R, marg = [0, 1, 2].map((q) => Math.ceil(20 / R.sp[q]));
+  // 10/12: margine attorno ai punti almeno 1,5 volte il raggio del vaso (stimato dai voxel opacizzati attorno ai punti),
+  // e scale fino a r/√3: con 2 cm fissi l'aorta toracica (34 mm) riempiva il riquadro e la vesselness al centro era 0,01
+  const rv = Math.max(raggioGrezzo(R, a), raggioGrezzo(R, b));
+  const { W, H, N } = R, marg = [0, 1, 2].map((q) => Math.ceil(Math.max(20, 1.5 * rv + 5) / R.sp[q]));
   const lo = [0, 1, 2].map((q) => Math.max(0, Math.min(a[q], b[q]) - marg[q])), hi = [0, 1, 2].map((q) => Math.min([W, H, N][q] - 1, Math.max(a[q], b[q]) + marg[q]));
   if ((hi[0] - lo[0] + 1) * (hi[1] - lo[1] + 1) * (hi[2] - lo[2] + 1) > 6e6) return null;   // tratto troppo lungo per un solo riquadro
   const box = ritaglia({ W, H, N, dati: R.r, sp: R.sp }, lo, hi), mn = Math.min(...R.sp);
-  const V = frangi(box, { scale: [1.5, 3, 6, 10].filter((s) => s >= mn * 0.8) });
+  // 10/12: valori tagliati tra il fondo e il lume dei due punti: l'osso (più chiaro del lume) non deve dominare la
+  // costante «c» di Frangi né dare bordi più forti di quelli del vaso
+  const ic = Math.max(R.r[(a[2] * H + a[1]) * W + a[0]], R.r[(b[2] * H + b[1]) * W + b[0]]), fondo = VOL.unita === 'HU' ? 0 : -Infinity;
+  if (Number.isFinite(ic)) for (let q = 0; q < box.dati.length; q++) box.dati[q] = Math.min(ic, Math.max(fondo, box.dati[q]));
+  const V = frangi(box, { scale: [1.5, 3, 6, 10, 14].filter((s) => s >= mn * 0.8 && s <= Math.max(6, rv / Math.SQRT2)) });
   const pa = agganciaVaso(box, V, a.map((x, q) => x - lo[q]), 6), pb = agganciaVaso(box, V, b.map((x, q) => x - lo[q]), 6);
   if (!pa || !pb) return null;
   const vv = (p) => V[(p[2] * box.H + p[1]) * box.W + p[0]];
   if (vv(pa) < 0.05 || vv(pb) < 0.05) return null;
   const via = percorsoMinimo(box, V, pa, pb);
-  return via ? via.map((p) => aMondo(R, p[0] + lo[0], p[1] + lo[1], p[2] + lo[2])) : null;
+  if (!via) return null;
+  // 10/12: il percorso deve restare nel lume opacizzato (valore sopra metà tra lume e fondo) per almeno il 90%: altrimenti
+  // è passato per un altro vaso o fuori dal vaso, e si usa il metodo della soglia
+  const sog = VOL.unita === 'HU' ? (Math.min(R.r[(a[2] * H + a[1]) * W + a[0]], R.r[(b[2] * H + b[1]) * W + b[0]]) + 20) / 2 : -Infinity;
+  const fuori = via.filter((p) => R.r[((p[2] + lo[2]) * H + p[1] + lo[1]) * W + p[0] + lo[0]] < sog).length;
+  if (fuori > 0.1 * via.length) return null;
+  return via.map((p) => aMondo(R, p[0] + lo[0], p[1] + lo[1], p[2] + lo[2]));
 }
 export async function analisiVaso() {
+  await attendiPieno();
   if (!cpr || cpr.punti.length < 2 || !VOL) return { ok: false, motivo: 'servono almeno due punti sul vaso' };
   const R = ridottaC(), clic = cpr.punti.slice();
   const maschera = () => { if (!vasiR || vasiR.R !== R) { const C = VOL.unita === 'HU' ? mascheraCorpo(2).dentro : new Uint8Array(R.r.length).fill(1); vasiR = { m: vasi(R, C).m, R }; } return vasiR.m; };
@@ -2161,7 +2233,11 @@ export async function analisiVaso() {
   metodoLinea = 'frangi';
   for (let s = 0; s < clic.length - 1; s++) {
     const a = daMondo(R, clic[s]), b = daMondo(R, clic[s + 1]);
-    let p = null; try { p = percorsoFrangi(R, a, b); } catch (e) { console.warn('linea centrale con Frangi non riuscita', e); }
+    // 10/12: Frangi per i vasi piccoli e medi (raggio fino a 8 mm). Nei vasi grandi (aorta, iliache) la vesselness
+    // normalizzata tra le scale preferisce i rami piccoli vicini (caso 118: aorta toracica → un ramo di 6 mm a 23 mm):
+    // lì il percorso sulla soglia, poi la ricentratura, è più affidabile
+    let p = null;
+    if (Math.max(raggioGrezzo(R, a), raggioGrezzo(R, b)) <= 8) { try { p = percorsoFrangi(R, a, b); } catch (e) { console.warn('linea centrale con Frangi non riuscita', e); } }
     if (!p) { metodoLinea = 'soglia'; p = percorsoNelVaso(R, maschera(), a, b); }
     if (!p) return { ok: false, motivo: `non trovo un vaso continuo tra il punto ${s + 1} e il punto ${s + 2}: avvicina i punti o mettili al centro del vaso` };
     via = via.concat(s ? p.slice(1) : p);
@@ -2171,8 +2247,40 @@ export async function analisiVaso() {
   const punti = [lisc[0]]; let acc = 0;
   for (let i = 1; i < lisc.length; i++) { acc += lung(sotto(lisc[i], lisc[i - 1])); if (acc >= 3) { punti.push(lisc[i]); acc = 0; } }
   if (lung(sotto(punti[punti.length - 1], lisc[lisc.length - 1])) > 0.5) punti.push(lisc[lisc.length - 1]);
-  cpr.punti = punti; cpr.clic = clic; disegnaPuntiCPR();
-  return { ok: true, metodo: metodoLinea, ...profiloVaso() };
+  const centrata = ricentraLinea(punti);
+  cpr.punti = centrata.punti; cpr.clic = clic; disegnaPuntiCPR();
+  return { ok: true, metodo: metodoLinea, spostamento: centrata.spostamento, ...profiloVaso() };
+}
+// 10/12: ricentratura della linea centrale nelle sezioni perpendicolari (raggi dal punto, bordo FWHM; Wink, Niessen,
+// Viergever, IEEE TMI 2000). Né il percorso su Frangi né quello sulla soglia stanno al centro dei vasi grandi: nel caso
+// 118 (aorta 20-34 mm) la linea era a 2-3 mm dal centro del lume, 5 mm al 90° percentile. Per un lume spostato di o,
+// r(θ) ≈ R + o·u(θ), quindi o = (2/n)·Σ r·u. Ogni giro sposta i punti di o (al massimo metà del raggio e 5 mm), poi una
+// media su 3 punti; 4 giri. Un raggio che non trova il bordo entro 40 mm (lume non distinto) lascia il punto dov'è.
+function ricentraLinea(punti0) {
+  const n = punti0.length, RAGGI = 24, ct = VOL.unita === 'HU', norm = (v) => { const l = lung(v) || 1; return v.map((x) => x / l); };
+  if (n < 2) return { punti: punti0, spostamento: 0 };
+  let punti = punti0.map((p) => [...p]);
+  const dirsU = Array.from({ length: RAGGI }, (_, t) => [Math.cos(t * 2 * Math.PI / RAGGI), Math.sin(t * 2 * Math.PI / RAGGI)]);
+  for (let giro = 0; giro < 4; giro++) {
+    const mossi = punti.map((c, i) => {
+      const T = norm(sotto(punti[Math.min(n - 1, i + 1)], punti[Math.max(0, i - 1)]));
+      const A = norm(croce(T, Math.abs(T[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0])), B = croce(T, A);
+      let ic = 0, nc = 0; for (const [x, y] of dirsU.filter((_, t) => t % 3 === 0)) { const v = campiona([0, 1, 2].map((q) => c[q] + (A[q] * x + B[q] * y) * 0.7)); if (v != null) { ic += v; nc++; } }
+      const v0 = campiona(c); if (v0 != null) { ic += v0; nc++; }
+      if (!nc) return c;
+      ic /= nc; const soglia = ct ? Math.max(100, (ic + 20) / 2) : ic / 2;
+      if (ct && ic < 150) return c;   // centro non opacizzato: non si sa dove sia il lume
+      const dirs = dirsU.map(([x, y]) => [0, 1, 2].map((q) => A[q] * x + B[q] * y));
+      const r = raggiLume(c, dirs, ic, soglia, 40).r;
+      if (r.some((x) => !(x < 39))) return c;
+      let ox = 0, oy = 0; r.forEach((x, t) => { ox += x * dirsU[t][0]; oy += x * dirsU[t][1]; }); ox *= 2 / RAGGI; oy *= 2 / RAGGI;
+      const med = [...r].sort((x, y) => x - y)[RAGGI >> 1], lim = Math.min(5, med / 2), o = Math.hypot(ox, oy), k = o > lim ? lim / o : 1;
+      return [0, 1, 2].map((q) => c[q] + (A[q] * ox + B[q] * oy) * k);
+    });
+    punti = mossi.map((c, i) => (i === 0 || i === n - 1 ? c : [0, 1, 2].map((q) => (mossi[i - 1][q] + 2 * c[q] + mossi[i + 1][q]) / 4)));
+  }
+  let sp = 0; punti.forEach((p, i) => { sp = Math.max(sp, lung(sotto(p, punti0[i]))); });
+  return { punti, spostamento: sp };
 }
 // 7/12: raggi del lume con il bordo a metà altezza (FWHM, vaso.js). Primo giro con la soglia di prima (raggio
 // approssimato), poi il tessuto attorno = mediana dei valori tra 1,5·r + 1 mm e 1,5·r + 3 mm su tutti i raggi, e il
@@ -2205,8 +2313,11 @@ function profiloVaso() {
     const dirs = Array.from({ length: RAGGI }, (_, t) => { const a = t * 2 * Math.PI / RAGGI; return [0, 1, 2].map((q) => A[q] * Math.cos(a) + B[q] * Math.sin(a)); });
     const r = raggiLume(c, dirs, ic, soglia, 40).r;
     let area = 0; for (let t = 0; t < RAGGI; t++) area += 0.5 * r[t] * r[(t + 1) % RAGGI] * Math.sin(2 * Math.PI / RAGGI);
+    // distanza della linea centrale dal centro del lume nella sezione: per un cerchio spostato di o, r(θ) ≈ R + o·u(θ)
+    let ox = 0, oy = 0; for (let t = 0; t < RAGGI; t++) { const a = t * 2 * Math.PI / RAGGI; ox += r[t] * Math.cos(a); oy += r[t] * Math.sin(a); }
+    const fuoriCentro = Math.hypot(ox, oy) * 2 / RAGGI;
     let dmin = Infinity, dmax = 0; for (let t = 0; t < RAGGI / 2; t++) { const d = r[t] + r[t + RAGGI / 2]; if (d < dmin) dmin = d; if (d > dmax) dmax = d; }
-    out.push({ s: i, area, deq: 2 * Math.sqrt(area / Math.PI), dmin, dmax });
+    out.push({ s: i, area, deq: 2 * Math.sqrt(area / Math.PI), dmin, dmax, fuoriCentro });
   }
   // riferimento interpolato (come nell'angiografia quantitativa): mediana del tratto iniziale e di quello
   // finale (20% ciascuno), raccordate in linea retta; la stenosi è il massimo restringimento rispetto
@@ -2434,6 +2545,12 @@ export function lineaAortaIA({ geo, lab }) {
   cpr.punti = punti.reverse(); disegnaPuntiCPR(); cpr.suPunti?.(cpr.punti.length);
   return { ok: true, n: cpr.punti.length, lunghezza: Math.round(centri.slice(1).reduce((t, w, i) => t + lung(sotto(w, centri[i])), 0)) };
 }
+/** 10/12: punti della CPR (coordinate del paziente, mm): letti, o sostituiti (prove automatiche nel browser) */
+export function puntiCPR(nuovi) {
+  if (!cpr) return null;
+  if (nuovi) { cpr.punti = nuovi.map((p) => [...p]); disegnaPuntiCPR(); cpr.suPunti?.(cpr.punti.length); }
+  return cpr.punti.map((p) => [...p]);
+}
 export function annullaPuntoCPR() { if (cpr?.punti.length) { cpr.punti.pop(); disegnaPuntiCPR(); cpr.suPunti?.(cpr.punti.length); } }
 function disegnaPuntiCPR() {
   if (!cpr || !motore) return;
@@ -2583,6 +2700,7 @@ function centraLume(p, dir, soglia) {
   return best;
 }
 export async function endoscopia({ soglia = -500 } = {}) {
+  await attendiPieno();
   if (!motore || !VOL) return { ok: false, motivo: 'apri prima l\'MPR' };
   if (VOL.unita !== 'HU') return { ok: false, motivo: 'serve una TC (vie aeree o colon)' };
   if (!cpr || cpr.punti.length < 2) return { ok: false, motivo: 'clicca prima almeno due punti lungo il lume, dall\'inizio alla fine' };

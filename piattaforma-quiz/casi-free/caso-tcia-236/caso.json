@@ -1,0 +1,157 @@
+{
+ "id": "caso-tcia-236",
+ "visibile": true,
+ "titolo": "TC torace-addome: piccola massa del surrene sinistro",
+ "distretto": "Surrene",
+ "modalita": "TC",
+ "difficolta": "Avanzato",
+ "titolo_interno": "Massa surrenalica sinistra omogenea di circa 3,5 cm, 38 HU senza contrasto: indeterminata, non adenoma; istologia carcinoma corticosurrenalico (Adrenal-ACC-Ki67-Seg 049)",
+ "quesito": "massa del surrene sinistro: caratterizzazione",
+ "anamnesi": "Uomo di 63 anni. Massa del surrene sinistro. TC torace-addome senza contrasto e in fase venosa, poi una scansione tardiva dell'addome eseguita circa 6 minuti dopo la fase venosa.",
+ "domanda": "Che cosa puoi dire di questa massa surrenalica, e che cosa proponi?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Che cosa concludi?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Massa del surrene sinistro di circa 3,5 × 2,7 cm, rotonda, omogenea, a margini netti, tra aorta, pilastro diaframmatico e stomaco",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini 57-62 delle serie senza contrasto e venosa. Piccola, omogenea e ben delimitata: l'aspetto da solo non distingue un adenoma povero di lipidi da un tumore maligno."
+  },
+  {
+   "testo": "Senza contrasto la massa misura circa 38 HU, quindi più di 10 HU: non è un adenoma ricco di lipidi",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "ROI ampia al centro della massa (immagine 59 della serie senza contrasto). Sotto 10 HU, in una massa omogenea, la diagnosi di adenoma è sicura e non servono altri esami di immagine; sopra 10 HU la massa è indeterminata."
+  },
+  {
+   "testo": "La scansione tardiva è stata fatta circa 6 minuti dopo la fase venosa, non a 15 minuti dall'iniezione: il washout non si può calcolare in modo affidabile (circa 60 HU in venosa, circa 50 HU in tardiva)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Serie tardiva, immagini 16-18: la massa è un po' spostata per il respiro. Le soglie di washout (assoluto ≥ 60%, relativo ≥ 40%) valgono per la tardiva a 15 minuti; con questi valori il washout sarebbe comunque basso."
+  },
+  {
+   "testo": "Densità senza contrasto inferiore a 10 HU: adenoma ricco di lipidi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La densità è circa 38 HU. Misura con una ROI che copra almeno metà della massa, lontano dai bordi."
+  },
+  {
+   "testo": "Washout assoluto superiore al 60%: adenoma",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Con 38, 60 e 50 HU il washout assoluto sarebbe circa 45%, ma la tardiva non è a 15 minuti: non è un dato valido. E anche un washout alto non esclude del tutto un carcinoma."
+  },
+  {
+   "testo": "Grasso macroscopico nella massa (densità negativa): mielolipoma",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Nessuna area di densità negativa nella massa."
+  },
+  {
+   "testo": "Massa surrenalica indeterminata (oltre 10 HU senza contrasto): non può essere chiamata adenoma. Servono valutazione ormonale completa, comprese le metanefrine, e discussione in un team multidisciplinare esperto per decidere tra ulteriore imaging, controllo a breve o chirurgia",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "È la condotta delle linee guida ESE/ENSAT 2023 per le masse indeterminate. In questo paziente l'istologia ha mostrato un carcinoma corticosurrenalico: anche le masse sotto i 4 cm, omogenee, possono esserlo."
+  },
+  {
+   "testo": "Adenoma non secernente scoperto per caso: nessun controllo",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Un adenoma non è dimostrato: 38 HU senza contrasto, washout non valutabile. Chiamarlo adenoma qui avrebbe fatto perdere un carcinoma."
+  },
+  {
+   "testo": "Biopsia percutanea TC-guidata come primo passo",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Le linee guida la sconsigliano nelle masse surrenaliche, salvo casi scelti (sospetta metastasi di un altro tumore, quando cambia la cura), e solo dopo aver escluso il feocromocitoma. Nel carcinoma corticosurrenalico rischia la disseminazione e spesso non è conclusiva."
+  },
+  {
+   "testo": "Carcinoma corticosurrenalico certo: surrenectomia subito, senza altri esami",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "L'immagine non basta per dirlo, e prima di operare serve la valutazione ormonale: un feocromocitoma non riconosciuto mette a rischio l'intervento, e l'eccesso di cortisolo va gestito."
+  }
+ ],
+ "spiegazione": "Davanti a una massa del surrene la prima domanda è: è certamente benigna? La risposta più forte è la densità senza contrasto. Sotto 10 HU, in una massa omogenea, è un adenoma ricco di lipidi e non servono altri esami di immagine. Sopra 10 HU la massa è indeterminata, anche se piccola e omogenea: può essere un adenoma povero di lipidi, un feocromocitoma, una metastasi o un carcinoma corticosurrenalico. Il washout si calcola solo con una tardiva a 15 minuti dall'iniezione: assoluto (venosa − tardiva)/(venosa − basale) ≥ 60% o relativo (venosa − tardiva)/venosa ≥ 40% fanno pensare a un adenoma. Qui la tardiva è a circa 6 minuti dalla venosa e il dato non è valido; anche quando è corretto, il washout ha valore limitato e non esclude del tutto un tumore maligno. Per le masse indeterminate le linee guida ESE/ENSAT 2023 chiedono valutazione ormonale (comprese le metanefrine) e discussione multidisciplinare; le opzioni sono un altro esame di immagine (TC con washout, RM con chemical shift, PET con FDG), un controllo a breve o la chirurgia. Dimensioni sopra 4 cm, disomogeneità e crescita aumentano il sospetto; la biopsia non è il primo passo. In questo paziente l'istologia ha mostrato un carcinoma corticosurrenalico. Nelle immagini di torace e addome non si vedono metastasi evidenti. Nota: immagini dalla collezione pubblica Adrenal-ACC-Ki67-Seg (CC BY 4.0), che contiene solo carcinomi corticosurrenalici confermati all'istologia.",
+ "regola": "Oltre 10 HU senza contrasto una massa surrenalica non è un adenoma dimostrato, anche se piccola e omogenea: va completata in team multidisciplinare, con le metanefrine prima di qualsiasi intervento.",
+ "esito_clinico": {
+  "tipo": "istologia",
+  "testo": "Carcinoma corticosurrenalico confermato all'istologia (collezione Adrenal-ACC-Ki67-Seg)."
+ },
+ "serie_iniziale": 0,
+ "riquadri": 2,
+ "localizza": true,
+ "vista": {
+  "serie": 0,
+  "idx": 58,
+  "wc": 40,
+  "ww": 350,
+  "zoom": 1.5,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 284,
+    "y": 263
+   },
+   "b": {
+    "x": 332,
+    "y": 319
+   }
+  },
+  "nota": "Massa surrenalica sinistra omogenea, circa 38 HU senza contrasto"
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Fassnacht M, et al. European Society of Endocrinology clinical practice guidelines on the management of adrenal incidentalomas, in collaboration with ENSAT. Eur J Endocrinol 2023;189:G1-G42.",
+   "doi": "10.1093/ejendo/lvad066"
+  },
+  {
+   "tipo": "i",
+   "testo": "Mayo-Smith WW, et al. Management of incidental adrenal masses: a white paper of the ACR Incidental Findings Committee. J Am Coll Radiol 2017;14:1038-1044.",
+   "doi": "10.1016/j.jacr.2017.05.001"
+  },
+  {
+   "tipo": "i",
+   "testo": "Fassnacht M, et al. Adrenocortical carcinomas and malignant phaeochromocytomas: ESMO-EURACAN Clinical Practice Guidelines. Ann Oncol 2020;31:1476-1490.",
+   "doi": "10.1016/j.annonc.2020.08.2099"
+  },
+  {
+   "tipo": "l",
+   "testo": "Caoili EM, et al. Adrenal masses: characterization with combined unenhanced and delayed enhanced CT. Radiology 2002;222:629-633.",
+   "doi": "10.1148/radiol.2223010766"
+  }
+ ],
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "Adrenal-ACC-Ki67-Seg",
+  "soggetto": "Adrenal_Ki67_Seg_049",
+  "doi": "10.7937/1FPG-VM46",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Moawad A. W. et al. (2023). Voxel-level segmentation of pathologically-proven Adrenocortical carcinoma with Ki-67 expression (Adrenal-ACC-Ki67-Seg) [Data set]. The Cancer Imaging Archive.",
+  "url": "https://www.cancerimagingarchive.net/collection/adrenal-acc-ki67-seg/"
+ },
+ "nota_docente": "Caso creato da Claude l'11/12/2026 per rinforzare l'argomento «Massa del surrene» (prima solo il 009, carcinoma di 9-11 cm). Adrenal-ACC-Ki67-Seg 049 (CC BY 4.0), DICOM originali da IDC, anonimizza.py. Scelto misurando le 53 segmentazioni della collezione: è il carcinoma più piccolo con fase senza contrasto (17,5 mL; il 037 e il 018 sono più piccoli ma senza basale). Revisione severa di Claude: massa omogenea, ROI interna alla segmentazione 38 HU senza contrasto, 60 HU in venosa; tardiva acquisita alle 15:35 contro le 15:29 della venosa (orari DICOM), quindi non a 15 minuti, circa 50 HU; posizione diversa per il respiro. Torace e addome rivisti a campione: nessuna metastasi evidente. La collezione non riporta dati clinici oltre all'istologia e al Ki-67: anamnesi volutamente scarna. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
+}

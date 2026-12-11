@@ -1,0 +1,153 @@
+{
+ "id": "caso-tcia-246",
+ "visibile": false,
+ "titolo": "Ictus acuto: perfusione TC (2)",
+ "titolo_interno": "Nucleo esteso (circa 103 mL in diffusione) con tessuto a rischio ancora ampio (Tmax > 6 s circa 280 mL): oltre i criteri DEFUSE 3, nell'ambito degli studi sui grandi infarti (ISLES 2018 Train_53)",
+ "distretto": "Encefalo",
+ "modalita": "TC",
+ "difficolta": "Avanzato",
+ "quesito": "ictus acuto: il nucleo è troppo esteso per la trombectomia?",
+ "anamnesi": "Scenario didattico (la collezione non fornisce età, sesso, tempi né storia clinica; dice solo che si tratta di ictus ischemici acuti del circolo anteriore): deficit neurologico acuto, esordio 5 ore fa. TC senza mezzo di contrasto senza emorragia. Perfusione TC: 12 strati da 10 mm, un'immagine al secondo per 64 secondi, già corretta per il movimento dalla collezione. La collezione non documenta l'orientamento destra/sinistra delle immagini: valuta l'emisfero colpito senza dare per certo il lato.",
+ "domanda": "Usa lo strumento «Perfusione TC» (Pf) sulla serie sorgente e confronta con le mappe della collezione (CBF, CBV, Tmax): quanto è esteso il nucleo infartuale e quanto tessuto è ancora a rischio? Che cosa proponi?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Area estesa con flusso molto ridotto (CBF < 30% del lato sano) nella parte anteriore e laterale di un emisfero",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Circa 93 mL nelle mappe della collezione; nella diffusione RM della collezione il nucleo è di circa 103 mL."
+  },
+  {
+   "testo": "Tmax > 6 s in un'area molto più grande del nucleo, quasi tutto l'emisfero",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Circa 280 mL nel tessuto: rapporto ipoperfuso/nucleo circa 2,7."
+  },
+  {
+   "testo": "Nucleo piccolo, sotto i 30 mL",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il nucleo è circa tre volte più grande: misura l'area con CBF < 30% in tutti gli strati."
+  },
+  {
+   "testo": "Perfusione normale e simmetrica",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Confronta i due emisferi nelle mappe Tmax e CBF dello stesso strato."
+  },
+  {
+   "testo": "Nucleo esteso (oltre 70 mL, fuori dai criteri DEFUSE 3) ma con ancora molto tessuto a rischio. Avvisa subito lo stroke team: gli studi sui grandi infarti (SELECT2, ANGEL-ASPECT) mostrano un beneficio della trombectomia anche con nuclei estesi in pazienti selezionati; servono angio-TC, clinica e tempi",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "Il nucleo supera i 70 mL di DEFUSE 3, ma SELECT2 (nucleo ≥ 50 mL o ASPECTS 3-5) e ANGEL-ASPECT (ASPECTS 3-5 o nucleo 70-100 mL) hanno mostrato esiti funzionali migliori con la trombectomia, con più emorragie sintomatiche. La scelta è dello stroke team. Gli strumenti della piattaforma su questo esame danno volumi diversi: deconvoluzione nucleo 90 mL, Tmax > 6 s 113 mL (rapporto 1,3); rete neurale nucleo 67 mL, delay ≥ 3 s 144 mL (rapporto 2,1). Il protocollo (un'immagine al secondo, strati da 10 mm) è diverso da quello per cui sono tarati: per la risposta valgono le mappe della collezione e la diffusione RM. I volumi dipendono dal software: anche questo fa parte della lettura."
+  },
+  {
+   "testo": "Con un nucleo oltre 70 mL la trombectomia è sempre controindicata: solo terapia medica",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Era il limite di DEFUSE 3, ma gli studi del 2023 sui grandi infarti lo hanno superato nei pazienti selezionati."
+  },
+  {
+   "testo": "Target mismatch classico con nucleo piccolo: stesso quadro del DEFUSE 3",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Il nucleo è oltre i 70 mL."
+  },
+  {
+   "testo": "Emorragia cerebrale",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "L'emorragia si esclude con la TC senza contrasto (già fatta)."
+  }
+ ],
+ "spiegazione": "La perfusione TC stima il nucleo infartuale (flusso molto ridotto: per esempio CBF < 30% del tessuto sano) e il tessuto ipoperfuso a rischio (Tmax > 6 s). Nei criteri DEFUSE 3 (6-16 ore) la trombectomia è indicata con nucleo < 70 mL, rapporto ipoperfuso/nucleo ≥ 1,8 e differenza ≥ 15 mL; gli studi del 2023 sui grandi infarti (SELECT2, ANGEL-ASPECT) hanno mostrato un beneficio anche con nuclei più estesi in pazienti selezionati. I valori assoluti delle mappe dipendono dal software: confronta i due emisferi e usa le soglie relative. In questo caso il riferimento del nucleo è la diffusione RM fatta entro 3 ore dalla TC (dato della collezione ISLES 2018).",
+ "regola": "Perfusione TC: nucleo = CBF < 30% del sano; tessuto a rischio = Tmax > 6 s. Nucleo < 70 mL con rapporto ≥ 1,8 = target mismatch (DEFUSE 3).",
+ "serie_iniziale": 0,
+ "riquadri": 2,
+ "disposizione": [
+  0,
+  5
+ ],
+ "comunicazione": {
+  "livello": "immediata",
+  "accettabili": [
+   "urgente"
+  ],
+  "destinatari": [
+   "richiedente",
+   "neurologo"
+  ],
+  "parole": [
+   "ischemia",
+   "perfusione",
+   "nucleo"
+  ],
+  "motivo": "Un'ischemia acuta richiede la valutazione immediata dello stroke team per decidere la terapia di riperfusione."
+ },
+ "riferimenti": [
+  {
+   "tipo": "l",
+   "testo": "Albers G.W. et al. Thrombectomy for stroke at 6 to 16 hours with selection by perfusion imaging (DEFUSE 3). N Engl J Med 2018;378:708-718.",
+   "doi": "10.1056/NEJMoa1713973"
+  },
+  {
+   "tipo": "l",
+   "testo": "Powers W.J. et al. Guidelines for the early management of patients with acute ischemic stroke: 2019 update. Stroke 2019;50:e344-e418.",
+   "doi": "10.1161/STR.0000000000000211"
+  },
+  {
+   "tipo": "l",
+   "testo": "Lin L. et al. Whole-brain CT perfusion to quantify acute ischemic penumbra and core. Radiology 2016;279:876-887.",
+   "doi": "10.1148/radiol.2015150319"
+  },
+  {
+   "tipo": "l",
+   "testo": "Cereda C.W. et al. A benchmarking tool to evaluate computer tomography perfusion infarct core predictions against a DWI standard. J Cereb Blood Flow Metab 2016;36:1780-1789.",
+   "doi": "10.1177/0271678X15610586"
+  },
+  {
+   "tipo": "l",
+   "testo": "Hakim A. et al. Predicting infarct core from computed tomography perfusion in acute ischemia with machine learning: lessons from the ISLES challenge. Stroke 2021;52:2328-2337.",
+   "doi": "10.1161/STROKEAHA.120.030696"
+  },
+  {
+   "tipo": "l",
+   "testo": "Sarraj A. et al. Trial of endovascular thrombectomy for large ischemic strokes (SELECT2). N Engl J Med 2023;388:1259-1271.",
+   "doi": "10.1056/NEJMoa2214403"
+  },
+  {
+   "tipo": "l",
+   "testo": "Huo X. et al. Trial of endovascular therapy for acute ischemic stroke with large infarct (ANGEL-ASPECT). N Engl J Med 2023;388:1272-1283.",
+   "doi": "10.1056/NEJMoa2213379"
+  }
+ ],
+ "fonte": {
+  "archivio": "Zenodo",
+  "collezione": "ISLES 2018 (perfusione TC, Ischemic Stroke Lesion Segmentation Challenge)",
+  "soggetto": "Train_53, case_84 del gruppo di addestramento (immagini riscritte in nuovi DICOM: non sono DICOM originali)",
+  "doi": "10.5281/zenodo.17736412",
+  "licenza": "CC BY 4.0 (Zenodo); Open Database License 1.0 nelle cartelle SMIR",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://doi.org/10.5281/zenodo.17736412",
+  "citazione": "Hakim A. et al. Predicting infarct core from computed tomography perfusion in acute ischemia with machine learning: lessons from the ISLES challenge. Stroke 2021;52:2328-2337. Cereda C.W. et al. A benchmarking tool to evaluate computer tomography perfusion infarct core predictions against a DWI standard. J Cereb Blood Flow Metab 2016;36:1780-1789. Dati: Zenodo, doi:10.5281/zenodo.17736412 (CC BY 4.0; Open Database License 1.0). Immagini riscritte in nuovi DICOM per il visualizzatore, senza dati del paziente."
+ },
+ "nota_docente": "Da controllare dal docente: caso creato da Claude l'11/12/2026 da ISLES 2018 (Train_53, case_84). Storia clinica e tempi inventati (scenario didattico). Il nucleo di riferimento è la maschera disegnata sulla diffusione RM fatta entro 3 ore dalla TC (collezione): 102,8 mL. Mappe della collezione nel tessuto: Tmax > 6 s 280,0 mL, > 10 s 181,9 mL, CBF < 30% del sano 92,8 mL. ATTENZIONE: l'affine dei NIfTI è l'identità, quindi il lato non è documentato; il caso non chiede il lato. L'intervallo di 1 s tra gli istanti è quello dichiarato dalla collezione (non c'è l'ora per immagine). Sedi (profonda, anteriore, territorio della cerebrale media) e ipodensità alla TC lette da Claude sulle immagini: da confermare. Volumi degli strumenti della piattaforma (prova nel browser 11/12): deconvoluzione nucleo 90 mL, Tmax > 6 s 113 mL (rapporto 1,3); rete neurale nucleo 67 mL, delay ≥ 3 s 144 mL (rapporto 2,1)."
+}

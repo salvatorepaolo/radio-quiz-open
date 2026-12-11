@@ -10,8 +10,11 @@ try:
 except ImportError:
     pydicom = None
 MOD = {'CR': 'RX', 'DX': 'RX', 'CT': 'TC', 'MR': 'RM', 'US': 'Ecografia', 'MG': 'Mammografia', 'PT': 'PET', 'NM': 'PET', 'SM': 'Vetrini', 'XA': 'Angiografia'}
-PHI = ['PatientBirthDate', 'InstitutionName', 'InstitutionAddress', 'ReferringPhysicianName', 'OperatorsName', 'PerformingPhysicianName',
-       'AccessionNumber', 'StudyDate', 'StudyTime', 'PatientAddress', 'OtherPatientIDs', 'PatientWeight', 'StationName', 'PatientTelephoneNumbers']
+# 10/12/2026 (decisione dell'utente: «la data deve restare»): come anonimizza.py dal 7/12, la data e l'ora dell'esame
+# (StudyDate, StudyTime e le altre di DATE_TENUTE) restano e non sono errori; la data di nascita è ammessa solo come AAAA0101
+PHI = ['InstitutionName', 'InstitutionAddress', 'ReferringPhysicianName', 'OperatorsName', 'PerformingPhysicianName',
+       'AccessionNumber', 'PatientAddress', 'OtherPatientIDs', 'PatientWeight', 'StationName', 'PatientTelephoneNumbers']
+NASCITA_OK = re.compile(r'^(18|19|20)\d{2}0101$')
 errori, avvisi = collections.defaultdict(list), collections.defaultdict(list)
 # StudyDescription: testo libero dell'ospedale. Restano solo i valori già controllati a mano; anonimizza.py ora lo toglie.
 _vf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'descrizioni_studio_verificate.json')
@@ -65,6 +68,9 @@ for cdir in sorted(glob.glob(os.path.join(base, 'caso-*'))):
                 v = d.get(t)
                 if v not in (None, '') and str(v).strip():
                     errori[c].append(f'{t} presente in {f}')
+            nasc = str(d.get('PatientBirthDate', '') or '').strip()
+            if nasc and not NASCITA_OK.match(nasc):
+                errori[c].append(f'PatientBirthDate completa in {f} (ammessa solo AAAA0101)')
             if len(x['files']) <= 6 and 'PixelData' in d:
                 hashes[hashlib.md5(d.PixelData).hexdigest()].append(f)
     m = {'Medicina nucleare': 'PET', 'PET-TC': 'PET'}.get(j.get('modalita', ''), j.get('modalita', ''))

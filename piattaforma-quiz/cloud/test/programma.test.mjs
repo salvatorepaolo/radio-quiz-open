@@ -52,3 +52,41 @@ test('programma: coperto, riepilogo per anno e per area, migliori punteggi dai r
   const righe = [{ account: 'p', caso: 'a', punteggio: 40 }, { account: 'p', caso: 'a', punteggio: 85 }, { account: 'q', caso: 'b', punteggio: 99 }];
   assert.deepEqual(m.migliori(righe, 'p'), { casi: { a: 85 } });
 });
+test('programma: curriculum europeo ESR (2025): ogni argomento ha capitoli validi, ogni capitolo ha argomenti, conteggi per capitolo', async () => {
+  assert.ok(P.esr?.capitoli?.length >= 13 && /myesr\.org/.test(P.esr.url), 'capitoli ESR e indirizzo del curriculum');
+  const codici = new Set(P.esr.capitoli.map((c) => c.codice));
+  for (const c of P.esr.capitoli) assert.match(c.codice, /^B-II?-\d{1,2}$/, c.codice);
+  for (const t of temi) { assert.ok(t.esr?.length, `«${t.nome}» senza capitolo ESR`); for (const k of t.esr) assert.ok(codici.has(k), `«${t.nome}»: capitolo ${k} non nell'elenco`); }
+  for (const k of codici) assert.ok(temi.some((t) => t.esr.includes(k)), `capitolo ${k} senza argomenti`);
+  const m = await import(pathToFileURL(path.join(WEB, 'programma.js')).href);
+  const Pp = { esr: { capitoli: [{ codice: 'B-I-4' }, { codice: 'B-I-8' }] }, aree: [{ id: 'u', temi: [{ id: 't1', esr: ['B-I-4'], casi: ['a', 'b'] }, { id: 't2', esr: ['B-I-4', 'B-I-8'], casi: ['b'] }, { id: 't3', esr: ['B-I-8'], casi: [] }] }] };
+  const r = m.perCapitolo(Pp, [{ id: 'a' }, { id: 'b' }], { casi: { a: 90, b: 90 } }, 60);
+  assert.deepEqual(r.map(({ c, temi: n, casi, conCasi, coperti }) => [c.codice, n, casi, conCasi, coperti]), [['B-I-4', 2, 2, 2, 2], ['B-I-8', 2, 1, 1, 1]]);
+  // certificato del curriculum (10/12): tutti i capitoli con casi completati; un capitolo senza casi non conta
+  assert.deepEqual(m.statoEsr(r), { capitoli: 2, completi: 2, completo: true });
+  assert.deepEqual(r.map((x) => x.superati), [2, 1]);
+  const r2 = m.perCapitolo(Pp, [{ id: 'a' }, { id: 'b' }], { casi: { a: 90, b: 20 } }, 60);
+  assert.deepEqual(m.statoEsr(r2), { capitoli: 2, completi: 0, completo: false });
+  assert.equal(m.statoEsr(m.perCapitolo(Pp, [], {}, 60)).completo, false, 'senza casi niente certificato');
+});
+test('programma: curriculum ESR a due livelli (11/12): capitoli del livello II, certificato per livello', async () => {
+  const liv = (c) => c.livello;
+  for (const c of P.esr.capitoli) assert.ok([1, 2].includes(liv(c)), `${c.codice}: livello ${liv(c)}`);
+  for (const c of P.esr.capitoli) assert.equal(liv(c), c.codice.startsWith('B-II-') ? 2 : 1, `${c.codice}: livello sbagliato`);
+  const l2 = P.esr.capitoli.filter((c) => liv(c) === 2).map((c) => c.codice);
+  for (let i = 1; i <= 13; i++) assert.ok(l2.includes(`B-II-${i}`), `manca B-II-${i}`);
+  // ogni capitolo del livello II ha almeno un argomento con casi pubblicati
+  if (fs.existsSync(CASI)) {
+    const vis = new Set(fs.readdirSync(CASI).filter((d) => fs.existsSync(path.join(CASI, d, 'caso.json')) && JSON.parse(fs.readFileSync(path.join(CASI, d, 'caso.json'), 'utf8')).visibile !== false));
+    for (const k of l2) assert.ok(temi.some((t) => t.esr.includes(k) && t.casi.some((id) => vis.has(id))), `${k}: nessun caso pubblicato`);
+  }
+  const m = await import(pathToFileURL(path.join(WEB, 'programma.js')).href);
+  const Pp = { esr: { capitoli: [{ codice: 'B-I-4', livello: 1 }, { codice: 'B-II-4', livello: 2 }] }, aree: [{ id: 'u', temi: [{ id: 't1', esr: ['B-I-4'], casi: ['a'] }, { id: 't2', esr: ['B-I-4', 'B-II-4'], casi: ['b'] }] }] };
+  const r = m.perCapitolo(Pp, [{ id: 'a' }, { id: 'b' }], { casi: { a: 90, b: 20 } }, 60);
+  assert.deepEqual(m.statoEsr(r, 1), { capitoli: 1, completi: 0, completo: false }, 'livello I: t2 non coperto');
+  assert.deepEqual(m.statoEsr(r, 2), { capitoli: 1, completi: 0, completo: false });
+  const r2 = m.perCapitolo(Pp, [{ id: 'a' }, { id: 'b' }], { casi: { a: 20, b: 90 } }, 60);
+  assert.deepEqual(m.statoEsr(r2, 2), { capitoli: 1, completi: 1, completo: true }, 'livello II completo anche se il I non lo è');
+  assert.equal(m.statoEsr(r2, 1).completo, false);
+  assert.equal(m.livelloCap({ codice: 'B-II-11' }), 2); assert.equal(m.livelloCap({ codice: 'B-I-3' }), 1);
+});

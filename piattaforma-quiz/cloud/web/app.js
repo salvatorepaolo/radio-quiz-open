@@ -151,6 +151,7 @@ function pannelloAccesso(nome) {
   qsAll('#vista-accesso [data-pannello]').forEach((el) => { el.hidden = el.dataset.pannello !== nome; });
   $('#acc-presenta').hidden = nome !== 'iscriviti' && nome !== 'entra';
   if ($('#hv-eroe')) $('#hv-eroe').hidden = $('#acc-presenta').hidden;
+  if ($('#hv-resto')) $('#hv-resto').hidden = $('#acc-presenta').hidden;   // 11/12: resto della pagina iniziale, sotto l'accesso
   // la pagina di iscrizione ha un indirizzo suo (radio-quiz.it/#/iscriviti), da condividere
   if (nome === 'iscriviti' && location.hash !== '#/iscriviti') history.replaceState(null, '', '#/iscriviti');
   else if (nome !== 'iscriviti' && location.hash === '#/iscriviti') history.replaceState(null, '', '#/');
@@ -470,7 +471,9 @@ async function daPacchetto(url) {
   const v = PK.mappa?.get(url); if (!v) return null;
   const [k, nome, off, n] = v, id = PK.caso;
   if (!PK.dati.has(k)) {
-    if (!PK.inCorso.has(k)) PK.inCorso.set(k, fetch(`/casi/${id}/pacchetti/${nome}`, { credentials: 'same-origin' }).then((r) => {
+    // con il vetrino a tutto schermo davanti, i pacchetti (immagini non visibili) passano dopo le sue tessere
+    const prio = !$('#vista-vetrino')?.hidden && $('#vista-vetrino') ? 'low' : 'auto';
+    if (!PK.inCorso.has(k)) PK.inCorso.set(k, fetch(`/casi/${id}/pacchetti/${nome}`, { credentials: 'same-origin', priority: prio }).then((r) => {
       if (r.status === 401 || r.status === 403) { if (CLOUD) mostraAccesso('Sessione scaduta: inserisci di nuovo il codice.'); throw new Error('accesso richiesto'); }
       if (!r.ok) throw new Error(r.status); PK.richieste++; return r.arrayBuffer(); })
       .then((ab) => {
@@ -3705,7 +3708,8 @@ $('#btn-eq').addEventListener('click', () => {
 });
 // tema chiaro / scuro, ricordato in questo browser
 function applicaTema(t) { document.documentElement.dataset.tema = t; try { localStorage.setItem('quiz-tema', t); } catch {} }
-try { applicaTema(localStorage.getItem('quiz-tema') || (matchMedia('(prefers-color-scheme: light)').matches ? 'chiaro' : 'scuro')); } catch { applicaTema('scuro'); }
+// 11/12/2026: aspetto «negativoscopio»: si parte dal tema chiaro; lo scuro resta a scelta (pulsante ◐), ricordato nel browser
+try { applicaTema(localStorage.getItem('quiz-tema') || 'chiaro'); } catch { applicaTema('chiaro'); }
 $('#btn-tema').addEventListener('click', () => applicaTema(document.documentElement.dataset.tema === 'chiaro' ? 'scuro' : 'chiaro'));
 // ruota di 90° e speculare (RX ed ecografie acquisite storte); in confronto vale per il riquadro attivo
 function ruotaVista(azione) {
@@ -6579,6 +6583,7 @@ function renderQuiz() {
   { const f = c.fonte, el = $('#q-fonte'); el.hidden = !f;
     if (f) el.innerHTML = `<b>📚 Caso da archivio pubblico</b><br>Immagini: ${esc(f.archivio)}${f.licenza ? ` · licenza ${f.licenza_url ? `<a href="${esc(f.licenza_url)}" target="_blank" rel="noopener">${esc(f.licenza)}</a>` : esc(f.licenza)}` : ''}${f.collezione ? ` · ${esc(f.collezione)}` : '<br><span class="muted">Collezione, paziente dell\'archivio e citazione compaiono dopo la risposta.</span>'}`; }
   mostraRevisioni(c.id);
+  mostraEsrPrima(c);
   setTimeout(() => preparaAnnotazioni(c.id), 800);
   $('#q-domanda').textContent = c.domanda || (sez.length ? 'Referta in ordine, un distretto alla volta.' : 'Quali diagnosi sono corrette?');
   // 6/12 domande per profilo: se il caso ne ha, si sceglie quali (studenti, medici non radiologi, TSRM o da radiologo)
@@ -6953,7 +6958,8 @@ $('#btn-conferma').addEventListener('click', async () => {
       ${r.esitoClinico ? `<div class="esito-clinico"><h3>Esito: ${esc({ istologia: 'istologia', 'follow-up': 'follow-up', intervento: 'intervento', altro: 'com\'è andata' }[r.esitoClinico.tipo] || 'com\'è andata')}</h3><p>${esc(r.esitoClinico.testo).replace(/\n/g, '<br>')}</p></div>` : ''}
       ${r.screening?.secondo ? `<div class="secondo-livello"><h3>Secondo livello</h3><p>Questa donna è stata richiamata: al secondo livello ci sono la sua tomosintesi e la RM con mezzo di contrasto, poi le decisioni su ecografia mirata e biopsia, con l'esito reale.</p><p><a class="btn primary" href="#/caso/${esc(r.screening.secondo)}">Vai al secondo livello →</a></p></div>` : ''}
       ${r.screening?.livello === 2 && r.screening.primo ? `<p><a href="#/caso/${esc(r.screening.primo)}">← Rivedi la mammografia di primo livello</a> · <a href="#/screening">Screening</a></p>` : ''}
-      ${htmlRiferimenti(r.riferimenti)}
+      ${await htmlEsrCaso(V.caso.id)}
+      ${htmlRiferimenti([...(Array.isArray(r.riferimenti) ? r.riferimenti : []), ...await rifEsr(V.caso.id)])}
       ${r.lezione ? `<div class="lezione"><h3>Lezione da un errore reale</h3><p>${esc(r.lezione)}</p></div>` : ''}
       ${r.regola ? `<div class="regola"><h3>Regola da ricordare</h3><p>${esc(r.regola)}</p></div>` : ''}
       ${htmlRassegna(r.rassegna)}
@@ -8155,6 +8161,41 @@ function disegnaElenco() {
 let GRUPPI_ELENCO = new Map();
 // casi collegati mostrati dopo la risposta (rassegna): «stesso segno» e, dal 1.276, correlazione radiologia ↔ vetrini
 // (il server segna con «vetrino» i casi collegati di soli vetrini)
+// 10/12: capitoli del curriculum europeo ESR del caso (dagli argomenti del Programma che lo contengono), dopo la risposta
+let PRG_ESR = null;
+async function codiciEsr(id) {
+  PRG_ESR ||= fetch('programma.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const P = await PRG_ESR, nomi = new Map((P.esr?.capitoli || []).map((c) => [c.codice, c.nome]));
+  const cod = [...new Set(P.aree.flatMap((a) => a.temi).filter((t) => (t.casi || []).includes(id)).flatMap((t) => t.esr || []))];
+  return { P, nomi, cod };
+}
+const voceEsr = (nomi) => (k) => `<span class="esr-voce"><b>${esc(k)}</b> <span>${esc(nomi.get(k) || '')}</span></span>`;
+async function htmlEsrCaso(id) {
+  try {
+    const { nomi, cod } = await codiciEsr(id);
+    if (!cod.length) return '';
+    return `<p class="esr-caso small">🇪🇺 <b>Curriculum europeo ESR</b> ${cod.map(voceEsr(nomi)).join(' · ')} · <a href="#/programma">argomenti nel Programma</a></p>`;
+  } catch { PRG_ESR = null; return ''; }
+}
+// 10/12: i capitoli ESR anche prima della risposta, sotto il titolo; restano per dopo quelli che anticiperebbero la diagnosi
+// (imaging oncologico, radiologia interventistica)
+const ESR_DOPO = new Set(['B-II-11', 'B-I-8']);
+async function mostraEsrPrima(c) {
+  const el = $('#q-esr'); if (!el) return;
+  el.hidden = true; el.innerHTML = '';
+  try {
+    const { nomi, cod } = await codiciEsr(c.id), v = cod.filter((k) => !ESR_DOPO.has(k));
+    if (V.caso?.id !== c.id || !v.length) return;
+    el.innerHTML = `🇪🇺 <b>Curriculum europeo ESR</b> ${v.map(voceEsr(nomi)).join(' · ')}`; el.hidden = false;
+  } catch { PRG_ESR = null; }
+}
+// 10/12: il curriculum ESR anche come voce della bibliografia del caso (raccomandazioni internazionali), con il PDF ufficiale
+async function rifEsr(id) {
+  try {
+    const { P, cod } = await codiciEsr(id), e = P.esr;
+    return cod.length && e?.url ? [{ tipo: 'i', testo: 'European Society of Radiology (ESR). European Training Curriculum for Radiology, Levels I–II. 2025 update (March 2025).', url: e.url }] : [];
+  } catch { return []; }
+}
 function htmlRassegna(l) {
   if (!l?.length) return '';
   const qui = eVetrini(V.caso || {}), corr = l.filter((x) => qui ? !x.vetrino : x.vetrino), altri = l.filter((x) => !corr.includes(x));
@@ -8212,7 +8253,7 @@ function aggiornaMenuVetrini() {
   const esame = $('#btn-esame'); if (esame) az.append(esame);
   const cas = document.createElement('button'); cas.type = 'button'; cas.className = 'primary'; cas.textContent = '▸ Allenamento casuale'; cas.title = 'Un caso a caso tra quelli non ancora visti; dopo la risposta passi al successivo';
   cas.onclick = () => $('#btn-casuale').click(); az.prepend(cas);
-  const prg = document.createElement('a'); prg.className = 'btn ghost'; prg.href = '#/programma'; prg.textContent = '📋 Programma'; prg.title = 'Gli argomenti della specializzazione come problemi clinici: cosa hai coperto e cosa manca'; az.append(prg);
+  const prg = document.createElement('a'); prg.className = 'btn ghost'; prg.href = '#/programma'; prg.textContent = '📋 Programma'; prg.title = 'Gli argomenti della specializzazione come problemi clinici, collegati al curriculum europeo ESR: cosa hai coperto e cosa manca'; az.append(prg);
   const sf = document.createElement('a'); sf.className = 'btn ghost'; sf.href = '#/sfide'; sf.textContent = '🏁 Sfida i tuoi amici'; sf.title = 'Scegli dei casi e condividi il link: stessi casi per tutti, correzioni alla fine, classifica'; az.append(sf);
   const pc = $('#percorsi'); if (pc) va.append(pc);
   // obiettivo del giorno, giorni di fila, settimane e traguardi sono progressi: con punti e livello
@@ -8542,7 +8583,7 @@ function disegnaGioco() {
       const casi = [...new Set(rv.map((r) => r.caso))]; const tit = Object.fromEntries(ELENCO.map((c) => [c.id, c.titolo || c.id]));
       return `<div class="gioco-rev"><b>Referti rivisti dal docente: ${rv.length}</b> · ${casi.slice(0, 6).map((id) => `<a href="#/caso/${encodeURIComponent(id)}">${esc(tit[id] || id)}</a>`).join(' · ')}${casi.length > 6 ? ' …' : ''} <span class="muted small">(il commento è nel caso)</span></div>`; })()}
     <button id="btn-logbook" class="ghost" title="Elenco dei casi svolti con punteggi e date, da stampare o salvare in PDF">Logbook (PDF)</button>
-    ${CLOUD ? '<a class="btn ghost" href="#/programma" title="Gli argomenti della specializzazione come problemi clinici: cosa hai coperto e cosa manca">📋 Programma</a>' : ''}
+    ${CLOUD ? '<a class="btn ghost" href="#/programma" title="Gli argomenti della specializzazione come problemi clinici, collegati al curriculum europeo ESR: cosa hai coperto e cosa manca">📋 Programma</a>' : ''}
     ${CLOUD && !ADMIN ? '<a class="btn ghost" href="#/mie-statistiche" title="Errori ricorrenti per esame e per tipo di reperto, andamento e ripasso mirato sui punti deboli">📊 Le mie statistiche</a>' : ''}
     ${CLOUD && !ADMIN ? '<a class="btn ghost" href="#/confronto" title="Percentile, sensibilità e specificità per metodica, confrontati in forma anonima con gli altri iscritti">Confronto con i colleghi</a>' : ''}
     ${CLOUD && !ADMIN && !AUTORE ? '<a class="btn ghost" href="#/proponi" title="Carica un esame anonimizzato: un docente lo controlla prima di pubblicarlo">＋ Proponi un caso</a>' : ''}
@@ -9430,7 +9471,24 @@ function mostraMPR(sì) {
   const fw = $('#fusione-wrap');
   if (sì) $('#barra-mpr').appendChild(fw); else $('#sincro-wrap').before(fw);
 }
-function statoMPR(t) { const el = $('#mpr-stato'); el.hidden = !t; el.innerHTML = t || ''; }
+function statoMPR(t, { angolo = false } = {}) { const el = $('#mpr-stato'); el.hidden = !t; el.innerHTML = t || ''; el.classList.toggle('angolo', !!t && angolo); }
+// 10/12: volume a risoluzione crescente. Le immagini che mancano all'anteprima (tre su quattro) si leggono dopo
+// l'apertura; poi il volume intero prende il posto dell'anteprima nelle stesse viste (mpr3d.sostituisciVolume)
+const PASSO_ANTEPRIMA = 4, MIN_ANTEPRIMA = 200;
+async function completaVolume(scelti, primi, { suv, trasforma, mio }) {
+  const altri = scelti.filter((_, i) => i % PASSO_ANTEPRIMA !== 0);
+  const resto = await decodificaAPezzi(altri, { suv, trasforma, fermo: () => mio !== MPR.token,
+    avanza: (a, b) => { if (mio === MPR.token) statoMPR(`Anteprima: 1 immagine su ${PASSO_ANTEPRIMA} · completo il volume ${Math.round((100 * a) / b)}%`, { angolo: true }); } });
+  if (!resto || mio !== MPR.token) return;
+  const tutte = []; let a = 0, b = 0;
+  scelti.forEach((_, i) => tutte.push(i % PASSO_ANTEPRIMA === 0 ? primi[a++] : resto[b++]));
+  statoMPR('Volume a piena risoluzione…', { angolo: true });
+  let r; try { r = await MPR.modulo.sostituisciVolume(tutte); } catch (e) { console.error(e); r = { ok: false, motivo: e.message }; }
+  if (mio !== MPR.token) return;
+  statoMPR('');
+  if (!r.ok) $('#mpr-info').textContent = `Volume intero non disponibile, resta l'anteprima (1 immagine su ${PASSO_ANTEPRIMA}): ${r.motivo}`;
+  else console.info('MPR: volume intero', r);
+}
 function azzeraElaborazioni() {
   if (typeof RIT !== 'undefined') { ritaglio(false); RIT.tela?.remove(); RIT.tela = null; }
   $('#vr-lettino').checked = $('#vr-osso').checked = $('#vr-gabbia').checked = false; $('#mpr-info').textContent = ''; $('#cpr-pannello').hidden = true;
@@ -9495,8 +9553,13 @@ async function apriMPR() {
     }
     MPR.riduzione = piano || passoZ > 1 ? { piano, passoZ, n: tutti.length, mvox: Math.round((d0.rows || 512) * (d0.cols || 512) * tutti.length / 1e6) } : null;
     const scelti = tutti.filter((_, i) => i % passoZ === 0);
-    const fette = await decodificaAPezzi(scelti, { suv: s.suv, trasforma: piano ? ridottaMobile : (d) => d, fermo: () => mio !== MPR.token,
-      avanza: (a, b) => statoMPR(`${a < b ? 'Leggo e ricostruisco' : 'Ricostruisco'} il volume: ${a} / ${b}${MPR.riduzione ? ' (risoluzione ridotta)' : ''}`) });
+    // 10/12: serie lunghe a risoluzione crescente: si apre con una immagine su quattro, il resto arriva dopo
+    // (completaVolume). Le misure si possono fare subito; segmentazioni e 3D elaborati aspettano il volume intero
+    const crescente = scelti.length >= MIN_ANTEPRIMA, trasforma = piano ? ridottaMobile : (d) => d;
+    const primi = crescente ? scelti.filter((_, i) => i % PASSO_ANTEPRIMA === 0) : scelti;
+    const fette = await decodificaAPezzi(primi, { suv: s.suv, trasforma, fermo: () => mio !== MPR.token,
+      avanza: (a, b) => statoMPR(crescente ? `Anteprima del volume (1 immagine su ${PASSO_ANTEPRIMA}): ${a} / ${b}`
+        : `${a < b ? 'Leggo e ricostruisco' : 'Ricostruisco'} il volume: ${a} / ${b}${MPR.riduzione ? ' (risoluzione ridotta)' : ''}`) });
     if (!fette || mio !== MPR.token) return;
     const f0 = fette[Math.floor(fette.length / 2)];
     const wc = Number.isFinite(f0.wc) ? f0.wc : 40, ww = Number.isFinite(f0.ww) ? f0.ww : 400;
@@ -9515,6 +9578,8 @@ async function apriMPR() {
         setTimeout(() => { try { MPR.misureEsp = { si: P().sIdx, caso: V.caso?.id, l: MPR.modulo?.elencoMisure?.() || [] }; } catch {} }, 0); },
     });
     if (mio !== MPR.token) { MPR.modulo.chiudi(); return; }
+    // prima di ogni attesa più sotto (la fusione aspetta il volume intero): il resto delle immagini parte adesso
+    if (crescente && MPR.modulo.sostituisciVolume) { MPR.modulo.segnaAnteprima(); completaVolume(scelti, fette, { suv: s.suv, trasforma, mio }); }
     // si parte sempre dallo strato sottile (anche nelle angio-TC): la MIP spessa la sceglie chi legge
     $('#mpr-spessore').value = '0'; aggiornaStrato();
     // all'apertura «Scorri» (come nel 2D); riquadro grande: l'assiale
@@ -12233,10 +12298,18 @@ async function ritrovaAnnotazioni() {
 }
 // ---------------------------------------------------------------- vetrini digitali (1.263, vetrini.js + OpenSeadragon)
 let VT_APERTO = null;
-async function caricaOSD() {
-  if (window.OpenSeadragon) return window.OpenSeadragon;
-  await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = new URL('./lib/openseadragon.min.js', import.meta.url).href; s.onload = ok; s.onerror = () => ko(new Error('visualizzatore dei vetrini non disponibile')); document.head.append(s); });
-  return window.OpenSeadragon;
+let OSD_P = null;   // 10/12: una sola richiesta anche se chiesto due volte insieme (precarico e apertura)
+function caricaOSD() {
+  if (window.OpenSeadragon) return Promise.resolve(window.OpenSeadragon);
+  OSD_P ||= new Promise((ok, ko) => { const s = document.createElement('script'); s.src = new URL('./lib/openseadragon.min.js', import.meta.url).href; s.onload = () => ok(window.OpenSeadragon); s.onerror = () => { OSD_P = null; s.remove(); ko(new Error('visualizzatore dei vetrini non disponibile')); }; document.head.append(s); });
+  return OSD_P;
+}
+// 10/12: moduli del vetrino e intestazioni dei livelli chiesti tutti insieme, appena il mouse è sul pulsante (o al clic)
+function precaricaVetrini() {
+  const m = Promise.all([caricaOSD(), import('./vetrini.js'), import('./vetrini-ann.js')]);
+  m.catch(() => {});
+  if (!CLIENT) vetriniDisponibili().catch(() => {});
+  return m;
 }
 // nei casi del sito il vetrino si vede dopo la risposta (la diagnosi istologica non deve suggerirla); docenti e autori sempre
 function vetriniVisibili() {
@@ -12248,7 +12321,7 @@ function vetriniVisibili() {
 function aggiornaBottoneVetrini() {
   let b = $('#btn-vetrini');
   const n = vetriniVisibili();
-  if (!b && n) { b = document.createElement('button'); b.id = 'btn-vetrini'; b.type = 'button'; b.className = 'btn-vetrini'; b.onclick = () => apriVetrinoClient(0); document.body.append(b); }
+  if (!b && n) { b = document.createElement('button'); b.id = 'btn-vetrini'; b.type = 'button'; b.className = 'btn-vetrini'; b.onclick = () => apriVetrinoClient(0); b.onpointerenter = b.onfocus = () => { if (!risparmioDati()) precaricaVetrini(); }; document.body.append(b); }
   if (b) { b.hidden = !n; b.textContent = `🔬 ${n === 1 ? 'Vetrino' : `Vetrini (${n})`}`; b.title = CLIENT ? 'Vetrini digitali di anatomia patologica aperti con l\'esame' : 'Istologia del caso: vetrino digitale di anatomia patologica'; }
 }
 // file del sito letto a pezzi (richieste parziali): stessa interfaccia di File per vetrini.js (name, size, slice → arrayBuffer)
@@ -12263,7 +12336,9 @@ function fileRemoto(url, size, base = 0, ver = '') {   // ver: versione del file
   const nome = url.split('/').pop(), rel = url.replace(/^\/(casi|esempi\/vetrini)\/[^/]+\//, '');
   const leggi = async (a, b) => {
     const fine = Math.min(b ?? size, size) - 1; if (fine < a) return new ArrayBuffer(0);
-    const chiedi = (u) => fetch(ver ? `${u}?v=${encodeURIComponent(ver)}` : u, { credentials: 'same-origin', headers: { Range: `bytes=${base + a}-${base + fine}` } });
+    // 10/12: priorità alta: aprendo il caso partono i pacchetti delle immagini radiologiche (decine di MB) e il vetrino
+    // aperto subito dopo si contendeva la banda con loro (caso 003: richieste di 256 kB da 2-3 s)
+    const chiedi = (u) => fetch(ver ? `${u}?v=${encodeURIComponent(ver)}` : u, { credentials: 'same-origin', priority: 'high', headers: { Range: `bytes=${base + a}-${base + fine}` } });
     let r = await chiedi(INI_COPIA.has(url) ? url + '.txt' : url);
     if (r.status === 403 && /\.ini$/i.test(url) && !INI_COPIA.has(url)) { r.body?.cancel().catch(() => {}); INI_COPIA.add(url); r = await chiedi(url + '.txt'); }
     if (r.status === 206) return r.arrayBuffer();
@@ -12283,16 +12358,23 @@ async function formatoVetrinoFile(f) {
 }
 async function vetriniDisponibili() {
   if (CLIENT) return CL.vetrini || [];
+  // 10/12: V.vetriniPronti è la promessa della preparazione, così il precarico e il clic non la fanno due volte; se fallisce
+  // si riprova al clic seguente. Cambiando caso torna null (e una preparazione vecchia non la rimette)
   if (!V.vetriniPronti) {
-    const { preparaVetrini } = await import('./vetrini.js'), out = [];
-    for (const s of V.vetriniCaso || []) {
-      // un vetrino non leggibile non impedisce di aprire gli altri del caso
-      let l = [];
-      try { l = await preparaVetrini(s.files.map((f, k) => fileRemoto(`/casi/${V.caso.id}/${f}`, s.dimensioni?.[k] || 0))); }
-      catch (e) { console.warn('vetrino non leggibile', s.descrizione, e); if (!(V.vetriniCaso.length > 1)) throw e; avvisoBreve(`Vetrino «${s.descrizione || ''}» non leggibile: ${e.message}`); }
-      for (const v of l) out.push({ ...v, descrizione: s.descrizione || v.descrizione });
-    }
-    V.vetriniPronti = out;
+    const prep = (async () => {
+      const caso = V.caso.id, elenco = V.vetriniCaso || [];
+      const { preparaVetrini } = await import('./vetrini.js'), out = [];
+      for (const s of elenco) {
+        // un vetrino non leggibile non impedisce di aprire gli altri del caso
+        let l = [];
+        try { l = await preparaVetrini(s.files.map((f, k) => fileRemoto(`/casi/${caso}/${f}`, s.dimensioni?.[k] || 0))); }
+        catch (e) { console.warn('vetrino non leggibile', s.descrizione, e); if (!(elenco.length > 1)) throw e; avvisoBreve(`Vetrino «${s.descrizione || ''}» non leggibile: ${e.message}`); }
+        for (const v of l) out.push({ ...v, descrizione: s.descrizione || v.descrizione });
+      }
+      return out;
+    })();
+    V.vetriniPronti = prep;
+    prep.catch(() => { if (V.vetriniPronti === prep) V.vetriniPronti = null; });
   }
   return V.vetriniPronti;
 }
@@ -12452,8 +12534,9 @@ async function apriVetrinoClient(i = 0, { incorporato = false, accanto = VT_ACCA
   if (!box) { box = document.createElement('div'); box.id = 'vista-vetrino'; box.className = 'vista-vetrino'; document.body.append(box); }
   VT_APERTO?.chiudi(); box.hidden = false; box.innerHTML = '<p class="vt-attesa">Apro il vetrino…</p>';
   try {
+    const moduli = precaricaVetrini();   // insieme alla preparazione, non dopo
     const lista = await vetriniDisponibili(), V0 = lista[i]; if (!V0) throw new Error('vetrino non leggibile');
-    const [OSD, M] = await Promise.all([caricaOSD(), import('./vetrini.js')]);
+    const [OSD, M] = await moduli;
     VT_APERTO = await M.apriVetrino(box, V0, { OSD, conPaziente: CLIENT && !!V.datiPaziente, client: CLIENT, tutti: lista, indice: i, lento: risparmioDati(), dicomParser: window.dicomParser,
       onChiave: aggiungiChiaveVetrino, onReferto: () => apriReferto(), onMisure: misureVetrinoAlReferto, credito: creditoVetrino(), conTasti: accanto ? () => VT_FOCO : null,
       ...(CLIENT && !incorporato ? { esempi: esempiVetriniMenu(), onEsempio: vetrinoEsempioAccanto } : {}) });

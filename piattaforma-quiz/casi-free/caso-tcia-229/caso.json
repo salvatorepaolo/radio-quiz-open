@@ -1,0 +1,180 @@
+{
+ "id": "caso-tcia-229",
+ "visibile": true,
+ "titolo": "TC del torace: nodulo da biopsiare, pianifica l'accesso",
+ "titolo_interno": "Biopsia TC-guidata del nodulo spiculato di 1,5 cm del segmento posteriore del lobo superiore destro: accesso posteriore a paziente prono (immagini del caso 001, LIDC-IDRI-0183)",
+ "distretto": "Torace",
+ "quesito": "biopsia TC-guidata di nodulo polmonare",
+ "modalita": "TC",
+ "difficolta": "Avanzato",
+ "anamnesi": "Uomo di 52 anni. Alla TC del torace con mezzo di contrasto c'è un nodulo solido spiculato di circa 1,5 cm nel lobo superiore destro. Il gruppo multidisciplinare chiede una biopsia percutanea TC-guidata. Coagulazione, farmaci e funzione respiratoria non ancora noti (scenario didattico).",
+ "domanda": "Trova il nodulo e pianifica la biopsia: posizione del paziente, percorso dell'ago, rischi e controlli.",
+ "sezioni": [
+  {
+   "nome": "Percorso dell'ago",
+   "domanda": "Quali scelte sul percorso sono corrette?"
+  },
+  {
+   "nome": "Rischi e preparazione",
+   "domanda": "Che cosa prepari e che cosa temi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Che cosa proponi?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Paziente prono, accesso posteriore paravertebrale tra la scapola e la colonna, dopo aver controllato sulle sezioni vicine che il tragitto non attraversi la scissura obliqua",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Il nodulo è nel segmento posteriore, a circa 3 cm dalla parete posteriore e con una sottile trazione verso la pleura: da dietro l'ago attraversa poco polmone. L'estremità alta della scissura obliqua si vede sulle sezioni vicine: se il tragitto la incrocia si inclina l'ago in senso cranio-caudale o si sceglie un accesso postero-laterale."
+  },
+  {
+   "testo": "Una sola puntura della pleura, con tecnica coassiale: ago guida e più prelievi attraverso lo stesso accesso",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Ogni nuova puntura della pleura aumenta il rischio di pneumotorace; con la tecnica coassiale si fanno più prelievi con un solo passaggio pleurico."
+  },
+  {
+   "testo": "Paziente supino, accesso anteriore attraverso tutto il lobo superiore",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il percorso sarebbe molto più lungo nel polmone aerato e il rischio di pneumotorace ed emorragia cresce con la lunghezza del tragitto."
+  },
+  {
+   "testo": "Attraversare una scissura per arrivare al nodulo dal lobo inferiore",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Attraversare una scissura significa pungere due volte la pleura viscerale: più pneumotorace. Si scelgono percorsi che non la attraversano."
+  },
+  {
+   "testo": "Passare attraverso la scapola per avere il tragitto più corto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "L'osso non si attraversa con l'ago da biopsia: si passa medialmente alla scapola, eventualmente abducendo il braccio."
+  },
+  {
+   "testo": "La complicanza più frequente è il pneumotorace (circa 1 paziente su 4); serve un drenaggio in una minoranza (intorno al 5-7%); poi l'emorragia polmonare e l'emottisi",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Sono i dati della meta-analisi di Heerink 2017 per le biopsie con ago tranciante. Enfisema, nodulo piccolo e profondo e tragitto lungo aumentano il rischio."
+  },
+  {
+   "testo": "Prima della procedura: coagulazione e piastrine, gestione di anticoagulanti e antiaggreganti secondo le linee guida, consenso informato e valutazione della funzione respiratoria",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Le linee guida SIR 2019 indicano quali esami e quali sospensioni servono in base al rischio emorragico della procedura; una funzione respiratoria molto ridotta rende un eventuale pneumotorace pericoloso."
+  },
+  {
+   "testo": "Controllo con TC a fine procedura e RX del torace dopo circa un'ora per il pneumotorace tardivo",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Le linee guida BTS raccomandano una radiografia dopo la procedura; la maggior parte dei pneumotoraci compare entro la prima ora."
+  },
+  {
+   "testo": "L'embolia gassosa sistemica è la complicanza più frequente",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "È rara (meno dell'1%), anche se grave: va conosciuta, ma non è la più frequente."
+  },
+  {
+   "testo": "Biopsia TC-guidata con ago tranciante coassiale per via posteriore, paziente prono; controllo del pneumotorace dopo la procedura",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "Un nodulo solido spiculato di 1,5 cm richiede una diagnosi di tessuto (o la PET-TC) secondo la Fleischner Society; l'accesso posteriore è il più breve e sicuro."
+  },
+  {
+   "testo": "Nessuna biopsia: TC di controllo tra 12 mesi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Per un nodulo solido sopra 8 mm, per di più spiculato, la Fleischner suggerisce TC a 3 mesi, PET-TC o prelievo di tessuto, non il controllo a 12 mesi."
+  },
+  {
+   "testo": "Agoaspirato per via anteriore attraverso il lobo medio",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Il nodulo è nel lobo superiore, posteriore: dal davanti si attraversano più polmone e una scissura."
+  }
+ ],
+ "spiegazione": "Pianificare una biopsia polmonare TC-guidata vuol dire scegliere il tragitto più breve nel polmone aerato che eviti scissure, bolle, vasi e ossa, e mettere il paziente nella posizione che lo rende possibile. Qui il nodulo è nel segmento posteriore del lobo superiore destro, a circa 3 cm dalla parete posteriore; la scissura obliqua compare sulle sezioni vicine e va esclusa dal tragitto: paziente prono, ago paravertebrale tra la scapola e la colonna, tecnica coassiale (una sola puntura della pleura, più prelievi). La complicanza più frequente è il pneumotorace (circa un quarto dei pazienti, drenaggio in pochi), seguita dall'emorragia polmonare; l'embolia gassosa è rara ma grave. Prima: coagulazione e farmaci secondo le linee guida SIR, consenso, funzione respiratoria. Dopo: TC a fine procedura e radiografia del torace dopo circa un'ora. In questo paziente la biopsia ha dato una criptococcosi polmonare: un nodulo spiculato non è sempre un tumore, ed è proprio per questo che serve il tessuto.",
+ "regola": "Biopsia polmonare: tragitto più breve nel polmone aerato, senza scissure; posizione del paziente scelta sul percorso; RX dopo un'ora per il pneumotorace.",
+ "esito_clinico": {
+  "tipo": "istologia",
+  "testo": "Diagnosi a livello di paziente (dati clinici LIDC-IDRI): malattia benigna, criptococcosi polmonare, ottenuta con biopsia."
+ },
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "LIDC-IDRI",
+  "soggetto": "LIDC-IDRI-0183",
+  "doi": "10.7937/K9/TCIA.2015.LO9QL9SX",
+  "licenza": "CC BY 3.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/3.0/",
+  "citazione": "Armato III S.G. et al. (2015). Data From LIDC-IDRI [Data set]. The Cancer Imaging Archive. The authors acknowledge the National Cancer Institute and the Foundation for the National Institutes of Health, and their critical role in the creation of the free publicly available LIDC/IDRI Database used in this study.",
+  "url": "https://www.cancerimagingarchive.net/collection/lidc-idri/"
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "localizza": true,
+ "vista": {
+  "serie": 0,
+  "idx": 24,
+  "wc": -600,
+  "ww": 1500,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 158,
+    "y": 326
+   },
+   "b": {
+    "x": 186,
+    "y": 355
+   }
+  },
+  "nota": "Nodulo spiculato del segmento posteriore del lobo superiore destro"
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Manhire A, et al. Guidelines for radiologically guided lung biopsy. British Thoracic Society. Thorax 2003;58:920-936.",
+   "doi": "10.1136/thorax.58.11.920"
+  },
+  {
+   "tipo": "l",
+   "testo": "Heerink WJ, et al. Complication rates of CT-guided transthoracic lung biopsy: meta-analysis. Eur Radiol 2017;27:138-148.",
+   "doi": "10.1007/s00330-016-4357-8"
+  },
+  {
+   "tipo": "i",
+   "testo": "Veltri A, et al. CIRSE Guidelines on Percutaneous Needle Biopsy (PNB). Cardiovasc Intervent Radiol 2017;40:1501-1513.",
+   "doi": "10.1007/s00270-017-1658-5"
+  },
+  {
+   "tipo": "i",
+   "testo": "Patel IJ, et al. Society of Interventional Radiology consensus guidelines for the periprocedural management of thrombotic and bleeding risk in patients undergoing percutaneous image-guided interventions. J Vasc Interv Radiol 2019;30:1168-1184.",
+   "doi": "10.1016/j.jvir.2019.04.017"
+  },
+  {
+   "tipo": "i",
+   "testo": "MacMahon H, et al. Guidelines for management of incidental pulmonary nodules detected on CT images: from the Fleischner Society 2017. Radiology 2017;284:228-243.",
+   "doi": "10.1148/radiol.2017161659"
+  }
+ ],
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 10/12/2026 per l'argomento «Biopsia o drenaggio guidati: pianificare l'accesso» (capitolo ESR B-I-8), che non aveva casi. Immagini del caso caso-tcia-001 (stessa fonte e licenza), domande nuove sulla procedura; script strumenti_claude/nuovi_casi/caso_procedure_229_231.py. Revisione di Claude come radiologo esperto (10/12, sera): nodulo a circa 3,4 cm dalla parete posteriore, con trazione pleurica sulle sezioni vicine; l'estremità della scissura obliqua compare sulle sezioni vicine, quindi la risposta chiede di verificarla. Coagulazione e funzione respiratoria sono scenario didattico. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
+}

@@ -1,0 +1,116 @@
+{
+ "id": "caso-tcia-238",
+ "visibile": true,
+ "titolo": "Il chirurgo chiede una ricostruzione coronale",
+ "distretto": "Informatica",
+ "modalita": "TC",
+ "difficolta": "Intermedio",
+ "titolo_interno": "Informatica · strati spessi: da strati di 5 mm la coronale e la sagittale sono a gradini; servono ricostruzioni sottili dai dati grezzi, archiviate nel PACS",
+ "quesito": "ricostruzione multiplanare per il chirurgo",
+ "anamnesi": "Grande massa del surrene destro. Nel PACS ci sono solo due serie assiali con strati di 5 mm (basale e fase venosa). Il chirurgo chiede immagini coronali e sagittali per vedere i rapporti con fegato, rene e vena cava.",
+ "domanda": "Apri la coronale (tasto C), la sagittale (tasto S) e le «Ricostruzioni multiplanari e volume rendering». Che cosa vedi, e che cosa fai?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi nelle ricostruzioni?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Che cosa fai?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Coronale e sagittale sono «a gradini»: i contorni della massa e degli organi sono seghettati e i dettagli piccoli si perdono",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il pixel nel piano assiale è di circa 0,7 mm, ma gli strati sono di 5 mm: ogni voxel è circa 7 volte più alto che largo. Le ricostruzioni non possono avere più dettaglio dei dati di partenza."
+  },
+  {
+   "testo": "Anche il volume rendering mostra gradini e superfici a scalini",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il volume rendering usa gli stessi voxel dell'MPR: con strati spessi il problema resta."
+  },
+  {
+   "testo": "Le ricostruzioni sono nitide come l'assiale, perché il visualizzatore interpola i dati",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "L'interpolazione ammorbidisce i gradini ma non crea informazione: un dettaglio più piccolo dello strato non si recupera."
+  },
+  {
+   "testo": "Ingrandendo la coronale o aumentando lo spessore (MIP) si recupera il dettaglio",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Ingrandire mostra meglio i gradini; la MIP somma strati e peggiora ancora la risoluzione lungo l'asse."
+  },
+  {
+   "testo": "Chiedere subito ai tecnici di ricostruire dai dati grezzi strati sottili (circa 1 mm) e di inviarli al PACS; nel protocollo, stabilire quali ricostruzioni sottili si archiviano sempre",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "I dati grezzi restano sulla console della TC per un tempo limitato, spesso pochi giorni: dopo, l'unica possibilità sarebbe ripetere l'esame. Le serie sottili occupano più spazio, ma sono quelle che servono per MPR, 3D, misure di volume e confronti; quali archiviare è una scelta di protocollo tra radiologi, tecnici e informatici."
+  },
+  {
+   "testo": "Fare le ricostruzioni dalle serie da 5 mm e mandarle al chirurgo così",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Sono a gradini: il chirurgo potrebbe valutare male i rapporti con la cava. Si chiedono strati sottili."
+  },
+  {
+   "testo": "Ripetere la TC con strati sottili",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Prima si chiede la ricostruzione dai dati grezzi, che non dà altra dose. Si ripete solo se i dati grezzi non ci sono più."
+  }
+ ],
+ "spiegazione": "In TC lo spessore dello strato decide quello che si può fare dopo. Un volume acquisito con strati sottili si può ricostruire in qualunque piano; se nel PACS arrivano solo strati di 5 mm, coronale, sagittale e 3D sono a gradini, e misure di volume o confronti nel tempo diventano imprecisi. La ricostruzione si fa sulla console della TC, partendo dai dati grezzi dell'acquisizione, che restano disponibili per un tempo limitato. Per questo i protocolli devono dire quali serie si archiviano: di solito le assiali spesse per la lettura rapida e le serie sottili (circa 1 mm) per MPR e 3D. È informatica radiologica: gestione di PACS e archivio, protocolli, spazio occupato, scambio delle serie in DICOM. Nel visualizzatore della piattaforma la coronale (C), la sagittale (S) e l'MPR mostrano subito se la serie è adatta.",
+ "regola": "MPR e 3D non sono migliori dei dati di partenza: se servono, si chiedono subito ricostruzioni sottili dai dati grezzi e si archiviano nel PACS.",
+ "serie_iniziale": 1,
+ "riquadri": 2,
+ "vista": {
+  "serie": 1,
+  "idx": 26,
+  "wc": 40,
+  "ww": 400,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Strati di 5 mm: prova la coronale (C)"
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "ACR–AAPM–SIIM Technical Standard for Electronic Practice of Medical Imaging. American College of Radiology.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Practice-Parameters-and-Technical-Standards"
+  },
+  {
+   "tipo": "i",
+   "testo": "NEMA. DICOM Standard PS3.3: Information Object Definitions (CT Image).",
+   "url": "https://dicom.nema.org/medical/dicom/current/output/html/part03.html"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Society of Radiology. European Training Curriculum for Radiology, Levels I and II (2025 update).",
+   "url": "https://www.myesr.org/app/uploads/2025/02/ESR_2025_European_Training_Curriculum_Level_I_II.pdf"
+  }
+ ],
+ "nota_docente": "Immagini del caso 009 (Adrenal-ACC-Ki67-Seg 001), copiate. Domanda di metodo scritta da Claude l'11/12/2026 su richiesta dell'utente (curriculum ESR: informatica, ricerca, sostenibilità), con immagini già pubblicate in un altro caso. Pubblicata senza la revisione di Solazzo/Aricò.",
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "Adrenal-ACC-Ki67-Seg",
+  "soggetto": "Adrenal_Ki67_Seg_001",
+  "doi": "10.7937/1FPG-VM46",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Moawad A. W. et al. (2023). Voxel-level segmentation of pathologically-proven Adrenocortical carcinoma with Ki-67 expression (Adrenal-ACC-Ki67-Seg) [Data set]. The Cancer Imaging Archive.",
+  "url": "https://www.cancerimagingarchive.net/collection/adrenal-acc-ki67-seg/"
+ }
+}

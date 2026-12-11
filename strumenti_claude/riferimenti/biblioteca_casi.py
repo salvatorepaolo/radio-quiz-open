@@ -89,6 +89,7 @@ L={
 'aiom_esofago':('n',"AIOM. Linee guida Tumori dell'esofago (Sistema Nazionale Linee Guida, ISS).",'',AIOM),
 'esmo_colon':('i',"Argilés G, et al. Localised colon cancer: ESMO clinical practice guidelines for diagnosis, treatment and follow-up. Ann Oncol 2020;31:1291-1305.",'10.1016/j.annonc.2020.06.022',''),
 'who_digestivo':('i',"Nagtegaal ID, et al. The 2019 WHO classification of tumours of the digestive system. Histopathology 2020;76:182-188.",'10.1111/his.13975',''),
+'eau_urolitiasi':('i',"European Association of Urology. EAU Guidelines on Urolithiasis.",'','https://uroweb.org/guidelines/urolithiasis'),
 'easl_calcoli':('i',"European Association for the Study of the Liver. EASL clinical practice guidelines on the prevention, diagnosis and treatment of gallstones. J Hepatol 2016;65:146-181.",'10.1016/j.jhep.2016.03.005',''),
 'tokyo2018':('i',"Yokoe M, et al. Tokyo Guidelines 2018: diagnostic criteria and severity grading of acute cholecystitis. J Hepatobiliary Pancreat Sci 2018;25:41-54.",'10.1002/jhbp.515',''),
 'bologna_occlusione':('i',"ten Broek RPG, et al. Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES. World J Emerg Surg 2018;13:24.",'10.1186/s13017-018-0185-2',''),
@@ -205,6 +206,15 @@ L={
 'iccr':('i',"International Collaboration on Cancer Reporting (ICCR). Datasets per la refertazione anatomo-patologica.",'','https://www.iccr-cancer.org/datasets/'),
 'siapec':('n',"SIAPeC-IAP – Società Italiana di Anatomia Patologica e Citologia Diagnostica. Raccomandazioni e linee guida.",'','https://www.siapec.it'),
 'tcia':('l',"Clark K, et al. The Cancer Imaging Archive (TCIA): maintaining and operating a public information repository. J Digit Imaging 2013;26:1045-1057.",'10.1007/s10278-013-9622-7',''),
+# 11/12/2026: informatica, ricerca e sostenibilità (casi 238-241)
+# 11/12/2026: intelligenza artificiale nel visualizzatore e referto strutturato (casi 242-244)
+'esr_ia':('i',"European Society of Radiology (ESR). What the radiologist should know about artificial intelligence – an ESR white paper. Insights Imaging 2019;10:44.",'10.1186/s13244-019-0738-2',''),
+'esr_strutturato':('i',"European Society of Radiology (ESR). ESR paper on structured reporting in radiology. Insights Imaging 2018;9:1-7.",'10.1007/s13244-017-0588-8',''),
+'esr_gdpr':('i',"European Society of Radiology (ESR). The new EU General Data Protection Regulation: what the radiologist should know. Insights Imaging 2017;8:295-299.",'10.1007/s13244-017-0552-7',''),
+'dicom_ps315':('i',"NEMA. DICOM Standard PS3.15, Annex E: Attribute Confidentiality Profiles.",'','https://dicom.nema.org/medical/dicom/current/output/html/part15.html#chapter_E'),
+'acr_siim':('i',"ACR–AAPM–SIIM Technical Standard for Electronic Practice of Medical Imaging. American College of Radiology.",'','https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Practice-Parameters-and-Technical-Standards'),
+'fair':('l',"Wilkinson MD, et al. The FAIR Guiding Principles for scientific data management and stewardship. Sci Data 2016;3:160018.",'10.1038/sdata.2016.18',''),
+'rockall_sost':('i',"Rockall AG, et al. Sustainability in radiology: position paper and call to action from ACR, AOSR, ASR, CAR, CIR, ESR, ESRNM, ISR, IS3R, RANZCR, and RSNA. Eur Radiol 2025.",'10.1007/s00330-025-11413-7',''),
 'esr_referto':('i',"European Society of Radiology. Good practice for radiological reporting: guidelines from the European Society of Radiology (ESR). Insights Imaging 2011;2:93-96.",'10.1007/s13244-011-0066-7',''),
 'sirm_atto':('n',"SIRM – Società Italiana di Radiologia Medica e Interventistica. L'atto medico radiologico e le raccomandazioni per la refertazione.",'','https://sirm.org'),
 }

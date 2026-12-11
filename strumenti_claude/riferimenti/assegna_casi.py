@@ -132,6 +132,7 @@ REGOLE=[
  (r'polmonite.*(bambin|pediatric|prescolare)|(bambin|pediatric|prescolare).*polmonite',['cap_pediatrica','glossario']),
  (r'polmonite',['cap_ats','glossario']),
  (r'urotelial.*(pelvi|uretere|alta via)',['aiom_rene','eau_utuc','who_urinario']),
+ (r'calcol\w* dell.uretere|calcolo ureterale|colica renale|idronefros|urolitias',['eau_urolitiasi','acr_ac']),   # 11/12
  (r'(rene|renale).*(rm|risonanza)|(rm|risonanza).*(rene|renale)',['RENE_RM']),
  (r'rene |reni |renale|renali|bosniak',['RENE_MASSA']),
  (r'surren',['ese_surrene','acr_surrene']),
@@ -152,9 +153,14 @@ REGOLE=[
  (r'pancrea',['aiom_pancreas','esmo_pancreas','pdac_template']),
  (r'giunzione esofago-gastrica|esofag',['aiom_esofago','esmo_esofago']),
  (r'stomaco|gastric',['STOMACO']),
- (r'colon|retto|colorettal',['aiom_colon','esmo_colon']),
+ (r'colon|\bretto|colorettal',['aiom_colon','esmo_colon']),   # 11/12: \b, altrimenti «stretto superiore» dava il colon
  (r'colecist|calcoli biliari|colelitiasi',['easl_calcoli','tokyo2018']),
  (r'appendic|linfoadenite mesenteric',['wses_appendicite','acr_ac']),
+ (r'^IA e referto ·',['esr_ia','esr_strutturato']),   # 11/12: casi 242-244
+ (r'^Informatica · strati',['acr_siim']),   # 11/12: casi di informatica, ricerca e sostenibilità (238-241)
+ (r'^Informatica · volto',['esr_gdpr','dicom_ps315']),
+ (r'^Ricerca ·',['fair']),
+ (r'^Sostenibilità ·',['rockall_sost']),
  (r'occlusione intestinale|subocclusione|ileo|anse del tenue',['bologna_occlusione','acr_ac']),
  (r'perforazione|pneumoperitoneo',['wses_iai','acr_ac']),
  (r'milza|splenic|trauma addominal',['aast2018','wses_milza']),

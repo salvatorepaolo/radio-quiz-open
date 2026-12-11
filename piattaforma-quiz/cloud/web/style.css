@@ -148,6 +148,7 @@ label.spunta input{width:18px;height:18px;margin-top:2px}
 .mpr-vp{position:absolute;inset:0}
 .mpr-et{position:absolute;top:6px;left:8px;font:12px ui-monospace,Menlo,monospace;color:#d8e2ee;text-shadow:0 0 3px #000;pointer-events:none;z-index:2}
 #mpr-stato{z-index:5;max-width:80%;text-align:center}
+#mpr-stato.angolo{left:8px;top:auto;bottom:8px;transform:none;font-size:.8rem;padding:4px 10px;pointer-events:none;background:rgba(0,0,0,.6)}
 @media (max-width:1100px){.mpr{height:75vh;flex:none}}
 
 .opz-corpo{display:flex;flex-direction:column;gap:6px;flex:1}
@@ -3220,3 +3221,171 @@ a.btn.wa.wa-testa{padding:3px 10px;margin-left:8px;font-size:.85rem;white-space:
 .avviso-aggiornamento button{margin-left:auto}
 /* 9/12: sicurezza dei componenti (on premise) */
 .dlg-sicurezza{max-width:min(1050px,96vw)}.dlg-sicurezza td,.dlg-sicurezza th{padding:3px 8px;text-align:left;vertical-align:top}
+
+/* 10/12 curriculum europeo ESR nel Programma (tema scuro predefinito, varianti per il chiaro) */
+.prg-esr{margin:14px 0;padding:10px 14px;border:1px solid var(--bord);border-radius:10px;background:var(--pan)}
+.prg-esr summary{cursor:pointer}
+.prg-esr-griglia{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0}
+.prg-esr-cap{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:8px 10px;border:1px solid var(--bord);border-radius:8px;background:var(--pan2);color:var(--txt);cursor:pointer;font:inherit}
+.prg-esr-cap b{color:#7fb0ff}
+.prg-esr-cap.attiva{outline:2px solid #7fb0ff}
+.prg-esr-cap.scoperto{border-style:dashed}
+.prg-esr-cap .gioco-barra{width:100%}
+.prg-esr-chip{font-size:.7rem;padding:1px 6px;margin-left:4px;border:1px solid #7fb0ff;border-radius:10px;background:transparent;color:#7fb0ff;cursor:pointer;vertical-align:middle}
+.prg-esr-chip.attiva{background:#7fb0ff;color:#0d1117}
+:root[data-tema="chiaro"] .prg-esr-cap b,:root[data-tema="chiaro"] .prg-esr-chip{color:#1f4fa3;border-color:#1f4fa3}
+:root[data-tema="chiaro"] .prg-esr-cap.attiva{outline-color:#1f4fa3}
+:root[data-tema="chiaro"] .prg-esr-chip.attiva{background:#1f4fa3;color:#fff}
+.riferimenti-caso .esr-caso{margin:6px 0 0}
+#q-esr.esr-prima{margin:-4px 0 8px;color:var(--muted)}
+
+/* ================= aspetto 1.498 (11/12/2026): «negativoscopio» — chiaro clinico moderno =================
+   Richiesta dell'utente: grafica più accattivante e moderna, stile chiaro clinico, restyling completo; il visualizzatore
+   resta disponibile chiaro e scuro (pulsante ☀/☾ nella sua barra). Idea: la pagina è il negativoscopio, chiaro e luminoso;
+   le immagini stanno in pannelli scuri come lastre. Unico motivo decorativo: la scala di grigi della finestra/livello
+   (W/L) sotto i titoli e in fondo ai pannelli scuri. Carattere: Atkinson Hyperlegible Next (Braille Institute, SIL OFL
+   1.1, in fonts/), disegnato per distinguere bene i caratteri: utile per numeri, misure e sigle. Tutto qui sotto si
+   può togliere in blocco per tornare all'aspetto 1.269. */
+@font-face{font-family:"Atkinson Next";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Atkinson Next";font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Atkinson Next";font-style:italic;font-weight:200 800;font-display:swap;src:url(fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2) format("woff2")}
+:root{
+  --font:"Atkinson Next",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  /* scuro: blu notte, non grigio neutro */
+  --bg:#0b1422;--pan:#111d2e;--pan2:#182739;--bord:#26384f;--txt:#e6edf6;--mut:#97a7bc;
+  --acc:#5aa6ff;--acc2:#35c6bf;--ok:#3fcf8e;--ko:#ff7a7a;--warn:#f2b84b;
+  --ok-bg:#0f2c22;--ko-bg:#3a1a1d;--warn-bg:#35290f;--pan-trasp:rgba(17,29,46,.94);
+  --raggio:14px;--raggio-grande:20px;--raggio-piccolo:10px;
+  --ombra-1:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.22);--ombra-2:0 22px 50px rgba(0,0,0,.45);
+  /* la scala della finestra/livello: dal nero al bianco in 8 gradini netti */
+  --wl:linear-gradient(90deg,#000 0 12.5%,#242424 0 25%,#494949 0 37.5%,#6d6d6d 0 50%,#929292 0 62.5%,#b6b6b6 0 75%,#dbdbdb 0 87.5%,#fff 0);
+  font-family:var(--font);font-feature-settings:"tnum" 0}
+:root[data-tema="chiaro"]{
+  --bg:#f2f5f9;--pan:#ffffff;--pan2:#ebf0f6;--bord:#d3dce7;--txt:#13233a;--mut:#5b6b80;
+  --acc:#0e5fd8;--acc2:#0b8f8b;--ok:#14845a;--ko:#c53434;--warn:#9a6400;
+  --ok-bg:#e2f4ea;--ko-bg:#fbe7e7;--warn-bg:#fdf1d6;--pan-trasp:rgba(255,255,255,.95);
+  --ombra-1:0 1px 2px rgba(19,35,58,.06),0 3px 12px rgba(19,35,58,.06);--ombra-2:0 20px 46px rgba(19,35,58,.13)}
+html,body,button,input,select,textarea{font-family:var(--font)}
+body{font-size:15.5px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.015em;font-weight:750;text-wrap:balance}
+p{text-wrap:pretty}
+b,strong{font-weight:700}
+/* numeri allineati dove si confrontano */
+.punteggio,.home-numeri b,.hv-numeri b,.gioco-barra+small,table td.n,.prg-esr-cap small,#gioco-chip{font-variant-numeric:tabular-nums}
+:root[data-tema="chiaro"] body{background:var(--bg)}
+:root:not([data-tema="chiaro"]) body{background:var(--bg)}
+
+/* ---- pulsanti e campi */
+button,a.btn{border-radius:var(--raggio-piccolo)}
+button{background:var(--pan);border-color:var(--bord)}
+button:hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--bord));background:color-mix(in srgb,var(--acc) 6%,var(--pan))}
+button.ghost{background:transparent}
+button.ghost:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+button.primary,a.btn.primario{background:var(--acc);border-color:color-mix(in srgb,var(--acc) 80%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.15)}
+:root[data-tema="chiaro"] button.primary,:root[data-tema="chiaro"] a.btn.primario,:root[data-tema="chiaro"] button.on{color:#fff}
+button.primary:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 88%,#000)}
+input,select,textarea{border-radius:var(--raggio-piccolo);background:var(--pan)}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+:where(a,button,select,summary,input,textarea,[tabindex]):focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--acc) 28%,transparent)}
+
+/* ---- barra in alto: vetro chiaro, una riga sottile; la riga colorata blu-viola diventa la scala W/L */
+header.top{background:color-mix(in srgb,var(--pan) 86%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--bord)}
+header.top::after{background:var(--wl);height:2px;opacity:.5}
+header.top .logo{font-weight:800;letter-spacing:-.02em}
+header.top .logo img{box-shadow:0 2px 8px color-mix(in srgb,var(--acc) 25%,transparent)}
+
+/* ---- pannelli e carte: raggio secondo la gerarchia (grandi 20, carte 14, pillole tonde) */
+.card{border-radius:var(--raggio);box-shadow:var(--ombra-1);transition:border-color .15s,box-shadow .15s}
+.card:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 45%,transparent),var(--ombra-1)}
+details,.prg-area,.prg-esr{border-radius:var(--raggio)}
+
+/* ---- titoli di pagina e del caso: sottolineatura con la scala W/L al posto del gradiente blu-viola */
+.quiz #q-titolo{border-image:none;border-bottom:0;position:relative;padding-bottom:12px}
+.quiz #q-titolo::after{content:"";position:absolute;left:0;bottom:0;width:112px;height:4px;border-radius:2px;background:var(--wl);box-shadow:0 0 0 1px color-mix(in srgb,var(--bord) 70%,transparent)}
+
+/* ---- pagina dei casi: il pannello d'apertura è una lastra scura sul negativoscopio */
+.home-hero{border-radius:var(--raggio-grande);box-shadow:var(--ombra-2)}
+.home-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--wl);opacity:.9;z-index:2}
+.home-kicker{letter-spacing:.02em;text-transform:none;font-size:14px;font-weight:700;color:#8cc4ff}
+.home-hero h1{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.home-numeri span{border-radius:10px;padding:5px 12px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#b9c6d6}
+.home-numeri b{color:#fff;font-size:17px}
+@media (max-width:640px){.home-hero h1{font-size:30px}}
+
+/* ---- pagina iniziale (vetrina): stessa scala di grigi al posto del gradiente blu-viola nei numeri */
+.hv-numeri b{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--txt);font-weight:800}
+
+/* ---- pannello del caso */
+.quiz{background:var(--pan)}
+.anamnesi,.spiegazione{border-radius:var(--raggio);line-height:1.55}
+.opz{border-radius:12px;background:var(--pan);transition:border-color .15s,background-color .15s}
+.opz:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--bord))}
+.opz:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--pan));box-shadow:inset 3px 0 0 var(--acc)}
+.opz.corretta{box-shadow:inset 3px 0 0 var(--ok)}.opz.errata{box-shadow:inset 3px 0 0 var(--ko)}
+.punteggio{font-weight:800;letter-spacing:-.02em}
+
+/* ---- visualizzatore: resta scuro di base (lettura delle immagini), chiaro a scelta con il pulsante ☀ della sua barra.
+   Scuro: blu notte coerente con il sito; chiaro: stessi colori del sito chiaro. */
+#vista-caso>.viewer,#vista-caso>aside.serie{--bg:#0a121e;--pan:#101b2b;--pan2:#172436;--bord:#24354b;--txt:#e3eaf3;--mut:#93a3b8;--acc:#5aa6ff;--pan-trasp:rgba(16,27,43,.94);color:var(--txt);color-scheme:dark}
+#vista-caso>.viewer button.on{color:#04111f}
+:root[data-vis="chiaro"] #vista-caso>.viewer,:root[data-vis="chiaro"] #vista-caso>aside.serie{--bg:#eef2f7;--pan:#ffffff;--pan2:#e8eef5;--bord:#d0d9e4;--txt:#13233a;--mut:#5b6b80;--acc:#0e5fd8;--pan-trasp:rgba(255,255,255,.95);color-scheme:light}
+:root[data-vis="chiaro"] #vista-caso>.viewer button.on{color:#fff}
+#btn-vis-tema{position:relative}
+#btn-vis-tema::after{content:"";position:absolute;left:6px;right:6px;bottom:3px;height:2px;border-radius:1px;background:var(--wl);opacity:.8}
+
+/* ---- movimento ridotto: niente transizioni */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* ---- 11/12/2026 pagina iniziale per chi non è iscritto, ridisegnata nello stile «negativoscopio».
+   Ordine: apertura scura (lastra) → accanto alla scheda di accesso «Come funziona» (è una sequenza: numeri e linea
+   continua) e i collegamenti rapidi → sotto, a tutta larghezza (#hv-resto): un caso come in reparto, banda scura con le
+   immagini delle sei metodiche, che cosa trovi, visualizzatore e on premise affiancati, note finali. */
+.hv-eroe{background:radial-gradient(900px 520px at 78% 38%,rgba(90,166,255,.20),transparent 62%),radial-gradient(700px 460px at 6% 100%,rgba(53,198,191,.13),transparent 60%),linear-gradient(180deg,#060b14,#0b1422)}
+.hv-eroe::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--wl);opacity:.85}
+.hv-eroe .hv-kicker,.home-v .hv-kicker{text-transform:none;letter-spacing:.01em;font-size:15px}
+.hv-eroe h1{background:linear-gradient(120deg,#fff 0%,#fff 55%,#9cc9ff 100%);-webkit-background-clip:text;background-clip:text}
+/* colonna accanto all'accesso */
+body:not(.azienda) .acc-presenta{flex:1 1 520px;max-width:640px}
+.home-v .hv-passi{grid-template-columns:1fr;gap:0;margin:0 0 22px;position:relative}
+.home-v .hv-passi li{display:grid;grid-template-columns:40px 1fr;column-gap:14px;row-gap:2px;background:none;border:0;box-shadow:none!important;border-radius:0;padding:0 0 18px;transform:none!important;position:relative}
+.home-v .hv-passi li::before{grid-row:1/3;width:40px;height:40px;font-size:1.05rem;background:var(--pan);color:var(--acc);border:2px solid var(--acc);position:relative;z-index:1}
+.home-v .hv-passi li:not(:last-child)::after{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:linear-gradient(var(--acc),color-mix(in srgb,var(--acc) 25%,transparent))}
+.home-v .hv-passi li b{font-size:1.08rem;align-self:end}
+.home-v .hv-passi li span{font-size:.95rem}
+.home-v .hv-rapidi{display:grid;gap:10px;margin:0 0 18px}
+.home-v .hv-rapidi .hv-client-riga{margin:0}
+/* resto della pagina, a tutta larghezza sotto accesso e presentazione */
+.hv-resto{flex:1 1 100%;max-width:1180px;margin:24px auto 40px;display:flex;flex-direction:column;gap:64px}
+.hv-resto[hidden]{display:none!important}
+.hv-resto .hv-tit{font-size:clamp(1.5rem,2.4vw,2rem)!important;font-weight:800;letter-spacing:-.025em;margin:0 0 10px!important}
+.hv-resto .hv-nota{font-size:1.05rem;color:var(--mut);max-width:62ch;margin:0 0 22px;line-height:1.55}
+.hv-blocco-caso{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:44px;align-items:center}
+.hv-blocco-caso .hv-foto{margin:0}
+.hv-blocco-caso figcaption{margin-top:10px;font-size:.85rem;color:var(--mut)}
+/* la banda delle immagini: una lastra scura sul negativoscopio, con la scala W/L in fondo */
+.hv-banda{position:relative;background:#0b1422;color:#e6edf6;border-radius:var(--raggio-grande);padding:40px 40px 46px;box-shadow:var(--ombra-2);overflow:hidden}
+.hv-banda::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--wl)}
+.hv-banda .hv-tit{color:#fff}
+.hv-banda .hv-nota{color:#a8b7ca}
+.hv-banda .hv-galleria{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.hv-banda .hv-tessera{aspect-ratio:3/4;border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.hv-banda .hv-fonti{color:#8a9bb0!important;margin:0}
+/* che cosa trovi: quattro colonne */
+.hv-resto .hv-griglia{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0}
+.hv-resto .hv-griglia>div{padding:18px;border-radius:var(--raggio);transform:none!important}
+.hv-resto .hv-griglia>div b{font-size:1.04rem}
+/* visualizzatore e on premise affiancati */
+.hv-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch}
+.hv-duo .hv-client{margin:0;padding:26px 26px 22px;border-radius:var(--raggio-grande);display:flex;flex-direction:column}
+.hv-duo .hv-client .hv-tit{font-size:1.35rem!important}
+.hv-duo .hv-client .hv-nota{font-size:.98rem;margin-bottom:6px}
+.hv-duo .hv-client-punti{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hv-duo .hv-client-az{margin-top:auto;padding-top:10px}
+.hv-chiusura{max-width:760px;color:var(--mut);display:flex;flex-direction:column;gap:6px}
+.hv-chiusura p{margin:0;line-height:1.55}.hv-chiusura b{color:var(--txt)}
+@media (max-width:1000px){.hv-blocco-caso{grid-template-columns:1fr;gap:18px}.hv-banda .hv-galleria{grid-template-columns:repeat(3,minmax(0,1fr))}.hv-resto .hv-griglia{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-duo{grid-template-columns:1fr}}
+@media (max-width:560px){.hv-resto{gap:44px;margin-top:8px}.hv-banda{padding:26px 18px 32px;margin:0 -4px}.hv-banda .hv-galleria{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-resto .hv-griglia,.hv-duo .hv-client-punti{grid-template-columns:1fr}}
+@media (max-width:560px){.home-v .hv-client-riga{flex-wrap:wrap}.home-v .hv-client-riga>span:nth-child(2){flex:1 1 0;min-width:0}.home-v .hv-client-cta{flex-basis:100%;margin-left:42px}.hv-banda .hv-tessera{aspect-ratio:1}}

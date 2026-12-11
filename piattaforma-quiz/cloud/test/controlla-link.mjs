@@ -5,13 +5,19 @@
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const QUI = path.dirname(fileURLToPath(import.meta.url));
 const CASI = path.resolve(process.argv[2] || path.join(QUI, '../../casi-free')), WEB = path.resolve(process.argv[3] || path.join(QUI, '../web'));
-const PROPRI = /^https?:\/\/([a-z0-9-]+\.)*radio-quiz\.it|localhost|esempio\.|example\./;
+const PROPRI = /^https?:\/\/([a-z0-9-]+\.)*radio-quiz\.it|localhost|esempio\.|example\.|\.example(\/|$)|^https?:\/\/quiz\.ospedale\.it/;
+// 10/12: indirizzi citati come identificativi e non come pagine (emittente dei token OIDC di GitHub in qualita.html):
+// la radice risponde 404 per definizione
+const NON_PAGINE = /^https:\/\/token\.actions\.githubusercontent\.com\/?$/;
 const link = new Map();   // url → dove è citato
 const aggiungi = (testo, dove) => {
-  for (let u of testo.match(/https?:\/\/[^\s"'<>)\]\\]+/g) || []) {
-    u = u.replace(/[.,;:]+$/, '').replace(/&amp;/g, '&');
+  // 10/12: le parentesi fanno parte dei DOI (10.1016/S0140-6736(00)…): si tengono, e si toglie solo una «)» finale senza
+  // la sua «(» (il link scritto tra parentesi nel testo). Prima il link si fermava alla «(» e risultava rotto
+  for (let u of testo.match(/https?:\/\/[^\s"'<>\]\\]+/g) || []) {
+    u = u.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    for (let prima = ''; prima !== u;) { prima = u; u = u.replace(/[.,;:]+$/, ''); if (u.endsWith(')') && (u.match(/\)/g) || []).length > (u.match(/\(/g) || []).length) u = u.slice(0, -1); }
     try { if (!new URL(u).hostname.includes(".")) continue; } catch { continue; }
-    if (PROPRI.test(u) || /\$\{|\{\{/.test(u)) continue;
+    if (PROPRI.test(u) || NON_PAGINE.test(u) || /\$\{|\{\{/.test(u)) continue;
     if (!link.has(u)) link.set(u, new Set()); link.get(u).add(dove);
   }
 };

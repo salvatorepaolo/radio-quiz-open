@@ -1,0 +1,158 @@
+{
+ "id": "caso-tcia-230",
+ "visibile": true,
+ "titolo": "TC dell'addome: lesioni epatiche in un tumore del colon, serve la biopsia?",
+ "titolo_interno": "Metastasi epatiche multiple da carcinoma del colon con istologia del primitivo: biopsia epatica di solito non necessaria; se necessaria, percorso attraverso fegato sano (immagini del caso 021, CRLM-CT-1088)",
+ "distretto": "Fegato",
+ "quesito": "biopsia epatica percutanea",
+ "modalita": "TC",
+ "difficolta": "Avanzato",
+ "anamnesi": "Paziente di 52 anni con carcinoma del colon appena diagnosticato con la biopsia in colonscopia. TC dell'addome in fase portale per la stadiazione: lesioni epatiche multiple, la maggiore di circa 5,5 cm nel lobo destro. Il chirurgo chiede se fare una biopsia percutanea del fegato prima di decidere.",
+ "domanda": "Decidi se la biopsia serve e, nel caso, come la faresti.",
+ "sezioni": [
+  {
+   "nome": "Serve la biopsia?",
+   "domanda": "Quali affermazioni sono corrette?"
+  },
+  {
+   "nome": "Se servisse: accesso",
+   "domanda": "Come pianifichi il percorso?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Che cosa proponi?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Di solito no: il tumore primitivo ha già l'istologia e le lesioni hanno l'aspetto tipico delle metastasi; decide il gruppo multidisciplinare",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Con un carcinoma del colon istologicamente confermato e metastasi epatiche tipiche, la diagnosi è già sufficiente per la stadiazione e per decidere la terapia."
+  },
+  {
+   "testo": "Se le metastasi possono essere asportate, la biopsia che non cambia la gestione si evita, anche per il rischio di disseminazione lungo il tragitto dell'ago",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "La disseminazione nel tragitto è rara ma può compromettere una resezione potenzialmente curativa."
+  },
+  {
+   "testo": "La biopsia serve se la diagnosi è dubbia (aspetto atipico, sospetto di un secondo tumore) o se manca tessuto per i test molecolari (RAS, BRAF, MSI)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "I test molecolari si fanno di regola sul tessuto del primitivo; la biopsia epatica serve quando questo non basta o quando il quadro non torna."
+  },
+  {
+   "testo": "Ogni metastasi va sempre biopsiata prima della chirurgia",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non è necessario e aggiunge rischi (emorragia, disseminazione) senza cambiare la decisione."
+  },
+  {
+   "testo": "Guida ecografica o TC, con un percorso che attraversa almeno 1-2 cm di fegato sano prima di entrare nella lesione",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Il parenchima sano interposto fa da tampone sul tragitto e riduce emorragia e disseminazione rispetto alla puntura diretta di una lesione sotto la capsula."
+  },
+  {
+   "testo": "Evitare grossi vasi, vie biliari, colecisti, recesso pleurico e colon; prelevare la periferia vitale della lesione, non il centro necrotico",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Il centro delle metastasi grandi è spesso necrotico e non dà diagnosi; il recesso costofrenico si evita per non attraversare la pleura."
+  },
+  {
+   "testo": "Pungere direttamente la lesione sotto la capsula, senza fegato sano interposto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Senza parenchima interposto il sanguinamento verso il peritoneo e la disseminazione sono più probabili."
+  },
+  {
+   "testo": "Attraversare la vena cava inferiore per raggiungere la lesione più grande",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Non si attraversano grossi vasi: si cerca un'altra finestra."
+  },
+  {
+   "testo": "Nessuna biopsia per ora: discussione multidisciplinare sulla resecabilità, completando la stadiazione epatica con la RM con mezzo di contrasto epatospecifico",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "Le linee guida ESMO indicano la RM epatica per contare e misurare le metastasi quando si valuta la chirurgia; la biopsia si riserva ai casi dubbi."
+  },
+  {
+   "testo": "Biopsia percutanea della lesione maggiore prima di ogni altra decisione",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Non cambia la diagnosi e ritarda la decisione, con rischi."
+  },
+  {
+   "testo": "Drenaggio percutaneo della lesione maggiore",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Non è una raccolta: è una metastasi solida, non si drena."
+  }
+ ],
+ "spiegazione": "La prima domanda davanti a una richiesta di biopsia è se il risultato cambierà la gestione. In un carcinoma del colon con istologia del primitivo e metastasi epatiche tipiche la risposta di solito è no: la diagnosi c'è, e la decisione (resezione, chemioterapia) spetta al gruppo multidisciplinare dopo una stadiazione completa, con la RM epatica con mezzo epatospecifico. Se le lesioni sono resecabili, una biopsia inutile aggiunge rischio di emorragia e di disseminazione nel tragitto. La biopsia serve quando il quadro non torna (aspetto atipico, possibile secondo tumore) o manca tessuto per i test molecolari. In quel caso: guida ecografica o TC, percorso attraverso 1-2 cm di fegato sano, evitando grossi vasi, vie biliari, colecisti, recesso pleurico e colon, prelievo della periferia vitale; coagulazione e farmaci secondo le linee guida SIR (la biopsia epatica è una procedura ad alto rischio emorragico).",
+ "regola": "Prima di pianificare l'accesso chiediti se la biopsia cambia la gestione; se sì, passa per il fegato sano.",
+ "esito_clinico": {
+  "tipo": "intervento",
+  "testo": "Resezione epatica: metastasi multiple bilobari da carcinoma del colon-retto, sincrone, diametro massimo 5,5 cm; nessuna chemioterapia prima dell'intervento (dati clinici Colorectal-Liver-Metastases)."
+ },
+ "fonte": {
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "Colorectal-Liver-Metastases",
+  "soggetto": "CRLM-CT-1088",
+  "doi": "10.7937/QXK2-QG03",
+  "citazione": "Simpson A. L. et al. (2023). Preoperative CT and Survival Data for Patients Undergoing Resection of Colorectal Liver Metastases (Colorectal-Liver-Metastases) (Version 2) [Data set]. The Cancer Imaging Archive.",
+  "url": "https://www.cancerimagingarchive.net/collection/colorectal-liver-metastases/"
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "localizza": false,
+ "vista": {
+  "serie": 0,
+  "idx": 27,
+  "wc": 70,
+  "ww": 300,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Metastasi epatica maggiore"
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Cervantes A, et al. Metastatic colorectal cancer: ESMO clinical practice guideline for diagnosis, treatment and follow-up. Ann Oncol 2023;34:10-32.",
+   "doi": "10.1016/j.annonc.2022.10.003"
+  },
+  {
+   "tipo": "i",
+   "testo": "Neuberger J, et al. Guidelines on the use of liver biopsy in clinical practice from the British Society of Gastroenterology, the Royal College of Radiologists and the Royal College of Pathology. Gut 2020;69:1382-1403.",
+   "doi": "10.1136/gutjnl-2020-321299"
+  },
+  {
+   "tipo": "i",
+   "testo": "Veltri A, et al. CIRSE Guidelines on Percutaneous Needle Biopsy (PNB). Cardiovasc Intervent Radiol 2017;40:1501-1513.",
+   "doi": "10.1007/s00270-017-1658-5"
+  },
+  {
+   "tipo": "i",
+   "testo": "Patel IJ, et al. Society of Interventional Radiology consensus guidelines for the periprocedural management of thrombotic and bleeding risk in patients undergoing percutaneous image-guided interventions. J Vasc Interv Radiol 2019;30:1168-1184.",
+   "doi": "10.1016/j.jvir.2019.04.017"
+  }
+ ],
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 10/12/2026 per l'argomento «Biopsia o drenaggio guidati: pianificare l'accesso» (capitolo ESR B-I-8), che non aveva casi. Immagini del caso caso-tcia-021 (stessa fonte e licenza), domande nuove sulla procedura; script strumenti_claude/nuovi_casi/caso_procedure_229_231.py. Scenario della richiesta del chirurgo didattico. Revisione di Claude (10/12, sera): risposta «nessuna biopsia ora» coerente con ESMO 2023 per lesioni tipiche con primitivo istologicamente noto; il caso lo dice esplicitamente come scelta del gruppo multidisciplinare. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
+}

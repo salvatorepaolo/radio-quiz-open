@@ -1,0 +1,157 @@
+{
+ "id": "caso-tcia-227",
+ "visibile": true,
+ "titolo": "🧪 SIMULATO – Angio-TC: coscia destra gonfia e calo dell'emoglobina",
+ "titolo_interno": "Caso simulato: ematoma intramuscolare della coscia destra (vero) con stravaso attivo di contrasto (aggiunto al computer), angio-TC TotalSegmentator s0774",
+ "distretto": "Arti inferiori",
+ "modalita": "TC",
+ "difficolta": "Intermedio",
+ "quesito": "coscia destra gonfia in paziente anticoagulata: ematoma? sanguina ancora?",
+ "anamnesi": "🧪 Caso SIMULATO: lo stravaso di contrasto è stato aggiunto al computer; l'ematoma della coscia è vero. Scenario didattico: donna di 75 anni in terapia anticoagulante orale, coscia destra gonfia e dolente da un giorno, emoglobina scesa da 12 a 8,5 g/dl, pressione 100/60. Angio-TC dell'aorta addominale e degli arti inferiori in fase arteriosa.",
+ "domanda": "Che cosa vedi nella coscia destra? Il sanguinamento è ancora attivo? Che cosa proponi?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Voluminoso ematoma intramuscolare nella parte anteriore della coscia destra, che è aumentata di volume rispetto alla sinistra",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "I muscoli anteriori della coscia destra sono sostituiti da una raccolta disomogenea, di densità simile al muscolo o un po' più alta (sangue di qualche ora o giorno). Il confronto con la coscia sinistra rende evidente l'aumento di volume."
+  },
+  {
+   "testo": "Dentro l'ematoma, una macchia irregolare di mezzo di contrasto fuori dai vasi, densa quasi come le arterie: stravaso attivo",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Lo spot (immagini 222-249, davanti al femore) non ha la forma di un vaso: è una nube irregolare che non si continua nelle fette vicine come un tubo. In un esame a due fasi si vedrebbe allargarsi nella fase tardiva: è il segno che il sanguinamento continua."
+  },
+  {
+   "testo": "Arteria femorale superficiale destra pervia",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Le arterie principali sono opacizzate: il sanguinamento viene da rami muscolari, che sono quelli da embolizzare."
+  },
+  {
+   "testo": "Trombosi della vena femorale destra",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "In fase arteriosa le vene non sono ancora opacizzate: non si possono giudicare, e comunque non spiegano lo spot di contrasto."
+  },
+  {
+   "testo": "Ascesso dei muscoli della coscia con bolle d'aria",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non ci sono bolle né una parete che prende contrasto; la storia (anticoagulante, calo dell'emoglobina) è quella di un ematoma."
+  },
+  {
+   "testo": "Ematoma della coscia con sanguinamento attivo: comunicazione immediata; correggere la coagulazione (sospendere e antagonizzare l'anticoagulante), sostenere il circolo e proporre l'angiografia con embolizzazione dei rami che sanguinano",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Nei pazienti anticoagulati con ematomi spontanei dei tessuti molli e stravaso attivo l'embolizzazione arteriosa ferma il sanguinamento nella grande maggioranza dei casi (Dohan, AJR 2015); la chirurgia resta per i fallimenti o la sindrome compartimentale."
+  },
+  {
+   "testo": "Ematoma senza sanguinamento in atto: osservazione e TC di controllo tra una settimana",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Lo spot di contrasto è un sanguinamento in atto, e l'emoglobina sta scendendo: aspettare non è sicuro."
+  },
+  {
+   "testo": "Intervento chirurgico d'urgenza come primo passo in tutti i casi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "In un ematoma con stravaso la prima scelta, se c'è un'angiografia disponibile, è l'embolizzazione; la chirurgia è per la sindrome compartimentale o se l'embolizzazione non riesce."
+  }
+ ],
+ "spiegazione": "Gli ematomi spontanei dei muscoli (coscia, ileopsoas, parete addominale) sono una complicanza dei farmaci anticoagulanti, soprattutto negli anziani. La TC serve a confermare l'ematoma, misurarlo e soprattutto a dire se sanguina ancora: il segno è lo stravaso attivo, una raccolta di mezzo di contrasto fuori dai vasi, irregolare, con densità vicina a quella delle arterie nella fase arteriosa, che in fase tardiva si allarga e cambia forma (in un'emorragia ferma, invece, l'ematoma è omogeneo e senza spot). Lo stravaso va distinto da un'arteria tagliata di traverso (rotonda, continua nelle fette vicine) e da calcificazioni (molto più dense, presenti anche senza contrasto): per questo il protocollo ideale ha la fase senza contrasto, l'arteriosa e la tardiva. Con lo stravaso attivo la gestione è multidisciplinare: correggere la coagulazione e sostenere il circolo (linee guida europee sul sanguinamento maggiore; documento ACC 2020 sui pazienti in anticoagulanti orali) e, se il sanguinamento continua o c'è lo spot, angiografia con embolizzazione dei rami muscolari che sanguinano. Nel referto: sede e dimensioni dell'ematoma, presenza e sede dello stravaso, arteria probabile di origine, segni di sindrome compartimentale; comunicazione immediata. 🧪 Caso simulato: l'ematoma della coscia è vero (TotalSegmentator, angio-TC ricampionata a 1,5 mm, una sola fase); lo spot di contrasto è stato aggiunto al computer.",
+ "regola": "Ematoma + macchia di contrasto fuori dai vasi, densa come le arterie = sanguinamento attivo: avvisa subito e pensa all'embolizzazione.",
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "vista": {
+  "serie": 0,
+  "idx": 231,
+  "wc": 100,
+  "ww": 500,
+  "zoom": 1.6,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 44,
+    "y": 84
+   },
+   "b": {
+    "x": 70,
+    "y": 110
+   }
+  },
+  "nota": "Stravaso attivo di contrasto dentro l'ematoma della coscia destra"
+ },
+ "comunicazione": {
+  "livello": "immediata",
+  "accettabili": [],
+  "destinatari": [
+   "ps",
+   "richiedente"
+  ],
+  "parole": [
+   "stravaso",
+   "ematoma"
+  ],
+  "motivo": "Sanguinamento in atto in una paziente anticoagulata con calo dell'emoglobina: serve una decisione subito (coagulazione, embolizzazione)."
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Rossaint R, et al. The European guideline on management of major bleeding and coagulopathy following trauma: sixth edition. Crit Care 2023;27:80.",
+   "doi": "10.1186/s13054-023-04327-7"
+  },
+  {
+   "tipo": "i",
+   "testo": "Tomaselli GF, et al. 2020 ACC expert consensus decision pathway on management of bleeding in patients on oral anticoagulants. J Am Coll Cardiol 2020;76:594-622.",
+   "doi": "10.1016/j.jacc.2020.04.053"
+  },
+  {
+   "tipo": "l",
+   "testo": "Dohan A, et al. Spontaneous soft-tissue hemorrhage in anticoagulated patients: safety and efficacy of embolization. AJR Am J Roentgenol 2015;204:1303-1310.",
+   "doi": "10.2214/AJR.14.12578"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wasserthal J, et al. TotalSegmentator: robust segmentation of 104 anatomic structures in CT images. Radiol Artif Intell 2023;5:e230024.",
+   "doi": "10.1148/ryai.230024"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Society of Radiology. Good practice for radiological reporting: guidelines from the European Society of Radiology (ESR). Insights Imaging 2011;2:93-96.",
+   "doi": "10.1007/s13244-011-0066-7"
+  }
+ ],
+ "fonte": {
+  "archivio": "Zenodo (TotalSegmentator v2), non TCIA",
+  "collezione": "TotalSegmentator dataset v2.0.1",
+  "soggetto": "s0774 (immagini modificate)",
+  "doi": "10.5281/zenodo.10047292",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://zenodo.org/records/10047292",
+  "citazione": "Wasserthal J. et al. (2023). TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 5(5):e230024. Dataset v2.0.1, Zenodo, https://doi.org/10.5281/zenodo.10047292. Immagini modificate per la didattica: stravaso di contrasto aggiunto al computer dentro un ematoma vero (caso simulato).",
+  "nota": "Volume NIfTI della collezione (ricampionato a 1,5 mm) convertito in DICOM da radio-quiz.it: non è un DICOM originale."
+ },
+ "nota_docente": "Da controllare dal docente: caso SIMULATO creato da Claude il 10/12/2026 per l'argomento «Sanguinamento attivo: trovarlo e decidere il trattamento» (capitoli ESR B-I-8 e B-I-4), che non aveva casi. Base: TotalSegmentator s0774, donna di 75 anni, «ct angiography pelvis-leg», patologia indicata dalla collezione «bleeding» (CC BY 4.0). L'ematoma intramuscolare anteriore della coscia destra è VERO (lettura di Claude: coscia destra aumentata di volume, raccolta disomogenea nei muscoli anteriori; da confermare); Claude non ha trovato uno stravaso sicuro nell'esame originale. Simulazione (sim/sanguinamento/simula.py): spot irregolare di circa 8 ml, 70-350 HU, davanti al femore (immagini 222-249). Una sola fase arteriosa (la collezione non ha la tardiva). Anamnesi, anticoagulante ed emoglobina sono uno scenario didattico. Revisione severa di Claude (11/12/2026, criterio di un radiologo con lunga esperienza): ematoma della coscia destra (vero) con stravaso di contrasto ben distinto dalle arterie; caso simulato e dichiarato tale. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
+}

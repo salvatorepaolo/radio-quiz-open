@@ -1,0 +1,153 @@
+{
+ "id": "caso-tcia-235",
+ "visibile": true,
+ "titolo": "TC del fegato prima e dopo chemioembolizzazione",
+ "distretto": "Fegato",
+ "modalita": "TC",
+ "difficolta": "Avanzato",
+ "titolo_interno": "Epatocarcinoma unico di circa 5 cm, BCLC B, dopo chemioembolizzazione: risposta completa mRECIST (nessuna presa di contrasto arteriosa residua per i tre lettori), malattia stabile per RECIST 1.1 (HCC-TACE-Seg HCC_079)",
+ "quesito": "epatocarcinoma trattato con chemioembolizzazione: valutazione della risposta",
+ "anamnesi": "Uomo di 76 anni, fegato non cirrotico, nessuna epatite virale, condizioni generali buone. Epatocarcinoma ben differenziato, nodulo unico di circa 5,8 cm senza invasione vascolare né metastasi (BCLC B). Trattato con chemioembolizzazione arteriosa (TACE) con doxorubicina. TC trifasica prima del trattamento (luglio) e circa nove settimane dopo (settembre).",
+ "domanda": "Confronta la TC dopo la TACE con quella prima: com'è andato il trattamento?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Come classifichi la risposta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Dopo la TACE la lesione è occupata da materiale molto denso, già denso nella fase senza contrasto: è il materiale iniettato durante la chemioembolizzazione, non presa di contrasto",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Studio 2, immagini 25-37 della fase senza contrasto: accumulo di circa 400 HU dentro la lesione, uguale nelle tre fasi. Prima di chiamare «presa di contrasto» un'area densa dopo la TACE, si guarda sempre la fase senza contrasto."
+  },
+  {
+   "testo": "Prima del trattamento il tumore era poco evidente: lievemente disomogeneo in fase arteriosa e ipodenso in fase portale (lavaggio), vicino alla vena cava",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Studio 1, immagini 20-30 delle fasi con contrasto: il nodulo è sottile, va cercato con una finestra stretta e confrontando le fasi. I lettori della collezione hanno misurato la parte che prende contrasto in fase arteriosa in 43-64 mm."
+  },
+  {
+   "testo": "In fase arteriosa non si vedono aree di presa di contrasto attorno o dentro l'accumulo denso",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "È il criterio della risposta completa mRECIST: nessun tessuto tumorale che prende contrasto in fase arteriosa nelle lesioni bersaglio. I tre lettori della collezione hanno misurato 0 mm di tumore vitale."
+  },
+  {
+   "testo": "La lesione è più piccola di oltre il 30%: risposta parziale per dimensioni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Le dimensioni complessive sono poco cambiate (RECIST da 52-66 a 50-51 mm, circa −10/−25%): l'accumulo occupa lo spazio del tumore."
+  },
+  {
+   "testo": "Il materiale denso nella lesione è tumore che prende molto contrasto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "È già denso senza contrasto: non è presa di contrasto. Il tumore vitale si cerca come presa arteriosa al margine o tra l'accumulo, confrontando con la fase senza contrasto."
+  },
+  {
+   "testo": "Risposta completa secondo mRECIST (nessun tumore vitale in fase arteriosa), pur con dimensioni quasi invariate (malattia stabile per RECIST 1.1); controlli con TC o RM multifase, perché il materiale denso può nascondere piccoli residui e la malattia può ripresentarsi",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Dopo i trattamenti locoregionali dell'epatocarcinoma la risposta si misura sul tumore vitale (mRECIST o LI-RADS «treatment response»), non sulle dimensioni: la necrosi e il materiale iniettato restano. In questo paziente la malattia è progredita dopo circa sei mesi: la risposta completa non chiude il follow-up."
+  },
+  {
+   "testo": "Malattia stabile: la lesione ha quasi le stesse dimensioni, va ripetuta la TACE",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "È la lettura RECIST, che non è adatta dopo la TACE: ciò che conta è la presa di contrasto arteriosa, assente."
+  },
+  {
+   "testo": "Progressione: la lesione è molto più densa di prima",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La densità è il materiale iniettato, non tumore; la progressione richiederebbe aumento del tumore vitale o nuove lesioni."
+  }
+ ],
+ "spiegazione": "Dopo la chemioembolizzazione (TACE) di un epatocarcinoma la lesione trattata non sparisce: necrosi e materiale iniettato ne occupano lo spazio, e le dimensioni cambiano poco. Per questo la risposta si valuta sul tumore vitale, cioè sulla parte che prende contrasto in fase arteriosa: criteri mRECIST (EASL/AASLD) o LI-RADS «treatment response» (non vitale, equivoca, vitale). Metodo: si confronta la fase senza contrasto con quella arteriosa e portale. Ciò che è già denso senza contrasto (lipiodol, materiale iniettato) non è presa di contrasto; il tumore vitale si cerca come presa arteriosa nodulare o a margine spesso, di solito alla periferia, con lavaggio in portale. Il materiale molto denso può nascondere piccoli residui: in caso di dubbio serve la RM con sottrazione. Qui i tre lettori della collezione concordano: risposta completa mRECIST, ma malattia stabile con RECIST 1.1. La malattia è poi progredita dopo circa sei mesi: la risposta completa va seguita con controlli multifase regolari. Nota: immagini dalla collezione pubblica HCC-TACE-Seg (CC BY 4.0). La tabella clinica della collezione riporta chemioembolizzazione con doxorubicina su microsfere; nelle immagini il materiale nella lesione è molto denso come il lipiodol.",
+ "regola": "Dopo la TACE misura il tumore che prende contrasto in fase arteriosa (mRECIST), non la lesione intera; ciò che è denso già senza contrasto non è presa di contrasto.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Tabella clinica della collezione HCC-TACE-Seg: tre lettori, mRECIST risposta completa (57/64/43 mm → 0), RECIST 1.1 malattia stabile (66/64/52 → 51/51/50 mm); progressione dopo circa 5,6 mesi."
+ },
+ "serie_iniziale": 4,
+ "riquadri": 2,
+ "localizza": true,
+ "vista": {
+  "serie": 4,
+  "idx": 30,
+  "wc": 120,
+  "ww": 400,
+  "zoom": 1.5,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 158,
+    "y": 192
+   },
+   "b": {
+    "x": 216,
+    "y": 256
+   }
+  },
+  "nota": "Lesione trattata: accumulo denso, nessuna presa di contrasto arteriosa residua"
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "AIOM, AISF e altre società. Linee guida Epatocarcinoma (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Galle PR, et al. (EASL). EASL clinical practice guidelines: management of hepatocellular carcinoma. J Hepatol 2018;69:182-236.",
+   "doi": "10.1016/j.jhep.2018.03.019"
+  },
+  {
+   "tipo": "i",
+   "testo": "Reig M, et al. BCLC strategy for prognosis prediction and treatment recommendation: the 2022 update. J Hepatol 2022;76:681-693.",
+   "doi": "10.1016/j.jhep.2021.11.018"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. LI-RADS CT/MRI Treatment Response Algorithm.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/LI-RADS"
+  },
+  {
+   "tipo": "l",
+   "testo": "Lencioni R, Llovet JM. Modified RECIST (mRECIST) assessment for hepatocellular carcinoma. Semin Liver Dis 2010;30:52-60.",
+   "doi": "10.1055/s-0030-1247132"
+  },
+  {
+   "tipo": "l",
+   "testo": "Moawad AW, et al. Multimodality annotated hepatocellular carcinoma data set including pre- and post-TACE with imaging segmentation. Sci Data 2023;10:33.",
+   "doi": "10.1038/s41597-023-01928-3"
+  }
+ ],
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "HCC-TACE-Seg",
+  "soggetto": "HCC_079",
+  "doi": "10.7937/TCIA.5FNA-0924",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://www.cancerimagingarchive.net/collection/hcc-tace-seg/",
+  "citazione": "Moawad AW, Fuentes D, Morshid A, et al. Multimodality annotated HCC cases with and without advanced imaging segmentation [Data set]. The Cancer Imaging Archive, 2021. doi:10.7937/TCIA.5FNA-0924."
+ },
+ "nota_docente": "Caso creato da Claude l'11/12/2026 per rinforzare l'argomento «Fegato dopo un trattamento locoregionale» (prima solo il 217, risposta parziale con lipiodol). HCC-TACE-Seg HCC_079 (CC BY 4.0), DICOM originali da IDC, anonimizza.py. Scelto tra i pazienti con giudizio concorde dei tre lettori: mRECIST risposta completa, RECIST stabile. Revisione severa di Claude: tumore basale sottile (lievemente disomogeneo in arteriosa, ipodenso in portale, vicino alla cava; posizione confermata con la segmentazione corretta dal radiologo della collezione); dopo la TACE accumulo di circa 400 HU già senza contrasto, senza presa arteriosa visibile. Discrepanza da notare: la tabella riporta doxorubicina su microsfere (LC beads), ma il materiale è denso come il lipiodol. Da confermare il riferimento alla fase (Recon 2 = arteriosa, Recon 3 = portale, dedotto dalle immagini). Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
+}

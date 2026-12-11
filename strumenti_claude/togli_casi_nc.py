@@ -37,6 +37,10 @@ if os.path.exists(di):
     righe = open(di).readlines(); open(di, 'w').write(''.join(r for r in righe if not any(c in r for c in nc)))
 for p in glob.glob(os.path.join(PUB, 'strumenti_claude', 'nuovi_casi', '*.py')):
     if any(c in open(p, encoding='utf-8', errors='ignore').read() for c in nc): os.remove(p)
+# 11/12: anche le prove di lavoro (strumenti_claude/**/prova_*) che aprono un caso non commerciale (es. prova_tappe_220.mjs):
+# nella copia pubblica non servono e bloccavano l'aggiornamento di radio-quiz-open
+for p in glob.glob(os.path.join(PUB, 'strumenti_claude', '**', 'prova_*'), recursive=True):
+    if os.path.isfile(p) and any(c in open(p, encoding='utf-8', errors='ignore').read() for c in nc): os.remove(p); print('  · tolta la prova', os.path.relpath(p, PUB))
 # pagine pubbliche dei casi (SEO): voci dell'indice e della sitemap che puntano ai casi tolti
 for p in [os.path.join(Q, 'cloud/web/sitemap.xml')] + glob.glob(os.path.join(Q, 'cloud/web/casi-clinici', '*.html')):
     if not os.path.exists(p): continue

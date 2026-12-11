@@ -1,0 +1,113 @@
+{
+ "id": "caso-tcia-239",
+ "visibile": true,
+ "titolo": "Un esame da una collezione di ricerca",
+ "distretto": "Informatica",
+ "modalita": "TC",
+ "difficolta": "Intermedio",
+ "titolo_interno": "Ricerca · immagini convertite da NIfTI: densità e misure conservate, parametri di acquisizione e identificativi originali persi; licenza CC BY-ND",
+ "quesito": "uso di immagini di una collezione pubblica",
+ "anamnesi": "Queste immagini vengono da una collezione pubblica di ricerca (AMOS-MM, Università di Hong Kong), distribuita in formato NIfTI, il formato usato per l'analisi delle immagini e l'intelligenza artificiale. La piattaforma le ha convertite in DICOM per il visualizzatore. Licenza della collezione: CC BY-ND 4.0. Un collega vuole usarle per un lavoro scientifico e per un corso.",
+ "domanda": "Misura con la ROI ellittica (E) la densità dell'aorta e del fegato e con il righello (R) un'ansa intestinale. Che cosa ti dice la conversione, e come si possono riusare queste immagini?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa resta e che cosa si perde nella conversione?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Come si possono riusare queste immagini?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Densità in HU e misure sono attendibili: la conversione conserva i valori dei pixel, la dimensione del pixel (circa 0,58 mm) e lo spessore dello strato (2 mm)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "La ROI sull'aorta in fase venosa e sul fegato dà valori plausibili; il righello misura in millimetri veri. Una conversione fatta bene conserva la geometria e la scala dei valori."
+  },
+  {
+   "testo": "Si perdono i dati dell'acquisizione: kV, mA, filtro di ricostruzione, dose (CTDI), orari delle fasi e identificativi originali dell'esame",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il NIfTI contiene solo la matrice di valori e la geometria. Senza questi dati non si possono confrontare dose o protocollo, né collegare l'esame all'originale. Il DICOM creato dalla piattaforma lo dichiara: immagine «DERIVED», con la provenienza scritta nell'intestazione."
+  },
+  {
+   "testo": "La conversione comprime le immagini con perdita e abbassa le densità",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Le densità sono conservate; la piattaforma comprime le immagini senza perdita."
+  },
+  {
+   "testo": "Per una ricerca o un corso si usano citando la collezione e rispettando la licenza: CC BY-ND permette di condividere le immagini anche in un altro formato, ma non di modificarle (per esempio ritagliarle); non vanno caricate nel PACS come esame di un paziente",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "Il riuso dei dati di ricerca segue i principi FAIR (trovabili, accessibili, interoperabili, riutilizzabili) e la licenza della fonte: attribuzione sempre; con «NC» niente uso commerciale; con «ND» niente opere derivate. Le immagini di una collezione non sono documentazione clinica."
+  },
+  {
+   "testo": "Essendo pubbliche, si possono usare e modificare liberamente, anche senza citare la fonte",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Pubbliche non vuol dire senza regole: la licenza chiede sempre di citare la fonte, e questa non ammette modifiche."
+  },
+  {
+   "testo": "Si possono importare nel PACS dell'ospedale come esame di riferimento per i pazienti",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Il PACS contiene la documentazione clinica dei pazienti dell'ospedale; dati di ricerca convertiti non vanno mescolati con quelli."
+  }
+ ],
+ "spiegazione": "Molte collezioni di ricerca distribuiscono le immagini in NIfTI, un formato semplice per l'analisi e l'intelligenza artificiale: un volume con la sua geometria. La conversione da DICOM a NIfTI, e ritorno, conserva valori e misure se è fatta bene, ma perde quasi tutta l'intestazione: parametri tecnici, dose, orari, identificativi. Per usare dati di ricerca: si legge la licenza (attribuzione; NC = non commerciale; ND = non modificabile; SA = stessa licenza per le opere derivate), si cita la collezione e il lavoro che la descrive, si dichiarano le trasformazioni fatte. Sono i principi FAIR. Nella piattaforma la fonte e la licenza di ogni caso compaiono dopo la risposta, e i casi convertiti lo dichiarano.",
+ "regola": "Dati di ricerca convertiti: densità e misure sì, parametri di acquisizione no; si citano la fonte e la licenza, e non si mescolano con la documentazione clinica.",
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "vista": {
+  "serie": 0,
+  "idx": 60,
+  "wc": 40,
+  "ww": 400,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Misura la densità dell'aorta e del fegato con la ROI (E)"
+ },
+ "riferimenti": [
+  {
+   "tipo": "l",
+   "testo": "Wilkinson MD, et al. The FAIR Guiding Principles for scientific data management and stewardship. Sci Data 2016;3:160018.",
+   "doi": "10.1038/sdata.2016.18"
+  },
+  {
+   "tipo": "l",
+   "testo": "Li X, et al. The first step for neuroimaging data analysis: DICOM to NIfTI conversion. J Neurosci Methods 2016;264:47-56.",
+   "doi": "10.1016/j.jneumeth.2016.03.001"
+  },
+  {
+   "tipo": "l",
+   "testo": "Clark K, et al. The Cancer Imaging Archive (TCIA): maintaining and operating a public information repository. J Digit Imaging 2013;26:1045-1057.",
+   "doi": "10.1007/s10278-013-9622-7"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Society of Radiology. European Training Curriculum for Radiology, Levels I and II (2025 update).",
+   "url": "https://www.myesr.org/app/uploads/2025/02/ESR_2025_European_Training_Curriculum_Level_I_II.pdf"
+  }
+ ],
+ "nota_docente": "Immagini del caso 237 (AMOS-MM amos_6569, CC BY-ND 4.0, volume intero non modificato), copiate. Domanda di metodo scritta da Claude l'11/12/2026 su richiesta dell'utente (curriculum ESR: informatica, ricerca, sostenibilità), con immagini già pubblicate in un altro caso. Pubblicata senza la revisione di Solazzo/Aricò.",
+ "fonte": {
+  "archivio": "AMOS-MM (Università di Hong Kong, MICCAI 2024)",
+  "collezione": "AMOS-MM: Abdominal Multimodal Analysis Challenge",
+  "soggetto": "amos_6569 (immagini convertite da NIfTI in DICOM: non sono DICOM originali)",
+  "licenza": "CC BY-ND 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by-nd/4.0/",
+  "url": "https://era-ai-biomed.github.io/amos/dataset.html",
+  "citazione": "Ji Y., Bai H., Yang J., et al. AMOS: A Large-Scale Abdominal Multi-Organ Benchmark for Versatile Medical Image Segmentation. NeurIPS 2022. Dataset AMOS-MM (MICCAI 2024), CC BY-ND 4.0. Volume convertito per intero dal formato NIfTI in DICOM per il visualizzatore, senza altre modifiche."
+ }
+}

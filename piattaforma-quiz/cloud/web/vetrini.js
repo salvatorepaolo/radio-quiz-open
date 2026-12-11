@@ -18,10 +18,19 @@ export const SOP_VETRINO = '1.2.840.10008.5.1.4.1.1.77.1.6';
 const ITEM = 0xe000fffe, FINE_SEQ = 0xe0ddfffe;
 
 // ---------------------------------------------------------------- lettura delle intestazioni
+// 10/12: i primi 256 kB di un file DICOM si leggono una volta sola. Servono sia a riconoscerlo (DICM al byte 128) sia
+// all'intestazione: sul sito prima erano due richieste in fila per ogni livello del vetrino
+const TESTE = new WeakMap();
+function primaParte(f) {
+  let p = TESTE.get(f);
+  if (!p) { p = f.slice(0, Math.min(1 << 18, f.size)).arrayBuffer(); TESTE.set(f, p); p.catch(() => TESTE.delete(f)); }
+  return p;
+}
+const forseDicom = (f) => /\.dcm$/i.test(f.name || '') || !/\.[a-z0-9]{2,8}$/i.test(f.name || '');
 async function leggiTesta(f) {
   // l'intestazione può essere lunga (TILED_SPARSE: posizione di ogni tessera): si legge un pezzo sempre più grande
   for (const n of [1 << 18, 1 << 22, 1 << 25, 1 << 27]) {
-    const u8 = new Uint8Array(await f.slice(0, Math.min(n, f.size)).arrayBuffer());
+    const u8 = new Uint8Array(n === 1 << 18 ? await primaParte(f) : await f.slice(0, Math.min(n, f.size)).arrayBuffer());
     try {
       const ds = dicomParser.parseDicom(u8, { untilTag: 'x7fe00010' });
       if (ds.elements.x7fe00010 || n >= f.size) return { ds, u8 };
@@ -189,14 +198,28 @@ async function bitmapRGB(t) {
 }
 
 // ---------------------------------------------------------------- un vetrino: livelli, piani focali, canali, immagini accessorie
-const eDicom = async (f) => { try { const u = new Uint8Array(await f.slice(128, 132).arrayBuffer()); return String.fromCharCode(...u) === 'DICM'; } catch { return false; } };
+const eDicom = async (f) => {
+  try {
+    // file .dcm o senza estensione: dalla prima parte, che poi serve all'intestazione; gli altri (SVS, .dat dei MRXS, …) solo 4 byte
+    const u = forseDicom(f) && f.size > 132 ? new Uint8Array(await primaParte(f), 128, 4) : new Uint8Array(await f.slice(128, 132).arrayBuffer());
+    return String.fromCharCode(...u) === 'DICM';
+  } catch { return false; }
+};
+// fn su tutti gli elementi, al massimo n alla volta; i risultati restano nell'ordine della lista
+async function aTurni(lista, n, fn) {
+  const out = new Array(lista.length); let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, lista.length) }, async () => { while (i < lista.length) { const k = i++; out[k] = await fn(lista[k], k); } }));
+  return out;
+}
 export async function preparaVetrini(files) {
-  const voci = [], altri = [], conVms = files.some((f) => /\.vms$/i.test(f.name || ''));
-  for (const f of files) {
-    if (conVms && /\.(jpe?g|riavvii)$|_livelli\.tif$/i.test(f.name || '')) { altri.push(f); continue; }   // parti di un vetrino Hamamatsu VMS
-    if (!(await eDicom(f)) && await (await import('./vetrini-formati.js')).formatoVetrino(f)) { altri.push(f); continue; }
-    try { voci.push(await analizzaVetrino(f)); } catch (e) { console.warn('vetrino', f.name, e); }
-  }
+  const conVms = files.some((f) => /\.vms$/i.test(f.name || ''));
+  // 10/12: 6 file alla volta invece che uno dopo l'altro (sul sito i livelli del vetrino del caso 003 erano 6 s di richieste in fila)
+  const esiti = await aTurni(files, 6, async (f) => {
+    if (conVms && /\.(jpe?g|riavvii)$|_livelli\.tif$/i.test(f.name || '')) return ['altro', f];   // parti di un vetrino Hamamatsu VMS
+    if (!(await eDicom(f)) && await (await import('./vetrini-formati.js')).formatoVetrino(f)) return ['altro', f];
+    try { return ['voce', await analizzaVetrino(f)]; } catch (e) { console.warn('vetrino', f.name, e); return null; }
+  });
+  const voci = esiti.filter((e) => e?.[0] === 'voce').map((e) => e[1]), altri = esiti.filter((e) => e?.[0] === 'altro').map((e) => e[1]);
   // SVS, NDPI, TIFF piramidali, MRXS, … (vetrini-formati.js): stessa struttura dei vetrini DICOM
   const daAltri = altri.length ? await (await import('./vetrini-formati.js')).vetriniDaFormati(altri) : [];
   return [...preparaDicom(voci), ...daAltri];

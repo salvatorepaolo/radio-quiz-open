@@ -1,0 +1,143 @@
+{
+ "id": "caso-tcia-224",
+ "visibile": true,
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "titolo": "Ecografia delle vene della gamba: gamba sinistra gonfia",
+ "distretto": "Arti inferiori",
+ "modalita": "Ecografia",
+ "difficolta": "Intermedio",
+ "titolo_interno": "Trombosi venosa profonda femoro-poplitea della gamba sinistra con femorale comune e giunzione safeno-femorale comprimibili (ThrombUS+ GR1-0162)",
+ "quesito": "sospetta trombosi venosa profonda della gamba sinistra",
+ "anamnesi": "Uomo di 77 anni con la gamba sinistra gonfia: sospetta trombosi venosa profonda. Ecografia venosa con compressione della gamba sinistra in quattro punti, dall'inguine al ginocchio. Scenario didattico per i sintomi: la collezione indica solo il sospetto clinico, età e sesso.",
+ "domanda": "Quali vene si comprimono e quali no? Che cosa concludi?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi nei quattro punti di compressione?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "La vena femorale comune all'inguine e la giunzione safeno-femorale si comprimono",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "All'inguine le vene si chiudono: la parte più prossimale dell'asse è libera."
+  },
+  {
+   "testo": "La vena femorale a metà coscia e la vena poplitea non si comprimono",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Qui la vena resta aperta sotto la sonda: trombosi. Attenzione al riquadro del colore della femorale: il rosso è l'arteria e il blu un vaso con flusso accanto; la vena trombizzata è la struttura ipoecogena più profonda, senza colore."
+  },
+  {
+   "testo": "Tutte le vene si comprimono completamente",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La femorale e la poplitea non si chiudono."
+  },
+  {
+   "testo": "La vena femorale comune non si comprime",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "All'inguine la compressione è completa, secondo l'esperto della collezione."
+  },
+  {
+   "testo": "Trombosi venosa profonda prossimale femoro-poplitea della gamba sinistra, con femorale comune libera: comunicazione nella stessa giornata per la terapia anticoagulante",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "La trombosi della femorale e della poplitea è prossimale (sopra le vene del polpaccio): si tratta come la trombosi più estesa. Un esame a due punti (inguine e poplitea) l'avrebbe trovata grazie alla poplitea; l'esame di tutto l'asse ne mostra l'estensione."
+  },
+  {
+   "testo": "Esame negativo perché la femorale comune all'inguine si comprime",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "È l'errore di guardare solo l'inguine: la trombosi può iniziare più in basso. La poplitea va sempre esaminata."
+  },
+  {
+   "testo": "Trombosi distale isolata delle vene del polpaccio: controllo a una settimana",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La femorale e la poplitea sono vene prossimali, non del polpaccio."
+  }
+ ],
+ "spiegazione": "La trombosi venosa profonda non comincia sempre all'inguine: spesso parte dalle vene del polpaccio e sale. Per questo l'esame minimo comprende due punti, la vena femorale comune e la vena poplitea; l'esame completo segue tutto l'asse fino alla caviglia (Society of Radiologists in Ultrasound, 2018). Qui l'inguine è libero, ma la femorale a metà coscia e la poplitea non si comprimono: trombosi prossimale femoro-poplitea. Fermarsi alla femorale comune avrebbe dato un falso negativo. Nel referto: vene comprimibili e non comprimibili, estremo prossimale del trombo (qui sotto l'inguine), vene del polpaccio se esaminate; comunicazione al medico nella stessa giornata. Nell'anziano conviene anche ricordare le cause secondarie (immobilità, tumore). Nota: immagini dalla collezione pubblica ThrombUS+ (CC BY 4.0); la collezione non ha le vene del polpaccio.",
+ "regola": "Inguine comprimibile non vuol dire niente trombosi: guarda sempre anche la poplitea (e, se puoi, tutto l'asse).",
+ "vista": {
+  "serie": 3,
+  "idx": 20,
+  "zoom": 1.2,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Vena poplitea sinistra: non si comprime"
+ },
+ "comunicazione": {
+  "livello": "urgente",
+  "accettabili": [
+   "immediata"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "trombosi",
+   "poplitea"
+  ],
+  "motivo": "Trombosi venosa profonda prossimale: va trattata subito, il medico va avvisato nella stessa giornata."
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Needleman L, et al. Ultrasound for lower extremity deep venous thrombosis: multidisciplinary recommendations from the Society of Radiologists in Ultrasound Consensus Conference. Circulation 2018;137:1505-1515.",
+   "doi": "10.1161/CIRCULATIONAHA.117.030687"
+  },
+  {
+   "tipo": "i",
+   "testo": "Kakkos SK, et al. European Society for Vascular Surgery (ESVS) 2021 clinical practice guidelines on the management of venous thrombosis. Eur J Vasc Endovasc Surg 2021;61:9-82.",
+   "doi": "10.1016/j.ejvs.2020.09.023"
+  },
+  {
+   "tipo": "i",
+   "testo": "Konstantinides SV, et al. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543-603.",
+   "doi": "10.1093/eurheartj/ehz405"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wells PS, et al. Evaluation of D-dimer in the diagnosis of suspected deep-vein thrombosis. N Engl J Med 2003;349:1227-1235.",
+   "doi": "10.1056/NEJMoa023153"
+  },
+  {
+   "tipo": "l",
+   "testo": "Didaskalou S, et al. A dataset for benchmarking machine learning models for autonomous deep vein thrombosis detection based on compression ultrasound videos. BIOSTEC 2026, HEALTHINF: 853-862.",
+   "doi": "10.5220/0014741500004070"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Society of Radiology. Good practice for radiological reporting: guidelines from the European Society of Radiology (ESR). Insights Imaging 2011;2:93-96.",
+   "doi": "10.1007/s13244-011-0066-7"
+  }
+ ],
+ "fonte": {
+  "archivio": "Zenodo (ThrombUS+), non TCIA",
+  "collezione": "ThrombUS+ Ultrasound Dataset #1 – Compression Ultrasound Videos (training set)",
+  "soggetto": "GR1-0162, gamba sinistra",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://zenodo.org/records/17659415",
+  "doi": "10.5281/zenodo.17659415",
+  "citazione": "ThrombUS+ Consortium. ThrombUS+ Ultrasound Dataset #1 – Compression Ultrasound Videos – Training Set. Zenodo, 2025 (CC BY 4.0). Didaskalou S, et al. BIOSTEC 2026. Immagini anonimizzate di nuovo e riordinate in un esame per gamba; testi e annotazioni di Quiz Radiologia."
+ },
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 10/12/2026 per l'argomento «Gamba gonfia e dolente» (capitoli ESR B-I-2 e B-I-4), che era senza casi. Collezione ThrombUS+ (CC BY 4.0), soggetto GR1-0162, gamba sinistra (uomo, 77 anni). Esperto della collezione: femorale e poplitea comprimibilità 0, trombosi sì; femorale comune e giunzione safeno-femorale comprimibilità 2, trombosi no. Il filmato della femorale ha il riquadro del colore. Da confermare sulle immagini. La collezione dà, per ogni filmato, la comprimibilità (2 completa, 1 parziale, 0 nessuna) e la trombosi secondo l'esperto che ha eseguito l'esame; mancano le vene del polpaccio, il Doppler (tranne un filmato) e la storia clinica oltre a età, sesso, peso e altezza. Revisione severa di Claude (11/12/2026, criterio di un radiologo con lunga esperienza): femorale e poplitea non comprimibili: confermato. Nel riquadro del colore della femorale il rosso è l'arteria e il blu un vaso con flusso accanto; la vena trombizzata è la struttura ipoecogena più profonda senza colore: spiegato nella risposta. La femorale comune si riduce con la compressione senza contenuto ecogeno, coerente con l'etichetta dell'esperto. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
+}

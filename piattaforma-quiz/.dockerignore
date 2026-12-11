@@ -29,5 +29,7 @@ cloud/web/img/condividi
 cloud/web/img/anteprima-caso*
 cloud/web/img/condivisione.jpg
 cloud/web/img/sfida.jpg
-# casi con licenza NON commerciale (CC BY-NC): solo sul sito gratuito, mai nelle installazioni (5/12/2026)
+# 11/12/2026: l'installazione on premise parte senza casi (decisione dell'utente, già dal 5/12 per le immagini): fuori
+# anche i testi tradotti di tutti i casi pubblici, non solo quelli a licenza non commerciale. Le scuole caricano i loro casi.
+cloud/web/lingua/casi
 cloud/web/lib/eta-ossea

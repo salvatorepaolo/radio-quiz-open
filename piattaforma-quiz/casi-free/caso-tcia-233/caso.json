@@ -1,0 +1,171 @@
+{
+ "id": "caso-tcia-233",
+ "visibile": true,
+ "titolo": "Angio-TC: gamba sinistra fredda e dolorosa",
+ "distretto": "Arti inferiori",
+ "modalita": "TC",
+ "difficolta": "Avanzato",
+ "titolo_interno": "Dissezione aortica di tipo A (DeBakey I) estesa all'iliaca comune ed esterna sinistra con lume vero schiacciato: malperfusione dell'arto inferiore sinistro (AortaSeg-60 Dissec_10)",
+ "quesito": "arto freddo: ischemia acuta?",
+ "anamnesi": "Gamba sinistra fredda, pallida e dolente comparsa all'improvviso; il paziente riferisce anche un dolore al torace e al dorso nelle ore precedenti. Si esegue un'angio-TC in fase arteriosa dal torace alle cosce. Scenario didattico: la collezione pubblica dice solo che si tratta di una dissezione aortica non trattata; età, sesso e sintomi veri non sono disponibili.",
+ "domanda": "Trova la causa dell'arto freddo, indicala sull'immagine e decidi che cosa fare.",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Dissezione aortica estesa fino all'iliaca comune ed esterna sinistra: il lume vero dell'iliaca sinistra è ridotto a una sottile falce, schiacciato dal falso lume non opacizzato",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Immagini 170-180: l'iliaca esterna sinistra è un vaso grigio di circa 1,5 cm con il contrasto solo in una falce sul bordo; la destra è piena. È il meccanismo della malperfusione: il falso lume comprime il lume vero e il sangue arriva poco alla gamba."
+  },
+  {
+   "testo": "Il lembo intimale c'è già nell'aorta ascendente: dissezione di tipo A secondo Stanford",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini 27-35: dentro l'aorta ascendente si vede il lembo, con il lume vero più denso e il falso lume attorno; il lembo continua nell'arco, nella discendente e nell'aorta addominale. È il reperto che decide tutto il resto."
+  },
+  {
+   "testo": "Femorale comune sinistra ancora opacizzata, ma più piccola e meno densa della destra",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "All'inguine la femorale sinistra ha un lume di circa 60 mm² e circa 280 HU, la destra circa 95 mm² e 330 HU: il flusso c'è, ma ridotto. Non è un'amputazione netta del contrasto come nell'embolia."
+  },
+  {
+   "testo": "Embolo nella femorale comune sinistra, con interruzione netta del contrasto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il contrasto prosegue nella femorale sinistra; la causa è più in alto, nell'iliaca schiacciata dalla dissezione."
+  },
+  {
+   "testo": "Occlusione aterosclerotica cronica dell'iliaca sinistra con circoli collaterali",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non c'è una placca che chiude il vaso: c'è un lembo che divide il lume, e il falso lume schiaccia il vero."
+  },
+  {
+   "testo": "Dissezione limitata all'aorta discendente, con l'ascendente libera (tipo B)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Bisogna guardare tutte le fette dell'aorta ascendente: il lembo c'è. Sbagliare tipo cambia completamente il trattamento."
+  },
+  {
+   "testo": "Dissezione aortica di tipo A con malperfusione dell'arto inferiore sinistro: comunicazione immediata, cardiochirurgia d'urgenza; non anticoagulare, non trombolisare e non fare un'embolectomia femorale come prima mossa",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "La dissezione di tipo A si opera in urgenza (sostituzione dell'aorta ascendente); la malperfusione dell'arto spesso si risolve quando si chiude la porta d'ingresso, altrimenti si tratta dopo. Trattare l'arto freddo come un'embolia (eparina, trombolisi, embolectomia) può essere mortale."
+  },
+  {
+   "testo": "Embolia arteriosa: eparina subito ed embolectomia femorale con catetere di Fogarty",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "È il trattamento dell'embolia, non della dissezione: l'anticoagulazione e la trombolisi peggiorano il sanguinamento e ritardano la cardiochirurgia."
+  },
+  {
+   "testo": "Dissezione non complicata: terapia medica e controllo con TC tra un mese",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Il tipo A è sempre un'urgenza chirurgica, e la malperfusione di un arto rende comunque la dissezione complicata."
+  },
+  {
+   "testo": "Arteriopatia periferica cronica: cammino controllato e antiaggregante",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "L'esordio è acuto e la causa è la dissezione, non la malattia aterosclerotica."
+  }
+ ],
+ "spiegazione": "Davanti a un arto freddo e dolente comparso all'improvviso la domanda è da dove viene l'ischemia: embolia (cuore, aneurisma), trombosi su una placca, trauma, oppure una dissezione aortica che si estende alle iliache. L'angio-TC dall'aorta ai piedi risponde: nell'embolia il contrasto si ferma di colpo (spesso alla biforcazione femorale), nella trombosi su placca ci sono calcificazioni e collaterali, nella dissezione c'è un lembo che divide il lume e il falso lume schiaccia il vero (malperfusione «statica» se il lembo entra nel ramo, «dinamica» se il lembo copre l'origine del ramo). Qui la causa è una dissezione che parte dall'aorta ascendente e scende fino all'iliaca sinistra, dove il lume vero è ridotto a una falce: è una dissezione di tipo A secondo Stanford (DeBakey I). Per questo l'arto freddo non va trattato come un'embolia: eparina, trombolisi o embolectomia femorale sono pericolose; serve la cardiochirurgia d'urgenza, e la malperfusione spesso migliora quando si chiude la porta d'ingresso. Nel referto: tipo di dissezione (ascendente sì o no), estensione, rami che nascono dal falso lume, malperfusione di intestino, reni e arti, versamento pericardico, ematoma periaortico. La classificazione clinica dell'arto (Rutherford: vitale, minacciato, irreversibile) la fa il clinico. Nota: immagini dalla collezione AortaSeg-60 (CC0), convertite da NIfTI a DICOM (3 mm); i sintomi sono uno scenario didattico.",
+ "regola": "Arto freddo improvviso: guarda l'aorta prima della gamba. Se c'è un lembo, controlla l'ascendente: tipo A = cardiochirurgia, niente trombolisi.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Categoria della collezione AortaSeg-60: dissezione aortica non trattata. Nessun dato clinico né sul trattamento."
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "localizza": true,
+ "vista": {
+  "serie": 0,
+  "idx": 176,
+  "wc": 150,
+  "ww": 600,
+  "zoom": 1.6,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 258,
+    "y": 231
+   },
+   "b": {
+    "x": 306,
+    "y": 279
+   }
+  },
+  "nota": "Iliaca esterna sinistra: lume vero ridotto a una falce, falso lume non opacizzato"
+ },
+ "comunicazione": {
+  "livello": "immediata",
+  "accettabili": [],
+  "destinatari": [
+   "ps"
+  ],
+  "parole": [
+   "dissezione",
+   "tipo A",
+   "iliaca"
+  ],
+  "motivo": "Dissezione di tipo A con malperfusione: la mortalità sale di ora in ora, va avvisato subito chi ha in carico il paziente e il cardiochirurgo."
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Mazzolai L, et al. 2024 ESC guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J 2024;45:3538-3700.",
+   "doi": "10.1093/eurheartj/ehae179"
+  },
+  {
+   "tipo": "i",
+   "testo": "Björck M, et al. European Society for Vascular Surgery (ESVS) 2020 clinical practice guidelines on the management of acute limb ischaemia. Eur J Vasc Endovasc Surg 2020;59:173-218.",
+   "doi": "10.1016/j.ejvs.2019.09.006"
+  },
+  {
+   "tipo": "l",
+   "testo": "Rutherford RB, et al. Recommended standards for reports dealing with lower extremity ischemia: revised version. J Vasc Surg 1997;26:517-538.",
+   "doi": "10.1016/S0741-5214(97)70045-4"
+  },
+  {
+   "tipo": "l",
+   "testo": "AortaSeg-60: AI-based aortic segmentation CT dataset (CHUV, Lausanne). Zenodo 2026.",
+   "doi": "10.5281/zenodo.18147025"
+  }
+ ],
+ "fonte": {
+  "archivio": "Zenodo (AortaSeg-60), non TCIA",
+  "collezione": "AortaSeg-60 – AI-Based Aortic Segmentation CT Dataset",
+  "soggetto": "Dissec_10",
+  "licenza": "CC0 1.0",
+  "licenza_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://doi.org/10.5281/zenodo.18147025",
+  "doi": "10.5281/zenodo.18147025",
+  "citazione": "AortaSeg-60: AI-Based Aortic Segmentation CT Dataset. Centre hospitalier universitaire vaudois (CHUV), Lausanne. Zenodo, doi:10.5281/zenodo.18147025, CC0 1.0.",
+  "nota": "Immagini convertite da NIfTI in DICOM da radio-quiz.it (strati di 3 mm): non sono DICOM originali."
+ },
+ "nota_docente": "Da controllare dal docente: caso creato da Claude l'11/12/2026 per l'argomento «Dolore al cammino o arto freddo» (ESR B-I-2), l'unico senza casi. Fonte AortaSeg-60 (CHUV Losanna, CC0), Dissec_10, cercato tra 27 esami distinti (anziani, aneurismi, dissezioni; nella collezione Anev_03=05, 04=07, 08=10 sono file identici). Volume convertito con nifti2dcm.py --inverti_z (l'asse z dell'intestazione è rovesciato), 3 mm. Revisione severa di Claude: lembo nell'aorta ascendente (immagini 27-35), quindi tipo A; dissezione fino all'iliaca comune ed esterna sinistra con lume vero a falce (170-180); femorale sinistra opacizzata ma più piccola e meno densa (circa 60 mm² e 280 HU contro 95 mm² e 330 HU). Da confermare: l'estensione del lembo nell'ascendente fino alla radice, il versamento pericardico, i rami viscerali e renali. Lo scenario (arto freddo con dolore toracico) è didattico: la collezione non riporta i sintomi. Pubblicato agli studenti l'11/12/2026 su richiesta dell'utente, senza la revisione di Solazzo/Aricò."
+}

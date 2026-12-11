@@ -1,0 +1,128 @@
+{
+ "id": "caso-tcia-243",
+ "visibile": true,
+ "titolo": "Perfusione TC: rete neurale e deconvoluzione a confronto",
+ "distretto": "Encefalo",
+ "modalita": "TC",
+ "difficolta": "Avanzato",
+ "titolo_interno": "IA e referto · perfusione TC: rete neurale (U-Net addestrata su UniToBrain) e deconvoluzione mostrano la stessa ipoperfusione posteriore destra ma volumi diversi; referto strutturato con i volumi come stime (UniToBrain MOL-003)",
+ "quesito": "perfusione TC: metodi automatici a confronto",
+ "anamnesi": "Paziente di 47 anni. Scenario didattico (la collezione non fornisce la storia clinica): deficit neurologico acuto, TC senza contrasto senza emorragia. Perfusione TC: 8 fette da 5 mm acquisite ogni mezzo secondo per 44,5 secondi (89 tempi), già allineate dalla collezione; ci sono anche le mappe di riferimento della collezione. Nel pannello Perfusione TC (Pf) scegli «Deconvoluzione» o «🤖 Rete neurale»; il riquadro «Cosa serve all'esame» dice se l'esame è adatto.",
+ "domanda": "Calcola le mappe con i due metodi e confrontale con quelle di riferimento. Che cosa vedi, e che cosa scrivi nel referto strutturato «TC encefalo»?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa mostrano i due metodi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Che cosa scrivi nel referto?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Entrambi i metodi mostrano il ritardo del contrasto nella stessa zona posteriore destra, come le mappe di riferimento",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "La sede dell'alterazione è il dato più robusto: compare con tutti i metodi."
+  },
+  {
+   "testo": "I volumi cambiano con il metodo: per esempio la deconvoluzione stima un nucleo di circa 9-10 mL, contro circa 2 mL delle mappe di riferimento",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Algoritmi, soglie (Tmax, delay, rCBF, CBV) e programmi diversi danno volumi diversi sullo stesso esame. Per questo i numeri si accompagnano sempre al metodo usato."
+  },
+  {
+   "testo": "L'esame è adatto alla rete: 89 tempi in circa 45 secondi con l'ora di acquisizione, come i dati su cui è stata addestrata",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il riquadro «Cosa serve all'esame» lo controlla. Con protocolli diversi la rete interpola i tempi e le mappe sono meno affidabili: provato con campionamenti di 1,5-2 secondi, l'accordo con il riferimento scende."
+  },
+  {
+   "testo": "La rete è esatta: i suoi volumi coincidono con quelli di riferimento",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Sui 9 pazienti di validazione la sovrapposizione con le mappe di riferimento è moderata (Dice circa 0,47 per l'area ipoperfusa e 0,32 per il nucleo): è una stima."
+  },
+  {
+   "testo": "Ipoperfusione di tutto l'emisfero sinistro",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "L'alterazione è posteriore destra."
+  },
+  {
+   "testo": "Nel referto «TC encefalo»: ipoperfusione posteriore destra con volume ematico conservato, cioè tessuto a rischio senza un nucleo esteso; i volumi come stime, con il metodo e le soglie usati e la marcatura dell'IA; la decisione sul trattamento si prende con clinica, TC senza contrasto e angio-TC, non su un solo numero",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "Il modello strutturato guida a scrivere PARENCHIMA (con ASPECTS), EMORRAGIE, CONCLUSIONI e COMUNICAZIONI. «Copia nel referto» dal pannello della perfusione porta con sé il metodo e, per la rete, la riga «[Generato dall'IA …]»."
+  },
+  {
+   "testo": "Scrivere solo il rapporto di mismatch calcolato dalla rete e decidere il trattamento su quello",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Il rapporto dipende dal metodo e dalle soglie; da solo non decide il trattamento."
+  },
+  {
+   "testo": "Siccome i due metodi non coincidono, la perfusione non va refertata",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Sede e tipo di alterazione concordano e sono utili: si refertano, dichiarando che i volumi sono stime."
+  }
+ ],
+ "spiegazione": "Il visualizzatore calcola la perfusione TC in due modi. La deconvoluzione è il metodo classico: dalle curve arteriosa e tissutali ricava CBF, CBV, MTT e Tmax, e con soglie (per esempio rCBF < 30%) stima nucleo e penombra. La rete neurale (U-Net addestrata da radio-quiz sui dati pubblici UniToBrain, CC BY 4.0) produce direttamente le mappe e usa le soglie del delay time (penombra = delay ≥ 3 s; nucleo = rCBF ≤ 30% nella penombra). Gira nel browser ed è marcata come contenuto generato dall'IA. Limiti da conoscere: la rete è stata validata su 9 pazienti, con accordo moderato con le mappe di riferimento; funziona meglio con protocolli simili a quelli di addestramento (89 immagini in 45 s); i volumi di nucleo e penombra cambiano con metodo e soglie anche nei programmi commerciali. Nel referto strutturato si scrivono i reperti (sede, CBV conservato o ridotto), le stime con il metodo, e la conclusione per il clinico.",
+ "regola": "Volumi di perfusione = stime che dipendono dal metodo: nel referto si scrivono sede e tipo dell'alterazione, il metodo usato e la marcatura dell'IA; il trattamento non si decide su un solo numero.",
+ "serie_iniziale": 0,
+ "riquadri": 2,
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "European Society of Radiology (ESR). What the radiologist should know about artificial intelligence – an ESR white paper. Insights Imaging 2019;10:44.",
+   "doi": "10.1186/s13244-019-0738-2"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Society of Radiology (ESR). ESR paper on structured reporting in radiology. Insights Imaging 2018;9:1-7.",
+   "doi": "10.1007/s13244-017-0588-8"
+  },
+  {
+   "tipo": "l",
+   "testo": "Lin L, et al. Whole-brain CT perfusion to quantify acute ischemic penumbra and core. Radiology 2016;279:876-887.",
+   "doi": "10.1148/radiol.2015150319"
+  },
+  {
+   "tipo": "l",
+   "testo": "Perlo D, et al. UniToBrain dataset: a brain perfusion dataset. arXiv 2022:2208.00650.",
+   "url": "https://arxiv.org/abs/2208.00650"
+  },
+  {
+   "tipo": "i",
+   "testo": "Regolamento (UE) 2024/1689 sull'intelligenza artificiale (AI Act).",
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Society of Radiology. European Training Curriculum for Radiology, Levels I and II (2025 update).",
+   "url": "https://www.myesr.org/app/uploads/2025/02/ESR_2025_European_Training_Curriculum_Level_I_II.pdf"
+  }
+ ],
+ "nota_docente": "Immagini del caso 211 (UniToBrain MOL-003, CC BY 4.0), copiate. Volumi dalle prove del 6-7/12 (perfusione-ia-06-12.md): riferimento 2,2 mL di nucleo e 16,5 mL di ipoperfusione; deconvoluzione circa 9-10 mL di nucleo. Il modello della rete attuale è il 6: i suoi volumi su questo esame non sono scritti nelle risposte. Domanda di metodo scritta da Claude l'11/12/2026 su richiesta dell'utente, con immagini già pubblicate in un altro caso. Pubblicata senza la revisione di Solazzo/Aricò.",
+ "fonte": {
+  "archivio": "Zenodo",
+  "collezione": "UniToBrain (perfusione TC, Università di Torino)",
+  "soggetto": "MOL-003, gruppo di prova (immagini riscritte in nuovi DICOM: non sono DICOM originali)",
+  "doi": "10.5281/zenodo.5109415",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://doi.org/10.5281/zenodo.5109415",
+  "citazione": "Perlo D., Tartaglione E., Gava U., D'Agata F., Benninck E., Bergui M. UniToBrain dataset: a Brain Perfusion Dataset. arXiv:2208.00650 (2022). Dati: Zenodo, doi:10.5281/zenodo.5109415. Immagini riscritte in nuovi DICOM per il visualizzatore, senza dati del paziente."
+ }
+}

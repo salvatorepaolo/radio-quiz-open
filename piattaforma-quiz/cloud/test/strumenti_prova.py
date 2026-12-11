@@ -50,11 +50,18 @@ class Controlla(unittest.TestCase):
         self.assertEqual(codice, 0, out); self.assertIn("0 errori", out)
 
     def test_dati_del_paziente_bloccano_senza_scriverli_nel_rapporto(self):
-        caso(self.base, "caso-ko", nome="ROSSIGNOLI^MARCELLO", InstitutionName="OSPEDALE SANTACROCE", StudyDate="20240311")
+        caso(self.base, "caso-ko", nome="ROSSIGNOLI^MARCELLO", InstitutionName="OSPEDALE SANTACROCE", PatientBirthDate="19570412", StudyDate="20240311")
         codice, out = controlla(self.base)
         self.assertEqual(codice, 2)
-        self.assertIn("nome paziente non anonimo", out); self.assertIn("InstitutionName presente", out); self.assertIn("StudyDate presente", out)
-        for valore in ("ROSSIGNOLI", "SANTACROCE", "20240311"): self.assertNotIn(valore, out, "il rapporto non deve ripetere i dati")
+        self.assertIn("nome paziente non anonimo", out); self.assertIn("InstitutionName presente", out); self.assertIn("PatientBirthDate completa", out)
+        # 10/12/2026: la data dell'esame resta (come anonimizza.py dal 7/12): non è un errore
+        self.assertNotIn("StudyDate", out)
+        for valore in ("ROSSIGNOLI", "SANTACROCE", "19570412", "20240311"): self.assertNotIn(valore, out, "il rapporto non deve ripetere i dati")
+
+    def test_data_esame_e_nascita_anonima_passano(self):
+        caso(self.base, "caso-date", StudyDate="20240311", StudyTime="101500", PatientBirthDate="19570101")
+        codice, out = controlla(self.base)
+        self.assertEqual(codice, 0, out); self.assertIn("0 errori", out)
 
     def test_file_mancante_e_json_rotto(self):
         d = caso(self.base, "caso-manca"); os.remove(os.path.join(d, "serie/s1/img_00000.dcm"))

@@ -1,0 +1,151 @@
+{
+ "id": "caso-tcia-216",
+ "visibile": true,
+ "titolo": "Sclerosi multipla: RM di controllo",
+ "titolo_interno": "Sclerosi multipla recidivante-remittente: lesioni FLAIR periventricolari e del centro semiovale invariate al controllo, nessuna lesione nuova o ingrandita (MSValid P1, 2° e 3° studio)",
+ "distretto": "Encefalo",
+ "modalita": "RM",
+ "difficolta": "Intermedio",
+ "quesito": "sclerosi multipla recidivante-remittente in terapia: RM di controllo, attività di malattia?",
+ "anamnesi": "Paziente con sclerosi multipla recidivante-remittente, seguito con RM periodiche. Scenario didattico: in terapia, senza ricadute cliniche dall'ultimo controllo. Si confronta la RM attuale con la precedente (la collezione non indica età, sesso né l'intervallo tra i due esami).",
+ "domanda": "Confronta la FLAIR attuale con la precedente: ci sono lesioni nuove o ingrandite? Che cosa scrivi nella conclusione?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Lesioni ovali iperintense in FLAIR nella sostanza bianca periventricolare (vicino al corno frontale e al trigono) e nel centro semiovale di entrambi i lati",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "È il carico lesionale noto: lesioni ovali della sostanza bianca, in sedi tipiche della sclerosi multipla (periventricolare, centro semiovale)."
+  },
+  {
+   "testo": "Le stesse lesioni c'erano già nell'esame precedente, con forma e dimensioni sovrapponibili",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Allinea i due esami («Confronta con il precedente») e scorri insieme le stesse fette: ogni lesione dell'esame attuale si ritrova in quello precedente (per esempio le lesioni del centro semiovale, immagine 14 dell'esame attuale e 13 del precedente)."
+  },
+  {
+   "testo": "Una lesione nuova di circa 1 cm nel centro semiovale",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "È l'errore più frequente al controllo: con fette di 3 mm e la testa posizionata in modo diverso, una lesione nota può comparire su una fetta diversa o sembrare più grande per l'effetto di volume parziale. Ritrova la stessa lesione nel precedente prima di chiamarla nuova."
+  },
+  {
+   "testo": "Lesioni a cuneo con base corticale, come infarti in un territorio arterioso",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Le lesioni sono ovali e nella sostanza bianca, non triangolari con base sulla corteccia."
+  },
+  {
+   "testo": "Iperintensità confluenti e simmetriche della sostanza bianca, come nella malattia dei piccoli vasi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Le lesioni sono focali e ovali, non bande confluenti simmetriche attorno ai ventricoli; la sede e la forma sono quelle della sclerosi multipla."
+  },
+  {
+   "testo": "Nessuna lesione T2/FLAIR nuova o ingrandita rispetto al precedente: quadro radiologicamente stabile. Nel referto il confronto va scritto in modo esplicito (esame e data di riferimento)",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "È il dato che il neurologo chiede: l'assenza di lesioni nuove o ingrandite è uno dei criteri di «nessuna evidenza di attività di malattia» (NEDA). Senza mezzo di contrasto non si può dire se una lesione stia prendendo contrasto adesso: nei controlli dei pazienti stabili il mezzo di contrasto di routine non è raccomandato (consenso MAGNIMS-CMSC-NAIMS 2021)."
+  },
+  {
+   "testo": "Attività radiologica di malattia: lesioni nuove; da comunicare al neurologo per cambiare terapia",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Non ci sono lesioni nuove o ingrandite: un falso «attivo» può far cambiare una terapia che funziona."
+  },
+  {
+   "testo": "Progressione verso la forma secondariamente progressiva",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La forma progressiva si definisce con la clinica (peggioramento della disabilità senza ricadute), non con un controllo RM stabile."
+  },
+  {
+   "testo": "Lesioni non confrontabili: serve ripetere l'esame con lo stesso protocollo prima di concludere",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "I due esami hanno lo stesso protocollo (FLAIR assiale 3 mm) e, una volta allineati, sono confrontabili: la conclusione si può dare. Un protocollo standard (meglio FLAIR 3D) aiuta, ma qui non manca."
+  }
+ ],
+ "spiegazione": "Al controllo della sclerosi multipla il compito principale del radiologo è il confronto con l'esame precedente: lesioni T2/FLAIR nuove o ingrandite e, se si è fatto il mezzo di contrasto, lesioni che prendono contrasto. Qui tutte le lesioni dell'esame attuale si ritrovano nel precedente, con forma e dimensioni simili: il quadro è stabile. La difficoltà è opposta a quella del caso con lesioni nuove: con fette di 3 mm e la testa posizionata in modo diverso, la stessa lesione può cadere su una fetta diversa o sembrare più grande per il volume parziale. Per non sbagliare: allinea i due esami (registrazione), scorri fianco a fianco le stesse fette, cerca ogni lesione «nuova» nel precedente, e solo allora decidi. Il consenso MAGNIMS-CMSC-NAIMS 2021 raccomanda per i controlli un protocollo standard (FLAIR 3D se possibile) e il mezzo di contrasto solo quando serve. Nel referto: numero e sede delle lesioni nuove o ingrandite (qui nessuna), esame di confronto con la data, eventuale atrofia. Nota: queste immagini vengono da una collezione pubblica di ricerca (MSValid, Università di Catania), convertite in DICOM; della collezione sono noti solo la forma di malattia e l'ordine degli esami, la storia clinica è uno scenario didattico.",
+ "regola": "SM al controllo: prima di chiamare «nuova» una lesione, ritrovala sulla stessa fetta del precedente (esami allineati). Lesioni invariate = quadro stabile; scrivi il confronto nel referto.",
+ "serie_iniziale": 1,
+ "riquadri": 2,
+ "disposizione": [
+  1,
+  0
+ ],
+ "vista": {
+  "serie": 1,
+  "idx": 13,
+  "zoom": 1.4,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Lesioni del centro semiovale, invariate rispetto al precedente"
+ },
+ "comunicazione": {
+  "livello": "nessuna",
+  "accettabili": [
+   "differita"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "stabile",
+   "nessuna lesione nuova"
+  ],
+  "motivo": "Un controllo stabile si comunica con il referto: non serve avvisare a voce."
+ },
+ "fonte": {
+  "archivio": "Zenodo (Università di Catania, Ospedale Garibaldi), non TCIA",
+  "collezione": "MSValid – MRI scans of patients with relapsing-remitting multiple sclerosis",
+  "soggetto": "P1, studi T2 e T3 (immagini convertite da NIfTI in DICOM: non sono DICOM originali)",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://zenodo.org/records/10875606",
+  "doi": "10.5281/zenodo.10875606",
+  "citazione": "MSValid: dataset di RM di pazienti con sclerosi multipla recidivante-remittente, Università di Catania e Ospedale Garibaldi di Catania (progetto UE In Silico World, 101016503). Zenodo, 2024. doi:10.5281/zenodo.10875606. Immagini convertite dal formato NIfTI in DICOM per il visualizzatore."
+ },
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 10/12/2026 per l'argomento «Lesioni della sostanza bianca e nuove lesioni nei controlli», che era senza casi (capitolo ESR B-I-10). Fonte MSValid (CC BY 4.0), paziente P1: FLAIR assiali 3 mm del 2° e del 3° studio della collezione, stesso protocollo; il 1° studio (512×512, 2,3 mm) è di un altro protocollo e non è usato. Verifica di Claude: registrazione rigida del controllo sul precedente, sottrazione dopo l'allineamento delle intensità (metodo di Moraal et al., Radiology 2009) e lettura di tutte le fette allineate: nessuna lesione nuova o ingrandita ≥ 20 mm³ nella sostanza bianca profonda e periventricolare; lesioni periventricolari (corno frontale e trigono) e del centro semiovale dei due lati invariate. Da confermare: sedi iuxtacorticali e sottotentoriali (lette solo a vista) e il lato delle lesioni. Età, sesso e intervallo tra gli esami non sono noti: la storia clinica è uno scenario didattico. Complementare al caso 210 (lesione nuova).\n\nRevisione di Claude (10/12, lettura da radiologo, da confermare): confronto fetta per fetta delle due FLAIR: la testa è inclinata in modo diverso e lo stesso livello cade circa 2 fette più in alto o più in basso (la lesione accanto al corno frontale sinistro è alla fetta 34 del precedente e alla 32-33 dell'attuale): con questo scarto nessuna lesione risulta nuova. Le lesioni prevalgono a sinistra (trigono e corno frontale); a destra lesioni più piccole del centro semiovale. Il precedente ha un contrasto più basso: è il motivo per allineare gli esami prima di decidere. Aggiunta la bibliografia (MAGNIMS 2021, McDonald 2024, Moraal 2009), che mancava.",
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Wattjes MP, et al. 2021 MAGNIMS–CMSC–NAIMS consensus recommendations on the use of MRI in patients with multiple sclerosis. Lancet Neurol 2021;20(8):653-670.",
+   "doi": "10.1016/S1474-4422(21)00095-8"
+  },
+  {
+   "tipo": "i",
+   "testo": "Montalban X, et al. Diagnosis of multiple sclerosis: 2024 revisions of the McDonald criteria. Lancet Neurol 2025;24(10):850-865.",
+   "doi": "10.1016/S1474-4422(25)00270-4"
+  },
+  {
+   "tipo": "l",
+   "testo": "Moraal B, et al. Subtraction MR images in a multiple sclerosis multicenter clinical trial setting. Radiology 2009;250(2):506-514.",
+   "doi": "10.1148/radiol.2501080480"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  }
+ ]
+}

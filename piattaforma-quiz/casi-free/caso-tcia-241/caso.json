@@ -1,0 +1,114 @@
+{
+ "id": "caso-tcia-241",
+ "visibile": true,
+ "titolo": "Tre passaggi dal torace alla pelvi",
+ "distretto": "Informatica",
+ "modalita": "TC",
+ "difficolta": "Intermedio",
+ "titolo_interno": "Sostenibilità · protocollo: basale e tardiva estese a torace-addome-pelvi quando per il surrene bastava la regione surrenalica; dose, energia, dati e mezzo di contrasto",
+ "quesito": "protocollo TC e sostenibilità",
+ "anamnesi": "Uomo di 63 anni con una massa del surrene sinistro da caratterizzare. Sono stati fatti tre passaggi: senza contrasto e in fase venosa su torace, addome e pelvi (5 mm), e una scansione tardiva su addome e pelvi (7 mm). Fai parte del gruppo che rivede i protocolli del reparto, anche per la sostenibilità.",
+ "domanda": "Scorri le tre serie e guarda quanto è lungo ognuno dei tre passaggi. Che cosa cambieresti nel protocollo, e perché?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi nelle tre serie?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Che cosa proponi?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "La serie senza contrasto copre torace, addome e pelvi (138 immagini, come la venosa), e la tardiva tutto l'addome e la pelvi: per caratterizzare il surrene bastava la regione surrenalica",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Per la densità senza contrasto e il washout servono pochi centimetri attorno ai surreni. Il torace e la pelvi senza contrasto e in tardiva non aggiungono nulla a questa domanda."
+  },
+  {
+   "testo": "Ogni passaggio esteso aggiunge dose al paziente, tempo macchina, energia e centinaia di immagini da archiviare per anni",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Dose e sostenibilità vanno nella stessa direzione: un passaggio utile in meno riduce tutto insieme."
+  },
+  {
+   "testo": "Tutti e tre i passaggi su tutto il corpo sono indispensabili per una massa surrenalica",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Lo è la fase venosa per la stadiazione, se c'è un sospetto oncologico; basale e tardiva servono solo sui surreni."
+  },
+  {
+   "testo": "Limitare basale e tardiva alla regione dei surreni, con la tardiva a 15 minuti; scrivere nei protocolli il volume da coprire per ogni quesito; insieme, spegnere o mettere in attesa le apparecchiature quando non si usano e scegliere l'esame più appropriato",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "Il documento comune delle società radiologiche (ESR, RSNA, ACR e altre, 2025) chiede di includere la sostenibilità nella formazione e nei protocolli: appropriatezza, energia, rifiuti, mezzi di contrasto che finiscono nelle acque, dati archiviati. Le misure sul consumo di TC e RM mostrano che una parte importante dell'energia si spreca con le apparecchiature accese e ferme."
+  },
+  {
+   "testo": "Per la sostenibilità conviene sostituire sempre la TC con la RM",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La RM consuma in genere più energia per esame della TC; la scelta dell'esame si fa per la domanda clinica, poi si ottimizza."
+  },
+  {
+   "testo": "Il protocollo va bene così: archiviare immagini in più non costa nulla",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "L'archivio consuma energia e spazio per anni, e ogni passaggio in più è dose per il paziente."
+  }
+ ],
+ "spiegazione": "La sostenibilità è entrata nel curriculum europeo nel 2025. In radiologia riguarda soprattutto: esami appropriati (l'esame che non serve è quello che inquina di più), protocolli che coprono solo il volume necessario, energia di TC e RM (comprese le ore in cui sono accese senza pazienti), mezzi di contrasto iodati che finiscono nelle acque reflue, rifiuti e dati archiviati. In questo esame la massa del surrene chiedeva una serie senza contrasto e una tardiva solo sui surreni (con la tardiva a 15 minuti per il washout); estese a torace e pelvi aggiungono dose, tempo, energia e immagini senza rispondere a domande in più. Se il quesito clinico comprendeva anche la stadiazione, la fase venosa su torace-addome-pelvi resta giustificata. La revisione dei protocolli è un lavoro di gruppo: radiologi, tecnici, fisici e informatici.",
+ "regola": "Ogni passaggio copre solo il volume che risponde al quesito: meno dose per il paziente e meno energia, tempo e dati per il reparto.",
+ "serie_iniziale": 0,
+ "riquadri": 2,
+ "vista": {
+  "serie": 0,
+  "idx": 20,
+  "wc": -600,
+  "ww": 1500,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Serie senza contrasto: arriva fino al torace"
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Rockall AG, et al. Sustainability in radiology: position paper and call to action from ACR, AOSR, ASR, CAR, CIR, ESR, ESRNM, ISR, IS3R, RANZCR, and RSNA. Eur Radiol 2025.",
+   "doi": "10.1007/s00330-025-11413-7"
+  },
+  {
+   "tipo": "l",
+   "testo": "Heye T, et al. The energy consumption of radiology: energy- and cost-saving opportunities for CT and MRI operation. Radiology 2020;295:593-605.",
+   "doi": "10.1148/radiol.2020192084"
+  },
+  {
+   "tipo": "i",
+   "testo": "Fassnacht M, et al. European Society of Endocrinology clinical practice guidelines on the management of adrenal incidentalomas, in collaboration with ENSAT. Eur J Endocrinol 2023;189:G1-G42.",
+   "doi": "10.1093/ejendo/lvad066"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Society of Radiology. European Training Curriculum for Radiology, Levels I and II (2025 update).",
+   "url": "https://www.myesr.org/app/uploads/2025/02/ESR_2025_European_Training_Curriculum_Level_I_II.pdf"
+  }
+ ],
+ "nota_docente": "Immagini del caso 236 (Adrenal-ACC-Ki67-Seg 049), copiate. Lo scopo dell'esame originale non è noto: la domanda assume che il quesito fosse la massa surrenalica. Domanda di metodo scritta da Claude l'11/12/2026 su richiesta dell'utente (curriculum ESR: informatica, ricerca, sostenibilità), con immagini già pubblicate in un altro caso. Pubblicata senza la revisione di Solazzo/Aricò.",
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "Adrenal-ACC-Ki67-Seg",
+  "soggetto": "Adrenal_Ki67_Seg_049",
+  "doi": "10.7937/1FPG-VM46",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Moawad A. W. et al. (2023). Voxel-level segmentation of pathologically-proven Adrenocortical carcinoma with Ki-67 expression (Adrenal-ACC-Ki67-Seg) [Data set]. The Cancer Imaging Archive.",
+  "url": "https://www.cancerimagingarchive.net/collection/adrenal-acc-ki67-seg/"
+ }
+}

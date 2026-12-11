@@ -1,0 +1,157 @@
+{
+ "id": "caso-tcia-228",
+ "visibile": true,
+ "titolo": "RX ginocchio sinistro dopo una distorsione: non riesce a caricare",
+ "titolo_interno": "Frattura della metafisi prossimale della tibia sinistra, linea obliqua dalla corticale mediale (FracAtlas IMG0002308)",
+ "distretto": "Muscolo-scheletrico",
+ "modalita": "RX",
+ "difficolta": "Base",
+ "quesito": "trauma distorsivo del ginocchio: frattura?",
+ "anamnesi": "Dolore al ginocchio sinistro dopo una distorsione; il paziente non riesce a fare quattro passi caricando sulla gamba, quindi secondo le regole di Ottawa per il ginocchio la radiografia è indicata. RX del ginocchio in proiezione AP; la laterale non c'è. Età, sesso e dinamica non forniti dalla collezione: scenario didattico.",
+ "domanda": "Descrivi il reperto, indicalo sull'immagine e decidi che cosa serve dopo.",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione e che cosa fai?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Linea di frattura obliqua nella metafisi prossimale della tibia, che parte dalla corticale mediale",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Sottile linea radiotrasparente che interrompe la corticale mediale con un piccolo scalino, sotto il piatto tibiale, e sale obliqua verso il centro dell'osso; una seconda linea più fine scende verso il lato laterale. In questa proiezione non arriva alla superficie articolare."
+  },
+  {
+   "testo": "Femore distale, rotula sovrapposta e perone senza fratture evidenti in questa proiezione",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Le corticali del femore e del perone sono continue; la rotula nell'AP si vede sovrapposta al femore, va valutata nella laterale."
+  },
+  {
+   "testo": "Piccola avulsione del margine laterale del piatto tibiale (frattura di Segond)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il margine laterale della tibia è integro. La frattura di Segond è un piccolo frammento laterale che si associa quasi sempre alla rottura del crociato anteriore."
+  },
+  {
+   "testo": "Frattura trasversa della rotula",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La rotula non mostra linee di frattura; per studiarla serve la proiezione laterale (o assiale)."
+  },
+  {
+   "testo": "Livello grasso-liquido nel recesso sovrarotuleo (lipoemartro)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il livello grasso-liquido si vede nella laterale a raggio orizzontale, non nell'AP: qui non si può valutare."
+  },
+  {
+   "testo": "Frattura della tibia prossimale: completare con la proiezione laterale e con la TC per capire se arriva alla superficie articolare (piatto tibiale) e quanto è scomposta; valutazione ortopedica",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Una frattura della tibia prossimale va sempre studiata in due proiezioni; la TC mostra l'estensione articolare, l'avvallamento del piatto (classificazione di Schatzker) e serve per il trattamento."
+  },
+  {
+   "testo": "Distorsione senza fratture: ginocchiera e RM tra qualche settimana",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "C'è una frattura: la gestione non è quella di una distorsione semplice."
+  },
+  {
+   "testo": "Frattura di Segond: RM per il legamento crociato anteriore",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La frattura non è un'avulsione laterale del piatto: è una linea obliqua della metafisi."
+  }
+ ],
+ "spiegazione": "Dopo una distorsione del ginocchio la radiografia serve solo se è probabile una frattura: le regole di Ottawa per il ginocchio la indicano con età ≥ 55 anni, dolore isolato alla rotula, dolore alla testa del perone, flessione impossibile oltre 90° o impossibilità di fare quattro passi caricando, subito e in Pronto soccorso (sensibilità vicina al 100%). Con la RX negativa e il ginocchio instabile o bloccato, l'esame successivo è la RM per legamenti e menischi (ACR Appropriateness Criteria). La RX del ginocchio comprende almeno l'AP e la laterale. Nell'AP si guardano il piatto tibiale (avvallamenti, linee), le spine tibiali, il margine laterale della tibia (frattura di Segond, spia del crociato anteriore), la testa del perone e i condili; nella laterale la rotula e il livello grasso-liquido del lipoemartro (frattura intra-articolare anche se la linea non si vede). Qui c'è una linea obliqua nella metafisi prossimale della tibia: serve la laterale e, per decidere il trattamento, la TC, che mostra se la frattura arriva al piatto e quanto lo avvalla. Nota: immagine dalla collezione FracAtlas (CC BY 4.0), convertita da JPG a DICOM, senza la proiezione laterale e senza dati clinici.",
+ "regola": "Ginocchio dopo un trauma: RX solo se le regole di Ottawa lo indicano, sempre in due proiezioni; frattura del piatto tibiale = TC.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Annotazione della collezione FracAtlas: «fractured», riquadro della frattura. Nessun dato clinico né sul trattamento."
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "localizza": true,
+ "checklist": "obbligatoria",
+ "vista": {
+  "serie": 0,
+  "idx": 0,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Frattura della metafisi prossimale della tibia",
+  "segno": {
+   "a": {
+    "x": 1240,
+    "y": 1013
+   },
+   "b": {
+    "x": 1479,
+    "y": 1240
+   }
+  }
+ },
+ "comunicazione": {
+  "livello": "differita",
+  "accettabili": [
+   "urgente"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "frattura",
+   "tibia"
+  ],
+  "motivo": "Frattura in Pronto soccorso con paziente stabile: basta un referto tempestivo; la comunicazione diretta all'ortopedico è accettabile."
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Taljanovic MS, et al. ACR Appropriateness Criteria® Acute Trauma to the Knee. J Am Coll Radiol 2020;17(5S):S12-S25.",
+   "doi": "10.1016/j.jacr.2020.01.041"
+  },
+  {
+   "tipo": "l",
+   "testo": "Stiell IG, et al. Prospective validation of a decision rule for the use of radiography in acute knee injuries. JAMA 1996;275:611-615.",
+   "doi": "10.1001/jama.1996.03530320035031"
+  },
+  {
+   "tipo": "l",
+   "testo": "Bachmann LM, et al. The accuracy of the Ottawa knee rule to rule out knee fractures: a systematic review. Ann Intern Med 2004;140:121-124.",
+   "doi": "10.7326/0003-4819-140-5-200403020-00013"
+  },
+  {
+   "tipo": "l",
+   "testo": "Abedeen I, et al. FracAtlas: a dataset for fracture classification, localization and segmentation of musculoskeletal radiographs. Sci Data 2023;10:521.",
+   "doi": "10.1038/s41597-023-02432-4"
+  }
+ ],
+ "fonte": {
+  "archivio": "figshare (Scientific Data), non TCIA",
+  "collezione": "FracAtlas",
+  "doi": "10.6084/m9.figshare.22363012",
+  "soggetto": "IMG0002308.jpg",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Abedeen I., Rahman M.A., Prottyasha F.Z., Ahmed T., Chowdhury T.M., Shatabda S. (2023). FracAtlas: A Dataset for Fracture Classification, Localization and Segmentation of Musculoskeletal Radiographs. Scientific Data 10, 521. https://doi.org/10.1038/s41597-023-02432-4",
+  "url": "https://doi.org/10.6084/m9.figshare.22363012",
+  "nota": "Immagini convertite da JPG a 8 bit in DICOM da radio-quiz.it: non sono DICOM originali. Logo della struttura coperto."
+ },
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 10/12/2026 per l'argomento «Ginocchio o spalla dolenti dopo una distorsione» (capitolo ESR B-I-9), che non aveva casi. FracAtlas IMG0002308.jpg (2304×2880, ginocchio sinistro AP, «fractured», 1 frattura), convertita da JPG 8 bit in DICOM DX senza spaziatura dei pixel con strumenti_claude/rx/scrivi_228.py; loghi coperti: 1. Revisione di Claude come radiologo esperto (10/12, sera): scalino della corticale mediale alla giunzione metafiso-diafisaria, linea obliqua verso il centro e seconda linea fine inferolaterale; nell'AP non raggiunge il piatto, perone e piatto laterale integri. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò. Manca la laterale; età, sesso e dinamica non noti: la distorsione e le regole di Ottawa sono uno scenario didattico. Per la RM del ginocchio non c'è una fonte con licenza utilizzabile (KneeMRI e il set «ACL tear slices» derivato sono CC BY-NC-ND; MRNet solo per ricerca)."
+}

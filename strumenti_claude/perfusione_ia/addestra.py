@@ -65,34 +65,53 @@ def lotto(n, L=None):
         X[i], Y[i], M[i, 0] = a, b, k
     return torch.from_numpy(X).to(dev), torch.from_numpy(Y).to(dev), torch.from_numpy(M).to(dev)
 PESO = float(os.environ.get('PESO_RITARDO', 4)); RUMORE = float(os.environ.get('RUMORE', 0))
-def perdita(p, y, m):   # L1 sull'encefalo, con più peso dove il ritardo di riferimento è ≥ 2 s
+DICE = float(os.environ.get('DICE', 0)); TAU_D, TAU_C = 0.3, 0.05   # 11/12 (modello 7): termine Dice morbido
+def zone(p, y, m, morbide=True):
+    """Zona ipoperfusa (delay ≥ 3 s) e core (rCBF ≤ 30% del tessuto sano, dentro l'ipoperfusa), come in valuta.py (Lin et al.
+    2016). Tessuto sano = mediana del CBF dove il delay di riferimento è < 2 s, per ogni strato, staccata dal gradiente."""
+    d, f = p[:, 2] * SCALA[2], p[:, 0] * SCALA[0]; k = m[:, 0] > 0
+    sano = torch.stack([f[i][k[i] & (y[i, 2] * SCALA[2] < 2)].median() if (k[i] & (y[i, 2] * SCALA[2] < 2)).sum() > 50 else f[i][k[i]].median() for i in range(len(f))]).detach().clamp(min=5)[:, None, None]
+    if not morbide: ipo = (d >= 3) & k; return ipo, ipo & (f <= 0.3 * sano)
+    ipo = torch.sigmoid((d - 3) / TAU_D) * m[:, 0]; return ipo, ipo * torch.sigmoid((0.3 - f / sano) / TAU_C)
+def perdita(p, y, m):   # L1 sull'encefalo, con più peso dove il ritardo di riferimento è ≥ 2 s; + Dice morbido (DICE=λ)
     w = m * (1 + PESO * (y[:, 2:3] * SCALA[2] >= 2).float())
-    return ((p - y).abs() * w).sum() / (w.sum() * 5 + 1)
+    l = ((p - y).abs() * w).sum() / (w.sum() * 5 + 1)
+    if DICE:
+        ip, cp = zone(p, y, m); ir, cr = zone(y, y, m, False); ir, cr = ir.float(), cr.float()
+        dz = lambda a, b: 1 - (2 * (a * b).sum() + 1) / (a.sum() + b.sum() + 1)   # sul lotto intero: niente strati vuoti
+        l = l + DICE * (dz(ip, ir) + dz(cp, cr)) / 2
+    return l
 CAN = tuple(int(v) for v in os.environ.get('CANALI', '32,64,128,256').split(','))
 GLOB = os.environ.get('GLOBALE') == '1'
 net = Rete(CAN, GLOB, VIC).to(dev); print('pesi', sum(p.numel() for p in net.parameters()), flush=True)
 opt = torch.optim.AdamW(net.parameters(), lr=float(os.environ.get('LR', 1e-3)), weight_decay=1e-4)
-inizio = 0; migliore = 1e9
+inizio = 0; migliore = 1e9; migliore_d = -1
 if os.environ.get('RIPRENDI'):
-    st = torch.load(os.environ['RIPRENDI'], map_location=dev); net.load_state_dict(st['rete']); inizio = st.get('epoca', 0); migliore = st.get('mae', 1e9); print('ripreso da', inizio, migliore)
+    st = torch.load(os.environ['RIPRENDI'], map_location=dev); net.load_state_dict(st['rete']); inizio = st.get('epoca', 0); migliore = st.get('mae', 1e9); migliore_d = st.get('dice_max', -1); print('ripreso da', inizio, migliore, migliore_d)
+elif os.environ.get('PARTI_DA'):   # 11/12: solo i pesi di un modello già addestrato (affinamento), epoche e LR da capo
+    net.load_state_dict(torch.load(os.environ['PARTI_DA'], map_location=dev)['rete']); print('pesi da', os.environ['PARTI_DA'])
 ITER = int(os.environ.get('ITER', 300)); BS = int(os.environ.get('BS', 8))
 sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, EP * ITER, eta_min=2e-5)
 for _ in range(inizio * ITER): sched.step()
 @torch.no_grad()
 def valida():
-    net.eval(); err = np.zeros(5); n = 0
+    net.eval(); err = np.zeros(5); n = 0; inter = np.zeros(2); som = np.zeros(2)
     for x, s, y, m, _ in SVA:
-        p = net(torch.from_numpy(np.concatenate([np.asarray(v, np.float32) for v in pila(x, s)], 0))[None].to(dev))[0].cpu().numpy() * SCALA[:, None, None]
+        pt = net(torch.from_numpy(np.concatenate([np.asarray(v, np.float32) for v in pila(x, s)], 0))[None].to(dev)); p = pt[0].cpu().numpy() * SCALA[:, None, None]
         k = m > 0; err += np.array([np.abs(p[c][k] - y[c].astype(np.float32)[k]).mean() for c in range(5)]); n += 1
-    net.train(); return err / max(n, 1)
+        yt = torch.from_numpy(y.astype(np.float32) / SCALA[:, None, None])[None].to(dev); mt = torch.from_numpy(m.astype(np.float32))[None, None].to(dev)
+        a, b = zone(pt, yt, mt, False), zone(yt, yt, mt, False)
+        for j in range(2): inter[j] += (a[j] & b[j]).sum().item(); som[j] += a[j].sum().item() + b[j].sum().item()
+    net.train(); return err / max(n, 1), 2 * inter / np.maximum(som, 1)   # Dice su tutti i voxel di validazione (ipo, core)
 for ep in range(inizio, EP):
     t0 = time.time(); tot = 0
     for it in range(ITER):
         x, y, m = lotto(BS); p = net(x); l = perdita(p, y, m)
         opt.zero_grad(); l.backward(); opt.step(); sched.step(); tot += l.item()
-    e = valida(); mae = float((e / SCALA).mean())
-    print(f'epoca {ep + 1}/{EP} perdita {tot / ITER:.4f} errore medio CBF {e[0]:.2f} CBV {e[1]:.3f} Delay {e[2]:.3f} MTT {e[3]:.3f} TTP {e[4]:.3f} (relativo {mae:.4f}) {time.time() - t0:.0f} s', flush=True)
-    st = {'rete': net.state_dict(), 'canali': CAN, 'globale': GLOB, 'vicini': VIC, 'protocollo': PROT, 'epoca': ep + 1, 'mae': min(mae, migliore), 'errore': e.tolist()}
+    e, dz = valida(); mae = float((e / SCALA).mean()); dm = float(dz.mean())
+    print(f'epoca {ep + 1}/{EP} perdita {tot / ITER:.4f} errore medio CBF {e[0]:.2f} CBV {e[1]:.3f} Delay {e[2]:.3f} MTT {e[3]:.3f} TTP {e[4]:.3f} (relativo {mae:.4f}) Dice ipo {dz[0]:.3f} core {dz[1]:.3f} {time.time() - t0:.0f} s', flush=True)
+    st = {'rete': net.state_dict(), 'canali': CAN, 'globale': GLOB, 'vicini': VIC, 'protocollo': PROT, 'dice': DICE, 'epoca': ep + 1, 'mae': min(mae, migliore), 'dice_max': max(dm, migliore_d), 'errore': e.tolist(), 'dice_val': dz.tolist()}
     torch.save(st, f'{O}/ultimo.pt')
-    if mae < migliore: migliore = mae; torch.save(st, f'{O}/migliore.pt'); print('  migliore', flush=True)
+    if mae < migliore: migliore = mae; torch.save(st, f'{O}/migliore.pt'); print('  migliore (errore)', flush=True)
+    if dm > migliore_d: migliore_d = dm; torch.save(st, f'{O}/migliore_dice.pt'); print('  migliore (Dice)', flush=True)
 print('fine', migliore)

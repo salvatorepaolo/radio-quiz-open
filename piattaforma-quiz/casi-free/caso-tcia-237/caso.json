@@ -1,0 +1,137 @@
+{
+ "id": "caso-tcia-237",
+ "visibile": true,
+ "titolo": "Addome disteso, vomito e alvo chiuso",
+ "distretto": "Addome",
+ "modalita": "TC",
+ "difficolta": "Base",
+ "titolo_interno": "Occlusione del tenue: anse del tenue distese da liquido fino a circa 5 cm, colon non disteso (AMOS-MM amos_6569)",
+ "quesito": "addome disteso e vomito: occlusione intestinale?",
+ "anamnesi": "Donna adulta. Scenario didattico: dolore addominale a crampi, addome disteso, vomito e alvo chiuso a feci e gas da due giorni. TC dell'addome e della pelvi con mezzo di contrasto in fase venosa. La collezione non riporta età né sintomi; il referto originale conferma un'occlusione del tenue. Le immagini sono state convertite da un altro formato (NIfTI) in DICOM: densità HU e misure sono conservate.",
+ "domanda": "Che cosa vedi nelle anse intestinali, e che cosa concludi?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Molte anse del tenue distese e piene di liquido, fino a circa 4-5 cm, con le pliche conniventi visibili",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini 80-145: anse a centro addome e nei fianchi, scese fino al bacino. Le pliche conniventi, sottili e trasversali a tutta l'ansa, dicono che è tenue; oltre 2,5-3 cm il tenue è disteso."
+  },
+  {
+   "testo": "Il colon non è disteso: il trasverso contiene poco gas, il discendente ha calibro normale e contiene feci",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini 55-100. La differenza tra tenue disteso e colon non disteso è il segno chiave dell'ostacolo meccanico sul tenue; nell'ileo paralitico sono distesi tenue e colon."
+  },
+  {
+   "testo": "Il colon è disteso fino al retto, come il tenue",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il colon non è disteso: è questa discrepanza a far pensare a un ostacolo meccanico."
+  },
+  {
+   "testo": "Aria libera sotto il diaframma e davanti al fegato (pneumoperitoneo)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non c'è aria fuori dalle anse. Va sempre cercata con la finestra per il polmone, perché la perforazione cambia l'urgenza."
+  },
+  {
+   "testo": "Occlusione del colon da tumore del sigma",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il colon non è disteso a monte del sigma; il quadro è sul tenue."
+  },
+  {
+   "testo": "Occlusione meccanica del tenue: vanno cercati il punto di passaggio tra anse distese e anse vuote, la causa (aderenze, ernie, tumori) e i segni di sofferenza dell'ansa; servono sondino, liquidi e valutazione chirurgica",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "Le linee guida di Bologna (WSES) mettono la TC al centro: conferma l'occlusione, ne trova la sede e la causa e cerca i segni di strangolamento (parete che prende poco contrasto o è ispessita, liquido, edema del mesentere, ansa chiusa), che indicano l'intervento."
+  },
+  {
+   "testo": "Ileo paralitico: solo osservazione, senza valutazione chirurgica",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Nell'ileo sono distesi tenue e colon, senza un punto di passaggio; qui il colon non è disteso."
+  },
+  {
+   "testo": "Gastroenterite: anse piene di liquido ma di calibro normale, nessuna urgenza",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Le anse non sono di calibro normale: arrivano a 4-5 cm."
+  }
+ ],
+ "spiegazione": "Davanti a un addome disteso con vomito la TC con mezzo di contrasto risponde a quattro domande: c'è un'occlusione? dov'è (tenue o colon)? perché? c'è sofferenza dell'ansa? 1) Occlusione del tenue: anse del tenue oltre 2,5-3 cm, riconoscibili dalle pliche conniventi, con colon non disteso o vuoto. Se sono distesi tenue e colon, senza un punto di passaggio, si pensa all'ileo paralitico. 2) Sede: si cerca il punto di passaggio, dove le anse distese diventano vuote, seguendo le anse immagine per immagine dal duodeno verso il basso, o a ritroso dal cieco. In questo esame il referto originale lo colloca nel bacino, all'altezza di S1. 3) Causa: la più frequente sono le aderenze dopo un intervento (punto di passaggio senza massa); poi ernie della parete, tumori, malattie infiammatorie. 4) Sofferenza dell'ansa (strangolamento): parete che prende poco contrasto o è ispessita, liquido tra le anse, edema del mesentere, ansa chiusa (due punti di passaggio vicini), aria nella parete o nella vena porta. Questi segni indicano l'intervento; senza di essi molte occlusioni da aderenze si trattano prima con sondino e liquidi. Nota: immagini dalla collezione pubblica AMOS-MM (CC BY-ND 4.0), mostrate per intero senza modifiche; il referto originale riporta anche poco liquido peritoneale.",
+ "regola": "Tenue disteso oltre 3 cm con colon non disteso significa occlusione meccanica del tenue: cerca il punto di passaggio, la causa e i segni di sofferenza dell'ansa.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Referto originale della collezione AMOS-MM: occlusione del tenue con punto di passaggio nel bacino (livello di S1) e poco liquido peritoneale."
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "localizza": true,
+ "vista": {
+  "serie": 0,
+  "idx": 99,
+  "wc": 40,
+  "ww": 400,
+  "zoom": 1.2,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 70,
+    "y": 210
+   },
+   "b": {
+    "x": 170,
+    "y": 325
+   }
+  },
+  "nota": "Ansa del tenue distesa da liquido, con le pliche conniventi"
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "ten Broek RPG, et al. Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the WSES. World J Emerg Surg 2018;13:24.",
+   "doi": "10.1186/s13017-018-0185-2"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR Appropriateness Criteria.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
+  },
+  {
+   "tipo": "l",
+   "testo": "Ji Y, et al. AMOS: a large-scale abdominal multi-organ benchmark for versatile medical image segmentation. NeurIPS 2022 (Datasets and Benchmarks).",
+   "url": "https://arxiv.org/abs/2206.08023"
+  }
+ ],
+ "fonte": {
+  "archivio": "AMOS-MM (Università di Hong Kong, MICCAI 2024)",
+  "collezione": "AMOS-MM: Abdominal Multimodal Analysis Challenge",
+  "soggetto": "amos_6569 (immagini convertite da NIfTI in DICOM: non sono DICOM originali)",
+  "licenza": "CC BY-ND 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by-nd/4.0/",
+  "url": "https://era-ai-biomed.github.io/amos/dataset.html",
+  "citazione": "Ji Y., Bai H., Yang J., et al. AMOS: A Large-Scale Abdominal Multi-Organ Benchmark for Versatile Medical Image Segmentation. NeurIPS 2022. Dataset AMOS-MM (MICCAI 2024), CC BY-ND 4.0. Volume convertito per intero dal formato NIfTI in DICOM per il visualizzatore, senza altre modifiche."
+ },
+ "nota_docente": "Caso creato da Claude l'11/12/2026 per rinforzare l'argomento «Addome disteso e vomito: occlusione» (prima solo il 192, subocclusione o ileo). AMOS-MM amos_6569 (CC BY-ND 4.0), trovato cercando «obstruction» nei referti della collezione; volume intero convertito con nifti2dcm.py (197 immagini da 2 mm), senza tagli. Revisione severa di Claude: tenue disteso da liquido con pliche conniventi fino a circa 4-5 cm (immagini 80-145), colon trasverso e discendente non distesi; nessuna aria libera vista. Da confermare: il punto di passaggio nel bacino a livello di S1 indicato dal referto originale (non individuato con certezza da Claude, per questo non è tra le risposte), la causa e i segni di sofferenza dell'ansa. Lo scenario clinico è didattico. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
+}

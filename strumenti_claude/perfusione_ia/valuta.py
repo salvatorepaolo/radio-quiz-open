@@ -4,7 +4,11 @@
 import sys, os, glob, numpy as np, torch
 sys.path.insert(0, os.path.dirname(__file__)); from rete import Rete, SCALA
 D, pt = sys.argv[1], sys.argv[2]; VAL = os.environ.get('VALIDA', 'MOL-002,MOL-003,MOL-004,MOL-005,MOL-059,MOL-163,MOL-164,MOL-165,MOL-175').split(',')
-st = torch.load(pt, map_location='cpu'); net = Rete(tuple(st.get('canali', (32, 64, 128, 256))), st.get('globale', False), st.get('vicini', 0)); net.load_state_dict(st['rete']); net.eval()
+# 11/12: più file separati da virgola = media delle mappe dei modelli (ensemble); devono avere gli stessi «vicini»
+def apri(f):
+    st = torch.load(f, map_location='cpu'); n = Rete(tuple(st.get('canali', (32, 64, 128, 256))), st.get('globale', False), st.get('vicini', 0)); n.load_state_dict(st['rete']); n.eval(); return n, st
+RETI = [apri(f) for f in pt.split(',')]; st = RETI[0][1]; assert len({r[1].get('vicini', 0) for r in RETI}) == 1
+net = lambda t: sum(n(t) for n, _ in RETI) / len(RETI)
 # 7/12: PROTOCOLLO_TEST=dt,durata (es. 2,40) valuta su un protocollo simulato diverso (stessa interpolazione del browser)
 PROT_T = os.environ.get('PROTOCOLLO_TEST')
 def prot_test(x):
