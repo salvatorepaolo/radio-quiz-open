@@ -1,0 +1,8 @@
+Atlante del corpo nel visualizzatore gratuito di radio-quiz.it
+
+ts6mm.onnx, ts3mm.onnx: modelli TotalSegmentator (compito «total», Dataset297 3 mm e Dataset298 6 mm, nnU-Net 3d_fullres),
+Wasserthal J. et al., TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images, Radiology: Artificial
+Intelligence 2023; https://github.com/wasserth/TotalSegmentator, licenza Apache-2.0 (codice e pesi di questo compito).
+Modifiche: esportati in ONNX con l'argmax dentro il modello (uscita: etichetta uint8 per voxel) e compressi in int8
+(QDQ statico per canale, solo le convoluzioni). Script: strumenti_claude/corpo/esporta_corpo_onnx.py e quantizza_corpo.py.
+Motore: onnxruntime-web (MIT). Le immagini restano sul computer di chi usa il visualizzatore.
