@@ -1,0 +1,12 @@
+Il modello fratture-v1 è stato addestrato su:
+
+GRAZPEDWRI-DX — Nagy E., Janisch M., Hržić F., Sorantin E., Tschauner S. A pediatric wrist trauma X-ray dataset
+(GRAZPEDWRI-DX) for machine learning. Scientific Data 9, 222 (2022). https://doi.org/10.1038/s41597-022-01328-z
+Dati: https://doi.org/10.6084/m9.figshare.14825193 — licenza Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+FracAtlas — Abedeen I., Rahman M.A., Prottyasha F.Z., Ahmed T., Chowdhury T.M., Shatabda S. FracAtlas: a dataset for
+fracture classification, localization and segmentation of musculoskeletal radiographs. Scientific Data 10, 521 (2023).
+https://doi.org/10.1038/s41597-023-02432-4 — licenza Creative Commons Attribution 4.0 International (CC BY 4.0).
+
+Testo della licenza: https://creativecommons.org/licenses/by/4.0/legalcode
+I dati non sono inclusi nel modello né nella piattaforma.
