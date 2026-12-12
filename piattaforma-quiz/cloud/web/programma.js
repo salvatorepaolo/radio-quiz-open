@@ -121,6 +121,7 @@ function disegna(box, P) {
   const esrBox = E ? `<details class="prg-esr" open><summary><b>🇪🇺 Curriculum europeo ESR</b> <span class="muted small">${esc(E.titolo)} · <span>${esc(E.edizione)}</span></span></summary>
       <p class="muted small">Ogni argomento è collegato ai capitoli del curriculum di formazione della ${esc(E.ente)}. Clicca un capitolo per vedere solo i suoi argomenti.
         <a href="${esc(E.url)}" target="_blank" rel="noopener">Il curriculum (PDF) ↗</a></p>
+      <p class="small prg-esr-nota"><b>Programma mappato sull'European Training Curriculum, non approvato né riconosciuto dall'ESR: serve solo a prepararsi. La corrispondenza tra argomenti e capitoli è di Quiz Radiologia e il certificato non è un titolo.</b></p>
       ${[1, 2].map((L) => { const cl = capitoli.filter(({ c }) => livelloCap(c) === L); if (!cl.length) return '';
         const LL = L === 1 ? 'I' : 'II', s = statoEsr(capitoli, L);
         return `<h3 class="prg-esr-livello">Livello ${LL} <small class="muted">${L === 1 ? 'anni 1-3' : 'anni 4-5'}</small></h3>
@@ -248,9 +249,9 @@ function stampaCertificatoEsr(P, livello = 1) {
     <table><thead><tr><th>Capitolo / Chapter</th><th class="n">Argomenti coperti</th><th class="n">Casi superati</th></tr></thead><tbody>
     ${righe.map((x) => `<tr><td><b>${esc(x.c.codice)}</b> ${esc(x.c.nome)}${x.c.en ? ` <span class="en">· ${esc(x.c.en)}</span>` : ''}</td><td class="n">${x.coperti}/${x.conCasi}</td><td class="n">${x.superati}</td></tr>`).join('')}</tbody></table>
     <div class="firma"><span>Data: ${A.oggi()} · codice ${codice}</span><span>Il responsabile della formazione</span></div>
-    <div class="nota">Certificato rilasciato da Quiz Radiologia (radio-quiz.it), strumento di formazione: non è rilasciato né riconosciuto dalla European Society of Radiology e non è un titolo. La corrispondenza tra argomenti e capitoli del curriculum è di Quiz Radiologia. Un argomento è coperto con ${MIN_COPERTO} casi superati (o tutti, se ne ha meno).<br>
-    <i>Issued by Quiz Radiologia (radio-quiz.it), a training tool: it is neither issued nor endorsed by the European Society of Radiology and is not a qualification. The mapping between topics and curriculum chapters is Quiz Radiologia's own.</i></div></div>
-    ${A.bottoneLinkedIn(`Programma mappato sul curriculum europeo ESR, livello ${LL} – Quiz Radiologia`, fine, codice)}`);
+    <div class="nota">Certificato rilasciato da Quiz Radiologia (radio-quiz.it), strumento di formazione che serve solo a prepararsi: programma mappato sull'European Training Curriculum, non approvato né riconosciuto dalla European Society of Radiology. Il certificato non è un titolo. La corrispondenza tra argomenti e capitoli del curriculum è di Quiz Radiologia. Un argomento è coperto con ${MIN_COPERTO} casi superati (o tutti, se ne ha meno).<br>
+    <i>Issued by Quiz Radiologia (radio-quiz.it), a training tool for self-preparation only: programme mapped to the European Training Curriculum, not approved or endorsed by the European Society of Radiology. The certificate is not a qualification. The mapping between topics and curriculum chapters is Quiz Radiologia's own.</i></div></div>
+    ${A.bottoneLinkedIn(`Preparazione sul curriculum europeo ESR, livello ${LL} – Quiz Radiologia (non riconosciuto dall'ESR)`, fine, codice)}`);
 }
 function stampaRiepilogo(P) {
   const esc = A.esc, soglia = A.SOGLIA_SUPERATO, R = riepilogo(P, A.ELENCO, A.GIOCO, soglia, 0), anno = annoDi(A.UTENTE);
@@ -261,7 +262,7 @@ function stampaRiepilogo(P) {
     <h2>Per anno di corso</h2><p>${ANNI.map((n) => `${n}° anno: ${R.perAnno[n].coperti}/${R.perAnno[n].conCasi} argomenti coperti`).join(' · ')}.<br>
     Un argomento è coperto con ${MIN_COPERTO} casi superati (punteggio ≥ ${soglia}%), o tutti se ne ha meno.
     Aree completate: ${R.aree.filter((x) => x.completa).map((x) => esc(x.a.nome)).join(', ') || 'nessuna'}.</p>
-    ${P.esr ? `<h2>Curriculum europeo ESR</h2><p class="muted">${esc(P.esr.titolo)} (${esc(P.esr.ente)}), ${esc(P.esr.edizione)}.</p>
+    ${P.esr ? `<h2>Curriculum europeo ESR</h2><p class="muted">${esc(P.esr.titolo)} (${esc(P.esr.ente)}), ${esc(P.esr.edizione)}.</p><p class="small">Programma mappato sull'European Training Curriculum, non approvato né riconosciuto dall'ESR: serve solo a prepararsi. La corrispondenza tra argomenti e capitoli è di Quiz Radiologia e il certificato non è un titolo.</p>
       <table><thead><tr><th>Capitolo</th><th class="n">Argomenti con casi</th><th class="n">Coperti</th></tr></thead><tbody>
       ${perCapitolo(P, A.ELENCO, A.GIOCO, soglia).filter((x) => x.conCasi).map(({ c, conCasi, coperti }) => `<tr><td>${esc(c.codice)} ${esc(c.nome)}</td><td class="n">${conCasi}</td><td class="n">${coperti}</td></tr>`).join('')}</tbody></table>` : ''}
     <h2>Argomenti</h2><table><thead><tr><th>Anno</th><th>Area</th><th>Argomento</th><th>ESR</th><th class="n">Svolti</th><th class="n">Superati</th><th class="n">Disponibili</th><th>Stato</th></tr></thead><tbody>

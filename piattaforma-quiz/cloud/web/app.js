@@ -353,6 +353,22 @@ $('#nome').addEventListener('change', () => { try { localStorage.setItem('quiz-n
 
 // ---------------------------------------------------------------- sicurezza, tipi di opzione, tracciamento
 const LIVELLI = [['sicuro', 'Sicuro'], ['probabile', 'Probabile'], ['ipotesi', 'Ipotesi']];
+// 12/12/2026 modalità rapida (riscontro del prof. Ascenti: «troppo complicata la parte di descrizione e revisione degli
+// errori»): tutte le domande del caso in una pagina, senza «Sicuro / Probabile / Ipotesi» e senza la domanda sulla
+// comunicazione dell'esito; dopo la conferma una riga con l'esito, poi la discussione, e la correzione in dettaglio
+// (punteggi, opzioni giuste e sbagliate, referto, misure, traccia) si apre a richiesta. Il punteggio si calcola come
+// nella modalità completa. Di base per chi è nuovo (meno di 10 casi svolti, ospiti compresi; non per docenti e
+// amministratori); il pulsante «Modalità completa / rapida» cambia la scelta, che resta salvata nel browser.
+// Non vale negli esami simulati, nel turno di guardia, nello screening e in «Solo referto».
+function preferenzaRapida() {
+  let v = null; try { v = localStorage.getItem('quiz-rapida'); } catch {}
+  if (v === '1' || v === '0') return v === '1';
+  if (ADMIN || DOCENTE || ['admin', 'docente', 'referente'].includes(UTENTE?.ruolo)) return false;
+  if (!GIOCO && !OSPITE) return true;                 // progressi non ancora arrivati: rapida, senza salvare la scelta
+  const r = (GIOCO?.casiRisolti || 0) < 10;
+  try { localStorage.setItem('quiz-rapida', r ? '1' : '0'); } catch {}
+  return r;
+}
 const TIPI_OPZ = [['principale', '✓ Reperto principale'], ['secondario', '✓ Reperto secondario'], ['distrattore', '✗ Distrattore']];
 function tipoOpzione(opzioni, i) {   // come sul server: i casi vecchi senza tipo → la prima corretta è il principale
   const o = opzioni[i];
@@ -1642,13 +1658,15 @@ const PONTE_CLIN = { get $() { return $; }, get V() { return V; }, get P() { ret
   get aSchermo() { return aSchermo; }, get ruotaCtx() { return ruotaCtx; }, get testoContorno() { return testoContorno; }, get virgola() { return virgola; }, get esc() { return esc; }, get avvisoBreve() { return avvisoBreve; },
   get disegna() { return disegna; }, get volumeDi() { return volumeDi; }, get mostraDi() { return mostraDi; }, get selezionaSerie() { return selezionaSerie; }, get stopCine() { return stopCine; }, get evidenziaSerie() { return evidenziaSerie; },
   get posSlider() { return posSlider; }, get aggiornaPulsantiPiani() { return aggiornaPulsantiPiani; }, get impostaRiquadri() { return impostaRiquadri; }, get caricaRaw() { return caricaRaw; }, get decodificaDicom() { return decodificaDicom; },
-  get normaleDi() { return normaleDi; }, get gruppiFasi() { return gruppiFasi; }, get inserisciNelReferto() { return inserisciNelReferto; } };
+  get normaleDi() { return normaleDi; }, get gruppiFasi() { return gruppiFasi; }, get inserisciNelReferto() { return inserisciNelReferto; },
+  get CLIENT() { return CLIENT; }, get bloccoEsame() { return bloccoEsame; }, get repertiIAConsentiti() { return repertiIAConsentiti; } };
 function caricaClinici() { return (caricaClinici.p ||= import('./strumenti-clinici.js').then((m) => { m.collega(PONTE_CLIN); caricaClinici.m = m; return m; }).catch((e) => { caricaClinici.p = null; throw e; })); }
 const clinici = (nome) => () => caricaClinici().then((m) => m[nome]()).catch((e) => avvisoBreve('Strumento non disponibile: ' + e.message));
 function disegnaClinici(...a) { return caricaClinici.m?.disegnaClinici(...a); }
 $('#btn-costole')?.addEventListener('click', clinici('apriCostole'));
 $('#btn-perfusione')?.addEventListener('click', clinici('apriPerfusione'));
 $('#btn-eta-ossea')?.addEventListener('click', clinici('apriEtaOssea'));
+$('#btn-fratture')?.addEventListener('click', clinici('apriFratture'));   // fratture in radiografia con IA (12/12/2026)
 
 // ---------------------------------------------------------------- sottrazione tra fasi
 // Immagine del riquadro − immagine della serie di riferimento (di solito la basale) alla stessa posizione:
@@ -1719,9 +1737,12 @@ $('#sott-serie').addEventListener('change', () => { if (SOT.attiva) attivaSottra
 // iperintenso, in blu ciò che è sparito o ridotto. Gli artefatti di bordo restano: è un aiuto alla lettura.
 const DIFF = { attiva: false, rif: null, vol: null, modo: 'colori', soglia: 3 };
 async function volumeCompleto(si, avanza) {
-  const s = V.serie[si], fette = [];
+  // 11/12: il caso può essere chiuso mentre si legge il volume (✕ Chiudi durante il riallineamento): ci si ferma
+  const caso = V?.caso, s = V?.serie[si], fette = [];
+  if (!caso || !s) return null;
   for (const [j, f] of s.files.entries()) {
-    const im = decodificaDicom(await caricaRaw({ url: `/casi/${V.caso.id}/${f}` })); avanza?.(j + 1, s.files.length);
+    const im = decodificaDicom(await caricaRaw({ url: `/casi/${caso.id}/${f}` })); avanza?.(j + 1, s.files.length);
+    if (V?.caso !== caso) return null;
     if (im.ipp && im.iop && !im.rgb) fette.push(im);
   }
   if (fette.length < 5) return null;
@@ -2914,7 +2935,7 @@ async function riallineaPrecedente(on = true) {
     avvisoBreve(`${fatti === 1 ? 'Precedente ricostruito' : `${fatti} esami ricostruiti`} sul piano di A: stesso livello e stessa inclinazione (⇄ per le immagini originali)`);
     return true;
   } catch (e) { console.error(e); avvisoBreve('Ricostruzione non riuscita: ' + e.message); return false; }
-  finally { box.hidden = true; disegna(); }
+  finally { box.hidden = true; if (V) disegna(); }
 }
 // ---- 11/11: confronto fino a 4 esami insieme (anche fatti su apparecchi diversi): A = esame del riquadro attivo,
 // poi gli altri esami dal più vicino nel tempo (prima lo stesso distretto), ognuno con la serie corrispondente; tutti
@@ -6415,7 +6436,7 @@ function modoReferto(on, ricorda = true) {
     : 'Tecnica, reperti per distretto e conclusione, come in un referto vero. Dopo la conferma lo confronti con il referto atteso.');   // textarea: i18n.js non ne traduce gli attributi
   if ($('#btn-conferma').dataset.stato !== 'fatto') $('#btn-conferma').textContent = QZ.soloReferto ? 'Conferma referto' : 'Conferma risposta';
   if (QZ.gruppi?.length > 1 && $('#btn-conferma').dataset.stato !== 'fatto') vaiPasso(QZ.passo || 0, { senzaSerie: true });
-  aggiornaBloccoCom();
+  aggiornaBloccoCom(); aggiornaRapida();
   if (ricorda) try { localStorage.setItem('quiz-modo', QZ.soloReferto ? 'referto' : 'scelte'); } catch {}
 }
 $('#q-modo-scelte').addEventListener('click', () => { if ($('#btn-conferma').dataset.stato !== 'fatto' && !funzioneSpenta('scelte')) modoReferto(false); });
@@ -6616,7 +6637,7 @@ function renderQuiz() {
     const pulisci = (l) => { delete l.dataset.conf; l.querySelector('.conf').hidden = true; l.querySelectorAll('.conf button').forEach((b) => b.classList.remove('on')); };
     cb.addEventListener('change', () => {
       if (cb.type === 'radio') qsAll(`#q-form input[name="${cb.name}"]`).forEach((x) => { if (x !== cb) pulisci(x.closest('.opz')); });
-      conf.hidden = !cb.checked; if (!cb.checked) pulisci(lab); segnaPassi();
+      conf.hidden = !!QZ.rapida || !cb.checked; if (!cb.checked) pulisci(lab); segnaPassi();
     });
     conf.querySelectorAll('button').forEach((b) => b.addEventListener('click', (e) => {
       e.preventDefault(); e.stopPropagation();
@@ -6628,7 +6649,8 @@ function renderQuiz() {
   $('#q-referto').value = ''; $('#q-referto-box').open = false; preparaModelli(); fermaDettatura(); azzeraComunicazione(); preparaChecklist();
   $('#q-esito').hidden = true;
   const b = $('#btn-conferma'); b.textContent = 'Conferma risposta'; b.disabled = false; b.dataset.stato = '';
-  { let m = null; try { m = localStorage.getItem('quiz-modo'); } catch {} const g = esameDelCaso(), es = !!g, guardia = ['guardia', 'lista'].includes(g?.livello) || (g?.referto || []).includes(V.caso?.id), forza = funzioneSpenta('scelte'); const scr = eScreening(V.caso) && V.caso.screening?.livello !== 2; modoReferto(!scr && (forza || guardia || (m === 'referto' && !es)), false); $('.q-modo').hidden = es || forza || scr;
+  { let m = null; try { m = localStorage.getItem('quiz-modo'); } catch {} const g = esameDelCaso(), es = !!g, guardia = ['guardia', 'lista'].includes(g?.livello) || (g?.referto || []).includes(V.caso?.id), forza = funzioneSpenta('scelte'); const scr = eScreening(V.caso) && V.caso.screening?.livello !== 2; QZ.rapidaPossibile = !es && !guardia && !scr; QZ.rapida = QZ.rapidaPossibile && preferenzaRapida(); $('aside.quiz').classList.remove('esito-chiuso');
+    modoReferto(!scr && (forza || guardia || (m === 'referto' && !es)), false); $('.q-modo').hidden = es || forza || scr;
     document.body.classList.toggle('caso-screening', scr); }   // 6/12/2026: nello screening di primo livello non si scrive il referto
   // 6/12/2026 doppia lettura: prima della decisione finale le immagini si riguardano senza rispondere (niente correzione in anticipo)
   { const dv = leggiSessione('quiz-doppia-vista', null), on = !!dv && dv.caso === V.caso?.id && !esameDelCaso();
@@ -6715,7 +6737,7 @@ function azzeraComunicazione() {
 function aggiornaBloccoCom() {
   const b = $('#q-com-blocco'); if (!b) return;
   const tot = QZ.gruppi?.length || 1, fatto = $('#btn-conferma').dataset.stato === 'fatto';
-  b.hidden = !fatto && !(QZ.soloReferto || (QZ.passo || 0) >= tot - 1);
+  b.hidden = (!!QZ.rapida && !QZ.soloReferto) || (!fatto && !(QZ.soloReferto || (QZ.passo || 0) >= tot - 1));
   b.querySelectorAll('input,select,textarea,button').forEach((x) => { x.disabled = fatto; });
 }
 function registraCom() {
@@ -6830,22 +6852,72 @@ function vaiPasso(n, { senzaSerie = false } = {}) {
   const tot = QZ.gruppi.length, fatto = $('#btn-conferma').dataset.stato === 'fatto';
   QZ.passo = Math.max(0, Math.min(tot - 1, n));
   QZ.raggiunto = Math.max(QZ.raggiunto, QZ.passo); aggiornaChiuse();
-  qsAll('#q-form .sezione').forEach((f) => { f.hidden = !fatto && +f.dataset.n !== QZ.passo; });
+  const R = !!QZ.rapida && !QZ.soloReferto && !fatto;   // modalità rapida: tutti i passi insieme, una sola conferma
+  qsAll('#q-form .sezione').forEach((f) => { f.hidden = !fatto && !R && +f.dataset.n !== QZ.passo; });
   $('#q-prec').disabled = QZ.passo === 0;
-  $('#q-succ').hidden = fatto || QZ.passo === tot - 1;
+  $('#q-succ').hidden = fatto || R || QZ.passo === tot - 1;
   $('#q-succ').textContent = QZ.passo < tot - 1 ? `Avanti: ${QZ.gruppi[QZ.passo + 1].z.nome} ›` : '';
-  $('#q-prec').hidden = fatto;
-  $('#btn-conferma').hidden = !fatto && !QZ.soloReferto && QZ.passo < tot - 1;
+  $('#q-prec').hidden = fatto || R;
+  $('#btn-conferma').hidden = !fatto && !QZ.soloReferto && !R && QZ.passo < tot - 1;
   aggiornaBloccoCom();
   segnaPassi();
   // la serie indicata dal docente per quel distretto (es. la TC encefalo) si apre nel riquadro attivo
   const si = QZ.gruppi[QZ.passo].z?.serie;
-  if (!senzaSerie && !fatto && Number.isInteger(si)) {
+  if (!senzaSerie && !fatto && !R && Number.isInteger(si)) {
     const i = V.serie.findIndex((x) => x._i === si);
     if (i >= 0 && !MPR.attivo) { stopCine(); selezionaSerie(i, V.attivo); }
   }
 }
 $('#q-prec').addEventListener('click', () => vaiPasso(QZ.passo - 1));
+// 12/12/2026 modalità rapida: pulsante, passi e «quanto sei sicuro» secondo la scelta (le risposte già date restano)
+function aggiornaRapida() {
+  const fatto = $('#btn-conferma').dataset.stato === 'fatto', R = !!QZ.rapida, Rs = R && !QZ.soloReferto, sez = (V.caso?.sezioni || []).length;
+  $('aside.quiz').classList.toggle('rapida', Rs);
+  const b = $('#q-rapida');
+  if (b) { b.hidden = !QZ.rapidaPossibile || !!QZ.soloReferto; b.textContent = R ? '⚙ Modalità completa' : '⚡ Modalità rapida';
+    b.title = R ? 'Risposta distretto per distretto, con quanto sei sicuro di ogni scelta e la comunicazione dell\'esito'
+      : 'Tutte le domande in una pagina, senza «Sicuro / Probabile / Ipotesi»; dopo la conferma l\'esito in una riga e la discussione'; }
+  if (fatto) return;
+  $('#q-passi').hidden = $('#q-nav').hidden = !sez || Rs;
+  qsAll('#q-form .opz').forEach((l) => { const c = l.querySelector('.conf'); if (c) c.hidden = Rs || !l.querySelector('input')?.checked; if (Rs) l.classList.remove('manca-conf'); });
+  if (Rs) { const m = $('#q-nav-msg'); if (m) m.hidden = true; }
+  if (sez && QZ.gruppi?.length) vaiPasso(QZ.passo || 0, { senzaSerie: true });
+  aggiornaBloccoCom();
+}
+$('#q-rapida')?.addEventListener('click', () => {
+  QZ.rapida = !QZ.rapida; try { localStorage.setItem('quiz-rapida', QZ.rapida ? '1' : '0'); } catch {}
+  aggiornaRapida();
+  if ($('#btn-conferma').dataset.stato === 'fatto') avvisoBreve(QZ.rapida ? 'Modalità rapida: vale dal prossimo caso.' : 'Modalità completa: vale dal prossimo caso.');
+});
+// 12/12/2026 correzione semplice (modalità rapida): in cima una riga con l'esito, poi la discussione; punteggio, opzioni
+// giuste e sbagliate, referto, misure e traccia della lettura in «Vedi la correzione in dettaglio». Le opzioni del
+// modulo restano nascoste (sono riportate nel dettaglio) finché non si riprova il caso.
+function semplificaEsito(r) {
+  const box = $('#q-esito'), testa = qs1('#q-esito .esito-testa'); if (!box || !testa || !V.caso) return;
+  const opz = V.caso.opzioni || [], giusti = (r.esito || []).filter((e) => e.stato === 'corretta' || e.stato === 'mancata').map((e) => e.indice);
+  // con i distretti la risposta giusta dell'ultimo passo (la conclusione); se non ce n'è, tutte quelle giuste
+  const ult = QZ.gruppi?.length > 1 ? QZ.gruppi[QZ.gruppi.length - 1].idx.filter((i) => giusti.includes(i)) : [];
+  const lista = (ult.length ? ult : giusti).map((i) => opz[i]?.testo).filter(Boolean);
+  const riga = document.createElement('div');
+  riga.className = `esito-testa esito-riga ${r.perfetta ? 'ok' : r.punteggio >= 50 ? 'medio' : 'ko'}`;
+  riga.innerHTML = r.perfetta ? '<div><p class="er-titolo">✓ Corretto</p></div>'
+    : `<div><p class="er-titolo">${lista.length ? 'La risposta giusta era:' : 'Risposta non esatta'}</p>${lista.length ? `<p class="er-giusta">${lista.slice(0, 3).map(esc).join(' · ')}${lista.length > 3 ? ' …' : ''}</p>` : ''}<p class="muted small">Punteggio: ${r.punteggio}%</p></div>`;
+  const det = document.createElement('details'); det.className = 'esito-dettagli';
+  det.innerHTML = '<summary>Vedi la correzione in dettaglio</summary><div class="esito-dettagli-corpo"></div>';
+  const corpo = det.querySelector('.esito-dettagli-corpo');
+  for (const el of [testa, qs1('#q-esito .come-punteggio'), qs1('#q-esito .loc-esito'), qs1('#q-esito .sez-punteggi')]) if (el) corpo.append(el);
+  const nomi = { corretta: ['ok', '✓', 'scelta giusta'], errata: ['ko', '✗', 'scelta, ma non corretta'], mancata: ['medio', '!', 'era giusta, non scelta'], neutra: ['', '·', 'non corretta, non scelta'] };
+  const per = new Map((r.esito || []).map((e) => [e.indice, e]));
+  const voce = (i) => { const e = per.get(i); if (!e || !opz[i]) return ''; const [cl, seg, t] = nomi[e.stato] || ['', '·', ''];
+    return `<li class="${cl}">${seg} ${esc(opz[i].testo)} <span class="muted small">— <span>${t}</span>${e.nota ? ': ' + esc(e.nota) : ''}</span></li>`; };
+  corpo.insertAdjacentHTML('beforeend', `<h3>Le opzioni</h3>${QZ.gruppi?.length > 1
+    ? QZ.gruppi.map((g) => `<p class="small"><b>${esc(g.z?.nome || '')}</b></p><ul class="referto-check">${g.idx.map(voce).join('')}</ul>`).join('')
+    : `<ul class="referto-check">${(ordine || []).map(voce).join('')}</ul>`}`);
+  const rb = qs1('#q-esito .esito-referto-blocco'); if (rb) corpo.append(rb);
+  box.prepend(riga);
+  const disc = qs1('#q-esito .esito-discussione'); if (disc) disc.after(det); else riga.after(det);
+  $('aside.quiz').classList.add('esito-chiuso');
+}
 // risposte scelte senza «Sicuro / Probabile / Ipotesi»: il messaggio compare accanto al pulsante e le risposte
 // interessate si evidenziano (prima il messaggio finiva in fondo alla pagina e «Avanti» sembrava non funzionare)
 function segnalaSicurezza(labels) {
@@ -6868,7 +6940,7 @@ $('#q-succ').addEventListener('click', () => {
 $('#btn-conferma').addEventListener('click', async () => {
   const b = $('#btn-conferma');
   if (b.dataset.stato === 'fatto') { const rq = renderQuiz(); iniziaTraccia(); return rq; }
-  const solo = !!QZ.soloReferto;
+  const solo = !!QZ.soloReferto, rap = !!QZ.rapida && !solo;
   const scelte = solo ? [] : [...qsAll('#q-form input:checked')].map((x) => +x.value);
   if (solo && togliModello($('#q-referto').value).length < 40) { alertInline(V.caso && eVetrini(V.caso) ? 'Scrivi il referto (almeno qualche riga): descrizione microscopica e diagnosi.' : 'Scrivi il referto (almeno qualche riga): tecnica, reperti e conclusione.'); return; }
   if (!solo && !scelte.length) { alertInline('Seleziona almeno una risposta.'); return; }
@@ -6876,13 +6948,13 @@ $('#btn-conferma').addEventListener('click', async () => {
   // procede come «nessuna comunicazione indicata». Così non si allunga il caso quando non c'è niente da comunicare
   // e il blocco non rivela quali casi la richiedono.
   // 6/12/2026: nei casi dello screening di primo livello l'esito si comunica con la lettera o il richiamo: niente blocco
-  if (!T.comunicazione?.livello && !T.comAvvisato && !V.caso?.screening) {
+  if (!T.comunicazione?.livello && !T.comAvvisato && !V.caso?.screening && !rap) {
     T.comAvvisato = true;
     const bl = $('#q-com-blocco'); bl.hidden = false; bl.classList.add('manca'); bl.scrollIntoView({ block: 'center', behavior: 'smooth' });
     $('#q-esito').hidden = true; $('#com-stato').textContent = 'Va comunicato a qualcuno oltre al referto? Scegli qui; se basta il referto, premi di nuovo «Conferma».'; return;
   }
   const sicurezza = {};
-  if (!solo && segnalaSicurezza(scelte.map((i) => qs1(`.opz[data-i="${i}"]`)))) {
+  if (!solo && !rap && segnalaSicurezza(scelte.map((i) => qs1(`.opz[data-i="${i}"]`)))) {
     // la risposta senza sicurezza può stare in un passo precedente: si torna lì
     const n = +(qs1('#q-form .opz.manca-conf')?.closest('.sezione')?.dataset.n ?? -1);
     if (n >= 0 && n !== QZ.passo) { vaiPasso(n); segnalaSicurezza(scelte.map((i) => qs1(`.opz[data-i="${i}"]`))); }
@@ -6951,9 +7023,9 @@ $('#btn-conferma').addEventListener('click', async () => {
       ${r.gioco ? riquadroGioco(r.gioco, r.perfetta) : ''}
       ${convinti ? `<p class="avviso">Attenzione: ${convinti === 1 ? 'una risposta sbagliata era indicata' : convinti + ' risposte sbagliate erano indicate'} come «sicuro». Rileggi la discussione con calma.</p>` : ''}
       ${r.sezioni && !solo ? `<div class="sez-punteggi">${r.sezioni.map((z) => `<span class="${z.perfetta ? 'ok' : z.punteggio >= 50 ? 'medio' : 'ko'}">${esc(z.nome)} ${z.punteggio}%</span>`).join('')}</div>` : ''}
-      ${referto}
-      <div id="q-referto-ia" hidden></div>
-      ${r.spiegazione ? `<h3>Discussione</h3><div class="spiegazione">${esc(r.spiegazione)}</div>` : ''}
+      <div class="esito-referto-blocco">${referto}
+      <div id="q-referto-ia" hidden></div></div>
+      ${r.spiegazione ? `<h3>Discussione</h3><div class="spiegazione esito-discussione">${esc(r.spiegazione)}</div>` : ''}
       ${r.fonte ? `<div class="fonte-img"><h3>Fonte delle immagini</h3><p>${esc(r.fonte.archivio)}${r.fonte.collezione ? ' · collezione ' + esc(r.fonte.collezione) : ''}${r.fonte.soggetto ? ' · soggetto ' + esc(r.fonte.soggetto) : ''}${r.fonte.doi ? ` · <a href="https://doi.org/${encodeURI(r.fonte.doi)}" target="_blank" rel="noopener">doi:${esc(r.fonte.doi)}</a>` : ''}${r.fonte.licenza ? ` · ${r.fonte.licenza_url ? `<a href="${esc(r.fonte.licenza_url)}" target="_blank" rel="noopener">${esc(r.fonte.licenza)}</a>` : esc(r.fonte.licenza)}` : ''}</p>${r.fonte.citazione ? `<p class="small muted">${esc(r.fonte.citazione)}</p>` : ''}${/TCIA|Cancer Imaging Archive/i.test(r.fonte.archivio) ? `<p class="small muted">Immagini anonimizzate dall'archivio e ricontrollate; uso secondo la <a href="https://www.cancerimagingarchive.net/data-usage-policies-and-restrictions/" target="_blank" rel="noopener">politica d'uso dei dati TCIA</a>. Non è consentito tentare di identificare i pazienti.</p>` : ''}</div>` : ''}
       ${r.esitoClinico ? `<div class="esito-clinico"><h3>Esito: ${esc({ istologia: 'istologia', 'follow-up': 'follow-up', intervento: 'intervento', altro: 'com\'è andata' }[r.esitoClinico.tipo] || 'com\'è andata')}</h3><p>${esc(r.esitoClinico.testo).replace(/\n/g, '<br>')}</p></div>` : ''}
       ${r.screening?.secondo ? `<div class="secondo-livello"><h3>Secondo livello</h3><p>Questa donna è stata richiamata: al secondo livello ci sono la sua tomosintesi e la RM con mezzo di contrasto, poi le decisioni su ecografia mirata e biopsia, con l'esito reale.</p><p><a class="btn primary" href="#/caso/${esc(r.screening.secondo)}">Vai al secondo livello →</a></p></div>` : ''}
@@ -6966,6 +7038,7 @@ $('#btn-conferma').addEventListener('click', async () => {
       ${await htmlSchede(V.caso, [r.spiegazione || '', ...(r.esito || []).filter((e) => e.stato === 'corretta' || e.stato === 'mancata').map((e) => V.caso.opzioni[e.indice]?.testo || '')].join(' '))}
       <div id="sponsor-caso" class="sp-slot" hidden></div>
 `;
+    if (rap) semplificaEsito(r);
     mostraSponsor($('#sponsor-caso'), 'caso');
     b.textContent = 'Riprova'; b.dataset.stato = 'fatto'; aggiornaBottoneVetrini(); aggiornaChiuse();   // 7/12: si aprono gli studi a tappe
     if (r.correlazioni?.length) { V.caso.correlazioni = r.correlazioni; aggiornaCorrelazioni(); }
@@ -6985,7 +7058,7 @@ $('#btn-conferma').addEventListener('click', async () => {
     // scorre fino all'esito invece di restare in cima alle domande
     { const pt = qs1('#q-esito .esito-testa') || qs1('#q-esito .punteggio'), az = document.createElement('div'); az.className = 'esito-azioni';
       if (pt) { pt.after(az); if (!$('#btn-reperto').hidden) az.append($('#btn-reperto')); if (!$('#btn-prossimo').hidden) az.append($('#btn-prossimo')); if (!az.children.length) az.remove(); }
-      { const h = htmlTraccia(r); if (h) { const t = document.createElement('div'); t.innerHTML = h; const dopo = az.isConnected ? az : pt; if (dopo) dopo.after(t.firstElementChild); else $('#q-esito').prepend(t.firstElementChild); } }
+      { const h = htmlTraccia(r); if (h) { const t = document.createElement('div'); t.innerHTML = h; const dc = qs1('#q-esito .esito-dettagli-corpo'), dopo = az.isConnected ? az : pt; if (dc) dc.append(t.firstElementChild); else if (dopo) dopo.after(t.firstElementChild); else $('#q-esito').prepend(t.firstElementChild); } }
       if (!OSPITE) aggiungiCondivisioneCaso(r);
       dopoRispostaGuidata().catch(() => {}); aggiungiMandaCaso();
       disegnaSchema();
@@ -7246,15 +7319,62 @@ function aggiungiMandaCaso() {
     dopo.after(d);
   }).catch(() => {});
 }
+// 11/12/2026: condividere l'attestato su LinkedIn (richiesta dell'utente: passaparola dai percorsi completati e dagli esami
+// superati). Il server firma un link radio-quiz.it/a/<codice> solo se i risultati salvati confermano il percorso completato
+// o l'esame superato; la pagina lo ricontrolla a ogni apertura e dà a LinkedIn l'anteprima (titolo, punteggio medio, immagine).
+// Chi condivide sceglie il nome da mostrare e conferma che la pagina è pubblica; il sito non pubblica nulla da solo.
+function linkProfiloLinkedIn(nome, data, link, codice) {
+  const d = /^\d{4}-\d{2}/.test(String(data || '')) ? String(data) : new Date().toISOString();
+  return 'https://www.linkedin.com/profile/add?' + new URLSearchParams({ startTask: 'CERTIFICATION_NAME', name: nome, organizationId: '147020022', issueYear: d.slice(0, 4),
+    issueMonth: String(Number(d.slice(5, 7))), certUrl: link, certId: codice }).toString();
+}
+function condividiAttestato(tipo, id) {
+  if (!CLOUD || ADMIN || !UTENTE) return;
+  qs1('#dlg-att')?.remove();
+  const d = document.createElement('dialog'); d.id = 'dlg-att'; d.className = 'dlg-att';
+  const nome0 = GIOCO?.nome || $('#chi').textContent.split(' · ')[0] || '';
+  d.innerHTML = `<form method="dialog" class="att-cond"><h3>Condividi l'attestato su LinkedIn</h3>
+    <p>Creo un link alla pagina di verifica dell'attestato: mostra il nome qui sotto, il titolo, il numero di casi, il punteggio medio e il mese. Nessuna email e nessun altro dato. Chi apre il link può provare un caso gratis.</p>
+    <label class="campo">Nome da mostrare <input id="att-nome" maxlength="80" value="${esc(nome0)}" autocomplete="name"></label>
+    <label class="check"><input type="checkbox" id="att-ok"> Ho capito: la pagina dell'attestato la vede chiunque abbia il link</label>
+    <p class="riga"><button type="button" class="primary" id="att-crea">Crea il link</button> <button value="chiudi" class="ghost">Chiudi</button></p>
+    <p class="stato small" id="att-msg"></p>
+    <div id="att-pronto" hidden><p class="att-frase"></p>
+      <p class="riga"><a class="btn li" id="att-li" target="_blank" rel="noopener">Pubblica un post su LinkedIn</a> <a class="btn ghost" id="att-prof" target="_blank" rel="noopener">Aggiungi al profilo LinkedIn</a>
+        <button type="button" class="ghost" id="att-copia">🔗 Copia il link</button>${navigator.share ? ' <button type="button" class="ghost" id="att-altro">📤 Altro…</button>' : ''}</p>
+      <p class="muted small">Il post si apre su LinkedIn con l'anteprima dell'attestato; il testo suggerito è già copiato: incollalo e aggiungi due righe tue. «Aggiungi al profilo» lo mette tra le licenze e certificazioni, con il link di verifica.</p></div></form>`;
+  document.body.append(d); d.addEventListener('close', () => d.remove()); d.showModal();
+  const msg = (t) => { d.querySelector('#att-msg').textContent = t; };
+  let r = null, testo = '';
+  const copia = async (t) => { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } };
+  d.querySelector('#att-crea').onclick = async () => {
+    if (!d.querySelector('#att-ok').checked) { msg('Spunta la casella per continuare.'); return; }
+    msg('Controllo i risultati…');
+    try { r = await postJSON('/api/io/attestato', { tipo, id, nome: d.querySelector('#att-nome').value }); }
+    catch (e) { if (!(e instanceof NonAutorizzato)) msg('Non riuscito: ' + e.message); return; }
+    msg('');
+    testo = `${r.frase}: ${r.n} casi clinici reali di diagnostica per immagini, punteggio medio ${r.media}%. Formazione gratuita e open source in radiologia. #radiologia #formazionemedica`;
+    d.querySelector('#att-pronto').hidden = false; d.querySelector('#att-crea').hidden = true;
+    d.querySelector('.att-frase').textContent = '✓ ' + r.frase;
+    const li = d.querySelector('#att-li'); li.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(r.link)}`;
+    li.onclick = () => { copia(`${testo} ${r.link}`); };
+    const titLi = r.tipo === 'percorso' ? `Percorso «${r.titolo}» – Quiz Radiologia` : `${r.titolo.charAt(0).toUpperCase()}${r.titolo.slice(1)} – Quiz Radiologia`;
+    d.querySelector('#att-prof').href = linkProfiloLinkedIn(titLi, r.data, r.link, r.codice.split('.').pop().slice(0, 12).toUpperCase());
+    d.querySelector('#att-copia').onclick = async () => msg(await copia(r.link) ? 'Link copiato.' : r.link);
+    const al = d.querySelector('#att-altro'); if (al) al.onclick = () => navigator.share({ title: 'Quiz Radiologia', text: testo, url: r.link }).catch(() => {});
+  };
+}
 // 27/11: percorso appena finito: attestato e LinkedIn in evidenza in testa alla home
 function attestatoPronto() {
   const id = leggiSessione('quiz-attestato', null); qs1('#attestato-pronto')?.remove();
   if (!id || !UTENTE) return;
   const p = PERCORSI.find((x) => x.id === id); if (!p) return;
   const box = document.createElement('div'); box.id = 'attestato-pronto'; box.className = 'attestato-pronto';
-  box.innerHTML = `<p><b>🎓 Hai completato il percorso «${esc(p.titolo)}».</b> Scarica l'attestato e aggiungilo al tuo profilo LinkedIn: dalla pagina dell'attestato un clic.</p><p class="riga"><button type="button" class="primary" data-att>🎓 Apri l'attestato</button> <button type="button" class="ghost" data-chiudi>Più tardi</button></p>`;
+  box.innerHTML = `<p><b>🎓 Hai completato il percorso «${esc(p.titolo)}».</b> Scarica l'attestato e aggiungilo al tuo profilo LinkedIn: dalla pagina dell'attestato un clic.</p><p class="riga"><button type="button" class="primary" data-att>🎓 Apri l'attestato</button> <button type="button" class="btn li" data-li>Condividi su LinkedIn</button> <button type="button" class="ghost" data-chiudi>Più tardi</button></p>`;
   box.querySelector('[data-att]').onclick = () => { scriviSessione('quiz-attestato', null); box.remove(); apriAttestato(p); };
   box.querySelector('[data-chiudi]').onclick = () => { scriviSessione('quiz-attestato', null); box.remove(); };
+  box.querySelector('[data-li]').onclick = () => condividiAttestato('percorso', p.id);
+  invitoSede(box);
   const prima = $('#lista-casi'); if (prima) prima.before(box);
 }
 // revisione dei casi: cruscotto dei revisori (28/11) in testa alla pagina «Revisione delle bozze»
@@ -7624,14 +7744,6 @@ $('#ed-salva').addEventListener('click', async () => {
   } catch (e) { if (!(e instanceof NonAutorizzato)) $('#ed-msg').textContent = 'Errore: ' + e.message; }
 });
 
-// 7/12: linee guida nazionali e internazionali e letteratura del caso, dopo la risposta (DOI → doi.org)
-function htmlRiferimenti(l) {
-  if (!Array.isArray(l) || !l.length) return '';
-  const gruppi = [['n', 'Linee guida nazionali'], ['i', 'Linee guida e raccomandazioni internazionali'], ['l', 'Letteratura scientifica']];
-  const voce = (x) => `<li>${esc(x.testo)}${x.doi ? ` <a href="https://doi.org/${encodeURI(x.doi)}" target="_blank" rel="noopener">doi:${esc(x.doi)}</a>` : x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(new URL(x.url).hostname.replace(/^www\./, ''))} ↗</a>` : ''}</li>`;
-  return `<details class="riferimenti-caso" open><summary><h3>📚 Linee guida e bibliografia</h3></summary>${gruppi.filter(([t]) => l.some((x) => x.tipo === t))
-    .map(([t, nome]) => `<h4>${nome}</h4><ol>${l.filter((x) => x.tipo === t).map(voce).join('')}</ol>`).join('')}</details>`;
-}
 // 7/12: dati che identificano il paziente nei testi dell'editor (dati-personali.js, le stesse regole del server):
 // avviso mentre si scrive, solo in forma riassunta; al salvataggio il server li sostituisce con [nome], [data]…
 let tDatiPers = 0;
@@ -7652,6 +7764,14 @@ function avvisoDatiPersonali() {
   }, 400);
 }
 $('#vista-editor').addEventListener('input', avvisoDatiPersonali);
+// 7/12: linee guida nazionali e internazionali e letteratura del caso, dopo la risposta (DOI → doi.org)
+function htmlRiferimenti(l) {
+  if (!Array.isArray(l) || !l.length) return '';
+  const gruppi = [['n', 'Linee guida nazionali'], ['i', 'Linee guida e raccomandazioni internazionali'], ['l', 'Letteratura scientifica']];
+  const voce = (x) => `<li>${esc(x.testo)}${x.doi ? ` <a href="https://doi.org/${encodeURI(x.doi)}" target="_blank" rel="noopener">doi:${esc(x.doi)}</a>` : x.url ? ` <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(new URL(x.url).hostname.replace(/^www\./, ''))} ↗</a>` : ''}</li>`;
+  return `<details class="riferimenti-caso" open><summary><h3>📚 Linee guida e bibliografia</h3></summary>${gruppi.filter(([t]) => l.some((x) => x.tipo === t))
+    .map(([t, nome]) => `<h4>${nome}</h4><ol>${l.filter((x) => x.tipo === t).map(voce).join('')}</ol>`).join('')}</details>`;
+}
 // ---------------------------------------------------------------- navigazione
 // intestazione «a riquadro» delle pagine (titolo, descrizione e pulsanti): costruita una volta sola dalla struttura esistente
 const ICONE_PAGINE = { tenant: null, analisi: ['📊', 'Risultati dei tuoi studenti: casi, persone, errori più frequenti, referti ed esami.'], classi: ['🗂', ''], percorsi: ['🧭', ''], revisione: ['✅', ''],
@@ -7681,7 +7801,7 @@ function vista(nome) {
   if (nome === 'caso' && !CLIENT && matchMedia('(max-width:1100px)').matches) { const pr = $('#q-promemoria'); if (pr && pr.hidden && !$('#q-prom-domanda').textContent) { $('#q-prom-domanda').textContent = '…'; pr.hidden = false; } }
   $('#btn-indietro').hidden = nome === 'elenco' || nome === 'accesso';
   if (nome !== 'caso') document.body.classList.remove('caso-screening');
-  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening']) $(`#vista-${v}`).hidden = v !== nome;
+  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening', 'classifiche']) $(`#vista-${v}`).hidden = v !== nome;
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
   if (nome !== 'caso') for (const w of [$('#btn-wa-testa'), $('#wa-pannello')]) if (w) w.hidden = true;
   if (nome !== 'caso' && !CLIENT) chiudiVetrinoPieno();
@@ -8828,7 +8948,7 @@ function disegnaPercorsi() {
       ${htmlTest(p, st)}
       <div class="gioco-barra"><span style="width:${pc}%"></span></div>
       <div class="p-piede"><small>${st.fatti.length}/${st.casi.length} svolti · ${st.superati.length} superati (≥${SOGLIA_SUPERATO}%)</small>
-      <span>${st.superati.length === st.casi.length ? '<button class="ghost attestato" title="Attestato di completamento da stampare o salvare in PDF">Attestato</button> ' : ''}<button class="primary">${!st.fatti.length ? 'Inizia' : st.superati.length === st.casi.length ? 'Ripeti' : 'Continua'}</button></span></div></div>`; };
+      <span>${st.superati.length === st.casi.length ? '<button class="ghost attestato" title="Attestato di completamento da stampare o salvare in PDF">Attestato</button> ' + (CLOUD && !ADMIN && UTENTE ? '<button class="ghost att-li" title="Condividi l\'attestato su LinkedIn con un link di verifica">Condividi</button> ' : '') : ''}<button class="primary">${!st.fatti.length ? 'Inizia' : st.superati.length === st.casi.length ? 'Ripeti' : 'Continua'}</button></span></div></div>`; };
   const sm = GIOCO ? percorsoSuMisura() : null;
   const smCard = sm ? `<div class="percorso su-misura"><div class="p-tit">🎯 Percorso su misura</div>
       <div class="p-desc">${!sm.pronto ? `Dopo ${MIN_SU_MISURA} casi svolti (ne hai fatti ${sm.fatti}) ti propongo i casi delle aree dove sbagli di più.`
@@ -8875,6 +8995,7 @@ function disegnaPercorsi() {
     iniziaGiro({ tipo: 'compito', id: k.id, titolo: k.titolo, casi }, casi.find((id) => GIOCO?.casi?.[id] == null) || casi[0]);
   });
   box.querySelectorAll('.percorso[data-id] button.attestato').forEach((b) => b.onclick = () => apriAttestato(PERCORSI.find((x) => x.id === b.closest('.percorso').dataset.id)));
+  box.querySelectorAll('.percorso[data-id] button.att-li').forEach((b) => b.onclick = () => condividiAttestato('percorso', b.closest('.percorso').dataset.id));
   box.querySelectorAll('.percorso[data-id] button.primary').forEach((b) => b.onclick = () => {
     const p = PERCORSI.find((x) => x.id === b.closest('.percorso').dataset.id), st = statoPercorso(p);
     iniziaGiro({ tipo: 'percorso', id: p.id, titolo: p.titolo, casi: st.casi, ...(p.domande ? { livello: p.domande } : {}) }, st.prossimo);
@@ -8925,7 +9046,7 @@ let cronoEsame = null;
 const esameDelCaso = () => { const g = leggiSessione('quiz-giro', null); return g?.tipo === 'esame' && V.caso && g.casi.includes(V.caso.id) ? g : null; };
 const mmss = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 // Esame simulato, liste di lavoro e protocolli: prove a tempo senza correzione durante la prova: in esami.js, scaricato la prima volta che serve (4/12/2026). Qui il ponte e le funzioni di ingresso.
-const PONTE_ES = { get $() { return $; }, get ADMIN() { return ADMIN; }, get CLOUD() { return CLOUD; }, get ELENCO() { return ELENCO; }, set ELENCO(v) { ELENCO = v; }, get ESAME_MIN() { return ESAME_MIN; }, get ESAME_N() { return ESAME_N; }, get ESAMI_MIEI() { return ESAMI_MIEI; }, set ESAMI_MIEI(v) { ESAMI_MIEI = v; }, get GIOCO() { return GIOCO; }, get LIVELLI_ESAME() { return LIVELLI_ESAME; }, get PERCORSI() { return PERCORSI; }, get PERCORSI_FISSI() { return PERCORSI_FISSI; }, get SOGLIA_SUPERATO() { return SOGLIA_SUPERATO; }, get UTENTE() { return UTENTE; }, get V() { return V; }, get apriAttestatoEsame() { return apriAttestatoEsame; }, get areaDi() { return areaDi; }, get avvisoBreve() { return avvisoBreve; }, get caricaPercorsi() { return caricaPercorsi; }, get caricaSfide() { return caricaSfide; }, get cercaTesto() { return cercaTesto; }, get corrisponde() { return corrisponde; }, get corrispondeCorpo() { return corrispondeCorpo; }, get corrispondeDiff() { return corrispondeDiff; }, get cronoEsame() { return cronoEsame; }, set cronoEsame(v) { cronoEsame = v; }, get eVetrini() { return eVetrini; }, get eScreening() { return eScreening; }, get elencoProfilo() { return elencoProfilo; }, get esameDelCaso() { return esameDelCaso; }, get esc() { return esc; }, get filtroArea() { return filtroArea; }, get filtroCorpo() { return filtroCorpo; }, get filtroDiff() { return filtroDiff; }, get filtroDistretto() { return filtroDistretto; }, get filtroMetodica() { return filtroMetodica; }, get filtroOrigine() { return filtroOrigine; }, get getJSON() { return getJSON; }, get leggiProtocollo() { return leggiProtocollo; }, get leggiSessione() { return leggiSessione; }, get metodicaDi() { return metodicaDi; }, get mmss() { return mmss; }, get nomeParte() { return nomeParte; }, get origineBase() { return origineBase; }, get origineDi() { return origineDi; }, get postJSON() { return postJSON; }, get qs1() { return qs1; }, get qsAll() { return qsAll; }, get scriviSessione() { return scriviSessione; }, get statProtocollo() { return statProtocollo; }, get storicoEsami() { return storicoEsami; } };
+const PONTE_ES = { condividiAttestato, invitoSede, get $() { return $; }, get ADMIN() { return ADMIN; }, get CLOUD() { return CLOUD; }, get ELENCO() { return ELENCO; }, set ELENCO(v) { ELENCO = v; }, get ESAME_MIN() { return ESAME_MIN; }, get ESAME_N() { return ESAME_N; }, get ESAMI_MIEI() { return ESAMI_MIEI; }, set ESAMI_MIEI(v) { ESAMI_MIEI = v; }, get GIOCO() { return GIOCO; }, get LIVELLI_ESAME() { return LIVELLI_ESAME; }, get PERCORSI() { return PERCORSI; }, get PERCORSI_FISSI() { return PERCORSI_FISSI; }, get SOGLIA_SUPERATO() { return SOGLIA_SUPERATO; }, get UTENTE() { return UTENTE; }, get V() { return V; }, get apriAttestatoEsame() { return apriAttestatoEsame; }, get areaDi() { return areaDi; }, get avvisoBreve() { return avvisoBreve; }, get caricaPercorsi() { return caricaPercorsi; }, get caricaSfide() { return caricaSfide; }, get cercaTesto() { return cercaTesto; }, get corrisponde() { return corrisponde; }, get corrispondeCorpo() { return corrispondeCorpo; }, get corrispondeDiff() { return corrispondeDiff; }, get cronoEsame() { return cronoEsame; }, set cronoEsame(v) { cronoEsame = v; }, get eVetrini() { return eVetrini; }, get eScreening() { return eScreening; }, get elencoProfilo() { return elencoProfilo; }, get esameDelCaso() { return esameDelCaso; }, get esc() { return esc; }, get filtroArea() { return filtroArea; }, get filtroCorpo() { return filtroCorpo; }, get filtroDiff() { return filtroDiff; }, get filtroDistretto() { return filtroDistretto; }, get filtroMetodica() { return filtroMetodica; }, get filtroOrigine() { return filtroOrigine; }, get getJSON() { return getJSON; }, get leggiProtocollo() { return leggiProtocollo; }, get leggiSessione() { return leggiSessione; }, get metodicaDi() { return metodicaDi; }, get mmss() { return mmss; }, get nomeParte() { return nomeParte; }, get origineBase() { return origineBase; }, get origineDi() { return origineDi; }, get postJSON() { return postJSON; }, get qs1() { return qs1; }, get qsAll() { return qsAll; }, get scriviSessione() { return scriviSessione; }, get statProtocollo() { return statProtocollo; }, get storicoEsami() { return storicoEsami; } };
 // funzione dichiarata (non const): le funzioni di ingresso possono essere chiamate prima che app.js arrivi a questa riga
 function caricaEsami() { return (caricaEsami.p ||= import('./esami.js').then((m) => { m.collega(PONTE_ES); m.avvio(); caricaEsami.m = m; return m; }).catch((e) => { caricaEsami.p = null; throw e; })); }
 function apriListaLavoro(...a) { return caricaEsami.m ? caricaEsami.m.apriListaLavoro(...a) : caricaEsami().then((m) => m.apriListaLavoro(...a)); }
@@ -8976,6 +9097,12 @@ async function router() {
     const ok = await (pronto ||= chiSono());
     if (!UTENTE) { pronto = null; vista('aiuto'); $('#vista-accesso').hidden = true; segnaVisita('aiuto'); await mostraAiuto(id); return; }
     if (!ok) return;
+  }
+  // 11/12: classifiche per paese e università: pubbliche, anche senza accesso (link condiviso nei gruppi del corso)
+  if (tipo === 'classifiche' && !CLIENT) {
+    await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null;
+    vista('classifiche'); $('#vista-accesso').hidden = true;
+    await (await caricaClassifiche()).apri(); return;
   }
   // 6/12: congressi e lezioni in aula: la platea (#/congresso/<codice>) e lo schermo del proiettore non chiedono l'accesso
   if (tipo === 'congresso') {
@@ -9281,6 +9408,17 @@ async function apriProfilo(benvenuto = false) {
   $('#pr-nome').value = io.nome; $('#pr-email').value = io.email; $('#pr-email').readOnly = io.conPassword;
   $('#pr-email').title = io.conPassword ? 'È l\'indirizzo con cui entri: non si può cambiare da qui' : 'Indirizzo per gli avvisi e per entrare con la password';
   $('#pr-categoria').value = io.categoria || 'altro'; $('#pr-sede').value = io.sede; $('#pr-anno').value = io.anno || '';
+  // 11/12: paese, università e consenso alle classifiche per sede (elenchi in classifiche.js)
+  $('#pr-sez-classifiche').hidden = !CLOUD || AZIENDA();
+  if (CLOUD && !AZIENDA()) caricaClassifiche().then((m) => {
+    const sel = $('#pr-paese');
+    if (sel.options.length < 2) {
+      m.PAESI.map((c) => [c, m.nomePaese(c)]).sort((a, b) => a[1].localeCompare(b[1], document.documentElement.lang || 'it'))
+        .forEach(([c, n]) => sel.add(new Option(n, c)));
+      $('#pr-atenei').innerHTML = m.ATENEI_IT.map((x) => `<option value="${esc(x)}">`).join('');
+    }
+    sel.value = io.paese || ''; $('#pr-ateneo').value = io.ateneo || ''; $('#pr-classifiche').checked = !!io.classificaSedi;
+  }).catch(() => { $('#pr-sez-classifiche').hidden = true; });
   $('#pr-avvisi').checked = io.avvisi; if ($('#pr-settimana')) $('#pr-settimana').checked = !!io.settimana; if ($('#pr-richiamo')) $('#pr-richiamo').checked = !!io.richiamo; annoVisibile('#pr-categoria', '#pr-anno-campo');
   $('#pw-attuale').hidden = !io.conPassword;
   // accessi collegati (Google, LinkedIn): stato e pulsante «Collega»
@@ -9324,8 +9462,10 @@ $('#form-profilo').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
     const io = await postJSON(UTENTE?.conPassword ? '/api/io/profilo' : '/api/io/email', { nome: $('#pr-nome').value, categoria: $('#pr-categoria').value, sede: $('#pr-sede').value,
-      anno: $('#pr-categoria').value === 'specializzando' ? $('#pr-anno').value : '', avvisi: $('#pr-avvisi').checked, settimana: $('#pr-settimana')?.checked === true, richiamo: $('#pr-richiamo')?.checked === true, ...(UTENTE?.conPassword ? {} : { email: $('#pr-email').value.trim() }) });
-    impostaUtente({ ...UTENTE, ...io }); $('#pr-msg').textContent = 'Salvato ✓';
+      anno: $('#pr-categoria').value === 'specializzando' ? $('#pr-anno').value : '', avvisi: $('#pr-avvisi').checked,
+      ...($('#pr-sez-classifiche').hidden ? {} : { paese: $('#pr-paese').value, ateneo: $('#pr-ateneo').value.trim(), classificaSedi: $('#pr-classifiche').checked }), settimana: $('#pr-settimana')?.checked === true, richiamo: $('#pr-richiamo')?.checked === true, ...(UTENTE?.conPassword ? {} : { email: $('#pr-email').value.trim() }) });
+    impostaUtente({ ...UTENTE, ...io });
+    $('#pr-msg').textContent = $('#pr-classifiche')?.checked && !$('#pr-paese').value && !$('#pr-ateneo').value.trim() ? 'Salvato ✓ Per le classifiche scegli anche il paese o l\'università.' : 'Salvato ✓';
   } catch (e2) { if (!(e2 instanceof NonAutorizzato)) $('#pr-msg').textContent = 'Errore: ' + e2.message; }
 });
 $('#pr-docente-btn').addEventListener('click', async () => {
@@ -9359,6 +9499,12 @@ let caricaSfide_P = null;
 var caricaCongressi_P = null;   // eslint-disable-line no-var -- var: il router la legge prima di questa riga. congressi.js: sessioni per la platea in aula (6/12)
 const PONTE_CG = PONTE_SF;
 const caricaCongressi = () => (caricaCongressi_P ||= import('./congressi.js').then((m) => { m.collega(PONTE_CG); return m; }).catch((e) => { caricaCongressi_P = null; throw e; }));
+// 11/12: classifiche per paese e università (classifiche.js, scaricato quando serve)
+let caricaClassifiche_P = null;
+const PONTE_CLS = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
+  get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; } };
+const caricaClassifiche = () => (caricaClassifiche_P ||= import('./classifiche.js').then((m) => { m.collega(PONTE_CLS); return m; }).catch((e) => { caricaClassifiche_P = null; throw e; }));
+function invitoSede(el) { if (CLOUD && !AZIENDA() && !CLIENT) caricaClassifiche().then((m) => m.invito(el)).catch(() => {}); }
 const caricaSfide = () => (caricaSfide_P ||= import('./sfide.js').then((m) => { m.collega(PONTE_SF); return m; }).catch((e) => { caricaSfide_P = null; throw e; }));
 let caricaDocenti_P = null;
 const caricaDocenti = () => (caricaDocenti_P ||= import('./docenti.js').then((m) => { m.collega(PONTE_DOC); m.avvio(); return m; }).catch((e) => { caricaDocenti_P = null; throw e; }));

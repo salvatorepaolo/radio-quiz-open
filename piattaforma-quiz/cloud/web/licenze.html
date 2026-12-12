@@ -30,11 +30,26 @@
     .tab td.lic::before { content: "Licenza: "; font-weight: 400; color: var(--muto); }
   }
   .nota { border-left: 3px solid var(--acc); background: var(--riga); padding: 10px 14px; border-radius: 6px; }
+
+/* 11/12: fascia «negativoscopio» come /casi-clinici/ e /argomenti/ */
+.eroe{background:radial-gradient(700px 360px at 85% 15%,rgba(56,189,248,.22),transparent 60%),radial-gradient(500px 300px at 0% 100%,rgba(122,92,255,.18),transparent 60%),linear-gradient(135deg,#05080f,#0c1628);color:#e8eef6;border-bottom:1px solid #1d2a3d}
+.eroe-in{max-width:900px;margin:0 auto;padding:22px 16px 34px}
+.eroe nav.briciole{font-size:.9rem;color:#9fb0c4;margin-bottom:18px}.eroe nav.briciole a{color:#7dd3fc}
+.eroe .eroe-kicker{margin:0 0 8px;color:#7dd3fc;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.eroe header{margin:0;display:flex;align-items:center;gap:12px}.eroe header img{width:48px;height:48px;filter:drop-shadow(0 6px 18px rgba(56,189,248,.35))}
+.eroe h1{color:#fff;font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:-.025em;line-height:1.12;margin:0}
+main{padding-top:26px}
+h2::before{content:"";display:block;width:30px;height:3px;border-radius:3px;background:#38bdf8;margin-bottom:8px}
+main a,.breve li{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+<div class="eroe"><div class="eroe-in">
+<nav class="briciole"><a href="/">Quiz Radiologia</a> › Licenze e crediti</nav>
+<p class="eroe-kicker">Open source · licenze · crediti</p>
+<header><img src="logo.svg" alt=""><h1>Licenze e crediti</h1></header>
+</div></div>
 <main>
-  <header><img src="logo.svg" alt=""><h1>Licenze e crediti</h1></header>
   <p>Quiz Radiologia (radio-quiz.it) è ideato e realizzato dall'<b>Ing. Salvatore Paolo Buemi</b> (<a href="https://www.linkedin.com/in/salvatorepaolobuemi/" target="_blank" rel="noopener">LinkedIn</a>). Il codice è open source (licenza EUPL 1.2): <a href="https://github.com/salvatorepaolo/radio-quiz-open">github.com/salvatorepaolo/radio-quiz-open</a>. Versione da installare su un server dell'ospedale: <a href="installa.html">scarica e installa</a>.</p>
   <p><b>radio-quiz.it</b> · contatti: <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a></p>
   <p><a href="./">← Torna a Quiz Radiologia</a></p>
@@ -44,9 +59,9 @@
   <p>I <b>contenuti didattici</b> scritti per la piattaforma (domande, risposte e discussioni dei casi, percorsi, guide e manuali) sono distribuiti con la licenza <b>Creative Commons Attribuzione – Condividi allo stesso modo 4.0 Internazionale</b> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a>): si possono riusare e adattare citando la fonte e mantenendo la stessa licenza.</p>
   <p class="muto">Le immagini dei casi restano con la licenza delle collezioni da cui provengono, indicata più sotto; librerie e modelli di terzi restano con la propria licenza.</p>
 
-  <p>Quiz Radiologia usa <b>solo software e modelli di intelligenza artificiale open source</b>, al fine di migliorare la preparazione dei medici con strumenti validi e moderni. La piattaforma si fornisce alle aziende sanitarie e alle scuole di specializzazione, che vi caricano i propri studi anonimizzati; radio-quiz.it ne è la versione dimostrativa.</p>
-  <p class="nota">I modelli di IA lavorano offline, sui casi già anonimi, prima della pubblicazione: nessuna immagine viene inviata a servizi esterni. La correzione del referto (sperimentale) usa un modello che gira nel browser di chi la usa: il referto non viene inviato a nessun servizio. I loro risultati sono stime da verificare, utili per allenarsi a valutarle in modo critico.</p>
-  <p>I <b>contenuti didattici</b> (domande, opzioni, spiegazioni e percorsi) sono preparati con il supporto di strumenti di intelligenza artificiale e controllati da un medico prima della pubblicazione. Possono comunque contenere errori o non essere aggiornati: per le decisioni cliniche fanno fede le linee guida delle società scientifiche e la letteratura primaria. Segnalazioni di errori o di contenuti che ledono diritti di terzi: <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>. Vedi anche le <a href="./#/aiuto/condizioni">condizioni d'uso</a>.</p>
+  <p>Quiz Radiologia usa <b>solo software e modelli di intelligenza artificiale open source</b>, al fine di migliorare la preparazione dei medici con strumenti validi e moderni. Aziende sanitarie e scuole di specializzazione la possono installare gratuitamente e caricarvi i propri studi anonimizzati; radio-quiz.it ne è la versione dimostrativa.</p>
+  <p class="nota">I modelli di IA lavorano o prima della pubblicazione, sui casi già anonimi, o nel browser, sul computer di chi usa la piattaforma (correzione del referto, età ossea, perfusione, noduli, atlante dell'encefalo): nessuna immagine e nessun referto vengono inviati a servizi esterni. I loro risultati sono stime da verificare, utili per allenarsi a valutarle in modo critico.</p>
+  <p>I <b>contenuti didattici</b> (domande, opzioni, spiegazioni e percorsi) sono preparati e controllati con il supporto di strumenti di intelligenza artificiale; i medici revisori li confermano o li correggono, e per una parte dei casi la revisione è ancora in corso. Possono comunque contenere errori o non essere aggiornati: per le decisioni cliniche fanno fede le linee guida delle società scientifiche e la letteratura primaria. Segnalazioni di errori o di contenuti che ledono diritti di terzi: <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>. Vedi anche le <a href="./#/aiuto/condizioni">condizioni d'uso</a>.</p>
 
   <h2>Nel browser: visualizzatore DICOM</h2>
   <div class="scorri"><table class="tab">
@@ -77,6 +92,7 @@
       <tr><td><a href="https://github.com/googlefonts/atkinson-hyperlegible-next">Atkinson Hyperlegible Next</a></td><td>The Atkinson Hyperlegible Next Project Authors (Braille Institute of America)</td><td class="lic"><a href="fonts/OFL-atkinson-hyperlegible-next.txt">SIL OFL 1.1</a></td><td>carattere di tutta la piattaforma, disegnato per distinguere bene lettere e cifre</td></tr>
       <tr><td><a href="https://github.com/microsoft/onnxruntime">onnxruntime-web</a> 1.31</td><td>Microsoft</td><td class="lic">MIT</td><td>esegue nel browser la rete dell'età ossea (stima automatica): l'immagine non esce dal computer</td></tr>
       <tr><td>Rete per l'età ossea (<code>lib/eta-ossea/eta-ossea.onnx</code>)</td><td>radio-quiz.it, con il metodo di Deeplasia (Rassmann S. et al., Pediatr Radiol 2024;54:82-95, <a href="https://doi.org/10.1007/s00247-023-05789-1">doi:10.1007/s00247-023-05789-1</a>; codice CC BY-NC 4.0, non usato direttamente) e la rete EfficientNet-B0 di torchvision (BSD-3-Clause, pesi iniziali ImageNet)</td><td class="lic">solo uso non commerciale (dati RSNA)</td><td>addestrata sul dataset RSNA Pediatric Bone Age (vedi i dati sotto); errore medio 7,3 mesi su 1425 radiografie di verifica; non compare nelle installazioni aziendali</td></tr>
+      <tr><td>Rete per le fratture in radiografia (<code>modelli-ia/fratture-v1/fratture.onnx</code>)</td><td>radio-quiz.it, rilevamento a punti centrali (CenterNet: Zhou X. et al., Objects as points, 2019, <a href="https://doi.org/10.48550/arXiv.1904.07850">doi:10.48550/arXiv.1904.07850</a>) su EfficientNet-B0 di torchvision (BSD-3-Clause, pesi iniziali ImageNet); PyTorch (BSD-3-Clause)</td><td class="lic">EUPL-1.2 (come il codice); dati di addestramento CC BY 4.0</td><td>addestrata su GRAZPEDWRI-DX e FracAtlas (vedi i dati sotto); codice in <code>strumenti_claude/fratture</code>; strumento didattico</td></tr>
       <tr><td>Rete per la perfusione TC (<code>modelli-ia/perfusione-v2/perfusione.onnx</code>)</td><td>radio-quiz.it, U-Net 2D con il tempo come canali secondo il metodo di Gava U.A. et al. (Front Neuroinform 2023;17:852105, <a href="https://doi.org/10.3389/fninf.2023.852105">doi:10.3389/fninf.2023.852105</a>); PyTorch (BSD-3-Clause)</td><td class="lic">EUPL-1.2 (come il codice); dati di addestramento CC BY 4.0</td><td>addestrata sulle mappe di riferimento del dataset UniToBrain (vedi i dati sotto); codice in <code>strumenti_claude/perfusione_ia</code>; strumento didattico</td></tr>
       <tr><td><a href="https://github.com/mlc-ai/web-llm">WebLLM</a></td><td>MLC AI (Carnegie Mellon University e collaboratori)</td><td class="lic">Apache-2.0</td><td>esegue un modello linguistico nel browser con WebGPU (correzione del referto, sperimentale)</td></tr>
       <tr><td><a href="https://huggingface.co/Qwen/Qwen3-4B">Qwen3-4B</a> (pesi quantizzati <a href="https://huggingface.co/mlc-ai/Qwen3-4B-q4f16_1-MLC">MLC</a>)</td><td>Qwen Team, Alibaba Cloud</td><td class="lic">Apache-2.0</td><td>modello linguistico che corregge il referto sul computer di chi lo usa: il testo non viene inviato a nessun servizio; scaricato dal browser da Hugging Face</td></tr>

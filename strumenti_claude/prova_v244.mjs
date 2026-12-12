@@ -20,7 +20,8 @@ try {
   const D = (f, x) => c.evaluate(f, x);
   await D(() => document.querySelector('#barra-2d [data-tool="recist"]').click());
   const g = await D(() => { const r = document.querySelector('#canvas').getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
-  const cx = g.x + g.w / 2, cy = g.y + g.h / 2;
+  // 11/12: con la disposizione automatica a due riquadri il centro del canvas cade tra i due: si misura nel primo
+  const cx = g.x + g.w / 4, cy = g.y + g.h / 2;
   await c.mouse.move(cx - 40, cy); await c.mouse.down(); await c.mouse.move(cx, cy, { steps: 4 }); await c.mouse.move(cx + 40, cy, { steps: 4 }); await c.mouse.up(); await c.waitForTimeout(400);
   const r1 = await D(() => { const d = window.__dbg, e = Object.entries(d.V.misure).flatMap(([k, l]) => l.map((m) => ({ k, m }))).filter(({ m }) => m.tipo === 'recist');
     const { k, m } = e[0] || {}; if (!m) return null; const [si, idx] = k.split(':').map(Number), p = d.P(d.V.attivo), img = p.img;

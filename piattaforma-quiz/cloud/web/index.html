@@ -56,6 +56,7 @@
     <a href="#/esame" data-nav="esame" title="Esame simulato: per anno di specializzazione, esame finale, esami preparati dal docente, esame di livello, turno di guardia"><span aria-hidden="true">⏱</span><span class="et">Esame</span></a>
     <a href="#/allenamento" data-nav="allenamento" title="Esame simulato, percorsi tematici, «Cerca l'errore», obiettivo del giorno"><span aria-hidden="true">🎯</span><span class="et">Allenamento</span></a>
     <a href="#/sfide" data-nav="sfide" title="Sfida i tuoi amici sugli stessi casi: link da condividere, correzioni alla fine, classifica"><span aria-hidden="true">🏁</span><span class="et">Sfide</span></a>
+    <a href="#/classifiche" data-nav="classifiche" title="Classifiche tra università e paesi: i casi che risolvi fanno salire la tua sede"><span aria-hidden="true">🏆</span><span class="et">Classifiche</span></a>
     <a href="#/progressi" data-nav="progressi" title="Punti e livello, statistiche, confronto con i colleghi, logbook"><span aria-hidden="true">📈</span><span class="et">I miei progressi</span></a>
   </nav>
   <span class="sub" id="titolo-caso"></span>
@@ -308,7 +309,7 @@
       <div><i class="hv-ico"><svg class="hv-ico-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.8.4 5 2.7 5 5.8"/></svg></i><b>Docenti a tua scelta</b><span>Scegli chi segue la tua formazione, o diventa docente e assegna casi.</span></div>
       <div><i class="hv-ico"><svg class="hv-ico-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/><circle cx="12" cy="16" r="1.4"/></svg></i><b>Solo open source</b><span>Software e modelli di IA open source; le proposte dell'IA si verificano con la propria lettura. <a href="licenze.html">Licenze e crediti</a></span></div>
       <div><i class="hv-ico"><svg class="hv-ico-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></i><b>Per tutti</b><span>Studenti, specializzandi, radiologi, medici di ogni specialità, tecnici di radiologia.</span></div>
-      <div><i class="hv-ico"><svg class="hv-ico-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></i><b>Curriculum europeo ESR</b><span>Ogni caso è collegato ai capitoli del European Training Curriculum for Radiology dell'ESR (aggiornamento 2025). <a href="#/programma">Programma</a> · <a href="https://www.myesr.org/app/uploads/2025/02/ESR_2025_European_Training_Curriculum_Level_I_II.pdf" target="_blank" rel="noopener">Curriculum ESR (PDF) ↗</a></span></div>
+      <div><i class="hv-ico"><svg class="hv-ico-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></i><b>Curriculum europeo ESR</b><span>Ogni caso è collegato ai capitoli del European Training Curriculum for Radiology dell'ESR (aggiornamento 2025). Mappatura di Quiz Radiologia, non approvata né riconosciuta dall'ESR: serve solo a prepararsi. <a href="#/programma">Programma</a> · <a href="https://www.myesr.org/app/uploads/2025/02/ESR_2025_European_Training_Curriculum_Level_I_II.pdf" target="_blank" rel="noopener">Curriculum ESR (PDF) ↗</a></span></div>
       </div>
     </section>
     <div class="hv-blocco hv-duo">
@@ -795,6 +796,7 @@
             <button id="btn-costole" class="ico" aria-label="Costole srotolate" title="Costole srotolate (TC del torace): tutte le costole in un'immagine per cercare le fratture; un clic porta al punto nell'assiale"><b style="font-size:11px;line-height:18px">Cs</b></button>
             <button id="btn-perfusione" class="ico" aria-label="Perfusione TC" title="Perfusione TC dell'encefalo: mappe CBF, CBV, MTT e Tmax, core e penombra con i volumi. Cosa serve all'esame: stesso numero di immagini per ogni posizione (almeno 8 tempi) e l'ora di acquisizione; per la rete neurale, circa 89 immagini in 45 s (apri prima la serie della perfusione)"><b style="font-size:11px;line-height:18px">Pf</b></button>
             <button id="btn-eta-ossea" class="ico" aria-label="Età ossea" title="Età ossea: atlante di confronto con radiografie del polso di bambini e ragazzi, per sesso ed età"><b style="font-size:11px;line-height:18px">EO</b></button>
+            <button id="btn-fratture" class="ico" aria-label="Fratture con IA" title="Fratture in radiografia con IA: la rete segnala con un riquadro le zone che somigliano a una frattura (polso, arti, anca, spalla). Gira nel browser; sulla piattaforma dopo la risposta"><b style="font-size:11px;line-height:18px">Fr</b></button>
             <button id="btn-adc" class="ico" aria-label="Mappa ADC" hidden title="Mappa ADC calcolata dalle DWI con valori b diversi (b0, b800…): apri la serie di diffusione e premi; un secondo clic torna alla DWI. La ROI dà l'ADC in ×10⁻⁶ mm²/s (1000 = 1,0 × 10⁻³ mm²/s)"><b style="font-size:10px;letter-spacing:-.02em">ADC</b></button>
             <button data-tool="anatomia" class="ico" aria-label="Che struttura è" title="Che struttura è? Clicca un punto: nome e contorno della struttura dalla segmentazione IA (TC)"><b style="font-size:13px;line-height:18px">?</b></button>
           </div>
@@ -1021,6 +1023,7 @@
     <div class="fonte-img fonte-alto small" id="q-fonte" hidden></div>
     <div id="q-revisione" class="q-revisione" hidden></div>
     <div class="q-modo" role="group" aria-label="Modo di risposta"><button type="button" id="q-modo-scelte" class="on" title="Rispondi scegliendo tra le opzioni, distretto per distretto">☑ Risposte a scelta</button><button type="button" id="q-modo-referto" title="Scrivi il referto come in reparto, senza vedere le opzioni: dopo la conferma il confronto con il referto atteso">✍ Solo referto</button></div>
+    <p class="q-rapida-riga"><button type="button" id="q-rapida" class="ghost piccolo" hidden>⚙ Modalità completa</button></p>
     <div id="q-livello" class="q-livello small" hidden></div>
     <h3 id="q-domanda"></h3>
     <p id="q-scale" class="q-scale" hidden></p>
@@ -1151,19 +1154,30 @@
   </div>
   <h1>Il mio profilo</h1>
   <form id="form-profilo" class="profilo-form">
-    <label class="campo">Nome e cognome <input id="pr-nome" required maxlength="80"></label>
-    <label class="campo">Email <input id="pr-email" type="email" maxlength="254"></label>
-    <label class="campo">Chi sei
+    <fieldset class="pr-gruppo"><legend>Chi sei</legend>
+    <label class="campo">Nome e cognome <input id="pr-nome" required maxlength="80" autocomplete="name"></label>
+    <label class="campo">Email <input id="pr-email" type="email" maxlength="254" autocomplete="email"></label>
+    <label class="campo">Profilo
       <select id="pr-categoria">
         <option value="specializzando">Medico specializzando</option><option value="radiologo">Radiologo</option>
         <option value="medico">Medico di altra specialità</option><option value="studente">Studente di medicina</option>
         <option value="tsrm">Tecnico di radiologia (TSRM)</option><option value="infermiere">Infermiere</option><option value="altro">Altro</option>
       </select></label>
-    <label class="campo">Sede <input id="pr-sede" maxlength="120" placeholder="Scuola di specializzazione, ospedale o università"></label>
+    <label class="campo">Sede di lavoro o di studio <input id="pr-sede" maxlength="120" placeholder="Scuola di specializzazione, ospedale o università"></label>
     <label class="campo" id="pr-anno-campo">Anno di corso <select id="pr-anno"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+    </fieldset>
+    <fieldset class="pr-gruppo" id="pr-sez-classifiche"><legend>🏆 Classifiche tra università e paesi</legend>
+    <p class="muted small">Facoltativo: i casi che risolvi fanno salire la tua università e il tuo paese nelle <a href="#/classifiche">classifiche</a>. Si vedono solo i numeri del gruppo, mai il tuo nome.</p>
+    <div class="pr-riga2"><label class="campo">Paese <select id="pr-paese"><option value="">—</option></select></label>
+    <label class="campo">Università <input id="pr-ateneo" list="pr-atenei" maxlength="100" placeholder="Scrivi o scegli la tua università"></label></div>
+    <datalist id="pr-atenei"></datalist>
+    <label class="check"><input type="checkbox" id="pr-classifiche"> I miei casi contano per il mio paese e la mia università nelle classifiche</label>
+    </fieldset>
+    <fieldset class="pr-gruppo"><legend>Email dalla piattaforma</legend>
     <label class="check"><input type="checkbox" id="pr-avvisi"> Ricevi per email gli avvisi dei compiti assegnati e i promemoria delle scadenze</label>
     <label class="check"><input type="checkbox" id="pr-settimana"> Ricevi per email il caso della settimana (una email a settimana)</label>
     <label class="check"><input type="checkbox" id="pr-richiamo"> Promemoria per email se non passi da 3 giorni, con un caso nuovo da fare (uno per ogni assenza)</label>
+    </fieldset>
     <button class="primary" type="submit">Salva</button> <span id="pr-msg" class="muted small"></span>
   </form>
 
@@ -1456,6 +1470,7 @@
 </main>
 <main id="vista-sfida" class="account sfida-pagina" hidden><div id="sfida-corpo"></div></main>
 <main id="vista-congresso" class="account" hidden><div id="congresso-corpo"></div></main>
+<main id="vista-classifiche" class="account sfida-pagina" hidden><div id="classifiche-corpo"></div></main>
 <main id="vista-vetrini" class="account" hidden>
   <section class="acc-hero"><span class="acc-hero-ico" aria-hidden="true">🔬</span><div class="acc-hero-testo"><h1>Vetrini digitali</h1>
     <p>Casi di anatomia patologica: sfoglia il vetrino a piccolo e a forte ingrandimento, poi scegli i reperti e la diagnosi istologica. <span id="vetrini-numeri"></span></p></div></section>

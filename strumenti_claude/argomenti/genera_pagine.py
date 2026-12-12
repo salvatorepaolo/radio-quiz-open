@@ -28,7 +28,7 @@ h2{position:relative}h2::before{content:"";display:block;width:30px;height:3px;b
 def pagina(slug, titolo, descr, h1, corpo, oggi="2026-11-26", altre=()):
     url = f"https://radio-quiz.it/argomenti/{slug}.html"
     ld = {"@context":"https://schema.org","@type":"LearningResource","name":h1,"description":descr,"url":url,
-          "inLanguage":"it","learningResourceType":"Scheda di ripasso","educationalLevel":"Medici specializzandi e studenti di medicina",
+          "inLanguage":"it","learningResourceType":"Scheda di ripasso","educationalLevel":"Medici specializzandi, studenti di medicina, medici di altre specialità e tecnici di radiologia",
           "audience":{"@type":"EducationalAudience","educationalRole":"student"},"isAccessibleForFree":True,"dateModified":oggi,
           "license":"https://creativecommons.org/licenses/by-sa/4.0/","publisher":{"@type":"Organization","name":"Quiz Radiologia","url":"https://radio-quiz.it/","logo":"https://radio-quiz.it/client/icona-512.png"}}
     altre_html = " · ".join(f'<a href="{s}.html">{html.escape(t)}</a>' for s, t in altre)
@@ -813,7 +813,7 @@ for slug, p in PAG.items():
 
 # indice
 voci = "".join(f'<li><a href="{s}.html"><b>{html.escape(PAG[s]["h1"])}</b></a><br><span class="muto">{html.escape(PAG[s]["descr"])}</span></li>' for s,_ in ORDINE)
-corpo_i = f"""<p class="sommario">Schede di ripasso per specializzandi e studenti, ognuna collegata a un percorso di casi reali da risolvere nel visualizzatore DICOM di <a href="/">radio-quiz.it</a>.</p>
+corpo_i = f"""<p class="sommario">Schede di ripasso per specializzandi, studenti di medicina, medici di altre specialità e tecnici di radiologia (TSRM), ognuna collegata a un percorso di casi reali da risolvere nel visualizzatore DICOM di <a href="/">radio-quiz.it</a>.</p>
 <ul>{voci}</ul>
 <div class="prova"><b>Allenati sui casi.</b> Oltre 170 casi di TC, RM, radiografia, ecografia, mammografia e vetrini digitali, con domande a scelta multipla e discussione. Gratuito e open source.<br><a class="btn" href="/">Vai a radio-quiz.it</a></div>"""
 ix = pagina("index", "Argomenti di radiologia: schede di ripasso — Quiz Radiologia", "Schede di ripasso di radiologia per specializzandi: BI-RADS, stadiazione FIGO della cervice in RM, embolia polmonare e dissezione aortica in angio-TC, fratture del polso nel bambino e del femore prossimale, massa cerebrale in RM, TC dell'encefalo in urgenza, nodulo polmonare, RX del torace, PI-RADS, RM lombare. Ciascuna con casi reali da risolvere.", "Argomenti di radiologia: schede di ripasso", corpo_i)

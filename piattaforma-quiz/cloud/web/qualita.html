@@ -39,11 +39,26 @@
     .tab tr { display: block; border-bottom: 1px solid var(--bord); padding: 8px 0; }
     .tab td { display: block; border: 0; padding: 2px 0; }
   }
+
+/* 11/12: fascia «negativoscopio» come /casi-clinici/ e /argomenti/ */
+.eroe{background:radial-gradient(700px 360px at 85% 15%,rgba(56,189,248,.22),transparent 60%),radial-gradient(500px 300px at 0% 100%,rgba(122,92,255,.18),transparent 60%),linear-gradient(135deg,#05080f,#0c1628);color:#e8eef6;border-bottom:1px solid #1d2a3d}
+.eroe-in{max-width:900px;margin:0 auto;padding:22px 16px 34px}
+.eroe nav.briciole{font-size:.9rem;color:#9fb0c4;margin-bottom:18px}.eroe nav.briciole a{color:#7dd3fc}
+.eroe .eroe-kicker{margin:0 0 8px;color:#7dd3fc;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.eroe header{margin:0;display:flex;align-items:center;gap:12px}.eroe header img{width:48px;height:48px;filter:drop-shadow(0 6px 18px rgba(56,189,248,.35))}
+.eroe h1{color:#fff;font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:-.025em;line-height:1.12;margin:0}
+main{padding-top:26px}
+h2::before{content:"";display:block;width:30px;height:3px;border-radius:3px;background:#38bdf8;margin-bottom:8px}
+main a,.breve li{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+<div class="eroe"><div class="eroe-in">
+<nav class="briciole"><a href="/">Quiz Radiologia</a> › Qualità e sicurezza del software</nav>
+<p class="eroe-kicker">Trasparenza · privacy · sicurezza</p>
+<header><img src="logo.svg" alt=""><h1>Qualità e sicurezza del software</h1></header>
+</div></div>
 <main>
-  <header><img src="logo.svg" alt=""><h1>Qualità e sicurezza del software</h1></header>
   <p><b>radio-quiz.it</b> · <a href="./">← Torna a Quiz Radiologia</a> · <a href="qualita.en.html" hreflang="en" lang="en">English</a></p>
 
   <p>Questa pagina spiega come proteggiamo i dati, come verifichiamo che i casi e la loro correzione siano giusti e come controlliamo il software prima di ogni pubblicazione. I controlli descritti sono automatici e si ripetono a ogni modifica: non sono promesse, ma prove che il software deve superare per andare online.</p>
@@ -74,7 +89,7 @@
   <h2 id="privacy">1. Privacy fin dalla progettazione</h2>
   <h3>Le immagini dei casi</h3>
   <ul>
-    <li><b>Anonimizzazione a lista bianca.</b> Dei file DICOM si tengono solo i campi tecnici che servono a vedere e misurare l'immagine. Tutto il resto viene tolto: nome, codici, indirizzo, medici, struttura, campi privati dei costruttori. Le date sono ridotte a mese e anno e gli identificativi (UID) vengono rigenerati.</li>
+    <li><b>Anonimizzazione a lista bianca.</b> Dei file DICOM si tengono solo i campi tecnici che servono a vedere e misurare l'immagine. Tutto il resto viene tolto: nome, codici, indirizzo, medici, struttura, campi privati dei costruttori. Restano la data e l'ora dell'esame (servono a confrontare i precedenti); la data di nascita è ridotta al 1° gennaio dell'anno e gli identificativi (UID) vengono rigenerati.</li>
     <li><b>Testo impresso nell'immagine.</b> Un controllo con riconoscimento del testo (OCR) cerca nomi e date scritti nei pixel. Le zone trovate vengono coperte nei pixel stessi, prima che il file esca dal computer.</li>
     <li><b>Ecografie.</b> Si tiene solo l'interno delle regioni d'immagine dichiarate dall'ecografo; tutto il resto, dove l'apparecchio scrive nome, struttura e data, viene annerito.</li>
     <li><b>Esclusioni prudenti.</b> Non si pubblicano le immagini che non si possono anonimizzare con certezza: schermate di riepilogo, referti strutturati, immagini «secondary capture» e «for processing». I referti originali non vengono mai caricati.</li>

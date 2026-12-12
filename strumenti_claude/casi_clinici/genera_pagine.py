@@ -91,7 +91,7 @@ def pagina_caso(d, tutti):
     descr = breve(f"Caso clinico di radiologia ({met}, {d['distretto'].lower()}): {d['domanda']} Immagini DICOM reali e anonime nel visualizzatore, correzione e discussione. Gratuito.")
     titolo_pag = f"{tit} · caso {num} — Quiz Radiologia"
     ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": tit, "description": descr, "url": url,
-           "inLanguage": "it", "learningResourceType": "Caso clinico", "educationalLevel": "Medici specializzandi e studenti di medicina",
+           "inLanguage": "it", "learningResourceType": "Caso clinico", "educationalLevel": "Medici specializzandi, studenti di medicina, medici di altre specialità e tecnici di radiologia",
            "teaches": f"Lettura di {met} – {d['distretto']}", "audience": {"@type": "EducationalAudience", "educationalRole": "student"},
            "isAccessibleForFree": True, "dateModified": data_caso(d), "license": "https://creativecommons.org/licenses/by-sa/4.0/",
            "publisher": {"@type": "Organization", "name": "Quiz Radiologia", "url": SITO + "/", "logo": SITO + "/client/icona-512.png"},
@@ -149,7 +149,7 @@ def pagina_indice(casi):
 <header><img src="/logo.svg" alt=""><h1>Casi clinici di radiologia</h1></header>
 </div></div>
 <main>
-<p class="sommario">{len(casi)} casi reali e anonimi da archivi pubblici, da leggere nel visualizzatore DICOM di <a href="/">radio-quiz.it</a> come in refertazione: anamnesi, immagini, domanda a scelta multipla o referto libero, poi correzione e discussione. Per specializzandi in radiodiagnostica e studenti di medicina.</p>
+<p class="sommario">{len(casi)} casi reali e anonimi da archivi pubblici, da leggere nel visualizzatore DICOM di <a href="/">radio-quiz.it</a> come in refertazione: anamnesi, immagini, domanda a scelta multipla o referto libero, poi correzione e discussione. Per specializzandi in radiodiagnostica, studenti di medicina, medici di altre specialità e tecnici di radiologia (TSRM).</p>
 <p>{indice_met}</p>
 <div class="prova"><b>Non sai da dove partire?</b> Prova il caso del giorno senza iscriverti.<br><a class="btn" href="/?da=casi-clinici#/prova">Caso del giorno</a></div>
 {sez}"""

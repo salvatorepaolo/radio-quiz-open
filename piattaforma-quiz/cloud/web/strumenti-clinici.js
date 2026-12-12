@@ -518,12 +518,82 @@ function pannelloEta() {
 }
 
 // =====================================================================================================================
+// FRATTURE IN RADIOGRAFIA (12/12/2026): rete neurale addestrata da radio-quiz su GRAZPEDWRI-DX e FracAtlas (fratture-ia.js).
+// Sulla piattaforma gli studenti la vedono solo dopo la risposta (come gli altri reperti dell'IA); nel client sempre.
+const FR = { ris: new WeakMap(), dubbie: false, nascoste: false, info: null };
+const MOD_RX = ['CR', 'DX', 'RX', 'RG', 'DR', 'PX', 'OT', 'RF', 'XA', ''];
+const frConsentite = () => A.CLIENT || (!A.bloccoEsame() && A.repertiIAConsentiti());
+const pct = (x) => (x == null ? '—' : `${Math.round(x * 100)}%`);
+export async function apriFratture() {
+  CL.aperto = 'fratture';
+  const T = '🦴 Fratture in radiografia (IA)';
+  if (!frConsentite()) { pannello(T, '<p class="small">Disponibile dopo la risposta: prima prova a cercarle da solo.</p>'); return; }
+  let M = null;
+  try { M = await import('./fratture-ia.js'); FR.info = await M.infoModello(); }
+  catch { pannello(T, '<p class="small">Il modello non è installato su questo server.</p>'); return; }
+  const I = FR.info, t = I.test || {}, sf = t.sensibilita_per_fp || {}, pa = t.per_immagine_soglia_alta || {};
+  const metodo = `rete neurale di rilevamento (CenterNet su EfficientNet-B0) addestrata da radio-quiz su ${I.immagini_addestramento} radiografie di GRAZPEDWRI-DX (polso pediatrico) e FracAtlas (arti, anca e spalla di adulti), CC BY 4.0`;
+  const risultati = t.immagini ? `<p class="small">Su ${t.immagini} radiografie di verifica mai viste in addestramento trova il ${pct(sf['0.25'])} delle fratture con un riquadro falso ogni 4 immagini e il ${pct(sf['1'])} con un riquadro falso per immagine (zone dubbie comprese).</p>
+    <p class="small">Per immagine (c'è almeno una frattura?): sensibilità ${pct(pa.sensibilita)}, specificità ${pct(pa.specificita)}.</p>` : '';
+  pannello(T, `<p class="small">Cerca nella radiografia del riquadro attivo le zone che somigliano a una frattura. Il calcolo si fa nel browser: l'immagine non esce dal computer.</p>
+    <div class="riga"><button id="clin-fr-cerca" class="piccolo">🤖 Cerca le fratture</button>
+      <label class="small"><input type="checkbox" id="clin-fr-dubbie" ${FR.dubbie ? 'checked' : ''}> anche le zone dubbie</label>
+      <label class="small"><input type="checkbox" id="clin-fr-nascondi" ${FR.nascoste ? 'checked' : ''}> nascondi i riquadri</label></div>
+    <div id="clin-fr-ris" class="small"></div>
+    <div class="clin-metodo small"><p class="small">Metodo: ${A.esc(metodo)}.</p>${risultati}
+      <p class="small"><b>Non è stata provata su rachide, torace, cranio e bacino di bambini piccoli: lì il risultato non è affidabile.</b></p>
+      <p class="small">Strumento didattico: indica zone da guardare, non fa diagnosi; una frattura non segnalata non è esclusa.</p></div>
+    <details class="small"><summary>Bibliografia</summary><ol>${M.BIBLIO_FR.map(([x, d]) => `<li>${A.esc(x)} <a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${d}</a></li>`).join('')}</ol></details>`);
+  A.$('#clin-fr-cerca').addEventListener('click', () => cercaFr(M, metodo));
+  A.$('#clin-fr-dubbie').addEventListener('change', (e) => { FR.dubbie = e.target.checked; const r = FR.ris.get(A.P()?.img); if (r) mostraFr(r, metodo); A.disegna(); });
+  A.$('#clin-fr-nascondi').addEventListener('change', (e) => { FR.nascoste = e.target.checked; A.disegna(); });
+  const r = FR.ris.get(A.P()?.img); if (r) mostraFr(r, metodo);
+}
+async function cercaFr(M, metodo) {
+  const el = A.$('#clin-fr-ris'), p = A.P(), img = p?.img;
+  if (A.MPR.attivo || !img?.pix) { el.textContent = 'Apri una radiografia nel riquadro attivo (vista 2D).'; return; }
+  const mod = String(img.modalita || '').toUpperCase();
+  if (!MOD_RX.includes(mod)) { el.textContent = `Funziona sulle radiografie: questa immagine è ${mod}.`; return; }
+  MI.smarca(el); el.textContent = 'Ricerca in corso nel browser (l\'immagine non esce dal computer)…';
+  try {
+    const t0 = performance.now(), b = await M.cercaFratture(img);
+    const r = { b, s: (performance.now() - t0) / 1000 }; FR.ris.set(img, r); mostraFr(r, metodo); A.disegna();
+  } catch (e) { console.error(e); el.textContent = 'Ricerca non disponibile: ' + e.message; }
+}
+function mostraFr(r, metodo) {
+  const el = A.$('#clin-fr-ris'); if (!el) return;
+  const I = FR.info, nf = r.b.filter((x) => x.p >= I.soglia_alta).length, nd = r.b.filter((x) => x.p < I.soglia_alta && x.p >= I.soglia_bassa).length;
+  const t = nf || nd
+    ? `Analisi automatica con IA: ${nf ? `${nf} ${nf === 1 ? 'zona sospetta' : 'zone sospette'} per frattura` : 'nessuna zona molto sospetta'}${nd ? `, ${nd} ${nd === 1 ? 'zona dubbia' : 'zone dubbie'}` : ''} (riquadri sull'immagine), da verificare sull'immagine. Metodo: ${metodo}.`
+    : `Analisi automatica con IA: nessuna zona sospetta per frattura trovata; non esclude una frattura. Metodo: ${metodo}.`;
+  const righe = [nf === 1 ? 'Una zona sospetta (riquadro arancione).' : `Zone sospette (riquadro arancione): ${nf}.`];
+  if (nd) righe.push(FR.dubbie ? `Zone dubbie (tratteggio giallo): ${nd}.` : `Zone dubbie: ${nd} (spunta «anche le zone dubbie» per vederle).`);
+  righe.push(`Tempo: ${A.virgola(r.s, 1)} s.`);
+  el.innerHTML = `${righe.map((x) => `<p>${A.esc(x)}</p>`).join('')}<p>${A.esc(t)}</p><button id="clin-fr-ref" class="piccolo">Copia nel referto</button>`;
+  MI.marca(el, 'Fratture radio-quiz (CenterNet)', 'rilevamento');
+  A.$('#clin-fr-ref').addEventListener('click', () => { A.inserisciNelReferto(MI.testoIA(t, 'Fratture radio-quiz (CenterNet)')); A.avvisoBreve('Risultato copiato nel referto'); });
+}
+function disegnaFratture(k, g, img) {
+  const r = FR.ris.get(img); if (!r || FR.nascoste || !FR.info) return;
+  const c = A.ctx, I = FR.info;
+  for (const b of r.b) {
+    const forte = b.p >= I.soglia_alta; if (!forte && (!FR.dubbie || b.p < I.soglia_bassa)) continue;
+    const q = [[b.x1, b.y1], [b.x2, b.y1], [b.x2, b.y2], [b.x1, b.y2]].map(([x, y]) => A.aSchermo(g, { x: x - 0.5, y: y - 0.5 }));
+    c.save(); c.strokeStyle = forte ? '#ff8a00' : '#ffd34d'; c.lineWidth = 2; c.setLineDash(forte ? [] : [6, 4]);
+    c.beginPath(); q.forEach((v, i) => (i ? c.lineTo(v.x, v.y) : c.moveTo(v.x, v.y))); c.closePath(); c.stroke(); c.restore();
+    const top = q.reduce((a, v) => (v.y < a.y ? v : a)); c.save(); c.font = '12px system-ui, sans-serif';
+    A.testoContorno(`IA ${A.virgola(b.p, 2)}`, Math.min(...q.map((v) => v.x)), top.y - 5, forte ? '#ff8a00' : '#ffd34d'); c.restore();
+  }
+}
+
+// =====================================================================================================================
 // disegno sopra le immagini (chiamato da app.js per ogni riquadro)
 export function disegnaClinici(k, g) {
   const img = A.P(k)?.img; if (!img) return;
   if (img.mappaPerf) disegnaPerfusione(k, g, img);
   if (img.costole) { A.ctx.save(); A.ctx.font = '12px system-ui, sans-serif'; A.testoContorno(`Costole srotolate · MIP ${img.spessore} mm · clic: vai al punto`, g.R.x + 8, g.R.y + 64, '#9fd3ff'); A.ctx.restore(); }
   disegnaAnca(k, g);
+  disegnaFratture(k, g, img);
 }
 export function chiudiClinici() { const b = box(); if (b) b.hidden = true; CL.aperto = null; }
 export function apertoClinici() { return CL.aperto; }

@@ -57,6 +57,8 @@ try {
   await p.click('#btn-conferma'); await p.waitForTimeout(500);
   ok('16 senza scegliere la comunicazione dell\'esito la prima conferma avvisa: riquadro visibile ed evidenziato', await p.evaluate(() => { const b = document.getElementById('q-com-blocco'); return !b.hidden && b.classList.contains('manca') && !document.querySelector('#q-esito .punteggio'); }));
   // secondo «Conferma» senza scegliere: si conferma con il solo referto
+  // 11/12: il primo caso guidato (167) chiede anche di indicare il reperto sull'immagine: si indica al centro
+  if (await p.isVisible('#q-loc')) { await p.click('#btn-punta'); await p.waitForTimeout(800); const bx = await p.locator('#canvas').boundingBox(); await p.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await p.waitForTimeout(500); }
   await p.click('#btn-conferma'); await p.waitForSelector('#q-esito .punteggio', { timeout: 15000 });
   ok('18 il secondo «Conferma» senza scelta conferma lo stesso', true);
   const e = await p.evaluate(() => ({ q: document.getElementById('q-titolo').textContent, caso: window.__dbg.V.caso.titolo, come: document.querySelector('#q-esito .come-punteggio')?.textContent || '', perf: /esatta/i.test(document.querySelector('#q-esito .punteggio').textContent) }));

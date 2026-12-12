@@ -25,10 +25,13 @@ async function routerClient(tipo) {
     document.body.classList.add('client-caso');
     A.$('#grp-client').hidden = false;
     await A.apriCaso('locale', A.CL.studio);
+    // 11/12: annotazioni e immagini chiave salvate subito, senza aspettare la disposizione automatica (con più esami
+    // il confronto può durare secondi); una sessione aperta da file viene dopo e prevale
+    A.ritrovaAnnotazioni(); A.caricaIC();
     if (!A.CL.finestra) { A.autoNeuro(); await A.disposizioneClient(); setTimeout(A.noduliClientAuto, 1500); }   // 29/11: prima il raddrizzamento dell'encefalo, poi la disposizione automatica (il confronto lo aspetta)
     if (A.CL.sessioneDaAprire && !A.CL.finestra) { const s = A.CL.sessioneDaAprire; A.CL.sessioneDaAprire = null; await A.apriSessioneFile(s); }
+    if (!A.CL.studio) return;   // 11/12: esame chiuso (✕ Chiudi) mentre si apriva: niente da completare
     A.$('#titolo-caso').textContent = A.CL.studio.caso.titolo + (A.CL.finestra ? ` · finestra ${A.CL.finestra}` : '');
-    A.ritrovaAnnotazioni(); A.caricaIC();
     if (A.CL.finestra && A.V.serie.length > 1) {      // le finestre aggiunte propongono un'altra serie
       const si = Math.min(A.V.serie.length - 1, A.CL.finestra - 1); if (si !== A.V.sIdx) await A.selezionaSerie(si, 0);
     }
@@ -308,7 +311,7 @@ async function initArchivio() {
   const r = A.$('#cl-imp-recenti'), c = A.$('#cl-imp-cartella'), box = A.$('#cl-cartella-box');
   r.checked = recentiAttivi(); c.checked = cartellaAttiva(); box.hidden = !c.checked; A.$('#cl-cartella-no').hidden = !!window.showDirectoryPicker;
   if (!window.showDirectoryPicker) c.disabled = true;
-  r.onchange = async () => { try { localStorage.setItem('rq-cl-recenti', r.checked ? '1' : '0'); } catch {} if (!r.checked) { await dbCl('archivio', 'svuota').catch(() => {}); await dbCl('intestazioni', 'svuota').catch(() => {}); } mostraArchivio(); };
+  r.onchange = async () => { try { localStorage.setItem('rq-cl-recenti', r.checked ? '1' : '0'); } catch {} if (!r.checked) await Promise.all([dbCl('archivio', 'svuota').catch(() => {}), dbCl('intestazioni', 'svuota').catch(() => {})]); mostraArchivio(); };
   c.onchange = async () => {
     try { localStorage.setItem('rq-cl-cartella', c.checked ? '1' : '0'); } catch {}
     box.hidden = !c.checked;
@@ -318,7 +321,8 @@ async function initArchivio() {
   A.$('#cl-cartella-scegli').onclick = async () => { try { const h = await showDirectoryPicker({ id: 'rq-cartella', mode: 'read' }); await dbCl('cartella', 'put', 'predefinita', h); await leggiCartella(); } catch (e) { if (e?.name !== 'AbortError') A.$('#cl-cartella-stato').textContent = 'Cartella non scelta: ' + e.message; } };
   A.$('#cl-cartella-leggi').onclick = () => leggiCartella().catch((e) => { A.$('#cl-cartella-stato').textContent = 'Lettura non riuscita: ' + e.message; });
   A.$('#cl-rec-cerca').oninput = () => mostraArchivio();
-  A.$('#cl-rec-svuota').onclick = async () => { await dbCl('archivio', 'svuota').catch(() => {}); await dbCl('intestazioni', 'svuota').catch(() => {}); mostraArchivio(); };
+  A.$('#cl-rec-svuota').onclick = async () => {   // 11/12: insieme, così una scrittura lenta dell'archivio non ritarda il resto
+    await Promise.all([dbCl('archivio', 'svuota').catch(() => {}), dbCl('intestazioni', 'svuota').catch(() => {})]); mostraArchivio(); };
   if (c.checked) { const i = await dbCl('indice', 'get', 'studi').catch(() => null); A.$('#cl-cartella-stato').textContent = i ? `${i.studi.length} studi in «${i.cartella}» · aggiornato il ${new Date(i.quando).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}` : 'Scegli la cartella.'; }
   mostraArchivio();
 }

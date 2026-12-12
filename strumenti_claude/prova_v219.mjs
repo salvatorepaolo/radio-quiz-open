@@ -33,7 +33,7 @@ print(d.SOPClassUID, d.Modality, d.ContentTemplateSequence[0].TemplateIdentifier
   const att = (40 * dati.sp).toFixed(1);
   ok('2 SR letto da pydicom: Comprehensive SR, TID 1500, 4 gruppi, valori e immagini di origine', py.startsWith('1.2.840.10008.5.1.4.1.1.88.33 SR 1500 4') && py.includes(`('Length', ${att}, 'mm')`) && /Long Axis/.test(py) && /Short Axis/.test(py) && /'Mean'/.test(py) && /hnsf/.test(py), py.slice(0, 300));
   let val = '';
-  try { val = execSync('/private/tmp/cvenv/bin/validate_iods /tmp/prova_sr.dcm --standard-path /Users/salvatorepaolobuemi/dicom-validator --edition 2026d 2>&1 || true').toString(); }
+  try { val = execSync(`${process.env.HOME}/.radioquiz-ia/venv-dicom/bin/validate_iods /tmp/prova_sr.dcm --standard-path ${process.env.HOME}/dicom-validator --edition 2026d 2>&1 || true`).toString(); }
   catch (e) { val = String(e.stdout || e.message); }
   console.log(val.split('\n').slice(0, 25).join('\n'));
   ok('3 dicom-validator: nessun errore nel modulo', !/error|Error|missing|not allowed|invalid/i.test(val.replace(/no errors/i, '')), val.slice(0, 400));

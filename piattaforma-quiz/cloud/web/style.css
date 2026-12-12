@@ -3285,6 +3285,8 @@ button.ghost{background:transparent}
 button.ghost:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
 button.primary,a.btn.primario{background:var(--acc);border-color:color-mix(in srgb,var(--acc) 80%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.15)}
 :root[data-tema="chiaro"] button.primary,:root[data-tema="chiaro"] a.btn.primario,:root[data-tema="chiaro"] button.on{color:#fff}
+/* 11/12: sull'azzurro elettrico della fascia scura il testo resta scuro (bianco: contrasto 2,1) */
+:root[data-tema="chiaro"] .home-hero .home-cta button.primary{color:#04111f}
 button.primary:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 88%,#000)}
 input,select,textarea{border-radius:var(--raggio-piccolo);background:var(--pan)}
 input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
@@ -3389,3 +3391,50 @@ body:not(.azienda) .acc-presenta{flex:1 1 520px;max-width:640px}
 @media (max-width:1000px){.hv-blocco-caso{grid-template-columns:1fr;gap:18px}.hv-banda .hv-galleria{grid-template-columns:repeat(3,minmax(0,1fr))}.hv-resto .hv-griglia{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-duo{grid-template-columns:1fr}}
 @media (max-width:560px){.hv-resto{gap:44px;margin-top:8px}.hv-banda{padding:26px 18px 32px;margin:0 -4px}.hv-banda .hv-galleria{grid-template-columns:repeat(2,minmax(0,1fr))}.hv-resto .hv-griglia,.hv-duo .hv-client-punti{grid-template-columns:1fr}}
 @media (max-width:560px){.home-v .hv-client-riga{flex-wrap:wrap}.home-v .hv-client-riga>span:nth-child(2){flex:1 1 0;min-width:0}.home-v .hv-client-cta{flex-basis:100%;margin-left:42px}.hv-banda .hv-tessera{aspect-ratio:1}}
+
+/* 11/12/2026: condivisione dell'attestato su LinkedIn */
+.btn.li, button.btn.li { background: #0a66c2; color: #fff; border-color: #0a66c2; }
+.btn.li:hover { background: #004182; color: #fff; }
+.dlg-att { max-width: 560px; width: calc(100% - 32px); border: 1px solid var(--bordo, #d9e0ea); border-radius: 12px; padding: 20px 22px; }
+.dlg-att h3 { margin-top: 0; }
+.dlg-att .campo { display: block; margin: 12px 0 8px; }
+.dlg-att .campo input { display: block; width: 100%; margin-top: 4px; }
+.dlg-att .att-frase { font-weight: 600; color: var(--ok, #1e6b34); }
+.dlg-att .riga { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dlg-att .stato:empty { display: none; }
+
+/* 11/12/2026: classifiche per paese e università */
+.sede-form .riga { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.sede-form .campo { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; }
+.sede-form select, .sede-form input[data-sd="ateneo"] { width: 100%; }
+.sede-invito { margin: 18px 0; padding: 14px 16px; border: 1px solid var(--bordo, #d9e0ea); border-left: 4px solid #f5b300; border-radius: 10px; background: var(--sfondo-2, #fffaf0); }
+.sede-invito h3 { margin-top: 0; }
+.tab-classifica { width: 100%; border-collapse: collapse; }
+.tab-classifica th, .tab-classifica td { padding: 6px 8px; border-bottom: 1px solid var(--bordo, #e5e9f0); text-align: left; }
+.tab-classifica .n { text-align: right; white-space: nowrap; }
+.tab-classifica tr.io td { background: rgba(47, 125, 225, .10); font-weight: 600; }
+button.link { background: none; border: 0; padding: 0; color: var(--link, #2f7de1); text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* 11/12/2026: pagina «Il mio profilo» a gruppi; menu principale scorrevole sul telefono (non esce più dallo schermo) */
+.profilo-form { max-width: 720px; gap: 14px; }
+.profilo-form .pr-gruppo { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.profilo-form .pr-gruppo legend { font-weight: 700; padding: 0 6px; }
+.profilo-form .pr-gruppo > p { margin: 0; }
+.profilo-form .pr-riga2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; }
+@media (max-width: 600px) { .profilo-form .pr-riga2 { grid-template-columns: minmax(0, 1fr); } }
+.profilo-form .pr-gruppo[hidden] { display: none; }
+#vista-profilo .profilo-sez { max-width: 720px; border: 1px solid var(--bord); border-radius: 14px; background: var(--pan); padding: 12px 16px; margin-top: 16px; }
+#vista-profilo .profilo-sez h2 { margin-top: 2px; }
+#vista-profilo .profilo-sez #pr-docenti-cerca { width: 100%; max-width: none; }
+@media (max-width: 700px) { header.top .nav-principale { overflow-x: auto; min-width: 0; max-width: 100%; scrollbar-width: none; } header.top .nav-principale::-webkit-scrollbar { display: none; } }
+
+/* 12/12/2026 modalità rapida e correzione semplice */
+.q-rapida-riga{margin:4px 0 0;text-align:right}
+aside.quiz.rapida #q-piu-conf{display:none}
+aside.quiz.esito-chiuso #q-form,aside.quiz.esito-chiuso #q-passi,aside.quiz.esito-chiuso #q-piu,aside.quiz.esito-chiuso #q-piu-conf,aside.quiz.esito-chiuso #q-nav{display:none}
+.esito-riga .er-titolo{margin:0;font-weight:800;font-size:1.12rem}
+.esito-riga .er-giusta{margin:4px 0 2px;font-weight:600}
+.esito-riga p.small{margin:2px 0 0}
+.esito-dettagli{margin:12px 0;border:1px solid var(--bord);border-radius:12px;padding:8px 12px;background:var(--pan)}
+.esito-dettagli>summary{cursor:pointer;font-weight:700;padding:2px 0}
+.esito-dettagli[open]>summary{margin-bottom:8px}

@@ -53,9 +53,9 @@ print(d.SOPClassUID, d.Modality, d.SegmentationType, len(d.SegmentSequence), int
 "`).toString().trim();
   console.log('pydicom:', py);
   ok('3 SEG letto da pydicom: due segmenti, maschere non vuote, immagini di origine', py.startsWith('1.2.840.10008.5.1.4.1.1.66.4 SEG BINARY 2') && /Calcio IVA/.test(py) && !/ 0, \[/.test(py), py.slice(0, 300));
-  const hd = execSync(`/private/tmp/cvenv/bin/python -c "import highdicom as hd; r=hd.seg.segread('/tmp/prova_seg.dcm'); print(r.number_of_segments, r.get_segment_numbers())"`).toString().trim();
+  const hd = execSync(`${process.env.HOME}/.radioquiz-ia/venv-dicom/bin/python -c "import highdicom as hd; r=hd.seg.segread('/tmp/prova_seg.dcm'); print(r.number_of_segments, r.get_segment_numbers())"`).toString().trim();
   ok('3b letto anche da highdicom (la libreria usata da 3D Slicer e OHIF per i SEG)', hd.startsWith('2 '), hd);
-  let val = ''; try { val = execSync('/private/tmp/cvenv/bin/validate_iods /tmp/prova_seg.dcm --standard-path /Users/salvatorepaolobuemi/dicom-validator --revision 2026d 2>&1 || true').toString(); } catch (e) { val = String(e.stdout || e.message); }
+  let val = ''; try { val = execSync(`${process.env.HOME}/.radioquiz-ia/venv-dicom/bin/validate_iods /tmp/prova_seg.dcm --standard-path ${process.env.HOME}/dicom-validator --revision 2026d 2>&1 || true`).toString(); } catch (e) { val = String(e.stdout || e.message); }
   console.log(val.split('\n').slice(0, 30).join('\n'));
   // dicom-validator 0.9 non conosce i gruppi funzionali dei SEG: segnala come «unexpected» anche quelli di un SEG di
   // riferimento creato con highdicom; contano gli altri errori

@@ -45,14 +45,18 @@ try {
   await c.click('.vt-ingr[data-m="10"]'); await fermo();
   const m10 = await VT(() => window.__dbg.VT.ingrAttuale());
   esito(vicino(m10, 10, 0.03), 'pulsante 10× → ingrandimento 10×', m10.toFixed(2) + '× · ' + await c.textContent('.vt-ingr-at'));
-  await c.click('.vt-ingr[data-m="40"]'); await fermo();
-  const m40 = await VT(() => window.__dbg.VT.ingrAttuale());
-  esito(vicino(m40, 40, 0.03), 'pulsante 40× → ingrandimento 40× (0,25 µm per pixel dello schermo)', m40.toFixed(2) + '×');
+  // 11/12: il vetrino JPEG 2000 di prova è a circa 1 µm per pixel: il massimo è 20× e il 40× è segnato «non disponibile»
+  // (1.377: il tasto non disponibile spiega il motivo). Si prova il più alto disponibile.
+  const alto = await VT(() => document.querySelector('.vt-ingr[data-m="40"]').getAttribute('aria-disabled') === 'true' ? 20 : 40);
+  if (alto === 20) esito(await VT(() => window.__dbg.VT.sp) > 0.5, '40× segnato non disponibile per un vetrino a meno di 0,5 µm/pixel di risoluzione');
+  await c.click(`.vt-ingr[data-m="${alto}"]`); await fermo();
+  const mA = await VT(() => window.__dbg.VT.ingrAttuale());
+  esito(vicino(mA, alto, 0.03), `pulsante ${alto}× → ingrandimento ${alto}×`, mA.toFixed(2) + '×');
   await c.keyboard.press('2'); await fermo();
   esito(vicino(await VT(() => window.__dbg.VT.ingrAttuale()), 4, 0.03), 'tasto 2 → 4×');
-  // cronologia: torna a 40×, poi 4×
+  // cronologia: torna all'ingrandimento alto, poi 4×
   await c.keyboard.press('b'); await fermo();
-  esito(vicino(await VT(() => window.__dbg.VT.ingrAttuale()), 40, 0.05), 'tasto B → vista precedente (40×)');
+  esito(vicino(await VT(() => window.__dbg.VT.ingrAttuale()), alto, 0.05), `tasto B → vista precedente (${alto}×)`);
   // rotazione e tastiera
   await c.click('.vt-ruota[data-r="90"]'); await fermo();
   esito(await VT(() => window.__dbg.VT.viewer.viewport.getRotation()) === 90, 'pulsante ⟳ → rotazione 90°');
@@ -150,7 +154,7 @@ try {
   esito((await VT(() => window.__dbg.VT.ann.length)) === nAnn, 'importazione del file DICOM di annotazioni', await c.textContent('.vt-aiuto'));
   // ------------------------------------------------ due vetrini affiancati
   await apri([...leica, ...jp2k]);
-  const opz = await c.$$eval('.vt-affianca option', (o) => o.map((x) => x.value).filter(Boolean));
+  const opz = await c.$$eval('.vt-affianca .vt-aff-aperti option', (o) => o.map((x) => x.value).filter(Boolean));   // 11/12: senza i vetrini di esempio del sito
   esito(opz.length === 1, 'con due vetrini compare «Affianca»', String(opz.length));
   if (opz.length) {
     await c.selectOption('.vt-affianca', opz[0]);

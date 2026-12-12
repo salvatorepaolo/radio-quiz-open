@@ -1,0 +1,14 @@
+Fratture in radiografia con rete neurale — modello radio-quiz «fratture-v1» (dicembre 2026).
+Rete: rilevamento a punti centrali (CenterNet: Zhou X., Wang D., Krähenbühl P., Objects as points, arXiv:1904.07850, 2019)
+su EfficientNet-B0 di torchvision (BSD-3-Clause, pesi iniziali ImageNet), uscite a passo 8; ingresso 640×640 in scala di
+grigi (lato lungo 640 al centro, bordi neri; valori dell'immagine tra il percentile 0,5 e 99,5).
+Addestrata da radio-quiz.it su due collezioni con licenza CC BY 4.0 (LICENSE-dati-addestramento.txt):
+- GRAZPEDWRI-DX: Nagy E. et al., A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX) for machine learning,
+  Sci Data 2022;9:222, doi:10.1038/s41597-022-01328-z; dati doi:10.6084/m9.figshare.14825193 (classe «fracture»);
+- FracAtlas: Abedeen I. et al., FracAtlas: a dataset for fracture classification, localization and segmentation of
+  musculoskeletal radiographs, Sci Data 2023;10:521, doi:10.1038/s41597-023-02432-4.
+Divisione per paziente 80/10/10; le radiografie usate nei casi di radio-quiz.it sono escluse dall'addestramento.
+Risultati sulle radiografie di verifica e soglie: fratture.json. Codice di preparazione, addestramento ed esportazione:
+strumenti_claude/fratture (licenza EUPL-1.2, come la piattaforma).
+Eseguita nel browser con onnxruntime-web (MIT, LICENSE-onnxruntime-web.txt): le immagini non lasciano il computer.
+Strumento didattico: non è un dispositivo medico e non serve per decisioni cliniche. Non provata su rachide, torace, cranio.
