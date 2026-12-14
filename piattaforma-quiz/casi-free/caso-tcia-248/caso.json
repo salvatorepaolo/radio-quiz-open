@@ -1,0 +1,141 @@
+{
+ "distretto": "Muscolo-scheletrico",
+ "modalita": "RX",
+ "serie_iniziale": 0,
+ "riquadri": 2,
+ "disposizione": [
+  0,
+  1
+ ],
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione e che cosa fai?",
+   "singola": true
+  }
+ ],
+ "anamnesi": "Bambino di 10 anni con dolore al polso destro dopo un trauma (dinamica non fornita dalla collezione). Prima radiografia, AP e laterale.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Nella collezione GRAZPEDWRI-DX questo studio non ha fratture annotate né segni indiretti (primo esame, nessun gesso). È un'annotazione radiologica, non un controllo clinico a distanza."
+ },
+ "comunicazione": {
+  "livello": "nessuna",
+  "accettabili": [
+   "differita"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [],
+  "motivo": "Esame negativo: basta il referto."
+ },
+ "fonte": {
+  "archivio": "figshare (Scientific Data), non TCIA",
+  "collezione": "GRAZPEDWRI-DX",
+  "doi": "10.6084/m9.figshare.14825193",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Nagy E., Janisch M., Hržić F., Sorantin E., Tschauner S. (2022). A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX) for machine learning. Scientific Data 9, 222. https://doi.org/10.1038/s41597-022-01328-z",
+  "url": "https://doi.org/10.6084/m9.figshare.14825193",
+  "nota": "Immagini convertite da PNG a 16 bit in DICOM da radio-quiz.it: non sono DICOM originali. Nessuna modifica dei pixel."
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Meinberg EG, et al. Fracture and dislocation classification compendium – 2018 (AO/OTA). J Orthop Trauma 2018;32 Suppl 1:S1-S170.",
+   "doi": "10.1097/BOT.0000000000001063"
+  },
+  {
+   "tipo": "i",
+   "testo": "NICE. Fractures (non-complex): assessment and management (NG38, 2016).",
+   "url": "https://www.nice.org.uk/guidance/ng38"
+  },
+  {
+   "tipo": "l",
+   "testo": "Nagy E, et al. A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX) for machine learning. Sci Data 2022;9:222.",
+   "doi": "10.1038/s41597-022-01328-z"
+  }
+ ],
+ "id": "caso-tcia-248",
+ "visibile": true,
+ "ia_prima": true,
+ "titolo": "Trova l'errore dell'IA: polso di un bambino dopo un trauma",
+ "titolo_interno": "Falso positivo della rete delle fratture sulla fisi distale del radio, polso senza fratture (immagini del caso 097, GRAZPEDWRI-DX 1377)",
+ "difficolta": "Intermedio",
+ "quesito": "trauma del polso: frattura?",
+ "domanda": "Apri «Fratture in radiografia (IA)» (pulsante Fr nel menu «Altre misure») e premi «Cerca le fratture». L'IA ha ragione? Decidi tu, guardando l'immagine.",
+ "opzioni": [
+  {
+   "testo": "Il riquadro arancione dell'IA cade sulla cartilagine di accrescimento (fisi) distale del radio: una banda radiotrasparente regolare, a margini netti, normale a 10 anni",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "La fisi è una linea radiotrasparente che attraversa tutta la metafisi, con margini lisci e paralleli e spessore uniforme: è l'aspetto normale dello scheletro in crescita. La rete la scambia per una linea di frattura."
+  },
+  {
+   "testo": "Corticali del radio e dell'ulna continue in AP e in laterale, senza scalini, angolazioni né rigonfiamenti",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Nella laterale si cercano in particolare la frattura a toro (rigonfiamento della corticale dorsale) e l'angolazione: qui non ci sono."
+  },
+  {
+   "testo": "Il riquadro dell'IA indica una frattura della metafisi del radio che attraversa la fisi (Salter-Harris II)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Una Salter-Harris II ha un frammento metafisario triangolare e spesso una fisi slargata: qui la fisi è regolare e la metafisi integra."
+  },
+  {
+   "testo": "Frattura a toro della metafisi distale del radio",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Nessun rigonfiamento della corticale in nessuna delle due proiezioni."
+  },
+  {
+   "testo": "Fisi distale del radio slargata, come nel distacco epifisario",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Lo spessore della fisi è uniforme e uguale a quello dell'ulna: non è slargata."
+  },
+  {
+   "testo": "Nessuna frattura: il riquadro dell'IA è un falso positivo sulla fisi. Nel referto va la lettura del medico, non quella della rete",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Lo strumento indica zone da guardare; la diagnosi resta di chi legge le immagini. Se si usa l'IA, il referto dice che il suo risultato è stato verificato e non confermato."
+  },
+  {
+   "testo": "Frattura: l'IA l'ha trovata e la confermo",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "È il bias di automazione: accettare il risultato della macchina senza verificarlo sull'immagine."
+  },
+  {
+   "testo": "Nel dubbio, TC del polso perché l'IA segnala una zona",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Un esame con radiazioni non si giustifica con un riquadro dell'IA che l'immagine non conferma."
+  }
+ ],
+ "spiegazione": "Il modello delle fratture di radio-quiz, con le impostazioni di base, segna su questo polso una zona sospetta con punteggio 0,23, appena sopra la soglia (0,21): il riquadro cade sulla fisi distale del radio, che è normale. È un errore tipico delle reti per le fratture nei bambini, perché la cartilagine di accrescimento è una linea radiotrasparente come una rima di frattura. Sulle radiografie di verifica la rete ha una specificità per immagine dell'85% circa: più o meno una radiografia normale su sei riceve almeno un riquadro falso. Per questo l'IA si usa come seconda lettura: si guarda prima l'immagine, poi il risultato della rete, e ogni riquadro si conferma o si scarta sull'immagine. Una fisi normale ha margini lisci e paralleli, spessore uniforme e uguale a quello delle altre fisi; una frattura interrompe la corticale, ha margini irregolari o produce slargamento, scivolamento o rigonfiamento. Il caso fa parte del curriculum europeo ESR per l'informatica in radiologia: saper valutare in modo critico i risultati di uno strumento di IA.",
+ "regola": "Un riquadro dell'IA è una zona da guardare, non una diagnosi: si conferma o si scarta sull'immagine, e nel bambino la prima ipotesi per una linea nel polso è la fisi.",
+ "vista": {
+  "serie": 0,
+  "idx": 0,
+  "zoom": 1.4,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Fisi distale del radio: il riquadro dell'IA"
+ },
+ "nota_docente": "Caso creato da Claude il 14/12/2026 per «Trova l'errore dell'IA» (richiesta dell'utente: «passiamo agli altri punti»), con immagini già pubblicate in un altro caso. L'errore è reale, misurato il 14/12/2026 nel simulatore con la rete delle fratture di radio-quiz «fratture-v1» (CenterNet su EfficientNet-B0, soglia alta 0,2132 per le zone sospette, soglia bassa 0,1059 per le zone dubbie): se il modello cambia, va ricontrollato con strumenti_claude/foto_fratture.mjs. Le immagini del caso originale sono escluse dall'addestramento della rete. NON ancora rivisto da un medico. Il riquadro arancione 0,23 è sulla fisi distale del radio in AP (schermata in _viste/fratture/caso-tcia-097.png). Il caso 097 resta il caso «trappola delle fisi» senza IA."
+}

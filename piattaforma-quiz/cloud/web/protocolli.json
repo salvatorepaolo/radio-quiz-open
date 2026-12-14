@@ -123,6 +123,10 @@
     "Usare un mdc diverso da quello della reazione, con équipe e farmaci pronti"
    ],
    [
+    "allergologo",
+    "Rimandare l'esame non urgente fino alla valutazione allergologica"
+   ],
+   [
     "test-gravidanza",
     "Escludere la gravidanza (ultima mestruazione, test)"
    ],
@@ -667,13 +671,14 @@
       "altro-mdc"
      ],
      "accettabili": [
+      "allergologo",
       "premed"
      ],
      "testo": "Precauzioni e controindicazioni (scegli tutte quelle necessarie)"
     }
    ],
-   "spiegazione": "Prima si chiede se un esame senza mdc iodato risponde al quesito (nel linfoma la PET-TC spesso sì). Se la TC con mdc serve, si usa un mdc iodato diverso da quello della reazione, con personale e farmaci pronti. Sulla premedicazione le società non sono d'accordo: l'ESUR non la consiglia (prove insufficienti), l'ACR la propone dopo una reazione allergica moderata; è accettabile.",
-   "fonte": "ESUR Guidelines on Contrast Agents v10 (2018); ACR Manual on Contrast Media (2024)."
+   "spiegazione": "Prima si chiede se un esame senza mdc iodato risponde al quesito (nel linfoma la PET-TC spesso sì). Se la TC con mdc serve, si usa un mdc iodato diverso da quello della reazione, con personale e farmaci pronti. Dopo una reazione moderata o grave le linee guida ESUR 2025 consigliano la valutazione allergologica, con test sul mdc colpevole e su alcune alternative, e di rimandare gli esami non urgenti fino all'esito: è accettabile, ma una ristadiazione di linfoma di solito non può aspettare. Sulla premedicazione le società non sono d'accordo: l'ESUR 2025 non la consiglia di routine (cambiare molecola è più efficace), l'ACR la propone dopo una reazione allergica moderata; è accettabile ma non necessaria.",
+   "fonte": "ESUR Contrast Media Safety Committee, Hypersensitivity reactions to contrast media, Part 2: prevention (Eur Radiol 2025, doi 10.1007/s00330-025-11676-0); ACR Manual on Contrast Media (2024)."
   },
   {
    "id": "appendicite-gravida",
@@ -1133,5 +1138,711 @@
    "spiegazione": "Un pacemaker non RM-condizionale è una controindicazione alla RM nella pratica corrente: la si esegue solo in centri con protocolli dedicati, cardiologo e valutazione rischio/beneficio. Di solito si fa la TC encefalo con mdc. Il controllo del dispositivo (tessera, modello, elettrodi) va sempre fatto prima di qualsiasi RM.",
    "fonte": "Linee guida ESC 2021 sul pacing (RM nei portatori di dispositivi)."
   }
- ]
+ ],
+ "emergenze": {
+  "nota": "Scenari di emergenza scritti per la piattaforma (pazienti inventati), secondo le linee guida ESUR 2025 sulle reazioni da mezzo di contrasto negli adulti. I protocolli e il carrello dell'emergenza del tuo ospedale possono differire.",
+  "ruoli": [
+   [
+    "medico",
+    "Medico (radiologo)"
+   ],
+   [
+    "tsrm",
+    "Tecnico di radiologia (TSRM)"
+   ],
+   [
+    "infermiere",
+    "Infermiere"
+   ]
+  ],
+  "scenari": [
+   {
+    "id": "anafilassi-iodato",
+    "titolo": "Anafilassi durante una TC con mdc iodato",
+    "notaRevisore": "Da confermare da un medico revisore. Controllare: (1) ogni dose contro la tabella 3 ESUR 2025; (2) la tabella 3 scrive «prone position» per l'ipotensione: nello scenario c'è «sdraiato con le gambe sollevate» (supino), da confermare; (3) il salbutamolo nebulizzato nella tabella è scritto «2,5–5 µg»: probabile refuso per mg, non usato nello scenario; (4) disponibilità in Italia della clemastina iniettabile (la clorfenamina c'è); (5) competenze di TSRM e infermiere nella gestione dei farmaci, secondo i protocolli locali.",
+    "paziente": "Uomo di 58 anni, TC addome con mdc iodato per la stadiazione di un carcinoma del colon. Nessuna allergia nota. Terapia: ramipril. eGFR 82 mL/min/1,73 m².",
+    "evento": "Durante l'iniezione (circa 60 mL su 90) dice di avere caldo e prurito. In un minuto compaiono orticaria diffusa, raucedine e respiro sibilante.",
+    "parametri": "PA 78/45 mmHg · FC 128/min · SpO₂ 89% in aria · cosciente, agitato",
+    "passi": [
+     {
+      "id": "primo",
+      "domanda": "Che cosa fai per prima cosa?",
+      "multi": false,
+      "opzioni": [
+       [
+        "stop",
+        "Fermo l'iniettore, lascio l'ago cannula in vena e la collego a una soluzione cristalloide"
+       ],
+       [
+        "finisci",
+        "Completo l'acquisizione: mancano pochi secondi"
+       ],
+       [
+        "togli",
+        "Tolgo l'ago cannula, così non entra altro mezzo di contrasto"
+       ],
+       [
+        "antist-os",
+        "Do un antistaminico per bocca e osservo"
+       ],
+       [
+        "aspetta",
+        "Aspetto qualche minuto: spesso passa da sola"
+       ]
+      ],
+      "giuste": [
+       "stop"
+      ],
+      "gravi": [
+       "finisci",
+       "aspetta"
+      ],
+      "spiegazione": "Prima si ferma l'infusione del mdc e si sostituisce con un cristalloide, senza togliere l'accesso venoso: servirà per i liquidi e i farmaci. Finire la scansione o aspettare fa perdere i minuti in cui l'anafilassi si cura meglio."
+     },
+     {
+      "id": "gravita",
+      "domanda": "Quanto è grave la reazione?",
+      "multi": false,
+      "opzioni": [
+       [
+        "lieve",
+        "Lieve"
+       ],
+       [
+        "moderata",
+        "Moderata"
+       ],
+       [
+        "grave",
+        "Grave: anafilassi"
+       ]
+      ],
+      "giuste": [
+       "grave"
+      ],
+      "spiegazione": "L'ESUR usa la classificazione dell'ACR e chiede di classificare in base al sintomo più intenso. Eritema o orticaria diffusi con ipotensione, e broncospasmo con ipossia, sono reazioni gravi. Orticaria diffusa senza ipotensione sarebbe moderata."
+     },
+     {
+      "id": "subito",
+      "domanda": "Che cosa fai subito? (scegli tutte le azioni giuste)",
+      "multi": true,
+      "opzioni": [
+       [
+        "team",
+        "Chiamo il team dell'emergenza e non lascio solo il paziente"
+       ],
+       [
+        "abcde",
+        "Valuto e stabilizzo con lo schema ABCDE (vie aeree, respiro, circolo, stato neurologico, cute)"
+       ],
+       [
+        "ossigeno",
+        "Ossigeno 10-15 L/min con maschera con reservoir (non-rebreathing)"
+       ],
+       [
+        "monitor",
+        "Monitoro pressione, frequenza cardiaca, saturazione e stato di coscienza"
+       ],
+       [
+        "gambe",
+        "Lo faccio sdraiare con le gambe sollevate (ipotensione)"
+       ],
+       [
+        "seduto",
+        "Lo faccio stare seduto (dispnea)"
+       ],
+       [
+        "cortisone",
+        "Do subito un corticosteroide e.v.: è il farmaco che agisce prima"
+       ],
+       [
+        "carrello",
+        "Vado a prendere il carrello e lo lascio solo per un momento"
+       ]
+      ],
+      "giuste": [
+       "team",
+       "abcde",
+       "ossigeno",
+       "monitor"
+      ],
+      "accettabili": [
+       "gambe",
+       "seduto"
+      ],
+      "spiegazione": "Team dell'emergenza, schema ABCDE, ossigeno 10-15 L/min con maschera non-rebreathing e monitoraggio stretto. Per la posizione l'ESUR dà due indicazioni separate: sdraiato con le gambe sollevate se c'è ipotensione, seduto se c'è dispnea o stridore; con entrambi si segue il problema che prevale. I corticosteroidi agiscono in ritardo e non hanno un ruolo nella fase acuta. Nella realtà queste azioni si fanno insieme e non devono ritardare la prima dose di adrenalina i.m.: il ritardo dell'adrenalina è il fattore più legato alla mortalità nell'anafilassi."
+     },
+     {
+      "id": "farmaco",
+      "per": [
+       "medico"
+      ],
+      "domanda": "Quale farmaco dai per primo, a che dose e per quale via?",
+      "multi": false,
+      "opzioni": [
+       [
+        "adr-im",
+        "Adrenalina 0,5 mg i.m. (0,5 mL della fiala da 1 mg/mL) nella faccia laterale della coscia"
+       ],
+       [
+        "adr-ev",
+        "Adrenalina 0,5 mg e.v. in bolo"
+       ],
+       [
+        "adr-5",
+        "Adrenalina 5 mg i.m."
+       ],
+       [
+        "adr-005",
+        "Adrenalina 0,05 mg i.m."
+       ],
+       [
+        "clorf",
+        "Clorfenamina 20 mg e.v."
+       ],
+       [
+        "pred",
+        "Prednisolone 50 mg e.v."
+       ]
+      ],
+      "giuste": [
+       "adr-im"
+      ],
+      "gravi": [
+       "adr-ev",
+       "adr-5"
+      ],
+      "spiegazione": "L'adrenalina i.m. (fiala da 1 mg/mL) è il farmaco di prima linea: nell'adulto 0,5 mg nella faccia laterale della coscia, ripetibile in base alla frequenza cardiaca. Le linee guida riservano l'adrenalina e.v. a chi ha esperienza nel suo uso (per esempio il rianimatore). Gli errori di 10 volte nella dose sono tra i più pericolosi. Antistaminici e corticosteroidi vengono dopo. Va data appena si riconosce l'anafilassi, senza aspettare l'accesso venoso o il team."
+     },
+     {
+      "id": "aiuto-tsrm",
+      "per": [
+       "tsrm"
+      ],
+      "domanda": "Il medico prepara l'adrenalina. Che cosa fai tu? (scegli tutte)",
+      "multi": true,
+      "opzioni": [
+       [
+        "resto",
+        "Ho dato l'allarme e resto accanto al paziente"
+       ],
+       [
+        "carrello",
+        "Porto il carrello dell'emergenza con l'adrenalina 1 mg/mL e l'ossigeno (il paziente non resta solo: c'è il medico)"
+       ],
+       [
+        "monitor",
+        "Collego ossigeno e monitoraggio di pressione, frequenza e saturazione"
+       ],
+       [
+        "spazio",
+        "Libero lo spazio attorno al lettino perché il team possa lavorare"
+       ],
+       [
+        "annoto",
+        "Annoto l'ora, il mezzo di contrasto e il volume iniettato"
+       ],
+       [
+        "somministro",
+        "Somministro io l'adrenalina per guadagnare tempo"
+       ],
+       [
+        "riprendo",
+        "Riprendo la scansione appena il paziente si calma"
+       ]
+      ],
+      "giuste": [
+       "resto",
+       "carrello",
+       "monitor",
+       "annoto"
+      ],
+      "accettabili": [
+       "spazio"
+      ],
+      "gravi": [
+       "riprendo"
+      ],
+      "spiegazione": "Il TSRM ferma l'iniezione, dà l'allarme, resta con il paziente, porta carrello e ossigeno, collega il monitoraggio e annota ora, mdc e volume, che serviranno per la documentazione. La somministrazione dei farmaci spetta al medico o all'infermiere su prescrizione: segui il protocollo del tuo ospedale."
+     },
+     {
+      "id": "aiuto-inf",
+      "per": [
+       "infermiere"
+      ],
+      "domanda": "Che cosa fai tu? (scegli tutte)",
+      "multi": true,
+      "opzioni": [
+       [
+        "vena",
+        "Controllo che l'accesso venoso funzioni e avvio il bolo di cristalloide (500 mL in 10 minuti) su indicazione del medico"
+       ],
+       [
+        "adr",
+        "Preparo l'adrenalina 1 mg/mL e la somministro i.m. su prescrizione del medico"
+       ],
+       [
+        "ossigeno",
+        "Ossigeno con maschera con reservoir"
+       ],
+       [
+        "parametri",
+        "Rilevo e annoto i parametri vitali ogni pochi minuti"
+       ],
+       [
+        "cortisone",
+        "Do per primo il corticosteroide, che è già pronto"
+       ],
+       [
+        "diluisco",
+        "Diluisco l'adrenalina e la faccio in vena per fare prima"
+       ]
+      ],
+      "giuste": [
+       "vena",
+       "adr",
+       "ossigeno",
+       "parametri"
+      ],
+      "gravi": [
+       "diluisco"
+      ],
+      "spiegazione": "Accesso venoso e liquidi, adrenalina i.m. su prescrizione, ossigeno e parametri annotati con l'ora. L'adrenalina e.v. è riservata a chi ha esperienza nel suo uso: diluizioni improvvisate sono una causa nota di errori gravi."
+     },
+     {
+      "id": "dopo5",
+      "per": [
+       "medico"
+      ],
+      "situazione": "Dopo 5 minuti: PA 84/50 mmHg, FC 122/min, SpO₂ 92% con ossigeno, ancora sibili e orticaria.",
+      "domanda": "Che cosa fai ora? (scegli tutte)",
+      "multi": true,
+      "opzioni": [
+       [
+        "adr2",
+        "Ripeto adrenalina 0,5 mg i.m., guidandomi con la frequenza cardiaca"
+       ],
+       [
+        "liquidi",
+        "Bolo di cristalloide 500 mL e.v. in 10 minuti, ripetibile"
+       ],
+       [
+        "salb",
+        "Salbutamolo per i sibili: da 2 a 10 inalazioni da 100 µg, ripetibili ogni 20 minuti"
+       ],
+       [
+        "antist",
+        "Clorfenamina 20 mg o clemastina 2 mg e.v."
+       ],
+       [
+        "pred",
+        "Considero prednisolone 50 mg e.v."
+       ],
+       [
+        "reparto",
+        "Lo mando in reparto appena la pressione sale"
+       ],
+       [
+        "stopO2",
+        "Tolgo l'ossigeno: la saturazione è risalita"
+       ]
+      ],
+      "giuste": [
+       "adr2",
+       "liquidi",
+       "salb",
+       "antist"
+      ],
+      "accettabili": [
+       "pred"
+      ],
+      "gravi": [
+       "reparto"
+      ],
+      "spiegazione": "Nell'anafilassi l'ESUR prevede: adrenalina 0,5 mg i.m. ripetuta se serve, guidata dalla frequenza cardiaca; cristalloide 500 mL in 10 minuti, ripetibile; salbutamolo per il broncospasmo; clorfenamina 20 mg o clemastina 2 mg e.v. Il corticosteroide (per esempio prednisolone 50 mg e.v.) si può considerare per prevenire reazioni prolungate o bifasiche, ma non cura la fase acuta. L'antistaminico e.v. si dà lentamente: un bolo rapido può abbassare ancora la pressione; cura i sintomi cutanei, non lo shock. Se dopo due dosi di adrenalina i.m. il paziente non migliora (anafilassi refrattaria) serve subito il rianimatore: adrenalina in infusione e.v. in mani esperte."
+     },
+     {
+      "id": "dopo5-team",
+      "per": [
+       "tsrm",
+       "infermiere"
+      ],
+      "situazione": "Dopo 5 minuti: PA 84/50 mmHg, FC 122/min, SpO₂ 92% con ossigeno, ancora sibili e orticaria.",
+      "domanda": "La pressione resta bassa. Che cosa ti aspetti e prepari? (scegli tutte)",
+      "multi": true,
+      "opzioni": [
+       [
+        "adr2",
+        "Una seconda dose di adrenalina i.m."
+       ],
+       [
+        "liquidi",
+        "Altri 500 mL di cristalloide"
+       ],
+       [
+        "salb",
+        "Il salbutamolo per i sibili"
+       ],
+       [
+        "lettino",
+        "Il paziente torna in posizione sul lettino per finire l'esame"
+       ],
+       [
+        "reparto",
+        "Il trasferimento in reparto appena la pressione sale"
+       ]
+      ],
+      "giuste": [
+       "adr2",
+       "liquidi",
+       "salb"
+      ],
+      "gravi": [
+       "lettino"
+      ],
+      "spiegazione": "Se la pressione resta bassa si ripetono adrenalina i.m. e liquidi; il salbutamolo cura il broncospasmo. L'esame non si riprende, e il paziente non lascia la sala finché il team non lo ha stabilizzato. Se dopo due dosi di adrenalina i.m. non migliora, va chiamato subito il rianimatore."
+     },
+     {
+      "id": "dopo",
+      "situazione": "Il paziente si stabilizza: PA 112/70 mmHg, FC 96/min, SpO₂ 97% con ossigeno.",
+      "domanda": "E dopo? (scegli tutte)",
+      "multi": true,
+      "opzioni": [
+       [
+        "ricovero",
+        "Reazione pericolosa per la vita: ricovero e osservazione"
+       ],
+       [
+        "triptasi",
+        "Triptasi sierica entro 1-4 ore dall'inizio (meglio 1-2 ore) e un secondo prelievo dopo almeno 24 ore come valore di base"
+       ],
+       [
+        "documento",
+        "Documento mdc (nome e dose), ora, sintomi, parametri, terapia e risposta, e lo registro tra le allergie"
+       ],
+       [
+        "farmacov",
+        "Segnalo la reazione alla farmacovigilanza"
+       ],
+       [
+        "allergologo",
+        "Invio all'allergologo"
+       ],
+       [
+        "30min",
+        "Lo dimetto dopo 30 minuti se sta bene"
+       ],
+       [
+        "iodio",
+        "Scrivo in cartella «allergico allo iodio»"
+       ]
+      ],
+      "giuste": [
+       "ricovero",
+       "triptasi",
+       "documento",
+       "farmacov",
+       "allergologo"
+      ],
+      "gravi": [
+       "30min"
+      ],
+      "spiegazione": "Dopo una reazione pericolosa per la vita il paziente si ricovera e si osserva (dopo una reazione non pericolosa per la vita, 4-6 ore dopo un trattamento riuscito). La triptasi va dosata tra 1 e 4 ore dall'inizio, con un valore di base dopo almeno 24 ore. Si registrano il nome e la dose del mdc colpevole, non un generico «iodio». Le reazioni gravi si segnalano alla farmacovigilanza e le reazioni moderate e gravi si inviano all'allergologo. In Italia la segnalazione si fa alla Rete nazionale di farmacovigilanza dell'AIFA."
+     },
+     {
+      "id": "prossima",
+      "per": [
+       "medico"
+      ],
+      "situazione": "Tre mesi dopo serve una TC di controllo con mdc. Non è urgente.",
+      "domanda": "Che cosa fai?",
+      "multi": false,
+      "opzioni": [
+       [
+        "allergologo",
+        "Prima la valutazione allergologica (test sul mdc colpevole e su alcune alternative); poi, se il mdc serve, uso una molecola diversa da quella colpevole"
+       ],
+       [
+        "premed",
+        "Stesso mdc con premedicazione (corticosteroide e antistaminico)"
+       ],
+       [
+        "mai",
+        "Mai più mdc iodato: solo esami senza mdc"
+       ],
+       [
+        "gado",
+        "Faccio la TC con il gadolinio al posto del mdc iodato"
+       ],
+       [
+        "alternativa",
+        "Valuto se un esame senza mdc iodato risponde al quesito"
+       ]
+      ],
+      "giuste": [
+       "allergologo"
+      ],
+      "accettabili": [
+       "alternativa"
+      ],
+      "gravi": [
+       "premed"
+      ],
+      "spiegazione": "Le linee guida ESUR 2025 non consigliano la premedicazione di routine: cambiare molecola è più efficace. Dopo una reazione moderata o grave, un esame non urgente si rimanda fino all'esito dei test allergologici, da fare idealmente entro 6 mesi. In urgenza si usa un mdc diverso dal colpevole, con un medico esperto o il team dell'emergenza vicino. La premedicazione è facoltativa solo in urgenza, dopo una reazione grave con mdc colpevole sconosciuto."
+     }
+    ],
+    "fonte": "van der Molen AJ et al. Hypersensitivity reactions to contrast media. Part 1: management of immediate and non-immediate hypersensitivity reactions in adults. Updated guidelines by the ESUR Contrast Media Safety Committee. Eur Radiol 2025;35:6798-6810, doi 10.1007/s00330-025-11675-1 (tabelle 1 e 3). Part 2: prevention, doi 10.1007/s00330-025-11676-0 (tabella 2). Licenza CC BY 4.0. Anafilassi refrattaria: Resuscitation Council UK, Emergency treatment of anaphylaxis (2021).",
+    "revisione": "Contenuto preparato e rivisto con l'IA (Claude) sulle linee guida ESUR 2025 il 14/12/2026; non ancora confermato da un medico revisore."
+   },
+   {
+    "id": "reazione-lieve",
+    "titolo": "Reazione lieve dopo il mdc",
+    "notaRevisore": "Da confermare da un medico revisore. Controllare: (1) ogni dose contro la tabella 3 ESUR 2025; (2) la tabella 3 scrive «prone position» per l'ipotensione: nello scenario c'è «sdraiato con le gambe sollevate» (supino), da confermare; (3) il salbutamolo nebulizzato nella tabella è scritto «2,5–5 µg»: probabile refuso per mg, non usato nello scenario; (4) disponibilità in Italia della clemastina iniettabile (la clorfenamina c'è); (5) competenze di TSRM e infermiere nella gestione dei farmaci, secondo i protocolli locali.",
+    "paziente": "Donna di 41 anni, TC torace con mdc iodato per tosse persistente. Nessuna allergia nota.",
+    "evento": "Due minuti dopo l'iniezione compaiono alcuni pomfi pruriginosi sul collo e sul torace, con qualche starnuto. Respira bene.",
+    "parametri": "PA 124/78 mmHg · FC 84/min · SpO₂ 98% in aria",
+    "passi": [
+     {
+      "id": "gravita",
+      "domanda": "Quanto è grave la reazione?",
+      "multi": false,
+      "opzioni": [
+       [
+        "lieve",
+        "Lieve"
+       ],
+       [
+        "moderata",
+        "Moderata"
+       ],
+       [
+        "grave",
+        "Grave: anafilassi"
+       ]
+      ],
+      "giuste": [
+       "lieve"
+      ],
+      "spiegazione": "Orticaria limitata, prurito, starnuti, senza dispnea né ipotensione: reazione lieve. Se l'orticaria diventasse diffusa sarebbe moderata."
+     },
+     {
+      "id": "cosa",
+      "domanda": "Che cosa fai? (scegli tutte)",
+      "multi": true,
+      "opzioni": [
+       [
+        "rassicuro",
+        "La rassicuro e controllo i parametri"
+       ],
+       [
+        "accesso",
+        "Lascio l'ago cannula in vena"
+       ],
+       [
+        "osservo",
+        "Resta in osservazione finché i sintomi passano: almeno 30 minuti (di solito meno di 60)"
+       ],
+       [
+        "adrenalina",
+        "Adrenalina 0,5 mg i.m. per sicurezza"
+       ],
+       [
+        "ricovero",
+        "La ricovero"
+       ],
+       [
+        "casa",
+        "La mando subito a casa: è una cosa da poco"
+       ]
+      ],
+      "giuste": [
+       "rassicuro",
+       "accesso",
+       "osservo"
+      ],
+      "gravi": [
+       "casa"
+      ],
+      "spiegazione": "Nella reazione lieve bastano rassicurazione e controllo dei parametri, senza togliere l'accesso venoso, e un'osservazione di almeno 30 minuti, di solito meno di 60. L'adrenalina non serve: trattare troppo è anch'esso un errore. Mandarla subito a casa no: una reazione può peggiorare nei primi minuti."
+     },
+     {
+      "id": "prurito",
+      "per": [
+       "medico"
+      ],
+      "domanda": "Il prurito le dà fastidio. Che cosa le dai?",
+      "multi": false,
+      "opzioni": [
+       [
+        "os",
+        "Desloratadina 5 mg o cetirizina 10 mg per bocca, una volta al giorno"
+       ],
+       [
+        "ev",
+        "Clorfenamina 20 mg e.v."
+       ],
+       [
+        "pred",
+        "Prednisolone 50 mg e.v."
+       ],
+       [
+        "adr",
+        "Adrenalina 0,5 mg i.m."
+       ]
+      ],
+      "giuste": [
+       "os"
+      ],
+      "gravi": [
+       "adr"
+      ],
+      "spiegazione": "Per la reazione lieve l'ESUR suggerisce di considerare un antistaminico per bocca (desloratadina 5 mg o cetirizina 10 mg una volta al giorno). L'antistaminico e.v. è per l'orticaria diffusa; se è sedativo, il paziente non deve guidare."
+     },
+     {
+      "id": "prima-di-uscire",
+      "domanda": "Prima che vada via (scegli tutte)",
+      "multi": true,
+      "opzioni": [
+       [
+        "documento",
+        "Registro il nome e la dose del mdc, i sintomi e la terapia"
+       ],
+       [
+        "guida",
+        "Se ha preso un antistaminico sedativo, le dico di non guidare"
+       ],
+       [
+        "allergologo",
+        "La invio all'allergologo"
+       ],
+       [
+        "controindicazione",
+        "Scrivo che ogni mdc iodato è controindicato per sempre"
+       ]
+      ],
+      "giuste": [
+       "documento"
+      ],
+      "accettabili": [
+       "guida",
+       "allergologo"
+      ],
+      "spiegazione": "Ogni reazione va documentata con il nome del mdc, così al prossimo esame si sa da che cosa partire. Per le reazioni lievi l'invio all'allergologo è facoltativo, se c'è disponibilità. Una reazione lieve non rende controindicato per sempre ogni mdc iodato."
+     }
+    ],
+    "fonte": "van der Molen AJ et al. Hypersensitivity reactions to contrast media. Part 1: management of immediate and non-immediate hypersensitivity reactions in adults. Updated guidelines by the ESUR Contrast Media Safety Committee. Eur Radiol 2025;35:6798-6810, doi 10.1007/s00330-025-11675-1 (tabelle 1 e 3). Part 2: prevention, doi 10.1007/s00330-025-11676-0 (tabella 2). Licenza CC BY 4.0.",
+    "revisione": "Contenuto preparato e rivisto con l'IA (Claude) sulle linee guida ESUR 2025 il 14/12/2026; non ancora confermato da un medico revisore."
+   },
+   {
+    "id": "vasovagale",
+    "titolo": "Malore subito dopo l'iniezione",
+    "notaRevisore": "Da confermare da un medico revisore. Controllare: (1) ogni dose contro la tabella 3 ESUR 2025; (2) la tabella 3 scrive «prone position» per l'ipotensione: nello scenario c'è «sdraiato con le gambe sollevate» (supino), da confermare; (3) il salbutamolo nebulizzato nella tabella è scritto «2,5–5 µg»: probabile refuso per mg, non usato nello scenario; (4) disponibilità in Italia della clemastina iniettabile (la clorfenamina c'è); (5) competenze di TSRM e infermiere nella gestione dei farmaci, secondo i protocolli locali.",
+    "paziente": "Uomo di 29 anni, TC addome con mdc iodato. Molto teso prima dell'esame.",
+    "evento": "Subito dopo l'iniezione diventa pallido e sudato, ha nausea e dice che sta per svenire. Niente pomfi, niente sibili.",
+    "parametri": "PA 82/50 mmHg · FC 44/min · SpO₂ 98% in aria",
+    "passi": [
+     {
+      "id": "cosa-pensi",
+      "domanda": "Che cosa pensi?",
+      "multi": false,
+      "opzioni": [
+       [
+        "vaso",
+        "Reazione vasovagale: ipotensione con bradicardia"
+       ],
+       [
+        "anafilassi",
+        "Anafilassi: c'è ipotensione"
+       ],
+       [
+        "ansia",
+        "Solo ansia: non serve fare nulla"
+       ]
+      ],
+      "giuste": [
+       "vaso"
+      ],
+      "gravi": [
+       "ansia"
+      ],
+      "spiegazione": "Ipotensione con frequenza bassa, pallore e sudorazione, senza segni cutanei o respiratori, fanno pensare a una reazione vasovagale. Nell'anafilassi la frequenza di solito sale. Se compaiono orticaria, sibili o gonfiore, si cambia strada. Attenzione però: anche l'anafilassi grave può dare bradicardia, soprattutto nei pazienti in terapia con beta-bloccanti, che inoltre rispondono meno all'adrenalina."
+     },
+     {
+      "id": "cosa-fai",
+      "domanda": "Che cosa fai? (scegli tutte)",
+      "multi": true,
+      "opzioni": [
+       [
+        "gambe",
+        "Lo faccio sdraiare con le gambe sollevate"
+       ],
+       [
+        "monitor",
+        "Controllo pressione, frequenza e stato di coscienza"
+       ],
+       [
+        "accesso",
+        "Lascio l'ago cannula in vena"
+       ],
+       [
+        "aiuto",
+        "Chiamo il medico e, se non migliora, il team dell'emergenza"
+       ],
+       [
+        "adrenalina",
+        "Adrenalina 0,5 mg i.m."
+       ],
+       [
+        "alzati",
+        "Lo faccio alzare e camminare per riprendersi"
+       ]
+      ],
+      "giuste": [
+       "gambe",
+       "monitor",
+       "accesso",
+       "aiuto"
+      ],
+      "gravi": [
+       "alzati"
+      ],
+      "spiegazione": "Sdraiato con le gambe sollevate, monitoraggio, accesso venoso mantenuto e aiuto se non migliora. L'adrenalina è il farmaco dell'anafilassi, non della reazione vasovagale."
+     },
+     {
+      "id": "farmaco",
+      "per": [
+       "medico"
+      ],
+      "situazione": "Dopo qualche minuto la frequenza è ancora 40/min e la pressione non risale.",
+      "domanda": "Quale farmaco consideri?",
+      "multi": false,
+      "opzioni": [
+       [
+        "atropina",
+        "Atropina"
+       ],
+       [
+        "adrenalina",
+        "Adrenalina i.m."
+       ],
+       [
+        "antistaminico",
+        "Antistaminico e.v."
+       ],
+       [
+        "furosemide",
+        "Furosemide e.v."
+       ]
+      ],
+      "giuste": [
+       "atropina"
+      ],
+      "spiegazione": "Con bradicardia marcata l'ESUR indica di considerare il trattamento della reazione vasovagale con atropina. Le linee guida ESUR non riportano la dose: si segue il protocollo dell'ospedale."
+     }
+    ],
+    "fonte": "van der Molen AJ et al. Hypersensitivity reactions to contrast media. Part 1: management of immediate and non-immediate hypersensitivity reactions in adults. Updated guidelines by the ESUR Contrast Media Safety Committee. Eur Radiol 2025;35:6798-6810, doi 10.1007/s00330-025-11675-1 (tabelle 1 e 3). Part 2: prevention, doi 10.1007/s00330-025-11676-0 (tabella 2). Licenza CC BY 4.0.",
+    "revisione": "Contenuto preparato e rivisto con l'IA (Claude) sulle linee guida ESUR 2025 il 14/12/2026; non ancora confermato da un medico revisore."
+   }
+  ]
+ }
 }

@@ -4,7 +4,7 @@
 // Si carica solo quando serve (app.js, caricaEsami): chi non lo usa non lo scarica. Niente import './app.js'.
 let A = null;
 export const collega = (p) => { A = p; };
-export const NOMI_APP = ["$","ADMIN","CLOUD","ELENCO","ESAME_MIN","ESAME_N","ESAMI_MIEI","GIOCO","LIVELLI_ESAME","PERCORSI","PERCORSI_FISSI","SOGLIA_SUPERATO","UTENTE","V","apriAttestatoEsame","areaDi","avvisoBreve","caricaPercorsi","caricaSfide","cercaTesto","corrisponde","corrispondeCorpo","corrispondeDiff","cronoEsame","eScreening","eVetrini","elencoProfilo","esameDelCaso","esc","filtroArea","filtroCorpo","filtroDiff","filtroDistretto","filtroMetodica","filtroOrigine","getJSON","leggiProtocollo","leggiSessione","metodicaDi","mmss","nomeParte","origineBase","origineDi","postJSON","qs1","qsAll","scriviSessione","statProtocollo","storicoEsami"];
+export const NOMI_APP = ["$","ADMIN","AUTORE","DOCENTE","CLOUD","ELENCO","ESAME_MIN","ESAME_N","ESAMI_MIEI","GIOCO","LIVELLI_ESAME","PERCORSI","PERCORSI_FISSI","SOGLIA_SUPERATO","UTENTE","V","apriAttestatoEsame","areaDi","avvisoBreve","caricaPercorsi","caricaSfide","cercaTesto","corrisponde","corrispondeCorpo","corrispondeDiff","cronoEsame","eScreening","eVetrini","elencoProfilo","esameDelCaso","esc","filtroArea","filtroCorpo","filtroDiff","filtroDistretto","filtroMetodica","filtroOrigine","getJSON","leggiProtocollo","leggiSessione","metodicaDi","mioProfilo","mmss","nomeParte","origineBase","origineDi","postJSON","qs1","qsAll","scriviSessione","statProtocollo","storicoEsami"];
 
 function casiFiltrati() {
   return A.ELENCO.filter((c) => c.visibile !== false && !A.eVetrini(c) && !A.eScreening(c) && A.origineDi(c) === A.filtroOrigine && A.corrisponde(c) && A.corrispondeDiff(c)
@@ -170,6 +170,91 @@ async function apriProtocollo() {
     A.$('#pr-ancora').onclick = () => apriProtocollo();
   };
   mostra();
+}
+// ---- reazione al mezzo di contrasto: scenari di emergenza a passi (web/protocolli.json, chiave «emergenze»), 14/12/2026
+// Linee guida ESUR 2025 (van der Molen et al., Eur Radiol 2025, parte 1 e 2). Un passo alla volta, nell'ordine in cui si agisce:
+// non si torna indietro. Ogni ruolo (medico, TSRM, infermiere) vede i passi comuni e i suoi («per»). Le scelte in «gravi»
+// sono errori pericolosi: il passo vale 0 e la correzione lo dice. Scenari con «bozza»: solo autori, docenti, revisori e
+// amministratore, finché un medico non li ha rivisti. Risultati solo nel browser (quiz-reazione).
+const RUOLO_DI = { tsrm: 'tsrm', infermiere: 'infermiere' };
+const staffReazione = () => !!(A.ADMIN || A.DOCENTE || A.AUTORE || A.UTENTE?.revisore);
+const leggiReazione = () => { try { return JSON.parse(localStorage.getItem('quiz-reazione') || '{}'); } catch { return {}; } };
+// punteggio di un passo: come puntiDomanda, ma una scelta pericolosa azzera il passo
+function puntiPasso(p, scelte) {
+  const g = new Set(p.giuste), a = new Set(p.accettabili || []), gravi = scelte.filter((x) => (p.gravi || []).includes(x));
+  if (gravi.length) return { p: 0, gravi };
+  if (p.multi) { let t = 0; for (const x of scelte) t += g.has(x) ? 1 : a.has(x) ? 0 : -0.5; return { p: Math.max(0, Math.min(1, t / g.size)), gravi }; }
+  return { p: g.has(scelte[0]) ? 1 : a.has(scelte[0]) ? 0.5 : 0, gravi };
+}
+async function apriReazione() {
+  try { PROTOCOLLI ||= await fetch('protocolli.json', { cache: 'no-cache' }).then((r) => r.json()); } catch { A.$('#esame-corpo').innerHTML = '<p class="stato ko">Scenari non disponibili.</p>'; return; }
+  const E = PROTOCOLLI.emergenze, staff = staffReazione(), scenari = (E?.scenari || []).filter((s) => !s.bozza || staff);
+  let ruolo = (() => { try { return localStorage.getItem('quiz-reazione-ruolo'); } catch { return null; } })() || RUOLO_DI[A.mioProfilo?.()] || 'medico';
+  if (!E.ruoli.some(([v]) => v === ruolo)) ruolo = 'medico';
+  const nomeRuolo = (v) => E.ruoli.find((x) => x[0] === v)?.[1] || v;
+  const elenco = () => {
+    const f = leggiReazione();
+    A.$('#esame-corpo').innerHTML = `<h1>🚨 Reazione al mezzo di contrasto</h1>
+      <p class="muted">${A.esc(E.nota)}</p>
+      ${scenari.some((s) => s.bozza) ? `<div class="avviso rz-bozza"><p><b>Bozza.</b> <span>La vedono solo autori, docenti, revisori e amministratore, finché un medico non l'ha rivista.</span></p><details><summary>Che cosa controllare</summary><p class="small">${A.esc(scenari.find((s) => s.bozza).notaRevisore || '')}</p></details></div>` : ''}
+      ${scenari.some((s) => s.revisione) ? `<div class="avviso rz-revisione"><p>${A.esc(scenari.find((s) => s.revisione).revisione)}</p>${staff ? `<details><summary>Che cosa controllare</summary><p class="small">${A.esc(scenari.find((s) => s.notaRevisore).notaRevisore || '')}</p></details>` : ''}</div>` : ''}
+      ${scenari.length ? `<fieldset class="pr-domanda rz-ruolo"><legend>Il tuo ruolo nello scenario</legend>${E.ruoli.map(([v, t]) => `<label class="check"><input type="radio" name="rz-ruolo" value="${v}"${v === ruolo ? ' checked' : ''}> ${A.esc(t)}</label>`).join('')}</fieldset>
+      <table class="tab-esame"><thead><tr><th>Scenario</th><th>Ultimo punteggio</th><th></th></tr></thead><tbody>${scenari.map((s) => `<tr><td>${A.esc(s.titolo)}${s.bozza ? ' <span class="badge">bozza</span>' : ''}</td><td>${f[`${s.id}:${ruolo}`] != null ? f[`${s.id}:${ruolo}`] + '%' : '—'}</td><td><button class="primary" data-rz="${A.esc(s.id)}">Inizia</button></td></tr>`).join('')}</tbody></table>`
+        : '<p class="muted">Nessuno scenario disponibile per ora.</p>'}
+      <p><a href="#/">Torna all'elenco</a></p>`;
+    A.qsAll('[name="rz-ruolo"]').forEach((x) => x.onchange = () => { ruolo = x.value; try { localStorage.setItem('quiz-reazione-ruolo', ruolo); } catch {} elenco(); });
+    A.qsAll('[data-rz]').forEach((b) => b.onclick = () => gioca(scenari.find((s) => s.id === b.dataset.rz)));
+  };
+  const gioca = (sc) => {
+    const passi = sc.passi.filter((p) => !p.per || p.per.includes(ruolo)), esiti = [];
+    A.$('#esame-corpo').innerHTML = `<h1>🚨 ${A.esc(sc.titolo)}</h1>
+      <p class="muted">Ruolo: ${A.esc(nomeRuolo(ruolo))}</p>${sc.revisione ? `
+      <p class="muted small">🤖 ${A.esc(sc.revisione)}</p>` : ''}
+      <div class="impegnativa"><div class="imp-righe"><div><span>Paziente</span>${A.esc(sc.paziente)}</div><div><span>Che cosa succede</span>${A.esc(sc.evento)}</div></div></div>
+      <div class="rz-monitor" role="status">${A.esc(sc.parametri)}</div>
+      <div id="rz-passi"></div><div id="rz-fine" hidden></div>
+      <p><button id="rz-conferma" class="primary">Conferma</button> <a href="#/esame/reazione" id="rz-esci">Torna agli scenari</a></p>`;
+    A.$('#rz-esci').onclick = (e) => { e.preventDefault(); elenco(); };
+    let i = 0;
+    const mostra = () => {
+      const p = passi[i];
+      A.$('#rz-passi').insertAdjacentHTML('beforeend', `<div class="rz-passo" data-i="${i}">
+        ${p.situazione ? `<div class="rz-monitor">${A.esc(p.situazione)}</div>` : ''}
+        <fieldset class="pr-domanda"><legend>${A.esc(p.domanda)}</legend>${p.opzioni.map(([v, t]) => `<label class="check"><input type="${p.multi ? 'checkbox' : 'radio'}" name="rz-${i}" value="${A.esc(v)}"> ${A.esc(t)}</label>`).join('')}<div class="pr-esito"></div></fieldset></div>`);
+      A.qs1(`.rz-passo[data-i="${i}"]`).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      A.$('#rz-conferma').textContent = 'Conferma';
+      A.$('#rz-conferma').onclick = conferma;
+    };
+    const conferma = () => {
+      const p = passi[i], scelte = [...A.qsAll(`[name="rz-${i}"]:checked`)].map((x) => x.value);
+      if (!scelte.length) { A.avvisoBreve('Scegli almeno una risposta'); return; }
+      const r = puntiPasso(p, scelte), fs = A.qs1(`.rz-passo[data-i="${i}"] fieldset`), nome = (v) => p.opzioni.find((x) => x[0] === v)?.[1] || v;
+      esiti.push({ domanda: p.domanda, ...r });
+      fs.classList.add(r.p >= 1 ? 'ok' : r.p > 0 ? 'parz' : 'ko');
+      fs.querySelectorAll('input').forEach((x) => { x.disabled = true; const l = x.closest('label');
+        if (p.giuste.includes(x.value)) l.classList.add('giusta'); else if ((p.accettabili || []).includes(x.value)) l.classList.add('accettabile'); else if (x.checked) l.classList.add('sbagliata');
+        if (x.checked && (p.gravi || []).includes(x.value)) l.classList.add('rz-grave'); });
+      fs.querySelector('.pr-esito').innerHTML = (r.gravi.length ? `<p class="rz-grave-msg"><b>⚠ Errore pericoloso</b>: ${r.gravi.map(nome).map(A.esc).join('; ')}</p>` : '')
+        + `<p>${r.p >= 1 ? '✓ Corretto' : `${r.p > 0 ? '≈ In parte' : '✗ No'}: ${p.giuste.map(nome).map(A.esc).join('; ')}`}</p>${p.accettabili?.length ? `<p class="muted small">(accettabile anche: ${p.accettabili.map(nome).map(A.esc).join('; ')})</p>` : ''}
+        <div class="spiegazione">${A.esc(p.spiegazione)}</div>`;
+      if (++i < passi.length) { A.$('#rz-conferma').textContent = 'Avanti →'; A.$('#rz-conferma').onclick = mostra; }
+      else { A.$('#rz-conferma').textContent = 'Vedi il riepilogo'; A.$('#rz-conferma').onclick = fine; }
+    };
+    const fine = () => {
+      const pc = Math.round(100 * esiti.reduce((a, e) => a + e.p, 0) / esiti.length), nGravi = esiti.filter((e) => e.gravi.length).length, f = leggiReazione();
+      f[`${sc.id}:${ruolo}`] = pc; try { localStorage.setItem('quiz-reazione', JSON.stringify(f)); } catch {}
+      A.$('#rz-conferma').hidden = true;
+      A.$('#rz-fine').hidden = false;
+      A.$('#rz-fine').innerHTML = `<div class="esame-sintesi"><div><div class="grande" style="color:${pc >= 75 && !nGravi ? 'var(--ok)' : pc >= 50 && !nGravi ? 'var(--warn)' : 'var(--ko)'}">${pc}%</div><small>questo scenario</small></div><div><div class="grande">${nGravi}</div><small>errori pericolosi</small></div></div>
+        <table class="tab-esame"><thead><tr><th>Passo</th><th>Punti</th></tr></thead><tbody>${esiti.map((e) => `<tr><td>${A.esc(e.domanda)}</td><td>${e.gravi.length ? '⚠ 0' : Math.round(100 * e.p) + '%'}</td></tr>`).join('')}</tbody></table>
+        <p class="muted small">Fonte: ${A.esc(sc.fonte)}</p>
+        <p><button id="rz-altro" class="primary">Altri scenari</button></p>`;
+      A.$('#rz-altro').onclick = elenco;
+      A.$('#rz-fine').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+    mostra();
+  };
+  elenco();
 }
 function htmlStoricoGuardia(lista) {
   const t = (lista || []).filter((e) => ['guardia', 'lista'].includes(e.livello));
@@ -569,7 +654,7 @@ export function avvio() {
   cronoLista = null;
   PROTOCOLLI = null;
 }
-export { apriListaLavoro, apriProtocollo, apriImpostaEsame, mostraEsame, registraEsame, prossimoEsame, apriEsitoEsame, apriScreening };
+export { apriListaLavoro, apriProtocollo, apriReazione, apriImpostaEsame, mostraEsame, registraEsame, prossimoEsame, apriEsitoEsame, apriScreening };
 
 // ---------------------------------------------------------------- screening mammografico di primo livello (6/12/2026)
 // Sessione di lettura come al primo livello di un programma di screening: per ogni esame si decide «negativo» o «richiamo»

@@ -544,6 +544,8 @@ const pulisciCaso = (id, d) => ({
   ...(d.prova === true ? { prova: true } : {}),
   // acquisizione sbagliata (posizionamento, artefatti, protocollo): percorso per TSRM e radiologi
   ...(d.acquisizione === true ? { acquisizione: true } : {}),
+  // 14/12/2026 «Trova l'errore dell'IA»: gli strumenti IA del visualizzatore sono aperti anche prima della risposta
+  ...(d.ia_prima === true ? { ia_prima: true } : {}),
   // schede teoriche collegate (id di schede.json)
   ...(Array.isArray(d.schede) && d.schede.some((x) => ID_OK.test(String(x))) ? { schede: [...new Set(d.schede.map(String).filter((x) => ID_OK.test(x)))].slice(0, 6) } : {}),
   aggiornato: new Date().toISOString().slice(0, 16).replace('T', ' '),

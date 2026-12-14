@@ -1,0 +1,151 @@
+{
+ "distretto": "Muscolo-scheletrico",
+ "modalita": "RX",
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione e che cosa fai?",
+   "singola": true
+  }
+ ],
+ "anamnesi": "Dolore al ginocchio sinistro dopo una distorsione; il paziente non riesce a fare quattro passi caricando sulla gamba, quindi secondo le regole di Ottawa per il ginocchio la radiografia è indicata. RX del ginocchio in proiezione AP; la laterale non c'è. Età, sesso e dinamica non forniti dalla collezione: scenario didattico.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Annotazione della collezione FracAtlas: «fractured», riquadro della frattura. Nessun dato clinico né sul trattamento."
+ },
+ "comunicazione": {
+  "livello": "differita",
+  "accettabili": [
+   "urgente"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "frattura",
+   "tibia"
+  ],
+  "motivo": "Frattura in Pronto soccorso con paziente stabile: basta un referto tempestivo; la comunicazione diretta all'ortopedico è accettabile."
+ },
+ "fonte": {
+  "archivio": "figshare (Scientific Data), non TCIA",
+  "collezione": "FracAtlas",
+  "doi": "10.6084/m9.figshare.22363012",
+  "soggetto": "IMG0002308.jpg",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "citazione": "Abedeen I., Rahman M.A., Prottyasha F.Z., Ahmed T., Chowdhury T.M., Shatabda S. (2023). FracAtlas: A Dataset for Fracture Classification, Localization and Segmentation of Musculoskeletal Radiographs. Scientific Data 10, 521. https://doi.org/10.1038/s41597-023-02432-4",
+  "url": "https://doi.org/10.6084/m9.figshare.22363012",
+  "nota": "Immagini convertite da JPG a 8 bit in DICOM da radio-quiz.it: non sono DICOM originali. Logo della struttura coperto."
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Taljanovic MS, et al. ACR Appropriateness Criteria® Acute Trauma to the Knee. J Am Coll Radiol 2020;17(5S):S12-S25.",
+   "doi": "10.1016/j.jacr.2020.01.041"
+  },
+  {
+   "tipo": "l",
+   "testo": "Stiell IG, et al. Prospective validation of a decision rule for the use of radiography in acute knee injuries. JAMA 1996;275:611-615.",
+   "doi": "10.1001/jama.1996.03530320035031"
+  },
+  {
+   "tipo": "l",
+   "testo": "Bachmann LM, et al. The accuracy of the Ottawa knee rule to rule out knee fractures: a systematic review. Ann Intern Med 2004;140:121-124.",
+   "doi": "10.7326/0003-4819-140-5-200403020-00013"
+  },
+  {
+   "tipo": "l",
+   "testo": "Abedeen I, et al. FracAtlas: a dataset for fracture classification, localization and segmentation of musculoskeletal radiographs. Sci Data 2023;10:521.",
+   "doi": "10.1038/s41597-023-02432-4"
+  }
+ ],
+ "vista": {
+  "serie": 0,
+  "idx": 0,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "nota": "Frattura della metafisi prossimale della tibia: per l'IA solo una zona dubbia",
+  "segno": {
+   "a": {
+    "x": 1240,
+    "y": 1013
+   },
+   "b": {
+    "x": 1479,
+    "y": 1240
+   }
+  }
+ },
+ "localizza": true,
+ "checklist": "obbligatoria",
+ "id": "caso-tcia-249",
+ "visibile": true,
+ "ia_prima": true,
+ "titolo": "Trova l'errore dell'IA: ginocchio dopo una distorsione",
+ "titolo_interno": "Frattura della metafisi prossimale della tibia che la rete delle fratture segnala solo come zona dubbia (immagini del caso 228, FracAtlas IMG0002308)",
+ "difficolta": "Intermedio",
+ "quesito": "trauma distorsivo del ginocchio: frattura?",
+ "domanda": "Apri «Fratture in radiografia (IA)» (pulsante Fr nel menu «Altre misure») e premi «Cerca le fratture»; poi spunta «anche le zone dubbie». Che cosa ha sbagliato l'IA? Indica la frattura sull'immagine.",
+ "opzioni": [
+  {
+   "testo": "Con le impostazioni di base l'IA non trova zone sospette, ma c'è una linea di frattura obliqua nella metafisi prossimale della tibia, che parte dalla corticale mediale",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Sottile linea radiotrasparente che interrompe la corticale mediale con un piccolo scalino, sotto il piatto tibiale, e sale obliqua verso il centro dell'osso."
+  },
+  {
+   "testo": "Con «anche le zone dubbie» compare un riquadro giallo tratteggiato proprio sulla frattura: per la rete era solo una zona dubbia, sotto la soglia",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il punteggio 0,18 è tra la soglia bassa (0,11) e la soglia alta (0,21): il modello aveva «visto» qualcosa, ma non abbastanza per segnalarlo con le impostazioni di base."
+  },
+  {
+   "testo": "L'IA ha ragione: il ginocchio è senza fratture",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La corticale mediale della tibia è interrotta: la frattura c'è."
+  },
+  {
+   "testo": "L'IA segnala correttamente una frattura di Segond del margine laterale del piatto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il margine laterale della tibia è integro e l'IA non segna nulla lì."
+  },
+  {
+   "testo": "Frattura della tibia prossimale: laterale e TC, valutazione ortopedica. Nel referto la lettura del medico, non il «nessuna zona sospetta» dell'IA",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Il risultato negativo di uno strumento di IA non esclude una frattura: la decisione segue l'immagine e la clinica (qui le regole di Ottawa)."
+  },
+  {
+   "testo": "Distorsione senza fratture, come dice l'IA: ginocchiera e controllo",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Fidarsi del «negativo» dell'IA farebbe perdere una frattura che si vede."
+  },
+  {
+   "testo": "Ripetere l'analisi con un'altra rete prima di decidere",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Non serve: la frattura si vede sull'immagine, e la diagnosi non si delega alla macchina."
+  }
+ ],
+ "spiegazione": "Il modello delle fratture di radio-quiz, con le impostazioni di base, non segnala nessuna zona sospetta su questo ginocchio. Spuntando «anche le zone dubbie» compare un riquadro con punteggio 0,18 proprio sulla frattura: era sotto la soglia delle zone sospette (0,21). Il motivo è noto: la rete è stata addestrata soprattutto su polsi di bambini (GRAZPEDWRI-DX) e su meno radiografie di adulti (FracAtlas); sulle radiografie di verifica di adulti trova il 67% delle fratture con un riquadro falso ogni 4 immagini, contro il 95% nei polsi pediatrici. È lo scarto di dominio (domain shift): una rete funziona bene sui dati simili a quelli di addestramento e peggio sugli altri. Per questo le prestazioni dichiarate di uno strumento di IA vanno lette insieme alla popolazione su cui sono state misurate, e un risultato negativo non esclude una frattura. Qui la clinica (non carica il peso: regole di Ottawa positive) e l'immagine bastano: frattura della metafisi prossimale della tibia, da completare con la laterale e con la TC per l'estensione al piatto tibiale. Il caso fa parte del curriculum europeo ESR per l'informatica in radiologia: saper valutare in modo critico i risultati di uno strumento di IA.",
+ "regola": "Un «negativo» dell'IA non esclude una frattura: le prestazioni dichiarate valgono per la popolazione su cui sono state misurate (qui polsi di bambini, non ginocchia di adulti).",
+ "nota_docente": "Caso creato da Claude il 14/12/2026 per «Trova l'errore dell'IA» (richiesta dell'utente: «passiamo agli altri punti»), con immagini già pubblicate in un altro caso. L'errore è reale, misurato il 14/12/2026 nel simulatore con la rete delle fratture di radio-quiz «fratture-v1» (CenterNet su EfficientNet-B0, soglia alta 0,2132 per le zone sospette, soglia bassa 0,1059 per le zone dubbie): se il modello cambia, va ricontrollato con strumenti_claude/foto_fratture.mjs. Le immagini del caso originale sono escluse dall'addestramento della rete. NON ancora rivisto da un medico. Con le impostazioni di base: 0 zone sospette; con «anche le zone dubbie»: 1 riquadro 0,18 sulla metafisi prossimale della tibia (schermata in _viste/fratture/caso-tcia-228.png). Reperto e localizzazione dal caso 228."
+}

@@ -427,6 +427,25 @@
   ]
  },
  {
+  "id": "ia-critica",
+  "titolo": "Trova l'errore dell'IA",
+  "descrizione": "Gli strumenti di IA del visualizzatore sbagliano anche: falsi positivi, fratture non segnalate, misure e stime da controllare. Si guarda prima l'immagine, poi il risultato della rete, e si decide.",
+  "profili": [
+   "medico"
+  ],
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-248",
+   "caso-tcia-249",
+   "caso-tcia-242"
+  ],
+  "obiettivi": [
+   "Usare l'IA come seconda lettura, dopo la propria",
+   "Riconoscere falsi positivi e falsi negativi di una rete",
+   "Leggere le prestazioni dichiarate insieme alla popolazione su cui sono misurate"
+  ]
+ },
+ {
   "id": "acquisizioni",
   "titolo": "Acquisizioni sbagliate",
   "descrizione": "Esami da ripetere o da correggere: posizionamento, centratura, movimento, artefatti e protocollo. Per tecnici e radiologi. Si arricchisce con i casi segnati come «acquisizione sbagliata».",
