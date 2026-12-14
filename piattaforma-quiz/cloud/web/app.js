@@ -58,6 +58,18 @@ if (CLIENT) {
 }
 impostaPaziente(CLIENT);
 let ADMIN = false, REFERENTE = false, AUTORE = DOCENTE, UTENTE = null;
+// 14/12/2026 concorsi (web/concorsi.js): durante la prova il visualizzatore ha solo gli strumenti concessi dalla commissione,
+// niente aiuti alla diagnosi (salvo «aiuti»), niente refertatore né esportazioni; il candidato non ha un account
+const CONC = { attivo: false, candidato: false, strumenti: new Set() };
+const STRUMENTI_GRUPPO = { misure: ['misura', 'roi', 'roi-libera', 'angolo', 'recist', 'profilo', 'nota', 'volume', 'cobb', 'ict', 't2s', 'cmr', 'eco', 'calcio', 'anca'],
+  mpr: ['mpr'], lente: ['lente'], confronto: ['collega'], aiuti: ['anatomia'] };
+const strumentoVietato = (t) => CONC.attivo && Object.entries(STRUMENTI_GRUPPO).some(([g, l]) => !CONC.strumenti.has(g) && l.includes(t));
+function applicaConcorso(c) {
+  CONC.attivo = !!c; CONC.candidato = !!c?.candidato; CONC.strumenti = new Set(c?.strumenti || []);
+  document.body.classList.toggle('modo-concorso', CONC.attivo); document.body.classList.toggle('conc-candidato', CONC.candidato);
+  for (const g of ['misure', 'mpr', 'lente', 'elaborazione', 'confronto', 'aiuti']) document.body.classList.toggle('conc-no-' + g, CONC.attivo && !CONC.strumenti.has(g));
+  if (CONC.attivo && V.tool && strumentoVietato(V.tool)) scegliStrumento('scroll');
+}
 // istanza: la vetrina pubblica (radio-quiz.it) o la piattaforma di un'azienda (accesso su invito)
 let ISTANZA = { modo: 'vetrina', nome: '', contatto: '' };
 const AZIENDA = () => ISTANZA.modo === 'azienda';
@@ -135,7 +147,7 @@ const SENZA_RETE = 'connessione assente o interrotta';
 async function getJSON(url, opts) {
   let r;
   try { r = await fetch(url, { credentials: 'same-origin', ...opts }); } catch (e) { if (e?.name === 'AbortError') throw e; throw new Error(SENZA_RETE, { cause: e }); }
-  if (r.status === 401) { if (!OSPITE) mostraAccesso(); throw new NonAutorizzato('accesso richiesto'); }
+  if (r.status === 401) { if (!OSPITE && !CONC.candidato) mostraAccesso(); throw new NonAutorizzato('accesso richiesto'); }
   if (!r.ok) { let m = ''; try { m = (await r.json()).errore || ''; } catch {} throw new Error(m || `${r.status} ${url}`); }
   return r.json();
 }
@@ -709,6 +721,7 @@ function fettaPiano(vol, piano, t) {
     posizione: dot3(ipp, PIANI[piano].N), parete: null, box: null, proiezione: false, riformattata: piano, tipoImmagine: 'DERIVED\\SECONDARY\\MPR' };
 }
 async function pianoRiquadro(piano, k = V.attivo) {
+  if (CONC.attivo && !CONC.strumenti.has('mpr') && piano !== 'assiale') { avvisoBreve('Ricostruzioni non concesse dalla commissione in questa prova'); return; }   // 14/12 concorsi
   const p = P(k);
   if (!p.frames.length || !p.img || MPR.attivo || piano === 'obliqua' || piano === 'riallineato') return;
   if (!p.piano && piano === pianoNativo(p.img)) { avvisoBreve(`Questa serie è già ${PIANI[piano].nome.toLowerCase()}`); return; }
@@ -3477,6 +3490,7 @@ const overlay = () => disegna();
 
 // ---------------------------------------------------------------- interazione
 qsAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
+  if (strumentoVietato(b.dataset.tool)) { avvisoBreve('Strumento non concesso dalla commissione in questa prova'); return; }   // 14/12 concorsi
   // secondo clic sullo strumento già attivo: si torna a «Scorri le immagini» (non con i tasti rapidi)
   if (b.dataset.tool === 'recist' && b.classList.contains('on') && !scegliStrumento.daTasto) {
     V.recistLinfonodo = !V.recistLinfonodo; V.inCorso = null;
@@ -3594,7 +3608,7 @@ function finestraDaTasto(tasto) {
 // Home / Fine prima e ultima immagine, ? elenco dei tasti
 function scegliStrumento(t) {
   const b = qs1(`#barra-2d [data-tool="${t}"]`) || qs1(`[data-tool="${t}"]`);
-  if (b && !b.hidden) { scegliStrumento.daTasto = true; try { b.click(); } finally { scegliStrumento.daTasto = false; } return true; }
+  if (b && !b.hidden && !strumentoVietato(t)) { scegliStrumento.daTasto = true; try { b.click(); } finally { scegliStrumento.daTasto = false; } return true; }
   return false;
 }
 function tastoRapido(e) {
@@ -7621,6 +7635,8 @@ $('#ed-sez-modello').addEventListener('change', (e) => {
 $('#ed-sez-aggiungi').addEventListener('click', () => rigaSezione());
 async function apriEditor(id) {
   edCaso = await getJSON(`/api/casi/${id}/completo`);
+  // 14/12: «Esporta su disco» solo per i casi inseriti dagli autori (non archivi pubblici, non proposte); on premise anche la commissione
+  { const b = $('#ed-esporta'); if (b) b.hidden = !(edCaso && !edCaso.fonte?.archivio && !edCaso.proposta && (AUTORE || (ISTANZA.onprem && UTENTE?.commissione))); }
   setTimeout(avvisoDatiPersonali, 0);
   $('#ed-id').textContent = id;
   const visibileOra = edCaso.visibile !== false;
@@ -7801,7 +7817,7 @@ function vista(nome) {
   if (nome === 'caso' && !CLIENT && matchMedia('(max-width:1100px)').matches) { const pr = $('#q-promemoria'); if (pr && pr.hidden && !$('#q-prom-domanda').textContent) { $('#q-prom-domanda').textContent = '…'; pr.hidden = false; } }
   $('#btn-indietro').hidden = nome === 'elenco' || nome === 'accesso';
   if (nome !== 'caso') document.body.classList.remove('caso-screening');
-  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening', 'classifiche']) $(`#vista-${v}`).hidden = v !== nome;
+  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening', 'classifiche', 'concorsi']) $(`#vista-${v}`).hidden = v !== nome;
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
   if (nome !== 'caso') for (const w of [$('#btn-wa-testa'), $('#wa-pannello')]) if (w) w.hidden = true;
   if (nome !== 'caso' && !CLIENT) chiudiVetrinoPieno();
@@ -7810,8 +7826,11 @@ function vista(nome) {
   // 3/12: «Importa dal PACS» solo on premise con il PACS configurato (PACS_URL), per i docenti autori dei casi
   { const m = $('#mg-pacs'); if (m) { m.hidden = !(AUTORE && CLOUD && ISTANZA.pacs); if (ISTANZA.pacs?.etichetta) m.querySelector('.pacs-etichetta').textContent = ISTANZA.pacs.etichetta; } }
   { const m = $('#mg-congressi'); if (m) m.hidden = !((DOCENTE || AUTORE) && CLOUD); }
+  // 14/12: concorsi (commissione e amministratore); casi da disco (autori; on premise anche la commissione)
+  { const m = $('#mg-concorsi'); if (m) m.hidden = !(CLOUD && (ADMIN || UTENTE?.commissione)); }
+  { const m = $('#mg-importa'); if (m) m.hidden = !(CLOUD && (AUTORE || (ISTANZA.onprem && UTENTE?.commissione))); }
   $('#mg-spec').hidden = !(DOCENTE && CLOUD); $('#mg-cruscotto').hidden = !(DOCENTE && CLOUD);
-  $('#menu-gestione').hidden = !(CLOUD && (DOCENTE || AUTORE || UTENTE?.revisore)); $('#menu-gestione').open = false;   // 7/12: anche autori e revisori non docenti
+  $('#menu-gestione').hidden = !(CLOUD && (DOCENTE || AUTORE || UTENTE?.revisore || UTENTE?.commissione)); $('#menu-gestione').open = false;   // 7/12: anche autori e revisori non docenti
   $('#btn-classi').hidden = !(DOCENTE && CLOUD); $('#btn-percorsi-doc').hidden = !(DOCENTE && CLOUD); $('#mg-revisione').hidden = !((AUTORE || UTENTE?.revisore) && CLOUD);
   $('#btn-nuovo').hidden = !(AUTORE && CLOUD);
   $('#btn-account').hidden = !ADMIN; $('#mg-statistiche').hidden = !ADMIN; { const m = $('#mg-segnalazioni'); if (m) m.hidden = !ADMIN || !CLOUD; } $('#mg-sponsor').hidden = !ADMIN || AZIENDA(); $('#mg-tenant').hidden = !ADMIN || AZIENDA();
@@ -7844,11 +7863,12 @@ const NASCOSTI_PER_METODICA = {
 // funzioni del caso spente dall'amministratore (caso.json: anatomia/scelte/score false): valgono per studenti e docenti
 const funzioneSpenta = (f) => !AUTORE && V.caso?.[f] === false;
 // modalità esame (esame simulato, turno di guardia, lista di lavoro): niente aiuti alla diagnosi durante la prova
-const aiutiSpenti = () => !!esameDelCaso();
+const aiutiSpenti = () => !!esameDelCaso() || (CONC.attivo && !CONC.strumenti.has('aiuti'));   // 14/12: anche nei concorsi, salvo «aiuti»
 const bloccoEsame = () => { if (!aiutiSpenti()) return false; avvisoBreve('Modalità esame: scale, calcolatori, analisi IA e schede sono spenti fino alla fine della prova.'); return true; };
 function adattaStrumenti() {
   const via = new Set(NASCOSTI_PER_METODICA[metodicaDi(V.caso || {})] || []);
   if (funzioneSpenta('anatomia')) via.add('anatomia');
+  if (CONC.attivo) for (const l of Object.values(STRUMENTI_GRUPPO)) for (const t of l) if (strumentoVietato(t)) via.add(t);   // 14/12 concorsi
   qsAll('#barra-2d [data-tool]').forEach((b) => { b.hidden = via.has(b.dataset.tool); });
   if ($('[data-tool="eco"]')) $('[data-tool="eco"]').hidden = metodicaDi(V.caso || {}) !== 'Ecocardio';
   $('#eco-pannello').hidden = true;
@@ -7889,6 +7909,13 @@ function aggiungiPrecEditor(x = {}) {
   $('#ed-prec-lista').appendChild(el);
 }
 $('#ed-prec-aggiungi')?.addEventListener('click', () => aggiungiPrecEditor());
+$('#ed-esporta')?.addEventListener('click', async (e) => {
+  const b = e.currentTarget, msg = $('#ed-msg'), id = $('#ed-id').textContent; b.disabled = true;
+  try { const r = await (await caricaCasiDisco()).esportaCaso(id, (t) => { msg.textContent = t; });
+    msg.textContent = r.cartella ? `✓ Caso esportato nella cartella «${r.cartella}» (${r.file} file, impronta ${r.impronta.slice(0, 12)}…)` : `✓ Caso esportato nel file ${r.zip} (${r.file} file)`; }
+  catch (err) { if (err?.name !== 'AbortError' && !(err instanceof NonAutorizzato)) msg.textContent = 'Esportazione non riuscita: ' + err.message; }
+  finally { b.disabled = false; }
+});
 function datiRichiestaEditor() {
   const lab = $('#ed-ric-lab').value.split('\n').map((r) => r.split(/:(.+)/)).filter((x) => x[1]?.trim()).map(([n, v]) => [n.trim(), v.trim()]);
   const richiesta = { reparto: $('#ed-ric-reparto').value.trim(), priorita: $('#ed-ric-priorita').value, lab,
@@ -9118,6 +9145,14 @@ async function router() {
     return;
   }
   if (caricaCongressi_P && tipo !== 'congressi') caricaCongressi_P.then((m) => m.fermaCongressi()).catch(() => {});
+  // 14/12 concorsi: il candidato entra con i codici, senza account (#/concorso, #/concorso/<codice>, #/concorso/caso/<n>)
+  if (CONC.attivo && tipo !== 'concorso' && tipo !== 'concorsi') { applicaConcorso(null); caricaConcorsi_P?.then((m) => m.ferma()).catch(() => {}); }
+  if (tipo === 'concorso') {
+    await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null;
+    $('#vista-accesso').hidden = true; segnaVisita('concorso');
+    await (await caricaConcorsi()).apriCandidato(location.hash.split('/').slice(2).map(decodeURIComponent));
+    return;
+  }
   // sfida (link condiviso sui social): prima dell'accesso la pagina pubblica, con «Entra o iscriviti per accettare»
   if (tipo === 'sfida' && id && !UTENTE && !CLIENT) {
     const ok = await (pronto ||= chiSono());
@@ -9208,6 +9243,8 @@ async function router() {
     else if (tipo === 'sfida' && id && CLOUD) { vista('sfida'); if (!ELENCO.length) await caricaElencoDati().catch(() => {}); aggiornaMenuVetrini(); await (await caricaSfide()).apriSfida(decodeURIComponent(id)); }
     else if (tipo === 'sfide' && CLOUD && !ADMIN) { vista('sfida'); if (!ELENCO.length) await caricaElencoDati().catch(() => {}); aggiornaMenuVetrini(); const m = await caricaSfide(); if (id === 'nuova') await m.apriNuova(); else if (id === 'esame') await m.apriNuova(true); else await m.apriElencoSfide(); }
     else if (tipo === 'congressi' && CLOUD && (DOCENTE || AUTORE)) { vista('congresso'); const m = await caricaCongressi(); if (id) await m.apriRegia(decodeURIComponent(id)); else await m.apriElenco(); }
+    else if (tipo === 'concorsi' && CLOUD && (ADMIN || UTENTE?.commissione)) { await (await caricaConcorsi()).apriCommissione(location.hash.split('/').slice(2).map(decodeURIComponent)); }
+    else if (tipo === 'importa' && CLOUD && (AUTORE || (ISTANZA.onprem && UTENTE?.commissione))) { vista('concorsi'); const m = await caricaCasiDisco(); await m.apriImporta($('#concorsi-corpo')); }
     else if (tipo === 'confronto' && CLOUD) { vista('confronto'); await apriConfronto(); }
     else if (tipo === 'programma' && CLOUD) { if (!ELENCO.length || !GIOCO) await caricaElencoDati().catch(() => {}); vista('confronto'); await (await caricaProgramma()).apriProgramma(); }
     else if (tipo === 'mie-statistiche' && CLOUD) { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('confronto'); await apriStatistiche(); }
@@ -9504,6 +9541,15 @@ const PONTE_SF = { get $() { return $; }, get esc() { return esc; }, get getJSON
 let caricaSfide_P = null;
 var caricaCongressi_P = null;   // eslint-disable-line no-var -- var: il router la legge prima di questa riga. congressi.js: sessioni per la platea in aula (6/12)
 const PONTE_CG = PONTE_SF;
+// 14/12/2026 concorsi e casi su disco: moduli caricati solo quando servono
+const PONTE_CC = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
+  get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, get AUTORE() { return AUTORE; }, get ISTANZA() { return ISTANZA; }, get V() { return V; }, get CONC() { return CONC; },
+  get avvisoBreve() { return avvisoBreve; }, get vista() { return vista; }, get apriCaso() { return apriCaso; }, get applicaConcorso() { return applicaConcorso; },
+  get modAnon() { return modAnon; }, get caricaCasiDisco() { return caricaCasiDisco; } };
+var caricaConcorsi_P = null;   // eslint-disable-line no-var -- var: il router la legge prima di questa riga
+const caricaConcorsi = () => (caricaConcorsi_P ||= import('./concorsi.js').then((m) => { m.collega(PONTE_CC); return m; }).catch((e) => { caricaConcorsi_P = null; throw e; }));
+let caricaCasiDisco_P = null;   // 14/12 casi su disco (pacchetti.js); da non confondere con caricaPacchetti (pacchetti di immagini)
+const caricaCasiDisco = () => (caricaCasiDisco_P ||= import('./pacchetti.js').then((m) => { m.collega(PONTE_CC); return m; }).catch((e) => { caricaCasiDisco_P = null; throw e; }));
 const caricaCongressi = () => (caricaCongressi_P ||= import('./congressi.js').then((m) => { m.collega(PONTE_CG); return m; }).catch((e) => { caricaCongressi_P = null; throw e; }));
 // 11/12: classifiche per paese e università (classifiche.js, scaricato quando serve)
 let caricaClassifiche_P = null;
@@ -12469,7 +12515,7 @@ function vetriniVisibili() {
   if (CLIENT) return CL.vetrini?.length || 0;
   if (!V.vetriniCaso?.length || $('#vista-caso').hidden) return 0;
   if (V.soloVetrino) return 0;   // già aperto nel riquadro del caso
-  return DOCENTE || AUTORE || $('#btn-conferma')?.dataset.stato === 'fatto' ? V.vetriniCaso.length : 0;
+  return DOCENTE || AUTORE || CONC.attivo || $('#btn-conferma')?.dataset.stato === 'fatto' ? V.vetriniCaso.length : 0;   // 14/12: nei concorsi i vetrini sono parte del caso
 }
 function aggiornaBottoneVetrini() {
   let b = $('#btn-vetrini');

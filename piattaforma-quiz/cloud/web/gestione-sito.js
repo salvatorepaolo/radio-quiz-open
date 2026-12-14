@@ -367,7 +367,7 @@ function disegnaAccount() {
       <span class="muted small">I casi esclusi non compaiono nei suoi «Casi da rivedere» né nell'email del lunedì.</span>
       <div class="riga"><button type="button" class="primary" data-az="salvaambiti">Salva</button><button type="button" class="ghost" data-az="chiudiambiti">Annulla</button></div></div>`;
   };
-  const permessi = (a) => (a.ruolo === 'admin' ? (a.revisore ? ' <span class="acc-ruolo autore" title="Riceve l\'email dei casi da rivedere">🔍 revisore</span>' : '') : `${a.autore ? ' <span class="acc-ruolo autore" title="Può scrivere e modificare i casi">✎ autore</span>' : ''}${a.revisore ? ' <span class="acc-ruolo autore" title="Rivede i casi (Confermo / Da correggere) e riceve l\'avviso dei casi da rivedere">🔍 revisore</span>' : ''}`);
+  const permessi = (a) => (a.ruolo === 'admin' ? (a.revisore ? ' <span class="acc-ruolo autore" title="Riceve l\'email dei casi da rivedere">🔍 revisore</span>' : '') : `${a.autore ? ' <span class="acc-ruolo autore" title="Può scrivere e modificare i casi">✎ autore</span>' : ''}${a.revisore ? ' <span class="acc-ruolo autore" title="Rivede i casi (Confermo / Da correggere) e riceve l\'avviso dei casi da rivedere">🔍 revisore</span>' : ''}${a.commissione ? ' <span class="acc-ruolo autore" title="Crea i concorsi e fa parte delle commissioni">🏛 commissione</span>' : ''}`);
   const ruolo = (a) => (a.ruolo === 'admin' ? '<span class="acc-ruolo admin">Amministratore</span>' : a.ruolo === 'docente' ? '<span class="acc-ruolo docente">Docente</span>' : a.noDocente ? '<span class="acc-ruolo">Iscritto</span> <span class="acc-ruolo bloccato">docente bloccato</span>' : '<span class="acc-ruolo">Iscritto</span>') + permessi(a);
   const iniziali = (n) => A.esc(String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase());
   const tinta = (id) => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
@@ -397,7 +397,9 @@ function disegnaAccount() {
         // 7/12: autore e revisore per qualunque account, indipendenti dal ruolo di docente
         + voce('autore', '✎', a.autore ? 'Togli autore' : 'Rendi autore', a.autore ? '' : 'Può scrivere e modificare i casi (riceve un\'email)')
         + voce('revisore', '🔍', a.revisore ? 'Togli revisore' : 'Rendi revisore', a.revisore ? '' : 'Rivede i casi con «Confermo» e «Da correggere» e riceve il lunedì l\'email dei casi da rivedere')
-        + (a.revisore ? voce('ambiti', '🧭', 'Distretti da rivedere', 'Esclude dalla sua revisione alcuni distretti (per es. Mammella)') : '');
+        + (a.revisore ? voce('ambiti', '🧭', 'Distretti da rivedere', 'Esclude dalla sua revisione alcuni distretti (per es. Mammella)') : '')
+        // 14/12: membro di commissione dei concorsi (crea concorsi, entra nelle commissioni; on premise esporta i casi)
+        + voce('commissione', '🏛', a.commissione ? 'Togli commissione' : 'Membro di commissione', a.commissione ? '' : 'Crea i concorsi e può essere scelto nelle commissioni (Gestione → Concorsi)');
     const revAdm = a.ruolo === 'admin' ? voce('revisore', '🔍', a.revisore ? 'Togli revisore' : 'Rendi revisore', a.revisore ? '' : 'Riceve il lunedì l\'email dei casi da rivedere; con «Distretti da rivedere» si escludono dei distretti')
       + (a.revisore ? voce('ambiti', '🧭', 'Distretti da rivedere', 'Esclude dalla sua revisione alcuni distretti (per es. Mammella)') : '') : '';
     const adm = a.ruolo !== 'admin' && a.attivo && a.confermato ? voce('admin', '🛡', 'Rendi amministratore', 'Gestisce account, casi, percorsi e statistiche. Riceve un\'email') : '';
@@ -441,6 +443,7 @@ function disegnaAccount() {
       if (az === 'sblocca') await A.postJSON(`/api/account/${id}`, { noDocente: false });
       if (az === 'togli') await A.postJSON(`/api/account/${id}`, { noDocente: true });
       if (az === 'autore') { const r = await A.postJSON(`/api/account/${id}`, { autore: !a.autore }); A.$('#acc-msg').textContent = a.autore ? `${a.nome} non è più autore ✓` : `${a.nome} ora è autore dei casi${r.avvisatoRuolo ? `: email inviata a ${a.email}` : a.email ? ' (email non inviata)' : ' (nessuna email per avvisarlo)'} ✓`; }
+      if (az === 'commissione') { const si = !a.commissione; await A.postJSON(`/api/account/${id}`, { commissione: si }); A.$('#acc-msg').textContent = si ? `${a.nome} ora è membro di commissione: trova i concorsi in Gestione → Concorsi ✓` : `${a.nome} non è più membro di commissione ✓`; }
       if (az === 'revisore') { const si = !a.revisore; await A.postJSON(`/api/account/${id}`, { revisore: si }); A.$('#acc-msg').textContent = si ? `${a.nome} ora è revisore dei casi: li trova in Gestione → ${a.autore ? 'Revisione delle bozze' : 'Casi da rivedere'} ✓` : `${a.nome} non è più revisore ✓`; }
       if (az === 'salvaambiti') {
         const es = [...tr.querySelectorAll('.acc-docenti-ed input:checked')].map((x) => x.value);

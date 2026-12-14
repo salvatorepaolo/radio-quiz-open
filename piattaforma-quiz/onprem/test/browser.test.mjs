@@ -53,6 +53,7 @@ test('on premise: caricamento con checklist, controllo dell\'anonimato, registro
   await p.click('#nc-carica');
   await p.waitForFunction(() => /checklist/.test(document.querySelector('#nc-stato')?.textContent || ''));
   for (const c of await p.locator('.nc-ck').all()) await c.check();
+  await p.check('#nc-condizioni');   // 14/12: condizioni d'uso e titolarità dei dati obbligatorie per caricare
   await p.click('#nc-carica');
   await p.waitForFunction(() => /#\/editor\//.test(location.hash), null, { timeout: 60000 });
   const id = await p.evaluate(() => decodeURIComponent(location.hash.split('/').pop()));

@@ -180,7 +180,7 @@ async function analizzaFile(files) {
 }
 // Fase 2: riassunto del caricamento per il registro (solo conteggi e voci della checklist, mai valori delle intestazioni)
 function registroCaricamento(serie) {
-  return { checklist: [...A.qsAll('.nc-ck')].filter((x) => x.checked).map((x) => x.dataset.k),
+  return { checklist: [...A.qsAll('.nc-ck')].filter((x) => x.checked).map((x) => x.dataset.k), condizioni: !!A.$('#nc-condizioni')?.checked,
     file: serie.reduce((n, s) => n + s.voci.length, 0), serie: serie.length, esclusi: NC.esclusi || {},
     coperte: serie.filter((s) => s.zone?.length && s.sceltaTesto === 'oscura').length,
     lasciate: serie.filter((s) => s.zone?.length && s.sceltaTesto === 'ok').length,
@@ -247,7 +247,7 @@ async function caricaCaso({ id, titolo, serie }, conto) {
   const percorsi = [...voci.map((v) => v.percorso), ...(aggiunta ? [] : ['serie.json'])];
   for (let i = 0; i < percorsi.length; i += 250) {
     const r = await A.getJSON(`/api/casi/${encodeURIComponent(id)}/caricamento`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ files: percorsi.slice(i, i + 250), ...(aggiunta ? { aggiunta: true } : {}), ...(NC.proposta ? { proposta: true } : {}) }) });
+      body: JSON.stringify({ condizioni: true, files: percorsi.slice(i, i + 250), ...(aggiunta ? { aggiunta: true } : {}), ...(NC.proposta ? { proposta: true } : {}) }) });
     Object.assign(urls, r.urls);
   }
   const invia = async (url, corpo, tipo) => {
@@ -1076,6 +1076,7 @@ async function caricaVetrino() {
   if (!id) return;
   if (descr.length < 3) { stato('Scrivi una breve descrizione del vetrino (campione e colorazione).', 'errore'); A.$('#nc-vt-descr').focus(); return; }
   if (!A.$('#nc-vt-controllo').checked) { stato('Prima di caricare conferma di aver guardato l\'immagine del tessuto (casella sopra il pulsante).', 'errore'); A.$('#nc-vt-controllo').focus(); return; }
+  if (!A.$('#nc-vt-condizioni').checked) { stato('Per caricare accetta le condizioni e dichiara di avere la titolarità dei dati (casella sopra il pulsante).', 'errore'); A.$('#nc-vt-condizioni').focus(); return; }
   NC.occupato = true; const btn = A.$('#nc-vt-carica'); btn.disabled = true;
   try {
     const T = await import('./vetrino-tiff.js'), { ins } = NC.vt;
@@ -1085,7 +1086,7 @@ async function caricaVetrino() {
     if (prob.length) throw new Error(`nella copia resta ${prob.slice(0, 3).join('; ')}. Caricamento non fatto: usa lo script del Mac`);
     const cart = `serie/vetrino_p${Date.now().toString(36)}/`, rels = ins.uscita.map((u) => cart + u.rel), urls = {};
     for (let i = 0; i < rels.length; i += 250) {
-      const r = await A.getJSON(`/api/casi/${encodeURIComponent(id)}/caricamento`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ files: rels.slice(i, i + 250), aggiunta: true }) });
+      const r = await A.getJSON(`/api/casi/${encodeURIComponent(id)}/caricamento`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ condizioni: true, files: rels.slice(i, i + 250), aggiunta: true }) });
       Object.assign(urls, r.urls);
     }
     const tot = ins.uscita.reduce((n, u) => n + u.blob.size, 0), t0 = Date.now(); let prima = 0;
@@ -1137,6 +1138,7 @@ export function avvio() {
     if (!serie.length) { stato('Seleziona almeno una serie.', 'errore'); return; }
     const manca = [...A.qsAll('.nc-ck')].find((x) => !x.checked);
     if (manca) { stato('Prima di caricare completa la checklist di anonimato (in fondo alla pagina): tutte le voci.', 'errore'); manca.focus(); return; }
+    if (!A.$('#nc-condizioni').checked) { stato('Per caricare accetta le condizioni e dichiara di avere la titolarità dei dati (casella sopra il pulsante).', 'errore'); A.$('#nc-condizioni').focus(); return; }
     // un caso per distretto (opzionale): il distretto più rappresentato tiene il codice scelto
     const titolo = A.$('#nc-titolo').value.trim();
     if (NC.proposta) {

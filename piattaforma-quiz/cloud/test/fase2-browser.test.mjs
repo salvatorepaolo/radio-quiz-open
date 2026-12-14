@@ -43,6 +43,9 @@ test('scuola: caricamento con checklist, controllo dell\'anonimato, registro, pu
   await p.click('#nc-carica');
   await p.waitForFunction(() => /checklist/.test(document.querySelector('#nc-stato')?.textContent || ''));
   for (const c of await p.locator('.nc-ck').all()) await c.check();
+  await p.click('#nc-carica');   // 14/12: senza la spunta su condizioni e titolarità non parte
+  await p.waitForFunction(() => /titolarità/.test(document.querySelector('#nc-stato')?.textContent || ''));
+  await p.check('#nc-condizioni');
   await p.click('#nc-carica');
   await p.waitForFunction(() => /#\/editor\//.test(location.hash), null, { timeout: 60000 });
   const id = await p.evaluate(() => decodeURIComponent(location.hash.split('/').pop()));
@@ -50,6 +53,7 @@ test('scuola: caricamento con checklist, controllo dell\'anonimato, registro, pu
   assert.equal(c.visibile, false); assert.equal(c.anonimato.stato, 'da controllare');
   assert.deepEqual(c.anonimato.registro[0].checklist, ['anteprime', 'testo', 'testi', 'autorizzazione']);
   assert.equal(c.anonimato.registro[0].file, 3);
+  assert.match(c.anonimato.registro[0].condizioni || '', /titolarità/, 'condizioni registrate');
   assert.ok(!JSON.stringify(c).match(/ROSSIGNOLI|RSSMRC|SANTACROCE|GARIBALDI/), 'nessun dato inventato del paziente nel caso');
   // revisione: controllo dell'anonimato nel browser, poi registrazione
   await p.goto(B + '#/revisione');

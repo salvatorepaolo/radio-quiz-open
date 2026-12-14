@@ -73,7 +73,7 @@ test('accesso dell\'amministratore e account dello specializzando', async () => 
 
 const ID = 'caso-001', IMG = 'serie/s1/img_00001.dcm', DCM = dicomFinto({});
 test('caricamento con URL firmati verso il server; firme alterate, scadute e percorsi fuori cartella rifiutati', async () => {
-  const u = await admin(`/api/casi/${ID}/caricamento`, { corpo: { files: ['serie.json', IMG] } });
+  const u = await admin(`/api/casi/${ID}/caricamento`, { corpo: { files: ['serie.json', IMG], condizioni: true } });   // 14/12: condizioni d'uso e titolarità obbligatorie
   assert.equal(u.stato, 200); assert.match(u.j.urls[IMG], /^\/carica\/casi\/caso-001\/serie\/s1\/img_00001\.dcm\?scad=\d+&firma=[0-9a-f]{64}$/);
   const put = (url, corpo) => fetch(B + url, { method: 'PUT', body: corpo }).then((r) => r.status);
   assert.equal(await put(u.j.urls[IMG].replace(/firma=(.)/, (_, c) => `firma=${c === '0' ? '1' : '0'}`), DCM), 403, 'firma alterata');   // 2/12: il primo carattere cambia sempre (prima: una volta su 16 era già «0»)

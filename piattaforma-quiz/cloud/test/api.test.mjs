@@ -334,7 +334,7 @@ test('cerca l\'errore sul server, turno di guardia con discrepanze, confronto co
   // proposte: un iscritto carica, il caso resta in bozza, solo l'autore lo rifiuta o lo pubblica
   const pid = 'prop-abcd1234';
   assert.equal((await s.u(`/api/casi/caso-999/caricamento`, { metodo: 'POST', corpo: { proposta: true, files: ['serie.json'] } })).stato, 403, 'codice non da proposta');
-  const up = await s.u(`/api/casi/${pid}/caricamento`, { metodo: 'POST', corpo: { proposta: true, files: ['serie/s1/a.dcm', 'serie.json'] } });
+  const up = await s.u(`/api/casi/${pid}/caricamento`, { metodo: 'POST', corpo: { condizioni: true, proposta: true, files: ['serie/s1/a.dcm', 'serie.json'] } });
   assert.equal(up.stato, 200, up.t);
   await fetch(up.j.urls['serie.json'], { method: 'PUT', body: JSON.stringify([{ descrizione: 'TC', numero: 1, files: ['serie/s1/a.dcm'] }]) });
   assert.equal((await s.u(`/api/casi/${pid}`, { metodo: 'POST', corpo: { proposta: true, titolo: 'TC torace: dispnea', descrizione: 'troppo corta', dichiarazione: true } })).stato, 400);
@@ -349,7 +349,7 @@ test('cerca l\'errore sul server, turno di guardia con discrepanze, confronto co
   const dopo = await s.u('/api/proposte'); assert.equal(dopo.j[0].stato, 'rifiutata'); assert.equal(dopo.j[0].motivo, 'Immagini non complete');
   // pubblicazione di una proposta: solo dopo il controllo dell'anonimato registrato dal docente
   const p2 = 'prop-efgh5678';
-  const up2 = await s.u(`/api/casi/${p2}/caricamento`, { metodo: 'POST', corpo: { proposta: true, files: ['serie/s1/a.dcm', 'serie.json'] } });
+  const up2 = await s.u(`/api/casi/${p2}/caricamento`, { metodo: 'POST', corpo: { condizioni: true, proposta: true, files: ['serie/s1/a.dcm', 'serie.json'] } });
   await fetch(up2.j.urls['serie.json'], { method: 'PUT', body: JSON.stringify([{ descrizione: 'RX', numero: 1, files: ['serie/s1/a.dcm'] }]) });
   assert.equal((await s.u(`/api/casi/${p2}`, { metodo: 'POST', corpo: { proposta: true, titolo: 'RX torace: febbre', descrizione: 'Polmonite lobare inferiore destra con broncogramma aereo.', dichiarazione: true } })).stato, 200);
   const k2 = (await admin(`/api/casi/${p2}/completo`)).j; const { id: _k, ...c2 } = k2;

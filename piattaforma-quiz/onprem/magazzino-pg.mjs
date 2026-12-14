@@ -119,6 +119,11 @@ export function creaMagazzino({ pool, casi }) {
     partecipantiSfida: (c) => lista('SFIDA#' + c), scriviPartecipante: (c, p) => scrivi('SFIDA#' + c, p.account, p), eliminaPartecipante: (c, a) => togli('SFIDA#' + c, a),
     elencoCongressi: () => lista('CONGRESSO'), leggiCongresso: (c) => leggi('CONGRESSO', c), scriviCongresso: (x) => scrivi('CONGRESSO', x.codice, x),
     risposteCongresso: (c) => lista('CONGRESSO#' + c), scriviRispostaCongresso: (c, r) => scrivi('CONGRESSO#' + c, `${r.idx}#${r.pid}`, r),
+    // concorsi (14/12): come su AWS (api/lambda.mjs)
+    elencoConcorsi: () => lista('CONCORSO'), leggiConcorso: (c) => leggi('CONCORSO', c), scriviConcorso: (x) => scrivi('CONCORSO', x.codice, x),
+    candidatiConcorso: (c) => lista('CONCORSOCAND#' + c), leggiCandidatoConcorso: (c, a) => leggi('CONCORSOCAND#' + c, a), scriviCandidatoConcorso: (c, x) => scrivi('CONCORSOCAND#' + c, x.accesso, x),
+    risposteConcorso: (c) => lista('CONCORSORISP#' + c), scriviRispostaConcorso: (c, r) => scrivi('CONCORSORISP#' + c, `${r.compito}#${r.idx}`, r),
+    votiConcorso: (c) => lista('CONCORSOVOTO#' + c), scriviVotoConcorso: (c, v) => scrivi('CONCORSOVOTO#' + c, `${v.compito}#${v.idx}`, v),
     elencoSegnalazioni: () => lista('SEGNALAZIONE'), scriviSegnalazione: (s) => scrivi('SEGNALAZIONE', s.id, s), eliminaSegnalazione: (id) => togli('SEGNALAZIONE', id),
     elencoNotifiche: () => lista('NOTIFICA'), scriviNotifica: (n) => scrivi('NOTIFICA', n.id, n), eliminaNotifica: (id) => togli('NOTIFICA', id),
     // ---- uso interno del server: backup e percorso dei file

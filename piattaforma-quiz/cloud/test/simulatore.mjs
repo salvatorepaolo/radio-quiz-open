@@ -28,6 +28,10 @@ for (const d of fs.readdirSync(CASI)) {
 const visite = new Map();
 const LAVORI = new Map();
 const sfide = new Map(), partSfide = new Map(), congressi = new Map(), rispCongressi = new Map();
+const voci = new Map();   // 14/12 concorsi: pk → (sk → dati)
+const leggiV = (pk, sk) => (voci.get(pk)?.has(sk) ? structuredClone(voci.get(pk).get(sk)) : null);
+const listaV = (pk) => [...(voci.get(pk) || new Map()).values()].map((x) => structuredClone(x));
+const scriviV = (pk, sk, d) => { if (!voci.has(pk)) voci.set(pk, new Map()); voci.get(pk).set(sk, structuredClone(d)); };
 const ris = [], acc = new Map(), classi = new Map(), aziende = new Map(), spons = new Map(), sstat = new Map(), perc = new Map(), esami = [], errori = [], tent = new Map(), posta = [], IMP = {};
 const segnalazioni = new Map();   // 28/11
 const notifiche = new Map();   // 5/12: campanella
@@ -51,6 +55,12 @@ const magazzino = {
   scriviCongresso: async (x) => { congressi.set(x.codice, structuredClone(x)); },
   risposteCongresso: async (c) => [...(rispCongressi.get(c) || new Map()).values()].map((x) => ({ ...x })),
   scriviRispostaCongresso: async (c, r) => { if (!rispCongressi.has(c)) rispCongressi.set(c, new Map()); rispCongressi.get(c).set(`${r.idx}#${r.pid}`, { ...r }); },
+  // concorsi (14/12): un'unica mappa per tabella logica, come pk/sk di DynamoDB
+  elencoConcorsi: async () => [...(voci.get('CONCORSO') || new Map()).values()].map((x) => structuredClone(x)),
+  leggiConcorso: async (c) => leggiV('CONCORSO', c), scriviConcorso: async (x) => scriviV('CONCORSO', x.codice, x),
+  candidatiConcorso: async (c) => listaV('CONCORSOCAND#' + c), leggiCandidatoConcorso: async (c, a) => leggiV('CONCORSOCAND#' + c, a), scriviCandidatoConcorso: async (c, x) => scriviV('CONCORSOCAND#' + c, x.accesso, x),
+  risposteConcorso: async (c) => listaV('CONCORSORISP#' + c), scriviRispostaConcorso: async (c, r) => scriviV('CONCORSORISP#' + c, `${r.compito}#${r.idx}`, r),
+  votiConcorso: async (c) => listaV('CONCORSOVOTO#' + c), scriviVotoConcorso: async (c, v) => scriviV('CONCORSOVOTO#' + c, `${v.compito}#${v.idx}`, v),
   elencoSegnalazioni: async () => [...segnalazioni.values()].map((x) => ({ ...x })), scriviSegnalazione: async (s) => { segnalazioni.set(s.id, { ...s }); }, eliminaSegnalazione: async (id) => { segnalazioni.delete(id); },
   elencoNotifiche: async () => [...notifiche.values()].map((x) => ({ ...x })), scriviNotifica: async (n) => { notifiche.set(n.id, { ...n }); }, eliminaNotifica: async (id) => { notifiche.delete(id); },
   elencoClassi: async () => [...classi.values()], scriviClasse: async (c) => { classi.set(c.id, c); }, eliminaClasse: async (id) => { classi.delete(id); },

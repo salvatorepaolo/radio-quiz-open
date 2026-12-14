@@ -34,9 +34,15 @@ after(() => { sim?.kill(); fs.rmSync(VUOTA, { recursive: true, force: true }); }
 const ID = 'caso-001', TUTTA = ['anteprime', 'testo', 'testi', 'autorizzazione'];
 const corpo = (extra = {}) => ({ titolo: 'TC torace', domanda: 'Quali reperti?', opzioni: [{ testo: 'Nodulo', corretta: true }, { testo: 'Versamento' }], ...extra });
 async function carica(id, files) {
-  const u = await admin(`/api/casi/${id}/caricamento`, { files: ['serie.json', ...files] }); assert.equal(u.stato, 200);
+  const u = await admin(`/api/casi/${id}/caricamento`, { condizioni: true, files: ['serie.json', ...files] }); assert.equal(u.stato, 200);
   await fetch(u.j.urls['serie.json'], { method: 'PUT', body: JSON.stringify([{ descrizione: 'TC torace', files }]) });
 }
+
+test('caricamento: senza la spunta su condizioni e titolarità dei dati niente URL (14/12)', async () => {
+  const r = await admin(`/api/casi/caso-099/caricamento`, { files: ['serie.json', 'serie/s1/a.dcm'] });
+  assert.equal(r.stato, 400); assert.match(r.j.errore, /titolarità/);
+  assert.equal((await admin(`/api/casi/caso-099/caricamento`, { condizioni: 'sì', files: ['serie.json'] })).stato, 400, 'solo true');
+});
 
 test('scuola: archivio vuoto, nessun caso delle collezioni open', async () => {
   assert.deepEqual((await admin('/api/casi')).j, []);
@@ -46,12 +52,13 @@ test('scuola: senza la checklist completa il caso non si crea', async () => {
   await carica(ID, ['serie/s1/a.dcm']);
   assert.equal((await admin(`/api/casi/${ID}`, corpo())).stato, 400);
   assert.equal((await admin(`/api/casi/${ID}`, corpo({ registro: { checklist: ['anteprime', 'testo'] } }))).stato, 400);
-  const r = await admin(`/api/casi/${ID}`, corpo({ visibile: true, registro: { checklist: TUTTA, file: 1, serie: 1, esclusi: { 'secondary capture': 2 }, coperte: 1 } }));
+  const r = await admin(`/api/casi/${ID}`, corpo({ visibile: true, registro: { checklist: TUTTA, condizioni: true, file: 1, serie: 1, esclusi: { 'secondary capture': 2 }, coperte: 1 } }));
   assert.equal(r.stato, 200);
   const c = (await admin(`/api/casi/${ID}/completo`)).j;
   assert.equal(c.visibile, false, 'nasce sempre in bozza');
   assert.equal(c.anonimato.stato, 'da controllare');
   assert.equal(c.anonimato.registro[0].azione, 'caricamento');
+  assert.match(c.anonimato.registro[0].condizioni, /titolarità 2026-12-14/);
   assert.deepEqual(c.anonimato.registro[0].esclusi, { 'secondary capture': 2 });
   assert.ok((await admin('/api/casi')).j.find((x) => x.id === ID).controlli.includes('anonimato da controllare'));
 });
@@ -71,7 +78,7 @@ test('scuola: pubblicazione bloccata finché il controllo dell\'anonimato non è
 });
 
 test('scuola: immagini aggiunte → anonimato da ricontrollare, nel registro', async () => {
-  const u = await admin(`/api/casi/${ID}/caricamento`, { aggiunta: true, files: ['serie/s2/b.dcm'] }); assert.equal(u.stato, 200);
+  const u = await admin(`/api/casi/${ID}/caricamento`, { condizioni: true, aggiunta: true, files: ['serie/s2/b.dcm'] }); assert.equal(u.stato, 200);
   await fetch(u.j.urls['serie/s2/b.dcm'], { method: 'PUT', body: 'x' });
   const r = await admin(`/api/casi/${ID}/immagini`, { aggiungi: [{ descrizione: 'TC addome', files: ['serie/s2/b.dcm'] }], registro: { checklist: TUTTA } });
   assert.equal(r.stato, 200);

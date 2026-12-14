@@ -33,7 +33,7 @@ after(() => { sim?.kill(); });
 const ID = 'prop-a1b2c3d4';
 // proposta completa come la fa il browser: URL firmati, serie.json caricato, poi la descrizione con la dichiarazione
 async function proponi(p, id) {
-  const u = await p(`/api/casi/${id}/caricamento`, { proposta: true, files: ['serie.json', 'serie/s1/a.dcm'] });
+  const u = await p(`/api/casi/${id}/caricamento`, { condizioni: true, proposta: true, files: ['serie.json', 'serie/s1/a.dcm'] });
   if (u.stato !== 200) return u;
   await fetch(u.j.urls['serie.json'], { method: 'PUT', body: JSON.stringify([{ descrizione: 'TC torace', files: ['serie/s1/a.dcm'] }]) });
   return p(`/api/casi/${id}`, { proposta: true, titolo: 'Nodulo polmonare', modalita: 'TC', distretto: 'Torace', descrizione: 'Nodulo di 8 mm nel lobo superiore destro, da confrontare.', dichiarazione: true });
@@ -43,13 +43,13 @@ const pubblica = (extra = {}) => admin(`/api/casi/${ID}`, { titolo: 'Nodulo polm
 
 test('proposta: servono immagini, una descrizione e la dichiarazione su anonimato e autorizzazione', async () => {
   assert.equal((await studente(`/api/casi/prop-00000000`, { proposta: true, descrizione: 'x'.repeat(30), dichiarazione: true })).j.errore, 'carica prima le immagini');
-  const u = await studente(`/api/casi/${ID}/caricamento`, { proposta: true, files: ['serie.json', 'serie/s1/a.dcm'] }); assert.equal(u.stato, 200);
+  const u = await studente(`/api/casi/${ID}/caricamento`, { condizioni: true, proposta: true, files: ['serie.json', 'serie/s1/a.dcm'] }); assert.equal(u.stato, 200);
   await fetch(u.j.urls['serie.json'], { method: 'PUT', body: JSON.stringify([{ descrizione: 'TC torace', files: ['serie/s1/a.dcm'] }]) });
   assert.equal((await studente(`/api/casi/${ID}`, { proposta: true, descrizione: 'corta', dichiarazione: true })).stato, 400);
   assert.equal((await studente(`/api/casi/${ID}`, { proposta: true, descrizione: 'Descrizione abbastanza lunga del caso.' })).stato, 400, 'senza dichiarazione');
   const r = await studente(`/api/casi/${ID}`, { proposta: true, titolo: 'Nodulo polmonare', descrizione: 'Nodulo di 8 mm nel lobo superiore destro, da confrontare.', dichiarazione: true });
   assert.deepEqual(r.j, { ok: true, creato: true, proposta: true });
-  assert.equal((await studente(`/api/casi/${ID}/caricamento`, { proposta: true, files: ['serie.json'] })).stato, 409, 'codice già usato');
+  assert.equal((await studente(`/api/casi/${ID}/caricamento`, { condizioni: true, proposta: true, files: ['serie.json'] })).stato, 409, 'codice già usato');
 });
 
 test('proposta: l\'iscritto vede solo le sue; non può registrare il controllo né pubblicare', async () => {

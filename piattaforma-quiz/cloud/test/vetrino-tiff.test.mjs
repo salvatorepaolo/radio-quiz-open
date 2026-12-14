@@ -95,10 +95,10 @@ after(() => { sim?.kill(); });
 const ID = 'caso-tcia-001';
 test('API vetrino: solo autori, solo in aggiunta; un vetrino non pulito viene cancellato, uno pulito entra in serie.json', async () => {
   const f1 = 'serie/vetrino_a1/vetrino.svs', f2 = 'serie/vetrino_a2/vetrino.svs';
-  assert.equal((await studente(`/api/casi/${ID}/caricamento`, { aggiunta: true, files: [f1] })).stato, 403, 'studente');
-  assert.equal((await admin(`/api/casi/${ID}/caricamento`, { aggiunta: true, files: ['serie/vetrino_a1/vetrino.exe'] })).stato, 400, 'estensione');
-  assert.equal((await admin(`/api/casi/${ID}/caricamento`, { aggiunta: true, files: ['serie/altro/vetrino.svs'] })).stato, 400, 'cartella');
-  const u = await admin(`/api/casi/${ID}/caricamento`, { aggiunta: true, files: [f1, f2] }); assert.equal(u.stato, 200, u.t);
+  assert.equal((await studente(`/api/casi/${ID}/caricamento`, { condizioni: true, aggiunta: true, files: [f1] })).stato, 403, 'studente');
+  assert.equal((await admin(`/api/casi/${ID}/caricamento`, { condizioni: true, aggiunta: true, files: ['serie/vetrino_a1/vetrino.exe'] })).stato, 400, 'estensione');
+  assert.equal((await admin(`/api/casi/${ID}/caricamento`, { condizioni: true, aggiunta: true, files: ['serie/altro/vetrino.svs'] })).stato, 400, 'cartella');
+  const u = await admin(`/api/casi/${ID}/caricamento`, { condizioni: true, aggiunta: true, files: [f1, f2] }); assert.equal(u.stato, 200, u.t);
   const prima = (await admin(`/api/casi/${ID}/completo`)).j;
   // 1. non pulito (l'originale): rifiutato e cancellato
   assert.ok((await fetch(u.j.urls[f1], { method: 'PUT', body: tiffProva() })).ok);
@@ -122,7 +122,7 @@ test('API vetrino: solo autori, solo in aggiunta; un vetrino non pulito viene ca
 
 test('API vetrino a più file (VSI): segnaposto e immagine .ets accettati; .vsi originale cancellato; parti fuori cartella rifiutate', async () => {
   const c = 'serie/vetrino_b1/', d = 'serie/vetrino_b2/', fv = 'vetrino.vsi', fe = 'vetrino_ets/stack1/frame_t.ets';
-  const u = await admin(`/api/casi/${ID}/caricamento`, { aggiunta: true, files: [c + fv, c + fe, d + fv, d + fe] }); assert.equal(u.stato, 200, u.t);
+  const u = await admin(`/api/casi/${ID}/caricamento`, { condizioni: true, aggiunta: true, files: [c + fv, c + fe, d + fv, d + fe] }); assert.equal(u.stato, 200, u.t);
   const ets = Buffer.alloc(4096, 3);
   // .vsi originale (miniature e metadati): più lungo del segnaposto → cancellato
   await fetch(u.j.urls[c + fv], { method: 'PUT', body: Buffer.alloc(5000, 1) }); await fetch(u.j.urls[c + fe], { method: 'PUT', body: ets });

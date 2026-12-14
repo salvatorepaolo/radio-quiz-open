@@ -84,6 +84,7 @@
       <a id="mg-revisione" href="#/revisione" hidden><span class="mg-ic" style="--c:#2fa36b">✅</span><span class="mg-t"><b>Revisione delle bozze</b><small>casi da controllare prima di pubblicarli</small></span></a>
       <a id="btn-nuovo-menu" href="#/nuovo" hidden><span class="mg-ic" style="--c:#7a5cff">＋</span><span class="mg-t"><b>Nuovo caso</b><small>carica le immagini e scrivi il quiz</small></span></a>
       <a id="mg-pacs" href="#/pacs" hidden><span class="mg-ic" style="--c:#0b7bc0">📡</span><span class="mg-t"><b>Importa dal <span class="pacs-etichetta">PACS</span></b><small>cerca un esame e crea un caso anonimizzato</small></span></a>
+      <a id="mg-importa" href="#/importa" hidden><span class="mg-ic" style="--c:#5b6b85">📥</span><span class="mg-t"><b>Importa casi da disco</b><small>cartelle esportate, anche da chiavetta USB</small></span></a>
       </div>
       <div class="mg-gruppo"><div class="mg-tit">Didattica</div>
       <a id="btn-classi" href="#/classi" hidden><span class="mg-ic" style="--c:#e08a2e">🗂</span><span class="mg-t"><b>Classi e compiti</b><small>assegna i casi agli studenti</small></span></a>
@@ -91,6 +92,7 @@
       <a id="mg-spec" href="#/analisi/persone" hidden><span class="mg-ic" style="--c:#c2569b">🎓</span><span class="mg-t"><b>I miei studenti</b><small>progressi di ciascuno</small></span></a>
       <a id="btn-risultati" href="#/analisi" hidden><span class="mg-ic" style="--c:#3c8dde">📊</span><span class="mg-t"><b>Risultati e analisi</b><small>errori frequenti e andamento</small></span></a>
       <a id="mg-congressi" href="#/congressi" hidden><span class="mg-ic" style="--c:#b04fd6">🎤</span><span class="mg-t"><b>Congressi e lezioni in aula</b><small>la platea risponde dal telefono</small></span></a>
+      <a id="mg-concorsi" href="#/concorsi" hidden><span class="mg-ic" style="--c:#8a6d1f">🏛</span><span class="mg-t"><b>Concorsi</b><small>prova anonima, correzione della commissione, graduatoria</small></span></a>
       </div>
       <div class="mg-gruppo"><div class="mg-tit">Piattaforma</div>
       <a id="btn-account" href="#/account" hidden><span class="mg-ic" style="--c:#6b74ff">👥</span><span class="mg-t"><b>Iscritti e docenti</b><small>ruoli, inviti, accessi</small></span></a>
@@ -1425,6 +1427,7 @@
       <ul id="nc-vt-riassunto" class="small"></ul>
       <label class="campo">Descrizione del vetrino <input id="nc-vt-descr" maxlength="200" placeholder="Es. Biopsia epatica, ematossilina-eosina"></label>
       <label class="spunta"><input type="checkbox" id="nc-vt-controllo"> <span>Ho guardato l'immagine del tessuto: <b>non ci sono</b> scritte, codici o segni che permettano di riconoscere il paziente. Dichiaro di essere autorizzato dalla struttura di provenienza a usare il vetrino per la didattica.</span></label>
+      <label class="spunta nc-condizioni"><input type="checkbox" id="nc-vt-condizioni"> <span>Accetto le <a href="#/aiuto/condizioni" target="_blank">condizioni d'uso</a> e dichiaro di avere la <b>titolarità</b> di queste immagini e dei dati collegati (o l'autorizzazione di chi la detiene). Le metto a disposizione della comunità <b>gratuitamente e solo per scopi didattici</b>.</span></label>
       <button id="nc-vt-carica" class="primary">Pulisci e carica il vetrino</button>
     </div>
   </section>
@@ -1442,6 +1445,7 @@
       <label class="spunta"><input type="checkbox" class="nc-ck" data-k="autorizzazione"> <span>Sono autorizzato dalla struttura di provenienza a usare queste immagini per la didattica.</span></label>
       <p class="small muted">L'anonimizzazione automatica non sostituisce il controllo di chi carica. Il caso resta in bozza finché un docente autore non registra il controllo dell'anonimato (Gestione → Revisione delle bozze).</p>
     </fieldset>
+    <label class="spunta nc-condizioni"><input type="checkbox" id="nc-condizioni"> <span>Accetto le <a href="#/aiuto/condizioni" target="_blank">condizioni d'uso</a> e dichiaro di avere la <b>titolarità</b> di queste immagini e dei dati collegati (o l'autorizzazione di chi la detiene). Le metto a disposizione della comunità <b>gratuitamente e solo per scopi didattici</b>.</span></label>
     <button id="nc-carica" class="primary">Anonimizza e carica</button>
   </div>
   <div id="nc-mie"></div>
@@ -1470,6 +1474,7 @@
 </main>
 <main id="vista-sfida" class="account sfida-pagina" hidden><div id="sfida-corpo"></div></main>
 <main id="vista-congresso" class="account" hidden><div id="congresso-corpo"></div></main>
+<main id="vista-concorsi" class="account" hidden><div id="concorsi-corpo"></div></main>
 <main id="vista-classifiche" class="account sfida-pagina" hidden><div id="classifiche-corpo"></div></main>
 <main id="vista-vetrini" class="account" hidden>
   <section class="acc-hero"><span class="acc-hero-ico" aria-hidden="true">🔬</span><div class="acc-hero-testo"><h1>Vetrini digitali</h1>
@@ -1603,6 +1608,7 @@
   <div class="riga">
     <button id="ed-salva" class="primary">Salva</button>
     <button id="ed-annulla" class="ghost">Torna al caso</button>
+    <button id="ed-esporta" class="ghost" type="button" hidden title="Salva il caso (immagini, domande e soluzioni) in una cartella del computer o di una chiavetta USB, da reimportare in un'altra installazione o in un concorso">💾 Esporta su disco</button>
     <span id="ed-msg" class="muted"></span>
   </div>
   <p id="ed-dati-personali" class="avviso small" role="status" hidden></p>

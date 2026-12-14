@@ -56,6 +56,11 @@ const daItem = (i) => {
     attivo: i.attivo?.BOOL !== false, creato: i.creato?.S || '', ultimoAccesso: i.ultimoAccesso?.S || '',
     azienda: i.azienda?.S || '', email: i.email?.S || '', autore: !!i.autore?.BOOL, ...extra };
 };
+// 14/12: una voce (pk, sk) letta con lettura consistente, dati JSON
+async function leggiVoce(pk, sk) {
+  const r = await db.send(new GetItemCommand({ TableName: TABELLA, Key: { pk: { S: pk }, sk: { S: sk } }, ConsistentRead: true }));
+  try { return r.Item ? JSON.parse(r.Item.dati.S) : null; } catch { return null; }
+}
 async function interroga(pk) {
   const out = [];
   let start;
@@ -281,6 +286,18 @@ const magazzino = {
   scriviCongresso: (x) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'CONGRESSO' }, sk: { S: x.codice }, dati: { S: JSON.stringify(x) } } })),
   risposteCongresso: async (c) => (await interroga('CONGRESSO#' + c)).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   scriviRispostaCongresso: (c, r) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'CONGRESSO#' + c }, sk: { S: `${r.idx}#${r.pid}` }, dati: { S: JSON.stringify(r) } } })),
+  // concorsi (14/12): pk "CONCORSO", sk = codice; candidati "CONCORSOCAND#<c>" (sk = codice di accesso); risposte
+  // "CONCORSORISP#<c>" e voti "CONCORSOVOTO#<c>" (sk = "<id del compito>#<caso>")
+  elencoConcorsi: async () => (await interroga('CONCORSO')).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
+  leggiConcorso: (c) => leggiVoce('CONCORSO', c),
+  scriviConcorso: (x) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'CONCORSO' }, sk: { S: x.codice }, dati: { S: JSON.stringify(x) } } })),
+  candidatiConcorso: async (c) => (await interroga('CONCORSOCAND#' + c)).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
+  leggiCandidatoConcorso: (c, a) => leggiVoce('CONCORSOCAND#' + c, a),
+  scriviCandidatoConcorso: (c, x) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'CONCORSOCAND#' + c }, sk: { S: x.accesso }, dati: { S: JSON.stringify(x) } } })),
+  risposteConcorso: async (c) => (await interroga('CONCORSORISP#' + c)).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
+  scriviRispostaConcorso: (c, r) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'CONCORSORISP#' + c }, sk: { S: `${r.compito}#${r.idx}` }, dati: { S: JSON.stringify(r) } } })),
+  votiConcorso: async (c) => (await interroga('CONCORSOVOTO#' + c)).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
+  scriviVotoConcorso: (c, v) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'CONCORSOVOTO#' + c }, sk: { S: `${v.compito}#${v.idx}` }, dati: { S: JSON.stringify(v) } } })),
   // segnalazioni sul programma (28/11): pk "SEGNALAZIONE", sk = id, dati JSON
   elencoSegnalazioni: async () => (await interroga('SEGNALAZIONE')).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   scriviSegnalazione: (s) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'SEGNALAZIONE' }, sk: { S: s.id }, dati: { S: JSON.stringify(s) } } })),

@@ -26,6 +26,8 @@
 import { createHash, createHmac, timingSafeEqual, randomBytes, randomInt, scryptSync } from 'node:crypto';
 import { problemiInsieme as problemiVetrino } from './vetrino-tiff.mjs';
 import { gestisciCongressi } from './congressi.mjs';   // 6/12/2026: congressi e lezioni in aula (platea dal telefono)
+import { gestisciConcorsi } from './concorsi.mjs';     // 14/12/2026: concorsi con correzione anonima (radiologia e anatomia patologica)
+import { gestisciPacchetti } from './pacchetti.mjs';   // 14/12/2026: esportazione dei casi su disco e importazione (anche nei concorsi)
 import { VOCI as RIF_VOCI, REGOLE as RIF_REGOLE, DISTRETTI as RIF_DISTRETTI, PREDEFINITI as RIF_PREDEFINITI } from './riferimenti-base.mjs';   // 8/12: linee guida dei casi nuovi
 import { CASO_SPOT } from './spot.mjs';   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
 // 7/12/2026: dati che identificano il paziente nei TESTI dei casi (nomi, date, codici fiscali, telefoni, strutture…):
@@ -948,7 +950,7 @@ const csvCampo = (v) => { const s = String(v ?? ''); return /[";\n]/.test(s) ? `
 const pubblicoAccount = (a) => ({ id: a.id, nome: a.nome, ruolo: a.ruolo, attivo: a.attivo !== false,
   creato: a.creato || '', ultimoAccesso: a.ultimoAccesso || '', email: a.email || '', autore: !!a.autore,
   categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', confermato: a.stato !== 'attesa',
-  noDocente: !!a.noDocente, docenti: Array.isArray(a.docenti) ? a.docenti : [], conPassword: !!a.pw, conCodice: !!a.hash, revisore: !!a.revisore,
+  noDocente: !!a.noDocente, docenti: Array.isArray(a.docenti) ? a.docenti : [], conPassword: !!a.pw, conCodice: !!a.hash, revisore: !!a.revisore, commissione: !!a.commissione,
   revisoreEscludi: Array.isArray(a.revisoreEscludi) ? a.revisoreEscludi : [],
   ...(a.invitato && !a.pw ? { invitoInAttesa: a.invitato } : {}) });
 const pulisciTesto = (t, n) => String(t ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -957,6 +959,8 @@ const pulisciTesto = (t, n) => String(t ?? '').replace(/[\u0000-\u001f<>]/g, ' '
 // (chi, quando, quanti file, esclusioni, testo impresso coperto o lasciato, voci della checklist). Mai i valori trovati.
 export const CHECKLIST_ANON = ['anteprime', 'testo', 'testi', 'autorizzazione'];
 const nIntero = (x) => Math.max(0, Math.min(1e6, Math.round(+x || 0)));
+// 14/12/2026: versione della dichiarazione di chi carica (condizioni + titolarità dei dati), salvata nel registro
+export const CONDIZIONI_CARICAMENTO = 'condizioni e titolarità 2026-12-14';
 export function voceRegistro(io, azione, r = {}) {
   const esclusi = {};
   for (const [k, v] of Object.entries(r && typeof r.esclusi === 'object' && r.esclusi ? r.esclusi : {}).slice(0, 12)) esclusi[pulisciTesto(k, 80)] = nIntero(v);
@@ -965,6 +969,7 @@ export function voceRegistro(io, azione, r = {}) {
   if (Object.keys(esclusi).length) v.esclusi = esclusi;
   if (Array.isArray(r?.checklist)) v.checklist = CHECKLIST_ANON.filter((x) => r.checklist.includes(x));
   if (r?.esito) v.esito = r.esito === 'ok' ? 'ok' : 'problemi';
+  if (r?.condizioni === true) v.condizioni = CONDIZIONI_CARICAMENTO;   // 14/12: condizioni accettate e titolarità dichiarata
   if (r?.origine === 'pacs') v.origine = 'pacs';   // immagini importate dal PACS (on premise)
   if (Array.isArray(r?.problemi) && r.problemi.length) v.problemi = r.problemi.slice(0, 20).map((x) => pulisciTesto(x, 120));
   return v;
@@ -1398,7 +1403,7 @@ async function profiloDi(a, M) {
   const docenti = (a.docenti || []).map((d) => tutti.find((x) => x.id === d)).filter(eDocente).map((x) => ({ id: x.id, nome: x.nome }));
   return { id: a.id, ruolo: a.ruolo === 'referente' ? 'docente' : a.ruolo, nome: a.nome, autore: a.ruolo === 'admin' || !!a.autore,
     email: a.email || '', categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', docenti, avvisi: a.avvisi !== false,
-    settimana: a.settimana === true, richiamo: a.richiamo === true, paese: a.paese || '', ateneo: a.ateneo || '', classificaSedi: a.classificaSedi === true, revisore: a.ruolo === 'admin' || !!a.revisore, creato: a.creato || '',
+    settimana: a.settimana === true, richiamo: a.richiamo === true, paese: a.paese || '', ateneo: a.ateneo || '', classificaSedi: a.classificaSedi === true, revisore: a.ruolo === 'admin' || !!a.revisore, commissione: a.ruolo === 'admin' || !!a.commissione, creato: a.creato || '',
     revisoreEscludi: Array.isArray(a.revisoreEscludi) ? a.revisoreEscludi : [],
     noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, passkey: (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' })), profilo: profiloDidattico(a.categoria),
     seguaci: a.ruolo === 'docente' ? tutti.filter((x) => (x.docenti || []).includes(a.id) && x.attivo !== false).length : 0 };
@@ -1733,7 +1738,13 @@ export async function gestisci(req, cfg) {
     // 1.259 (trovato con api-fuzz.test.mjs): JSON valido ma non un oggetto («null», un numero, un elenco) → come un corpo vuoto
     if (!dati || typeof dati !== 'object' || Array.isArray(dati)) dati = {};
   }
-  const M = cfg.magazzino;
+  // 14/12: i casi di un concorso (codice «conc-…») restano fuori da tutto il resto della piattaforma (elenco, casi,
+  // percorsi, sfide, congressi, statistiche): li vedono solo la commissione e i candidati attraverso /api/concorsi
+  const MR = cfg.magazzino;
+  const casoConcorso = (id) => /^conc-/i.test(String(id || ''));
+  const M = { ...MR, elencoCasi: async () => (await MR.elencoCasi()).filter((c) => !casoConcorso(c.id)),
+    leggiCaso: async (id) => (casoConcorso(id) ? null : MR.leggiCaso(id)) };
+  const H_CONC = { valuta, cookieCaso, cartelleNascoste, percorsoOk, VETRINO_OK, pulisciCaso, senzaDatiPersonali, voceRegistro, conRegistro };
   const opzCookie = `Path=/; HttpOnly; SameSite=Lax${cfg.sicuro === false ? '' : '; Secure'}`;
   const IST = istanzaDi(cfg), AZIENDA = IST.modo === 'azienda';
   // tipo di istanza, pubblico: la pagina si adatta prima dell'accesso (iscrizione, nome dell'azienda)
@@ -2210,6 +2221,8 @@ export async function gestisci(req, cfg) {
   }
   // ---------------- congressi (6/12): la platea e lo schermo del proiettore senza accesso (stato e risposte)
   if (parti[1] === 'congressi') { const r = await gestisciCongressi({ parti, metodo, dati, query: req.query, io: null, M, json, valuta, visibile, pubblico: true }); if (r) return r; }
+  // ---------------- concorsi (14/12): accesso e prova del candidato, senza account (codice del concorso + codice di accesso)
+  if (parti[1] === 'concorsi' && (parti[2] === 'accesso' || parti[2] === 'prova')) { const r = await gestisciConcorsi({ parti, metodo, dati, req, io: null, admin: false, M: MR, json, cfg, H: H_CONC, pubblico: true }); if (r) return r; }
   // ---------------- da qui serve un gettone valido, di un account ancora attivo (o un ospite su un caso di prova)
   const g = leggiGettone(cfg.segreto, cookie(req.headers));
   const ospite = !g && parti[1] === 'casi' && ((metodo === 'GET' && parti.length === 3) || (metodo === 'POST' && parti.length === 4 && parti[3] === 'risposta')) && await casoDiProva(parti[2]);
@@ -2840,6 +2853,8 @@ export async function gestisci(req, cfg) {
       // dal ruolo: l'amministratore li dà a qualunque account (docente, specializzando, studente, tecnico…); l'amministratore li ha già di suo
       if (typeof dati.autore === 'boolean') nuovo.autore = dati.autore;
       if (typeof dati.revisore === 'boolean') nuovo.revisore = dati.revisore;
+      // 14/12: membro di commissione dei concorsi (crea concorsi, entra nelle commissioni; on premise esporta i casi)
+      if (typeof dati.commissione === 'boolean') nuovo.commissione = dati.commissione;
       if (Array.isArray(dati.revisoreEscludi)) nuovo.revisoreEscludi = [...new Set(dati.revisoreEscludi.filter((x) => typeof x === 'string').map((x) => pulisciTesto(x, 40)).filter(Boolean))].slice(0, 30);
       // docenti di riferimento assegnati dall'amministratore: l'iscritto riceve un avviso e può toglierli dal suo profilo
       let aggiunti = [];
@@ -3167,6 +3182,10 @@ export async function gestisci(req, cfg) {
 
   // ---------------- congressi (6/12): il relatore crea e guida le sessioni
   if (parti[1] === 'congressi') { const r = await gestisciCongressi({ parti, metodo, dati, query: req.query, io, M, json, valuta, visibile, pubblico: false }); if (r) return r; }
+  // ---------------- concorsi (14/12): la commissione prepara, avvia, corregge, apre le buste e pubblica la graduatoria
+  if (parti[1] === 'concorsi' && !ospite) { const r = await gestisciConcorsi({ parti, metodo, dati, req, io, admin, M: MR, json, cfg, H: H_CONC, pubblico: false }); if (r) return r; }
+  // ---------------- casi su disco (14/12): esportazione (solo casi degli autori) e importazione, anche nei concorsi
+  if (!ospite && ((parti[1] === 'casi' && parti[3] === 'esporta') || parti[1] === 'importa')) { const r = await gestisciPacchetti({ parti, metodo, dati, io, admin, autore, M: MR, json, cfg, H: H_CONC }); if (r) return r; }
   // ---------------- sfide tra amici (vedi punteggiSfida)
   // ---------------- 6/12/2026 doppia lettura dello screening mammografico
   if (parti[1] === 'doppia' && M.leggiSfida) {
@@ -3420,7 +3439,7 @@ export async function gestisci(req, cfg) {
     }));
   }
   const id = parti[2];
-  if (!ID_OK.test(id)) return json(404, { errore: 'caso non valido' });
+  if (!ID_OK.test(id) || casoConcorso(id)) return json(404, { errore: 'caso non valido' });   // 14/12: i casi dei concorsi solo da /api/concorsi
   const azione = parti[3] || '';
   const caso = await M.leggiCaso(id);
 
@@ -3452,6 +3471,9 @@ export async function gestisci(req, cfg) {
       if (fileVetrino(f) && (!autore || !aggiunta)) return json(403, { errore: 'i vetrini si aggiungono solo a un caso esistente, dagli autori' });
       urls[f] = cfg.firmaCaricamento(`casi/${id}/${f}`);
     }
+    // 14/12/2026: chi carica (autore, scuola, iscritto che propone) accetta le condizioni e dichiara la titolarità dei dati:
+    // le immagini sono messe a disposizione della comunità, gratis e solo per la didattica. Senza la spunta niente URL.
+    if (dati.condizioni !== true) return json(400, { errore: 'Per caricare accetta le condizioni e dichiara di avere la titolarità dei dati (casella sopra il pulsante).' });
     return json(200, { urls });
   }
   if (metodo === 'POST' && azione === '' && !caso && proposta) {  // proposta: bozza con i dati scritti dall'iscritto
