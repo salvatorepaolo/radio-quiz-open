@@ -3458,3 +3458,13 @@ aside.quiz.esito-chiuso #q-form,aside.quiz.esito-chiuso #q-passi,aside.quiz.esit
 .bd-avviso{position:fixed;right:16px;bottom:16px;z-index:60;max-width:340px;background:var(--pan);border:1px solid #e9c46a;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px #0005}
 .bd-avviso p{margin:4px 0}
 @media (max-width:600px){.bd-avviso{left:10px;right:10px;bottom:10px;max-width:none}}
+
+/* 16/12/2026: referto — metodica ed esame, galleria delle immagini chiave con scelta ed etichette [Fig. N] */
+.ref-ic-testa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+.ref-ic-testa .ref-ic-az{display:flex;gap:6px;flex-wrap:wrap}
+.ref-schema.ref-ic .ref-ic-az{display:flex;gap:4px;margin-top:4px}.ref-schema.ref-ic .ref-ic-az button{position:static}
+.ref-schema.ref-ic .ref-ic-az button[data-via]{margin-left:auto}
+.ref-schema.ref-ic .ref-ic-n{display:flex;align-items:center;gap:4px;font-size:.78rem;font-weight:700;margin-top:4px}
+.ref-schema.ref-ic.fuori{opacity:.55}.ref-schema.ref-ic.fuori img{filter:grayscale(.6)}
+.ref-editor .ref-fig{background:#e6f0ff;color:#1f5bbf;border-radius:4px;padding:0 3px;font-weight:600;white-space:nowrap}
+.ref-editor .ref-fig.esclusa{background:#fdecea;color:#b83326}

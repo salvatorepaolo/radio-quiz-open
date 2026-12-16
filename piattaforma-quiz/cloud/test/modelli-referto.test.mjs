@@ -32,3 +32,29 @@ test('modelli: conclusioni e riferimenti delle linee guida', () => {
   }
   for (const id of ['referto-struttura', 'referto-sirm', 'referto-dose', 'referto-urgenti']) assert.ok(rif.includes(`id="${id}"`), id);
 });
+
+// 16/12/2026: ogni modello porta i riferimenti (società scientifiche) che finiscono nel PDF; l'assegnazione automatica
+// usa le parole chiave e sceglie il modello giusto per gli esami tipici; non deve mai usare il titolo interno (diagnosi)
+test('modelli: riferimenti nel modello e parole chiave', () => {
+  for (const lista of [IT, EN]) for (const m of lista) {
+    assert.ok(Array.isArray(m.riferimenti) && m.riferimenti.length, `${m.id}: nessun riferimento nel modello`);
+    assert.ok(Array.isArray(m.parole), `${m.id}: parole chiave mancanti`);
+    if (m.id !== 'rm-generica') assert.ok(m.parole.length, `${m.id}: nessuna parola chiave`);
+  }
+});
+test('modelli: assegnazione automatica per metodica ed esame', () => {
+  const src = fs.readFileSync(path.join(WEB, 'app.js'), 'utf8');
+  const corpo = src.slice(src.indexOf('function modelloAuto('), src.indexOf('// modello del caso:'));
+  const normal = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const modelloAuto = new Function('normal', corpo + '\nreturn modelloAuto;')(normal);
+  const casi = [['TC', 'Angio-TC: dispnea acuta, sospetta embolia polmonare', 'Torace', 'tc-embolia'], ['TC', 'Angio-TC aorta: dolore toracico trafittivo', 'Torace', 'tc-aorta'],
+    ['TC', 'TC total body: politrauma da incidente stradale', '', 'tc-trauma'], ['TC', 'TC addome: dolore in fossa iliaca destra', 'Addome', 'tc-addome-acuto'],
+    ['TC', 'TC del fegato dopo chemioembolizzazione', 'Fegato', 'tc-addome'], ['RM', 'RM pelvi: carcinoma del retto, stadiazione', 'Pelvi', 'rm-retto'],
+    ['RM', 'RM addome: cisti pancreatica, IPMN', 'Pancreas', 'cisti-pancreas'], ['TC', 'Cardio-TC: dolore toracico atipico', 'Cuore', 'tc-coronarie'],
+    ['Ecografia', 'Ecocolordoppler TSA: soffio carotideo', 'Collo', 'eco-tsa'], ['Ecografia', 'Eco arto inferiore: sospetta TVP', '', 'eco-venosa'],
+    ['Ecografia', 'Eco pelvica: cisti ovarica', 'Pelvi', 'eco-pelvi'], ['RM', 'RM ginocchio: trauma distorsivo', 'Muscolo-scheletrico', 'rm-ginocchio'],
+    ['RM', 'RM spalla: lesione della cuffia', 'Muscolo-scheletrico', 'rm-spalla'], ['RM', 'RM lombare: lombosciatalgia', 'Rachide', 'rm-rachide'],
+    ['TC', 'TC encefalo: deficit acuto', 'Encefalo', 'tc-encefalo'], ['RX', 'RX torace: febbre e tosse', 'Torace', 'rx-torace'], ['Angiografia', 'Coronarografia', '', 'rm-generica']];
+  for (const [met, t, d, atteso] of casi) assert.equal(modelloAuto(IT, met, t, d)?.id, atteso, `${met} · ${t}`);
+  assert.ok(!/c\.titolo_interno/.test(src.slice(src.indexOf('function modelloDelCaso('), src.indexOf('// scelta in due passi'))), 'modelloDelCaso non deve usare il titolo interno');
+});

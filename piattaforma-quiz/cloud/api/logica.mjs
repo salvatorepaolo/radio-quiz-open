@@ -474,6 +474,8 @@ const pulisciCaso = (id, d) => ({
   // sospetto clinico breve (per la ricerca nell'elenco), es. «nodulo mammario palpabile»
   quesito: String(d.quesito || '').slice(0, 200),
   modalita: String(d.modalita || '').slice(0, 20),
+  // 16/12/2026: modello di referto strutturato scelto dall'autore (id di modelli-referto.json); assente = assegnazione automatica
+  ...(/^[a-z0-9-]{2,40}$/.test(String(d.modello_referto || '')) ? { modello_referto: String(d.modello_referto) } : {}),
   difficolta: String(d.difficolta || '').slice(0, 40),
   anamnesi: String(d.anamnesi || '').slice(0, 20000),
   domanda: String(d.domanda || '').slice(0, 2000),
@@ -1406,7 +1408,7 @@ async function profiloDi(a, M) {
     email: a.email || '', categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', docenti, avvisi: a.avvisi !== false,
     settimana: a.settimana === true, richiamo: a.richiamo === true, paese: a.paese || '', ateneo: a.ateneo || '', classificaSedi: a.classificaSedi === true, revisore: a.ruolo === 'admin' || !!a.revisore, commissione: a.ruolo === 'admin' || !!a.commissione, creato: a.creato || '',
     revisoreEscludi: Array.isArray(a.revisoreEscludi) ? a.revisoreEscludi : [],
-    noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, passkey: (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' })), profilo: profiloDidattico(a.categoria),
+    noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, conMicrosoft: !!a.microsoft, passkey: (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' })), profilo: profiloDidattico(a.categoria),
     seguaci: a.ruolo === 'docente' ? tutti.filter((x) => (x.docenti || []).includes(a.id) && x.attivo !== false).length : 0 };
 }
 // dati del profilo inviati dall'utente (iscrizione o modifica)
@@ -1809,7 +1811,7 @@ export async function gestisci(req, cfg) {
   const opzCookie = `Path=/; HttpOnly; SameSite=Lax${cfg.sicuro === false ? '' : '; Secure'}`;
   const IST = istanzaDi(cfg), AZIENDA = IST.modo === 'azienda';
   // tipo di istanza, pubblico: la pagina si adatta prima dell'accesso (iscrizione, nome dell'azienda)
-  if (parti[1] === 'istanza' && metodo === 'GET') return json(200, { ...IST, ...(cfg.google?.id ? { google: true } : {}), ...(cfg.linkedin?.id ? { linkedin: true } : {}),
+  if (parti[1] === 'istanza' && metodo === 'GET') return json(200, { ...IST, ...(cfg.google?.id ? { google: true } : {}), ...(cfg.linkedin?.id ? { linkedin: true } : {}), ...(cfg.microsoft?.id ? { microsoft: true } : {}),
     ...(cfg.ldap ? {} : { passkey: true }),
     ...(cfg.ldap ? { ad: { etichetta: String(cfg.ldap.etichetta || 'Account aziendale').slice(0, 80), esempio: String(cfg.ldap.esempio || '').slice(0, 80) } } : {}),
     ...(cfg.pacs ? { pacs: { etichetta: String(cfg.pacs.etichetta || 'PACS').slice(0, 80) } } : {}),

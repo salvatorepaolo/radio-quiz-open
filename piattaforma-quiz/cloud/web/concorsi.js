@@ -87,7 +87,8 @@ let MODELLI = null;
 async function modelli() { try { MODELLI ||= (await fetch('modelli-referto.json', { cache: 'no-cache' }).then((r) => r.json())).modelli || []; } catch { MODELLI = []; } return MODELLI; }
 const metodica = (c) => (c?.modalita || '').replace(/^MG$/, 'Mammografia');
 async function modelloPer(caso, id) {
-  const l = await modelli(); return l.find((m) => m.id === id) || l.find((m) => m.metodiche?.includes(metodica(caso)) && (!m.distretti?.length || m.distretti.includes(caso.distretto))) || l.find((m) => !m.metodiche?.length) || null;
+  // 16/12/2026: scelta della commissione, poi quella dell'autore del caso o l'assegnazione automatica della piattaforma
+  const l = await modelli(); return l.find((m) => m.id === id) || A.modelloDelCaso?.({ ...caso, modalita: metodica(caso) }, l) || l.find((m) => !m.metodiche?.length) || null;
 }
 
 // =============================================================== candidato

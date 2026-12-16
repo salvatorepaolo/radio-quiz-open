@@ -89,7 +89,8 @@ const istanzaPronta = (CLIENT ? Promise.resolve(null) : (rispostaPrima('istanza'
   // accesso con Google e LinkedIn: solo i fornitori che il server offre
   qsAll('.solo-google').forEach((e) => { e.hidden = !ISTANZA.google; });
   qsAll('.solo-linkedin').forEach((e) => { e.hidden = !ISTANZA.linkedin; });
-  qsAll('.solo-esterni').forEach((e) => { e.hidden = !(ISTANZA.google || ISTANZA.linkedin); });
+  qsAll('.solo-microsoft').forEach((e) => { e.hidden = !ISTANZA.microsoft; });   // 16/12/2026
+  qsAll('.solo-esterni').forEach((e) => { e.hidden = !(ISTANZA.google || ISTANZA.linkedin || ISTANZA.microsoft); });
   qsAll('.solo-passkey').forEach((e) => { e.hidden = !passkeyPossibili(); });   // 29/11: passkey (non on premise con AD)
   // on premise con Active Directory: l'accesso con le credenziali di dominio è quello proposto per primo
   qsAll('.solo-ad').forEach((e) => { e.hidden = !ISTANZA.ad; });
@@ -292,7 +293,7 @@ $('#form-nuova').addEventListener('submit', (e) => { e.preventDefault(); conBott
 }); });
 // link ricevuti per email: conferma dell'iscrizione e nuova password (funzionano senza sessione)
 // accesso con Google e LinkedIn: il pulsante porta al server, che manda al fornitore; si torna alla pagina in cui si era
-const NOMI_ESTERNI = { google: 'Google', linkedin: 'LinkedIn' };
+const NOMI_ESTERNI = { google: 'Google', linkedin: 'LinkedIn', microsoft: 'Microsoft' };
 qsAll('[data-esterno]').forEach((a) => a.addEventListener('click', () => {
   const h = location.hash, dopo = /^#\/(caso|percorso|percorsi|compito|aiuto|vetrino|vetrini|sfida)\//.test(h) ? h : '';
   a.href = `/api/${a.dataset.esterno}/inizia` + (dopo ? '?dopo=' + encodeURIComponent(dopo) : '');
@@ -6687,13 +6688,40 @@ function togliModello(testo) {
 }
 // ---- modelli di referto strutturato per distretto
 let MODELLI = null;
-// modelli di referto per l'esame: prima quelli della stessa metodica e distretto, poi lo schema generico; gli altri a parte
 const modelloAdatto = (m, met, dis) => m.metodiche.includes(met) && (!m.distretti.length || m.distretti.includes(dis));
-function opzioniModelli(lista, met, dis, { vuota = '', stella = true } = {}) {
-  const adatti = lista.filter((m) => modelloAdatto(m, met, dis)), gen = lista.filter((m) => !m.metodiche.length), altri = lista.filter((m) => !adatti.includes(m) && !gen.includes(m));
-  const o = (m, i) => `<option value="${esc(m.id)}">${stella && i === 0 ? '★ ' : ''}${esc(m.nome)}</option>`;
-  return `${vuota}${adatti.length ? `<optgroup label="Per questo esame">${adatti.map(o).join('')}</optgroup>` : ''}<optgroup label="${adatti.length ? 'Schema generico' : 'Per questo esame non c\'è un modello: schema generico'}">${gen.map((m) => o(m, adatti.length ? 1 : 0)).join('')}</optgroup>`
-    + (altri.length ? `<optgroup label="Altre metodiche e distretti">${altri.map((m) => o(m, 1)).join('')}</optgroup>` : '');
+// 16/12/2026 — assegnazione automatica del modello di referto strutturato: tra i modelli della metodica vince quello con più
+// parole chiave nel titolo, nel quesito e nella descrizione dell'esame (le parole lunghe pesano di più: «cisti pancrea» batte
+// «pancrea»), poi il distretto; se nessuna corrisponde, lo schema della metodica senza distretto o lo schema generico.
+const inEN = () => document.documentElement.lang === 'en';
+function modelloAuto(lista, met, testo, dis = '') {
+  if (!lista?.length) return null;
+  const t = ' ' + normal(testo) + ' ', nm = normal(met), nd = normal(dis);
+  const conMet = nm ? lista.filter((m) => m.metodiche?.some((y) => normal(y) === nm)) : [];
+  let meglio = null, punti = 0;
+  for (const m of conMet) {
+    let p = 0; for (const k of m.parole || []) if (t.includes(normal(k))) p += k.length * (m.specifico ? 3 : 1);
+    if (nd && (m.distretti || []).some((d) => normal(d) === nd)) p += 3;
+    if (p > punti) { punti = p; meglio = m; }
+  }
+  return meglio || conMet.find((m) => !m.distretti?.length) || lista.find((m) => m.id === 'rm-generica') || null;
+}
+// modello del caso: quello scelto dall'autore nell'editor, altrimenti l'assegnazione automatica
+function modelloDelCaso(c, lista) {
+  if (!c || !lista?.length) return null;
+  // solo ciò che lo studente vede (titolo, quesito, distretto, metodica): mai il titolo interno con la diagnosi
+  return (c.modello_referto && lista.find((m) => m.id === c.modello_referto)) || modelloAuto(lista, metodicaDi(c), [c.titolo, c.quesito, c.distretto].join(' '), c.distretto);
+}
+// scelta in due passi: prima la metodica, poi l'esame (i modelli della metodica in ordine alfabetico, poi lo schema generico)
+const ORDINE_MET_REF = ['TC', 'RM', 'RX', 'Ecografia', 'Mammografia', 'Medicina nucleare', 'Ecocardio', 'Angiografia', 'Vetrini'];
+function metodicheModelli(lista) {
+  const s = new Set(); (lista || []).forEach((m) => m.metodiche.forEach((x) => { if (x !== 'Altro') s.add(x); }));
+  return [...ORDINE_MET_REF.filter((x) => s.has(x)), ...[...s].filter((x) => !ORDINE_MET_REF.includes(x))];
+}
+function opzioniEsami(lista, met, vuota = '') {
+  const o = (m) => `<option value="${esc(m.id)}">${esc(m.nome)}</option>`, ord = (a, b) => a.nome.localeCompare(b.nome, 'it');
+  const gruppi = (met ? [met] : metodicheModelli(lista)).map((x) => [x, lista.filter((m) => m.metodiche.includes(x)).sort(ord)]).filter(([, l]) => l.length);
+  return vuota + gruppi.map(([x, l]) => `<optgroup label="${esc(x)}">${l.map(o).join('')}</optgroup>`).join('')
+    + `<optgroup label="${document.documentElement.lang === 'en' ? 'Generic template' : 'Schema generico'}">${lista.filter((m) => !m.metodiche.length).map(o).join('')}</optgroup>`;
 }
 // 6/12: «📚 Linee guida» accanto al modello: porta ai riferimenti del modello scelto (riferimenti.html#modello-<id>)
 function fontiModello(id, lista) {
@@ -6704,15 +6732,20 @@ $('#q-modello-fonti')?.addEventListener('click', (e) => { e.currentTarget.href =
 async function preparaModelli() {
   const sel = $('#q-modello'); if (!sel) return;
   try { MODELLI ||= (await fetch('modelli-referto.json', { cache: 'no-cache' }).then((r) => r.json())).modelli; } catch { sel.hidden = true; return; }
-  sel.innerHTML = opzioniModelli(MODELLI, metodicaDi(V.caso || {}), V.caso?.distretto || '', { vuota: '<option value="">📋 Modello di referto…</option>' });
+  const md = modelloDelCaso(V.caso, MODELLI);
+  sel.innerHTML = opzioniEsami(MODELLI, '', '<option value="">📋 Modello di referto…</option>' + (md ? `<optgroup label="${V.caso?.modello_referto ? (inEN() ? 'Proposed by the author' : 'Proposto dall\'autore') : (inEN() ? 'Proposed for this exam' : 'Proposto per questo esame')}"><option value="${esc(md.id)}">★ ${esc(md.nome)}</option></optgroup>` : ''));
 }
 $('#q-modello')?.addEventListener('change', (e) => {
   const m = MODELLI?.find((x) => x.id === e.target.value); e.target.value = ''; if (!m) return;
+  // 16/12: con del testo già scritto il modello entra nel punto del cursore, senza cancellare nulla
   const t = $('#q-referto'), vuoto = !togliModello(t.value).trim();
-  if (!vuoto && !confirm('Il referto contiene già del testo: aggiungo lo schema in fondo? (Annulla per lasciarlo com\'è)')) return;
-  t.value = vuoto ? m.testo : t.value.trimEnd() + '\n\n' + m.testo;
-  // il cursore va al primo segnaposto
-  const i = t.value.indexOf('…', vuoto ? 0 : t.value.length - m.testo.length); t.focus(); if (i >= 0) t.setSelectionRange(i, i + 1);
+  let da = 0;
+  if (vuoto) t.value = m.testo;
+  else { const p = t.selectionStart ?? t.value.length, prima = t.value.slice(0, p), sep = !prima || /\n\n$/.test(prima) ? '' : /\n$/.test(prima) ? '\n' : '\n\n';
+    t.value = prima + sep + m.testo + '\n' + t.value.slice(p); da = p + sep.length; }
+  t.dispatchEvent(new Event('input', { bubbles: true }));
+  // il cursore va al primo segnaposto del modello
+  const i = t.value.indexOf('…', da); t.focus(); if (i >= 0) t.setSelectionRange(i, i + 1);
   T.modello = m.id;
 });
 // nel referto con lo schema, Tab porta al segnaposto «…» successivo (Maiusc+Tab al precedente)
@@ -6721,6 +6754,18 @@ $('#q-referto')?.addEventListener('keydown', (e) => {
   const t = e.target, v = t.value, i = e.shiftKey ? v.lastIndexOf('…', Math.max(0, t.selectionStart - 1)) : v.indexOf('…', t.selectionEnd);
   if (i < 0) return; e.preventDefault(); t.setSelectionRange(i, i + 1);
 });
+// 16/12/2026 — editor del caso: l'autore sceglie il referto strutturato da proporre (per metodica ed esame); «Automatico»
+// mostra quello che la piattaforma assegnerebbe da metodica, titolo, quesito e distretto, e si aggiorna mentre li cambia
+async function preparaModelloEditor(c) {
+  const sel = $('#ed-modello-referto'); if (!sel) return;
+  try { MODELLI ||= (await fetch('modelli-referto.json', { cache: 'no-cache' }).then((r) => r.json())).modelli; } catch { return; }
+  const auto = () => modelloAuto(MODELLI, $('#ed-modalita').value || metodicaDi({ titolo: $('#ed-titolo').value, distretto: $('#ed-distretto').value }),
+    [$('#ed-titolo').value, $('#ed-quesito').value, $('#ed-distretto').value].join(' '), $('#ed-distretto').value);
+  const scritta = () => `${inEN() ? 'Automatic' : 'Automatico'}${auto() ? ' · ' + auto().nome : ''}`;
+  sel.innerHTML = opzioniEsami(MODELLI, '', `<option value="">${esc(scritta())}</option>`);
+  sel.value = c?.modello_referto && MODELLI.some((m) => m.id === c.modello_referto) ? c.modello_referto : '';
+  for (const id of ['#ed-modalita', '#ed-titolo', '#ed-quesito', '#ed-distretto']) $(id).addEventListener('change', () => { sel.options[0].textContent = scritta(); });
+}
 // ---- richiesta clinica (impegnativa) e referti precedenti del caso
 const NOMI_PRIORITA = { PS: 'urgenza dal Pronto soccorso', R: 'paziente ricoverato', U: 'classe U · entro 72 ore', B: 'classe B · entro 10 giorni', D: 'classe D · entro 60 giorni', P: 'classe P · programmata' };
 function mostraRichiesta(c) {
@@ -7686,6 +7731,7 @@ async function apriEditor(id) {
   if (IN_INGLESE) { const nt = $('#ed-nota-en') || $('#ed-nota-docente').insertAdjacentElement('afterend', Object.assign(document.createElement('p'), { id: 'ed-nota-en', className: 'small muted' }));
     nt.textContent = ''; testoCaso(id, edCaso.nota_docente).then((t) => { nt.textContent = t ? `English translation (read only): ${t}` : ''; }); }
   $('#ed-modalita').value = edCaso.modalita || '';
+  preparaModelloEditor(edCaso).catch(() => {});
   edSerie = serie; $('#ed-prec-lista').innerHTML = ''; for (const x of edCaso.precedenti || []) aggiungiPrecEditor(x); $('#ed-prec-box').open = !!(edCaso.precedenti || []).length;
   $('#ed-sezioni').innerHTML = ''; (edCaso.sezioni || []).forEach((z) => rigaSezione(z));
   $('#ed-opzioni').innerHTML = ''; (edCaso.opzioni || []).forEach((o, i, tutte) => rigaOpzione(o, tipoOpzione(tutte, i))); $('#ed-msg').textContent = '';
@@ -7751,7 +7797,7 @@ $('#ed-salva').addEventListener('click', async () => {
   const sv = $('#ed-serie').value;
   const dati = { ...edCaso, titolo: $('#ed-titolo').value, distretto: $('#ed-distretto').value, quesito: $('#ed-quesito').value,
     difficolta: $('#ed-difficolta').value, anamnesi: $('#ed-anamnesi').value, domanda: $('#ed-domanda').value, ...datiRichiestaEditor(),
-    spiegazione: $('#ed-spiegazione').value, nota_docente: $('#ed-nota-docente').value, localizza: $('#ed-localizza').checked, localizza_modo: $('#ed-localizza-modo').value, ia: $('#ed-ia').checked, anatomia: $('#ed-f-anatomia').checked, scelte: $('#ed-f-scelte').checked, score: $('#ed-f-score').checked, checklist: $('#ed-checklist')?.value || undefined, mancato: $('#ed-mancato').checked, ia_prima: $('#ed-ia-prima')?.checked || undefined, lezione: $('#ed-lezione').value, regola: $('#ed-regola').value, rassegna: leggiRassegna($('#ed-rassegna').value), esito_clinico: { tipo: $('#ed-esito-tipo').value, testo: $('#ed-esito').value }, acquisizione: $('#ed-acquisizione').checked, schede: [...$('#ed-schede').selectedOptions].map((o) => o.value), opzioni, sezioni, visibile, modalita: $('#ed-modalita').value, serie_iniziale: sv === '' ? null : Number(sv), riquadri: Number($('#ed-riquadri').value) || 0,
+    spiegazione: $('#ed-spiegazione').value, nota_docente: $('#ed-nota-docente').value, localizza: $('#ed-localizza').checked, localizza_modo: $('#ed-localizza-modo').value, ia: $('#ed-ia').checked, anatomia: $('#ed-f-anatomia').checked, scelte: $('#ed-f-scelte').checked, score: $('#ed-f-score').checked, checklist: $('#ed-checklist')?.value || undefined, modello_referto: $('#ed-modello-referto')?.value || undefined, mancato: $('#ed-mancato').checked, ia_prima: $('#ed-ia-prima')?.checked || undefined, lezione: $('#ed-lezione').value, regola: $('#ed-regola').value, rassegna: leggiRassegna($('#ed-rassegna').value), esito_clinico: { tipo: $('#ed-esito-tipo').value, testo: $('#ed-esito').value }, acquisizione: $('#ed-acquisizione').checked, schede: [...$('#ed-schede').selectedOptions].map((o) => o.value), opzioni, sezioni, visibile, modalita: $('#ed-modalita').value, serie_iniziale: sv === '' ? null : Number(sv), riquadri: Number($('#ed-riquadri').value) || 0,
     serie_nascoste: [...qsAll('#ed-serie-lista input')].filter((c) => !c.checked).map((c) => +c.dataset.i), studi_info: datiStudiEditor(),
     disposizione: [...qsAll('.ed-disp')].map((s) => s.value).filter((v) => v !== '').map(Number) };
   try {
@@ -9122,7 +9168,7 @@ async function router() {
   if (tipo !== 'caso') barraGuida('');
   // pagine raggiungibili anche senza accesso: link ricevuti per email e aiuto (con l'informativa sui dati)
   if ((tipo === 'conferma' || tipo === 'nuova-password') && id) return linkDaEmail(tipo, decodeURIComponent(id));
-  if ((tipo === 'google' || tipo === 'linkedin') && id) return esitoEsterno(tipo, id);
+  if ((tipo === 'google' || tipo === 'linkedin' || tipo === 'microsoft') && id) return esitoEsterno(tipo, id);
   if (tipo === 'iscriviti') {
     if (AZIENDA() || (await istanzaPronta).modo === 'azienda') { location.hash = '#/'; return; }   // nelle aziende solo su invito
     if (!pronto) pronto = chiSono();
@@ -9470,7 +9516,7 @@ async function apriProfilo(benvenuto = false) {
   $('#pr-avvisi').checked = io.avvisi; if ($('#pr-settimana')) $('#pr-settimana').checked = !!io.settimana; if ($('#pr-richiamo')) $('#pr-richiamo').checked = !!io.richiamo; annoVisibile('#pr-categoria', '#pr-anno-campo');
   $('#pw-attuale').hidden = !io.conPassword;
   // accessi collegati (Google, LinkedIn): stato e pulsante «Collega»
-  for (const [prov, con] of [['google', io.conGoogle], ['linkedin', io.conLinkedin]]) {
+  for (const [prov, con] of [['google', io.conGoogle], ['linkedin', io.conLinkedin], ['microsoft', io.conMicrosoft]]) {
     const st = qs1(`.pr-esterno-stato[data-per="${prov}"]`), b = qs1(`[data-collega="${prov}"]`);
     if (st) st.textContent = con ? `${NOMI_ESTERNI[prov]}: collegato ✓` : `${NOMI_ESTERNI[prov]}: non collegato`;
     if (b) b.hidden = !!con;
@@ -9550,7 +9596,7 @@ const PONTE_CG = PONTE_SF;
 const PONTE_CC = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
   get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, get AUTORE() { return AUTORE; }, get ISTANZA() { return ISTANZA; }, get V() { return V; }, get CONC() { return CONC; },
   get avvisoBreve() { return avvisoBreve; }, get vista() { return vista; }, get apriCaso() { return apriCaso; }, get applicaConcorso() { return applicaConcorso; },
-  get modAnon() { return modAnon; }, get caricaCasiDisco() { return caricaCasiDisco; } };
+  get modAnon() { return modAnon; }, get caricaCasiDisco() { return caricaCasiDisco; }, get modelloDelCaso() { return modelloDelCaso; } };
 var caricaConcorsi_P = null;   // eslint-disable-line no-var -- var: il router la legge prima di questa riga
 const caricaConcorsi = () => (caricaConcorsi_P ||= import('./concorsi.js').then((m) => { m.collega(PONTE_CC); return m; }).catch((e) => { caricaConcorsi_P = null; throw e; }));
 let caricaCasiDisco_P = null;   // 14/12 casi su disco (pacchetti.js); da non confondere con caricaPacchetti (pacchetti di immagini)
@@ -12187,10 +12233,9 @@ async function preparaRefertoPiatt(sel) {
     v('esame', REFP.d.descrizione || ''); v('data', ''); v('quesito', '');
   }
   REFP.caso = V.caso?.id; REFP.ultimo = testoQ;
-  if (testoQ.trim()) { sel.value = ''; impostaEditor(htmlDaTesto(testoQ)); return; }
-  const met = metodicaDi(V.caso || {}), dis = V.caso?.distretto || '';
-  const m = MODELLI_CL.find((x) => modelloAdatto(x, met, dis)) || MODELLI_CL.find((x) => !x.metodiche.length) || null;
-  sel.value = m?.id || ''; impostaEditor(m ? htmlDaTesto(m.testo.replace(/…/g, '')) : '');
+  if (testoQ.trim()) { scegliModelloRef(modelloDelCaso(V.caso, MODELLI_CL)?.id || ''); impostaEditor(htmlDaTesto(testoQ)); return; }
+  const m = modelloDelCaso(V.caso, MODELLI_CL);
+  scegliModelloRef(m?.id || ''); impostaEditor(m ? htmlDaTesto(m.testo.replace(/…/g, '')) : '');
 }
 // nuovo caso: immagini chiave, disegni e referto ripartono da zero
 function azzeraRefertoPiatt() {
@@ -12199,28 +12244,30 @@ function azzeraRefertoPiatt() {
   REFP.caso = null; REFP.ultimo = null; REFP.d = null;
   const d = $('#dlg-referto'); if (d?.open) { try { FIN_REF.win?.close(); } catch {} try { d.close(); } catch {} }
 }
+// 16/12: se l'intestazione non si legge, modalità e descrizione dall'immagine e dalla serie già aperte (servono a scegliere il modello)
+const conRiserva = (d) => ({ ...d, modalita: d?.modalita || V.img?.modalita || '', descrizione: d?.descrizione || V.serie?.[P()?.sIdx ?? 0]?.descrizione || '' });
 const soloVetriniClient = () => CLIENT && !(V.serie || []).length && !!CL.vetrini?.length;
 async function apriReferto() {
   const dlg = $('#dlg-referto');
   try { MODELLI_CL ||= (await fetch('modelli-referto.json').then((r) => r.json())).modelli; } catch { MODELLI_CL = []; }
   const sel = $('#ref-modello');
-  { const d0 = CLIENT ? await datiDalleImmagini().catch(() => ({})) : null;
+  { const d0 = CLIENT ? conRiserva(await datiDalleImmagini().catch(() => ({}))) : null;
     const met = CLIENT ? ({ CT: 'TC', MR: 'RM', CR: 'RX', DX: 'RX', MG: 'Mammografia', US: 'Ecografia', PT: 'Medicina nucleare', NM: 'Medicina nucleare', XA: 'Angiografia', SM: 'Vetrini' }[d0.modalita] || (soloVetriniClient() ? 'Vetrini' : '')) : metodicaDi(V.caso || {});
     const dis = CLIENT ? (modelloPer(met, normal([d0.descrizione, d0.parte].join(' ')))?.distretti?.[0] || '') : V.caso?.distretto || '';
-    sel.innerHTML = opzioniModelli(MODELLI_CL, met, dis, { vuota: '<option value="">— testo libero —</option>', stella: false }); }
+    void dis; riempiSceltaRef(CLIENT ? met : metodicaDi(V.caso || {})); }
   if (!CLIENT) await preparaRefertoPiatt(sel);
   else {
   let bozza = null; try { bozza = JSON.parse(localStorage.getItem('rq-referto:' + CL.chiave) || 'null'); } catch {}
-  const d = await datiDalleImmagini().catch(() => ({}));
+  const d = conRiserva(await datiDalleImmagini().catch(() => ({})));
   const v = (id, x) => { $('#ref-' + id).value = x ?? ''; };
-  if (bozza) { for (const [k, x] of Object.entries(bozza)) if (!['testo', 'html', 'modello'].includes(k) && $('#ref-' + k)) v(k, x); impostaEditor(bozza.html != null ? bozza.html : htmlDaTesto(bozza.testo || ''), true); sel.value = bozza.modello || ''; }
+  if (bozza) { for (const [k, x] of Object.entries(bozza)) if (!['testo', 'html', 'modello'].includes(k) && $('#ref-' + k)) v(k, x); impostaEditor(bozza.html != null ? bozza.html : htmlDaTesto(bozza.testo || ''), true); scegliModelloRef(bozza.modello || ''); }
   else {
     v('nome', d.nome); v('cf', d.cf); v('nascita', dataLeggibile(d.nascita)); v('sesso', DIZ_SESSO[d.sesso] || d.sesso); v('id', d.id); v('data', dataLeggibile(d.data)); v('accesso', d.accesso);
     v('esame', d.descrizione || CL.studio?.caso.titolo || ''); v('struttura', d.struttura); v('richiedente', d.richiedente); v('quesito', ''); v('firma', '');
     const met = { CT: 'TC', MR: 'RM', CR: 'RX', DX: 'RX', MG: 'Mammografia', US: 'Ecografia', PT: 'Medicina nucleare', NM: 'Medicina nucleare', XA: 'Angiografia', SM: 'Vetrini' }[d.modalita] || (soloVetriniClient() ? 'Vetrini' : '');
     const testo = normal([d.descrizione, d.parte].join(' '));
     const m = modelloPer(met, testo);
-    sel.value = m?.id || ''; impostaEditor(m ? htmlDaTesto(m.testo.replace(/…/g, '')) : '');
+    scegliModelloRef(m?.id || ''); impostaEditor(m ? htmlDaTesto(m.testo.replace(/…/g, '')) : '');
   }
   }
   controllaCF();
@@ -12267,15 +12314,32 @@ async function aggiungiSchema(id, svg, didascalia) {
   salvaSchemi();
 }
 // immagini chiave nella finestra del referto: anteprima, didascalia modificabile (la stessa della striscia) e ✕
+// 16/12: galleria — il refertatore spunta le immagini da mettere nel referto (tutte, alcune o nessuna); le incluse sono
+// numerate Fig. 1, 2… nell'ordine della galleria, come nel PDF. «↳ [Fig. N]» mette nel testo un'etichetta legata all'immagine,
+// che si rinumera da sola se l'ordine o la scelta cambiano.
+const numeriFig = () => { const n = {}; let k = 0; IC.lista.forEach((c) => { if (!c.fuori) n[c.id] = ++k; }); return n; };
+function rinumeraEtichetteFig() {
+  const n = numeriFig(); qsAll('#ref-testo .ref-fig').forEach((x) => { const k = n[x.dataset.ic]; x.textContent = k ? `[Fig. ${k}]` : (inEN() ? '[image excluded]' : '[immagine esclusa]'); x.classList.toggle('esclusa', !k); });
+}
 function aggiornaICReferto() {
   const el = $('#ref-ic'); if (!el) return;
-  $('#ref-ic-box').hidden = !IC.lista.length;
-  el.innerHTML = IC.lista.map((c, i) => `<figure class="ref-schema ref-ic" data-i="${i}"><img src="${c.url}" alt=""><b class="ref-ic-n">Fig. ${i + 1}</b>
-    <input class="ref-ic-did" value="${esc(c.didascalia || '')}" placeholder="${esc(didascaliaBase(c))}" title="Didascalia nel referto"><button type="button" class="ghost piccolo" data-via="${i}" title="Togli questa immagine chiave">✕</button></figure>`).join('');
+  $('#ref-ic-box').hidden = false;
+  IC.lista.forEach((c, i) => { c.id ||= 'ic' + i + Date.now().toString(36); });
+  const n = numeriFig();
+  el.innerHTML = IC.lista.map((c, i) => `<figure class="ref-schema ref-ic${c.fuori ? ' fuori' : ''}" data-i="${i}"><img src="${c.url}" alt="">
+    <label class="ref-ic-n"><input type="checkbox" class="ref-ic-dentro"${c.fuori ? '' : ' checked'} title="Metti questa immagine nel referto"> ${c.fuori ? (inEN() ? 'not in the report' : 'non nel referto') : 'Fig. ' + n[c.id]}</label>
+    <input class="ref-ic-did" value="${esc(c.didascalia || '')}" placeholder="${esc(didascaliaBase(c))}" title="Didascalia nel referto">
+    <span class="ref-ic-az">${c.fuori ? '' : `<button type="button" class="ghost piccolo" data-fig="${i}" title="Mette l'etichetta nel testo, dove si trova il cursore">↳ [Fig. ${n[c.id]}]</button>`}<button type="button" class="ghost piccolo" data-via="${i}" title="Togli questa immagine chiave">✕</button></span></figure>`).join('')
+    || `<p class="muted small">${inEN() ? 'No key images. Scroll through the images and press «📸 Add the current view» (or the K key in the viewer).' : 'Nessuna immagine chiave. Scorri le immagini e premi «📸 Aggiungi la vista attuale» (o il tasto K nel visualizzatore).'}</p>`;
+  el.querySelectorAll('.ref-ic-dentro').forEach((x) => { x.onchange = () => { const c = IC.lista[+x.closest('[data-i]').dataset.i]; if (x.checked) delete c.fuori; else c.fuori = true; salvaIC(); aggiornaICReferto(); }; });
+  el.querySelectorAll('[data-fig]').forEach((b) => { b.onmousedown = (e) => e.preventDefault(); b.onclick = () => { const c = IC.lista[+b.dataset.fig];
+    aggiungiAlEditor(`<span class="ref-fig" data-ic="${esc(c.id)}" contenteditable="false">[Fig. ${numeriFig()[c.id]}]</span>&nbsp;`); salvaBozzaReferto(); }; });
+  rinumeraEtichetteFig();
+  const incl = IC.lista.filter((c) => !c.fuori).length;
   el.querySelectorAll('.ref-ic-did').forEach((x) => { x.oninput = () => { const i = +x.closest('[data-i]').dataset.i; IC.lista[i].didascalia = x.value; salvaIC();
     const y = qs1(`#ic-lista .ic-voce[data-i="${i}"] .ic-did`); if (y) y.value = x.value; }; });
   el.querySelectorAll('[data-via]').forEach((b) => b.onclick = () => { IC.lista.splice(+b.dataset.via, 1); salvaIC(); disegnaIC(); });
-  $('#ref-n-img').textContent = `(${IC.lista.length})`; $('#ref-con-img').disabled = !IC.lista.length;
+  $('#ref-n-img').textContent = IC.lista.length ? `(${incl} di ${IC.lista.length})` : ''; $('#ref-con-img').disabled = !incl;
 }
 function aggiornaSchemiReferto() {
   const el = $('#ref-schemi'); if (!el) return; caricaSchemi();
@@ -12358,11 +12422,31 @@ const misureReferto = async () => (await testoMisureClient()).split('\n').filter
 // distretto dall'esame: parole in italiano, inglese e portoghese/spagnolo delle descrizioni DICOM
 const ALIAS_DISTRETTI = { torace: ['torac', 'thora', 'chest', 'polmon', 'lung', 'pulm'], addome: ['addom', 'abdom', 'abdome', 'pelvi', 'pelvis', 'fegat', 'liver', 'rene', 'renal', 'kidney', 'pancrea'],
   encefalo: ['encef', 'brain', 'cerebr', 'crani', 'head', 'cabeca', 'testa'], mammella: ['mamm', 'breast', 'mama'], 'colonna': ['colonn', 'spine', 'rachid', 'lombar', 'cervic', 'dorsal'], cuore: ['cuore', 'card', 'heart'] };
+// 16/12: nel client il modello si sceglie da modalità DICOM e descrizione dell'esame (parole chiave dei modelli, con gli alias
+// dei distretti in inglese e portoghese/spagnolo delle descrizioni DICOM)
 function modelloPer(met, testo) {
-  const conMet = MODELLI_CL.filter((x) => x.metodiche?.some((y) => normal(y) === normal(met)));
-  for (const m of conMet) for (const d of m.distretti || []) { const nd = normal(d), al = Object.entries(ALIAS_DISTRETTI).find(([k]) => nd.startsWith(k.slice(0, 5)))?.[1] || [nd.slice(0, 5)];
-    if (al.some((a) => testo.includes(a))) return m; }
-  return conMet.find((x) => !x.distretti?.length) || MODELLI_CL.find((x) => x.id === 'rm-generica') || null;
+  const alias = Object.entries(ALIAS_DISTRETTI).filter(([, al]) => al.some((a) => testo.includes(a))).map(([k]) => k).join(' ');
+  return modelloAuto(MODELLI_CL, met, testo + ' ' + alias, '');
+}
+// due menu nel referto: metodica, poi esame
+function riempiSceltaRef(met) {
+  const sm = $('#ref-metodica'), sel = $('#ref-modello'); if (!sel) return;
+  const mets = metodicheModelli(MODELLI_CL), en = document.documentElement.lang === 'en';
+  if (sm) { sm.innerHTML = `<option value="">${en ? 'All' : 'Tutte'}</option>` + mets.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join(''); sm.value = mets.includes(met) ? met : ''; }
+  sel.innerHTML = opzioniEsami(MODELLI_CL, sm?.value || '', `<option value="">${en ? '— free text —' : '— testo libero —'}</option>`);
+}
+function scegliModelloRef(id) {
+  const sm = $('#ref-metodica'), sel = $('#ref-modello'); if (!sel) return;
+  const m = MODELLI_CL?.find((x) => x.id === id);
+  // lo schema generico sta in ogni elenco: la metodica resta quella delle immagini
+  if (m && sm && sm.value && m.metodiche.length && !m.metodiche.includes(sm.value)) riempiSceltaRef(m.metodiche[0]);
+  sel.value = m ? id : '';
+}
+function inserisciModelloRef(m) {
+  const ed = $('#ref-testo'), html = htmlDaTesto(m.testo.replace(/…/g, ''));
+  if (!ed.innerText.trim()) impostaEditor(html); else aggiungiAlEditor('<p><br></p>' + html);
+  $('#ref-stato').textContent = inEN() ? `Template «${m.nome}» inserted (↶ to undo). 📚 Guidelines: the template references.` : `Modello «${m.nome}» inserito (↶ per annullare). 📚 Linee guida: i riferimenti del modello.`;
+  salvaBozzaReferto();
 }
 async function documentoReferto() {
   const c = campiReferto(), conPaz = $('#ref-con-paz').checked;
@@ -12373,13 +12457,18 @@ async function documentoReferto() {
   const blocchi = blocchiDaEditor($('#ref-testo')).filter((b) => !/^\s*[A-ZÀ-Ý0-9 ,.'/()-]{3,60}:\s*$/.test(b.runs.map((r) => r.t).join('')));
   while (blocchi.length && !blocchi[blocchi.length - 1].runs.some((r) => r.t.trim())) blocchi.pop();
   const misure = [];   // le misure entrano nel testo con «＋ Inserisci le misure» (così si possono correggere)
-  const immagini = CLIENT && $('#ref-con-img').checked ? IC.lista.map((x) => ({ jpeg: bytesDaDataURL(x.url), url: x.url, w: x.w, h: x.h, didascalia: x.didascalia || didascaliaBase(x) })) : [];
+  rinumeraEtichetteFig();
+  const immagini = CLIENT && $('#ref-con-img').checked ? IC.lista.filter((x) => !x.fuori).map((x) => ({ jpeg: bytesDaDataURL(x.url), url: x.url, w: x.w, h: x.h, didascalia: x.didascalia || didascaliaBase(x) })) : [];
   caricaSchemi();
   const schemi = $('#ref-con-schemi')?.checked ? DISEGNI_REF.lista.map((x) => ({ jpeg: bytesDaDataURL(x.url), url: x.url, w: x.w, h: x.h, didascalia: x.didascalia })) : [];
   const pr = leggiProfiloRef(), righeEnte = [pr.ente, pr.reparto, pr.indirizzo].map((x) => (x || '').trim()).filter(Boolean);
   const ente = $('#ref-con-ente')?.checked && (righeEnte.length || pr.logo) ? { righe: righeEnte, logo: pr.logo ? { jpeg: bytesDaDataURL(pr.logo.url), url: pr.logo.url, w: pr.logo.w, h: pr.logo.h } : null } : null;
-  return { ente, schemi, titolo: 'Referto' + (c.esame ? ' — ' + c.esame : ''), sottotitolo: CLIENT ? `Redatto il ${new Date().toLocaleDateString('it-IT')} con il visualizzatore radio-quiz · strumento didattico, non per uso medico` : `Redatto il ${new Date().toLocaleDateString('it-IT')} su radio-quiz.it · strumento didattico, non per uso medico`,
-    intestazione: intest, sezioni, blocchi, misure, immagini, firma: c.firma, piede: 'radio-quiz.it · strumento didattico, non è un dispositivo medico' };
+  // 16/12: in fondo il modello strutturato usato con le sue linee guida (società scientifiche), per documentare e revisionare
+  const mod = MODELLI_CL?.find((x) => x.id === $('#ref-modello')?.value);
+  const riferimenti = $('#ref-con-rif')?.checked && mod?.riferimenti?.length ? { titolo: `Modello strutturato: ${mod.nome} — linee guida e riferimenti`, voci: mod.riferimenti } : null;
+  return { ente, schemi, riferimenti, titolo: 'Referto' + (c.esame ? ' — ' + c.esame : ''), sottotitolo: CLIENT ? `Redatto il ${new Date().toLocaleDateString('it-IT')} con il visualizzatore radio-quiz, tutto su questo computer` : `Redatto il ${new Date().toLocaleDateString('it-IT')} su radio-quiz.it`,
+    avviso: 'PER USO DIDATTICO E NON DIAGNOSTICO · non è un dispositivo medico',
+    intestazione: intest, sezioni, blocchi, misure, immagini, firma: c.firma, piede: 'radio-quiz.it · per uso didattico e non diagnostico · non è un dispositivo medico' };
 }
 const nomeFileReferto = () => 'referto_' + slug(($('#ref-esame').value || 'esame') + '_' + ($('#ref-data').value || '').replace(/\//g, '-')).toLowerCase();
 async function azioneReferto(tipo) {
@@ -12388,7 +12477,7 @@ async function azioneReferto(tipo) {
     const doc = await documentoReferto(), R = await import('./referto.js');
     if (tipo === 'pdf') { scarica(R.creaPDF(doc), nomeFileReferto() + '.pdf'); st.textContent = 'PDF salvato ✓'; }
     else if (tipo === 'word') { scarica(R.creaDOCX(doc, creaZip), nomeFileReferto() + '.docx'); st.textContent = 'Documento Word salvato ✓'; }
-    else if (tipo === 'txt') { scarica(new Blob([[doc.titolo, ...doc.intestazione.map(([k, v]) => `${k}: ${v}`), '', ...doc.sezioni.map((x) => (x.titolo ? x.titolo + ': ' : '') + x.testo), ...doc.blocchi.map((b) => (b.tipo === 'li' ? '- ' : b.tipo === 'oli' ? b.n + '. ' : '') + b.runs.map((r) => r.t).join('')), ...(doc.misure.length ? ['', 'MISURE:', ...doc.misure.map((m) => '- ' + m)] : []), '', doc.firma || ''].join('\n')], { type: 'text/plain;charset=utf-8' }), nomeFileReferto() + '.txt'); st.textContent = 'Testo salvato ✓'; }
+    else if (tipo === 'txt') { scarica(new Blob([[doc.titolo, doc.avviso, ...doc.intestazione.map(([k, v]) => `${k}: ${v}`), '', ...doc.sezioni.map((x) => (x.titolo ? x.titolo + ': ' : '') + x.testo), ...doc.blocchi.map((b) => (b.tipo === 'li' ? '- ' : b.tipo === 'oli' ? b.n + '. ' : '') + b.runs.map((r) => r.t).join('')), ...(doc.misure.length ? ['', 'MISURE:', ...doc.misure.map((m) => '- ' + m)] : []), '', doc.firma || '', ...(doc.riferimenti ? ['', doc.riferimenti.titolo, ...doc.riferimenti.voci.map((v, i) => `${i + 1}. ${v}`)] : []), '', doc.piede].join('\n')], { type: 'text/plain;charset=utf-8' }), nomeFileReferto() + '.txt'); st.textContent = 'Testo salvato ✓'; }
     else {
       const html = R.htmlReferto(doc, doc.immagini.map((x) => x.url), doc.schemi.map((x) => x.url));
       const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.append(f);
@@ -12442,10 +12531,20 @@ async function azioneReferto(tipo) {
   $('#dlg-referto').addEventListener('input', () => { clearTimeout(IC.tBozza); IC.tBozza = setTimeout(salvaBozzaReferto, 600); });
   $('#ref-cf').addEventListener('input', (e) => { const p = e.target.selectionStart; e.target.value = e.target.value.toUpperCase().replace(/\s+/g, ''); e.target.setSelectionRange(p, p); controllaCF(); });
   $('#ref-modello-fonti').onclick = (e) => { e.currentTarget.href = fontiModello($('#ref-modello').value, MODELLI_CL); };
+  // 16/12: scelta per metodica ed esame; con il referto vuoto il modello entra subito, altrimenti con «＋ Inserisci il modello»
+  // nel punto del cursore, senza cancellare il testo del medico
+  $('#ref-metodica').onchange = (e) => { riempiSceltaRef(e.target.value); salvaBozzaReferto(); };
   $('#ref-modello').onchange = (e) => {
-    const m = MODELLI_CL.find((x) => x.id === e.target.value), t = $('#ref-testo');
-    if (m && (!t.innerText.trim() || confirm('Sostituire il testo con il modello «' + m.nome + '»?'))) { impostaEditor(htmlDaTesto(m.testo.replace(/…/g, ''))); salvaBozzaReferto(); }
+    const m = MODELLI_CL.find((x) => x.id === e.target.value); if (!m) return;
+    if (!$('#ref-testo').innerText.trim()) inserisciModelloRef(m);
+    else $('#ref-stato').textContent = inEN() ? `«${m.nome}»: press «＋ Insert template» to add it at the cursor.` : `«${m.nome}»: premi «＋ Inserisci il modello» per aggiungerlo dove si trova il cursore.`;
+    salvaBozzaReferto();
   };
+  $('#ref-modello-ins').onclick = () => { const m = MODELLI_CL.find((x) => x.id === $('#ref-modello').value); if (m) inserisciModelloRef(m); else $('#ref-stato').textContent = inEN() ? 'Choose the modality and the exam first.' : 'Scegli prima metodica ed esame.'; };
+  // galleria delle immagini chiave nel referto
+  $('#ref-ic-cattura').onclick = async () => { if (!P()?.frames?.length) { $('#ref-stato').textContent = inEN() ? 'Open the images in the viewer first.' : 'Apri prima le immagini nel visualizzatore.'; return; } await catturaChiave(); aggiornaICReferto(); };
+  $('#ref-ic-tutte').onclick = () => { IC.lista.forEach((c) => { delete c.fuori; }); salvaIC(); aggiornaICReferto(); };
+  $('#ref-ic-nessuna').onclick = () => { IC.lista.forEach((c) => { c.fuori = true; }); salvaIC(); aggiornaICReferto(); };
   try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch {}
   qsAll('.ref-barra [data-cmd]').forEach((b) => b.addEventListener('mousedown', (e) => { e.preventDefault(); comandoEditor(b.dataset.cmd); }));
   $('#ref-testo').addEventListener('paste', (e) => { e.preventDefault(); docRef().execCommand('insertText', false, e.clipboardData.getData('text/plain')); });   // incolla senza stili estranei
@@ -12944,7 +13043,7 @@ if (document.documentElement.lang === 'en') {
   for (const [c, h] of [['bold', '<b>B</b>'], ['italic', '<i>I</i>'], ['underline', '<u>U</u>']]) { const b = qs1(`.ref-barra [data-cmd="${c}"]`); if (b) { b.innerHTML = h; b.classList.add('no-tr'); } }
 }
 
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.includes('prova') || CLIENT)) window.__dbg = { geo: (k) => geometriaDi(k), apriVetrinoClient, get VT() { return VT_APERTO; }, LES, mostraCorrispondenza, vistaRadiologica, mostraZonaVetrino, preparaLocalizza, IC, vaiIC, didascaliaBase, vaiChiaveDoc, dettagliTraccia, salvaAnnotazioni, misureMPREsporta, pixelDa, risultatiEco, immagineDi, normaleDi, ETICHETTE, statisticheROI, vistaDi, misureSR, graficiMisura, sommaMisureRecist, GPU2D, CPRS, CAC, CFIA, FIN_REF, vaiNoduloIA, calcioDa, mostraDi, anteprimaDi, esportaSEG, RAW, disegna, ricordaManiglie, fileDaManiglie, riapriUltimo, esportaGSPS, datiSessione, applicaSessione, CL, caricaClient, esportaClient, decodificaDicom, caricaCodec, misuraSotto, V, P, FUS, MPR, htmlSchede, elencoProfilo, impostaRiquadri, selezionaSerie, sincronizzaDa, collegaPunto, COLL, geometriaDi, aSchermo, aImmagine, volumeDa, seguiNelTempo, ANAT, cheStruttura, rispostaAnatomia, vaiAllaStruttura, etichetteImmagine, ECO, puntoEco, chiudiEco, geometria, mostra, isMultiEco, isCine, verificaEco, ME, CMR, autoCmr, puntoCmr, cifreCmr, recistDaMaschere, registraArchivio, ULTIMO, NOD, NODC, rett: rettangolo, puntiOMP, raddrizzaEncefalo, volumeDi, vaiPunto: async (w, k = V.attivo) => { const p = P(k); const t = await fettaVicina(p.frames, w, null).catch(() => null); if (t) await mostraDi(k, t.i); }, attiva: (k) => { V.attivo = k; } };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.includes('prova') || CLIENT)) window.__dbg = { geo: (k) => geometriaDi(k), preparaModelli, modelloAuto, modelloDelCaso, apriVetrinoClient, get VT() { return VT_APERTO; }, LES, mostraCorrispondenza, vistaRadiologica, mostraZonaVetrino, preparaLocalizza, IC, vaiIC, didascaliaBase, vaiChiaveDoc, dettagliTraccia, salvaAnnotazioni, misureMPREsporta, pixelDa, risultatiEco, immagineDi, normaleDi, ETICHETTE, statisticheROI, vistaDi, misureSR, graficiMisura, sommaMisureRecist, GPU2D, CPRS, CAC, CFIA, FIN_REF, vaiNoduloIA, calcioDa, mostraDi, anteprimaDi, esportaSEG, RAW, disegna, ricordaManiglie, fileDaManiglie, riapriUltimo, esportaGSPS, datiSessione, applicaSessione, CL, caricaClient, esportaClient, decodificaDicom, caricaCodec, misuraSotto, V, P, FUS, MPR, htmlSchede, elencoProfilo, impostaRiquadri, selezionaSerie, sincronizzaDa, collegaPunto, COLL, geometriaDi, aSchermo, aImmagine, volumeDa, seguiNelTempo, ANAT, cheStruttura, rispostaAnatomia, vaiAllaStruttura, etichetteImmagine, ECO, puntoEco, chiudiEco, geometria, mostra, isMultiEco, isCine, verificaEco, ME, CMR, autoCmr, puntoCmr, cifreCmr, recistDaMaschere, registraArchivio, ULTIMO, NOD, NODC, rett: rettangolo, puntiOMP, raddrizzaEncefalo, volumeDi, vaiPunto: async (w, k = V.attivo) => { const p = P(k); const t = await fettaVicina(p.frames, w, null).catch(() => null); if (t) await mostraDi(k, t.i); }, attiva: (k) => { V.attivo = k; } };
 
 $('#btn-vertebre')?.addEventListener('click', () => attivaVertebre(!VERT.attivo));
 $('#mpr-vertebre')?.addEventListener('click', () => attivaVertebre(!VERT.attivo));

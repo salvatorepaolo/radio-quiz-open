@@ -1,7 +1,8 @@
 // Referto con immagini, senza rete: PDF e Word (.docx) scritti nel browser, senza librerie esterne.
 // doc = { titolo, sottotitolo, intestazione: [[etichetta, valore]], sezioni: [{ titolo, testo }], misure: [testo],
 //         immagini: [{ jpeg: Uint8Array, w, h, didascalia }], schemi (disegni delle scale, stesso formato), firma, piede,
-//         ente: { righe: [struttura, reparto, indirizzo…], logo: { jpeg, w, h, url } } (carta intestata, facoltativa) }
+//         ente: { righe: [struttura, reparto, indirizzo…], logo: { jpeg, w, h, url } } (carta intestata, facoltativa),
+//         avviso (riga in evidenza sotto il titolo), riferimenti: { titolo, voci: [testo] } (modello strutturato e linee guida, 16/12/2026) }
 
 // ---------------------------------------------------------------- PDF (A4, Helvetica, immagini JPEG)
 // larghezze dei caratteri di Helvetica (1/1000 em), ASCII 32-126
@@ -61,6 +62,7 @@ export function creaPDF(doc) {
   }
   blocco(doc.titolo || 'Referto', 18, true); y -= 2;
   if (doc.sottotitolo) blocco(doc.sottotitolo, 9.5, false, 0, '0.38 0.43 0.5');
+  if (doc.avviso) { y -= 2; blocco(doc.avviso, 9.5, true, 0, '0.72 0.2 0.15'); }
   y -= 6; linea(); y -= 10;
   if (doc.intestazione?.length) {
     const col = L / 2;
@@ -135,6 +137,10 @@ export function creaPDF(doc) {
     nFig += lista.length;
   }
   if (doc.firma) { spazio(50); y -= 16; blocco(doc.firma, 10.5, false); }
+  if (doc.riferimenti?.voci?.length) {
+    spazio(40); y -= 14; linea(); y -= 10; blocco(doc.riferimenti.titolo || 'RIFERIMENTI', 9, true, 0, '0.12 0.35 0.75'); y -= 2;
+    doc.riferimenti.voci.forEach((v, i) => blocco(`${i + 1}. ${v}`, 8, false, 6, '0.3 0.35 0.42'));
+  }
   nuova();
   // oggetti
   const ogg = [], add = (o) => ogg.push(o) ;
@@ -190,7 +196,8 @@ export function creaDOCX(doc, creaZip) {
     corpo.push(par('', { dopo: 120 }));
   }
   corpo.push(par(run(doc.titolo || 'Referto', { b: true, dim: 36 }), { dopo: 40 }));
-  if (doc.sottotitolo) corpo.push(par(run(doc.sottotitolo, { dim: 18, colore: '5D6B7A' }), { dopo: 200 }));
+  if (doc.sottotitolo) corpo.push(par(run(doc.sottotitolo, { dim: 18, colore: '5D6B7A' }), { dopo: doc.avviso ? 40 : 200 }));
+  if (doc.avviso) corpo.push(par(run(doc.avviso, { b: true, dim: 18, colore: 'B83326' }), { dopo: 200 }));
   if (doc.intestazione?.length) {
     const righe = [];
     for (let i = 0; i < doc.intestazione.length; i += 2) {
@@ -222,6 +229,10 @@ export function creaDOCX(doc, creaZip) {
     });
   }
   if (doc.firma) corpo.push(par('', { dopo: 200 }), par(run(doc.firma)));
+  if (doc.riferimenti?.voci?.length) {
+    corpo.push(par('', { dopo: 120 }), par(run(doc.riferimenti.titolo || 'RIFERIMENTI', { b: true, dim: 17, colore: '1F5BBF' }), { dopo: 40 }));
+    doc.riferimenti.voci.forEach((v, i) => corpo.push(par(run(`${i + 1}. ${v}`, { dim: 15, colore: '4D5866' }), { dopo: 20 })));
+  }
   if (doc.piede) corpo.push(par(run(doc.piede, { dim: 15, colore: '808A96' })));
   const documento = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
@@ -262,15 +273,15 @@ h1{font-size:19pt;margin:0 0 2px}.ente{display:flex;align-items:center;gap:14px;
 h2{font-size:10pt;color:#1f5bbf;margin:12px 0 2px;text-transform:uppercase;letter-spacing:.03em}p{margin:0 0 4px;white-space:pre-wrap}p.r{white-space:normal}
 ul{margin:2px 0 8px 18px;padding:0}.figure{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 figure{margin:0;break-inside:avoid}figure img{width:100%;max-height:85mm;object-fit:contain;background:#000;border-radius:3px}figcaption{font-size:8.5pt;color:#4d5866;margin-top:3px}
-.firma{margin-top:22px}.piede{position:fixed;bottom:-12mm;left:0;right:0;font-size:7.5pt;color:#808a96}
+.firma{margin-top:22px}.avviso{color:#b83326;font-weight:700;font-size:9.5pt;margin:0 0 10px}.rif{margin-top:16px;border-top:1px solid #cfd6df;padding-top:6px;font-size:8pt;color:#4d5866}.rif h2{font-size:8.5pt}.rif ol{margin:2px 0 0 16px;padding:0}.piede{position:fixed;bottom:-12mm;left:0;right:0;font-size:7.5pt;color:#808a96}
 </style></head><body>
 ${doc.ente && (doc.ente.logo || doc.ente.righe?.length) ? `<div class="ente">${doc.ente.logo ? `<img src="${doc.ente.logo.url}" alt="">` : ''}<div>${(doc.ente.righe || []).map((r, i) => i ? `<div class="er">${e(r)}</div>` : `<div class="e1">${e(r)}</div>`).join('')}</div></div>` : ''}
-<h1>${e(doc.titolo || 'Referto')}</h1>${doc.sottotitolo ? `<p class="sotto">${e(doc.sottotitolo)}</p>` : ''}
+<h1>${e(doc.titolo || 'Referto')}</h1>${doc.sottotitolo ? `<p class="sotto">${e(doc.sottotitolo)}</p>` : ''}${doc.avviso ? `<p class="avviso">${e(doc.avviso)}</p>` : ''}
 ${doc.intestazione?.length ? `<dl class="int">${doc.intestazione.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v || '—')}</dd></div>`).join('')}</dl>` : ''}
 ${(doc.sezioni || []).filter((s) => String(s.testo || '').trim()).map((s) => `${s.titolo ? `<h2>${e(s.titolo)}</h2>` : ''}<p>${e(s.testo)}</p>`).join('')}
 ${htmlBlocchi(doc.blocchi || [])}
 ${doc.misure?.length ? `<h2>Misure</h2><ul>${doc.misure.map((m) => `<li>${e(m)}</li>`).join('')}</ul>` : ''}
 ${doc.immagini?.length ? `<h2>Immagini chiave</h2><div class="figure">${doc.immagini.map((im, i) => `<figure><img src="${urlImmagini[i]}" alt=""><figcaption>Fig. ${i + 1}${im.didascalia ? ' — ' + e(im.didascalia) : ''}</figcaption></figure>`).join('')}</div>` : ''}
 ${doc.schemi?.length ? `<h2>Disegni delle scale e classificazioni</h2><div class="figure">${doc.schemi.map((im, i) => `<figure><img src="${urlSchemi[i]}" alt=""><figcaption>Fig. ${(doc.immagini?.length || 0) + i + 1}${im.didascalia ? ' — ' + e(im.didascalia) : ''}</figcaption></figure>`).join('')}</div>` : ''}
-${doc.firma ? `<p class="firma">${e(doc.firma)}</p>` : ''}<div class="piede">${e(doc.piede || '')}</div></body></html>`;
+${doc.firma ? `<p class="firma">${e(doc.firma)}</p>` : ''}${doc.riferimenti?.voci?.length ? `<div class="rif"><h2>${e(doc.riferimenti.titolo || 'Riferimenti')}</h2><ol>${doc.riferimenti.voci.map((v) => `<li>${e(v)}</li>`).join('')}</ol></div>` : ''}<div class="piede">${e(doc.piede || '')}</div></body></html>`;
 }
