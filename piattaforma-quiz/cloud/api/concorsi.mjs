@@ -55,7 +55,7 @@ export function apriBusta(d, busta) {
   const segreto = ec.computeSecret(da64u(busta.e));
   const chiave = Buffer.from(hkdfSync('sha256', segreto, Buffer.alloc(0), INFO_HKDF, 32));
   const ct = da64u(busta.ct), tag = ct.subarray(ct.length - 16), dati = ct.subarray(0, ct.length - 16);
-  const dc = createDecipheriv('aes-256-gcm', chiave, da64u(busta.iv)); dc.setAuthTag(tag);
+  const dc = createDecipheriv('aes-256-gcm', chiave, da64u(busta.iv), { authTagLength: 16 }); dc.setAuthTag(tag);   // 16/12: lunghezza del tag fissata (semgrep gcm-no-tag-length)
   return JSON.parse(Buffer.concat([dc.update(dati), dc.final()]).toString('utf8'));
 }
 // la chiave di apertura corrisponde alla chiave pubblica del concorso?

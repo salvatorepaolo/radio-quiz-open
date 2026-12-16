@@ -217,6 +217,7 @@ test('nel browser: cerca, scegli studio e serie, importa, anonimizza, checklist,
     assert.equal(await p.locator('#nc-lista .serie-card').count(), 2);
     await p.fill('#nc-titolo', 'TC torace dal PACS');
     for (const c of await p.locator('.nc-ck').all()) await c.check();
+    await p.check('#nc-condizioni');   // 16/12: condizioni d'uso e titolarità obbligatorie per caricare (come browser.test.mjs dal 14/12)
     await p.click('#nc-carica');
     await p.waitForFunction(() => /#\/editor\//.test(location.hash), null, { timeout: 60000 });
     const id = await p.evaluate(() => decodeURIComponent(location.hash.split('/').pop()));
