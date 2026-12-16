@@ -180,9 +180,25 @@ jobs:
           (cd piattaforma-quiz/cloud && npm ci --no-audit --no-fund --loglevel=error)
           (cd piattaforma-quiz/cloud/mpr3d && npm ci --no-audit --no-fund --loglevel=error)   # esbuild per ridurre app.js
 
+      # 16/12/2026: copia pubblica del codice (radio-quiz-open) anche dalla pubblicazione di GitHub. Serve il segreto
+      # SORGENTI_TOKEN: token a grana fine con «Contents: read and write» solo su salvatorepaolo/radio-quiz-open.
+      # Senza il segreto il passo non fa nulla e pubblica.command salta la copia pubblica, come prima.
+      - name: Strumenti per la copia pubblica (gitleaks, REUSE) e credenziali solo per radio-quiz-open
+        if: steps.serve.outputs.si == '1' && (github.event_name == 'push' || inputs.modo == 'pubblica')
+        env:
+          SORGENTI_TOKEN: ${{ secrets.SORGENTI_TOKEN }}
+        run: |
+          [ -n "$SORGENTI_TOKEN" ] || { echo "SORGENTI_TOKEN non impostato: la copia pubblica resta da aggiornare dal Mac"; exit 0; }
+          curl -sSfL -o /tmp/gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          tar -xzf /tmp/gl.tgz -C /tmp gitleaks && sudo mv /tmp/gitleaks /usr/local/bin/
+          python3 -m pip install -q --user reuse && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          git config --global url."https://x-access-token:${SORGENTI_TOKEN}@github.com/salvatorepaolo/radio-quiz-open".insteadOf "https://github.com/salvatorepaolo/radio-quiz-open"
+
       - name: Pubblica
         if: steps.serve.outputs.si == '1' && (github.event_name == 'push' || inputs.modo == 'pubblica')
         working-directory: piattaforma-quiz/cloud
+        env:
+          SORGENTI_TOKEN: ${{ secrets.SORGENTI_TOKEN }}
         run: PUBBLICA_CLOUD=1 bash pubblica.command < /dev/null
 
       - name: Prova senza pubblicare (avvio a mano)

@@ -54,7 +54,9 @@ export STACK MODO
 CLOUD="${PUBBLICA_CLOUD:-}"
 if [ -n "${CLOUD}" ]; then
   [ "${MODO}" = "vetrina" ] || { printf "PUBBLICA_CLOUD vale solo per la vetrina.\n"; exit 1; }
-  export SALTA_TEST=1 SALTA_SORGENTI=1 TZ=Europe/Rome
+  export SALTA_TEST=1 TZ=Europe/Rome
+  # 16/12/2026: la copia pubblica del codice si aggiorna anche da qui, se il lavoro ha il token per radio-quiz-open
+  [ -n "${SORGENTI_TOKEN:-}" ] || export SALTA_SORGENTI=1
 fi
 
 titolo(){ printf "\n\033[1m%s\033[0m\n" "${1}"; }
