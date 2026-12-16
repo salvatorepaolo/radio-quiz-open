@@ -131,6 +131,7 @@ function impostaUtente(d) {
   $('#chi').textContent = ADMIN ? 'Amministratore' : `${d.nome} · ${DOCENTE ? 'Docente' : CATEGORIE[d.categoria] || 'Iscritto'}`;
   $('#chi').dataset.ini = ADMIN ? '★' : String(d.nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
   $('#btn-profilo').hidden = ADMIN;
+  { const bb = $('#btn-badge'); if (bb) bb.hidden = ADMIN || !CLOUD || CLIENT; }   // 16/12: badge
   if (!GIOCO) caricaProgressi().catch(() => {});
   if (!CLIENT) caricaNotifiche().then((m) => m.attiva()).catch(() => {});   // 5/12: campanella 🔔
   if (ADMIN && !CLIENT) import('./aggiornamenti-onprem.js').then((m) => m.controlla()).catch(() => {});   // 8/12: on premise, avviso di una versione più nuova
@@ -179,6 +180,7 @@ function mostraAccesso(msg = '', pannello = 'entra') {
   for (const v of ['elenco', 'caso', 'editor', 'account', 'profilo', 'aiuto', 'statistiche']) $(`#vista-${v}`).hidden = true;
   $('#vista-accesso').hidden = false;
   $('#btn-profilo').hidden = $('#btn-esci').hidden = $('#btn-editor').hidden = $('#menu-gestione').hidden = true;
+  { const bb = $('#btn-badge'); if (bb) bb.hidden = true; }
   $('#chi').hidden = true; $('#gioco-chip').hidden = true; GIOCO = null; $('#campo-nome').hidden = true;
   $('#titolo-caso').textContent = '';
   // dopo «Esci»: via la barra delle sezioni e il menu 👤 (prima restavano finché non si cambiava pagina)
@@ -6988,6 +6990,7 @@ $('#btn-conferma').addEventListener('click', async () => {
       body: JSON.stringify({ scelte, sicurezza, punto, ...(V.caso.livello ? { livello: V.caso.livello } : {}), ...(solo ? { modo: 'referto' } : {}), dettagli: { ...dettagliTraccia(), referto: $('#q-referto').value.trim().slice(0, 4000), scale: Object.values(V.scaleMie || {}), ...(ck ? { checklist: ck } : {}) }, nome: $('#nome').value }),
     });
     V.puntaAttivo = false; canvas.classList.remove('punta'); $('#btn-punta').disabled = true;
+    if (CLOUD && !CLIENT && !ADMIN && UTENTE?.id && UTENTE.id !== 'ospite') setTimeout(() => caricaBadge().then((m) => m.controllaNuovi()).catch(() => {}), 1500);   // 16/12: badge nuovi
     if (esameDelCaso()) { registraEsame(r, scelte); b.disabled = false; return; }
     $('#q-titolo').textContent = V.caso.titolo || V.caso.id; $('#titolo-caso').textContent = V.caso.titolo || V.caso.id;
     const testi = solo ? { corretta: '', errata: '', mancata: '✓ Reperto / affermazione attesa', neutra: '✗ Non vera' } : { corretta: '✓ Corretta', errata: '✗ Non corretta', mancata: '! Era corretta: non selezionata', neutra: '' };
@@ -7209,6 +7212,7 @@ function lasciaOspite() { if (!OSPITE) return; OSPITE = false; barraGuida(''); }
 async function apriOspite(id) {
   OSPITE = true;
   $('#btn-profilo').hidden = $('#btn-esci').hidden = $('#btn-editor').hidden = $('#menu-gestione').hidden = true;
+  { const bb = $('#btn-badge'); if (bb) bb.hidden = true; }
   $('#chi').hidden = true; $('#gioco-chip').hidden = true; if ($('#menu-utente')) $('#menu-utente').hidden = true;
   $('#vista-accesso').hidden = true;
   try { const x = JSON.parse(localStorage.getItem('rq-caso-dopo')); if (x?.c === id) localStorage.removeItem('rq-caso-dopo'); } catch {}
@@ -7817,7 +7821,7 @@ function vista(nome) {
   if (nome === 'caso' && !CLIENT && matchMedia('(max-width:1100px)').matches) { const pr = $('#q-promemoria'); if (pr && pr.hidden && !$('#q-prom-domanda').textContent) { $('#q-prom-domanda').textContent = '…'; pr.hidden = false; } }
   $('#btn-indietro').hidden = nome === 'elenco' || nome === 'accesso';
   if (nome !== 'caso') document.body.classList.remove('caso-screening');
-  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening', 'classifiche', 'concorsi']) $(`#vista-${v}`).hidden = v !== nome;
+  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening', 'classifiche', 'concorsi', 'badge']) $(`#vista-${v}`).hidden = v !== nome;
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
   if (nome !== 'caso') for (const w of [$('#btn-wa-testa'), $('#wa-pannello')]) if (w) w.hidden = true;
   if (nome !== 'caso' && !CLIENT) chiudiVetrinoPieno();
@@ -9238,6 +9242,7 @@ async function router() {
     else if (tipo === 'cruscotto' && DOCENTE && CLOUD) { vista('cruscotto'); await apriCruscotto(); }
     else if (tipo === 'vetrini' && CLOUD) { vista('vetrini'); await apriVetriniPagina(); }
     else if (tipo === 'screening' && CLOUD) { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('screening'); aggiornaMenuVetrini(); await apriScreening(id || ''); }
+    else if (tipo === 'badge' && CLOUD && !CLIENT) { vista('badge'); await (await caricaBadge()).apri(); }   // 16/12: badge da condividere
     else if ((tipo === 'allenamento' || tipo === 'progressi') && CLOUD) await apriSezioneStudente(tipo);
     else if (tipo === 'esame') { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('esame'); if (id === 'esito') apriEsitoEsame(); else if (id === 'lista') apriListaLavoro(); else if (id === 'protocollo') apriProtocollo(); else if (id === 'reazione') apriReazione(); else apriImpostaEsame(); }
     else if (tipo === 'sfida' && id && CLOUD) { vista('sfida'); if (!ELENCO.length) await caricaElencoDati().catch(() => {}); aggiornaMenuVetrini(); await (await caricaSfide()).apriSfida(decodeURIComponent(id)); }
@@ -9556,6 +9561,11 @@ let caricaClassifiche_P = null;
 const PONTE_CLS = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
   get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; } };
 const caricaClassifiche = () => (caricaClassifiche_P ||= import('./classifiche.js').then((m) => { m.collega(PONTE_CLS); return m; }).catch((e) => { caricaClassifiche_P = null; throw e; }));
+// 16/12: badge da condividere (badge.js, scaricato quando serve): bacheca, link verificato, immagine, avviso dei nuovi
+let caricaBadge_P = null;
+const PONTE_BD = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
+  get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, get GIOCO() { return GIOCO; } };
+const caricaBadge = () => (caricaBadge_P ||= import('./badge.js').then((m) => { m.collega(PONTE_BD); return m; }).catch((e) => { caricaBadge_P = null; throw e; }));
 function invitoSede(el) { if (CLOUD && !AZIENDA() && !CLIENT) caricaClassifiche().then((m) => m.invito(el)).catch(() => {}); }
 const caricaSfide = () => (caricaSfide_P ||= import('./sfide.js').then((m) => { m.collega(PONTE_SF); return m; }).catch((e) => { caricaSfide_P = null; throw e; }));
 let caricaDocenti_P = null;

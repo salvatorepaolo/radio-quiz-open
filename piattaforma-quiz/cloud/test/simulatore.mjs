@@ -79,6 +79,7 @@ const magazzino = {
 };
 const cfg = { hashAdmin: impronta(CODICE_ADMIN), segreto: SEG, magazzino, sicuro: false, indirizzo: `http://localhost:${PORTA}`,
   percorsiFissi: () => { try { return JSON.parse(fs.readFileSync(path.join(WEB, 'percorsi.json'), 'utf8')); } catch { return []; } },
+  programmaFisso: () => { try { return JSON.parse(fs.readFileSync(path.join(WEB, 'programma.json'), 'utf8')); } catch { return null; } },   // 16/12: badge ESR
   inviaEmail: async (a, o, c) => { posta.push({ a, o, testo: c?.testo, ...(c?.rispondiA ? { rispondiA: c.rispondiA } : {}) }); }, firmaCaricamento: (k) => `http://localhost:${PORTA}/s3put/${k}`,
   // creazione automatica delle piattaforme (finta): il «lavoro AWS» resta in corso finché il test non manda l'esito
   creazione: process.env.CREAZIONE_FINTA ? { avvia: async (x) => { LAVORI.set(x.id, { ...x, stato: 'IN_PROGRESS' }); return 'lavoro:' + x.id; },
@@ -154,7 +155,7 @@ const server = http.createServer(async (q, s) => {
     }
     if (u.pathname === '/__pushricevuti') { s.writeHead(200, { 'content-type': 'application/json' }); return s.end(JSON.stringify({ chiave: PUSH.pubblica, messaggi: pushRicevuti })); }
     if (u.pathname === '/__posta') { s.writeHead(200, { 'content-type': 'application/json' }); return s.end(JSON.stringify(posta)); }
-    if (u.pathname.startsWith('/api/') || /^\/[sca]\/[^/]+$/.test(u.pathname)) { const r = await gestisci({ metodo: q.method, percorso: u.pathname, query: Object.fromEntries(u.searchParams), headers: q.headers, corpo }, cfg); s.writeHead(r.stato, r.headers); return s.end(r.corpo); }
+    if (u.pathname.startsWith('/api/') || /^\/[scab]\/[^/]+$/.test(u.pathname)) { const r = await gestisci({ metodo: q.method, percorso: u.pathname, query: Object.fromEntries(u.searchParams), headers: q.headers, corpo }, cfg); s.writeHead(r.stato, r.headers); return s.end(r.corpo); }
     if (u.pathname.startsWith('/s3put/')) {                    // caricamenti: solo serie.json in memoria (niente scritture su disco)
       const m = u.pathname.match(/^\/s3put\/casi\/([^/]+)\/serie\.json$/); if (m) try { serie[m[1]] = JSON.parse(corpo); } catch {}
       const v = u.pathname.match(/^\/s3put\/casi\/([^/]+)\/(serie\/vetrino_[A-Za-z0-9]+\/(?:vetrino\.[a-z]+|vetrino\/[A-Za-z0-9_.-]+|vetrino_ets\/stack1\/frame_t\.ets))$/);

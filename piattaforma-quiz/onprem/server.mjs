@@ -72,7 +72,8 @@ try { pacs = creaPACS(E); } catch (e) { console.error('PACS:', e.message); proce
 // 5/12: notifiche push (Web Push) se in .env ci sono VAPID_PUBBLICA e VAPID_PRIVATA (serve l'accesso a Internet verso i servizi push)
 const PUSH = E.VAPID_PUBBLICA && E.VAPID_PRIVATA ? { pubblica: E.VAPID_PUBBLICA, privata: E.VAPID_PRIVATA, contatto: 'mailto:' + (E.EMAIL_AMMINISTRATORE || E.MITTENTE || 'info@radio-quiz.it') } : null;
 const cfg = { onprem: { modelloReferto }, push: PUSH, ldap, pacs: pacs ? { etichetta: pacs.etichetta } : null, hashAdmin: HASH_ADMIN, segreto: E.SEGRETO, magazzino, sicuro: SICURO, indirizzo: INDIRIZZO, inviaEmail, firmaCaricamento, istanza,
-  avvisiA: E.RISPONDI_A || '', percorsiFissi: () => { try { return JSON.parse(fs.readFileSync(path.join(WEB, 'percorsi.json'), 'utf8')); } catch { return []; } }, google: null, linkedin: null, traffico: null, creazione: null };
+  avvisiA: E.RISPONDI_A || '', percorsiFissi: () => { try { return JSON.parse(fs.readFileSync(path.join(WEB, 'percorsi.json'), 'utf8')); } catch { return []; } },
+  programmaFisso: () => { try { return JSON.parse(fs.readFileSync(path.join(WEB, 'programma.json'), 'utf8')); } catch { return null; } },   google: null, linkedin: null, traffico: null, creazione: null };
 
 // ---- guardia delle immagini: la stessa funzione di CloudFront (cookie del caso, serie nascoste, alias)
 const src = fs.readFileSync(path.join(CLOUD, 'lib/stack.mjs'), 'utf8').match(/fromInline\(`([\s\S]*?)`\)/)[1]
@@ -237,7 +238,7 @@ const server = http.createServer(async (q, s) => {
       if (!p.autore) return invia(s, 403, {}, 'solo i docenti autori dei casi');
       return pacs.inoltra(q, s, u, FISSE);
     }
-    if (u.pathname.startsWith('/api/') || /^\/[sca]\/[^/]+$/.test(u.pathname)) {
+    if (u.pathname.startsWith('/api/') || /^\/[scab]\/[^/]+$/.test(u.pathname)) {
       const corpo = (await leggiCorpo(q, MAX_API)).toString('utf8');
       const r = await gestisci({ metodo: q.method, percorso: u.pathname, query: Object.fromEntries(u.searchParams),
         headers: { cookie: q.headers.cookie || '', 'user-agent': q.headers['user-agent'] || '', referer: q.headers.referer || '' }, corpo }, cfg);
