@@ -1,0 +1,224 @@
+# Test automatici su GitHub (minuti gratuiti del piano free; senza metodo di pagamento non si può spendere nulla:
+# finiti i minuti del mese, i test qui si fermano e restano quelli sul Mac).
+# Qui girano i controlli che non hanno bisogno delle immagini dei casi (che non sono in git):
+# segreti, ESLint, shellcheck, tutti i test node e Python e i test on premise (PostgreSQL embedded).
+# 2/12: nel repository pubblico (minuti gratuiti senza limite) anche i test nel browser che partono da una piattaforma
+# vuota (Fase 2, OCR, on premise, Active Directory). Restano sul Mac (usa le immagini dei casi) e la
+# suite completa (strumenti_claude/tutti_i_test.sh).
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "prova = tutto tranne le scritture online; pubblica = pubblicazione vera da git (anche se online c'è una versione del Mac con «+»)"
+        type: choice
+        options: [prova, pubblica]
+        default: prova
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  # su main non si interrompe mai un giro avviato (potrebbe stare pubblicando): il successivo aspetta
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  controlli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20          # un test bloccato non consuma i minuti del mese
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0         # serve la storia per cercare i segreti nei commit nuovi
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Strumenti (gitleaks, tesseract, librerie)
+        run: |
+          curl -sSfL -o /tmp/gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          tar -xzf /tmp/gl.tgz -C /tmp gitleaks && sudo mv /tmp/gitleaks /usr/local/bin/
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr > /dev/null
+          python -m pip install -q pydicom numpy pillow
+          (cd piattaforma-quiz/qualita && npm ci --no-audit --no-fund)
+          (cd piattaforma-quiz/cloud/test && npm ci --ignore-scripts --no-audit --no-fund)   # fast-check (playwright resta senza browser: i test nel browser non girano qui)
+          echo "PYTHON_RQ=$(which python)" >> "$GITHUB_ENV"
+
+      - name: Segreti nei commit nuovi (gitleaks)
+        run: |
+          PRIMA="${{ github.event.before }}"
+          if [ -n "$PRIMA" ] && [ "$PRIMA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$PRIMA" 2>/dev/null; then
+            gitleaks git --no-banner --redact -c .gitleaks.toml --log-opts="$PRIMA..${{ github.sha }}" .
+          elif [ "${{ github.ref }}" != "refs/heads/main" ] && git fetch -q --depth=200 origin main && git merge-base origin/main HEAD >/dev/null; then
+            # ramo nuovo (per esempio una proposta di Dependabot): solo i commit che non sono già in main
+            gitleaks git --no-banner --redact -c .gitleaks.toml --log-opts="origin/main..${{ github.sha }}" .
+          else
+            gitleaks git --no-banner --redact -c .gitleaks.toml .
+          fi
+
+      - name: Nessun file DICOM in git
+        run: |
+          trovati=0
+          while IFS= read -r -d '' f; do
+            [ -f "$f" ] && [ "$(dd if="$f" bs=1 skip=128 count=4 2>/dev/null)" = "DICM" ] && { echo "::error file=$f::file DICOM in git"; trovati=1; }
+          done < <(git ls-files -z)
+          exit $trovati
+
+      - name: ESLint
+        run: bash piattaforma-quiz/qualita/lint.sh
+
+      - name: shellcheck
+        run: git ls-files -z '*.sh' '*.command' '.githooks/*' | xargs -0 shellcheck -s bash -S warning
+
+      - name: Test node e Python (senza browser)
+        working-directory: piattaforma-quiz/cloud/test
+        run: |
+          node --test pagina.test.mjs scale.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs \
+            analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs date.test.mjs formati.test.mjs \
+            cmr.test.mjs t2star.test.mjs \
+            passkey.test.mjs
+
+      - name: Test on premise (server, Active Directory finto, PACS finto; uno alla volta)
+        working-directory: piattaforma-quiz/onprem
+        run: |
+          npm ci --no-audit --no-fund
+          node --test --test-concurrency=1 test/server.test.mjs test/ad.test.mjs test/pacs.test.mjs
+
+  browser:
+    # solo nel repository pubblico: lì i minuti di GitHub Actions non hanno limite
+    if: github.repository == 'salvatorepaolo/radio-quiz-open'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+
+      - name: Playwright e Chromium
+        run: |
+          (cd piattaforma-quiz/cloud/test && npm ci --no-audit --no-fund && npx playwright install --with-deps chromium)
+          (cd piattaforma-quiz/onprem && npm ci --no-audit --no-fund)
+
+      - name: Test nel browser (piattaforma vuota, uno alla volta)
+        run: |
+          set -e
+          (cd piattaforma-quiz/cloud/test && node --test --test-concurrency=1 fase2-browser.test.mjs ocr.test.mjs)
+          (cd piattaforma-quiz/onprem && node --test --test-concurrency=1 test/browser.test.mjs test/accesso-ad.test.mjs)
+
+  pubblica:
+    # 2/12/2026: pubblicazione di radio-quiz.it da GitHub, a ogni commit su main del repository privato che supera i test.
+    # Senza chiavi salvate: GitHub ottiene il ruolo AWS «RuoloPubblicaGitHub» con OIDC (lib/stack.mjs). I segreti stanno in
+    # Parameter Store (/radio-quiz/vetrina/segreti). Le immagini dei casi non sono in git: casi nuovi e immagini dal Mac.
+    # avvio a mano (workflow_dispatch): «prova» (predefinito) senza scrivere online, oppure «pubblica» per forzare la
+    # pubblicazione da git (da usare solo quando tutto il lavoro del Mac è già committato)
+    if: github.repository == 'salvatorepaolo/radio-quiz' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: controlli
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: eu-south-1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0         # date dei commit per le domande dei casi, confronto con la versione online
+
+      - name: Serve pubblicare?
+        id: serve
+        run: |
+          # confronto con il commit dell'ultima pubblicazione (versione.json online), non solo con il push precedente:
+          # un giro rimasto in coda e sostituito da uno più nuovo non deve perdere le sue modifiche
+          BASE=$(curl -fsS --max-time 20 https://radio-quiz.it/versione.json | python3 -c 'import json,sys; print(json.load(sys.stdin).get("commit",""))' || true)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "si=1" >> "$GITHUB_OUTPUT"; echo "avvio a mano: ${{ inputs.modo }}"; exit 0; fi
+          # online c'è una pubblicazione fatta dal Mac con modifiche non ancora in git («+»): pubblicare da git le toglierebbe
+          case "$BASE" in *+) echo "::warning::Online c'è la versione del Mac con modifiche non ancora in git ($BASE): non pubblico da GitHub. Si riprende dopo una pubblicazione dal Mac senza modifiche in sospeso."; exit 0 ;; esac
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then CAMBIATI=$(git diff --name-only "$BASE" HEAD)
+          else CAMBIATI="(versione online senza commit noto)"; echo "$CAMBIATI"; fi
+          if [ "$CAMBIATI" = "(versione online senza commit noto)" ] || printf '%s\n' "$CAMBIATI" | grep -qE '^(piattaforma-quiz/cloud/(web|api|lib|bin|posta)/|piattaforma-quiz/cloud/[^/]+\.(command|json|mjs)$|piattaforma-quiz/casi-free/[^/]+/caso\.json$|strumenti_claude/(casi_clinici|argomenti)/)'; then
+            echo "si=1" >> "$GITHUB_OUTPUT"
+          else echo "Nessun file del sito cambiato dall'ultima pubblicazione: non pubblico."; fi
+
+      - uses: actions/setup-node@v7
+        if: steps.serve.outputs.si == '1'
+        with:
+          node-version: '26'
+
+      - uses: aws-actions/configure-aws-credentials@v6
+        if: steps.serve.outputs.si == '1'
+        with:
+          role-to-assume: arn:aws:iam::311630428152:role/radio-quiz-pubblica-github
+          aws-region: eu-south-1
+          role-session-name: pubblica-${{ github.run_id }}
+
+      - name: Segreti da Parameter Store (mai nei registri)
+        if: steps.serve.outputs.si == '1'
+        working-directory: piattaforma-quiz/cloud
+        run: |
+          umask 077
+          aws ssm get-parameter --name /radio-quiz/vetrina/segreti --with-decryption --query Parameter.Value --output text > .segreti
+          # ogni valore nascosto nei registri di GitHub
+          sed -n 's/^[A-Z_]*="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' .segreti | while IFS= read -r v; do [ -n "$v" ] && echo "::add-mask::$v"; done
+          echo "segreti: $(grep -cE '^[A-Z_]+=' .segreti) voci"
+
+      - name: Dipendenze
+        if: steps.serve.outputs.si == '1'
+        run: |
+          (cd piattaforma-quiz/cloud && npm ci --no-audit --no-fund --loglevel=error)
+          (cd piattaforma-quiz/cloud/mpr3d && npm ci --no-audit --no-fund --loglevel=error)   # esbuild per ridurre app.js
+
+      # 16/12/2026: copia pubblica del codice (radio-quiz-open) anche dalla pubblicazione di GitHub. Serve il segreto
+      # SORGENTI_TOKEN: token a grana fine con «Contents: read and write» solo su salvatorepaolo/radio-quiz-open.
+      # Senza il segreto il passo non fa nulla e pubblica.command salta la copia pubblica, come prima.
+      - name: Strumenti per la copia pubblica (gitleaks, REUSE) e credenziali solo per radio-quiz-open
+        if: steps.serve.outputs.si == '1' && (github.event_name == 'push' || inputs.modo == 'pubblica')
+        env:
+          SORGENTI_TOKEN: ${{ secrets.SORGENTI_TOKEN }}
+        run: |
+          [ -n "$SORGENTI_TOKEN" ] || { echo "SORGENTI_TOKEN non impostato: la copia pubblica resta da aggiornare dal Mac"; exit 0; }
+          curl -sSfL -o /tmp/gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          tar -xzf /tmp/gl.tgz -C /tmp gitleaks && sudo mv /tmp/gitleaks /usr/local/bin/
+          python3 -m pip install -q --user reuse && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          git config --global url."https://x-access-token:${SORGENTI_TOKEN}@github.com/salvatorepaolo/radio-quiz-open".insteadOf "https://github.com/salvatorepaolo/radio-quiz-open"
+
+      - name: Pubblica
+        if: steps.serve.outputs.si == '1' && (github.event_name == 'push' || inputs.modo == 'pubblica')
+        working-directory: piattaforma-quiz/cloud
+        env:
+          SORGENTI_TOKEN: ${{ secrets.SORGENTI_TOKEN }}
+        run: PUBBLICA_CLOUD=1 bash pubblica.command < /dev/null
+
+      - name: Prova senza pubblicare (avvio a mano)
+        if: steps.serve.outputs.si == '1' && github.event_name == 'workflow_dispatch' && inputs.modo != 'pubblica'
+        working-directory: piattaforma-quiz/cloud
+        run: |
+          set -e
+          C=$(aws sts get-caller-identity --query Account --output text); echo "ruolo GitHub: ok"
+          for R in eu-south-1 us-east-1; do for X in deploy file-publishing lookup; do
+            aws sts assume-role --role-arn "arn:aws:iam::$C:role/cdk-hnb659fds-$X-role-$C-$R" --role-session-name prova --query AssumedRoleUser.Arn --output text > /dev/null
+          done; done; echo "ruoli del bootstrap CDK: ok"
+          OUT=$(aws cloudformation describe-stacks --stack-name QuizRadiologia --query 'Stacks[0].Outputs' --output json)
+          for K in BucketSito BucketDati BucketCodice Distribuzione; do V=$(echo "$OUT" | python3 -c "import json,sys; print([o['OutputValue'] for o in json.load(sys.stdin) if o['OutputKey']=='$K'][0])"); echo "$K: trovato"; eval "$K=\$V"; done
+          aws s3api head-object --bucket "$BucketSito" --key versione.json > /dev/null && echo "sito: lettura ok"
+          aws s3api list-objects-v2 --bucket "$BucketDati" --prefix casi/ --max-items 1 > /dev/null && echo "dati: elenco ok"
+          aws s3api head-object --bucket "$BucketCodice" --key codice.tgz > /dev/null && echo "codice: lettura ok"
+          grep -qE '^CODICE_AMMINISTRATORE=' .segreti && echo "segreti: ok"
+          PUBBLICA_CLOUD=1 PROVA_CLOUD=1 bash pubblica.command < /dev/null
+          echo "Tutto pronto: la prossima pubblicazione da GitHub partirà al primo commit su main con file del sito cambiati."
+
+      - name: Pulizia dei segreti
+        if: always()
+        run: rm -f piattaforma-quiz/cloud/.segreti
