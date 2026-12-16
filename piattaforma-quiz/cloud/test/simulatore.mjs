@@ -93,6 +93,9 @@ const cfg = { hashAdmin: impronta(CODICE_ADMIN), segreto: SEG, magazzino, sicuro
     scambia: async (codice) => JSON.parse(Buffer.from(codice, 'base64url').toString('utf8')) },
   linkedin: process.env.GOOGLE === '0' || process.env.MODO === 'azienda' ? null : { id: 'finto-linkedin', segreto: 'finto', autorizza: `http://localhost:${PORTA}/__linkedin`,
     scambia: async (codice) => JSON.parse(Buffer.from(codice, 'base64url').toString('utf8')) },
+  // 16/12/2026: Microsoft finto (/__microsoft): emittente con il tenant (?tid=, predefinito quello degli account personali), ?edov=1 per xms_edov
+  microsoft: process.env.GOOGLE === '0' || process.env.MODO === 'azienda' ? null : { id: 'finto-microsoft', segreto: 'finto', autorizza: `http://localhost:${PORTA}/__microsoft`,
+    scambia: async (codice) => JSON.parse(Buffer.from(codice, 'base64url').toString('utf8')) },
   // consumi AWS finti (solo nel simulatore, per vedere la dashboard): serie giornaliere plausibili
   traffico: process.env.TRAFFICO_FINTO ? async (n) => { const g = (k) => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10), s = (f) => Array.from({ length: n }, (_, i) => [g(n - 1 - i), f(i)]);
     return { distribuzione: true, memoriaMB: 256, richieste: s((i) => 8000 + 400 * i + 3000 * Math.sin(i)), byte: s((i) => 2.5e9 + 1e8 * i), err5: s(() => 0.02), err4: s(() => 1.1),
@@ -140,6 +143,13 @@ const server = http.createServer(async (q, s) => {
     if (u.pathname === '/__lavori') { s.writeHead(200, { 'content-type': 'application/json' }); return s.end(JSON.stringify(Object.fromEntries(LAVORI))); }
     if (u.pathname === '/__lavori/fallito') { for (const v of LAVORI.values()) v.stato = 'FAILED'; s.writeHead(200); return s.end('ok'); }
     if (u.pathname === '/__copertura' && COP) { try { const x = JSON.parse(corpo); copPagine.set(x.id, x.o); } catch {} s.writeHead(204); return s.end(); }
+    if (u.pathname === '/__microsoft') {
+      const p = u.searchParams, email = (p.get('email') || 'mario.rossi@outlook.it').toLowerCase(), tid = p.get('tid') || '9188040d-6c67-4c5b-b112-36a304b66dad';
+      if (p.get('annulla')) { s.writeHead(302, { location: `${p.get('redirect_uri')}?error=access_denied&state=${p.get('state')}` }); return s.end(); }
+      const c = { iss: `https://login.microsoftonline.com/${p.get('iss_tid') || tid}/v2.0`, tid, aud: p.get('client_id'), exp: Math.floor(Date.now() / 1000) + 600, nonce: p.get('nonce'),
+        sub: p.get('sub') || 'M' + Buffer.from(email).toString('hex').slice(0, 20), email, name: p.get('nome') ?? 'Mario Rossi', ...(p.get('edov') ? { xms_edov: true } : {}) };
+      s.writeHead(302, { location: `${p.get('redirect_uri')}?code=${Buffer.from(JSON.stringify(c)).toString('base64url')}&state=${p.get('state')}` }); return s.end();
+    }
     if (u.pathname === '/__google' || u.pathname === '/__linkedin') {
       const li = u.pathname === '/__linkedin';
       const p = u.searchParams, email = (p.get('email') || 'mario.rossi@gmail.com').toLowerCase();

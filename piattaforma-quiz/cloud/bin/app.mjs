@@ -42,7 +42,9 @@ new QuizStack(app, process.env.STACK || 'QuizRadiologia', {
   vapidPubblica: process.env.VAPID_PUBBLICA || '',
   vapidPrivata: process.env.VAPID_PRIVATA || '',
   linkedinId: process.env.LINKEDIN_ID || '',
-  linkedinSegreto: process.env.LINKEDIN_SEGRETO || '',   // sponsor nella vetrina: spenti salvo SPONSOR="1" in .segreti (21/11/2026)
+  linkedinSegreto: process.env.LINKEDIN_SEGRETO || '',
+  microsoftId: process.env.MICROSOFT_ID || '',   // 16/12/2026: accesso con Microsoft (registrazione dell'app in Microsoft Entra)
+  microsoftSegreto: process.env.MICROSOFT_SEGRETO || '',   // sponsor nella vetrina: spenti salvo SPONSOR="1" in .segreti (21/11/2026)
   emailCondivisa: process.env.EMAIL_CONDIVISA === '1',
   // limiti di spesa (21 nov 2026): LIMITE_API = esecuzioni contemporanee della Lambda (vuoto: 50 vetrina, 10 aziende; 0 = nessun
   // tetto); BUDGET_QUIZ_USD = budget mensile del progetto (vuoto: 30; 0 = nessun budget), avvisi a EMAIL_BUDGET (vuoto: la

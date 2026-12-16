@@ -161,7 +161,8 @@ export SPONSOR
 export VAPID_PUBBLICA VAPID_PRIVATA
 # accesso con Google, solo nella vetrina (22/11/2026): GOOGLE_ID e GOOGLE_SEGRETO in .segreti (console di Google Cloud)
 # accesso con LinkedIn, solo nella vetrina (22/11/2026): LINKEDIN_ID e LINKEDIN_SEGRETO in .segreti (portale sviluppatori LinkedIn)
-if [ "${MODO}" = "vetrina" ]; then export GOOGLE_ID GOOGLE_SEGRETO LINKEDIN_ID LINKEDIN_SEGRETO; else unset GOOGLE_ID GOOGLE_SEGRETO LINKEDIN_ID LINKEDIN_SEGRETO; fi
+# accesso con Microsoft, solo nella vetrina (16/12/2026): MICROSOFT_ID e MICROSOFT_SEGRETO in .segreti (registrazione dell'app in Microsoft Entra)
+if [ "${MODO}" = "vetrina" ]; then export GOOGLE_ID GOOGLE_SEGRETO LINKEDIN_ID LINKEDIN_SEGRETO MICROSOFT_ID MICROSOFT_SEGRETO; else unset GOOGLE_ID GOOGLE_SEGRETO LINKEDIN_ID LINKEDIN_SEGRETO MICROSOFT_ID MICROSOFT_SEGRETO; fi
 ok "impronta calcolata: il codice in chiaro non finisce su AWS"
 
 # ---------- 4. dipendenze ----------

@@ -18,7 +18,7 @@ const db = new DynamoDBClient({});
 const ses = new SESv2Client({});
 const { BUCKET_DATI, BUCKET_SITO, TABELLA, HASH_ADMIN, SEGRETO, SEGRETO_ORIGINE, AWS_REGION, MITTENTE, INDIRIZZO, RISPONDI_A } = process.env;
 // accesso con Google (facoltativo): client OAuth della console di Google Cloud, da GOOGLE_ID e GOOGLE_SEGRETO in .segreti
-const { GOOGLE_ID, GOOGLE_SEGRETO, LINKEDIN_ID, LINKEDIN_SEGRETO } = process.env;
+const { GOOGLE_ID, GOOGLE_SEGRETO, LINKEDIN_ID, LINKEDIN_SEGRETO, MICROSOFT_ID, MICROSOFT_SEGRETO } = process.env;
 // 5/12: notifiche push (Web Push): chiavi VAPID da .segreti; vuote = push spente, resta la campanella
 const { VAPID_PUBBLICA, VAPID_PRIVATA } = process.env;
 // istanza: «vetrina» (radio-quiz.it) o «azienda» (piattaforma di un'azienda, accesso solo su invito)
@@ -47,7 +47,7 @@ const firmaCaricamento = (chiave) => urlFirmato({ bucket: BUCKET_SITO, regione: 
 
 // account: pk "ACCOUNT", sk = id
 // i dati dell'iscrizione (impronta della password, categoria, docenti scelti, gettoni di conferma…) stanno in «dati» (JSON)
-const EXTRA = ['pw', 'categoria', 'sede', 'anno', 'docenti', 'stato', 'conferma', 'reset', 'noDocente', 'avvisi', 'errori', 'bloccatoFino', 'ultimoInvio', 'privacy', 'condizioni', 'sessioneDa', 'avvisoInattivo', 'google', 'linkedin', 'sfide', 'revisore', 'settimana', 'settimanaInviata', 'avvisoRevisore', 'richiamo', 'richiamoInviato', 'revisoreEscludi', 'paese', 'ateneo', 'classificaSedi'];   // 11/12: classifiche per sede;   // 7/12: distretti esclusi dal revisore; 27/11: revisore dei casi, caso della settimana per email
+const EXTRA = ['pw', 'categoria', 'sede', 'anno', 'docenti', 'stato', 'conferma', 'reset', 'noDocente', 'avvisi', 'errori', 'bloccatoFino', 'ultimoInvio', 'privacy', 'condizioni', 'sessioneDa', 'avvisoInattivo', 'google', 'linkedin', 'microsoft', 'sfide', 'revisore', 'settimana', 'settimanaInviata', 'avvisoRevisore', 'richiamo', 'richiamoInviato', 'revisoreEscludi', 'paese', 'ateneo', 'classificaSedi'];   // 11/12: classifiche per sede;   // 7/12: distretti esclusi dal revisore; 27/11: revisore dei casi, caso della settimana per email
 const daItem = (i) => {
   if (!i) return i;
   let extra = {};
@@ -412,7 +412,8 @@ export async function handler(event) {
     }, { hashAdmin: HASH_ADMIN, segreto: SEGRETO, magazzino, firmaCaricamento, inviaEmail, indirizzo: INDIRIZZO, istanza: ISTANZA, traffico, creazione, avvisiA: RISPONDI_A || '',
       google: GOOGLE_ID && GOOGLE_SEGRETO ? { id: GOOGLE_ID, segreto: GOOGLE_SEGRETO } : null,
       push: VAPID_PUBBLICA && VAPID_PRIVATA ? { pubblica: VAPID_PUBBLICA, privata: VAPID_PRIVATA, contatto: 'mailto:' + (RISPONDI_A || 'info@radio-quiz.it') } : null,
-      linkedin: LINKEDIN_ID && LINKEDIN_SEGRETO ? { id: LINKEDIN_ID, segreto: LINKEDIN_SEGRETO } : null });
+      linkedin: LINKEDIN_ID && LINKEDIN_SEGRETO ? { id: LINKEDIN_ID, segreto: LINKEDIN_SEGRETO } : null,
+      microsoft: MICROSOFT_ID && MICROSOFT_SEGRETO ? { id: MICROSOFT_ID, segreto: MICROSOFT_SEGRETO } : null });
     const { 'set-cookie': setCookie, ...altri } = r.headers;
     return { statusCode: r.stato, headers: altri, body: r.corpo, ...(setCookie && setCookie.length ? { cookies: [].concat(setCookie) } : {}) };
   } catch (e) {

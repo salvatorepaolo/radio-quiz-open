@@ -1,5 +1,5 @@
 /* ============================================================
-   Quiz Radiologia — accesso con Google e LinkedIn (OpenID Connect).
+   Quiz Radiologia — accesso con Google, LinkedIn e Microsoft (OpenID Connect).
    Flusso «authorization code» con state e nonce (e PKCE dove il fornitore lo accetta: Google); nessuno script dei
    fornitori nella pagina: il browser va sul sito del fornitore e torna su /api/<fornitore>/ritorno.
    Il gettone d'identità (id_token) arriva direttamente dal fornitore al server, su TLS, in cambio del codice e del
@@ -19,7 +19,19 @@ export const FORNITORI = {
   linkedin: { nome: 'LinkedIn', autorizza: 'https://www.linkedin.com/oauth/v2/authorization', gettone: 'https://www.linkedin.com/oauth/v2/accessToken',
     userinfo: 'https://api.linkedin.com/v2/userinfo', emittenti: ['https://www.linkedin.com'], scope: 'openid profile email', pkce: false, nonce: false,
     extra: {} },
+  // 16/12/2026: Microsoft (account personali e di lavoro o scuola: Microsoft 365 di ospedali e università), endpoint «common».
+  // L'emittente contiene il tenant dell'account (https://login.microsoftonline.com/<tid>/v2.0): si controlla con lo schema
+  // e con la corrispondenza al campo tid. Microsoft non manda email_verified: vedi emailMicrosoftVerificata.
+  microsoft: { nome: 'Microsoft', autorizza: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize', gettone: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
+    emittenti: [], emittente: /^https:\/\/login\.microsoftonline\.com\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/v2\.0$/,
+    scope: 'openid email profile', pkce: true, nonce: true, extra: { prompt: 'select_account' } },
 };
+// tenant degli account Microsoft personali (Outlook, Hotmail, Live): l'email è quella dell'account, verificata da Microsoft
+export const TENANT_PERSONALI = '9188040d-6c67-4c5b-b112-36a304b66dad';
+// Microsoft non dichiara se l'email è verificata. Si accetta l'email di un account personale, oppure di un account di lavoro
+// o scuola quando il tenant è proprietario verificato del dominio (affermazione facoltativa xms_edov, da attivare nella
+// registrazione dell'app). Negli altri casi la piattaforma chiede di iscriversi con email e password.
+export const emailMicrosoftVerificata = (c) => c?.tid === TENANT_PERSONALI || c?.xms_edov === true || c?.xms_edov === 1 || c?.xms_edov === '1' || c?.xms_edov === 'true';
 // compatibilità con la prima versione (solo Google)
 export const AUTORIZZA = FORNITORI.google.autorizza;
 export const GETTONE = FORNITORI.google.gettone;
@@ -81,14 +93,15 @@ export async function scambia(cfg, codice, verificatore, ritorno, prov = 'google
 export function controllaAffermazioni(c, cfg, nonce, adesso = Date.now(), prov = 'google') {
   const F = fornitore(prov);
   if (!c || typeof c !== 'object') return 'gettone';
-  if (!F.emittenti.includes(c.iss)) return 'emittente';
+  if (F.emittente) { const m = F.emittente.exec(String(c.iss || '')); if (!m || m[1] !== c.tid) return 'emittente'; }
+  else if (!F.emittenti.includes(c.iss)) return 'emittente';
   const aud = Array.isArray(c.aud) ? c.aud : [c.aud];
   if (!aud.includes(cfg[prov].id)) return 'destinatario';
   if (!(Number(c.exp) * 1000 > adesso)) return 'scaduto';
   // Google mette sempre il nonce; LinkedIn non lo documenta: se c'è deve coincidere
   if ((F.nonce || c.nonce !== undefined) && (!nonce || c.nonce !== nonce)) return 'nonce';
   if (typeof c.sub !== 'string' || !/^[0-9A-Za-z_-]{1,255}$/.test(c.sub)) return 'sub';
-  if (c.email_verified !== true && c.email_verified !== 'true') return 'email';
+  if (prov === 'microsoft' ? !emailMicrosoftVerificata(c) : (c.email_verified !== true && c.email_verified !== 'true')) return 'email';
   return '';
 }
 // l'email identifica l'account già esistente solo se il fornitore ne è il gestore: Google per Gmail o per un dominio

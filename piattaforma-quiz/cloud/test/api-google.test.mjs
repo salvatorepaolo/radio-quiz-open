@@ -35,6 +35,7 @@ function persona() {
     return chiama(g.dove);
   };
   chiama.linkedin = (opz = {}, dopo = '') => chiama.google(opz, dopo, 'linkedin');
+  chiama.microsoft = (opz = {}, dopo = '') => chiama.google(opz, dopo, 'microsoft');
   chiama.biscotti = biscotti;
   return chiama;
 }
@@ -186,4 +187,35 @@ test('collega: senza sessione si torna al profilo; un account del fornitore già
   const b = await p('/api/linkedin/inizia?collega=1'), g = await p(b.dove);
   const altro = persona(); await altro('/api/accesso', { email: 'giulia.bianchi@gmail.com', password: PW });
   assert.match((await altro(g.dove)).dove, /#\/linkedin\/scaduto$/);
+});
+
+// 16/12/2026: accesso con Microsoft (account personali e di lavoro o scuola)
+test('Microsoft: controlli su emittente con il tenant e su email verificata (account personale o xms_edov)', () => {
+  const PERS = G.TENANT_PERSONALI, cfg = { microsoft: { id: 'cli' } };
+  const ok = { iss: `https://login.microsoftonline.com/${PERS}/v2.0`, tid: PERS, aud: 'cli', exp: Date.now() / 1000 + 60, nonce: 'n', sub: 'AAAAAAAAAAAAAAAAAAAAAKj8s2', email: 'a@outlook.it' };
+  assert.equal(G.controllaAffermazioni(ok, cfg, 'n', Date.now(), 'microsoft'), '');
+  const lavoro = '11111111-2222-3333-4444-555555555555', l = { ...ok, iss: `https://login.microsoftonline.com/${lavoro}/v2.0`, tid: lavoro, email: 'm.rossi@ospedale.it' };
+  assert.equal(G.controllaAffermazioni(l, cfg, 'n', Date.now(), 'microsoft'), 'email', 'account di lavoro senza xms_edov: email non verificata');
+  assert.equal(G.controllaAffermazioni({ ...l, xms_edov: true }, cfg, 'n', Date.now(), 'microsoft'), '');
+  assert.equal(G.controllaAffermazioni({ ...l, xms_edov: '1' }, cfg, 'n', Date.now(), 'microsoft'), '');
+  assert.equal(G.controllaAffermazioni({ ...l, tid: PERS }, cfg, 'n', Date.now(), 'microsoft'), 'emittente', 'tid diverso da quello dell\'emittente');
+  assert.equal(G.controllaAffermazioni({ ...ok, iss: 'https://login.microsoftonline.com/common/v2.0' }, cfg, 'n', Date.now(), 'microsoft'), 'emittente');
+  assert.equal(G.controllaAffermazioni({ ...ok, iss: 'https://evil.example/' + PERS + '/v2.0' }, cfg, 'n', Date.now(), 'microsoft'), 'emittente');
+  assert.equal(G.controllaAffermazioni({ ...ok, nonce: 'x' }, cfg, 'n', Date.now(), 'microsoft'), 'nonce');
+  assert.ok(!G.emailAutorevole({ ...ok, email: 'a@gmail.com' }, 'microsoft'), 'Microsoft non collega da solo per email');
+});
+test('Microsoft: istanza, PKCE, prima volta con completamento, poi rientro diretto; account di lavoro senza dominio verificato rifiutato', async () => {
+  assert.equal((await (await fetch(BASE + '/api/istanza')).json()).microsoft, true);
+  const p = persona(), a = await p('/api/microsoft/inizia'), u = new URL(a.dove);
+  assert.equal(u.pathname, '/__microsoft'); assert.equal(u.searchParams.get('code_challenge_method'), 'S256'); assert.equal(u.searchParams.get('scope'), 'openid email profile');
+  assert.equal(u.searchParams.get('redirect_uri'), BASE + '/api/microsoft/ritorno');
+  const q = persona(), r = await q.microsoft({ email: 'lucia.medico@outlook.it', nome: 'Lucia Medico' });
+  assert.match(r.dove, /#\/microsoft\/iscrizione$/);
+  const c = await q('/api/microsoft/completa', { ...modulo, nome: 'Lucia Medico' });
+  assert.equal(c.stato, 200); assert.equal(c.j.conMicrosoft, true); assert.equal(c.j.conGoogle, false);
+  assert.equal((await persona().microsoft({ email: 'lucia.medico@outlook.it' })).dove, BASE + '/#/');
+  const lavoro = '11111111-2222-3333-4444-555555555555';
+  assert.match((await persona().microsoft({ email: 'm.verdi@ospedale.it', tid: lavoro })).dove, /#\/microsoft\/email$/);
+  assert.match((await persona().microsoft({ email: 'm.verdi@ospedale.it', tid: lavoro, edov: '1' })).dove, /#\/microsoft\/iscrizione$/);
+  assert.match((await persona().microsoft({ email: 'm.verdi@ospedale.it', tid: lavoro, iss_tid: '9188040d-6c67-4c5b-b112-36a304b66dad' })).dove, /#\/microsoft\/errore$/);
 });
