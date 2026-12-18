@@ -138,7 +138,7 @@ function impostaUtente(d) {
   $('#chi').hidden = false;
   $('#chi').textContent = ADMIN ? 'Amministratore' : `${d.nome} · ${DOCENTE ? 'Docente' : CATEGORIE[d.categoria] || 'Iscritto'}`;
   $('#chi').dataset.ini = ADMIN ? '★' : String(d.nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
-  $('#btn-profilo').hidden = ADMIN && !passkeyPossibili();   // 17/12: anche l'amministratore ha il profilo (solo le passkey)
+  $('#btn-profilo').hidden = false;   // 18/12: anche l'amministratore ha sempre «Profilo» (prima dipendeva dalla configurazione delle passkey, che poteva non essere ancora arrivata)
   { const bb = $('#btn-badge'); if (bb) bb.hidden = ADMIN || !CLOUD || CLIENT; }   // 16/12: badge
   if (!GIOCO) caricaProgressi().catch(() => {});
   if (!CLIENT) caricaNotifiche().then((m) => m.attiva()).catch(() => {});   // 5/12: campanella 🔔
@@ -1122,10 +1122,12 @@ function dataStudioVisibile(st, stessi) {
 function etichettaStudio(id) {
   const st = V.studi.find((x) => x.id === id);
   if (!st) return '';
-  const stessi = V.studi.filter((x) => x.regione === st.regione), regioni = new Set(V.studi.map((x) => x.regione)).size;
+  // 18/12/2026: uno studio «di approfondimento» (es. la PET dello stesso esame, a tappe) non è un esame precedente o successivo
+  const appr = (x) => !!infoStudio(x.id)?.approfondimento;
+  const stessi = V.studi.filter((x) => x.regione === st.regione && (appr(st) || !appr(x))), regioni = new Set(V.studi.map((x) => x.regione)).size;
   // 7/12: trLingua restituisce null in italiano: senza «?? x» le linguette perdevano «Esame / Attuale / Pregresso»
   const it = (x) => (x ? trLingua(x) ?? x : '');
-  const tipo = it(stessi.length === 1 ? (regioni > 1 ? '' : 'Esame') : st === stessi[stessi.length - 1] ? 'Attuale' : 'Pregresso');
+  const tipo = it(appr(st) ? 'Approfondimento' : stessi.length === 1 ? (regioni > 1 ? '' : 'Esame') : st === stessi[stessi.length - 1] ? 'Attuale' : 'Pregresso');
   // con molti controlli: numero d'ordine (1 = il più vecchio) e intervallo dal primo esame, se noto
   const ord = stessi.length > 2 ? `${stessi.indexOf(st) + 1}/${stessi.length}` : '';
   // 7/12: studio segnato dall'autore come esame precedente, e «quando» scritto dall'autore (es. «dopo 3 mesi»)
@@ -8235,7 +8237,7 @@ function disegnaStudiEditor(serie) {
 }
 const datiStudiEditor = () => [...qsAll('#ed-studi .ed-studio')].map((d) => { const v = (c) => d.querySelector(c).value.trim(), prec = d.querySelector('.ed-st-prec').checked;
   return { id: d.dataset.id, ...(v('.ed-st-quando') ? { quando: v('.ed-st-quando') } : {}), ...(v('.ed-st-testo') ? { testo: v('.ed-st-testo') } : {}),
-    ...(prec ? { precedente: true, ...(v('.ed-st-referto') ? { referto: v('.ed-st-referto') } : {}) } : {}), ...(d.querySelector('.ed-st-tappa').checked ? { tappa: true } : {}) }; })
+    ...(prec ? { precedente: true, ...(v('.ed-st-referto') ? { referto: v('.ed-st-referto') } : {}) } : {}), ...(d.querySelector('.ed-st-tappa').checked ? { tappa: true } : {}), ...((edCaso?.studi_info || []).find((x) => x.id === d.dataset.id)?.approfondimento ? { approfondimento: true } : {}) }; })
   .filter((x) => Object.keys(x).length > 1);
 // «Lo stesso segno in altri casi»: una riga per caso, «caso-120 | lesione escavata con livello idroaereo»
 const leggiRassegna = (t) => String(t || '').split('\n').map((r) => r.trim()).filter(Boolean).map((r) => { const [c, ...x] = r.split('|');
@@ -9807,7 +9809,7 @@ async function router() {
     else if (tipo === 'proponi' && CLOUD && !ADMIN && !AUTORE) { vista('nuovo'); await apriNuovo({ proposta: true }); }
     else if (tipo === 'errore') { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('errore'); await apriCercaErrore(); }
     else if (tipo === 'aiuto') { vista('aiuto'); await mostraAiuto(id); }
-    else if (tipo === 'profilo' && CLOUD && (!ADMIN || passkeyPossibili())) { vista('profilo'); await apriProfilo(id === 'benvenuto'); }   // 17/12: l'amministratore vede le sue passkey
+    else if (tipo === 'profilo' && CLOUD) { vista('profilo'); await apriProfilo(id === 'benvenuto'); }   // 17/12: l'amministratore vede le sue passkey
     else if (tipo === 'gestione-casi' && AUTORE && CLOUD) { vista('gestione-casi'); await apriGestioneCasi(); }
     else if (tipo === 'classi' && DOCENTE && CLOUD) { vista('classi'); await apriClassi(); }
     else if (tipo === 'percorsi' && DOCENTE && CLOUD) { vista('percorsi'); await apriPercorsiDoc(); }

@@ -1,0 +1,191 @@
+{
+ "id": "caso-sirm-008",
+ "visibile": true,
+ "sirm": true,
+ "aggiornato": "2026-12-18 11:19",
+ "titolo": "TC per la stadiazione di un linfoma in una ragazza di 19 anni",
+ "distretto": "Torace",
+ "modalita": "TC",
+ "difficolta": "Intermedio",
+ "titolo_interno": "SIRM · referto strutturato della stadiazione del linfoma: voluminosa massa del mediastino anteriore (bulky, circa 15 × 9 × 19 cm), senza malattia sotto il diaframma; stadio II bulky (FDG-PET-CT-Lesions PETCT_07574bfa00)",
+ "quesito": "stadiazione di linfoma",
+ "anamnesi": "Ragazza di 19 anni con tosse secca e senso di oppressione toracica da alcune settimane. Diagnosi istologica di linfoma su biopsia di una massa mediastinica (l'istotipo non è indicato nei dati della collezione). TC del collo, del torace e dell'addome con mezzo di contrasto (fase portale) per la stadiazione, prima della discussione con l'ematologo. La PET con FDG dello stesso esame si apre dopo la tua risposta.",
+ "domanda": "Compila il referto strutturato SIRM della stadiazione del linfoma: sedi linfonodali e malattia bulky, milza e sedi extranodali, rapporti e complicanze, stadio.",
+ "modello_referto": "sirm-linfoma",
+ "sezioni": [
+  {
+   "nome": "Sedi linfonodali e malattia bulky",
+   "domanda": "Che cosa descrivi?"
+  },
+  {
+   "nome": "Milza e sedi extranodali",
+   "domanda": "Milza, organi e versamenti"
+  },
+  {
+   "nome": "Rapporti con le strutture vicine e complicanze",
+   "domanda": "Che cosa va riportato?",
+   "singola": true
+  },
+  {
+   "nome": "Stadio (Lugano) e conclusioni",
+   "domanda": "Stadio e indicazioni",
+   "singola": true
+  }
+ ],
+ "studi_info": [
+  {
+   "id": "2|",
+   "tappa": true,
+   "approfondimento": true,
+   "quando": "stesso esame",
+   "testo": "PET con FDG acquisita nello stesso esame, circa un'ora dopo l'iniezione: si apre dopo la risposta. Confronta la captazione della massa con quella del fegato e del pool ematico del mediastino (scala di Deauville): è il riferimento per stadiare i linfomi FDG-avidi e per valutare la risposta alla terapia."
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Voluminosa massa solida del mediastino anteriore e superiore, a sviluppo prevalente a sinistra, di circa 15 × 9 cm sul piano assiale e circa 19 cm in senso cranio-caudale, disomogenea con aree ipodense",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Immagini 70-145: la massa va dallo stretto toracico superiore fino al piano dell'atrio destro, davanti ai grossi vasi e al cuore. Le aree ipodense sono frequenti nei linfomi voluminosi (necrosi o componente cistica) e non indicano un'altra malattia. Misure sulla segmentazione della collezione: circa 630 ml."
+  },
+  {
+   "testo": "Malattia bulky: la massa supera i 10 cm (e più di un terzo del diametro trasverso del torace)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Nella classificazione di Lugano la massa bulky va sempre indicata con il diametro maggiore: nel linfoma di Hodgkin è una massa mediastinica più larga di un terzo del torace (o ≥10 cm); nei linfomi non Hodgkin la soglia dipende dall'istotipo (in genere 6-10 cm). Cambia la terapia e la radioterapia."
+  },
+  {
+   "testo": "Linfonodi ingranditi sotto il diaframma (retroperitoneo, mesentere, regioni iliache)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Immagini 165-290: nell'addome e nella pelvi non ci sono linfonodi ingranditi. Anche la PET (dopo la risposta) non mostra captazioni patologiche sotto il diaframma."
+  },
+  {
+   "testo": "Linfonodi del collo ingranditi in entrambi i lati, a pacchetto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Immagini 55-85: nel collo ci sono piccoli linfonodi di aspetto normale, sotto il centimetro in asse corto; la segmentazione della collezione non ne indica nessuno come patologico."
+  },
+  {
+   "testo": "Milza di dimensioni normali, senza lesioni focali; fegato senza lesioni",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Immagini 160-195: milza e fegato normali. La milza va sempre descritta (dimensioni, lesioni focali): nel linfoma è considerata un organo linfatico e la sua infiltrazione cambia lo stadio."
+  },
+  {
+   "testo": "Nessun versamento pleurico o pericardico evidente; parenchima polmonare senza infiltrati né noduli",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Polmoni trasparenti, pleure libere. I versamenti e le estensioni extranodali per contiguità (polmone, pericardio, parete toracica) vanno cercati e riportati: un'estensione per contiguità non fa diventare la malattia stadio IV."
+  },
+  {
+   "testo": "Splenomegalia con multiple lesioni ipodense",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La milza ha dimensioni e densità normali."
+  },
+  {
+   "testo": "Descrivere i rapporti della massa con vena cava superiore e tronchi venosi, trachea e bronchi principali, pericardio e parete toracica, segnalando compressioni, trombosi e versamenti: sono le complicanze che cambiano l'urgenza",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "Il modello SIRM chiede i rapporti con le strutture vicine e le complicanze. Una compressione della vena cava superiore o delle vie aeree va scritta in modo esplicito e, se grave, comunicata subito, anche perché la sedazione per una biopsia o un accesso venoso può diventare pericolosa."
+  },
+  {
+   "testo": "Nel linfoma i rapporti con vasi e vie aeree non servono: basta la misura della massa",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Le masse mediastiniche voluminose possono comprimere la vena cava superiore e la trachea: è un'informazione clinica importante quanto la misura."
+  },
+  {
+   "testo": "Malattia limitata al mediastino, sopra il diaframma, con massa bulky: stadio II bulky secondo Lugano; completare la stadiazione con la PET-TC con FDG, che servirà anche per valutare la risposta (scala di Deauville)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 3,
+   "nota": "Una sola regione linfonodale con estensione contigua, tutta sopra il diaframma: stadio I-II; la massa bulky va dichiarata perché nel linfoma di Hodgkin sposta la terapia verso la malattia «avanzata». Nei linfomi FDG-avidi la PET-TC è l'esame di riferimento per lo stadio e la base per la risposta (Lugano 2014)."
+  },
+  {
+   "testo": "Stadio IV: la massa è così grande che la malattia è avanzata per definizione",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 3,
+   "nota": "Lo stadio dipende dalle sedi (sopra o sotto il diaframma, organi extranodali non contigui), non dalle dimensioni: la dimensione si esprime con «bulky»."
+  },
+  {
+   "testo": "Timoma invasivo: indicazione all'intervento chirurgico senza altri esami",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 3,
+   "nota": "La diagnosi istologica di linfoma c'è già. Davanti a una massa del mediastino anteriore in una persona giovane il linfoma è tra le prime ipotesi; il timoma è più frequente sopra i 40 anni."
+  }
+ ],
+ "spiegazione": "Il referto strutturato SIRM della stadiazione del linfoma chiede: dati clinici (istotipo, sintomi B), tecnica, sedi linfonodali sopra e sotto il diaframma, malattia bulky con il diametro maggiore, milza, sedi extranodali, dimensioni e aspetto delle lesioni, rapporti con le strutture vicine, lesioni bersaglio misurabili (fino a 6) e non misurabili, stadio secondo Lugano e complicanze (compressioni, trombosi, versamenti).\nQui c'è una voluminosa massa del mediastino anteriore, bulky, senza malattia sotto il diaframma e con milza normale: stadio II bulky. Nella pratica la stadiazione dei linfomi FDG-avidi si fa con la PET-TC, che diventa anche la base per misurare la risposta alla chemioterapia con la scala di Deauville; la TC con contrasto resta essenziale per misurare le lesioni e per i rapporti con vasi e vie aeree.\nDopo la risposta apri lo studio 2 (PET con FDG): la massa capta intensamente, molto più del fegato, e non ci sono altre sedi di malattia sotto il diaframma.",
+ "regola": "Nel linfoma il referto dice dove (sopra e/o sotto il diaframma), quanto (bulky con il diametro maggiore), che cosa comprime (vena cava, vie aeree) e conclude con lo stadio di Lugano; le dimensioni non fanno lo stadio.",
+ "esito_clinico": {
+  "tipo": "istologia",
+  "testo": "Dati della collezione FDG-PET-CT-Lesions: donna di 19 anni, diagnosi principale linfoma (istotipo non fornito); lesioni FDG-avide segmentate solo nel mediastino."
+ },
+ "serie_iniziale": 0,
+ "localizza": true,
+ "vista": {
+  "serie": 0,
+  "idx": 123,
+  "wc": 50,
+  "ww": 400,
+  "zoom": 1.2,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 180,
+    "y": 160
+   },
+   "b": {
+    "x": 352,
+    "y": 262
+   }
+  },
+  "nota": "Massa bulky del mediastino anteriore"
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "SIRM – referto strutturato di consenso della stadiazione del linfoma: Granata V, et al. Structured reporting of lymphoma staging and restaging (panel SIRM). J Clin Med 2021;10(17):4007.",
+   "doi": "10.3390/jcm10174007"
+  },
+  {
+   "tipo": "i",
+   "testo": "Cheson BD, Fisher RI, Barrington SF, et al. Recommendations for initial evaluation, staging, and response assessment of Hodgkin and non-Hodgkin lymphoma: the Lugano classification. J Clin Oncol 2014;32:3059-3068.",
+   "doi": "10.1200/JCO.2013.54.8800"
+  },
+  {
+   "tipo": "i",
+   "testo": "Barrington SF, Mikhaeel NG, Kostakoglu L, et al. Role of imaging in the staging and response assessment of lymphoma: consensus of the International Conference on Malignant Lymphomas Imaging Working Group. J Clin Oncol 2014;32:3048-3058.",
+   "doi": "10.1200/JCO.2013.53.5229"
+  },
+  {
+   "tipo": "i",
+   "testo": "Eichenauer DA, Aleman BMP, André M, et al. Hodgkin lymphoma: ESMO Clinical Practice Guidelines for diagnosis, treatment and follow-up. Ann Oncol 2018;29(Suppl 4):iv19-iv29.",
+   "doi": "10.1093/annonc/mdy080"
+  }
+ ],
+ "fonte": {
+  "archivio": "Imaging Data Commons (IDC) / The Cancer Imaging Archive",
+  "collezione": "FDG-PET-CT-Lesions",
+  "soggetto": "PETCT_07574bfa00",
+  "doi": "10.7937/gkr0-xv29",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://www.cancerimagingarchive.net/collection/fdg-pet-ct-lesions/",
+  "citazione": "Gatidis S, Kuestner T. A whole-body FDG-PET/CT dataset with manually annotated tumor lesions (FDG-PET-CT-Lesions) [Dataset]. The Cancer Imaging Archive, 2022. DOI 10.7937/gkr0-xv29. Gatidis S, et al. Sci Data 2022;9:601, DOI 10.1038/s41597-022-01718-3."
+ },
+ "nota_docente": "Caso creato da Claude il 18/12/2026 per la sezione SIRM (paziente mai usata in altre sezioni). Licenza delle immagini come indicata da IDC: CC BY 4.0. Della collezione si sanno solo sesso, età e diagnosi principale (linfoma): sintomi e biopsia sono un contesto didattico, l'istotipo non è noto. Misure dalla segmentazione PET della collezione. La PET (studio 2) è a tappe: si apre solo dopo la risposta."
+}
