@@ -293,6 +293,9 @@ const magazzino = {
   // "CONCORSORISP#<c>" e voti "CONCORSOVOTO#<c>" (sk = "<id del compito>#<caso>")
   elencoConcorsi: async () => (await interroga('CONCORSO')).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   leggiConcorso: (c) => leggiVoce('CONCORSO', c),
+  // 18/12/2026: foto del profilo, una voce per account (fuori dall'account per non appesantire gli elenchi)
+  leggiAvatar: (id) => leggiVoce('AVATAR', id).then((x) => x?.v || ''),
+  scriviAvatar: (id, v) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'AVATAR' }, sk: { S: id }, dati: { S: JSON.stringify({ v: v || '' }) } } })),
   scriviConcorso: (x) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'CONCORSO' }, sk: { S: x.codice }, dati: { S: JSON.stringify(x) } } })),
   candidatiConcorso: async (c) => (await interroga('CONCORSOCAND#' + c)).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   leggiCandidatoConcorso: (c, a) => leggiVoce('CONCORSOCAND#' + c, a),

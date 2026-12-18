@@ -138,6 +138,7 @@ function impostaUtente(d) {
   $('#chi').hidden = false;
   $('#chi').textContent = ADMIN ? 'Amministratore' : `${d.nome} · ${DOCENTE ? 'Docente' : CATEGORIE[d.categoria] || 'Iscritto'}`;
   $('#chi').dataset.ini = ADMIN ? '★' : String(d.nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+  setTimeout(aggiornaAvatarTesta, 0);   // 18/12: foto o avatar nel tondo in alto
   $('#btn-profilo').hidden = false;   // 18/12: anche l'amministratore ha sempre «Profilo» (prima dipendeva dalla configurazione delle passkey, che poteva non essere ancora arrivata)
   { const bb = $('#btn-badge'); if (bb) bb.hidden = ADMIN || !CLOUD || CLIENT; }   // 16/12: badge
   if (!GIOCO) caricaProgressi().catch(() => {});
@@ -7545,7 +7546,7 @@ $('#btn-conferma').addEventListener('click', async () => {
 // radio-quiz.it e la fonte con la licenza; mai la diagnosi né i reperti. Non negli esami e nelle sfide in corso.
 function aggiungiCondivisioneCaso(r) {
   try {
-    if (!CLOUD || ADMIN || !V.caso || V.caso.sirm || !Number.isFinite(r?.punteggio)) return;   // 18/12: casi SIRM non pubblici: niente sfide né link
+    if (!CLOUD || ADMIN || !V.caso || !Number.isFinite(r?.punteggio)) return;   // 18/12 (pomeriggio): condivisione anche nei casi SIRM: il link si apre solo a chi ha il profilo SIRM
     const g = leggiSessione('quiz-giro', null); if (g?.tipo === 'esame' && g.casi?.includes(V.caso.id)) return;
     qs1('#q-esito .esito-condividi')?.remove();
     const dopo = qs1('#q-esito .esito-azioni') || qs1('#q-esito .esito-testa'); if (!dopo) return;
@@ -7815,7 +7816,7 @@ function condividiTesta() {
   if (!a) { const t = $('#titolo-caso'); if (!t) return; a = document.createElement('a'); a.id = 'btn-wa-testa'; a.className = 'btn wa wa-testa'; a.target = '_blank'; a.rel = 'noopener';
     a.title = 'Manda questo caso su WhatsApp (senza la risposta): chi lo riceve lo apre dal link'; a.innerHTML = '<span aria-hidden="true">💬</span><span class="et"> Condividi</span>'; t.after(a); }
   const g = leggiSessione('quiz-giro', null), inEsame = g?.tipo === 'esame' && g.casi?.includes(V.caso?.id);
-  const si = !!V.caso && !CLIENT && !FINESTRA_N && !AZIENDA() && !inEsame && !V.caso.sirm && /^caso-[a-z0-9-]{1,40}$/i.test(V.caso.id || '') && !$('#vista-caso').hidden;   // 18/12: i casi SIRM non sono pubblici, il link non si apre agli altri
+  const si = !!V.caso && !CLIENT && !FINESTRA_N && !AZIENDA() && !inEsame && /^caso-[a-z0-9-]{1,40}$/i.test(V.caso.id || '') && !$('#vista-caso').hidden;   // 18/12: i casi SIRM non sono pubblici, il link non si apre agli altri
   a.hidden = !si; if (si) a.href = linkWhatsApp(`${titoloPrima(V.caso, false, true) || 'Un caso di radiologia'}: che cosa vedi? Prova a rispondere su Quiz Radiologia.`, V.caso.id);
   // sul telefono la barra in alto non ha posto: lo stesso pulsante sotto il titolo del pannello del caso (lo mostra il CSS)
   let p = $('#wa-pannello');
@@ -8355,7 +8356,7 @@ function vista(nome) {
   document.body.classList.toggle('foglio-attivo', nome === 'caso' && matchMedia('(max-width:700px)').matches);
   // tablet: il promemoria della domanda occupa il suo spazio subito, non quando arriva il testo del caso
   if (nome === 'caso' && !CLIENT && matchMedia('(max-width:1100px)').matches) { const pr = $('#q-promemoria'); if (pr && pr.hidden && !$('#q-prom-domanda').textContent) { $('#q-prom-domanda').textContent = '…'; pr.hidden = false; } }
-  $('#btn-indietro').hidden = nome === 'elenco' || nome === 'accesso';
+  $('#btn-indietro').hidden = nome === 'elenco' || nome === 'accesso' || nome === 'benvenuto';
   if (nome !== 'caso') document.body.classList.remove('caso-screening');
   for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'benvenuto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening', 'classifiche', 'concorsi', 'badge']) $(`#vista-${v}`).hidden = v !== nome;
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
@@ -9854,7 +9855,7 @@ async function router() {
     console.error(e); alertInline('Errore: ' + e.message);
   }
 }
-$('#home-link').addEventListener('click', (e) => { e.preventDefault(); location.hash = '#/'; });
+$('#home-link').addEventListener('click', (e) => { e.preventDefault(); location.hash = CLOUD && !AZIENDA() ? '#/benvenuto' : '#/'; });   // 18/12: il logo torna alla pagina di benvenuto
 $('#gioco-chip').addEventListener('click', (e) => { e.preventDefault(); location.hash = '#/progressi'; });
 $('#btn-editor').addEventListener('click', () => { location.hash = `#/editor/${V.caso.id}`; });
 
@@ -10053,8 +10054,8 @@ async function apriProfilo(benvenuto = false) {
   // 17/12/2026: per l'amministratore il profilo mostra solo le passkey (il resto del profilo è degli iscritti)
   const sezAdmin = io.ruolo === 'admin';
   $('#vista-profilo').classList.toggle('profilo-admin', sezAdmin); $('#pr-nota-admin').hidden = !sezAdmin;
-  if (sezAdmin) { UTENTE = { ...UTENTE, ...io }; mostraPasskey(io.passkey || []); $('#pr-passkey-msg').textContent = ''; $('#pr-benvenuto').hidden = true; return; }
-  UTENTE = io; DOCENTI = docenti.filter((d) => d.id !== io.id); SCELTI = io.docenti.map((d) => d.id); IN_ATTESA = (io.docentiInAttesa || []).map((d) => d.id);
+  if (sezAdmin) { UTENTE = { ...UTENTE, ...io }; schedaProfilo({ ...io, ruolo: 'admin' }); aggiornaAvatarTesta(); mostraPasskey(io.passkey || []); $('#pr-passkey-msg').textContent = ''; $('#pr-benvenuto').hidden = true; return; }
+  UTENTE = io; schedaProfilo(io); aggiornaAvatarTesta(); DOCENTI = docenti.filter((d) => d.id !== io.id); SCELTI = io.docenti.map((d) => d.id); IN_ATTESA = (io.docentiInAttesa || []).map((d) => d.id);
   $('#pr-nome').value = io.nome; $('#pr-email').value = io.email; $('#pr-email').readOnly = io.conPassword;
   $('#pr-email').title = io.conPassword ? 'È l\'indirizzo con cui entri: non si può cambiare da qui' : 'Indirizzo per gli avvisi e per entrare con la password';
   $('#pr-categoria').value = io.categoria || 'altro'; $('#pr-sede').value = io.sede; $('#pr-anno').value = io.anno || '';
@@ -10092,6 +10093,63 @@ async function apriProfilo(benvenuto = false) {
   disegnaDocenti();
   // (1.244) il fuoco va su «Inizia con il primo caso», non sul campo dei docenti
 }
+// 18/12/2026: foto o avatar del profilo e scheda con i dati della persona
+const AVATAR_EMOJI = ['🩺', '🩻', '🧑‍⚕️', '👩‍⚕️', '👨‍⚕️', '🧠', '🫁', '🦴', '❤️', '🔬', '📚', '🎓'];
+const AVATAR_COLORI = ['#0f766e', '#2563eb', '#7c3aed', '#db2777', '#ea580c', '#ca8a04', '#16a34a', '#475569'];
+function iniziali(nome) { return String(nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase(); }
+function htmlAvatar(av, nome) {
+  if (/^data:image\//.test(av || '')) return `<img src="${esc(av)}" alt="">`;
+  const m = /^emoji:(.+)\|(#[0-9a-fA-F]{6})$/u.exec(av || '');
+  if (m) return `<span class="pr-av-emoji" style="background:${m[2]}">${esc(m[1])}</span>`;
+  return `<span class="pr-av-ini">${esc(iniziali(nome))}</span>`;
+}
+function aggiornaAvatarTesta() {
+  const c = $('#chi'); if (!c || !UTENTE) return;
+  const av = UTENTE.avatar || '', m = /^emoji:(.+)\|(#[0-9a-fA-F]{6})$/u.exec(av), foto = /^data:image\//.test(av);
+  c.classList.toggle('con-foto', foto); c.classList.toggle('con-emoji', !!m);
+  if (foto) c.style.setProperty('--foto', `url("${av}")`); else c.style.removeProperty('--foto');
+  if (m) { c.dataset.ini = m[1]; c.style.setProperty('--ava-col', m[2]); } else { c.style.removeProperty('--ava-col'); if (!foto) c.dataset.ini = ADMIN && UTENTE.nome === 'Amministratore' ? '★' : iniziali(UTENTE.nome); }
+}
+function schedaProfilo(io) {
+  $('#pr-avatar').innerHTML = htmlAvatar(io.avatar, io.nome); $('#pr-avatar-togli').hidden = !io.avatar;
+  $('#pr-s-nome').textContent = io.nome || '';
+  { const b = $('#pr-s-nome-cambia'); if (b) b.hidden = io.ruolo !== 'admin'; }
+  $('#pr-s-ruolo').textContent = io.ruolo === 'admin' ? 'Amministratore della piattaforma' : [CATEGORIE[io.categoria] || (io.ruolo === 'docente' ? 'Docente' : 'Iscritto'), io.anno ? `${io.anno}° anno` : '', io.ruolo === 'docente' ? 'docente' : ''].filter(Boolean).join(' · ');
+  const data = (d) => (/^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(0, 10).split('-').reverse().join('/') : '');
+  const accessi = [io.ruolo === 'admin' ? 'codice di amministratore' : io.conPassword ? 'email e password' : 'codice', io.conGoogle ? 'Google' : '', io.conLinkedin ? 'LinkedIn' : '', io.conMicrosoft ? 'Microsoft' : '', io.passkey?.length ? `${io.passkey.length} passkey` : ''].filter(Boolean).join(', ');
+  const fatti = GIOCO ? Object.keys(GIOCO.casi || {}).length : null;
+  const voci = [['Email', io.email], ['Sede', io.sede], ['Università', io.ateneo], ['Iscritto dal', data(io.creato)], ['Entri con', accessi],
+    ['Casi risolti', fatti != null ? String(fatti) : ''], ['Docenti di riferimento', (io.docenti || []).map((d) => d.nome).join(', ')]].filter(([, v]) => v);
+  $('#pr-s-lista').innerHTML = voci.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+}
+async function salvaAvatar(v) {
+  const msg = $('#pr-avatar-msg'); msg.textContent = 'Salvo…';
+  try { await postJSON('/api/io/avatar', { avatar: v }); UTENTE = { ...UTENTE, avatar: v }; schedaProfilo(UTENTE); aggiornaAvatarTesta(); msg.textContent = v ? '✓ Salvato' : '✓ Tolto'; $('#pr-avatar-scelta').hidden = true; }
+  catch (e) { if (!(e instanceof NonAutorizzato)) msg.textContent = 'Errore: ' + e.message; }
+}
+async function fotoRidotta(file) {
+  const b = await createImageBitmap(file); const lato = Math.min(b.width, b.height), N = 256;
+  const c = document.createElement('canvas'); c.width = c.height = N;
+  c.getContext('2d').drawImage(b, (b.width - lato) / 2, (b.height - lato) / 2, lato, lato, 0, 0, N, N);
+  for (const q of [0.85, 0.7, 0.55]) { const u = c.toDataURL('image/jpeg', q); if (u.length <= 115000) return u; }
+  throw new Error('foto troppo grande');
+}
+$('#pr-foto')?.addEventListener('change', async (e) => {
+  const f = e.target.files?.[0]; e.target.value = ''; if (!f) return;
+  if (!/^image\//.test(f.type)) { $('#pr-avatar-msg').textContent = 'Scegli un\'immagine (JPEG, PNG o HEIC dal telefono).'; return; }
+  try { await salvaAvatar(await fotoRidotta(f)); } catch (x) { $('#pr-avatar-msg').textContent = 'Non riesco a leggere questa immagine: prova con una foto JPEG o PNG.'; }
+});
+$('#pr-avatar-scegli')?.addEventListener('click', () => {
+  const box = $('#pr-avatar-scelta'); if (!box.hidden) { box.hidden = true; return; }
+  box.innerHTML = AVATAR_EMOJI.map((e, i) => { const col = AVATAR_COLORI[i % AVATAR_COLORI.length]; return `<button type="button" class="pr-av-opz" data-av="emoji:${e}|${col}" style="background:${col}" aria-label="Avatar ${i + 1}">${e}</button>`; }).join('');
+  box.hidden = false; box.querySelectorAll('[data-av]').forEach((b) => { b.onclick = () => salvaAvatar(b.dataset.av); });
+});
+$('#pr-avatar-togli')?.addEventListener('click', () => salvaAvatar(''));
+$('#pr-s-nome-cambia')?.addEventListener('click', async () => {   // 18/12: nome dell'amministratore
+  const n = prompt('Il tuo nome (lo vedi nel profilo):', UTENTE?.nome && UTENTE.nome !== 'Amministratore' ? UTENTE.nome : ''); if (!n || n.trim().length < 2) return;
+  try { const io = await postJSON('/api/io/profilo', { nome: n.trim() }); UTENTE = { ...UTENTE, nome: io.nome }; schedaProfilo({ ...UTENTE, ...io, ruolo: 'admin' }); $('#pr-avatar-msg').textContent = '✓ Nome salvato'; }
+  catch (e) { if (!(e instanceof NonAutorizzato)) $('#pr-avatar-msg').textContent = 'Errore: ' + e.message; }
+});
 function disegnaDocenti() {
   const nome = (id) => DOCENTI.find((d) => d.id === id)?.nome || '?';
   // 17/12/2026: un docente scelto dall'elenco è una richiesta finché il docente (o l'amministratore) non la accoglie

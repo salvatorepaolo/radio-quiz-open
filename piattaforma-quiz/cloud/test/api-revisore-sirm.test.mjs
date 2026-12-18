@@ -48,6 +48,12 @@ test('revisore SIRM: modifica il caso SIRM, conferma la revisione; gli altri no'
   assert.equal((await chiama('admin', `/api/casi/${id}/completo`)).j.revisione_sirm, undefined);
   // l'iscritto senza profilo SIRM non salva
   assert.equal((await chiama('altro', `/api/casi/${id}`, { ...d })).stato >= 400, true);
+  // 18/12: la sfida su un caso SIRM tra chi ha il profilo SIRM
+  const sf = await chiama('rev', '/api/sfide', { titolo: 'Caso SIRM', casi: [id], durata: 7, unita: 'giorni', daCaso: true });
+  assert.equal(sf.stato, 200, JSON.stringify(sf.j));
+  const vista = await chiama('rev', `/api/sfide/${sf.j.codice}`); assert.equal(vista.stato, 200, JSON.stringify(vista.j));
+  assert.ok(JSON.stringify(vista.j).includes(id), 'il caso SIRM è nella sfida');
+  assert.equal((await chiama('altro', '/api/sfide', { titolo: 'Caso SIRM', casi: [id], durata: 7, unita: 'giorni', daCaso: true })).stato, 400, 'senza profilo SIRM no');
   // eliminare resta agli autori
   assert.equal((await chiama('rev', `/api/casi/${id}/elimina`, { conferma: id })).stato, 403);
 });

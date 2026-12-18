@@ -1,0 +1,23 @@
+// prova_profilo_admin.mjs (18/12/2026): l'amministratore vede la scheda del profilo, cambia nome e foto; restano le passkey.
+import { spawn } from 'node:child_process'; import { createRequire } from 'node:module'; import os from 'node:os';
+const T = '/Volumes/Caloggero/piattaforma-quiz/cloud/test/';
+const { chromium } = createRequire(T + 'package.json')('playwright');
+const PORTA = 23749, B = `http://localhost:${PORTA}`, OUT = os.homedir() + '/Documents/Caloggero/_prova_sirm';
+const sim = spawn(process.execPath, [T + 'simulatore.mjs'], { env: { ...process.env, PORTA: String(PORTA) }, stdio: ['ignore', 'pipe', 'inherit'] });
+await new Promise((ok) => sim.stdout.on('data', (d) => { if (/pronto/.test(d)) ok(); }));
+let ok = 0, ko = 0; const err = []; const esito = (c, t) => { console.log(`${c ? 'OK' : 'KO'}  ${t}`); c ? ok++ : ko++; };
+const ca = (await fetch(B + '/api/accesso', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codice: 'admin-test-0000' }) })).headers.get('set-cookie').split(';')[0];
+const b = await chromium.launch({ headless: true });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'it-IT' }); const [n, v] = ca.split('='); await ctx.addCookies([{ name: n, value: v, url: B }]);
+const p = await ctx.newPage(); p.on('pageerror', (e) => err.push(e.message)); p.setDefaultTimeout(30000);
+await p.goto(`${B}/#/profilo`); await p.waitForSelector('#vista-profilo:not([hidden]) #pr-scheda'); await p.waitForTimeout(1500);
+esito(await p.$eval('#pr-scheda', (e) => getComputedStyle(e).display !== 'none'), 'scheda visibile per l\'amministratore: ' + await p.$eval('#pr-scheda', (e) => e.innerText.replace(/\s+/g, ' ').slice(0, 200)));
+esito(await p.$eval('#pr-sez-passkey', (e) => getComputedStyle(e).display !== 'none'), 'passkey ancora visibili');
+p.once('dialog', (d) => d.accept('Salvatore Paolo Buemi')); await p.click('#pr-s-nome-cambia'); await p.waitForTimeout(1500);
+esito((await p.textContent('#pr-s-nome')) === 'Salvatore Paolo Buemi', 'nome cambiato');
+await p.setInputFiles('#pr-foto', '/Volumes/Caloggero/piattaforma-quiz/cloud/web/img/eroe/rm-lobi.jpg'); await p.waitForTimeout(2500);
+await p.reload(); await p.waitForTimeout(4000);
+esito(!!(await p.$('#pr-avatar img')) && await p.$eval('#chi', (e) => e.classList.contains('con-foto')), 'foto dell\'amministratore salvata e nel tondo in alto');
+await p.screenshot({ path: `${OUT}/profilo-admin.png` });
+esito(!err.length, 'nessun errore JS ' + err.join(' | '));
+console.log(`\n${ok} OK, ${ko} KO`); await b.close(); sim.kill(); process.exit(0);

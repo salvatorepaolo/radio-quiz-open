@@ -116,7 +116,8 @@
    "serie/0003_CHEST_ABD_PELVIS_2_5/img_00111_00149.dcm",
    "serie/0003_CHEST_ABD_PELVIS_2_5/img_00112_00202.dcm"
   ],
-  "data": "set 1958"
+  "data": "set 1958",
+  "anteprima": "serie/0003_CHEST_ABD_PELVIS_2_5/anteprima.rqa.gz"
  },
  {
   "descrizione": "TC addome e pelvi con contrasto, fase portale (2,5 mm)",
@@ -311,6 +312,7 @@
    "serie/0003_CHEST_ABD_PELVIS_2_5/img_00299_00066.dcm",
    "serie/0003_CHEST_ABD_PELVIS_2_5/img_00300_00168.dcm"
   ],
-  "data": "set 1958"
+  "data": "set 1958",
+  "anteprima": "serie/0003_CHEST_ABD_PELVIS_2_5/anteprima.rqa.gz"
  }
 ]

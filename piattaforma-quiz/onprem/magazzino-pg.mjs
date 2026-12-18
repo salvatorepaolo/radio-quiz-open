@@ -120,6 +120,7 @@ export function creaMagazzino({ pool, casi }) {
     elencoCongressi: () => lista('CONGRESSO'), leggiCongresso: (c) => leggi('CONGRESSO', c), scriviCongresso: (x) => scrivi('CONGRESSO', x.codice, x),
     risposteCongresso: (c) => lista('CONGRESSO#' + c), scriviRispostaCongresso: (c, r) => scrivi('CONGRESSO#' + c, `${r.idx}#${r.pid}`, r),
     // concorsi (14/12): come su AWS (api/lambda.mjs)
+    leggiAvatar: async (id) => (await leggi('AVATAR', id))?.v || '', scriviAvatar: (id, v) => scrivi('AVATAR', id, { v: v || '' }),   // 18/12 foto del profilo
     elencoConcorsi: () => lista('CONCORSO'), leggiConcorso: (c) => leggi('CONCORSO', c), scriviConcorso: (x) => scrivi('CONCORSO', x.codice, x),
     candidatiConcorso: (c) => lista('CONCORSOCAND#' + c), leggiCandidatoConcorso: (c, a) => leggi('CONCORSOCAND#' + c, a), scriviCandidatoConcorso: (c, x) => scrivi('CONCORSOCAND#' + c, x.accesso, x),
     risposteConcorso: (c) => lista('CONCORSORISP#' + c), scriviRispostaConcorso: (c, r) => scrivi('CONCORSORISP#' + c, `${r.compito}#${r.idx}`, r),

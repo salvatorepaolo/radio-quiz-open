@@ -51,7 +51,7 @@
 <header class="top">
   <a href="#" class="logo" id="home-link"><img src="logo.svg" alt="" width="26" height="26">Quiz Radiologia</a>
   <span class="badge-poc" title="Proof of concept: versione dimostrativa e sperimentale della piattaforma">POC</span>
-  <a id="btn-indietro" class="btn-indietro" href="#/" hidden title="Torna all'elenco dei casi">← Elenco dei casi</a>
+  <a id="btn-indietro" class="btn-indietro" href="#/benvenuto" hidden title="Torna alla pagina di inizio">← Inizio</a>
   <nav id="nav-principale" class="nav-principale" aria-label="Sezioni" hidden>
     <a href="#/benvenuto" data-nav="benvenuto" title="Inizio: da dove cominciare, percorsi, curricula, sfide"><span aria-hidden="true">🏠</span><span class="et">Inizio</span></a>
     <a href="#/" data-nav="elenco" title="Elenco dei casi"><span aria-hidden="true">🗂</span><span class="et">Casi</span></a>
@@ -1177,6 +1177,15 @@
     <p class="riga"><button type="button" id="pr-inizia" class="primary">▶ Inizia con il primo caso</button> <a class="btn" href="#/aiuto/primi-passi">Guida rapida</a> <span class="muted small">Più in basso puoi completare il profilo e scegliere i tuoi docenti.</span></p>
   </div>
   <h1>Il mio profilo</h1>
+  <section id="pr-scheda" class="pr-scheda" aria-label="La mia scheda">
+    <div class="pr-avatar-box"><div id="pr-avatar" class="pr-avatar"></div>
+      <div class="pr-avatar-az"><label class="btn ghost piccolo pr-foto-btn">📷 Carica una foto<input type="file" id="pr-foto" accept="image/*"></label>
+        <button type="button" id="pr-avatar-scegli" class="ghost piccolo">🙂 Scegli un avatar</button>
+        <button type="button" id="pr-avatar-togli" class="ghost piccolo" hidden>✕ Togli</button></div></div>
+    <div class="pr-dati"><h2><span id="pr-s-nome"></span> <button type="button" id="pr-s-nome-cambia" class="ghost piccolo" hidden title="Cambia il nome">✏️</button></h2><p id="pr-s-ruolo" class="muted"></p><dl id="pr-s-lista" class="pr-s-lista"></dl></div>
+    <div id="pr-avatar-scelta" class="pr-avatar-scelta" hidden></div>
+    <p id="pr-avatar-msg" class="muted small pr-avatar-msg"></p>
+  </section>
   <form id="form-profilo" class="profilo-form">
     <fieldset class="pr-gruppo"><legend>Chi sei</legend>
     <label class="campo">Nome e cognome <input id="pr-nome" required maxlength="80" autocomplete="name"></label>

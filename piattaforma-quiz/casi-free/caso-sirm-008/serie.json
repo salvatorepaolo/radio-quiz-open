@@ -345,7 +345,8 @@
    "serie/0004_GK_p_v_3/img_00340_00169.dcm"
   ],
   "data": "apr 2003",
-  "eta": 19
+  "eta": 19,
+  "anteprima": "serie/0004_GK_p_v_3/anteprima.rqa.gz"
  },
  {
   "descrizione": "PET con FDG dello stesso esame (si apre dopo la risposta)",
@@ -638,6 +639,7 @@
   ],
   "data": "apr 2003",
   "eta": 19,
-  "suv": 0.0003114988242537047
+  "suv": 0.0003114988242537047,
+  "anteprima": "serie/0005_PET_corr/anteprima.rqa.gz"
  }
 ]

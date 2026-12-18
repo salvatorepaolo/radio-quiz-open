@@ -57,6 +57,7 @@ const magazzino = {
   scriviRispostaCongresso: async (c, r) => { if (!rispCongressi.has(c)) rispCongressi.set(c, new Map()); rispCongressi.get(c).set(`${r.idx}#${r.pid}`, { ...r }); },
   // concorsi (14/12): un'unica mappa per tabella logica, come pk/sk di DynamoDB
   elencoConcorsi: async () => [...(voci.get('CONCORSO') || new Map()).values()].map((x) => structuredClone(x)),
+  leggiAvatar: async (id) => leggiV('AVATAR', id)?.v || '', scriviAvatar: async (id, v) => scriviV('AVATAR', id, { v: v || '' }),   // 18/12 foto del profilo
   leggiConcorso: async (c) => leggiV('CONCORSO', c), scriviConcorso: async (x) => scriviV('CONCORSO', x.codice, x),
   candidatiConcorso: async (c) => listaV('CONCORSOCAND#' + c), leggiCandidatoConcorso: async (c, a) => leggiV('CONCORSOCAND#' + c, a), scriviCandidatoConcorso: async (c, x) => scriviV('CONCORSOCAND#' + c, x.accesso, x),
   risposteConcorso: async (c) => listaV('CONCORSORISP#' + c), scriviRispostaConcorso: async (c, r) => scriviV('CONCORSORISP#' + c, `${r.compito}#${r.idx}`, r),

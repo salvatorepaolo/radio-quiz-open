@@ -88,7 +88,8 @@
    "serie/0006_2_5_ARTERIAL_ABDOMEN/img_00083_00012.dcm"
   ],
   "data": "nov 2003",
-  "eta": 61
+  "eta": 61,
+  "anteprima": "serie/0006_2_5_ARTERIAL_ABDOMEN/anteprima.rqa.gz"
  },
  {
   "descrizione": "TC addome e pelvi, fase portale (2,5 mm)",
@@ -350,6 +351,7 @@
    "serie/0009_2_5_PV_ABD_PEL/img_00254_00064.dcm"
   ],
   "data": "nov 2003",
-  "eta": 61
+  "eta": 61,
+  "anteprima": "serie/0009_2_5_PV_ABD_PEL/anteprima.rqa.gz"
  }
 ]
