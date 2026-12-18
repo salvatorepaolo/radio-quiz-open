@@ -546,6 +546,99 @@
   ]
  },
  {
+  "id": "st-torace",
+  "titolo": "RX del torace: i quadri da riconoscere",
+  "descrizione": "Normale, versamento, cardiomegalia, pneumotorace, polmonite e opacità del lobo superiore: i segni di base della radiografia del torace, con domande da studente.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-166",
+   "caso-tcia-167",
+   "caso-tcia-168",
+   "caso-tcia-171",
+   "caso-tcia-176",
+   "caso-tcia-196",
+   "caso-tcia-072",
+   "caso-tcia-170",
+   "caso-tcia-073"
+  ],
+  "obiettivi": [
+   "Riconoscere il torace normale e i segni più comuni",
+   "Usare il segno della silhouette e il confronto nel tempo"
+  ]
+ },
+ {
+  "id": "st-urgenze",
+  "titolo": "Le urgenze che lo studente deve riconoscere",
+  "descrizione": "Ematoma epidurale e sottodurale, emorragia subaracnoidea, ictus ischemico, aria libera, occlusione, colica renale, aneurisma e dissezione dell'aorta, embolia polmonare.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-193",
+   "caso-tcia-103",
+   "caso-tcia-237",
+   "caso-tcia-200",
+   "caso-tcia-118",
+   "caso-tcia-048"
+  ],
+  "obiettivi": [
+   "Riconoscere sangue, ischemia e aria dove non dovrebbero esserci",
+   "Capire quando avvisare subito"
+  ]
+ },
+ {
+  "id": "st-eco",
+  "titolo": "Ecografia: le basi",
+  "descrizione": "Cisti e noduli della mammella, appendicite, trombosi venosa profonda con e senza trombo, calcoli della colecisti: che cosa è nero, grigio e bianco, e che cosa vuol dire.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-156",
+   "caso-tcia-157",
+   "caso-tcia-158",
+   "caso-tcia-223",
+   "caso-tcia-225",
+   "caso-tcia-191"
+  ],
+  "obiettivi": [
+   "Riconoscere liquido, tessuto e calcio in ecografia",
+   "Conoscere i segni di benignità e di sospetto"
+  ]
+ },
+ {
+  "id": "st-ossa",
+  "titolo": "Ossa e rachide: normale o patologico?",
+  "descrizione": "Polso normale e fratturato, femore prossimale, tibia, RM lombare normale ed ernie discali: seguire le corticali, chiedere due proiezioni, contare i dischi.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-174",
+   "caso-tcia-172",
+   "caso-tcia-096",
+   "caso-tcia-173",
+   "caso-tcia-098",
+   "caso-tcia-155",
+   "caso-tcia-152",
+   "caso-tcia-151"
+  ],
+  "obiettivi": [
+   "Distinguere frattura, fisi e osso normale",
+   "Riconoscere il disco sano e l'ernia"
+  ]
+ },
+ {
   "id": "cl-rx-torace",
   "titolo": "RX del torace per il medico di Pronto soccorso",
   "descrizione": "Normale, versamento, cardiomegalia, pneumotorace, polmonite e opacità lobare: che cosa vedi, che cosa fai e quale esame chiedi dopo.",

@@ -178,6 +178,55 @@
    ],
    "spiegazione": "Nel bambino la diagnosi di polmonite è clinica; la RX serve nei casi gravi, dubbi o che non migliorano dopo 48-72 ore. Un'opacità che cancella il margine destro del cuore sta nel lobo medio. Reperto da far confermare dal radiologo: caso in revisione.",
    "regola": "Margine destro del cuore cancellato = lobo medio."
+  },
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Zona bianca nel polmone destro, in basso vicino al cuore",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il bordo destro del cuore si vede meno bene vicino all'opacità",
+     "corretta": true,
+     "nota": "Segno della silhouette: l'opacità tocca il cuore, quindi è nel lobo medio.",
+     "sezione": 0
+    },
+    {
+     "testo": "Cuore molto ingrandito",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Polmonite del polmone destro",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Pneumotorace",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "RX del torace normale del bambino",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Una zona bianca nel polmone con febbre e tosse fa pensare a una polmonite. Se l'opacità sta accanto al cuore e ne cancella il bordo (segno della silhouette), è nello stesso piano: davanti, nel lobo medio a destra o nella lingula a sinistra. Nel bambino la RX si fa solo se serve davvero, perché la diagnosi è soprattutto clinica.",
+   "regola": "Bordo del cuore cancellato = opacità a contatto con il cuore (segno della silhouette)."
   }
  },
  "riferimenti": [

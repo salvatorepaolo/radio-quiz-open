@@ -134,5 +134,56 @@
    "testo": "Nagy E, et al. A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX) for machine learning. Sci Data 2022;9:222.",
    "doi": "10.1038/s41597-022-01328-z"
   }
- ]
+ ],
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Linea di frattura trasversa nel radio vicino al polso",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Il pezzo vicino al polso è inclinato all'indietro (dorsalmente) nella laterale",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Cartilagine di accrescimento aperta, non interessata",
+     "corretta": true,
+     "nota": "Nel bambino la fisi è normale: non confonderla con una frattura.",
+     "sezione": 0
+    },
+    {
+     "testo": "Frattura del radio distale nel bambino",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Polso normale con fisi aperta",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Lussazione del polso",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "La frattura del radio distale è la più frequente nei bambini, di solito per una caduta sulla mano tesa. Servono sempre due proiezioni (AP e laterale): l'angolazione si vede spesso solo nella laterale. La fisi è una linea scura regolare con margini lisci; la frattura è irregolare e interrompe la corticale.",
+   "regola": "Sempre due proiezioni ortogonali."
+  }
+ }
 }

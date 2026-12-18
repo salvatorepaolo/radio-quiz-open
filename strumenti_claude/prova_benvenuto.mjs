@@ -28,9 +28,10 @@ for (const [nome, vp, mob] of [['pc', { width: 1440, height: 900 }, false], ['te
   const sem = await p.evaluate(() => ({ sem: document.body.classList.contains('caso-semplice'), modo: !!document.querySelector('.q-modo:not([hidden])')?.offsetParent, opz: document.querySelectorAll('#q-form input').length }));
   esito(sem.sem && !sem.modo && sem.opz > 0, `${nome} primo caso da ospite semplificato ${JSON.stringify(sem)}`);
   await p.screenshot({ path: `${OUT}/bv-${nome}-caso-ospite.png` });
+  esito(await p.$eval('#q-com-blocco', (e) => !e.hidden), `${nome}: comunicazione dell'esito visibile nel primo caso`);
   if (!mob) {
     await p.evaluate(() => { const i = document.querySelector('#q-form input'); i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); });
-    await p.$eval('#btn-conferma', (e) => e.click()); await p.waitForTimeout(2500);
+    await p.$eval('#btn-conferma', (e) => e.click()); await p.waitForTimeout(800); await p.evaluate(() => { const b = document.querySelector('#btn-conferma'); if (b.dataset.stato !== 'fatto') b.click(); }); await p.waitForTimeout(2500);
     const e = await p.evaluate(() => ({ esito: !document.querySelector('#q-esito').hidden, voto: document.querySelector('#q-esito .esito-riga, #q-esito .esito-testa')?.innerText?.slice(0, 80), rif: /letteratura|Riferimenti|Linee guida|doi/i.test(document.querySelector('#q-esito').innerText), riprova: !document.querySelector('#btn-conferma').hidden }));
     esito(e.esito && !e.riprova, `${nome} ospite: voto subito ${JSON.stringify(e)}`);
     await p.screenshot({ path: `${OUT}/bv-${nome}-esito-ospite.png` });
@@ -50,7 +51,7 @@ for (const [nome, vp, mob] of [['pc', { width: 1440, height: 900 }, false], ['te
   await p.click('#bv-primi .bv-scheda >> nth=0'); await p.waitForSelector('#vista-caso:not([hidden])'); await p.waitForTimeout(4000);
   esito(await p.evaluate(() => document.body.classList.contains('caso-semplice')), `${nome} iscritto: primo caso semplificato`);
   await p.evaluate(() => { const i = document.querySelector('#q-form input'); i.checked = true; i.dispatchEvent(new Event('change', { bubbles: true })); });
-  await p.$eval('#btn-conferma', (e) => e.click()); await p.waitForTimeout(2500);
+  await p.$eval('#btn-conferma', (e) => e.click()); await p.waitForTimeout(800); await p.evaluate(() => { const b = document.querySelector('#btn-conferma'); if (b.dataset.stato !== 'fatto') b.click(); }); await p.waitForTimeout(2500);
   await p.goto(`${B}/#/benvenuto`); await p.waitForSelector('#vista-benvenuto:not([hidden]) .bv'); await p.waitForTimeout(1500);
   esito(await p.$('.bv-continua') !== null, `${nome} iscritto che torna: ${await p.$eval('.bv-testa h1', (e) => e.textContent)} · «Continua» presente`);
   await p.screenshot({ path: `${OUT}/bv-${nome}-ritorno.png` });

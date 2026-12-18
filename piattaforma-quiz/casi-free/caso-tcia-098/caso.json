@@ -220,6 +220,55 @@
    ],
    "spiegazione": "Il marcatore di lato è un requisito dell'esame: senza, l'immagine può essere letta specchiata e la frattura attribuita al lato sbagliato, con rischi gravi per l'intervento. Nel trauma dell'anca il bacino in AP si completa con la proiezione laterale dell'anca, eseguita senza mobilizzare l'arto.",
    "regola": "Niente marcatore di lato, niente esame completo."
+  },
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Interruzione del collo del femore con monconi spostati",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Femore risalito rispetto al lato sano",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Testa del femore fuori dall'acetabolo",
+     "corretta": false,
+     "nota": "La testa resta nell'acetabolo: non è una lussazione.",
+     "sezione": 0
+    },
+    {
+     "testo": "Frattura scomposta del femore prossimale",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Lussazione dell'anca",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Artrosi dell'anca",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Nell'anziano che cade e non riesce più a camminare, con l'arto accorciato e ruotato all'esterno, si sospetta la frattura del femore prossimale. Si confronta sempre con il lato sano. L'intervento entro 24-48 ore riduce complicanze e mortalità.",
+   "regola": "Confronta sempre le due anche."
   }
  },
  "acquisizione": true,

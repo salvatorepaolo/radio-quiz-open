@@ -132,5 +132,55 @@
   "doi": "10.5281/zenodo.17659415",
   "citazione": "ThrombUS+ Consortium. ThrombUS+ Ultrasound Dataset #1 – Compression Ultrasound Videos – Training Set. Zenodo, 2025 (CC BY 4.0). Didaskalou S, et al. BIOSTEC 2026. Immagini anonimizzate di nuovo e riordinate in un esame per gamba; testi e annotazioni di Quiz Radiologia."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude il 10/12/2026 per l'argomento «Gamba gonfia e dolente» (capitoli ESR B-I-2 e B-I-4), che era senza casi. Collezione ThrombUS+ (CC BY 4.0), soggetto GR1-0001, gamba destra (donna, 46 anni). Esperto della collezione: tutti e quattro i punti comprimibilità 2, trombosi no. Da confermare sulle immagini. La collezione dà, per ogni filmato, la comprimibilità (2 completa, 1 parziale, 0 nessuna) e la trombosi secondo l'esperto che ha eseguito l'esame; mancano le vene del polpaccio, il Doppler (tranne un filmato) e la storia clinica oltre a età, sesso, peso e altezza. Revisione severa di Claude (11/12/2026, criterio di un radiologo con lunga esperienza): in tutti e quattro i punti la vena anecogena scompare sotto la sonda e resta aperta solo l'arteria: confermato. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 10/12/2026 per l'argomento «Gamba gonfia e dolente» (capitoli ESR B-I-2 e B-I-4), che era senza casi. Collezione ThrombUS+ (CC BY 4.0), soggetto GR1-0001, gamba destra (donna, 46 anni). Esperto della collezione: tutti e quattro i punti comprimibilità 2, trombosi no. Da confermare sulle immagini. La collezione dà, per ogni filmato, la comprimibilità (2 completa, 1 parziale, 0 nessuna) e la trombosi secondo l'esperto che ha eseguito l'esame; mancano le vene del polpaccio, il Doppler (tranne un filmato) e la storia clinica oltre a età, sesso, peso e altezza. Revisione severa di Claude (11/12/2026, criterio di un radiologo con lunga esperienza): in tutti e quattro i punti la vena anecogena scompare sotto la sonda e resta aperta solo l'arteria: confermato. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò.",
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "In tutti i punti la vena si chiude completamente sotto la sonda",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Materiale grigio dentro la vena femorale",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Vena dilatata che non si comprime",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Nessuna trombosi venosa profonda prossimale",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Trombosi venosa profonda della femorale",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Tromboflebite superficiale",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "L'ecografia con compressione negativa nei punti prossimali esclude una trombosi venosa profonda della coscia e del ginocchio. Le vene del polpaccio non sono state esaminate: se il sospetto resta, si ripete l'esame dopo circa una settimana o si studia tutta la gamba. Conoscere il normale aiuta a riconoscere la trombosi.",
+   "regola": "Compressione completa = niente trombo in quel punto."
+  }
+ }
 }

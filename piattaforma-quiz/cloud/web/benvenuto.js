@@ -34,7 +34,10 @@ export async function apri() {
   const titoli = new Map([...(prova.casi || []), ...(A.ELENCO || [])].map((c) => [c.id, c]));
   const primi = (pp?.casi || []).filter((id) => (ospite ? aperti.has(id) : titoli.has(id))).slice(0, PRIMI_N);
   const nFatti = fatti.size, nome = (U?.nome || '').split(' ')[0];
-  const mieiPercorsi = percorsi.filter((p) => (p.casi || []).length && A.percorsoPerProfilo(p, prof));
+  // 18/12: prima i percorsi scritti per il proprio profilo (per lo studente quelli «st-»), poi quelli da radiologo che vede anche lui
+  const proprio = (p) => (A.profiliDi(p) || []).includes(prof) || (prof === 'studente' && (p.profili || []).includes('studente'));
+  const mieiPercorsi = percorsi.filter((p) => (p.casi || []).length && A.percorsoPerProfilo(p, prof))
+    .map((p, i) => [p, i]).sort((a, b) => (proprio(b[0]) - proprio(a[0])) || a[1] - b[1]).map((x) => x[0]);
 
   // saluto
   let h = `<div class="bv-testa"><img src="img/avatar-testa.svg" alt="" width="56" height="56"><div>`;

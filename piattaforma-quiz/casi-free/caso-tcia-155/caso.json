@@ -140,5 +140,55 @@
    "testo": "van der Graaf JW, et al. Lumbar spine segmentation in MR images: a dataset and a public benchmark (SPIDER). Sci Data 2024;11:264.",
    "doi": "10.1038/s41597-024-03090-w"
   }
- ]
+ ],
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Tutti i dischi chiari in T2 e di altezza normale",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Nessun disco sporge nel canale",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Un disco scuro e abbassato con ernia",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "RM del rachide lombare normale",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Ernia discale",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Metastasi vertebrali",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Nella lombalgia senza segnali d'allarme (febbre, tumore noto, perdita di peso, deficit neurologici, trauma importante) la RM non serve nelle prime settimane: spesso trova alterazioni che non spiegano il dolore. Conoscere la RM normale aiuta a riconoscere le alterazioni vere.",
+   "regola": "Lombalgia senza segnali d'allarme: niente RM nelle prime settimane."
+  }
+ }
 }

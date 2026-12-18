@@ -139,5 +139,55 @@
   "doi": "10.5281/zenodo.17659415",
   "citazione": "ThrombUS+ Consortium. ThrombUS+ Ultrasound Dataset #1 – Compression Ultrasound Videos – Training Set. Zenodo, 2025 (CC BY 4.0). Didaskalou S, et al. BIOSTEC 2026. Immagini anonimizzate di nuovo e riordinate in un esame per gamba; testi e annotazioni di Quiz Radiologia."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude il 10/12/2026 per l'argomento «Gamba gonfia e dolente» (capitoli ESR B-I-2 e B-I-4), che era senza casi. Collezione ThrombUS+ (CC BY 4.0), soggetto GR1-0004, gamba destra (uomo, 55 anni). Esperto della collezione: femorale comune, femorale e poplitea comprimibilità 0, trombosi sì; giunzione safeno-femorale comprimibilità 2, trombosi no. Da confermare sulle immagini: aspetto del trombo, se è occlusivo, l'estensione prossimale. La collezione dà, per ogni filmato, la comprimibilità (2 completa, 1 parziale, 0 nessuna) e la trombosi secondo l'esperto che ha eseguito l'esame; mancano le vene del polpaccio, il Doppler (tranne un filmato) e la storia clinica oltre a età, sesso, peso e altezza. Revisione severa di Claude (11/12/2026, criterio di un radiologo con lunga esperienza): femorale comune, femorale e poplitea non si chiudono e contengono materiale ecogeno: confermato. La giunzione safeno-femorale nel filmato si appiattisce ma non scompare e ha materiale ecogeno al centro: la risposta «alla giunzione le vene si comprimono» (etichetta della collezione) è stata tolta perché l'immagine non la dimostra. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò."
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 10/12/2026 per l'argomento «Gamba gonfia e dolente» (capitoli ESR B-I-2 e B-I-4), che era senza casi. Collezione ThrombUS+ (CC BY 4.0), soggetto GR1-0004, gamba destra (uomo, 55 anni). Esperto della collezione: femorale comune, femorale e poplitea comprimibilità 0, trombosi sì; giunzione safeno-femorale comprimibilità 2, trombosi no. Da confermare sulle immagini: aspetto del trombo, se è occlusivo, l'estensione prossimale. La collezione dà, per ogni filmato, la comprimibilità (2 completa, 1 parziale, 0 nessuna) e la trombosi secondo l'esperto che ha eseguito l'esame; mancano le vene del polpaccio, il Doppler (tranne un filmato) e la storia clinica oltre a età, sesso, peso e altezza. Revisione severa di Claude (11/12/2026, criterio di un radiologo con lunga esperienza): femorale comune, femorale e poplitea non si chiudono e contengono materiale ecogeno: confermato. La giunzione safeno-femorale nel filmato si appiattisce ma non scompare e ha materiale ecogeno al centro: la risposta «alla giunzione le vene si comprimono» (etichetta della collezione) è stata tolta perché l'immagine non la dimostra. Pubblicato agli studenti su richiesta dell'utente senza la revisione di Solazzo/Aricò.",
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Le vene della coscia e del ginocchio non si chiudono quando la sonda preme",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Materiale grigio (ecogeno) dentro la vena",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "La vena si chiude completamente in tutti i punti",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Trombosi venosa profonda prossimale della gamba destra",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Cisti di Baker",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Nessuna trombosi",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Una vena normale si schiaccia del tutto premendo con la sonda; una vena con un trombo no. Per questo l'esame si chiama ecografia con compressione e si fa in più punti, dall'inguine al ginocchio. La trombosi prossimale va trattata subito con anticoagulanti perché può dare embolia polmonare.",
+   "regola": "Vena che non si comprime = trombosi."
+  }
+ }
 }

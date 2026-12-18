@@ -160,6 +160,60 @@
    ],
    "spiegazione": "Un'opacità che si ferma sulla scissura orizzontale riguarda il lobo superiore destro. Nell'anziano fumatore una massa all'ilo può chiudere il bronco e dare un'atelettasia: la TC con contrasto chiarisce. Se si tratta come polmonite, serve comunque una RX di controllo a 6-8 settimane per vederla risolta.",
    "regola": "Opacità lobare nell'anziano: escludere una massa."
+  },
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Zona bianca nel campo polmonare superiore destro",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Margine inferiore netto e orizzontale, lungo la scissura orizzontale",
+     "corretta": true,
+     "nota": "Vuol dire che l'opacità riempie il lobo superiore.",
+     "sezione": 0
+    },
+    {
+     "testo": "Aria con livello idroaereo all'apice",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Seno costofrenico destro cancellato con menisco",
+     "corretta": false,
+     "sezione": 0
+    },
+    {
+     "testo": "Opacità del lobo superiore destro: da chiarire con la TC (massa, polmonite o atelettasia)",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Versamento pleurico destro",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "RX del torace normale",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Un'opacità che si ferma con un margine netto su una scissura occupa un lobo. Dalla sola RX non si distingue sempre una polmonite, un'atelettasia (il lobo si sgonfia e la scissura si sposta) o una massa. In un paziente di 73 anni la TC del torace con contrasto è il passo successivo per cercare un tumore.",
+   "regola": "Opacità lobare in un anziano: TC per escludere una massa."
   }
  },
  "riferimenti": [

@@ -21,6 +21,11 @@ export const VOCI = {
 "testo": "American College of Radiology. ACR Appropriateness Criteria.",
 "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Appropriateness-Criteria"
 },
+"acr_cisti_pancreas": {
+"tipo": "i",
+"testo": "Megibow AJ, et al. Management of incidental pancreatic cysts: a white paper of the ACR Incidental Findings Committee. J Am Coll Radiol 2017;14(7):911-923.",
+"doi": "10.1016/j.jacr.2017.03.010"
+},
 "acr_rene_incidentale": {
 "tipo": "i",
 "testo": "Herts BR, et al. Management of the incidental renal mass on CT: a white paper of the ACR Incidental Findings Committee. J Am Coll Radiol 2018;15:264-273.",
@@ -175,6 +180,11 @@ export const VOCI = {
 "tipo": "i",
 "testo": "Allison KH, et al. Estrogen and progesterone receptor testing in breast cancer: ASCO/CAP guideline update. J Clin Oncol 2020;38:1346-1366.",
 "doi": "10.1200/JCO.19.02309"
+},
+"ase_camere": {
+"tipo": "i",
+"testo": "Lang RM, et al. Recommendations for cardiac chamber quantification by echocardiography in adults: an update from the ASE and the EACVI. J Am Soc Echocardiogr 2015;28(1):1-39.e14.",
+"doi": "10.1016/j.echo.2014.10.003"
 },
 "aspects": {
 "tipo": "l",
@@ -371,6 +381,11 @@ export const VOCI = {
 "testo": "Konstantinides SV, et al. 2019 ESC guidelines for the diagnosis and management of acute pulmonary embolism. Eur Heart J 2020;41:543-603.",
 "doi": "10.1093/eurheartj/ehz405"
 },
+"esc_sc2021": {
+"tipo": "i",
+"testo": "McDonagh TA, et al. 2021 ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure. Eur Heart J 2021;42(36):3599-3726.",
+"doi": "10.1093/eurheartj/ehab368"
+},
 "esc_sca2023": {
 "tipo": "i",
 "testo": "Byrne RA, et al. 2023 ESC guidelines for the management of acute coronary syndromes. Eur Heart J 2023;44:3720-3826.",
@@ -385,6 +400,11 @@ export const VOCI = {
 "tipo": "i",
 "testo": "Fassnacht M, et al. European Society of Endocrinology clinical practice guidelines on the management of adrenal incidentalomas, in collaboration with ENSAT. Eur J Endocrinol 2023;189:G1-G42.",
 "doi": "10.1093/ejendo/lvad066"
+},
+"esgar_retto": {
+"tipo": "i",
+"testo": "Beets-Tan RGH, et al. Magnetic resonance imaging for clinical management of rectal cancer: updated recommendations from the 2016 ESGAR consensus meeting. Eur Radiol 2018;28(4):1465-1475.",
+"doi": "10.1007/s00330-017-5026-2"
 },
 "esgo_cervice": {
 "tipo": "i",
@@ -440,6 +460,11 @@ export const VOCI = {
 "tipo": "i",
 "testo": "Conroy T, et al. Pancreatic cancer: ESMO clinical practice guideline for diagnosis, treatment and follow-up. Ann Oncol 2023;34:987-1002.",
 "doi": "10.1016/j.annonc.2023.08.009"
+},
+"esmo_retto": {
+"tipo": "i",
+"testo": "Glynne-Jones R, et al. Rectal cancer: ESMO Clinical Practice Guidelines for diagnosis, treatment and follow-up. Ann Oncol 2017;28(suppl 4):iv22-iv40.",
+"doi": "10.1093/annonc/mdx224"
 },
 "esmo_sarcomi": {
 "tipo": "i",
@@ -506,6 +531,16 @@ export const VOCI = {
 "testo": "Wanhainen A, et al. European Society for Vascular Surgery (ESVS) 2024 clinical practice guidelines on the management of abdominal aorto-iliac artery aneurysms. Eur J Vasc Endovasc Surg 2024;67:192-331.",
 "doi": "10.1016/j.ejvs.2023.11.002"
 },
+"esvs_carotidi": {
+"tipo": "i",
+"testo": "Naylor R, et al. European Society for Vascular Surgery (ESVS) 2023 clinical practice guidelines on the management of atherosclerotic carotid and vertebral artery disease. Eur J Vasc Endovasc Surg 2023;65(1):7-111.",
+"doi": "10.1016/j.ejvs.2022.04.011"
+},
+"eu_cisti_pancreas": {
+"tipo": "i",
+"testo": "European Study Group on Cystic Tumours of the Pancreas. European evidence-based guidelines on pancreatic cystic neoplasms. Gut 2018;67(5):789-804.",
+"doi": "10.1136/gutjnl-2018-316027"
+},
 "eusobi_dense": {
 "tipo": "i",
 "testo": "Mann RM, et al. Breast cancer screening in women with extremely dense breasts: recommendations of the European Society of Breast Imaging (EUSOBI). Eur Radiol 2022;32:4036-4045.",
@@ -555,6 +590,11 @@ export const VOCI = {
 "tipo": "l",
 "testo": "Abedeen I, et al. FracAtlas: a dataset for fracture classification, localization and segmentation of musculoskeletal radiographs. Sci Data 2023;10:521.",
 "doi": "10.1038/s41597-023-02432-4"
+},
+"fukuoka2017": {
+"tipo": "i",
+"testo": "Tanaka M, et al. Revisions of international consensus Fukuoka guidelines for the management of IPMN of the pancreas. Pancreatology 2017;17(5):738-753.",
+"doi": "10.1016/j.pan.2017.07.007"
 },
 "gisma": {
 "tipo": "n",
@@ -840,6 +880,11 @@ export const VOCI = {
 "testo": "van der Graaf JW, et al. Lumbar spine segmentation in MR images: a dataset and a public benchmark (SPIDER). Sci Data 2024;11:264.",
 "doi": "10.1038/s41597-024-03090-w"
 },
+"sru_carotidi": {
+"tipo": "i",
+"testo": "Grant EG, et al. Carotid artery stenosis: gray-scale and Doppler US diagnosis. Society of Radiologists in Ultrasound Consensus Conference. Radiology 2003;229(2):340-346.",
+"doi": "10.1148/radiol.2292030516"
+},
 "stavros": {
 "tipo": "l",
 "testo": "Stavros AT, et al. Solid breast nodules: use of sonography to distinguish between benign and malignant lesions. Radiology 1995;196:123-134.",
@@ -906,6 +951,6 @@ export const VOCI = {
 "doi": "10.1186/s13017-017-0151-4"
 }
 };
-export const REGOLE = [["screening.*secondo livello|secondo livello.*screening", ["aiom_mammella", "gisma", "min_screening", "ecibc", "birads", "eusobi_dense", "eusobi_mri", "mann_mri"]], ["screening mammograf|mammografia di screening", ["gisma", "min_screening", "ecibc", "birads", "perry2008"]], ["vetrin.*mammari|mammari.*vetrin|mammella.*vetrini|vetrini.*mammella", ["aiom_mammella", "siapec", "iccr", "asco_cap_er", "ikwg_ki67"]], ["mammella.*ecografia|ecografia.*mammella|bi-rads.*ecograf", ["aiom_mammella", "birads", "stavros"]], ["mammella.*rm|rm.*mammella|rm mammaria", ["aiom_mammella", "birads", "eusobi_mri", "mann_mri", "kuhl1999"]], ["mammograf|mammella|mammari|bi-rads", ["aiom_mammella", "gisma", "ecibc", "birads", "perry2008"]], ["embolia polmonare", ["esc_ep", "qanadli", "glossario"]], ["dissezione aortica|dissezione dell.aorta", ["esc_aorta2024", "acc_aha_aorta", "svs_dissezione"]], ["aneurism.*aort", ["esc_aorta2024", "esvs_aaa", "acc_aha_aorta"]], ["coronari|stemi|minoca", ["esc_sca2023", "esc_ccs2024", "cadica"]], ["sovraccarico di ferro|t2\\*|emocromatosi|talassemi", ["tif", "aha_ferro", "anderson_t2s", "wood_lic", "scmr_postproc"]], ["stenosi aortica|valvol", ["esc_valvole", "scmr_protocolli", "scmr_postproc"]], ["rm cardiaca|cardiomiopat|miocardit", ["scmr_protocolli", "scmr_postproc"]], ["covid.*rx|rx.*covid", ["covid_fleischner", "covid_rx", "glossario"]], ["covid|sars-cov", ["covid_rsna", "covid_fleischner", "glossario"]], ["nodul.*polmon|polmon.*nodul|lung-rads|fleischner", ["aiom_polmone", "fleischner2017", "fleischner_misura", "bts_nodi", "lungrads", "nlst", "nelson", "lidc"]], ["carcinoma polmonare|adenocarcinoma polmonare|tumore del polmone|carcinoma squamoso del (lsd|lss|lid|lis|polmone)", ["aiom_polmone", "fleischner2017", "iaslc9", "who_torace", "nlst"]], ["interstiz|uip|fibrosi polmonare", ["ipf2022", "fleischner_uip", "glossario"]], ["bronchiectas", ["ers_bronchiectasie", "glossario"]], ["pneumotorace|versamento pleurico", ["glossario", "acr_ac", "nih_cxr", "bts_pleura"]], ["polmonite.*(bambin|pediatric|prescolare)|(bambin|pediatric|prescolare).*polmonite", ["cap_pediatrica", "glossario"]], ["polmonite", ["cap_ats", "glossario"]], ["urotelial.*(pelvi|uretere|alta via)", ["aiom_rene", "eau_utuc", "who_urinario"]], ["calcol\\w* dell.uretere|calcolo ureterale|colica renale|idronefros|urolitias", ["eau_urolitiasi", "acr_ac"]], ["(rene|renale).*(rm|risonanza)|(rm|risonanza).*(rene|renale)", ["aiom_rene", "eau_rcc", "cclS", "bosniak2019", "who_urinario", "isup_rene"]], ["rene |reni |renale|renali|bosniak", ["aiom_rene", "eau_rcc", "bosniak2019", "acr_rene_incidentale", "who_urinario", "isup_rene"]], ["surren", ["ese_surrene", "acr_surrene"]], ["prostat|pi-rads", ["aiom_prostata", "eau_prostata", "pirads21", "precision", "isup2014"]], ["vescic", ["aiom_vescica", "eau_mibc", "virads"]], ["cervice", ["aiom_cervice", "esgo_cervice", "figo2018", "esur_cervice"]], ["endometriosi|endometriom", ["esur_endometriosi", "eshre_endometriosi", "orads_mri"]], ["endometri", ["aiom_endometrio", "esgo_endometrio", "figo2023", "esur_endometrio"]], ["ovai|annessial|o-rads", ["aiom_ovaio", "esgo_ovaio", "esur_ovaio", "orads_mri"]], ["circonferenza cranica|biometria fetale|fetal|gravidanz", ["sieog", "isuog_biometria", "hadlock", "intergrowth", "hc18"]], ["epatocarcinoma|li-rads|carcinoma epatocellulare", ["aiom_hcc", "easl_hcc", "lirads", "lirads2018"]], ["ceus|ecografia con mezzo di contrasto", ["aiom_hcc", "efsumb_ceus", "lirads", "easl_hcc"]], ["colangiocarcinoma", ["efsumb_ceus", "lirads", "esmo_biliare"]], ["metastasi epatich", ["aiom_colon", "esmo_crc_met", "recist"]], ["emangioma epatic|cisti epatic|adenoma epatic|iperplasia nodulare focale", ["easl_benigni", "acr_ac"]], ["ascesso epatic", ["efsumb_ceus", "wses_iai"]], ["pancreatite|pancreas aumentato|peripancreatic", ["aisp_pancreatite", "atlanta", "iap_apa"]], ["pancrea", ["aiom_pancreas", "esmo_pancreas", "pdac_template"]], ["giunzione esofago-gastrica|esofag", ["aiom_esofago", "esmo_esofago"]], ["stomaco|gastric", ["aiom_stomaco", "esmo_stomaco", "who_digestivo"]], ["colon|\\bretto|colorettal", ["aiom_colon", "esmo_colon"]], ["colecist|calcoli biliari|colelitiasi", ["easl_calcoli", "tokyo2018"]], ["appendic|linfoadenite mesenteric", ["wses_appendicite", "acr_ac"]], ["^IA e referto ·", ["esr_ia", "esr_strutturato"]], ["^Informatica · strati", ["acr_siim"]], ["^Informatica · volto", ["esr_gdpr", "dicom_ps315"]], ["^Ricerca ·", ["fair"]], ["^Sostenibilità ·", ["rockall_sost"]], ["occlusione intestinale|subocclusione|ileo|anse del tenue", ["bologna_occlusione", "acr_ac"]], ["perforazione|pneumoperitoneo", ["wses_iai", "acr_ac"]], ["milza|splenic|trauma addominal", ["aast2018", "wses_milza"]], ["glioblastoma|glioma|astrocitoma|oligodendroglioma|dnet", ["aiom_gliomi", "who_cns5", "eano_gliomi", "rano2", "btip", "remind"]], ["intra-assiale|lesione cerebrale|massa cerebrale", ["who_cns5", "eano_gliomi", "eano_metastasi", "btip"]], ["metastas.*(encefal|cerebr|frontal|parietal|temporal|occipital)", ["aiom_gliomi", "eano_metastasi", "rano2", "btip", "remind"]], ["schwannoma", ["eano_schwannoma", "who_cns5"]], ["ictus|infarto ischemico|ischemia cerebrale|cerebrale media|aspects", ["isospread", "aha_ictus", "eso_trombolisi", "aspects"]], ["emorragia subaracnoidea", ["aha_esa", "ottawa_esa"]], ["ematoma (subdurale|epidurale|extradurale)|trauma cranico", ["btf_tbi", "canadian_head"]], ["ematoma intraparenchimale|emorragia cerebrale|emorragia intraparenchimale", ["aha_ich", "abc2", "isospread"]], ["linfoma|deauville", ["aiom_linfomi", "lugano", "barrington", "eanm_fdg"]], ["melanoma", ["aiom_melanoma", "esmo_melanoma", "eanm_fdg"]], ["mieloma", ["imwg_criteri", "imwg_imaging", "myrads", "esmo_osso"]], ["metastas.*(oss|vertebr|rachide|litich|blastic)", ["esmo_osso", "sins", "recist"]], ["sarcoma|liposarcoma|tessuti molli", ["aiom_sarcomi", "esmo_sarcomi", "essr_tessuti"]], ["tiroide|tiroidea|ti-rads", ["it_tiroide", "ata2015", "eutirads", "acr_tirads"]], ["linfonod.*cervical|cervical.*linfonod", ["ahuja_linfonodi", "acr_ac"]], ["eta ossea|età ossea", ["aifa_nota39", "grs_bassa_statura", "greulich", "rsna_eta_ossea"]], ["salter|polso pediatric|frattura a toro|buckle", ["ao_ota", "nice_fratture", "grazped"]], ["femore prossimale|collo femorale|frattura di femore", ["snlg_femore", "nice_femore", "ao_ota"]], ["frattur", ["ao_ota", "nice_fratture", "fracatlas"]], ["disco |dischi|discal|ernia|pfirrmann|modic|listesi|lombare", ["disco_nomenclatura", "pfirrmann", "modic", "nice_lombalgia", "acr_ac", "spider"]], ["craniotom|cavità chirurgica|residuo o recidiva", ["rano2", "eano_gliomi", "btip"]], ["noduli epatici|lesioni epatiche", ["efsumb_ceus", "esmo_crc_met", "acr_ac"]], ["pet-tc|fdg|psma", ["eanm_fdg"]]];
+export const REGOLE = [["screening.*secondo livello|secondo livello.*screening", ["aiom_mammella", "gisma", "min_screening", "ecibc", "birads", "eusobi_dense", "eusobi_mri", "mann_mri"]], ["screening mammograf|mammografia di screening", ["gisma", "min_screening", "ecibc", "birads", "perry2008"]], ["vetrin.*mammari|mammari.*vetrin|mammella.*vetrini|vetrini.*mammella", ["aiom_mammella", "siapec", "iccr", "asco_cap_er", "ikwg_ki67"]], ["mammella.*ecografia|ecografia.*mammella|bi-rads.*ecograf", ["aiom_mammella", "birads", "stavros"]], ["mammella.*rm|rm.*mammella|rm mammaria", ["aiom_mammella", "birads", "eusobi_mri", "mann_mri", "kuhl1999"]], ["mammograf|mammella|mammari|bi-rads", ["aiom_mammella", "gisma", "ecibc", "birads", "perry2008"]], ["embolia polmonare", ["esc_ep", "qanadli", "glossario"]], ["dissezione aortica|dissezione dell.aorta", ["esc_aorta2024", "acc_aha_aorta", "svs_dissezione"]], ["aneurism.*aort", ["esc_aorta2024", "esvs_aaa", "acc_aha_aorta"]], ["coronari|stemi|minoca", ["esc_sca2023", "esc_ccs2024", "cadica"]], ["sovraccarico di ferro|t2\\*|emocromatosi|talassemi", ["tif", "aha_ferro", "anderson_t2s", "wood_lic", "scmr_postproc"]], ["stenosi aortica|valvol", ["esc_valvole", "scmr_protocolli", "scmr_postproc"]], ["rm cardiaca|cardiomiopat|miocardit", ["scmr_protocolli", "scmr_postproc"]], ["covid.*rx|rx.*covid", ["covid_fleischner", "covid_rx", "glossario"]], ["covid|sars-cov", ["covid_rsna", "covid_fleischner", "glossario"]], ["nodul.*polmon|polmon.*nodul|lung-rads|fleischner", ["aiom_polmone", "fleischner2017", "fleischner_misura", "bts_nodi", "lungrads", "nlst", "nelson", "lidc"]], ["carcinoma polmonare|adenocarcinoma polmonare|tumore del polmone|carcinoma squamoso del (lsd|lss|lid|lis|polmone)", ["aiom_polmone", "fleischner2017", "iaslc9", "who_torace", "nlst"]], ["interstiz|uip|fibrosi polmonare", ["ipf2022", "fleischner_uip", "glossario"]], ["bronchiectas", ["ers_bronchiectasie", "glossario"]], ["pneumotorace|versamento pleurico", ["glossario", "acr_ac", "nih_cxr", "bts_pleura"]], ["polmonite.*(bambin|pediatric|prescolare)|(bambin|pediatric|prescolare).*polmonite", ["cap_pediatrica", "glossario"]], ["polmonite", ["cap_ats", "glossario"]], ["urotelial.*(pelvi|uretere|alta via)", ["aiom_rene", "eau_utuc", "who_urinario"]], ["calcol\\w* dell.uretere|calcolo ureterale|colica renale|idronefros|urolitias", ["eau_urolitiasi", "acr_ac"]], ["(rene|renale).*(rm|risonanza)|(rm|risonanza).*(rene|renale)", ["aiom_rene", "eau_rcc", "cclS", "bosniak2019", "who_urinario", "isup_rene"]], ["rene |reni |renale|renali|bosniak", ["aiom_rene", "eau_rcc", "bosniak2019", "acr_rene_incidentale", "who_urinario", "isup_rene"]], ["surren", ["ese_surrene", "acr_surrene"]], ["prostat|pi-rads", ["aiom_prostata", "eau_prostata", "pirads21", "precision", "isup2014"]], ["vescic", ["aiom_vescica", "eau_mibc", "virads"]], ["cervice", ["aiom_cervice", "esgo_cervice", "figo2018", "esur_cervice"]], ["endometriosi|endometriom", ["esur_endometriosi", "eshre_endometriosi", "orads_mri"]], ["endometri", ["aiom_endometrio", "esgo_endometrio", "figo2023", "esur_endometrio"]], ["ovai|annessial|o-rads", ["aiom_ovaio", "esgo_ovaio", "esur_ovaio", "orads_mri"]], ["circonferenza cranica|biometria fetale|fetal|gravidanz", ["sieog", "isuog_biometria", "hadlock", "intergrowth", "hc18"]], ["epatocarcinoma|li-rads|carcinoma epatocellulare", ["aiom_hcc", "easl_hcc", "lirads", "lirads2018"]], ["ceus|ecografia con mezzo di contrasto", ["aiom_hcc", "efsumb_ceus", "lirads", "easl_hcc"]], ["colangiocarcinoma", ["efsumb_ceus", "lirads", "esmo_biliare"]], ["metastasi epatich", ["aiom_colon", "esmo_crc_met", "recist"]], ["emangioma epatic|cisti epatic|adenoma epatic|iperplasia nodulare focale", ["easl_benigni", "acr_ac"]], ["ascesso epatic", ["efsumb_ceus", "wses_iai"]], ["(adeno)?carcinoma del retto|tumore del retto|mesoretto|\\bretto.{0,40}\\b(rm|risonanza)\\b", ["esgar_retto", "esmo_retto", "aiom_colon"]], ["cisti\\w*.{0,60}pancrea|pancrea\\w*.{0,60}cisti|ipmn|neoplasi\\w* cistic", ["fukuoka2017", "eu_cisti_pancreas", "acr_cisti_pancreas"]], ["carotid", ["sru_carotidi", "esvs_carotidi"]], ["ecocardiogra|ventricolo sinistro dilatato|disfunzione sistolica|frazione di eiezione ridott", ["ase_camere", "esc_sc2021"]], ["pancreatite|pancreas aumentato|peripancreatic", ["aisp_pancreatite", "atlanta", "iap_apa"]], ["pancrea", ["aiom_pancreas", "esmo_pancreas", "pdac_template"]], ["giunzione esofago-gastrica|esofag", ["aiom_esofago", "esmo_esofago"]], ["stomaco|gastric", ["aiom_stomaco", "esmo_stomaco", "who_digestivo"]], ["colon|\\bretto|colorettal", ["aiom_colon", "esmo_colon"]], ["colecist|calcoli biliari|colelitiasi", ["easl_calcoli", "tokyo2018"]], ["appendic|linfoadenite mesenteric", ["wses_appendicite", "acr_ac"]], ["^IA e referto ·", ["esr_ia", "esr_strutturato"]], ["^Informatica · strati", ["acr_siim"]], ["^Informatica · volto", ["esr_gdpr", "dicom_ps315"]], ["^Ricerca ·", ["fair"]], ["^Sostenibilità ·", ["rockall_sost"]], ["occlusione intestinale|subocclusione|ileo|anse del tenue", ["bologna_occlusione", "acr_ac"]], ["perforazione|pneumoperitoneo", ["wses_iai", "acr_ac"]], ["milza|splenic|trauma addominal", ["aast2018", "wses_milza"]], ["glioblastoma|glioma|astrocitoma|oligodendroglioma|dnet", ["aiom_gliomi", "who_cns5", "eano_gliomi", "rano2", "btip", "remind"]], ["intra-assiale|lesione cerebrale|massa cerebrale", ["who_cns5", "eano_gliomi", "eano_metastasi", "btip"]], ["metastas.*(encefal|cerebr|frontal|parietal|temporal|occipital)", ["aiom_gliomi", "eano_metastasi", "rano2", "btip", "remind"]], ["schwannoma", ["eano_schwannoma", "who_cns5"]], ["ictus|infarto ischemico|ischemia cerebrale|cerebrale media|aspects", ["isospread", "aha_ictus", "eso_trombolisi", "aspects"]], ["emorragia subaracnoidea", ["aha_esa", "ottawa_esa"]], ["ematoma (subdurale|epidurale|extradurale)|trauma cranico", ["btf_tbi", "canadian_head"]], ["ematoma intraparenchimale|emorragia cerebrale|emorragia intraparenchimale", ["aha_ich", "abc2", "isospread"]], ["linfoma|deauville", ["aiom_linfomi", "lugano", "barrington", "eanm_fdg"]], ["melanoma", ["aiom_melanoma", "esmo_melanoma", "eanm_fdg"]], ["mieloma", ["imwg_criteri", "imwg_imaging", "myrads", "esmo_osso"]], ["metastas.*(oss|vertebr|rachide|litich|blastic)", ["esmo_osso", "sins", "recist"]], ["sarcoma|liposarcoma|tessuti molli", ["aiom_sarcomi", "esmo_sarcomi", "essr_tessuti"]], ["tiroide|tiroidea|ti-rads", ["it_tiroide", "ata2015", "eutirads", "acr_tirads"]], ["linfonod.*cervical|cervical.*linfonod", ["ahuja_linfonodi", "acr_ac"]], ["eta ossea|età ossea", ["aifa_nota39", "grs_bassa_statura", "greulich", "rsna_eta_ossea"]], ["salter|polso pediatric|frattura a toro|buckle", ["ao_ota", "nice_fratture", "grazped"]], ["femore prossimale|collo femorale|frattura di femore", ["snlg_femore", "nice_femore", "ao_ota"]], ["frattur", ["ao_ota", "nice_fratture", "fracatlas"]], ["disco |dischi|discal|ernia|pfirrmann|modic|listesi|lombare", ["disco_nomenclatura", "pfirrmann", "modic", "nice_lombalgia", "acr_ac", "spider"]], ["craniotom|cavità chirurgica|residuo o recidiva", ["rano2", "eano_gliomi", "btip"]], ["noduli epatici|lesioni epatiche", ["efsumb_ceus", "esmo_crc_met", "acr_ac"]], ["pet-tc|fdg|psma", ["eanm_fdg"]]];
 export const DISTRETTI = {"Torace": ["glossario", "acr_ac", "nih_cxr"], "Mammella": ["aiom_mammella", "gisma", "ecibc", "birads", "perry2008"], "Encefalo": ["who_cns5", "aha_ictus", "acr_ac"], "Rene": ["aiom_rene", "eau_rcc", "bosniak2019", "acr_rene_incidentale", "who_urinario", "isup_rene"], "Prostata": ["aiom_prostata", "eau_prostata", "pirads21", "precision", "isup2014"], "Fegato": ["aiom_hcc", "easl_hcc", "lirads", "lirads2018"], "Pancreas": ["aiom_pancreas", "esmo_pancreas"], "Cuore": ["scmr_protocolli", "scmr_postproc", "esc_ccs2024"], "Rachide": ["disco_nomenclatura", "pfirrmann", "modic", "nice_lombalgia", "acr_ac", "spider"], "Muscolo-scheletrico": ["ao_ota", "acr_ac"], "Ostetricia": ["sieog", "isuog_biometria", "hadlock", "intergrowth", "hc18"], "Pelvi": ["acr_ac", "esur_endometrio"], "Collo": ["acr_ac", "ata2015"], "Surrene": ["ese_surrene", "acr_surrene"], "Vescica": ["aiom_vescica", "eau_mibc"], "Stomaco": ["aiom_stomaco", "esmo_stomaco", "who_digestivo"], "Esofago": ["aiom_esofago", "esmo_esofago"]};
 export const PREDEFINITI = ["sirm_atto", "acr_ac", "esr_referto"];

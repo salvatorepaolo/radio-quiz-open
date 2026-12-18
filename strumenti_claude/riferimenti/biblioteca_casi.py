@@ -54,6 +54,16 @@ L={
 # ---------------------------------------------------------------- cuore e vasi
 'esc_aorta2024':('i',"Mazzolai L, et al. 2024 ESC guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J 2024;45:3538-3700.",'10.1093/eurheartj/ehae179',''),
 'acc_aha_aorta':('i',"Isselbacher EM, et al. 2022 ACC/AHA guideline for the diagnosis and management of aortic disease. Circulation 2022;146:e334-e482.",'10.1161/CIR.0000000000001106',''),
+# 18/12: voci per le regole del retto in RM, delle cisti pancreatiche, delle carotidi e dell'ecocardiogramma (casi 251, 254, 255, 256)
+'esgar_retto':('i',"Beets-Tan RGH, et al. Magnetic resonance imaging for clinical management of rectal cancer: updated recommendations from the 2016 ESGAR consensus meeting. Eur Radiol 2018;28(4):1465-1475.",'10.1007/s00330-017-5026-2',''),
+'esmo_retto':('i',"Glynne-Jones R, et al. Rectal cancer: ESMO Clinical Practice Guidelines for diagnosis, treatment and follow-up. Ann Oncol 2017;28(suppl 4):iv22-iv40.",'10.1093/annonc/mdx224',''),
+'fukuoka2017':('i',"Tanaka M, et al. Revisions of international consensus Fukuoka guidelines for the management of IPMN of the pancreas. Pancreatology 2017;17(5):738-753.",'10.1016/j.pan.2017.07.007',''),
+'eu_cisti_pancreas':('i',"European Study Group on Cystic Tumours of the Pancreas. European evidence-based guidelines on pancreatic cystic neoplasms. Gut 2018;67(5):789-804.",'10.1136/gutjnl-2018-316027',''),
+'acr_cisti_pancreas':('i',"Megibow AJ, et al. Management of incidental pancreatic cysts: a white paper of the ACR Incidental Findings Committee. J Am Coll Radiol 2017;14(7):911-923.",'10.1016/j.jacr.2017.03.010',''),
+'sru_carotidi':('i',"Grant EG, et al. Carotid artery stenosis: gray-scale and Doppler US diagnosis. Society of Radiologists in Ultrasound Consensus Conference. Radiology 2003;229(2):340-346.",'10.1148/radiol.2292030516',''),
+'esvs_carotidi':('i',"Naylor R, et al. European Society for Vascular Surgery (ESVS) 2023 clinical practice guidelines on the management of atherosclerotic carotid and vertebral artery disease. Eur J Vasc Endovasc Surg 2023;65(1):7-111.",'10.1016/j.ejvs.2022.04.011',''),
+'ase_camere':('i',"Lang RM, et al. Recommendations for cardiac chamber quantification by echocardiography in adults: an update from the ASE and the EACVI. J Am Soc Echocardiogr 2015;28(1):1-39.e14.",'10.1016/j.echo.2014.10.003',''),
+'esc_sc2021':('i',"McDonagh TA, et al. 2021 ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure. Eur Heart J 2021;42(36):3599-3726.",'10.1093/eurheartj/ehab368',''),
 'esvs_aaa':('i',"Wanhainen A, et al. European Society for Vascular Surgery (ESVS) 2024 clinical practice guidelines on the management of abdominal aorto-iliac artery aneurysms. Eur J Vasc Endovasc Surg 2024;67:192-331.",'10.1016/j.ejvs.2023.11.002',''),
 'svs_dissezione':('i',"Lombardi JV, et al. Society for Vascular Surgery (SVS) and Society of Thoracic Surgeons (STS) reporting standards for type B aortic dissections. J Vasc Surg 2020;71:723-747.",'10.1016/j.jvs.2019.11.013',''),
 'esc_sca2023':('i',"Byrne RA, et al. 2023 ESC guidelines for the management of acute coronary syndromes. Eur Heart J 2023;44:3720-3826.",'10.1093/eurheartj/ehad191',''),

@@ -149,6 +149,10 @@ REGOLE=[
  (r'metastasi epatich',['META_FEGATO']),
  (r'emangioma epatic|cisti epatic|adenoma epatic|iperplasia nodulare focale',['easl_benigni','acr_ac']),
  (r'ascesso epatic',['efsumb_ceus','wses_iai']),
+ (r'(adeno)?carcinoma del retto|tumore del retto|mesoretto|\bretto.{0,40}\b(rm|risonanza)\b',['esgar_retto','esmo_retto','aiom_colon']),   # 18/12
+ (r'cisti\w*.{0,60}pancrea|pancrea\w*.{0,60}cisti|ipmn|neoplasi\w* cistic',['fukuoka2017','eu_cisti_pancreas','acr_cisti_pancreas']),   # 18/12
+ (r'carotid',['sru_carotidi','esvs_carotidi']),   # 18/12
+ (r'ecocardiogra|ventricolo sinistro dilatato|disfunzione sistolica|frazione di eiezione ridott',['ase_camere','esc_sc2021']),   # 18/12
  (r'pancreatite|pancreas aumentato|peripancreatic',['aisp_pancreatite','atlanta','iap_apa']),
  (r'pancrea',['aiom_pancreas','esmo_pancreas','pdac_template']),
  (r'giunzione esofago-gastrica|esofag',['aiom_esofago','esmo_esofago']),

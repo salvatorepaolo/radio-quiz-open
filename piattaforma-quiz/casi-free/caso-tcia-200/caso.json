@@ -192,6 +192,57 @@
    ],
    "spiegazione": "Il rischio di rottura dell'aneurisma cresce con il diametro. Nell'uomo si interviene di solito a 5,5 cm, prima se cresce rapidamente o dà sintomi. Dolore addominale o lombare con ipotensione in un paziente con aneurisma è una rottura fino a prova contraria.",
    "regola": "Aneurisma aortico: conta il diametro massimo."
+  },
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Aorta addominale dilatata sotto le arterie renali, circa 5 cm",
+     "corretta": true,
+     "nota": "Normale: circa 2 cm.",
+     "sezione": 0
+    },
+    {
+     "testo": "Sangue fuori dall'aorta nel retroperitoneo",
+     "corretta": false,
+     "nota": "Non ci sono segni di rottura.",
+     "sezione": 0
+    },
+    {
+     "testo": "Flap intimale con due lumi",
+     "corretta": false,
+     "nota": "Sarebbe una dissezione.",
+     "sezione": 0
+    },
+    {
+     "testo": "Aneurisma dell'aorta addominale non rotto: visita del chirurgo vascolare",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Aneurisma rotto: sala operatoria subito",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Aorta normale",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Si parla di aneurisma quando l'aorta addominale supera i 3 cm. Il rischio di rottura cresce con il diametro: intorno ai 5,5 cm nell'uomo (5 cm nella donna) o se cresce in fretta si valuta la riparazione. Fattori di rischio: età, sesso maschile, fumo, ipertensione. Dolore improvviso, ipotensione e massa pulsante fanno pensare alla rottura, che è un'emergenza.",
+   "regola": "Aorta addominale > 3 cm = aneurisma; la soglia per l'intervento dipende dal diametro."
   }
  },
  "riferimenti": [

@@ -273,6 +273,57 @@
    ],
    "spiegazione": "Nel sospetto di sindrome aortica acuta il protocollo comprende spesso una basale (ematoma intramurale) e un'angio-TC arteriosa dai vasi del collo alle femorali, con bolus tracking. La sincronizzazione ECG elimina gli artefatti da pulsazione della radice aortica. I diametri si misurano perpendicolari all'asse del vaso.",
    "regola": "Aorta: dai sovraortici alle femorali, in fase arteriosa."
+  },
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Sottile membrana (flap) dentro l'aorta discendente che la divide in due canali",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Aorta ascendente senza flap",
+     "corretta": true,
+     "nota": "Per questo è di tipo B.",
+     "sezione": 0
+    },
+    {
+     "testo": "Difetti di riempimento nelle arterie polmonari",
+     "corretta": false,
+     "nota": "Sarebbe un'embolia polmonare.",
+     "sezione": 0
+    },
+    {
+     "testo": "Dissezione aortica di tipo B",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Dissezione aortica di tipo A: cardiochirurgia subito",
+     "corretta": false,
+     "nota": "L'ascendente non è coinvolta.",
+     "sezione": 1
+    },
+    {
+     "testo": "Aneurisma senza dissezione",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Nella dissezione si rompe lo strato interno dell'aorta e il sangue scava un secondo canale nella parete (falso lume), separato dal lume vero da un flap. Dolore toracico e dorsale violento, «lacerante», è il sintomo tipico. La classificazione di Stanford decide la terapia: tipo A (coinvolge l'aorta ascendente) va operato d'urgenza; tipo B (solo discendente) si cura spesso con farmaci o con un'endoprotesi.",
+   "regola": "Guarda sempre l'aorta ascendente: decide tra tipo A e tipo B."
   }
  },
  "riferimenti": [

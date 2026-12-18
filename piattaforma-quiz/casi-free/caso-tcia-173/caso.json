@@ -141,5 +141,56 @@
    "testo": "Abedeen I, et al. FracAtlas: a dataset for fracture classification, localization and segmentation of musculoskeletal radiographs. Sci Data 2023;10:521.",
    "doi": "10.1038/s41597-023-02432-4"
   }
- ]
+ ],
+ "livelli": {
+  "studente": {
+   "domanda": "Guarda le immagini, riconosci i segni e scegli la diagnosi.",
+   "sezioni": [
+    {
+     "nome": "Che cosa vedi",
+     "domanda": "Quali reperti sono presenti? (anche più di uno)"
+    },
+    {
+     "nome": "Di che cosa si tratta",
+     "domanda": "Qual è la diagnosi più probabile?",
+     "singola": true
+    }
+   ],
+   "opzioni": [
+    {
+     "testo": "Linea di frattura obliqua a metà della tibia",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Monconi ben allineati in questa proiezione",
+     "corretta": true,
+     "sezione": 0
+    },
+    {
+     "testo": "Cartilagini di accrescimento rotte",
+     "corretta": false,
+     "nota": "Sono aperte e normali: il paziente è un bambino.",
+     "sezione": 0
+    },
+    {
+     "testo": "Frattura della diafisi tibiale: serve anche la proiezione laterale",
+     "corretta": true,
+     "sezione": 1
+    },
+    {
+     "testo": "Gamba normale",
+     "corretta": false,
+     "sezione": 1
+    },
+    {
+     "testo": "Tumore osseo",
+     "corretta": false,
+     "sezione": 1
+    }
+   ],
+   "spiegazione": "Una sola proiezione non basta: una frattura può sembrare composta in AP ed essere spostata nella laterale. La radiografia di un osso lungo deve comprendere le due articolazioni vicine (qui ginocchio e caviglia). Dopo la frattura di gamba si controllano dolore, sensibilità e polsi per non perdere una sindrome compartimentale.",
+   "regola": "Osso lungo: due proiezioni e le due articolazioni."
+  }
+ }
 }

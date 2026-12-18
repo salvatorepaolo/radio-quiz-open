@@ -7201,7 +7201,8 @@ function azzeraComunicazione() {
 function aggiornaBloccoCom() {
   const b = $('#q-com-blocco'); if (!b) return;
   const tot = QZ.gruppi?.length || 1, fatto = $('#btn-conferma').dataset.stato === 'fatto';
-  b.hidden = QZ.modo === 'reperto' || (!!QZ.rapida && !QZ.soloReferto) || (!fatto && !(QZ.soloReferto || (QZ.passo || 0) >= tot - 1));
+  // 18/12/2026: la comunicazione dell'esito fa parte della risposta e si valuta: si vede anche nella modalità rapida e nei primi casi
+  b.hidden = QZ.modo === 'reperto' || (!fatto && !(QZ.soloReferto || QZ.rapida || (QZ.passo || 0) >= tot - 1));
   b.querySelectorAll('input,select,textarea,button').forEach((x) => { x.disabled = fatto; });
 }
 function registraCom() {
@@ -7413,7 +7414,7 @@ $('#btn-conferma').addEventListener('click', async () => {
   // procede come «nessuna comunicazione indicata». Così non si allunga il caso quando non c'è niente da comunicare
   // e il blocco non rivela quali casi la richiedono.
   // 6/12/2026: nei casi dello screening di primo livello l'esito si comunica con la lettera o il richiamo: niente blocco
-  if (!T.comunicazione?.livello && !T.comAvvisato && !V.caso?.screening && !rap && !rep) {
+  if (!T.comunicazione?.livello && !T.comAvvisato && !V.caso?.screening && !rep) {
     T.comAvvisato = true;
     const bl = $('#q-com-blocco'); bl.hidden = false; bl.classList.add('manca'); bl.scrollIntoView({ block: 'center', behavior: 'smooth' });
     $('#q-esito').hidden = true; $('#com-stato').textContent = 'Va comunicato a qualcuno oltre al referto? Scegli qui; se basta il referto, premi di nuovo «Conferma».'; return;
