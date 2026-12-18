@@ -19,6 +19,7 @@ for (const [nome, vp, mob] of [['pc', { width: 1440, height: 900 }, false], ['te
   await p.goto(`${B}/`); await p.waitForSelector('#vista-benvenuto:not([hidden]) .bv'); await p.waitForTimeout(800);
   esito(true, `${nome} ospite: prima visita → ${await p.evaluate(() => location.hash)}`);
   await p.screenshot({ path: `${OUT}/bv-${nome}-ospite.png` });
+  { const ar = await p.$$eval('#bv-aree .bv-scheda', (l) => l.map((x) => x.getAttribute('href'))); esito(ar.includes('#/screening') && ar.includes('#/vetrini') && ar.includes('#/errore'), `${nome} ospite: altre sezioni ${ar.join(' ')}`); }
   await p.click('[data-cat="studente"]'); await p.waitForTimeout(800);
   const primi = await p.$$eval('#bv-primi .bv-scheda', (l) => l.map((x) => x.getAttribute('href')));
   esito(primi.length >= 3, `${nome} ospite studente: primi casi ${primi.join(' ')}`);
@@ -44,6 +45,7 @@ for (const [nome, vp, mob] of [['pc', { width: 1440, height: 900 }, false], ['te
   await p.goto(`${B}/#/conferma/${codice}`); await p.waitForSelector('#vista-benvenuto:not([hidden]) .bv', { timeout: 40000 }); await p.waitForTimeout(1500);
   const sez = await p.$$eval('.bv-sez h2', (l) => l.map((x) => x.textContent.trim().slice(0, 30)));
   esito(sez.length >= 4, `${nome} nuovo iscritto → benvenuto: ${sez.join(' | ')}`);
+  { const ar = await p.$$eval('#bv-aree .bv-scheda', (l) => l.map((x) => x.getAttribute('href'))); esito(ar.includes('#/screening') && ar.includes('#/errore'), `${nome} iscritto: altre sezioni ${ar.join(' ')}`); }
   await p.screenshot({ path: `${OUT}/bv-${nome}-iscritto.png` }); await p.screenshot({ path: `${OUT}/bv-${nome}-iscritto-tutta.png`, fullPage: true });
   await p.click('#bv-primi .bv-scheda >> nth=0'); await p.waitForSelector('#vista-caso:not([hidden])'); await p.waitForTimeout(4000);
   esito(await p.evaluate(() => document.body.classList.contains('caso-semplice')), `${nome} iscritto: primo caso semplificato`);

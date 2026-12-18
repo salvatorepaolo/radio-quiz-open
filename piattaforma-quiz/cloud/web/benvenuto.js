@@ -82,6 +82,13 @@ export async function apri() {
     scheda({ ic: '🏁', tit: 'Sfida un collega', testo: 'gli stessi casi, un link da mandare: vince chi sbaglia meno', href: '#/sfide', chiuso: ospite }),
     scheda({ ic: '🏆', tit: 'Classifiche', testo: 'università e paesi: i tuoi casi fanno salire la tua sede', href: '#/classifiche' }),
   ].join(''));
+  // 18/12: le altre sezioni del menu in alto (screening, vetrini, «Cerca l'errore», casi SIRM)
+  const aree = [];
+  if (ospite || A.haScreening()) aree.push(scheda({ ic: '🩷', tit: 'Screening mammografico', testo: 'primo livello: positivo, negativo o incerto, poi sensibilità, specificità e richiami; anche in doppia lettura con un collega', href: '#/screening', chiuso: ospite }));
+  if (ospite || A.haVetrini()) aree.push(scheda({ ic: '🔬', tit: 'Vetrini digitali', testo: 'casi di anatomia patologica da esplorare allo zoom', href: '#/vetrini', chiuso: ospite }));
+  aree.push(scheda({ ic: '🔍', tit: "Cerca l'errore", testo: 'un referto con un reperto sbagliato o mancante: trovalo e correggilo', href: '#/errore', chiuso: ospite }));
+  if (!ospite && A.sirm()) aree.push(scheda({ ic: '🏛️', tit: 'Casi SIRM', testo: 'i casi sui referti strutturati preparati per la SIRM', href: '#/casi-sirm' }));
+  h += sezione('aree', '🗂 Altre sezioni', '', aree.join(''));
   h += `<section class="bv-sez" id="bv-congressi"><h2>🎤 Congressi e lezioni</h2><p class="muted small">Il relatore proietta un caso e ti dà un codice: rispondi dal telefono, senza account.</p>
     <form class="bv-codice" data-congresso><input name="c" inputmode="text" autocomplete="off" maxlength="12" placeholder="Codice del congresso" aria-label="Codice del congresso"><button type="submit" class="primary">Entra</button></form>
     ${A.DOCENTE ? '<p class="small"><a href="#/congressi">Sei il relatore? Prepara un congresso →</a></p>' : ''}</section>`;

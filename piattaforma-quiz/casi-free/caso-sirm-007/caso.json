@@ -53,7 +53,7 @@
    "corretta": true,
    "tipo": "secondario",
    "sezione": 1,
-   "nota": "Il radiologo resta responsabile della diagnosi anche quando usa l'IA (documento SIRM 2020). Un errore del software va documentato e segnalato: serve a correggere il prodotto e a proteggere le prossime pazienti. Per i dispositivi medici la segnalazione degli incidenti al fabbricante e alle autorità è prevista dal regolamento europeo."
+   "nota": "Il radiologo resta responsabile della diagnosi anche quando usa l'IA (documento SIRM 2020). Un errore del software va documentato e segnalato: serve a correggere il prodotto e a proteggere le prossime pazienti. Con il regolamento europeo sui dispositivi medici (UE 2017/745) gli incidenti gravi si segnalano al fabbricante e al Ministero della Salute; anche un errore che non ha causato danni va riferito al fabbricante, che deve sorvegliare il prodotto dopo la vendita."
   },
   {
    "testo": "Firmo come BI-RADS 2: il software è certificato CE, quindi se sbaglia la responsabilità è del produttore",

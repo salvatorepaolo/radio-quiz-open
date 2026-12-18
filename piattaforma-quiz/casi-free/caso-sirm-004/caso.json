@@ -103,11 +103,11 @@
    "nota": "La RM pelvica con protocollo dedicato serve per il retto, non per il colon destro: qui la stadiazione locale si fa con la TC."
   },
   {
-   "testo": "Un linfonodo regionale si considera metastatico solo se l'asse corto supera i 3 cm",
+   "testo": "Un linfonodo regionale si considera metastatico solo se l'asse corto supera 1 cm",
    "corretta": false,
    "tipo": "distrattore",
    "sezione": 1,
-   "nota": "No: nel colon i linfonodi metastatici sono spesso piccoli; contano forma tondeggiante, margini irregolari, disomogeneità e gruppi di linfonodi vicino al tumore."
+   "nota": "No: nel colon molti linfonodi metastatici sono sotto il centimetro e molti linfonodi ingranditi sono reattivi. Il criterio della sola dimensione è poco accurato: contano forma tondeggiante, margini irregolari, disomogeneità e gruppi di linfonodi vicino al tumore."
   }
  ],
  "spiegazione": "Il referto strutturato SIRM della TC nella stadiazione del carcinoma del colon (consenso Delphi, 2022) raccoglie: tecnica (fase portale su addome e pelvi, torace incluso), sede e lunghezza del tumore, morfologia, estensione oltre la parete (grasso pericolico, peritoneo viscerale, organi vicini), invasione venosa extramurale se visibile, linfonodi regionali (sede e caratteristiche sospette), metastasi epatiche, polmonari, peritoneali e in altre sedi, complicanze (occlusione, perforazione), e la conclusione con lo stadio clinico ipotizzato.\nQui la massa è nel cieco e nel colon ascendente, lunga circa 7 cm, con lume ristretto e una componente vegetante. Non si vedono metastasi epatiche, polmonari o peritoneali. Il passo successivo è la discussione multidisciplinare per l'emicolectomia destra; lo stadio definitivo lo darà l'esame istologico.\nNella TC del colon la distinzione tra T2 e T3 è difficile: il referto deve dire con chiarezza ciò che si vede oltre la parete e ciò che cambierebbe la strategia (T4, linfonodi voluminosi, metastasi).",

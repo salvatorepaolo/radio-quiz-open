@@ -60,6 +60,15 @@ function mappaPerSovrapposta() {
   mappaFus = k; LUT_FUS = lutDa(MAPPE_PET[k].punti); A.$('#fusione-mappa').value = k;
   A.$('#fusione-mappa').title = pet ? 'Mappa colore della PET' : 'Colore della serie sovrapposta';
 }
+let PRE_FUS = 0;
+function preparaVicine(frames, i0, suv) {
+  const coda = [];
+  for (let d = 1; d <= 8; d++) for (const j of [i0 + d, i0 - d]) { const g = frames[j]; if (g && !A.FUS.cache.has(g.url) && !g._pre) coda.push(g); }
+  const prossima = () => { const g = coda.shift(); if (!g || PRE_FUS > 2) return; g._pre = true; PRE_FUS++;
+    A.caricaRaw(g).then((b) => { if (!A.FUS.cache.has(g.url)) A.FUS.cache.set(g.url, A.suvizza(A.decodificaDicom(b), suv)); }).catch(() => {})
+      .finally(() => { g._pre = false; PRE_FUS--; prossima(); }); };
+  prossima(); prossima();
+}
 async function aggiornaFusione(k) {
   const p = A.P(k);
   if (!A.FUS.attiva || !p.img?.ipp || p.img.modalita === 'PT' || p.img.modalita === 'NM' || p.sIdx === A.FUS.sIdx || (A.FUS.base != null && p.sIdx !== A.FUS.base)) { p.fus = null; return; }
@@ -72,8 +81,11 @@ async function aggiornaFusione(k) {
   let pet = A.FUS.cache.get(f.url);
   if (!pet) {
     pet = A.suvizza(A.decodificaDicom(await A.caricaRaw(f)), s.suv); A.FUS.cache.set(f.url, pet);
-    if (A.FUS.cache.size > 80) A.FUS.cache.delete(A.FUS.cache.keys().next().value);
+    if (A.FUS.cache.size > 160) A.FUS.cache.delete(A.FUS.cache.keys().next().value);
   }
+  // 18/12/2026: la fusione era lenta scorrendo (ogni fetta PET si scaricava e decodificava solo quando serviva):
+  // si preparano in anticipo le fette vicine, due alla volta, senza aspettarle
+  preparaVicine(frames, t.i, s.suv);
   if (A.FUS.max == null && pet.suv) A.FUS.max = 6;   // con i SUV: scala 0–6 come nelle consolle PET
   if (A.FUS.max == null) {                   // scala: 99,5° percentile della prima fetta con attività
     const v = Array.from(pet.pix, (x) => x * pet.slope + pet.inter).sort((x, y) => x - y);

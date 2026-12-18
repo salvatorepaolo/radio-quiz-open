@@ -1076,6 +1076,25 @@ async function selezionaSerie(si, k = V.attivo, { idx } = {}) {
     if (guida !== undefined) await sincronizzaDa(guida);
   }
   aggiornaTabellaMisure();
+  if (!selezionaSerie.fondi) fusioneApprofondimento(si, k).catch(() => {});
+}
+// 18/12/2026: la PET di uno studio di approfondimento (PET-TC del caso SIRM sul linfoma) si apre come PET-TC: la TC sotto,
+// la PET a colori sopra, nello stesso riquadro (richiesta dell'utente: «devo avere le immagini TC e quelle PET»)
+async function fusioneApprofondimento(si, k) {
+  const s = V.serie[si]; if (!s || FUS.attiva || k !== V.attivo || CLIENT) return;
+  if (!(s.suv || /\bPET\b/i.test(s.descrizione || ''))) return;
+  if (!infoStudio(studioDi(s).id)?.approfondimento && !(V.caso?.serie_dopo || []).includes(s._i)) return;
+  const ct = V.serie.findIndex((x, i) => i !== si && !x.suv && !/\bPET\b/i.test(x.descrizione || '') && !QZ.chiuse?.has(x._i));
+  if (ct < 0) return;
+  const pos = P(k).img?.ipp ? aComune(P(k).img, { x: P(k).img.cols / 2, y: P(k).img.rows / 2 }) : null;
+  selezionaSerie.fondi = true;
+  try { await selezionaSerie(ct, k); } finally { selezionaSerie.fondi = false; }
+  if (pos) { const t = await fettaVicina(P(k).frames, pos, iopComune(P(k).img)).catch(() => null); if (t) await mostraDi(k, t.i); }
+  await caricaExtra(); if (!FUS.tipi) await aggiornaFusioneUI();
+  const sel = $('#fusione-serie'); if (!sel || ![...sel.options].some((o) => Number(o.value) === si)) return;
+  sel.value = String(si); FUS.sceltaUtente = true;
+  if (!FUS.attiva) $('#btn-fusione').click();
+  avvisoBreve('PET-TC: la TC sotto e la PET a colori sopra (pulsante fusione per toglierla)');
 }
 // studi della stessa paziente: «Studio N · mese anno · nome». Il più recente è l'esame attuale,
 // gli altri sono i pregressi; nell'elenco ogni studio ha la sua linguetta con la data
@@ -5813,6 +5832,8 @@ function aggiornaChiuse() {
   // 7/12/2026: studi «a tappe» (studi_info): le loro serie e la loro linguetta si aprono solo dopo la risposta
   const tappeStudi = new Set((V.caso?.studi_info || []).filter((x) => x.tappa).map((x) => x.id));
   if (!fatto && tappeStudi.size) for (const s of V.serie) if (tappeStudi.has(studioDi(s).id)) QZ.chiuse.add(s._i);
+  // 18/12/2026: serie che si aprono dopo la risposta nello stesso studio (es. la PET della PET-TC): «serie_dopo» del caso, indici delle serie
+  if (!fatto) for (const i of V.caso?.serie_dopo || []) QZ.chiuse.add(i);
   qsAll('#tab-studi button[data-n]').forEach((b) => { b.hidden = !fatto && tappeStudi.has(b.dataset.n); });
   qsAll('#lista-serie .s').forEach((b) => {
     const chiusa = QZ.chiuse.has(V.serie[+b.dataset.i]?._i), t = tappa[V.serie[+b.dataset.i]?._i];
@@ -10150,7 +10171,8 @@ const PONTE_BV = { get $() { return $; }, get esc() { return esc; }, get NonAuto
   prepara: () => caricaElencoDati(), elencoProva: () => elencoProva(), provaFatti: () => provaFatti(), mioProfilo: () => mioProfilo(), percorsoDiPartenza: (p) => percorsoDiPartenza(p),
   percorsoPerProfilo: (p, prof) => profiliDi(p).includes(prof) || (['clinico', 'studente'].includes(prof) && profiliDi(p).includes('medico')), profiliDi: (p) => profiliDi(p),
   statoPercorso: (p) => statoPercorso(p), avviaPercorso: (id) => avviaPercorso(id), casoFacileId: () => casoFacileId(), sceltaEmailCasi: (b, m) => sceltaEmailCasi(b, m),
-  titoloBreve: (c) => c?.titolo || '', numeroCasi: () => ELENCO.length, mostraAccesso: () => mostraAccesso() };
+  titoloBreve: (c) => c?.titolo || '', numeroCasi: () => ELENCO.length, mostraAccesso: () => mostraAccesso(),
+  haScreening: () => ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE)), haVetrini: () => ELENCO.some(eVetrini), sirm: () => !!(ADMIN || UTENTE?.sirm) };   // 18/12: anche screening, vetrini, «Cerca l'errore» e casi SIRM nel benvenuto
 let caricaBenvenuto_P = null;
 const caricaBenvenuto = () => (caricaBenvenuto_P ||= import('./benvenuto.js').then((m) => { m.collega(PONTE_BV); return m; }).catch((e) => { caricaBenvenuto_P = null; throw e; }));
 const PONTE_BD = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },

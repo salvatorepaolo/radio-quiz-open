@@ -2,12 +2,12 @@
  "id": "caso-sirm-008",
  "visibile": true,
  "sirm": true,
- "aggiornato": "2026-12-18 11:19",
+ "aggiornato": "2026-12-18 11:52",
  "titolo": "TC per la stadiazione di un linfoma in una ragazza di 19 anni",
  "distretto": "Torace",
  "modalita": "TC",
  "difficolta": "Intermedio",
- "titolo_interno": "SIRM · referto strutturato della stadiazione del linfoma: voluminosa massa del mediastino anteriore (bulky, circa 15 × 9 × 19 cm), senza malattia sotto il diaframma; stadio II bulky (FDG-PET-CT-Lesions PETCT_07574bfa00)",
+ "titolo_interno": "SIRM · referto strutturato della stadiazione del linfoma: voluminosa massa del mediastino anteriore (bulky, circa 15 × 9 × 19 cm), senza malattia sotto il diaframma; stadio limitato con massa bulky (FDG-PET-CT-Lesions PETCT_07574bfa00)",
  "quesito": "stadiazione di linfoma",
  "anamnesi": "Ragazza di 19 anni con tosse secca e senso di oppressione toracica da alcune settimane. Diagnosi istologica di linfoma su biopsia di una massa mediastinica (l'istotipo non è indicato nei dati della collezione). TC del collo, del torace e dell'addome con mezzo di contrasto (fase portale) per la stadiazione, prima della discussione con l'ematologo. La PET con FDG dello stesso esame si apre dopo la tua risposta.",
  "domanda": "Compila il referto strutturato SIRM della stadiazione del linfoma: sedi linfonodali e malattia bulky, milza e sedi extranodali, rapporti e complicanze, stadio.",
@@ -32,14 +32,8 @@
    "singola": true
   }
  ],
- "studi_info": [
-  {
-   "id": "2|",
-   "tappa": true,
-   "approfondimento": true,
-   "quando": "stesso esame",
-   "testo": "PET con FDG acquisita nello stesso esame, circa un'ora dopo l'iniezione: si apre dopo la risposta. Confronta la captazione della massa con quella del fegato e del pool ematico del mediastino (scala di Deauville): è il riferimento per stadiare i linfomi FDG-avidi e per valutare la risposta alla terapia."
-  }
+ "serie_dopo": [
+  1
  ],
  "opzioni": [
   {
@@ -106,11 +100,11 @@
    "nota": "Le masse mediastiniche voluminose possono comprimere la vena cava superiore e la trachea: è un'informazione clinica importante quanto la misura."
   },
   {
-   "testo": "Malattia limitata al mediastino, sopra il diaframma, con massa bulky: stadio II bulky secondo Lugano; completare la stadiazione con la PET-TC con FDG, che servirà anche per valutare la risposta (scala di Deauville)",
+   "testo": "Malattia limitata al mediastino, sopra il diaframma, con massa bulky: stadio limitato (I o II secondo Lugano, a seconda delle regioni linfonodali coinvolte), con la massa bulky come fattore sfavorevole; completare la stadiazione con la PET-TC con FDG, base anche per valutare la risposta (scala di Deauville)",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 3,
-   "nota": "Una sola regione linfonodale con estensione contigua, tutta sopra il diaframma: stadio I-II; la massa bulky va dichiarata perché nel linfoma di Hodgkin sposta la terapia verso la malattia «avanzata». Nei linfomi FDG-avidi la PET-TC è l'esame di riferimento per lo stadio e la base per la risposta (Lugano 2014)."
+   "nota": "Una regione linfonodale (stadio I) o più regioni dallo stesso lato del diaframma (stadio II): il referto deve elencare le stazioni (mediastino anteriore, paratracheali, ilari, sovraclaveari) perché decidono tra I e II. La massa bulky va dichiarata con il diametro maggiore: nel linfoma di Hodgkin è un fattore sfavorevole e, a seconda dei protocolli, porta a trattare la malattia limitata come sfavorevole o avanzata. Nei linfomi FDG-avidi la PET-TC è l'esame di riferimento per lo stadio e la base per la risposta (Lugano 2014)."
   },
   {
    "testo": "Stadio IV: la massa è così grande che la malattia è avanzata per definizione",
@@ -127,7 +121,7 @@
    "nota": "La diagnosi istologica di linfoma c'è già. Davanti a una massa del mediastino anteriore in una persona giovane il linfoma è tra le prime ipotesi; il timoma è più frequente sopra i 40 anni."
   }
  ],
- "spiegazione": "Il referto strutturato SIRM della stadiazione del linfoma chiede: dati clinici (istotipo, sintomi B), tecnica, sedi linfonodali sopra e sotto il diaframma, malattia bulky con il diametro maggiore, milza, sedi extranodali, dimensioni e aspetto delle lesioni, rapporti con le strutture vicine, lesioni bersaglio misurabili (fino a 6) e non misurabili, stadio secondo Lugano e complicanze (compressioni, trombosi, versamenti).\nQui c'è una voluminosa massa del mediastino anteriore, bulky, senza malattia sotto il diaframma e con milza normale: stadio II bulky. Nella pratica la stadiazione dei linfomi FDG-avidi si fa con la PET-TC, che diventa anche la base per misurare la risposta alla chemioterapia con la scala di Deauville; la TC con contrasto resta essenziale per misurare le lesioni e per i rapporti con vasi e vie aeree.\nDopo la risposta apri lo studio 2 (PET con FDG): la massa capta intensamente, molto più del fegato, e non ci sono altre sedi di malattia sotto il diaframma.",
+ "spiegazione": "Il referto strutturato SIRM della stadiazione del linfoma chiede: dati clinici (istotipo, sintomi B), tecnica, sedi linfonodali sopra e sotto il diaframma, malattia bulky con il diametro maggiore, milza, sedi extranodali, dimensioni e aspetto delle lesioni, rapporti con le strutture vicine, lesioni bersaglio misurabili (fino a 6) e non misurabili, stadio secondo Lugano e complicanze (compressioni, trombosi, versamenti).\nQui c'è una voluminosa massa del mediastino anteriore, bulky, senza malattia sotto il diaframma e con milza normale: stadio limitato (I-II) con massa bulky. Nella pratica la stadiazione dei linfomi FDG-avidi si fa con la PET-TC, che diventa anche la base per misurare la risposta alla chemioterapia con la scala di Deauville; la TC con contrasto resta essenziale per misurare le lesioni e per i rapporti con vasi e vie aeree.\nDopo la risposta si apre la PET con FDG dello stesso esame (toccandola compare fusa sulla TC): la massa capta intensamente (SUVmax circa 25, molto più del fegato) e non ci sono altre sedi di malattia sotto il diaframma.",
  "regola": "Nel linfoma il referto dice dove (sopra e/o sotto il diaframma), quanto (bulky con il diametro maggiore), che cosa comprime (vena cava, vie aeree) e conclude con lo stadio di Lugano; le dimensioni non fanno lo stadio.",
  "esito_clinico": {
   "tipo": "istologia",
@@ -158,7 +152,7 @@
  "riferimenti": [
   {
    "tipo": "n",
-   "testo": "SIRM – referto strutturato di consenso della stadiazione del linfoma: Granata V, et al. Structured reporting of lymphoma staging and restaging (panel SIRM). J Clin Med 2021;10(17):4007.",
+   "testo": "SIRM – referto strutturato di consenso: Granata V, Pradella S, Cozzi D, et al. Computed tomography structured reporting in the staging of lymphoma: a Delphi consensus proposal (panel SIRM). J Clin Med 2021;10(17):4007.",
    "doi": "10.3390/jcm10174007"
   },
   {
@@ -187,5 +181,5 @@
   "url": "https://www.cancerimagingarchive.net/collection/fdg-pet-ct-lesions/",
   "citazione": "Gatidis S, Kuestner T. A whole-body FDG-PET/CT dataset with manually annotated tumor lesions (FDG-PET-CT-Lesions) [Dataset]. The Cancer Imaging Archive, 2022. DOI 10.7937/gkr0-xv29. Gatidis S, et al. Sci Data 2022;9:601, DOI 10.1038/s41597-022-01718-3."
  },
- "nota_docente": "Caso creato da Claude il 18/12/2026 per la sezione SIRM (paziente mai usata in altre sezioni). Licenza delle immagini come indicata da IDC: CC BY 4.0. Della collezione si sanno solo sesso, età e diagnosi principale (linfoma): sintomi e biopsia sono un contesto didattico, l'istotipo non è noto. Misure dalla segmentazione PET della collezione. La PET (studio 2) è a tappe: si apre solo dopo la risposta."
+ "nota_docente": "Caso creato da Claude il 18/12/2026 per la sezione SIRM (paziente mai usata in altre sezioni). Licenza delle immagini come indicata da IDC: CC BY 4.0. Della collezione si sanno solo sesso, età e diagnosi principale (linfoma): sintomi e biopsia sono un contesto didattico, l'istotipo non è noto. Misure dalla segmentazione PET della collezione. La PET è nello stesso studio della TC e si apre solo dopo la risposta (serie_dopo), fusa sulla TC."
 }

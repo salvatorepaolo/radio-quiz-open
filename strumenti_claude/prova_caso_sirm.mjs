@@ -25,6 +25,10 @@ try {
   const d = await p.evaluate(() => ({ fatto: document.querySelector('#btn-conferma').dataset.stato, serie: [...document.querySelectorAll('#lista-serie .s')].map((x) => (x.disabled ? '🔒 ' : '') + (x.querySelector('.s-nome')?.textContent || '').slice(0, 50)), tab: [...document.querySelectorAll('#tab-studi button:not([hidden])')].map((x) => x.textContent.trim()) }));
   esito(d.fatto === 'fatto', `dopo la risposta ${JSON.stringify(d)}`);
   await p.evaluate(() => { const l = document.querySelectorAll('#lista-serie .s'); l[l.length - 1]?.click(); }); await p.waitForTimeout(5000);
+  const fu = await p.evaluate(() => ({ fus: window.__dbg?.FUS?.attiva ?? document.querySelector('#btn-fusione')?.classList.contains('on'), serie: window.__dbg?.V?.serie?.[window.__dbg?.P(0)?.sIdx]?.descrizione }));
+  esito(fu.fus, `PET dopo la risposta: fusione ${JSON.stringify(fu)}`);
+  for (let k = 0; k < 6; k++) { await p.mouse.move(500, 450); await p.mouse.wheel(0, 120); await p.waitForTimeout(250); }
+  await p.waitForTimeout(1500);
   await p.screenshot({ path: `${OUT}/${ID}-dopo.png` });
 } catch (e) { esito(false, 'errore ' + e.message.split('\n')[0]); }
 esito(!err.length, 'nessun errore JS ' + err.join(' | '));
