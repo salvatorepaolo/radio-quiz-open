@@ -138,6 +138,11 @@
  "riferimenti": [
   {
    "tipo": "n",
+   "testo": "SIRM – referto strutturato di consenso: Granata V, Grassi R, Miele V, et al. Structured reporting of lung cancer staging: a consensus proposal (panel SIRM). Diagnostics 2021;11:1569.",
+   "doi": "10.3390/diagnostics11091569"
+  },
+  {
+   "tipo": "n",
    "testo": "AIOM. Linee guida Neoplasie del polmone (Sistema Nazionale Linee Guida, ISS).",
    "url": "https://www.aiom.it/linee-guida-aiom/"
   },

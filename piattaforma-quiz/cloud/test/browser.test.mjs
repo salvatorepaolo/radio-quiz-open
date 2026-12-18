@@ -23,7 +23,9 @@ const pagina = async (opz = {}) => {
 const entra = async (p, codice) => {
   await p.goto(B + '#/'); await p.waitForSelector('[data-vai="codice"]', { timeout: 15000 });
   await p.click('[data-vai="codice"]'); await p.fill('#codice', codice); await p.press('#codice', 'Enter');
-  await p.waitForSelector('#vista-elenco:not([hidden])', { timeout: 15000 });
+  // 18/12: gli iscritti entrano nella pagina di benvenuto; i test partono dall'elenco dei casi
+  await p.waitForSelector('#vista-elenco:not([hidden]), #vista-benvenuto:not([hidden]) .bv', { timeout: 15000 });
+  if (await p.$('#vista-benvenuto:not([hidden])')) { await p.goto(B + '#/'); await p.waitForSelector('#vista-elenco:not([hidden])', { timeout: 15000 }); }
 };
 // il caso è caricato quando il riquadro 1 mostra un'immagine di quel caso (non quella del caso aperto prima)
 const caricato = (p, id) => p.waitForFunction((id) => { const d = window.__dbg, q = d?.P(0); return d?.V?.caso?.id === id && q?.img && (q.frames?.[0]?.url || '').includes(`/casi/${id}/`); }, id, { timeout: 30000 });
@@ -232,6 +234,73 @@ test('un caso dall\'inizio alla fine: immagine, risposta, esito', { skip: salta(
   await studente.waitForSelector('#q-esito:not([hidden])', { timeout: 15000 });
   assert.match(await studente.$eval('#q-esito', (e) => e.textContent), /\d+\s*%/);
   controllaErrori(`caso ${c.id}`);
+});
+
+test('pennello e gomma: segmentazione disegnata in 3D, gomma, interpolazione, isole, volume ricalcolato', { skip: salta() }, async () => {
+  const c = visibili.find((x) => x.modalita === 'TC' && fs.existsSync(path.join(CASI, x.id, 'serie.json'))
+    && JSON.parse(fs.readFileSync(path.join(CASI, x.id, 'serie.json'))).some((s) => s.files.length >= 30 && s.files.length <= 400));
+  if (!c) return;
+  const s = JSON.parse(fs.readFileSync(path.join(CASI, c.id, 'serie.json'))).findIndex((x) => x.files.length >= 30 && x.files.length <= 400);
+  await admin.goto(B + `#/caso/${c.id}`); await admin.waitForSelector('#vista-caso:not([hidden])'); await caricato(admin, c.id);
+  await admin.evaluate(async (i) => { const d = window.__dbg; await d.selezionaSerie(i, d.V.attivo, { idx: 12 }); d.V.volumi.length = 0; }, s);
+  await admin.waitForFunction(() => { const d = window.__dbg, p = d.P(d.V.attivo); return p.img && p.idx === 12 && p.frames[13]?.pos !== undefined; }, null, { timeout: 30000 }).catch(() => {});
+  await admin.evaluate(() => { document.querySelector('#menu-misure').open = true; document.querySelector('[data-tool="pennello"]').click(); });
+  await admin.waitForSelector('#seg-pannello:not([hidden])');
+  // centro dell'immagine sullo schermo: si ricalcola a ogni passo (il riquadro dei volumi, quando compare, rimpicciolisce la vista)
+  const centro = () => admin.evaluate(() => { const d = window.__dbg, x = document.querySelector('#canvas').getBoundingClientRect(), g = d.geo(d.V.attivo); return { x: x.x + g.x + g.w / 2, y: x.y + g.y + g.h / 2 }; });
+  let r = await centro();
+  await admin.mouse.move(r.x - 30, r.y); await admin.mouse.down(); await admin.mouse.move(r.x, r.y, { steps: 5 }); await admin.mouse.move(r.x + 30, r.y, { steps: 5 }); await admin.mouse.up();
+  await admin.waitForFunction(() => window.__dbg.V.volumi.some((v) => v.manuale && v.vol > 0), null, { timeout: 15000 });
+  const v1 = await admin.evaluate(() => { const v = window.__dbg.V.volumi.find((x) => x.manuale); return { vol: v.vol, fette: v.maschere.size, arr: [...v.maschere.values()].every(Array.isArray), n: [...v.maschere].map(([j, l]) => [j, l.length, l[0]]) }; });
+  assert.ok(v1.fette >= 3 && v1.arr, `sfera 3D: attese più immagini (${JSON.stringify(v1)})`);
+  // gomma (Alt + trascina) al centro: il volume cala
+  r = await centro();
+  await admin.keyboard.down('Alt'); await admin.mouse.move(r.x - 5, r.y); await admin.mouse.down(); await admin.mouse.move(r.x + 5, r.y, { steps: 3 }); await admin.mouse.up(); await admin.keyboard.up('Alt');
+  await admin.waitForFunction((a) => window.__dbg.V.volumi.find((x) => x.manuale)?.vol < a, v1.vol, { timeout: 15000 })
+    .catch(async (e) => { throw new Error(`gomma: prima ${JSON.stringify(v1)} ${await admin.evaluate(() => JSON.stringify({ vol: window.__dbg.V.volumi.map((v) => [v.manuale, v.vol, [...v.maschere].map(([j, l]) => [j, l.length ?? l.size, l[0] ?? [...l][0]])]), seg: { ...window.__dbg.SEG, storia: window.__dbg.SEG.storia.length, lavoro: !!window.__dbg.SEG.lavoro }, tool: window.__dbg.V.tool }))} ${e.message}`); });
+  // annulla torna al volume di prima
+  await admin.click('#seg-annulla'); await admin.waitForFunction((a) => Math.abs(window.__dbg.V.volumi.find((x) => x.manuale).vol - a) < 1e-9, v1.vol, { timeout: 15000 });
+  // isola: tratto lontano, poi «Togli le isole» la toglie
+  r = await centro();
+  await admin.click('#seg-sfera'); await admin.mouse.move(r.x + 60, r.y + 50); const sotto = await admin.evaluate((q) => { const e = document.elementFromPoint(q.x + 60, q.y + 50); return e?.id || `${e?.tagName}.${e?.className} in #${e?.closest('[id]')?.id}`; }, r); assert.equal(sotto, 'canvas'); await admin.mouse.down(); await admin.mouse.up();
+  await admin.waitForFunction((a) => window.__dbg.V.volumi.find((x) => x.manuale).vol > a, v1.vol, { timeout: 15000 })
+    .catch(async (e) => { throw new Error(`isola: ${JSON.stringify(r)} ${await admin.evaluate(() => JSON.stringify({ vol: window.__dbg.V.volumi.map((v) => [v.vol, v.maschere.size]), ultimo: window.__dbg.SEG.ultimo, cur: window.__dbg.SEG.cursore, sotto: document.elementFromPoint(window.__dbg.SEG.cursore ? 0 : 0, 0)?.id }))} ${e.message}`); });
+  await admin.click('#seg-isole'); await admin.waitForFunction((a) => Math.abs(window.__dbg.V.volumi.find((x) => x.manuale).vol - a) < 1e-9, v1.vol, { timeout: 15000 });
+  // interpolazione: un disegno 8 immagini più avanti, le immagini in mezzo si riempiono
+  await admin.evaluate(async () => { const d = window.__dbg; await d.selezionaSerie(d.P(d.V.attivo).sIdx, d.V.attivo, { idx: 22 }); });
+  await admin.waitForFunction(() => { const d = window.__dbg, p = d.P(d.V.attivo); return p.img && p.idx === 22; }, null, { timeout: 15000 });
+  r = await centro();
+  await admin.mouse.move(r.x, r.y); await admin.mouse.down(); await admin.mouse.up();
+  await admin.waitForFunction(() => window.__dbg.V.volumi.find((x) => x.manuale).maschere.has(22), null, { timeout: 15000 });
+  await admin.click('#seg-interpola');
+  await admin.waitForFunction(() => { const m = window.__dbg.V.volumi.find((x) => x.manuale).maschere; return [16, 17, 18, 19].every((j) => m.has(j)); }, null, { timeout: 15000 });
+  await admin.evaluate(() => { const d = window.__dbg; d.V.volumi.length = 0; document.querySelector('[data-tool="scroll"]')?.click(); });
+  controllaErrori('pennello e gomma');
+});
+
+test('funzione del VS in TC: tre punti, calcolo nelle fasi senza errori JavaScript', { skip: salta() }, async () => {
+  const c = visibili.find((x) => x.modalita === 'TC' && fs.existsSync(path.join(CASI, x.id, 'serie.json'))
+    && JSON.parse(fs.readFileSync(path.join(CASI, x.id, 'serie.json'))).some((s) => s.files.length >= 30 && s.files.length <= 400));
+  assert.ok(c, 'nessuna TC tra i casi visibili');
+  const s = JSON.parse(fs.readFileSync(path.join(CASI, c.id, 'serie.json'))).findIndex((x) => x.files.length >= 30 && x.files.length <= 400);
+  await admin.goto(B + `#/caso/${c.id}`); await admin.waitForSelector('#vista-caso:not([hidden])'); await caricato(admin, c.id);
+  await admin.evaluate(async (i) => { const d = window.__dbg; await d.selezionaSerie(i, d.V.attivo, { idx: 15 }); d.FTC.punti = []; d.FTC.ris = null; }, s);
+  await admin.evaluate(() => { document.querySelector('#menu-misure').open = true; document.querySelector('[data-tool="ftc"]').click(); });
+  await admin.waitForSelector('#ftc-pannello:not([hidden])');
+  const centro = () => admin.evaluate(() => { const d = window.__dbg, x = document.querySelector('#canvas').getBoundingClientRect(), g = d.geo(d.V.attivo); return { x: x.x + g.x + g.w / 2, y: x.y + g.y + g.h / 2 }; });
+  // tre punti in immagini diverse: centro, «apice» 10 immagini prima, «mitrale» 10 immagini dopo
+  for (const [idx, dx] of [[15, 0], [5, -20], [25, 20]]) {
+    await admin.evaluate(async (j) => { const d = window.__dbg; await d.selezionaSerie(d.P(d.V.attivo).sIdx, d.V.attivo, { idx: j }); }, idx);
+    await admin.waitForFunction((j) => { const d = window.__dbg, p = d.P(d.V.attivo); return p.img && p.idx === j; }, idx, { timeout: 15000 });
+    const r = await centro(); await admin.mouse.click(r.x + dx, r.y);
+  }
+  assert.equal(await admin.evaluate(() => window.__dbg.FTC.punti.length), 3);
+  await admin.click('#ftc-calcola');
+  await admin.waitForFunction(() => { const f = window.__dbg.FTC; return !f.lavoro && (f.ris || f.errore); }, null, { timeout: 60000 });
+  const esito = await admin.evaluate(() => { const f = window.__dbg.FTC; return { errore: f.errore, fasi: f.ris?.fasi?.length || 0 }; });
+  assert.ok(esito.fasi >= 1 || esito.errore, JSON.stringify(esito)); console.log('funzione VS:', c.id, JSON.stringify(esito));
+  await admin.evaluate(() => document.querySelector('[data-tool="scroll"]')?.click());
+  controllaErrori('funzione del VS in TC');
 });
 
 test('MPR e 3D su una TC', { skip: salta() }, async () => {

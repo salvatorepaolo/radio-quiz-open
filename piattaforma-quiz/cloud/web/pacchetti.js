@@ -54,14 +54,14 @@ async function leggiFlusso(stream, ogni) { const r = stream.getReader(); for (;;
 
 // ---- esportazione
 export const cartelleSupportate = () => typeof window.showDirectoryPicker === 'function';
-export async function esportaCaso(id, stato = () => {}) {
+export async function esportaCaso(id, stato = () => {}, { radice: dest = null } = {}) {   // 17/12: radice già scelta (Casi SIRM: tutti i casi nella stessa cartella)
   stato(L('Preparo il pacchetto…', 'Preparing the package…'));
   const p = await A.getJSON(`/api/casi/${encodeURIComponent(id)}/esporta`);
   const tot = p.file.reduce((a, f) => a + f.byte, 0);
   let fatto = 0; const avanza = (n, i) => { fatto += n; stato(L(`Copia del caso ${id}: ${mb(fatto)} di ${mb(tot)} · file ${i + 1} di ${p.file.length}`, `Copying case ${id}: ${mb(fatto)} of ${mb(tot)} · file ${i + 1} of ${p.file.length}`)); };
   const elenco = [];
-  if (cartelleSupportate()) {
-    const radice = await window.showDirectoryPicker({ id: 'rq-casi', mode: 'readwrite' });
+  if (dest || cartelleSupportate()) {
+    const radice = dest || await window.showDirectoryPicker({ id: 'rq-casi', mode: 'readwrite' });
     let nome = id; for (let n = 2; ; n++) { try { await radice.getDirectoryHandle(nome); nome = `${id}-${n}`; } catch { break; } }
     const dir = await radice.getDirectoryHandle(nome, { create: true });
     for (const [i, f] of p.file.entries()) {

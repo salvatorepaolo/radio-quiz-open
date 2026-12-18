@@ -108,8 +108,14 @@ test('diritti dell\'utente: profilo, cambio della password, scelta del docente, 
   const d = await p('/api/io/profilo', { docente: true }); assert.equal(d.stato, 200); assert.equal((await p('/api/io')).j.ruolo, 'docente');
   const ada = persona(); assert.equal((await ada('/api/accesso', { email: 'ada@esempio.test', password: 'NuovaPassword7' })).stato, 200);
   const idCarla = (await p('/api/io')).j.id;
-  assert.deepEqual((await ada('/api/io/profilo', { docenti: [idCarla, 'inesistente'] })).j.docenti.map((x) => x.id), [idCarla], 'solo docenti veri');
-  assert.match((await ultimaA(email)).o, /ti ha scelto come docente/);
+  // 17/12: scegliere un docente dall'elenco è una richiesta: la docente la accoglie
+  const rich = (await ada('/api/io/profilo', { docenti: [idCarla, 'inesistente'] })).j;
+  assert.deepEqual([rich.docenti, rich.docentiInAttesa.map((x) => x.id)], [[], [idCarla]], 'solo docenti veri, e in attesa');
+  assert.match((await ultimaA(email)).o, /chiede di seguirti come docente/);
+  const idAda = (await ada('/api/io')).j.id;
+  assert.deepEqual((await p('/api/richieste-docenti')).j.map((x) => x.account), [idAda]);
+  assert.equal((await p('/api/richieste-docenti', { account: idAda, docente: idCarla, azione: 'ammetti' })).stato, 200);
+  assert.deepEqual((await ada('/api/io')).j.docenti.map((x) => x.id), [idCarla]);
   // statistiche personali e confronto anonimo
   assert.equal((await p('/api/io/statistiche')).stato, 200); assert.equal((await p('/api/io/confronto')).stato, 200);
   // i miei dati: file da scaricare, con il profilo e senza nulla di segreto

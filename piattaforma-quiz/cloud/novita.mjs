@@ -1,0 +1,66 @@
+// novita.mjs (16/12/2026): elenco delle novità di ogni pubblicazione (web/novita.json, letto da web/novita.html).
+// Lo chiama pubblica.command dopo versione.json. Parte dall'elenco già online (https://DOMINIO/novita.json; se manca,
+// dallo storico in git: novita-storico.json) e aggiunge una voce con i commit del sito arrivati dopo l'ultima
+// pubblicazione elencata. Ogni commit è una riga: l'oggetto del commit in italiano; la traduzione inglese, se c'è,
+// in una riga «EN: …» del messaggio. Una riga «Novità: no» nel messaggio lo toglie dall'elenco (lavori interni).
+// uso: node novita.mjs --versione 1.533 --numero 533 --data "2026-12-16 23:10" --commit abc123 [--dominio radio-quiz.it] [--uscita web/novita.json]
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+const QUI = path.dirname(fileURLToPath(import.meta.url));
+const MAX_VOCI = 300;
+// file che cambiano quello che si vede sul sito (come il controllo «Serve pubblicare?» di .github/workflows/test.yml)
+export const PERCORSI = ['piattaforma-quiz/cloud/web', 'piattaforma-quiz/cloud/api', 'piattaforma-quiz/cloud/lib', 'piattaforma-quiz/cloud/bin',
+  'piattaforma-quiz/cloud/posta', 'piattaforma-quiz/casi-free', 'strumenti_claude/casi_clinici', 'strumenti_claude/argomenti'];
+const ESCLUDI = [':(exclude)piattaforma-quiz/cloud/web/versione.json', ':(exclude)piattaforma-quiz/cloud/web/sitemap.xml', ':(exclude)piattaforma-quiz/cloud/web/casi-clinici',
+  ':(exclude)*.bak*'];
+
+export const CASI = /^(nuovi\s+|tre\s+|due\s+)?cas[oi]\b|\b(cas[oi]|vetrin\w*)\b[^.;]*\d{2,3}|\bbozz|caso-\w/i;
+export const VOCE_CASI = { it: 'Casi clinici nuovi o aggiornati', en: 'New or updated clinical cases' };
+// messaggio di commit → { it, en } oppure null (da non mostrare)
+export function voceDaCommit(oggetto, corpo = '') {
+  const it = String(oggetto || '').trim().slice(0, 240);
+  if (!it || /^Merge\b/.test(it) || /^(Novità|Novita):\s*no\b/im.test(corpo)) return null;
+  // i commit sui casi possono svelare la diagnosi (titolo interno, revisione): nell'elenco solo una riga generica
+  if (CASI.test(it)) return { ...VOCE_CASI };
+  const en = (String(corpo).match(/^EN:\s*(.+)$/m) || [])[1]?.trim() || '';
+  return en ? { it, en } : { it };
+}
+// elenco precedente + commit nuovi → elenco nuovo (la voce nuova solo se ci sono commit)
+export function aggiorna(elenco, nuova, commit) {
+  const visti = new Set(), voci = commit.map((c) => voceDaCommit(c.oggetto, c.corpo)).filter((v) => v && !visti.has(v.it) && visti.add(v.it));
+  const pubb = Array.isArray(elenco?.pubblicazioni) ? elenco.pubblicazioni.slice() : [];
+  if (voci.length) pubb.unshift({ ...nuova, voci });
+  return { nota: 'Novità di ogni pubblicazione di radio-quiz.it (generato da cloud/novita.mjs)', pubblicazioni: pubb.slice(0, MAX_VOCI) };
+}
+const git = (...a) => execFileSync('git', a, { cwd: QUI, encoding: 'utf8', maxBuffer: 64 << 20 });
+export function commitDopo(base) {
+  try { git('cat-file', '-e', `${base}^{commit}`); } catch { return null; }   // commit sconosciuto (storia corta): non si indovina
+  // percorsi dalla radice del repository (git gira nella cartella cloud/)
+  const out = git('log', '--no-merges', '--format=%H%x1f%s%x1f%b%x1e', `${base}..HEAD`, '--', ...PERCORSI.map((x) => `:(top)${x}`), ...ESCLUDI.map((x) => x.replace(':(exclude)', ':(top,exclude)')));
+  return out.split('\x1e').map((r) => r.trim()).filter(Boolean).map((r) => { const [h, oggetto, corpo] = r.split('\x1f'); return { h, oggetto, corpo }; });
+}
+
+async function main() {
+  const arg = (k, d = '') => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
+  const dominio = arg('dominio'), uscita = arg('uscita', path.join(QUI, 'web/novita.json'));
+  let elenco = null;
+  if (dominio) {
+    try { const r = await fetch(`https://${dominio}/novita.json`, { signal: AbortSignal.timeout(15000) }); if (r.ok) elenco = await r.json(); } catch {}
+  }
+  if (!elenco?.pubblicazioni) elenco = JSON.parse(fs.readFileSync(path.join(QUI, 'novita-storico.json'), 'utf8'));
+  const commit = String(arg('commit')).replace(/\+$/, '');
+  const base = (elenco.pubblicazioni.find((p) => p.commit) || {}).commit;
+  let nuovi = [];
+  if (base && commit && !commit.startsWith(base) && !base.startsWith(commit)) nuovi = commitDopo(base) || [];
+  const nuova = { versione: arg('versione'), numero: Number(arg('numero')) || 0, data: arg('data'), commit };
+  const fuori = aggiorna(elenco, nuova, nuovi);
+  // anche una pubblicazione senza commit nuovi (solo immagini) aggiorna il numero della più recente se è dello stesso commit
+  if (!nuovi.length && fuori.pubblicazioni[0] && commit && fuori.pubblicazioni[0].commit && commit.startsWith(fuori.pubblicazioni[0].commit.slice(0, 7))) {
+    Object.assign(fuori.pubblicazioni[0], { versione: nuova.versione, numero: nuova.numero, data: nuova.data });
+  }
+  fs.writeFileSync(uscita, JSON.stringify(fuori) + '\n');
+  console.log(`novità: ${nuovi.length ? `${fuori.pubblicazioni[0].voci.length} voci nuove` : 'nessun commit nuovo'} (${fuori.pubblicazioni.length} pubblicazioni)`);
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main().catch((e) => { console.error('novità non aggiornate:', e.message); process.exit(1); });

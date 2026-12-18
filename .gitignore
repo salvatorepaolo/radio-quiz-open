@@ -135,3 +135,5 @@ piattaforma-quiz/onprem/.env
 # prende i file dal disco), mai nel repository, nella copia pubblica né nelle installazioni. Si rigenera con
 # strumenti_claude/eta_ossea/esporta.py (copia di lavoro e pesi su /Volumes/Disco_dati/_eta_ossea).
 /piattaforma-quiz/cloud/web/lib/eta-ossea/
+# 16/12/2026: novità di ogni pubblicazione, rigenerate da cloud/novita.mjs (lo storico iniziale è cloud/novita-storico.json)
+/piattaforma-quiz/cloud/web/novita.json

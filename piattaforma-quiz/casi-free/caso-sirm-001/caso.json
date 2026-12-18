@@ -1,0 +1,247 @@
+{
+ "id": "caso-sirm-001",
+ "visibile": true,
+ "sirm": true,
+ "aggiornato": "2026-12-18 07:41",
+ "titolo": "Mammografia: nodulo palpabile alla mammella sinistra",
+ "distretto": "Mammella",
+ "modalita": "Mammografia",
+ "difficolta": "Intermedio",
+ "titolo_interno": "SIRM · referto strutturato della mammografia: massa spiculata della mammella sinistra, quadranti interni, BI-RADS 5; carcinoma Luminal B (CMMD D2-0365)",
+ "quesito": "nodulo palpabile della mammella sinistra",
+ "anamnesi": "Donna di 56 anni, in menopausa, senza familiarità nota per carcinoma mammario. Da qualche settimana avverte un nodulo duro nella mammella sinistra, nella metà interna. Nessuna secrezione dal capezzolo. Mammografia bilaterale in due proiezioni (CC e MLO); nessun esame precedente per il confronto. Il contesto clinico è didattico: della paziente l'archivio pubblico riporta età, lato e tipo del tumore.",
+ "domanda": "Compila il referto seguendo lo schema del referto strutturato SIRM: composizione, reperti, sede, conclusione e indicazioni.",
+ "sezioni": [
+  {
+   "nome": "Composizione della mammella (ACR A-D)",
+   "domanda": "Composizione",
+   "singola": true
+  },
+  {
+   "nome": "Tipo di reperto e dimensioni",
+   "domanda": "Che cosa descrivi?"
+  },
+  {
+   "nome": "Sede (lato, quadrante, ore, distanza dal capezzolo)",
+   "domanda": "Dove si trova il reperto principale?",
+   "singola": true
+  },
+  {
+   "nome": "Reperti associati (cute, capezzolo, linfonodi)",
+   "domanda": "Che cosa riporti nei reperti associati?"
+  },
+  {
+   "nome": "Categoria diagnostica (BI-RADS) e conclusioni",
+   "domanda": "Categoria e indicazioni",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "ACR C: mammelle eterogeneamente dense, che possono nascondere piccole lesioni",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Tessuto fibroghiandolare abbondante e disomogeneo in entrambe le mammelle. Il referto strutturato SIRM chiede di indicare la composizione perché la densità riduce la sensibilità della mammografia e orienta gli esami aggiuntivi."
+  },
+  {
+   "testo": "ACR A: mammelle quasi completamente adipose",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il tessuto ghiandolare è abbondante: non è una mammella adiposa."
+  },
+  {
+   "testo": "ACR D: mammelle estremamente dense, la sensibilità è molto ridotta",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Ci sono ancora ampie aree adipose tra il tessuto: la massa si vede bene. La D si usa quando la densità è tale da poter nascondere anche una massa evidente."
+  },
+  {
+   "testo": "Mammella sinistra: massa ad alta densità di circa 2 cm, di forma irregolare, a margini spiculati, visibile nelle due proiezioni",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "LCC immagini centrali, LMLO in basso: nucleo denso di circa 1,5-2 cm con spicule che si irradiano nel tessuto intorno. I margini spiculati sono il descrittore BI-RADS con il valore predittivo positivo più alto."
+  },
+  {
+   "testo": "Mammella destra: nessuna massa, calcificazione sospetta o distorsione",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Il referto strutturato chiede di descrivere anche la mammella controlaterale: il confronto delle due mammelle è parte della lettura."
+  },
+  {
+   "testo": "Microcalcificazioni pleomorfe raggruppate all'interno della massa",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Con lo zoom non si vedono calcificazioni associate alla massa. Se ci fossero andrebbero descritte a parte (morfologia e distribuzione) nel referto."
+  },
+  {
+   "testo": "Massa ovale a margini circoscritti, compatibile con fibroadenoma o cisti",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La massa non è ovale né circoscritta: le spicule escludono un aspetto benigno tipico."
+  },
+  {
+   "testo": "Linfonodi ascellari sinistri ingranditi, di aspetto patologico, ben visibili in MLO",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 3,
+   "nota": "Nel prolungamento ascellare della MLO non si vedono linfonodi ingranditi. Il cavo ascellare però non si giudica bene con la sola mammografia: va studiato con l'ecografia."
+  },
+  {
+   "testo": "Mammella sinistra, quadranti interni (circa ore 8-9), terzo medio, a circa 4 cm dal capezzolo",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "In CC la massa è sul versante mediale; in MLO è circa all'altezza del capezzolo, un po' più in basso. Lato, quadrante o ore, profondità e distanza dal capezzolo sono voci obbligatorie del referto strutturato: servono all'ecografia mirata e alla biopsia."
+  },
+  {
+   "testo": "Mammella sinistra, quadrante supero-esterno, vicino al prolungamento ascellare",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "In CC la massa è mediale, non laterale: per la sede si usano sempre le due proiezioni insieme."
+  },
+  {
+   "testo": "Mammella destra, quadranti interni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Il lato si legge dall'etichetta della proiezione (L = sinistra): un errore di lato nel referto è un errore grave."
+  },
+  {
+   "testo": "BI-RADS 5: reperto altamente suggestivo di malignità. Ecografia mirata della mammella e del cavo ascellare sinistro, biopsia percutanea con ago (core biopsy) sotto guida ecografica, poi discussione multidisciplinare (Breast Unit)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 4,
+   "nota": "Una massa irregolare e spiculata in una donna con nodulo palpabile è BI-RADS 5 (probabilità di malignità ≥95%). L'ecografia dell'ascella fa parte della stadiazione iniziale: se un linfonodo è sospetto si fa la biopsia anche di quello. L'esito della biopsia va confrontato con l'immagine (concordanza radio-patologica)."
+  },
+  {
+   "testo": "BI-RADS 3: probabilmente benigno, controllo mammografico a 6 mesi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 4,
+   "nota": "Il BI-RADS 3 vale solo per reperti con aspetto tipico (es. massa ovale circoscritta non palpabile). Una massa spiculata palpabile non va mai messa in controllo: sarebbe un ritardo diagnostico."
+  },
+  {
+   "testo": "BI-RADS 4A: bassa probabilità di malignità, biopsia facoltativa",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 4,
+   "nota": "Sottostima: i margini spiculati e la forma irregolare insieme portano a BI-RADS 5; e in ogni categoria 4 la biopsia è indicata, non facoltativa."
+  },
+  {
+   "testo": "BI-RADS 0: esame incompleto, ripetere la mammografia",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 4,
+   "nota": "La massa è ben caratterizzata in due proiezioni: la categoria è definitiva. Il BI-RADS 0 serve quando mancano proiezioni o confronti indispensabili."
+  },
+  {
+   "testo": "Nel prolungamento ascellare della MLO non si vedono linfonodi ingranditi; il cavo ascellare si studia comunque con l'ecografia",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 3,
+   "nota": "La voce «reperti associati» del modello SIRM chiede cute, capezzolo e linfonodi: va scritta anche quando è negativa. La mammografia vede solo una parte dell'ascella."
+  }
+ ],
+ "spiegazione": "Il referto strutturato SIRM della mammografia in prima diagnosi (consenso Delphi della sezione di radiologia senologica, 2022) segue un ordine fisso: indicazione clinica e tecnica, composizione della mammella (ACR A-D), descrizione dei reperti con il lessico BI-RADS (massa: forma, margini, densità; calcificazioni: morfologia e distribuzione; distorsione; asimmetrie; reperti associati come retrazione cutanea o del capezzolo, ispessimento cutaneo, linfonodi), sede (lato, quadrante o ore, profondità, distanza dal capezzolo), confronto con esami precedenti, categoria BI-RADS e raccomandazione.\nQui la massa della mammella sinistra è irregolare e spiculata, nelle due proiezioni, in corrispondenza del nodulo palpabile: BI-RADS 5. Il passo successivo è l'ecografia mirata, compreso il cavo ascellare, con biopsia percutanea sotto guida ecografica; poi la discussione nel gruppo multidisciplinare della Breast Unit, dove si decidono eventuale stadiazione, RM e trattamento.\nLa biopsia ha confermato un carcinoma di sottotipo Luminal B (dati clinici della collezione CMMD).",
+ "regola": "Nel referto della mammografia: composizione, reperto descritto con il lessico BI-RADS, sede precisa, categoria e una raccomandazione coerente. Una massa spiculata è BI-RADS 5: ecografia mirata con ascella e biopsia, mai un controllo.",
+ "esito_clinico": {
+  "tipo": "istologia",
+  "testo": "Carcinoma della mammella sinistra confermato con la biopsia, sottotipo molecolare Luminal B (dati clinici CMMD)."
+ },
+ "riquadri": 4,
+ "disposizione": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "localizza": true,
+ "vista": {
+  "serie": 1,
+  "idx": 0,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 225,
+    "y": 1200
+   },
+   "b": {
+    "x": 505,
+    "y": 1480
+   }
+  },
+  "nota": "Massa spiculata della mammella sinistra, quadranti interni"
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "SIRM – referto strutturato di consenso: Granata V, et al. Structured reporting of x-ray mammography in the first diagnosis of breast cancer: a Delphi consensus proposal (sezione SIRM di radiologia senologica). Radiol Med 2022;127:471-483.",
+   "doi": "10.1007/s11547-022-01478-5"
+  },
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma mammario (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Commission Initiative on Breast Cancer (ECIBC). European guidelines on breast cancer screening and diagnosis.",
+   "url": "https://cancer-screening-and-care.jrc.ec.europa.eu/en/ecibc/european-breast-cancer-guidelines"
+  },
+  {
+   "tipo": "i",
+   "testo": "American College of Radiology. ACR BI-RADS Atlas – Breast Imaging Reporting and Data System.",
+   "url": "https://www.acr.org/Clinical-Resources/Clinical-Tools-and-Reference/Reporting-and-Data-Systems/BI-RADS"
+  },
+  {
+   "tipo": "l",
+   "testo": "Mann RM, et al. Breast cancer screening in women with extremely dense breasts: recommendations of the European Society of Breast Imaging (EUSOBI). Eur Radiol 2022;32:4036-4045.",
+   "doi": "10.1007/s00330-022-08617-6"
+  }
+ ],
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "CMMD (Chinese Mammography Database)",
+  "soggetto": "D2-0365",
+  "doi": "10.7937/tcia.eqde-4b16",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://www.cancerimagingarchive.net/collection/cmmd/",
+  "citazione": "Cui C., Li L., Cai H., Fan Z., Zhang L., Dan T., Li J., Wang J. (2021). The Chinese Mammography Database (CMMD): An online mammography database with biopsy confirmed types for machine diagnosis of breast. The Cancer Imaging Archive. doi:10.7937/tcia.eqde-4b16"
+ },
+ "nota_docente": "Caso creato da Claude il 17/12/2026 per la sezione SIRM (paziente mai usata in altre sezioni). CMMD D2-0365: tabella clinica «L, mass, Malignant, Luminal B», 56 anni. L'anamnesi (nodulo palpabile, menopausa) è un contesto didattico costruito per il referto clinico, non un dato della collezione. Lettura di Claude: massa spiculata di circa 1,5-2 cm (nucleo) nella mammella sinistra, versante mediale in CC, circa all'altezza del capezzolo in MLO; nessuna calcificazione associata visibile; composizione ACR C; in MLO lieve irregolarità del profilo cutaneo inferiore, non descritta come reperto. Sede e misure da confermare da un senologo SIRM.",
+ "scale": [
+  {
+   "id": "mammella",
+   "valori": {
+    "sede": {
+     "lato": "sn",
+     "ora": 9,
+     "quad": "unione dei quadranti interni",
+     "breve": "unione dei quadranti interni",
+     "x": 250.1,
+     "y": 125.5,
+     "testo": "mammella sinistra, unione dei quadranti interni, ore 9"
+    },
+    "acr": "c",
+    "dist": 40,
+    "prof": "medio",
+    "d": 20,
+    "br": "5"
+   },
+   "valore": "BI-RADS 5",
+   "testo": "Mammella sinistra, unione dei quadranti interni (ore 8-9), a circa 4 cm dal capezzolo, terzo medio; massa spiculata di circa 2 cm. Composizione ACR C. BI-RADS 5: ecografia mirata con il cavo ascellare e biopsia (accettabile 4C)."
+  }
+ ],
+ "modello_referto": "sirm-mammografia"
+}

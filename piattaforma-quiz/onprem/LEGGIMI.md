@@ -100,6 +100,18 @@ che un modo non c'è (404, 406, 501) e per il resto della pagina resta su quello
 - verifica del collegamento: `/pacs/eco` (C-ECHO, da amministratore o docente autore).
 Libreria: dcmjs-dimse (MIT) con dcmjs (MIT). Il browser non cambia: risponde agli stessi indirizzi `/pacs/…`.
 
+## Albero coronarico con IA (facoltativo, dati non commerciali)
+
+Nel visualizzatore il pulsante «IA ♥» (Altre misure) segmenta le coronarie di un'angio-TC con una rete 3D U-Net che
+gira nel browser. I pesi hanno licenza MIT, ma la rete è addestrata su ImageCAS, dati con licenza **CC BY-NC 4.0**: per
+questo il file della rete non è nell'immagine. Se l'uso del vostro ente è senza scopo di lucro (o avete verificato che è
+ammesso), l'amministratore lo aggiunge accettando l'avviso e poi accende la funzione in Gestione casi → Funzioni con IA:
+
+    docker compose exec app node onprem/scarica-coronarie.mjs --accetto-dati-non-commerciali
+
+I file vanno in `/dati/coronarie` (rilascio `coronarie-nc-1` del repository pubblico, con controllo SHA-256). Senza, la
+piattaforma funziona lo stesso e il pulsante resta nascosto.
+
 ## Backup e ripristino
 I dati stanno in due volumi di Docker: `pgdati` (PostgreSQL) e `quizdati` (`/dati`: casi, backup, certificati).
 - Database: backup giornaliero JSON in `/dati/backup/`; in più si consiglia `pg_dump` dal servizio `db`:

@@ -86,7 +86,7 @@ jobs:
           node --test pagina.test.mjs scale.test.mjs anonimizza.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs \
             analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs casi.test.mjs traduzioni.test.mjs api.test.mjs api-iscrizione.test.mjs api-proposte.test.mjs api-fuzz.test.mjs date.test.mjs formati.test.mjs \
             azienda.test.mjs limiti.test.mjs automazione.test.mjs account_admin.test.mjs cmr.test.mjs t2star.test.mjs \
-            api-google.test.mjs passkey.test.mjs api-passkey.test.mjs api-freno.test.mjs api-sfide.test.mjs api-anonimato.test.mjs vetrino-tiff.test.mjs
+            api-google.test.mjs passkey.test.mjs api-passkey.test.mjs api-freno.test.mjs api-sfide.test.mjs api-anonimato.test.mjs vetrino-tiff.test.mjs formazione.test.mjs
 
       - name: Test on premise (server, Active Directory finto, PACS finto; uno alla volta)
         working-directory: piattaforma-quiz/onprem

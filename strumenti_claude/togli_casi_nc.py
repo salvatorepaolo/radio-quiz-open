@@ -35,8 +35,10 @@ riscrivi(os.path.join(Q, 'cloud/test/fixture/casi-fotografia.json'), lambda d: [
 di = os.path.join(Q, '.dockerignore')
 if os.path.exists(di):
     righe = open(di).readlines(); open(di, 'w').write(''.join(r for r in righe if not any(c in r for c in nc)))
-for p in glob.glob(os.path.join(PUB, 'strumenti_claude', 'nuovi_casi', '*.py')):
-    if any(c in open(p, encoding='utf-8', errors='ignore').read() for c in nc): os.remove(p)
+# 18/12: tutti i file di lavoro di strumenti_claude/nuovi_casi, anche nelle sottocartelle e non solo .py
+# (es. referti_1216/caso_256.py, msg_256.txt, commit_257.sh): bloccavano l'aggiornamento di radio-quiz-open
+for p in glob.glob(os.path.join(PUB, 'strumenti_claude', 'nuovi_casi', '**', '*'), recursive=True):
+    if os.path.isfile(p) and any(c in open(p, encoding='utf-8', errors='ignore').read() for c in nc): os.remove(p)
 # 11/12: anche le prove di lavoro (strumenti_claude/**/prova_*) che aprono un caso non commerciale (es. prova_tappe_220.mjs):
 # nella copia pubblica non servono e bloccavano l'aggiornamento di radio-quiz-open
 for p in glob.glob(os.path.join(PUB, 'strumenti_claude', '**', 'prova_*'), recursive=True):

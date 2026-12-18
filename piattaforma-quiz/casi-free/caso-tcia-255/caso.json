@@ -1,0 +1,139 @@
+{
+ "id": "caso-tcia-255",
+ "visibile": true,
+ "aggiornato": "2026-12-16 21:00",
+ "titolo": "Ecografia dei vasi del collo: controllo in paziente con fattori di rischio",
+ "distretto": "Collo",
+ "modalita": "Ecografia",
+ "difficolta": "Base",
+ "titolo_interno": "Placche carotidee calcifiche della parete profonda e della parete vicina con cono d'ombra: stenosi non graduabile in B-mode (Ar-PlaqSegm1 n. 181)",
+ "quesito": "controllo delle carotidi in paziente con fattori di rischio cardiovascolare",
+ "modello_referto": "eco-tsa",
+ "anamnesi": "Adulto di mezza età o anziano con ipertensione e dislipidemia, senza sintomi neurologici. Scenario didattico: ecografia dei vasi del collo. Della scansione è disponibile una sola immagine longitudinale in B-mode, senza color e senza Doppler pulsato (così la fornisce la collezione pubblica). L'immagine è stata convertita da PNG in DICOM e non ha la calibrazione in millimetri.",
+ "domanda": "Descrivi la parete della carotide e di' che cosa serve per completare l'esame.",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più corretta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Grossa placca iperecogena e irregolare della parete profonda, calcifica, che sporge nel lume",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Al centro dell'immagine: il materiale molto brillante, a contorni irregolari, che sporge nel lume nero è una placca calcifica."
+  },
+  {
+   "testo": "Cono d'ombra posteriore sotto la placca calcifica, che nasconde la parete e una parte del lume",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il calcio riflette quasi tutti gli ultrasuoni: sotto la placca l'immagine è scura. Nell'ombra il lume e la parete non si valutano, ed è il motivo per cui la stenosi in B-mode non si misura."
+  },
+  {
+   "testo": "Seconda placca ecogena della parete vicina, nello stesso tratto",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "In alto a destra della placca maggiore: anche la parete vicina è ispessita da una placca ecogena. Le placche si descrivono per sede, estensione, ecogenicità e superficie."
+  },
+  {
+   "testo": "Flap intimale mobile con doppio lume: dissezione",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non c'è una membrana sottile che divide il lume in due canali: il materiale è spesso, irregolare e calcifico."
+  },
+  {
+   "testo": "Parete regolare, spessore medio-intimale normale, nessuna placca",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Le placche sono evidenti su entrambe le pareti."
+  },
+  {
+   "testo": "Ateromasia carotidea con placche calcifiche; la stenosi non si gradua in B-mode: servono color Doppler e Doppler pulsato con PSV, EDV e rapporto ICA/CCA secondo i criteri SRU (metodo NASCET)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Il consenso SRU gradua la stenosi della carotide interna con le velocità (per esempio PSV ≥ 230 cm/s e rapporto ICA/CCA > 4 per la stenosi ≥ 70%), non con l'impressione in B-mode; le linee guida ESVS 2023 usano il metodo NASCET. Sotto una placca calcifica con ombra si misura la velocità subito a valle della placca; se non è valutabile si completa con angio-TC o angio-RM."
+  },
+  {
+   "testo": "Stenosi superiore al 70% certa, da mandare direttamente all'endoarteriectomia",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Il B-mode da solo non basta per graduare la stenosi, a maggior ragione con un cono d'ombra; la decisione chirurgica tiene conto anche dei sintomi."
+  },
+  {
+   "testo": "Esame completo e negativo: nessun controllo",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Le placche ci sono e l'esame non è completo senza il Doppler."
+  }
+ ],
+ "spiegazione": "Il referto dell'ecocolordoppler dei tronchi sovraortici segue un ordine preciso: per ogni lato carotide comune, biforcazione e carotide interna, carotide esterna; poi le placche (sede, estensione, ecogenicità, superficie regolare o ulcerata), le velocità e il grado di stenosi, infine vertebrali e succlavie. Il grado di stenosi della carotide interna si stabilisce con le velocità, secondo il consenso della Society of Radiologists in Ultrasound: PSV < 125 cm/s senza placca visibile = normale; PSV < 125 cm/s con placca = stenosi < 50%; PSV 125-230 cm/s = stenosi 50-69%; PSV > 230 cm/s = stenosi ≥ 70%, con criteri aggiuntivi (EDV, rapporto ICA/CCA). L'impressione in B-mode non basta: il lume può essere nascosto dall'ombra delle calcificazioni, come qui. Le linee guida ESVS 2023 esprimono il grado di stenosi con il metodo NASCET e decidono la terapia tenendo conto dei sintomi; nei pazienti asintomatici la base è la terapia medica dei fattori di rischio. Nota: la collezione pubblica fornisce solo un'immagine in B-mode per esempio, senza velocità e senza calibrazione: il caso serve a riconoscere e descrivere le placche e a sapere che cosa manca per completare l'esame.",
+ "regola": "In ecografia la stenosi carotidea si gradua con le velocità del Doppler (criteri SRU, metodo NASCET), non con il B-mode; un cono d'ombra da calcio nasconde il lume e va segnalato.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Collezione Ar-PlaqSegm1: immagine con placche segnate a mano da medici esperti (maschera di segmentazione); grado di stenosi e velocità non forniti."
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "localizza": true,
+ "vista": {
+  "serie": 0,
+  "idx": 0,
+  "wc": 127,
+  "ww": 255,
+  "zoom": 1.2,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 285,
+    "y": 235
+   },
+   "b": {
+    "x": 495,
+    "y": 335
+   }
+  },
+  "nota": "Placca calcifica della parete profonda con cono d'ombra"
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Grant EG, et al. Carotid artery stenosis: gray-scale and Doppler US diagnosis. Society of Radiologists in Ultrasound Consensus Conference. Radiology 2003;229(2):340-346.",
+   "doi": "10.1148/radiol.2292030516"
+  },
+  {
+   "tipo": "i",
+   "testo": "Naylor R, et al. European Society for Vascular Surgery (ESVS) 2023 clinical practice guidelines on the management of atherosclerotic carotid and vertebral artery disease. Eur J Vasc Endovasc Surg 2023;65(1):7-111.",
+   "doi": "10.1016/j.ejvs.2022.04.011"
+  },
+  {
+   "tipo": "l",
+   "testo": "Ar-PlaqSegm1: First Argentine database of B-mode ultrasound images for atherosclerotic plaque segmentation. Mendeley Data, v2, 2026.",
+   "doi": "10.17632/8srkpz52dy.2"
+  }
+ ],
+ "fonte": {
+  "archivio": "Mendeley Data",
+  "collezione": "Ar-PlaqSegm1 (Centro Privado Blossom DMO, Córdoba, Argentina)",
+  "soggetto": "immagine n. 181 (PNG preelaborato, convertito in DICOM: non è un DICOM originale)",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://doi.org/10.17632/8srkpz52dy.2",
+  "citazione": "Ar-PlaqSegm1: First Argentine database of B-mode ultrasound images for atherosclerotic plaque segmentation. Mendeley Data, versione 2, DOI 10.17632/8srkpz52dy.2, CC BY 4.0. Immagine convertita da PNG in DICOM, senza altre modifiche."
+ },
+ "nota_docente": "Controllato da Claude il 16/12/2026 come radiologo esperto, su richiesta dell'utente: placca calcifica con cono d'ombra e seconda placca della parete vicina confermate nell'immagine; il caso non chiede di graduare la stenosi. Caso creato da Claude il 16/12/2026 per dare un caso al modello di referto «Ecocolordoppler dei tronchi sovraortici». Ar-PlaqSegm1 n. 181 (CC BY 4.0), scelta tra le 340 immagini con placca per l'area della maschera e la didattica (placca calcifica sporgente con ombra e seconda placca sulla parete vicina); le immagini 170 e 232 della collezione sono doppioni. Limiti dichiarati nel caso: una sola immagine B-mode, senza Doppler, senza calibrazione, senza età, sesso, lato né segmento (il pittogramma della collezione indica la biforcazione con la sonda sulla comune). Lo scenario clinico è didattico. Punti per un eventuale secondo parere: descrizione delle placche e sede (comune distale o bulbo)."
+}

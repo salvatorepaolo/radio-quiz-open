@@ -277,6 +277,11 @@
  "riferimenti": [
   {
    "tipo": "n",
+   "testo": "SIRM – referto strutturato di consenso: Granata V, et al. Structured reporting of x-ray mammography in the first diagnosis of breast cancer: a Delphi consensus proposal (sezione SIRM di radiologia senologica). Radiol Med 2022;127:471-483.",
+   "doi": "10.1007/s11547-022-01478-5"
+  },
+  {
+   "tipo": "n",
    "testo": "AIOM. Linee guida Carcinoma mammario (Sistema Nazionale Linee Guida, ISS).",
    "url": "https://www.aiom.it/linee-guida-aiom/"
   },

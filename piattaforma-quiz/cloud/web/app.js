@@ -14,6 +14,9 @@ const pigro = (url) => { let pr = null; const f = () => (pr ||= import(url).then
 let CM = null;   // cmr.js, con cmr-ui.js (caricaCmrUi)
 const modAnon = pigro('./anonimizza.js'), modAnalisi = pigro('./analisi.js'), modEco = pigro('./ecosemi.js'), modCmr = pigro('./cmr.js'), modT2s = pigro('./t2star.js'), modRL = pigro('./refertolocale.js'), modDP = pigro('./dati-personali.js');
 import { SCALE_INDICE } from './scale-indice.js';
+import * as MM from './maschere-modifica.js';
+import * as CORO from './coronarie.js';
+import * as FTC_M from './funzione-tc.js';   // 17/12: funzione del VS dalla TC multifase   // 17/12: placca coronarica e CAD-RADS 2.0   // 16/12: pennello e gomma, interpolazione, isole, STL delle segmentazioni
 import * as AE from './atlante-encefalo.js';   // atlante dell'encefalo: giri, lobi, territori arteriosi
 
 // il referto può stare in una finestra separata (Document Picture-in-Picture): i suoi elementi si cercano anche lì
@@ -33,6 +36,9 @@ const CLIENT = location.pathname.startsWith('/client/') || new URLSearchParams(l
 const CL = { studio: null, voci: [], nFin: 0, canale: null, installa: null };
 // finestra aggiunta con «⧉ Nuova finestra» (anche nella piattaforma): solo immagini, sincronizzate con la principale
 const FINESTRA_N = +new URLSearchParams(location.search).get('finestra') || 0;
+// 18/12/2026: visualizzatore incorporato nella pagina di modifica del caso, per impostare la vista del reperto lì
+const VISTA_INCORPORATA = new URLSearchParams(location.search).get('incorpora') === 'vista';
+if (VISTA_INCORPORATA) document.documentElement.classList.add('incorpora-vista');
 if (CLIENT) document.documentElement.classList.add('client');
 // PRIVACY del client: nessun dato lascia il computer. Oltre a non chiamare il server, qui si BLOCCA in modo tecnico ogni
 // richiesta verso le API, verso altri siti o di invio (POST, PUT…): passano solo le letture dei file del programma
@@ -113,7 +119,8 @@ const versionePronta = fetch('versione.json', { cache: 'no-cache' }).then((r) =>
   if (!v) return;
   Object.assign(VERSIONE, v);
   const t = `Versione ${v.versione}${v.data ? ' del ' + v.data.split(' ')[0].split('-').reverse().join('/') : ''}`;
-  qsAll('.versione-sito').forEach((el) => { el.textContent = t; });
+  // 16/12: accanto alla versione il collegamento alle novità di ogni pubblicazione (novita.html, scritta da novita.mjs)
+  qsAll('.versione-sito').forEach((el) => { el.textContent = t + ' · '; const a = document.createElement('a'); a.href = '/novita.html'; a.textContent = 'Novità'; el.append(a); });
   qsAll('.badge-poc').forEach((el) => { el.title = (el.title ? el.title + ' · ' : '') + t; });
 }).catch(() => {});
 const NOMI_RUOLO = { admin: 'Amministratore', referente: 'Docente', docente: 'Docente', specializzando: 'Studente' };
@@ -131,7 +138,7 @@ function impostaUtente(d) {
   $('#chi').hidden = false;
   $('#chi').textContent = ADMIN ? 'Amministratore' : `${d.nome} · ${DOCENTE ? 'Docente' : CATEGORIE[d.categoria] || 'Iscritto'}`;
   $('#chi').dataset.ini = ADMIN ? '★' : String(d.nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
-  $('#btn-profilo').hidden = ADMIN;
+  $('#btn-profilo').hidden = ADMIN && !passkeyPossibili();   // 17/12: anche l'amministratore ha il profilo (solo le passkey)
   { const bb = $('#btn-badge'); if (bb) bb.hidden = ADMIN || !CLOUD || CLIENT; }   // 16/12: badge
   if (!GIOCO) caricaProgressi().catch(() => {});
   if (!CLIENT) caricaNotifiche().then((m) => m.attiva()).catch(() => {});   // 5/12: campanella 🔔
@@ -173,12 +180,14 @@ function pannelloAccesso(nome) {
   const primo = qs1(`#vista-accesso [data-pannello="${nome}"] input:not([type=checkbox]):not(.nascosto)`);
   if (primo) setTimeout(() => { if (matchMedia('(min-width: 901px)').matches) primo.focus({ preventScroll: true }); else if (accessoToccato) primo.closest('.accesso-scheda')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
 }
-function mostraAccesso(msg = '', pannello = 'entra') {
+// 17/12: con Active Directory (on premise) il pannello proposto è sempre quello di dominio, anche se la risposta 401
+// arriva dopo /api/istanza (prima dipendeva dall'ordine delle due risposte)
+function mostraAccesso(msg = '', pannello = ISTANZA?.ad ? 'dominio' : 'entra') {
   caricaNotifiche.m?.spegni();
   OSPITE = false; barraGuida('');
   segnaVisita(pannello === 'iscriviti' ? 'iscriviti' : 'accesso');
   mostraSponsor($('#sponsor-accesso'), 'accesso');
-  for (const v of ['elenco', 'caso', 'editor', 'account', 'profilo', 'aiuto', 'statistiche']) $(`#vista-${v}`).hidden = true;
+  for (const v of ['elenco', 'caso', 'editor', 'account', 'profilo', 'aiuto', 'statistiche', 'benvenuto']) $(`#vista-${v}`).hidden = true;
   $('#vista-accesso').hidden = false;
   $('#btn-profilo').hidden = $('#btn-esci').hidden = $('#btn-editor').hidden = $('#menu-gestione').hidden = true;
   { const bb = $('#btn-badge'); if (bb) bb.hidden = true; }
@@ -222,6 +231,7 @@ function entrato(d, verso = '') {
   impostaUtente(d);
   $('#vista-accesso').hidden = true;
   pronto = Promise.resolve(true);
+  if (!verso && /^(#|#\/|#\/prova|#\/iscriviti|)$/.test(location.hash) && CLOUD && !AZIENDA() && !ADMIN && !DOCENTE) verso = '#/benvenuto';   // 18/12: dopo l'accesso la pagina di benvenuto (non per amministratori e docenti)
   if (verso && location.hash !== verso) location.hash = verso; else router();
 }
 async function conBottone(form, fn) {
@@ -376,6 +386,7 @@ const LIVELLI = [['sicuro', 'Sicuro'], ['probabile', 'Probabile'], ['ipotesi', '
 // amministratori); il pulsante «Modalità completa / rapida» cambia la scelta, che resta salvata nel browser.
 // Non vale negli esami simulati, nel turno di guardia, nello screening e in «Solo referto».
 function preferenzaRapida() {
+  if (document.body.classList.contains('anteprima')) return true;   // 17/12: anteprima = studente nuovo
   let v = null; try { v = localStorage.getItem('quiz-rapida'); } catch {}
   if (v === '1' || v === '0') return v === '1';
   if (ADMIN || DOCENTE || ['admin', 'docente', 'referente'].includes(UTENTE?.ruolo)) return false;
@@ -402,8 +413,8 @@ document.addEventListener('visibilitychange', () => {
 });
 function tracciaVista(sIdx, i) { let x = T.viste.get(sIdx); if (!x) { x = new Set(); T.viste.set(sIdx, x); } x.add(i); }
 function dettagliTraccia() {
-  const attivo = T.attivo + (T.ultimo ? Date.now() - T.ultimo : 0);
-  return { tempo: (Date.now() - T.inizio) / 1000, tempoAttivo: attivo / 1000,
+  // 17/12/2026: il tempo passato sul caso non si misura più
+  return {
     serie: [...T.viste].map(([si, x]) => ({ descrizione: V.serie[si]?.descrizione || '', viste: x.size, totale: V.serie[si]?.files.length || 0 })),
     mpr: T.mpr, mip: T.mip, vr: T.vr, misure: T.misure, finestra: T.finestra, roi: T.roi, angoli: T.angoli, confronto: T.confronto, allineamenti: T.allineamenti, fusione: T.fusione,
     ...(T.comunicazione ? { comunicazione: T.comunicazione } : {}),
@@ -2229,33 +2240,8 @@ function disegnaSchema() {
   const html = `<b>Schema di lettura</b> ${voci.map((v) => `<span class="sl-voce${fatto[v.id] ? ' fatta' : ''}" title="${fatto[v.id] ? 'Fatto' : v.id === 'tutte' ? 'Scorri tutte le immagini di ogni serie' : 'Scorri almeno il 70% di una serie TC con questa finestra'}">${fatto[v.id] ? '✓' : '○'} <span>${esc(v.nome)}</span></span>`).join('')}`;
   if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
 }
-function htmlTraccia(r) {
-  if (!TR.tot) return '';
-  const v = r.vista, righe = [];
-  for (const s of V.serie) { const n = s.files?.length || 0; if (n < 2) continue; let viste = 0, t = 0; for (let i = 0; i < n; i++) { t += TR.t.get(`${s._i}:${i}`) || 0; if (TR.vis.get(`${s._i}:${i}`)) viste++; } if (viste) righe.push({ s, n, viste, t }); }
-  let grafico = '', giudizio = '';
-  const s = v && Number.isFinite(v.idx) ? V.serie.find((x) => x._i === v.serie) : null, n = s?.files?.length || 0;
-  if (s && n) {
-    const vals = Array.from({ length: n }, (_, i) => TR.t.get(`${s._i}:${i}`) || 0), max = Math.max(0.25, ...vals);
-    const vicine = [v.idx - 1, v.idx, v.idx + 1].filter((i) => i >= 0 && i < n), tRep = vicine.reduce((a, i) => a + vals[i], 0);
-    const visto = vicine.some((i) => TR.vis.get(`${s._i}:${i}`));
-    const fins = {}; for (const i of vicine) { for (const [f, x] of Object.entries(TR.fin.get(`${s._i}:${i}`) || {})) fins[f] = (fins[f] || 0) + x; for (const f of Object.keys(TR.vis.get(`${s._i}:${i}`) || {})) fins[f] = (fins[f] || 0) + 0.01; }
-    const finP = Object.entries(fins).sort((a, b) => b[1] - a[1])[0]?.[0], conFin = finP && finP !== 'altra' ? finP : '';
-    const durata = tRep ? secTr(tRep) : 'di sfuggita';
-    giudizio = !visto ? `<p class="tr-giudizio ko"><b>Non sei passato sull'immagine del reperto</b> (${esc(nomeSerie(s))}, immagine ${v.idx + 1}): è un errore di ricerca. Scorri tutta la serie, una zona alla volta.</p>`
-      : r.perfetta ? `<p class="tr-giudizio ok">Hai guardato l'immagine del reperto${tRep ? ` per ${durata}` : ' di sfuggita'}${conFin ? ` con la finestra ${conFin}` : ''}.</p>`
-      : `<p class="tr-giudizio medio"><b>Sei passato sull'immagine del reperto</b> (${durata}${conFin ? `, finestra ${conFin}` : ''}), ma la risposta non era esatta: più che un errore di ricerca è un errore di interpretazione. Rileggi la discussione.</p>`;
-    const L = 300, A = 54, bw = L / n, xr = (v.idx + 0.5) * bw;
-    grafico = `<svg class="tr-grafico" viewBox="0 0 ${L} ${A + 13}" role="img" aria-label="Tempo passato su ogni immagine della serie del reperto">${vals.map((x, i) => (x ? `<rect x="${(i * bw).toFixed(2)}" y="${(A - (x / max) * A).toFixed(1)}" width="${Math.max(bw - 0.3, 0.7).toFixed(2)}" height="${((x / max) * A).toFixed(1)}"/>` : '')).join('')}<line class="rep" x1="${xr.toFixed(1)}" x2="${xr.toFixed(1)}" y1="0" y2="${A}"/><text x="0" y="${A + 11}">1</text><text x="${L}" y="${A + 11}" text-anchor="end">${n}</text><text class="rep" x="${Math.min(L - 26, Math.max(26, xr)).toFixed(1)}" y="${A + 11}" text-anchor="middle">reperto</text></svg>
-      <p class="muted small tr-leg">Tempo passato su ogni immagine di «${esc(nomeSerie(s))}»; la linea rossa è l'immagine del reperto.</p>`;
-  }
-  const { voci, fatto } = statoSchema(), mancate = voci.filter((x) => !fatto[x.id]);
-  if (!giudizio && !righe.length) return '';
-  return `<details class="tr-box" open><summary>Come hai letto il caso</summary>${giudizio}${grafico}
-    ${righe.length ? `<ul class="tr-serie">${righe.map((x) => `<li><b>${esc(nomeSerie(x.s))}</b>: ${Math.round((x.viste / x.n) * 100)}% delle immagini viste · ${secTr(x.t)}</li>`).join('')}</ul>` : ''}
-    ${mancate.length ? `<p class="small">Schema di lettura non completato: ${mancate.map((x) => esc(x.nome)).join(', ')}.</p>` : voci.length ? '<p class="small">Schema di lettura completato.</p>' : ''}
-    <p class="muted small">Tempo di lettura: ${secTr(TR.tot)}. Calcolato in questa pagina, non viene salvato.</p></details>`;
-}
+// 17/12/2026: niente più tempo per immagine nella correzione (il tempo sul caso non si conta)
+function htmlTraccia() { return ''; }
 // ---------------------------------------------------------------- volume semiautomatico e tempo di raddoppio
 // Crescita di regione dal punto cliccato: nell'immagine (connettività 4) e poi, strato per strato, nelle immagini
 // vicine a partire dai pixel già inclusi. Si ferma se la regione si allarga troppo (sconfinamento) o sparisce.
@@ -2596,6 +2582,7 @@ const MESI_IT = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 
 const mesiDa = (d) => { const m = /^([a-z]{3}) (\d{4})$/.exec(d || ''); return m ? (+m[2]) * 12 + MESI_IT.indexOf(m[1]) : null; };
 function disegnaVolumi(k, g) {
   const p = P(k);
+  disegnaCursoreSeg(k, g); disegnaPuntiFtc(k, g);
   for (const v of V.volumi) {
     if (v.sIdx !== p.sIdx || !v.maschere.has(p.idx)) continue;
     let cv = v._cv.get(p.idx);
@@ -2626,7 +2613,7 @@ function disegnaVolumiLista() {
         : ` · riduzione del ${(-cresc).toFixed(0)}% in ${mesi} mesi`;
     }
   }
-  box.innerHTML = '<b>Volumi</b>' + l.map((v, i) => `<span class="chiave"><button class="vai" data-i="${i}" title="${v.pet ? `Volume metabolico con soglia al 41% del SUVmax (${v.pet.soglia.toFixed(2)} SUV); TLG = MTV × SUVmean` : 'Vai alla misura'}">◆ ${v.pet ? `MTV ${v.vol.toFixed(2)} cm³ · SUVmax ${v.pet.suvmax.toFixed(1)} · SUVmean ${v.media.toFixed(1)} · TLG ${v.pet.tlg.toFixed(1)}` : `${v.vol.toFixed(2)} cm³ · media ${valore({ suv: v.unita === ' SUV' }, v.media)}${v.unita}`} · ${v.estensione.toFixed(0)} mm${v.data ? ' · ' + esc(v.data) : ''}${v.sconfina ? ' · ⚠ sconfina' : ''}</button>${!v.pet && V.studi.filter((x) => x.regione === studioDi(V.serie[v.sIdx]).regione).length > 1 ? `<button class="segui" data-i="${i}" title="Ritrova questa lesione negli altri esami, misurala e mostra il grafico di diametro e volume nel tempo con la risposta RECIST e il tempo di raddoppio">Segui nel tempo</button>` : ''}<button class="via" data-i="${i}" title="Togli">✕</button></span>`).join('') + vdt;
+  box.innerHTML = '<b>Volumi</b>' + l.map((v, i) => `<span class="chiave"><button class="vai" data-i="${i}" title="${v.ia ? esc(v.ia) + ': ' : ''}${v.pet ? `Volume metabolico con soglia al 41% del SUVmax (${v.pet.soglia.toFixed(2)} SUV); TLG = MTV × SUVmean` : 'Vai alla misura'}">◆ ${v.ia ? '<b class="marchio-ia">IA</b> ' + esc(v.iaBreve || '') + ' · ' : ''}${v.pet ? `MTV ${v.vol.toFixed(2)} cm³ · SUVmax ${v.pet.suvmax.toFixed(1)} · SUVmean ${v.media.toFixed(1)} · TLG ${v.pet.tlg.toFixed(1)}` : `${v.vol.toFixed(2)} cm³ · media ${valore({ suv: v.unita === ' SUV' }, v.media)}${v.unita}`} · ${v.estensione.toFixed(0)} mm${v.data ? ' · ' + esc(v.data) : ''}${v.sconfina ? ' · ⚠ sconfina' : ''}</button>${!v.pet && V.studi.filter((x) => x.regione === studioDi(V.serie[v.sIdx]).regione).length > 1 ? `<button class="segui" data-i="${i}" title="Ritrova questa lesione negli altri esami, misurala e mostra il grafico di diametro e volume nel tempo con la risposta RECIST e il tempo di raddoppio">Segui nel tempo</button>` : ''}<button class="via" data-i="${i}" title="Togli">✕</button></span>`).join('') + vdt;
   box.querySelectorAll('.vai').forEach((b) => { b.onclick = async () => { const v = V.volumi[+b.dataset.i]; await selezionaSerie(v.sIdx, V.attivo, { idx: v.idx }); }; });
   box.querySelectorAll('.via').forEach((b) => { b.onclick = () => { V.volumi.splice(+b.dataset.i, 1); disegnaVolumiLista(); disegna(); }; });
   // nosemgrep: react-unsanitized-method -- solo numeri calcolati dal visualizzatore, nessun testo dell'utente
@@ -2639,6 +2626,315 @@ function disegnaVolumiLista() {
   // nosemgrep: react-unsanitized-method -- solo numeri calcolati dal visualizzatore, nessun testo dell'utente
     box.querySelector(`.vai[data-i="${i}"]`)?.parentElement?.insertAdjacentHTML('beforeend', ` <span class="small ${q.trovato && !q.accordo ? 'parere-no' : 'muted'}" title="Rete MONAI per i noduli (riquadro intorno al punto, nel tuo computer). Volume guidato: media del contorno e della rete se vicini, altrimenti la rete. Sui contorni dei radiologi di LIDC è più vicino del solo contorno geometrico, che tende a sottostimare">${t}</span>`);
   });
+}
+
+// ---------------------------------------------------------------- albero coronarico con IA (17/12/2026)
+// Rete 3D U-Net (MIT) addestrata su ImageCAS (dati CC BY-NC): nel sito gratuito e nel visualizzatore scaricabile; nella
+// versione per le aziende è spenta finché l'amministratore non la attiva (Gestione casi → Funzioni con IA). Tutto nel browser (coronarie-ia.js); il risultato è una segmentazione come le
+// altre: si corregge con pennello e gomma e si esporta (STL, DICOM SEG) dal visualizzatore scaricabile.
+async function alberoCoronaricoIA() {
+  if (AZIENDA() && !(await getJSON('/api/impostazioni', { cache: 'no-store' }).catch(() => ({}))).coronarieNC) { avvisoBreve('Albero coronarico con IA spento: l\'amministratore lo può attivare in Gestione casi → Funzioni con IA'); return; }
+  const p = P(), img = p.img;
+  if (!img || img.modalita !== 'CT' || img.rgb || !img.iop || p.frames.length < 40) { avvisoBreve('Albero coronarico con IA: apri un\'angio-TC coronarica (TC con mezzo di contrasto, almeno 40 immagini)'); return; }
+  const si = p.sIdx, M = await import('./coronarie-ia.js'), box = $('#caricamento');
+  const mostra = (t) => { box.hidden = false; box.textContent = t; };
+  try {
+    if (!(await M.giaScaricato())) mostra(`Scarico la rete delle coronarie (${M.DIMENSIONE}, una volta sola)…`);
+    const vol = await volumeDi(si, (a, b) => mostra(`Albero coronarico con IA: carico le immagini ${a} / ${b}…`));
+    // campo di vista grande (torace, aorta): cubo di 20 cm attorno al centro dell'immagine aperta, che va messa al livello del cuore
+    const r = await M.alberoCoronarico(vol, (f, t) => mostra(`Albero coronarico con IA: ${t} (${Math.round(f * 100)}%)`), aPaziente(img, { x: img.cols / 2, y: img.rows / 2 }));
+    if (!r.maschere.size) { avvisoBreve('La rete non ha trovato coronarie in questa serie (serve un\'angio-TC coronarica con buon contrasto)'); return; }
+    const st = studioDi(V.serie[si]), idxs = [...r.maschere.keys()].sort((a, b) => a - b), mezzo = idxs[idxs.length >> 1], l = r.maschere.get(mezzo);
+    const v = { sIdx: si, k: V.attivo, maschere: r.maschere, vol: 0, media: 0, sconfina: false, estensione: 0, unita: unita(img), pet: null, diametro: 0, studio: st.id, data: st.data,
+      idx: mezzo, x: l[0] % img.cols, y: (l[0] / img.cols) | 0, _cv: new Map(), manuale: true, ia: 'Coronarie, segmentazione con IA (rete 3D U-Net addestrata su ImageCAS): da controllare', iaBreve: 'coronarie' };
+    V.volumi.push(v); SEG.sel = V.volumi.length - 1;
+    await ricalcolaSeg(v);
+    avvisoBreve(`Albero coronarico con IA: ${Math.round(r.voxel)} mm³ in ${r.finestre} finestre, ${virgola(r.secondi, 0)} s. Contorno arancione sulle immagini: controllalo e correggilo con pennello e gomma; per la stenosi usa la CPR.`);
+  } catch (e) { console.error(e); avvisoBreve('Albero coronarico con IA non riuscito: ' + (e?.message || e)); }
+  finally { box.hidden = true; }
+}
+$('#btn-coronarie-ia')?.addEventListener('click', () => alberoCoronaricoIA());
+// versione per le aziende: il pulsante c'è solo se l'amministratore ha attivato la rete (dati di addestramento non commerciali)
+istanzaPronta.then(() => { if (AZIENDA() && $('#btn-coronarie-ia')) getJSON('/api/impostazioni', { cache: 'no-store' }).then((x) => { $('#btn-coronarie-ia').hidden = !x.coronarieNC; }).catch(() => { $('#btn-coronarie-ia').hidden = true; }); }).catch(() => {});
+$('#gc-coronarie-nc')?.addEventListener('change', async (e) => {
+  const on = e.target.checked;
+  try {
+    const r = await fetch('/api/impostazioni', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ coronarieNC: on }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).errore || r.status);
+    const x = await r.json(); $('#gc-msg').textContent = x.coronarieNC ? 'Albero coronarico con IA attivo.' : 'Albero coronarico con IA spento.'; if ($('#btn-coronarie-ia')) $('#btn-coronarie-ia').hidden = !x.coronarieNC;
+  } catch (err) { e.target.checked = !on; $('#gc-msg').textContent = 'Impostazione non salvata: ' + err.message; }
+});
+
+// ---------------------------------------------------------------- funzione del VS dalla TC multifase (17/12/2026)
+// Tre clic (centro della cavità, apice, centro della mitrale) in una fase; poi in ogni fase della stessa acquisizione
+// (serie dello stesso studio con stessa geometria e percentuale del ciclo nella descrizione) la cavità con la crescita
+// di regione a soglia sotto il piano mitralico (funzione-tc.js). VTD, VTS, gittata, frazione di eiezione.
+const FTC = { punti: [], ris: null, lavoro: '', errore: '', altezza: null, peso: null, spostato: false };
+const NOMI_FTC = ['centro del ventricolo sinistro', 'apice', 'centro della valvola mitrale'];
+function puntoFtc(k, pt) {
+  const p = P(k), img = p.img;
+  if (!img?.iop || !img.ipp || img.modalita !== 'CT') { avvisoBreve('Funzione del VS: serve una TC cardiaca con mezzo di contrasto (immagini con posizione nota)'); return; }
+  if (FTC.punti.length >= 3) FTC.punti = [];
+  FTC.punti.push({ w: aPaziente(img, pt), sIdx: p.sIdx, idx: p.idx, x: pt.x, y: pt.y });
+  FTC.ris = null; FTC.errore = '';
+  pannelloFtc(); disegna();
+}
+function disegnaPuntiFtc(k, g) {
+  if (V.tool !== 'ftc' || !FTC.punti.length) return;
+  const p = P(k); if (!p.img?.ipp) return;
+  FTC.punti.forEach((q, i) => {
+    if (q.sIdx !== p.sIdx || q.idx !== p.idx) return;
+    const s = aSchermo(g, { x: q.x, y: q.y }); ctx.save(); ctx.fillStyle = ['#ff6b5b', '#ffd23c', '#3ad1ff'][i]; ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '12px system-ui'; ctx.fillText(['VS', 'apice', 'mitrale'][i], s.x + 8, s.y - 6); ctx.restore();
+  });
+}
+// fasi: serie dello stesso studio, TC, stessa matrice e stesso numero di immagini della serie dei clic
+function fasiFtc(si) {
+  const s0 = V.serie[si], st = studioDi(s0).id, l = V.serie.map((s, i) => ({ s, i })).filter(({ s }) => studioDi(s).id === st && s.files.length === s0.files.length);
+  const conFase = l.map(({ s, i }) => ({ i, fase: FTC_M.percentualeFase(s.descrizione) })).filter((x) => x.fase != null);
+  return conFase.length >= 2 ? conFase.sort((a, b) => a.fase - b.fase) : [{ i: si, fase: FTC_M.percentualeFase(s0.descrizione) }];
+}
+// volume ritagliato attorno al ventricolo, in HU, da una serie (immagini assiali parallele)
+async function volumeFtc(si, centro, raggio) {
+  const p = await pannelloTemp(si), n = p.frames.length, im0 = await immagineDi(p, 0), im1 = await immagineDi(p, n - 1);
+  const r = im0.iop.slice(0, 3), c = im0.iop.slice(3, 6), nrm = normaleDi(im0.iop);
+  const z0w = (w) => (w[0] - im0.ipp[0]) * nrm[0] + (w[1] - im0.ipp[1]) * nrm[1] + (w[2] - im0.ipp[2]) * nrm[2];
+  const passo = z0w(im1.ipp) / Math.max(1, n - 1); if (!(Math.abs(passo) > 1e-3)) throw new Error('immagini senza posizione diversa: serve una pila assiale');
+  const pc = daPaziente(im0, centro), zc = z0w(centro) / passo;
+  const rx = raggio / im0.spCol, ry = raggio / im0.spRow, rz = raggio / Math.abs(passo);
+  const x0 = Math.max(0, Math.floor(pc.x - rx)), x1 = Math.min(im0.cols - 1, Math.ceil(pc.x + rx)), y0 = Math.max(0, Math.floor(pc.y - ry)), y1 = Math.min(im0.rows - 1, Math.ceil(pc.y + ry));
+  const z0 = Math.max(0, Math.floor(zc - rz)), z1 = Math.min(n - 1, Math.ceil(zc + rz));
+  const Wd = x1 - x0 + 1, Hd = y1 - y0 + 1, Dd = z1 - z0 + 1, dati = new Int16Array(Wd * Hd * Dd);
+  for (let z = 0; z < Dd; z++) {
+    const im = await immagineDi(p, z + z0); if (!im) continue;
+    for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) { const v = im.pix[(y + y0) * im.cols + x + x0] * im.slope + im.inter; dati[(z * Hd + y) * Wd + x] = Math.max(-1024, Math.min(3071, v)); }
+    if (z % 20 === 0) { FTC.lavoro = `Serie «${V.serie[si].descrizione}»: immagine ${z + 1} di ${Dd}…`; pannelloFtc(); await pausa(0); }
+  }
+  p.cache?.clear?.();
+  const mondo = (x, y, z) => { const t = (z + z0) * passo; return [0, 1, 2].map((q) => im0.ipp[q] + r[q] * (x + x0) * im0.spCol + c[q] * (y + y0) * im0.spRow + nrm[q] * t); };
+  const aVoxel = (w) => { const d = [0, 1, 2].map((q) => w[q] - im0.ipp[q]); return [(d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / im0.spCol - x0, (d[0] * c[0] + d[1] * c[1] + d[2] * c[2]) / im0.spRow - y0, (d[0] * nrm[0] + d[1] * nrm[1] + d[2] * nrm[2]) / passo - z0]; };
+  return { vol: { W: Wd, H: Hd, D: Dd, dati, mondo, aVoxel }, voxelMm3: im0.spCol * im0.spRow * Math.abs(passo), info: { x0, y0, z0, Wd, Hd, Dd, cols: im0.cols } };
+}
+async function calcolaFtc() {
+  if (FTC.punti.length < 3) return;
+  const [seme, apice, mitrale] = FTC.punti.map((q) => q.w), L = Math.hypot(...[0, 1, 2].map((q) => mitrale[q] - apice[q]));
+  const centro = [0, 1, 2].map((q) => (apice[q] + mitrale[q]) / 2), raggio = L / 2 * 1.3 + 15;
+  const fasi = fasiFtc(FTC.punti[0].sIdx), out = [];
+  FTC.errore = ''; FTC.ris = null;
+  try {
+    for (const { i, fase } of fasi) {
+      FTC.lavoro = `Fase ${fase ?? '—'}%: lettura delle immagini…`; pannelloFtc(); await pausa(0);
+      const { vol, voxelMm3 } = await volumeFtc(i, centro, raggio);
+      FTC.lavoro = `Fase ${fase ?? '—'}%: cavità…`; pannelloFtc(); await pausa(0);
+      // il punto nella cavità può finire nel miocardio in sistole: si provano anche punti sull'asse lungo
+      let r = null;
+      for (const sm of [seme, centro, ...[0.35, 0.65].map((t) => [0, 1, 2].map((q) => apice[q] + (mitrale[q] - apice[q]) * t))]) {
+        r = FTC_M.cavitaVS(vol, { seme: sm, apice, mitrale, voxelMm3, aVoxel: vol.aVoxel }); if (!r.errore) break;
+      }
+      out.push({ fase: fase != null ? `${fase}%` : V.serie[i].descrizione, sIdx: i, volume: r.errore ? NaN : r.volume, errore: r.errore || '', sangue: r.sangue, soglia: r.soglia, perdita: r.perdita });
+    }
+    const bsa = FTC_M.mosteller(FTC.altezza, FTC.peso);
+    FTC.ris = { fasi: out, funzione: FTC_M.funzione(out, { bsa }), bsa };
+    if (!FTC.ris.funzione) FTC.errore = out.length < 2 ? 'Una sola fase: il volume è quello della serie aperta. Per la frazione di eiezione servono le ricostruzioni in più fasi (descrizioni con la percentuale del ciclo, es. «40%»).' : out.find((x) => x.errore)?.errore || 'Volumi non calcolati';
+  } catch (e) { FTC.errore = e.message; }
+  FTC.lavoro = ''; T.misure++; pannelloFtc();
+}
+function pannelloFtc() {
+  const box = $('#ftc-pannello'); if (!box || box.hidden) return;
+  const n = FTC.punti.length, r = FTC.ris, f = r?.funzione, ml = (x) => (Number.isFinite(x) ? virgola(x, 0) : '—');
+  box.innerHTML = `<div class="riga eco-testa"><b>Funzione del VS (TC multifase)</b> <a class="small" href="/riferimenti.html#funzione-tc" target="_blank" rel="noopener" title="Metodi e articoli di riferimento">📚</a><span style="flex:1"></span><button id="ftc-chiudi" class="small" title="Chiudi">✕</button></div>
+    <p class="small">${n < 3 ? `Clicca il <b>${NOMI_FTC[n]}</b>${n ? ` (${n} di 3)` : ''}. Apice e mitrale si possono cliccare in immagini diverse.` : 'Punti messi. <button type="button" id="ftc-calcola">Calcola in tutte le fasi</button> <button type="button" class="ghost" id="ftc-rifai">Rimetti i punti</button>'}</p>
+    <div class="riga small"><span>Altezza</span><input id="ftc-alt" type="number" min="100" max="230" style="width:64px" value="${FTC.altezza ?? ''}"> cm <span>Peso</span><input id="ftc-peso" type="number" min="20" max="300" style="width:64px" value="${FTC.peso ?? ''}"> kg</div>
+    ${FTC.lavoro ? `<p class="small">${esc(FTC.lavoro)}</p>` : ''}${FTC.errore ? `<p class="small avviso">${esc(FTC.errore)}</p>` : ''}
+    ${r ? `<table class="small coro-comp"><tr><th>Fase</th><th>Volume</th></tr>${r.fasi.map((x) => `<tr><td>${esc(x.fase)}</td><td>${x.errore ? `<span class="avviso">${esc(x.errore)}</span>` : ml(x.volume) + ' ml'}</td></tr>`).join('')}</table>` : ''}
+    ${f ? `<p><b>FE ${Math.round(f.fe * 100)}%</b> (${esc(f.giudizio)}) · VTD ${ml(f.vtd)} ml (fase ${esc(f.faseTD)}) · VTS ${ml(f.vts)} ml (fase ${esc(f.faseTS)}) · gittata ${ml(f.gs)} ml${f.vtdi ? ` · VTDi ${ml(f.vtdi)} ml/m² · VTSi ${ml(f.vtsi)} ml/m²` : ''}</p>
+      <button type="button" class="ghost piccolo" id="ftc-referto">Copia nel referto</button>` : ''}
+    <p class="small muted">Cavità con la soglia a metà tra sangue e miocardio, sotto il piano mitralico; muscoli papillari inclusi. Il piano resta lo stesso in tutte le fasi: in sistole la base scende e la frazione di eiezione può risultare un po' più bassa. Valori normali in TC: frazione di eiezione dal 55%.</p>`;
+  $('#ftc-chiudi').onclick = () => { const sc = qs1('#barra-2d [data-tool="scroll"]') || qs1('[data-tool="scroll"]'); if (sc) sc.click(); else box.hidden = true; };
+  if ($('#ftc-calcola')) $('#ftc-calcola').onclick = () => calcolaFtc();
+  if ($('#ftc-rifai')) $('#ftc-rifai').onclick = () => { FTC.punti = []; FTC.ris = null; pannelloFtc(); disegna(); };
+  $('#ftc-alt').onchange = (e) => { FTC.altezza = +e.target.value || null; if (FTC.ris) { FTC.ris.bsa = FTC_M.mosteller(FTC.altezza, FTC.peso); FTC.ris.funzione = FTC_M.funzione(FTC.ris.fasi, { bsa: FTC.ris.bsa }); pannelloFtc(); } };
+  $('#ftc-peso').onchange = (e) => { FTC.peso = +e.target.value || null; if (FTC.ris) { FTC.ris.bsa = FTC_M.mosteller(FTC.altezza, FTC.peso); FTC.ris.funzione = FTC_M.funzione(FTC.ris.fasi, { bsa: FTC.ris.bsa }); pannelloFtc(); } };
+  if ($('#ftc-referto')) $('#ftc-referto').onclick = () => { const t = $('#q-referto'); if (!t || !f) return;
+    t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + `Funzione ventricolare sinistra (TC multifase, metodo a soglia): volume telediastolico ${ml(f.vtd)} ml${f.vtdi ? ` (${ml(f.vtdi)} ml/m²)` : ''}, telesistolico ${ml(f.vts)} ml${f.vtsi ? ` (${ml(f.vtsi)} ml/m²)` : ''}, gittata sistolica ${ml(f.gs)} ml, frazione di eiezione ${Math.round(f.fe * 100)}% (${f.giudizio}).`;
+    t.closest('details')?.setAttribute('open', ''); };
+  box.querySelector('.eco-testa').onpointerdown = (e) => {
+    if (e.target.closest('button, a')) return;
+    const r0 = box.getBoundingClientRect(), dx = e.clientX - r0.left, dy = e.clientY - r0.top;
+    const muovi = (ev) => (FTC.spostato = true, Object.assign(box.style, { left: Math.max(0, Math.min(innerWidth - r0.width, ev.clientX - dx)) + 'px', top: Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy)) + 'px', bottom: 'auto' }));
+    const fine = () => { removeEventListener('pointermove', muovi); removeEventListener('pointerup', fine); };
+    addEventListener('pointermove', muovi); addEventListener('pointerup', fine);
+  };
+  if (!FTC.spostato) {
+    const cr = canvas.getBoundingClientRect(), R = rettangolo(V.attivo), w = Math.min(380, innerWidth - 28);
+    if (cr.width && R.w) { const left = cr.left + R.x + R.w / 2 <= cr.left + cr.width / 2 + 1 ? cr.right - w - 14 : cr.left + 14; Object.assign(box.style, { left: Math.round(Math.max(0, Math.min(innerWidth - w, left))) + 'px', top: '', bottom: '14px' }); }
+  }
+}
+
+// ---------------------------------------------------------------- correzione delle segmentazioni (16/12/2026)
+// Pennello e gomma sui volumi (strumento «Volume» o disegnati da zero), su un disco o su una sfera 3D in mm;
+// interpolazione di forma tra le immagini disegnate; rimozione delle isole (componenti connesse in 3D);
+// superficie STL per la stampa 3D. Calcoli in maschere-modifica.js, tutto nel browser. L'esportazione (STL, DICOM SEG)
+// solo nel visualizzatore scaricabile, come le altre (esportaPermesso).
+const SEG = { r: 4, gomma: false, sfera: true, sel: null, storia: [], cursore: null, lavoro: null };
+const volumiSerieSeg = (si) => (V.volumi || []).filter((v) => v.sIdx === si && !v.pet);
+function volumeSeg(k = V.attivo) {
+  const p = P(k); if (SEG.sel === -1) return null;
+  let v = V.volumi?.[SEG.sel];
+  if (!v || v.sIdx !== p.sIdx || v.pet) { const l = volumiSerieSeg(p.sIdx); v = l[l.length - 1] || null; SEG.sel = v ? V.volumi.indexOf(v) : null; }
+  return v;
+}
+// distanza tra le immagini lungo la normale (dalle posizioni già lette), altrimenti lo spessore
+function passoSeg(p, idx) {
+  const a = p.frames[idx]?.pos, j = idx + 1 < p.frames.length ? idx + 1 : idx - 1, b = p.frames[j]?.pos, iop = p.img?.iop;
+  if (a && b && iop) { const n = normaleDi(iop), d = Math.abs((b[0] - a[0]) * n[0] + (b[1] - a[1]) * n[1] + (b[2] - a[2]) * n[2]) / Math.abs(j - idx); if (d > 1e-3) return d; }
+  return p.img?.spessore || 1;
+}
+let presto = 0;
+function disegnaPresto() { if (presto) return; presto = requestAnimationFrame(() => { presto = 0; disegna(); }); }
+function disegnaCursoreSeg(k, g) {
+  const c = SEG.cursore, p = P(k); if (V.tool !== 'pennello' || !c || c.k !== k || !p.img) return;
+  const q = aSchermo(g, c.q), s = aSchermo(g, { x: c.q.x + SEG.r / (p.img.spCol || 1), y: c.q.y }), rr = Math.max(2, Math.hypot(s.x - q.x, s.y - q.y));
+  const gomma = SEG.lavoro ? SEG.lavoro.gomma : SEG.gomma;
+  ctx.save(); ctx.strokeStyle = gomma ? '#7fd3ff' : '#ff9a5a'; ctx.lineWidth = 1.5; ctx.setLineDash(gomma ? [4, 3] : []);
+  ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+}
+function inizioPennello(k, pt, e) {
+  const p = P(k);
+  if (!p.img || p.img.rgb) { avvisoBreve('Pennello e gomma lavorano sulle immagini in scala di grigi (TC, RM, PET, ecografia, radiografia)'); return; }
+  let v = volumeSeg(k);
+  const gomma = SEG.gomma !== !!e.altKey;
+  if (!v) {
+    if (gomma) { avvisoBreve('Nessuna segmentazione da cancellare in questa serie: disegna con il pennello o usa lo strumento «Volume»'); return; }
+    const st = studioDi(V.serie[p.sIdx]);
+    v = { sIdx: p.sIdx, k, maschere: new Map(), vol: 0, media: 0, sconfina: false, estensione: 0, unita: unita(p.img), pet: null, diametro: 0, studio: st.id, data: st.data, idx: p.idx, x: Math.round(pt.x), y: Math.round(pt.y), _cv: new Map(), manuale: true };
+    V.volumi.push(v); SEG.sel = V.volumi.length - 1;
+  }
+  v.passo ||= passoSeg(p, p.idx);
+  SEG.storia.push({ v, maschere: new Map(v.maschere), idx: v.idx, x: v.x, y: v.y }); if (SEG.storia.length > 30) SEG.storia.shift();
+  v.maschere = new Map([...v.maschere].map(([j, l]) => [j, new Set(l)]));
+  SEG.lavoro = { v, k, ultimo: pt, gomma };
+  drag = { tool: 'pennello', k };
+  colpoPennello(pt);
+}
+function colpoPennello(pt) {
+  const L = SEG.lavoro, p = P(L.k), im = p.img; if (!im) return;
+  const cambiate = MM.tratto(L.v.maschere, L.ultimo, pt, { idx: p.idx, raggioMm: SEG.r, sx: im.spCol || 1, sy: im.spRow || 1, passo: L.v.passo, cols: im.cols, rows: im.rows, nFette: p.frames.length, gomma: L.gomma, sfera: SEG.sfera, insiemi: true });
+  L.ultimo = pt; for (const j of cambiate) L.v._cv.delete(j);
+  disegnaPresto();
+}
+async function finePennello() {
+  const L = SEG.lavoro; SEG.lavoro = null; if (!L) return;
+  MM.ordina(L.v.maschere); await ricalcolaSeg(L.v);
+}
+// volume, media, estensione, diametro e RECIST dopo una correzione; un volume svuotato si toglie
+async function ricalcolaSeg(v) {
+  v._cv = new Map(); MM.ordina(v.maschere);
+  const i = V.volumi.indexOf(v);
+  if (!v.maschere.size) { if (i >= 0) V.volumi.splice(i, 1); togliRecistSeg(v); SEG.sel = null; disegnaVolumiLista(); pannelloSeg(); disegna(); return; }
+  const vis = visibili().find(([q]) => q.sIdx === v.sIdx && q.img)?.[0], p = vis || await pannelloDi(v.sIdx);
+  const idxs = [...v.maschere.keys()], im0 = await immagineDi(p, idxs[0]);
+  let vox = 0, somma = 0, best = idxs[0];
+  for (const j of idxs) { const im = await immagineDi(p, j), l = v.maschere.get(j); if (l.length > v.maschere.get(best).length) best = j; for (const q of l) { somma += im.pix[q] * im.slope + im.inter; vox++; } }
+  v.passo = passoSeg(p, idxs[0]) || v.passo || 1;
+  v.vol = vox * (im0.spCol || 1) * (im0.spRow || 1) * v.passo / 1000; v.media = somma / vox;
+  v.estensione = (idxs[idxs.length - 1] - idxs[0] + 1) * v.passo; v.diametro = diametroMaschere(v.maschere, im0); v.sconfina = false; v.manuale = true;
+  if (!v.maschere.has(v.idx)) { const l = v.maschere.get(best); let sx = 0, sy = 0; for (const q of l) { sx += q % im0.cols; sy += (q / im0.cols) | 0; } v.idx = best; v.x = Math.round(sx / l.length); v.y = Math.round(sy / l.length); }
+  togliRecistSeg(v);
+  const rc = recistDaMaschere(v.maschere, im0);
+  if (rc) { const key = `${v.sIdx}:${rc.j}`, m = { tipo: 'recist', a: rc.a, b: rc.b, auto: true, sp: [im0.spCol, im0.spRow] }; (V.misure[key] = V.misure[key] || []).push(m); v.recist = rc; v.recistMisura = m; }
+  disegnaVolumiLista(); pannelloSeg(); disegna();
+}
+function togliRecistSeg(v) {
+  if (!v.recist) return;
+  const key = `${v.sIdx}:${v.recist.j}`, l = V.misure[key]; v.recist = null; if (!l) return;
+  const n = l.findIndex((m) => m === v.recistMisura || (m.auto && m.tipo === 'recist' && m.a?.x === v.recist?.a?.x));
+  if (n >= 0) l.splice(n, 1);
+}
+function annullaSeg() {
+  const u = SEG.storia.pop(); if (!u) { avvisoBreve('Niente da annullare'); return; }
+  const { v } = u; v.maschere = u.maschere; v.idx = u.idx; v.x = u.x; v.y = u.y;
+  if (!V.volumi.includes(v) && v.maschere.size) { V.volumi.push(v); SEG.sel = V.volumi.length - 1; }
+  ricalcolaSeg(v).catch((err) => avvisoBreve(err.message));
+}
+async function interpolaSeg() {
+  const v = volumeSeg(); if (!v) { avvisoBreve('Disegna prima la lesione su almeno due immagini non vicine'); return; }
+  const p = P(), im = p.img;
+  SEG.storia.push({ v, maschere: new Map(v.maschere), idx: v.idx, x: v.x, y: v.y });
+  const n = MM.interpolaFette(v.maschere, im.cols, im.rows);
+  if (!n.length) { SEG.storia.pop(); avvisoBreve('Nessun salto da riempire: disegna la lesione ogni 3–5 immagini, lasciando vuote quelle in mezzo, e premi di nuovo'); return; }
+  await ricalcolaSeg(v); avvisoBreve(`Riempite ${n.length} immagini tra quelle disegnate: controllale scorrendo e correggi con pennello e gomma.`);
+}
+async function isoleSeg(seme = null) {
+  const v = volumeSeg(); if (!v) { avvisoBreve('Nessuna segmentazione in questa serie'); return; }
+  SEG.storia.push({ v, maschere: new Map(v.maschere), idx: v.idx, x: v.x, y: v.y });
+  const tolti = MM.rimuoviIsole(v.maschere, P().img.cols, { seme });
+  if (!tolti) { SEG.storia.pop(); avvisoBreve('La segmentazione è già tutta in un pezzo'); return; }
+  await ricalcolaSeg(v); avvisoBreve(`Tolti ${tolti} pixel staccati dalla parte ${seme ? 'cliccata' : 'più grande'}.`);
+}
+async function tieniParteSeg(k, pt) {
+  const p = P(k), x = Math.floor(pt.x), y = Math.floor(pt.y), i = y * p.img.cols + x, v = volumeSeg(k);
+  if (!v || !(v.maschere.get(p.idx) || []).includes(i)) { avvisoBreve('Ctrl (⌘) + clic dentro la parte colorata da tenere'); return; }
+  await isoleSeg({ idx: p.idx, i });
+}
+// superficie STL di ogni volume (non PET) in coordinate del paziente, mm
+async function esportaSTL() {
+  if (!esportaPermesso()) throw new Error('esportazione disponibile solo nel visualizzatore scaricabile');
+  const l = (V.volumi || []).filter((v) => !v.pet && v.maschere.size); if (!l.length) throw new Error('nessun volume da salvare (strumenti «Volume» o «Pennello e gomma»)');
+  const out = [];
+  for (const [n, v] of l.entries()) {
+    const p = await pannelloDi(v.sIdx), idxs = [...v.maschere.keys()].sort((a, b) => a - b), im0 = await immagineDi(p, idxs[0]);
+    const lo = Math.max(0, idxs[0] - 4), hi = Math.min(p.frames.length - 1, idxs[idxs.length - 1] + 4), pos = [];
+    for (let j = lo; j <= hi; j++) { const im = await immagineDi(p, j); if (im?.ipp) pos.push([j, im.ipp]); }
+    const passo = v.passo || passoSeg(p, idxs[0]), nrm = im0.iop ? normaleDi(im0.iop) : [0, 0, 1];
+    const [jf, a] = pos[0] || [idxs[0], [0, 0, 0]], [jl, b] = pos[pos.length - 1] || [jf, a];
+    const d = jl > jf ? [0, 1, 2].map((c) => (b[c] - a[c]) / (jl - jf)) : nrm.map((c) => c * passo), noti = new Map(pos);
+    const geom = { cols: im0.cols, rows: im0.rows, riga: im0.iop ? im0.iop.slice(0, 3) : [1, 0, 0], col: im0.iop ? im0.iop.slice(3, 6) : [0, 1, 0], sx: im0.spCol || 1, sy: im0.spRow || 1,
+      nFette: p.frames.length, ipp: (j) => noti.get(j) || [0, 1, 2].map((c) => a[c] + d[c] * (j - jf)) };
+    const sup = MM.superficie(v.maschere, geom, { liscia: 1 });
+    out.push({ nome: `volume${n + 1}_serie${v.sIdx + 1}.stl`, dati: new Uint8Array(MM.stlBinario(sup.triangoli)) });
+  }
+  return out;
+}
+function posizionaPannelloSeg(k = V.attivo) {
+  const box = $('#seg-pannello'); if (!box || box.hidden || SEG.spostato) return;
+  const cr = canvas.getBoundingClientRect(), R = rettangolo(k), w = Math.min(380, innerWidth - 28);
+  if (!cr.width || !R.w) return;
+  const aSinistra = cr.left + R.x + R.w / 2 <= cr.left + cr.width / 2 + 1, left = aSinistra ? cr.right - w - 14 : cr.left + 14;
+  Object.assign(box.style, { left: Math.round(Math.max(0, Math.min(innerWidth - w, left))) + 'px', top: '', bottom: '14px' });
+}
+function pannelloSeg() {
+  const box = $('#seg-pannello'); if (!box || box.hidden) return;
+  const p = P(), si = p.sIdx, l = volumiSerieSeg(si), v = volumeSeg();
+  const opz = l.map((x) => { const i = V.volumi.indexOf(x); return `<option value="${i}"${x === v ? ' selected' : ''}>Volume ${i + 1} · ${virgola(x.vol, 2)} cm³</option>`; }).join('') + `<option value="-1"${!v ? ' selected' : ''}>Nuova segmentazione</option>`;
+  box.innerHTML = `<div class="riga eco-testa"><b>Pennello e gomma</b><span style="flex:1"></span><button id="seg-chiudi" class="small" title="Chiudi">✕</button></div>
+    <div class="eco-scelte"><select id="seg-vol" title="Segmentazione da correggere">${opz}</select>
+      <label class="check"><input type="radio" name="seg-modo" value="p"${SEG.gomma ? '' : ' checked'}> Pennello</label><label class="check"><input type="radio" name="seg-modo" value="g"${SEG.gomma ? ' checked' : ''}> Gomma</label></div>
+    <div class="riga"><span class="small">Raggio</span><input type="range" id="seg-r" min="0.5" max="40" step="0.5" value="${SEG.r}" style="flex:1"><b class="small">${virgola(SEG.r, 1)} mm</b></div>
+    <label class="check small"><input type="checkbox" id="seg-sfera"${SEG.sfera ? ' checked' : ''}> Sfera 3D: anche le immagini vicine</label>
+    <div class="eco-scelte"><button id="seg-interpola" title="Interpolazione di forma tra le immagini disegnate: disegna la lesione ogni 3–5 immagini e riempi quelle in mezzo">Interpola tra le immagini</button><button id="seg-isole" title="Tiene solo la parte più grande (componenti connesse in 3D). Ctrl (⌘) + clic tiene la parte cliccata">Togli le isole</button><button id="seg-annulla" title="Annulla l'ultima correzione">Annulla</button></div>
+    ${esportaPermesso() ? '<div class="eco-scelte"><button id="seg-stl" title="Superficie per la stampa 3D, in millimetri">STL per la stampa 3D</button><button id="seg-dcm" title="Segmentazione DICOM (SEG) per 3D Slicer, OHIF e altri visualizzatori">DICOM SEG</button></div>' : '<p class="small muted">STL e DICOM SEG si salvano dal visualizzatore scaricabile.</p>'}
+    ${v ? `<p class="small"><b>${virgola(v.vol, 2)} cm³</b> (${Math.round(v.vol * 1000)} mm³) · ${v.maschere.size} immagini · media ${valore({ suv: v.unita === ' SUV' }, v.media)}${v.unita}</p>` : ''}
+    <p class="small muted">Trascina per disegnare; Alt + trascina per cancellare; [ e ] cambiano il raggio.</p>`;
+  $('#seg-chiudi').onclick = () => { const sc = qs1('#barra-2d [data-tool="scroll"]') || qs1('[data-tool="scroll"]'); if (sc) sc.click(); else box.hidden = true; };
+  $('#seg-vol').onchange = (e) => { SEG.sel = +e.target.value; pannelloSeg(); };
+  box.querySelectorAll('input[name="seg-modo"]').forEach((x) => { x.onchange = () => { SEG.gomma = x.value === 'g'; disegna(); }; });
+  $('#seg-r').oninput = (e) => { SEG.r = +e.target.value; e.target.nextElementSibling.textContent = `${virgola(SEG.r, 1)} mm`; disegna(); };
+  $('#seg-sfera').onchange = (e) => { SEG.sfera = e.target.checked; };
+  $('#seg-interpola').onclick = () => interpolaSeg().catch((err) => avvisoBreve(err.message));
+  $('#seg-isole').onclick = () => isoleSeg().catch((err) => avvisoBreve(err.message));
+  $('#seg-annulla').onclick = annullaSeg;
+  const base = () => slug(CL.studio?.caso.titolo || 'esame');
+  if ($('#seg-stl')) $('#seg-stl').onclick = async () => { try { const fl = await esportaSTL(); if (fl.length === 1) scarica(new Blob([fl[0].dati], { type: 'model/stl' }), `${base()}_${fl[0].nome}`); else scarica(creaZip(fl), `${base()}_superfici_stl.zip`); } catch (err) { avvisoBreve(err.message); } };
+  box.querySelector('.eco-testa').onpointerdown = (e) => {
+    if (e.target.closest('button, a')) return;
+    const r0 = box.getBoundingClientRect(), dx = e.clientX - r0.left, dy = e.clientY - r0.top;
+    const muovi = (ev) => (SEG.spostato = true, Object.assign(box.style, { left: Math.max(0, Math.min(innerWidth - r0.width, ev.clientX - dx)) + 'px', top: Math.max(0, Math.min(innerHeight - 40, ev.clientY - dy)) + 'px', bottom: 'auto' }));
+    const fine = () => { removeEventListener('pointermove', muovi); removeEventListener('pointerup', fine); };
+    addEventListener('pointermove', muovi); addEventListener('pointerup', fine);
+  };
+  posizionaPannelloSeg();
+  if ($('#seg-dcm')) $('#seg-dcm').onclick = async () => { try { const fl = await esportaSEG(); if (fl.length === 1) scarica(new Blob([fl[0].dati], { type: 'application/dicom' }), `${base()}_segmentazione.dcm`); else scarica(creaZip(fl), `${base()}_segmentazioni.zip`); } catch (err) { avvisoBreve(err.message); } };
 }
 
 // ---------------------------------------------------------------- lesione seguita nel tempo
@@ -3504,11 +3800,13 @@ qsAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
   if (ritorno) { const sc = qs1('#barra-2d [data-tool="scroll"]') || qs1('[data-tool="scroll"]'); if (sc && sc !== b) { sc.click(); return; } }
   V.tool = b.dataset.tool; V.inCorso = null;
   qsAll('[data-tool]').forEach((x) => x.classList.toggle('on', x === b));
-  canvas.style.cursor = V.tool === 'lente' ? 'none' : STRUMENTI_MISURA.includes(V.tool) || V.tool === 'eco' || V.tool === 'cmr' || V.tool === 'calcio' || V.tool === 'collega' || V.tool === 'anca' ? 'crosshair' : V.tool === 'scroll' ? 'default' : '';
+  canvas.style.cursor = V.tool === 'lente' ? 'none' : STRUMENTI_MISURA.includes(V.tool) || V.tool === 'eco' || V.tool === 'cmr' || V.tool === 'calcio' || V.tool === 'collega' || V.tool === 'anca' || V.tool === 'pennello' || V.tool === 'ftc' ? 'crosshair' : V.tool === 'scroll' ? 'default' : '';
   $('#eco-pannello').hidden = V.tool !== 'eco'; if (V.tool === 'eco') { stopCine(); pannelloEco(); }
   $('#cmr-pannello').hidden = V.tool !== 'cmr' && !FIN_ALTRE.cmr; if (V.tool === 'cmr') { stopCine(); pannelloCmr(); }
   $('#t2s-pannello').hidden = V.tool !== 't2s'; if (V.tool === 't2s') { stopCine(); pannelloT2s(); posizionaPannelloT2s(); }
   $('#calcio-pannello').hidden = V.tool !== 'calcio' && !CAC.lesioni.length; if (V.tool === 'calcio') { stopCine(); pannelloCalcio(); }
+  $('#ftc-pannello').hidden = V.tool !== 'ftc'; if (V.tool === 'ftc') { stopCine(); pannelloFtc(); }
+  $('#seg-pannello').hidden = V.tool !== 'pennello'; if (V.tool === 'pennello') { stopCine(); pannelloSeg(); } else SEG.cursore = null;
   if (V.tool === 'anca') { stopCine(); caricaClinici().then((m) => m.pannelloAnca()).catch(() => {}); } else if (caricaClinici.m?.apertoClinici() === 'anca') caricaClinici.m.chiudiClinici();   // 5/12: strumenti clinici
   aggiornaMenuBarra(); disegna();
 }));
@@ -4305,6 +4603,7 @@ window.addEventListener('keydown', (e) => {
   if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && !e.altKey) { ruotaVista('h'); e.preventDefault(); return; }
   if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey && !e.altKey) { LENTE.tasto = !LENTE.tasto; disegnaLente(); e.preventDefault(); return; }
   if (lenteAttiva() && (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '−')) { lenteFattore(e.key === '+' || e.key === '='); e.preventDefault(); return; }
+  if (V.tool === 'pennello' && (e.key === '[' || e.key === ']')) { SEG.r = Math.max(0.5, Math.min(40, +(SEG.r * (e.key === ']' ? 1.25 : 0.8)).toFixed(1))); pannelloSeg(); disegna(); e.preventDefault(); return; }
   if (lenteAttiva() && (e.key === '[' || e.key === ']')) { LENTE.d = Math.max(120, Math.min(420, LENTE.d + (e.key === ']' ? 40 : -40))); disegnaLente(); e.preventDefault(); return; }
   if (e.key === 'Escape' && LENTE.tasto) { LENTE.tasto = false; disegnaLente(); return; }
   if (e.key === 'Escape' && COLL.q) { COLL.q = null; disegna(); return; }
@@ -4768,7 +5067,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (V.n > 1 && V.solo == null && !MPR.attivo && e.button === 0) { const R = rettangolo(k), x = e.clientX - r.left - R.x, y = e.clientY - r.top - R.y;
     if (x >= R.w - 26 && x <= R.w - 2 && y >= 2 && y <= 26) { e.preventDefault(); chiudiRiquadro(k); return; } }
   // testo di una misura: si trascina dove si vuole (resta collegato alla misura con una linea tratteggiata)
-  if (e.button === 0 && !e.shiftKey && !MPR.attivo) { const et = etichettaSotto(e.clientX - r.left, e.clientY - r.top); if (et) { e.preventDefault(); trascinaEtichetta(e, et); return; } }
+  if (e.button === 0 && !e.shiftKey && !MPR.attivo && V.tool !== 'pennello' && V.tool !== 'ftc') { const et = etichettaSotto(e.clientX - r.left, e.clientY - r.top); if (et) { e.preventDefault(); trascinaEtichetta(e, et); return; } }
   // B + clic: immagine chiave del riquadro cliccato
   if (TASTI_GIU.has('b') && e.button === 0) { attiva(k); if (P(k).img) catturaChiave(); return; }
   attiva(k);
@@ -4802,13 +5101,13 @@ canvas.addEventListener('pointerdown', (e) => {
   if (V.allinea && e.button === 0 && !e.shiftKey) { puntoAllinea(k, pt); return; }
   // 5/12: sulle costole srotolate un clic con «Scorri» porta gli altri riquadri al punto (punto collegato)
   if (e.button === 0 && !e.shiftKey && !e.altKey && V.tool === 'scroll' && P(k).img?.mappa3d) { collegaPunto(k, pt); drag = { tool: 'collega', x: e.clientX, y: e.clientY, k }; return; }
-  if (e.button === 0 && !e.shiftKey && !e.altKey && !V.inCorso && !ANAT.quiz && !['eco', 'cmr', 'anatomia', 'volume', 'collega', 't2s', 'anca'].includes(V.tool)) {
+  if (e.button === 0 && !e.shiftKey && !e.altKey && !V.inCorso && !ANAT.quiz && !['eco', 'cmr', 'anatomia', 'volume', 'collega', 't2s', 'anca', 'pennello', 'ftc'].includes(V.tool)) {
     const h = misuraSotto(k, e.clientX - r.left, e.clientY - r.top);
     if (h?.cancella) { cancellaMisura(h.m); return; }
     if (h) { V.sel = { k, m: h.m }; drag = { tool: 'modifica', k, m: h.m, maniglia: h.maniglia, prec: pt, x: e.clientX, y: e.clientY }; disegna(); return; }
     if (V.sel) { V.sel = null; disegna(); }
   }
-  if (e.button === 0 && (tool === 'collega' || (e.altKey && !e.shiftKey && V.tool !== 'lente'))) { collegaPunto(k, pt); drag = { tool: 'collega', x: e.clientX, y: e.clientY, k }; return; }
+  if (e.button === 0 && (tool === 'collega' || (e.altKey && !e.shiftKey && V.tool !== 'lente' && V.tool !== 'pennello'))) { collegaPunto(k, pt); drag = { tool: 'collega', x: e.clientX, y: e.clientY, k }; return; }
   // secondo braccio dell'angolo: il clic fissa il terzo punto
   if (tool === 'angolo' && V.inCorso?.tipo === 'angolo' && V.inCorso.fase === 2 && V.inCorso.k === k) {
     V.inCorso.c = pt; delete V.inCorso.fase; salvaMisura(k, { tipo: 'angolo', a: V.inCorso.a, b: V.inCorso.b, c: pt });
@@ -4817,6 +5116,8 @@ canvas.addEventListener('pointerdown', (e) => {
   if (ANAT.quiz && e.button === 0 && !e.shiftKey) { rispostaAnatomia(k, pt); return; }
   if (tool === 'anatomia') { cheStruttura(k, pt); return; }
   if (tool === 'volume') { volumeDa(k, pt); return; }
+  if (tool === 'ftc' && e.button === 0 && !e.shiftKey) { puntoFtc(k, pt); return; }
+  if (tool === 'pennello' && e.button === 0) { if (e.ctrlKey || e.metaKey) tieniParteSeg(k, pt).catch((err) => avvisoBreve(err.message)); else inizioPennello(k, pt, e); return; }
   if (tool === 'calcio' && e.button === 0 && !e.shiftKey) { calcioDa(k, pt).catch((err) => avvisoBreve(err.message)); return; }
   if (tool === 'eco' && e.button === 0 && !e.shiftKey) { puntoEco(k, pt, g); return; }
   if (tool === 'anca' && e.button === 0 && !e.shiftKey) { caricaClinici().then((m) => m.puntoClinico(k, pt)); return; }
@@ -4885,7 +5186,9 @@ canvas.addEventListener('pointermove', (e) => {
     }
     if (!drag) { const h = !V.inCorso && misuraSotto(k, e.clientX - r.left, e.clientY - r.top); canvas.classList.toggle('su-misura', !!h && !h.cancella); canvas.classList.toggle('su-x', !!h?.cancella); disegna(); return; }
   }
+  if (V.tool === 'pennello' && p.img) { SEG.cursore = { k, q: aImmagine(geometriaDi(k), e.clientX - r.left, e.clientY - r.top) }; if (!drag) disegnaPresto(); }
   if (!drag) return;
+  if (drag.tool === 'pennello') { if (SEG.lavoro && SEG.cursore?.k === drag.k) colpoPennello(SEG.cursore.q); return; }
   if (drag.tool === 'loc') {
     const v = V.punto; if (!v) return;
     const q = aImmagine(geometriaDi(drag.k), e.clientX - r.left, e.clientY - r.top), u = { x: +q.x.toFixed(1), y: +q.y.toFixed(1) };
@@ -4930,6 +5233,7 @@ canvas.addEventListener('pointerleave', () => { LENTE.dentro = false; disegnaLen
 canvas.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch' && V.tool === 'lente') { LENTE.dentro = false; setTimeout(disegnaLente, 0); } });
 canvas.addEventListener('pointerup', (e) => {
   fineTocco(e);
+  if (drag?.tool === 'pennello') { drag = null; finePennello().catch((err) => avvisoBreve(err.message)); return; }
   if (drag?.tool === 'loc') { drag = null; fineLocalizza(); return; }
   if (drag?.tool === 'modifica') { if (drag.mosso) fineModificaMisura(drag.k, drag.m); drag = null; disegna(); return; }
   const m = V.inCorso;
@@ -6441,11 +6745,55 @@ function disegnaPunto(k, g) {
     ctx.moveTo(c.x, c.y - 18); ctx.lineTo(c.x, c.y - 5); ctx.moveTo(c.x, c.y + 5); ctx.lineTo(c.x, c.y + 18); ctx.stroke(); }
   ctx.restore();
 }
-// modo «solo referto»: lo studente scrive il referto senza vedere le opzioni (preferenza ricordata nel browser)
-function modoReferto(on, ricorda = true) {
-  QZ.soloReferto = !!on;
+// 17/12/2026 tre modalità di risposta, scelte all'inizio del caso (di base la scelta multipla): ogni prova ne usa una sola,
+// così è breve; lo stesso caso si può rifare negli altri modi (i punti si guadagnano al primo tentativo di ogni modalità).
+//   scelte  → solo le opzioni;  reperto → solo il punto, il contorno o la misura sull'immagine (o sul vetrino);
+//   referto → solo il referto scritto, senza opzioni.
+const NOMI_MODO = { scelte: '☑ Scelta multipla', reperto: '📍 Trova il reperto', referto: '✍ Referto' };
+// 17/12/2026 preferenza dell'utente: si sceglie al primo caso (o nel profilo) e si usa sempre quella
+function prefRisposta() {
+  if (document.body.classList.contains('anteprima')) return { modo: '', check: false };   // 17/12: anteprima = studente al primo caso
+  let l = {}; try { l = JSON.parse(localStorage.getItem('quiz-pref-risposta') || '{}') || {}; } catch {}
+  const conto = UTENTE && !OSPITE && UTENTE.ruolo !== 'admin' && !ADMIN;
+  return { modo: (conto ? UTENTE.modoRisposta : '') || l.modo || '', check: conto && UTENTE.modoRisposta ? !!UTENTE.conChecklist : !!l.check };
+}
+async function salvaPrefRisposta(p) {
+  if (document.body.classList.contains('anteprima')) return;
+  const v = { ...prefRisposta(), ...p };
+  try { localStorage.setItem('quiz-pref-risposta', JSON.stringify(v)); } catch {}
+  if (UTENTE && !OSPITE && !ADMIN && UTENTE.ruolo !== 'admin') {
+    UTENTE.modoRisposta = v.modo; UTENTE.conChecklist = !!v.check;
+    try { await postJSON('/api/io/profilo', { modoRisposta: v.modo, conChecklist: !!v.check }); } catch {}
+  }
+}
+// riga compatta sopra la domanda: «Rispondi con … · Cambia»; la scelta grande compare solo la prima volta o con «Cambia»
+function mostraRigaModo(scelta) {
+  const r = $('#q-modo-riga'), box = $('.q-modo'); if (!r || !box) return;
+  const nascosto = box.dataset.vietato === '1';
+  box.hidden = nascosto || !scelta; r.hidden = nascosto || scelta;
+  if (r.hidden) return;
+  const pr = prefRisposta(), diverso = pr.modo && pr.modo !== QZ.modo;
+  r.innerHTML = `Rispondi con <b>${NOMI_MODO[QZ.modo] || ''}</b>${QZ.conCheck ? ' · 🧭 checklist' : ''}${diverso ? ` <span class="muted small">(${QZ.modo === 'scelte' && pr.modo === 'reperto' ? 'qui non c\'è un reperto da trovare' : 'questo caso si risponde così'})</span>` : ''} <button type="button" class="ghost piccolo" id="q-modo-cambia">Cambia</button>`;
+  $('#q-modo-cambia').onclick = () => mostraRigaModo(true);
+}
+function modiDisponibili(c = V.caso) {
+  if (!c) return [];
+  return ['scelte', 'reperto', 'referto'].filter((m) => (m !== 'scelte' || c.scelte !== false) && (m !== 'reperto' || !!c.localizza));
+}
+function impostaModo(m) {
+  if ($('#btn-conferma').dataset.stato === 'fatto') return;
+  if (!modiDisponibili().includes(m)) m = modiDisponibili()[0] || 'scelte';
+  QZ.modo = m; QZ.soloReperto = m === 'reperto';
+  const q = $('aside.quiz'); q.classList.toggle('solo-scelte', m === 'scelte'); q.classList.toggle('solo-reperto', m === 'reperto');
+  qsAll('.q-modo button[data-modo]').forEach((b) => b.classList.toggle('on', b.dataset.modo === m));
+  aggiornaCheck();
+  $('#q-domanda').textContent = m === 'reperto' ? (Number.isInteger(V.caso?.localizza?.vetrino) ? 'Dove si trova il reperto principale sul vetrino?' : 'Dove si trova il reperto principale?') : (QZ.domanda || '');
+  if (m === 'reperto') { $('#btn-conferma').textContent = 'Conferma il punto'; aggiornaBloccoCom(); aggiornaRapida(); return; }
+  modoReferto(m === 'referto');
+}
+function modoReferto(on) {
+  QZ.soloReferto = !!on; QZ.modo = on ? 'referto' : QZ.modo === 'reperto' ? 'reperto' : 'scelte';
   $('aside.quiz').classList.toggle('solo-referto', QZ.soloReferto);
-  $('#q-modo-scelte').classList.toggle('on', !QZ.soloReferto); $('#q-modo-referto').classList.toggle('on', QZ.soloReferto);
   const box = $('#q-referto-box'); if (QZ.soloReferto) box.open = true;
   const vt = !!V.caso && eVetrini(V.caso);       // vetrino: referto di anatomia patologica, non radiologico
   box.querySelector('summary').textContent = QZ.soloReferto ? (vt ? '✍ Il tuo referto: materiale, descrizione microscopica, diagnosi' : '✍ Il tuo referto: tecnica, reperti per distretto, conclusione') : '✍ Scrivi il tuo referto (facoltativo)';
@@ -6454,10 +6802,18 @@ function modoReferto(on, ricorda = true) {
   if ($('#btn-conferma').dataset.stato !== 'fatto') $('#btn-conferma').textContent = QZ.soloReferto ? 'Conferma referto' : 'Conferma risposta';
   if (QZ.gruppi?.length > 1 && $('#btn-conferma').dataset.stato !== 'fatto') vaiPasso(QZ.passo || 0, { senzaSerie: true });
   aggiornaBloccoCom(); aggiornaRapida();
-  if (ricorda) try { localStorage.setItem('quiz-modo', QZ.soloReferto ? 'referto' : 'scelte'); } catch {}
 }
-$('#q-modo-scelte').addEventListener('click', () => { if ($('#btn-conferma').dataset.stato !== 'fatto' && !funzioneSpenta('scelte')) modoReferto(false); });
-$('#q-modo-referto').addEventListener('click', () => { if ($('#btn-conferma').dataset.stato !== 'fatto') modoReferto(true); });
+qsAll('.q-modo button[data-modo]').forEach((b) => b.addEventListener('click', () => {
+  if ($('#btn-conferma').dataset.stato === 'fatto') return;
+  impostaModo(b.dataset.modo); salvaPrefRisposta({ modo: b.dataset.modo });   // la scelta resta aperta fino alla conferma (checklist compresa)
+}));
+// ✓ e punteggio sulle modalità già fatte di questo caso (dai progressi del server)
+function segnaModiFatti() {
+  const fatti = GIOCO?.modi?.[V.caso?.id] || {};
+  qsAll('.q-modo button[data-modo]').forEach((b) => { const p = fatti[b.dataset.modo], f = b.querySelector('.qm-fatto');
+    b.hidden = !modiDisponibili().includes(b.dataset.modo); b.classList.toggle('fatto', p != null); if (f) f.textContent = p != null ? `✓ ${p}%` : ''; });
+}
+
 // revisioni del docente ai propri referti di questo caso (dallo storico): voto e commento
 function mostraRevisioni(id) {
   const box = $('#q-revisione'); if (!box) return;
@@ -6536,19 +6892,28 @@ function preparaChecklist() {
   // 2/12: nei primi casi facili di chi si è appena iscritto la checklist resta visibile ma non blocca la conferma
   // (9 zone da spuntare dal telefono allungavano troppo il primo caso)
   const primi = UTENTE && !DOCENTE && !OSPITE && CASI_FACILI.includes(c.id) && (!GIOCO || Object.keys(GIOCO.casi || {}).length < TRAGUARDO_PRIMO);
-  QZ.check = { tipo: t, obbl: c.checklist === 'obbligatoria' && !primi };
-  box.hidden = c.checklist === 'spenta' || !L;
+  // 17/12/2026: la checklist si sceglie all'inizio del caso («Con la checklist di lettura», spenta di base); se scelta è
+  // obbligatoria. Negli esami resta la scelta dell'autore (obbligatoria o no).
+  const disp = c.checklist !== 'spenta' && !!L;
+  QZ.check = { tipo: t, disp, autore: c.checklist === 'obbligatoria' && !primi, obbl: false };
+  box.hidden = !disp;
   const voci = box.querySelector('.qc-voci');
-  if (box.hidden) { voci.innerHTML = ''; return; }
+  if (!disp) { voci.innerHTML = ''; aggiornaCheck(); return; }
   box.querySelector('.qc-tit').textContent = `🧭 Checklist di lettura · ${L.nome}`;
   voci.innerHTML = L.voci.map((v, i) => `<label class="qc-voce"><input type="checkbox" value="${i}"> <span>${esc(v)}</span></label>`).join('');
   box.querySelector('.qc-obbl').hidden = !QZ.check.obbl;
-  let aperta = false; try { aperta = localStorage.getItem('rq-checklist') === 'aperta'; } catch {}
-  box.open = QZ.check.obbl || aperta;
+  box.open = true;
   const conta = () => { const n = voci.querySelectorAll('input:checked').length; box.querySelector('.qc-conto').textContent = `${n}/${L.voci.length}`; box.classList.toggle('completa', n === L.voci.length); };
   voci.querySelectorAll('input').forEach((x) => x.addEventListener('change', conta)); conta();
 }
 $('#q-check summary')?.addEventListener('click', () => setTimeout(() => { try { localStorage.setItem('rq-checklist', $('#q-check').open ? 'aperta' : 'chiusa'); } catch {} }, 0));
+function aggiornaCheck() {
+  const box = $('#q-check'), t = $('#q-con-check'), c = QZ.check || {}, on = !!c.disp && !!QZ.conCheck && QZ.modo !== 'reperto';
+  c.obbl = on;
+  if (box) { box.hidden = !on; box.querySelector('.qc-obbl').hidden = !on; if (on) box.open = true; }
+  if (t) { t.hidden = !c.disp || QZ.modo === 'reperto'; t.setAttribute('aria-pressed', on ? 'true' : 'false'); t.classList.toggle('on', on); }
+}
+$('#q-con-check')?.addEventListener('click', () => { if ($('#btn-conferma').dataset.stato === 'fatto') return; QZ.conCheck = !QZ.conCheck; aggiornaCheck(); salvaPrefRisposta({ check: QZ.conCheck }); });
 function statoChecklist() {
   const box = $('#q-check'); if (!box || box.hidden || !QZ.check) return null;
   const L = CHECKLIST[QZ.check.tipo], fatte = [...box.querySelectorAll('.qc-voci input')].map((x) => x.checked);
@@ -6621,9 +6986,11 @@ function renderQuiz() {
   { const f = c.fonte, el = $('#q-fonte'); el.hidden = !f;
     if (f) el.innerHTML = `<b>📚 Caso da archivio pubblico</b><br>Immagini: ${esc(f.archivio)}${f.licenza ? ` · licenza ${f.licenza_url ? `<a href="${esc(f.licenza_url)}" target="_blank" rel="noopener">${esc(f.licenza)}</a>` : esc(f.licenza)}` : ''}${f.collezione ? ` · ${esc(f.collezione)}` : '<br><span class="muted">Collezione, paziente dell\'archivio e citazione compaiono dopo la risposta.</span>'}`; }
   mostraRevisioni(c.id);
+  { let rv = $('#q-rivisto'); if (!rv) { rv = document.createElement('p'); rv.id = 'q-rivisto'; rv.className = 'q-rivisto small'; $('#q-fonte')?.after(rv); }   // 17/12: revisore indicato da un ente
+    rv.hidden = !c.rivistoDa; if (c.rivistoDa) rv.textContent = `✓ Caso rivisto da un revisore ${c.rivistoDa}`; }
   mostraEsrPrima(c);
   setTimeout(() => preparaAnnotazioni(c.id), 800);
-  $('#q-domanda').textContent = c.domanda || (sez.length ? 'Referta in ordine, un distretto alla volta.' : 'Quali diagnosi sono corrette?');
+  $('#q-domanda').textContent = QZ.domanda = c.domanda || (sez.length ? 'Referta in ordine, un distretto alla volta.' : 'Quali diagnosi sono corrette?');
   // 6/12 domande per profilo: se il caso ne ha, si sceglie quali (studenti, medici non radiologi, TSRM o da radiologo)
   { const box = $('#q-livello'), disp = CLOUD ? c.livelli || [] : [];
     if (box) { box.hidden = !disp.length; box.innerHTML = disp.length ? `<label>Domande <select id="q-livello-sel">${['', ...disp].map((l) => `<option value="${l}"${(c.livello || '') === l ? ' selected' : ''}>${esc(NOMI_LIVELLO[l] || l)}</option>`).join('')}</select></label>` : '';
@@ -6666,9 +7033,17 @@ function renderQuiz() {
   $('#q-referto').value = ''; $('#q-referto-box').open = false; preparaModelli(); fermaDettatura(); azzeraComunicazione(); preparaChecklist();
   $('#q-esito').hidden = true;
   const b = $('#btn-conferma'); b.textContent = 'Conferma risposta'; b.disabled = false; b.dataset.stato = '';
-  { let m = null; try { m = localStorage.getItem('quiz-modo'); } catch {} const g = esameDelCaso(), es = !!g, guardia = ['guardia', 'lista'].includes(g?.livello) || (g?.referto || []).includes(V.caso?.id), forza = funzioneSpenta('scelte'); const scr = eScreening(V.caso) && V.caso.screening?.livello !== 2; QZ.rapidaPossibile = !es && !guardia && !scr; QZ.rapida = QZ.rapidaPossibile && preferenzaRapida(); $('aside.quiz').classList.remove('esito-chiuso');
-    modoReferto(!scr && (forza || guardia || (m === 'referto' && !es)), false); $('.q-modo').hidden = es || forza || scr;
+  { const pref = prefRisposta(), sfida = MODO_LINK === 'reperto' && !!c.localizza, m = sfida ? 'reperto' : pref.modo || 'scelte'; MODO_LINK = null; const g = esameDelCaso(), es = !!g, guardia = ['guardia', 'lista'].includes(g?.livello) || (g?.referto || []).includes(V.caso?.id), forza = funzioneSpenta('scelte'); const scr = eScreening(V.caso) && V.caso.screening?.livello !== 2; QZ.rapidaPossibile = !es && !guardia && !scr; QZ.rapida = QZ.rapidaPossibile && preferenzaRapida(); $('aside.quiz').classList.remove('esito-chiuso');
+    // 17/12/2026: all'inizio si sceglie come rispondere; di base la scelta multipla (negli esami resta quella, nel turno di guardia il referto)
+    $('aside.quiz').classList.remove('solo-scelte', 'solo-reperto');
+    QZ.modo = null; QZ.conCheck = es || guardia ? !!QZ.check?.autore : pref.check; impostaModo(scr ? 'scelte' : guardia ? 'referto' : es ? (g?.modo === 'reperto' && c.localizza ? 'reperto' : forza ? 'referto' : 'scelte') : forza && m === 'scelte' ? 'referto' : m);
+    $('.q-modo').dataset.vietato = es || scr || guardia ? '1' : ''; segnaModiFatti(); mostraRigaModo(!pref.modo && !sfida);
+    if (sfida && !es) { const r = $('#q-modo-riga'); if (r) r.innerHTML = '<b>📍 Sfida: trova il reperto in un tocco</b>'; }
     document.body.classList.toggle('caso-screening', scr); }   // 6/12/2026: nello screening di primo livello non si scrive il referto
+  // 18/12/2026: primi casi (ospiti e nuovi iscritti): solo scelta multipla, tutte le domande insieme, voto subito;
+  // niente scelta del modo né elementi accessori (curriculum, licenza, condivisione, finestra separata)
+  { const sem = casoSemplice(c); document.body.classList.toggle('caso-semplice', sem);
+    if (sem) { QZ.rapidaPossibile = true; QZ.rapida = true; QZ.conCheck = false; impostaModo('scelte'); $('.q-modo').dataset.vietato = '1'; mostraRigaModo(false); aggiornaRapida(); } }
   // 6/12/2026 doppia lettura: prima della decisione finale le immagini si riguardano senza rispondere (niente correzione in anticipo)
   { const dv = leggiSessione('quiz-doppia-vista', null), on = !!dv && dv.caso === V.caso?.id && !esameDelCaso();
     document.body.classList.toggle('doppia-vista', on);
@@ -6798,7 +7173,7 @@ function azzeraComunicazione() {
 function aggiornaBloccoCom() {
   const b = $('#q-com-blocco'); if (!b) return;
   const tot = QZ.gruppi?.length || 1, fatto = $('#btn-conferma').dataset.stato === 'fatto';
-  b.hidden = (!!QZ.rapida && !QZ.soloReferto) || (!fatto && !(QZ.soloReferto || (QZ.passo || 0) >= tot - 1));
+  b.hidden = QZ.modo === 'reperto' || (!!QZ.rapida && !QZ.soloReferto) || (!fatto && !(QZ.soloReferto || (QZ.passo || 0) >= tot - 1));
   b.querySelectorAll('input,select,textarea,button').forEach((x) => { x.disabled = fatto; });
 }
 function registraCom() {
@@ -6919,7 +7294,7 @@ function vaiPasso(n, { senzaSerie = false } = {}) {
   $('#q-succ').hidden = fatto || R || QZ.passo === tot - 1;
   $('#q-succ').textContent = QZ.passo < tot - 1 ? `Avanti: ${QZ.gruppi[QZ.passo + 1].z.nome} ›` : '';
   $('#q-prec').hidden = fatto || R;
-  $('#btn-conferma').hidden = !fatto && !QZ.soloReferto && !R && QZ.passo < tot - 1;
+  $('#btn-conferma').hidden = fatto || (!QZ.soloReferto && QZ.modo !== 'reperto' && !R && QZ.passo < tot - 1);   // 18/12: niente «Riprova» (falsava i risultati)
   aggiornaBloccoCom();
   segnaPassi();
   // la serie indicata dal docente per quel distretto (es. la TC encefalo) si apre nel riquadro attivo
@@ -6935,7 +7310,7 @@ function aggiornaRapida() {
   const fatto = $('#btn-conferma').dataset.stato === 'fatto', R = !!QZ.rapida, Rs = R && !QZ.soloReferto, sez = (V.caso?.sezioni || []).length;
   $('aside.quiz').classList.toggle('rapida', Rs);
   const b = $('#q-rapida');
-  if (b) { b.hidden = !QZ.rapidaPossibile || !!QZ.soloReferto; b.textContent = R ? '⚙ Modalità completa' : '⚡ Modalità rapida';
+  if (b) { b.hidden = !QZ.rapidaPossibile || !!QZ.soloReferto || QZ.modo === 'reperto'; b.textContent = R ? '⚙ Modalità completa' : '⚡ Modalità rapida';
     b.title = R ? 'Risposta distretto per distretto, con quanto sei sicuro di ogni scelta e la comunicazione dell\'esito'
       : 'Tutte le domande in una pagina, senza «Sicuro / Probabile / Ipotesi»; dopo la conferma l\'esito in una riga e la discussione'; }
   if (fatto) return;
@@ -7000,22 +7375,23 @@ $('#q-succ').addEventListener('click', () => {
 });
 $('#btn-conferma').addEventListener('click', async () => {
   const b = $('#btn-conferma');
-  if (b.dataset.stato === 'fatto') { const rq = renderQuiz(); iniziaTraccia(); return rq; }
-  const solo = !!QZ.soloReferto, rap = !!QZ.rapida && !solo;
-  const scelte = solo ? [] : [...qsAll('#q-form input:checked')].map((x) => +x.value);
+  if (b.dataset.stato === 'fatto') return;   // 18/12: una sola risposta per caso, niente «Riprova»
+  const solo = !!QZ.soloReferto, rep = QZ.modo === 'reperto', rap = !!QZ.rapida && !solo && !rep, modo = rep ? 'reperto' : solo ? 'referto' : 'scelte';
+  const scelte = solo || rep ? [] : [...qsAll('#q-form input:checked')].map((x) => +x.value);
+  if (rep && !V.punto) { alertInline(Number.isInteger(V.caso.localizza?.vetrino) ? 'Indica sul vetrino dove si trova il reperto principale (pulsante «Indica sul vetrino»).' : V.caso.localizza?.modo === 'contorno' ? 'Contorna il reperto principale sull\'immagine (pulsante «Contorna il reperto»).' : V.caso.localizza?.modo === 'misura' ? 'Misura il reperto principale sull\'immagine (pulsante «Misura il reperto»).' : 'Indica sull\'immagine dove si trova il reperto principale (pulsante «Indica sull\'immagine»).'); return; }
   if (solo && togliModello($('#q-referto').value).length < 40) { alertInline(V.caso && eVetrini(V.caso) ? 'Scrivi il referto (almeno qualche riga): descrizione microscopica e diagnosi.' : 'Scrivi il referto (almeno qualche riga): tecnica, reperti e conclusione.'); return; }
-  if (!solo && !scelte.length) { alertInline('Seleziona almeno una risposta.'); return; }
+  if (!solo && !rep && !scelte.length) { alertInline('Seleziona almeno una risposta.'); return; }
   // comunicazione dell'esito: senza una scelta si avvisa una volta (riquadro evidenziato); al secondo «Conferma» si
   // procede come «nessuna comunicazione indicata». Così non si allunga il caso quando non c'è niente da comunicare
   // e il blocco non rivela quali casi la richiedono.
   // 6/12/2026: nei casi dello screening di primo livello l'esito si comunica con la lettera o il richiamo: niente blocco
-  if (!T.comunicazione?.livello && !T.comAvvisato && !V.caso?.screening && !rap) {
+  if (!T.comunicazione?.livello && !T.comAvvisato && !V.caso?.screening && !rap && !rep) {
     T.comAvvisato = true;
     const bl = $('#q-com-blocco'); bl.hidden = false; bl.classList.add('manca'); bl.scrollIntoView({ block: 'center', behavior: 'smooth' });
     $('#q-esito').hidden = true; $('#com-stato').textContent = 'Va comunicato a qualcuno oltre al referto? Scegli qui; se basta il referto, premi di nuovo «Conferma».'; return;
   }
   const sicurezza = {};
-  if (!solo && !rap && segnalaSicurezza(scelte.map((i) => qs1(`.opz[data-i="${i}"]`)))) {
+  if (!solo && !rap && !rep && segnalaSicurezza(scelte.map((i) => qs1(`.opz[data-i="${i}"]`)))) {
     // la risposta senza sicurezza può stare in un passo precedente: si torna lì
     const n = +(qs1('#q-form .opz.manca-conf')?.closest('.sezione')?.dataset.n ?? -1);
     if (n >= 0 && n !== QZ.passo) { vaiPasso(n); segnalaSicurezza(scelte.map((i) => qs1(`.opz[data-i="${i}"]`))); }
@@ -7024,22 +7400,21 @@ $('#btn-conferma').addEventListener('click', async () => {
   for (const i of scelte) sicurezza[i] = qs1(`.opz[data-i="${i}"]`).dataset.conf;
   const scaduto = leggiSessione('quiz-giro', null)?.scaduto;
   const ck = statoChecklist();
-  if (ck && QZ.check?.obbl && ck.fatte < ck.totale && !scaduto) { $('#q-check').open = true; alertInline(`Checklist obbligatoria in questo caso: spunta tutte le zone che hai controllato (ne mancano ${ck.totale - ck.fatte}).`); return; }
-  if (V.caso.localizza && !V.punto && !scaduto && !solo) { alertInline(`${Number.isInteger(V.caso.localizza?.vetrino) ? 'Indica anche sul vetrino dove si trova il reperto principale (pulsante «Indica sul vetrino»).' : V.caso.localizza?.modo === 'contorno' ? 'Contorna anche il reperto principale sull\'immagine (pulsante «Contorna il reperto»).' : V.caso.localizza?.modo === 'misura' ? 'Misura anche il reperto principale sull\'immagine (pulsante «Misura il reperto»).' : 'Indica anche sull\'immagine dove si trova il reperto principale (pulsante «Indica sull\'immagine»).'}`); return; }
+  if (ck && QZ.check?.obbl && ck.fatte < ck.totale && !scaduto && !rep) {   /* 17/12/2026: obbligatoria se scelta all'inizio */ $('#q-check').open = true; alertInline(`Checklist obbligatoria in questo caso: spunta tutte le zone che hai controllato (ne mancano ${ck.totale - ck.fatte}).`); return; }
   b.disabled = true;
   try {
-    const punto = !V.punto ? null : Number.isInteger(V.punto.vt) ? { vt: V.punto.vt, x: V.punto.x, y: V.punto.y } : { serie: V.punto.serie, idx: V.punto.idx, x: V.punto.x, y: V.punto.y,
+    const punto = !rep || !V.punto ? null : Number.isInteger(V.punto.vt) ? { vt: V.punto.vt, x: V.punto.x, y: V.punto.y } : { serie: V.punto.serie, idx: V.punto.idx, x: V.punto.x, y: V.punto.y,
       ...(V.punto.pts ? { pts: V.punto.pts } : {}), ...(V.punto.a ? { a: V.punto.a, b: V.punto.b } : {}) };
     const r = await getJSON(`/api/casi/${V.caso.id}/risposta`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ scelte, sicurezza, punto, ...(V.caso.livello ? { livello: V.caso.livello } : {}), ...(solo ? { modo: 'referto' } : {}), dettagli: { ...dettagliTraccia(), referto: $('#q-referto').value.trim().slice(0, 4000), scale: Object.values(V.scaleMie || {}), ...(ck ? { checklist: ck } : {}) }, nome: $('#nome').value }),
+      body: JSON.stringify({ scelte, sicurezza, punto, ...(V.caso.livello ? { livello: V.caso.livello } : {}), modo, ...(document.body.classList.contains('anteprima') ? { anteprima: true } : {}), dettagli: { ...dettagliTraccia(), referto: modo === 'referto' ? $('#q-referto').value.trim().slice(0, 4000) : '', scale: Object.values(V.scaleMie || {}), ...(ck ? { checklist: ck } : {}) }, nome: $('#nome').value }),
     });
     V.puntaAttivo = false; canvas.classList.remove('punta'); $('#btn-punta').disabled = true;
     if (CLOUD && !CLIENT && !ADMIN && UTENTE?.id && UTENTE.id !== 'ospite') setTimeout(() => caricaBadge().then((m) => m.controllaNuovi()).catch(() => {}), 1500);   // 16/12: badge nuovi
     if (esameDelCaso()) { registraEsame(r, scelte); b.disabled = false; return; }
     $('#q-titolo').textContent = V.caso.titolo || V.caso.id; $('#titolo-caso').textContent = V.caso.titolo || V.caso.id;
     const testi = solo ? { corretta: '', errata: '', mancata: '✓ Reperto / affermazione attesa', neutra: '✗ Non vera' } : { corretta: '✓ Corretta', errata: '✗ Non corretta', mancata: '! Era corretta: non selezionata', neutra: '' };
-    if (solo) $('aside.quiz').classList.remove('solo-referto');   // dopo la conferma si vedono le opzioni con l'esito
+    if (solo) { $('aside.quiz').classList.remove('solo-referto'); $('#q-loc').hidden = true; }   // dopo la conferma si vedono le opzioni con l'esito
     const nomiConf = Object.fromEntries(LIVELLI);
     let convinti = 0;
     for (const e of r.esito) {
@@ -7076,15 +7451,16 @@ $('#btn-conferma').addEventListener('click', async () => {
     const livEsito = r.perfetta ? 'ok' : r.punteggio >= 50 ? 'medio' : 'ko', nEs = (k) => (r.esito || []).filter((e) => e.stato === k).length;
     $('#q-esito').innerHTML = `<div class="esito-testa ${livEsito}"><div class="esito-anello" style="--p:${Math.max(0, Math.min(100, r.punteggio))}" role="img" aria-label="${r.punteggio}%"><span>${r.punteggio}<small>%</small></span></div>
       <div class="esito-titoli"><div class="punteggio" style="color:${r.perfetta ? 'var(--ok)' : r.punteggio >= 50 ? 'var(--warn)' : 'var(--ko)'}">
-      ${solo ? 'Punteggio del referto' : r.perfetta ? 'Risposta esatta' : 'Punteggio'}: ${r.punteggio}%</div>
+      ${solo ? 'Punteggio del referto' : rep ? (r.perfetta ? 'Reperto trovato' : 'Punteggio') : r.perfetta ? 'Risposta esatta' : 'Punteggio'}: ${r.punteggio}%</div>
+      ${r.community ? `<p class="esito-community">${r.community.meglio >= 50 ? `🔥 Hai fatto meglio del ${r.community.meglio}% della community` : `👥 Media della community: ${r.community.media}%`}</p>` : ''}
       <p class="esito-giudizio">${r.perfetta ? 'Ottima lettura: tutto giusto.' : r.punteggio >= 80 ? 'Quasi: manca poco.' : r.punteggio >= 50 ? 'Buona base: rivedi i punti mancati.' : 'Da rivedere: guarda dove si vede il reperto.'}</p>
-      ${!solo && r.esito?.length ? `<p class="esito-conti"><span class="ok">✓ ${nEs('corretta')} ${nEs('corretta') === 1 ? 'giusta' : 'giuste'}</span>${nEs('errata') ? `<span class="ko">✗ ${nEs('errata')} ${nEs('errata') === 1 ? 'sbagliata' : 'sbagliate'}</span>` : ''}${nEs('mancata') ? `<span class="medio">○ ${nEs('mancata')} ${nEs('mancata') === 1 ? 'mancata' : 'mancate'}</span>` : ''}</p>` : ''}</div></div>
-      ${!solo && !r.perfetta ? (() => { const n = (k) => r.esito.filter((e) => e.stato === k).length, tp = n('corretta'), fp = n('errata'), g = tp + n('mancata');
+      ${!solo && !rep && r.esito?.length ? `<p class="esito-conti"><span class="ok">✓ ${nEs('corretta')} ${nEs('corretta') === 1 ? 'giusta' : 'giuste'}</span>${nEs('errata') ? `<span class="ko">✗ ${nEs('errata')} ${nEs('errata') === 1 ? 'sbagliata' : 'sbagliate'}</span>` : ''}${nEs('mancata') ? `<span class="medio">○ ${nEs('mancata')} ${nEs('mancata') === 1 ? 'mancata' : 'mancate'}</span>` : ''}</p>` : ''}</div></div>
+      ${!solo && !rep && !r.perfetta ? (() => { const n = (k) => r.esito.filter((e) => e.stato === k).length, tp = n('corretta'), fp = n('errata'), g = tp + n('mancata');
         return g ? `<p class="muted small come-punteggio">${esc(`Come si calcola: (risposte giuste indicate − sbagliate indicate) / risposte giuste del caso = (${tp} − ${fp}) / ${g}, tutti i passi insieme.`)}${r.localizzazione ? ' ' + esc('La localizzazione sull\'immagine pesa il 20%.') : ''}</p>` : ''; })() : ''}
       ${r.localizzazione ? `<p class="loc-esito ${r.localizzazione.esito}">📍 ${{ centrato: 'Reperto localizzato correttamente', vicino: 'Localizzazione vicina al reperto, ma non centrata', mancato: r.localizzazione.altraSerie ? 'Il punto indicato è in un\'altra serie' : r.localizzazione.altroVetrino ? 'Il punto indicato è su un altro vetrino' : 'Il punto indicato non corrisponde al reperto', assente: r.zonaVetrino?.domanda ? 'Non hai indicato il reperto sul vetrino' : 'Non hai indicato il reperto sull\'immagine' }[r.localizzazione.esito]}${r.zonaVetrino?.domanda ? ': il rettangolo giallo sul vetrino mostra dove si trova.' : r.vista?.segno ? ': il segno giallo mostra dove si trova.' : '.'}${Number.isFinite(r.localizzazione.dice) && !r.localizzazione.altraSerie ? ` <span class="muted small">Sovrapposizione con il contorno del docente (Dice): ${Math.round(r.localizzazione.dice * 100)}%.</span>` : ''}${Number.isFinite(r.localizzazione.atteso) ? ` <span class="muted small">La tua misura: ${String(r.localizzazione.mm).replace('.', ',')} mm; quella del docente: ${String(r.localizzazione.atteso).replace('.', ',')} mm${r.localizzazione.fuori ? ' (la tua linea non era sul reperto)' : ''}.</span>` : ''}</p>` : ''}
       ${r.gioco ? riquadroGioco(r.gioco, r.perfetta) : ''}
       ${convinti ? `<p class="avviso">Attenzione: ${convinti === 1 ? 'una risposta sbagliata era indicata' : convinti + ' risposte sbagliate erano indicate'} come «sicuro». Rileggi la discussione con calma.</p>` : ''}
-      ${r.sezioni && !solo ? `<div class="sez-punteggi">${r.sezioni.map((z) => `<span class="${z.perfetta ? 'ok' : z.punteggio >= 50 ? 'medio' : 'ko'}">${esc(z.nome)} ${z.punteggio}%</span>`).join('')}</div>` : ''}
+      ${r.sezioni && !solo && !rep ? `<div class="sez-punteggi">${r.sezioni.map((z) => `<span class="${z.perfetta ? 'ok' : z.punteggio >= 50 ? 'medio' : 'ko'}">${esc(z.nome)} ${z.punteggio}%</span>`).join('')}</div>` : ''}
       <div class="esito-referto-blocco">${referto}
       <div id="q-referto-ia" hidden></div></div>
       ${r.spiegazione ? `<h3>Discussione</h3><div class="spiegazione esito-discussione">${esc(r.spiegazione)}</div>` : ''}
@@ -7102,12 +7478,16 @@ $('#btn-conferma').addEventListener('click', async () => {
 `;
     if (rap) semplificaEsito(r);
     mostraSponsor($('#sponsor-caso'), 'caso');
-    b.textContent = 'Riprova'; b.dataset.stato = 'fatto'; aggiornaBottoneVetrini(); aggiornaChiuse();   // 7/12: si aprono gli studi a tappe
+    b.textContent = 'Risposta registrata'; b.dataset.stato = 'fatto'; b.hidden = true;   // 18/12: niente «Riprova» (falsava i risultati)
+    aggiornaBottoneVetrini(); aggiornaChiuse();   // 7/12: si aprono gli studi a tappe
     if (r.correlazioni?.length) { V.caso.correlazioni = r.correlazioni; aggiornaCorrelazioni(); }
     if (r.zonaVetrino) mostraZonaVetrino(r.zonaVetrino, r.localizzazione); setTimeout(() => { try { aggiornaBottoneNoduli(); disegna(); } catch {} }, 50);
     correggiRefertoIA($('#q-referto').value);
     if (r.sezioni) vaiPasso(QZ.passo);   // tutti i distretti visibili, con l'esito
-    if (GIOCO) { if (GIOCO.casi[V.caso.id] == null) GIOCO.casiRisolti = (GIOCO.casiRisolti || 0) + 1; GIOCO.casi = { ...GIOCO.casi, [V.caso.id]: Math.max(GIOCO.casi[V.caso.id] ?? 0, r.punteggio) }; }   // 2/12: anche il conteggio dei traguardi
+    if (GIOCO) { if (GIOCO.casi[V.caso.id] == null) GIOCO.casiRisolti = (GIOCO.casiRisolti || 0) + 1; GIOCO.casi = { ...GIOCO.casi, [V.caso.id]: Math.max(GIOCO.casi[V.caso.id] ?? 0, r.punteggio) };
+      const mc = { ...(GIOCO.modi?.[V.caso.id] || {}) }; mc[modo] = Math.max(mc[modo] ?? 0, r.punteggio); GIOCO.modi = { ...(GIOCO.modi || {}), [V.caso.id]: mc }; }
+    segnaModiFatti(); if (!prefRisposta().modo && modo === 'scelte') salvaPrefRisposta({ modo });   // chi conferma senza scegliere: la modalità usata diventa la sua
+    { const r = $('#q-modo-riga'); if (r) r.hidden = true; $('.q-modo').hidden = true; }   // 2/12: anche il conteggio dei traguardi
     // correzione guidata: se la risposta non è esatta, il visualizzatore va dove il reperto si vede meglio
     { const extra = htmlConfrontoMisura(r.vista) + htmlEsitoChecklist(ck);
       if (extra) { const box = document.createElement('div'); box.className = 'cfr-extra'; box.innerHTML = extra; const dove = $('#q-referto-ia'); if (dove) dove.before(box); else $('#q-esito').append(box); } }
@@ -7116,6 +7496,7 @@ $('#btn-conferma').addEventListener('click', async () => {
     $('#btn-reperto').hidden = !r.vista;
     if (r.vista && (!r.perfetta || r.localizzazione)) apriVistaReperto(r.vista);
     if (mostraModoCasuale() || mostraGiro()) $('#btn-prossimo').hidden = false;
+    else if (!CLIENT && !V.caso.screening) { $('#btn-prossimo').hidden = false; $('#btn-prossimo').textContent = 'Prossimo caso →'; }   // 17/12: sempre un caso dopo, con un tocco
     // 1.246: subito sotto il punteggio i due pulsanti che servono (vedere il reperto, passare al caso dopo); il pannello
     // scorre fino all'esito invece di restare in cima alle domande
     { const pt = qs1('#q-esito .esito-testa') || qs1('#q-esito .punteggio'), az = document.createElement('div'); az.className = 'esito-azioni';
@@ -7137,15 +7518,20 @@ $('#btn-conferma').addEventListener('click', async () => {
 // radio-quiz.it e la fonte con la licenza; mai la diagnosi né i reperti. Non negli esami e nelle sfide in corso.
 function aggiungiCondivisioneCaso(r) {
   try {
-    if (!CLOUD || ADMIN || !V.caso || !Number.isFinite(r?.punteggio)) return;
+    if (!CLOUD || ADMIN || !V.caso || V.caso.sirm || !Number.isFinite(r?.punteggio)) return;   // 18/12: casi SIRM non pubblici: niente sfide né link
     const g = leggiSessione('quiz-giro', null); if (g?.tipo === 'esame' && g.casi?.includes(V.caso.id)) return;
     qs1('#q-esito .esito-condividi')?.remove();
     const dopo = qs1('#q-esito .esito-azioni') || qs1('#q-esito .esito-testa'); if (!dopo) return;
     const box = document.createElement('div'); box.className = 'esito-condividi' + (r.punteggio >= 70 ? ' forte' : '');
     // 27/11: dopo una buona risposta il passaparola in evidenza (ogni sfida è un link mandato a un collega)
-    box.innerHTML = `${r.punteggio >= 70 ? `<p class="ec-tit"><b>${r.perfetta ? 'Risposta esatta!' : 'Bel risultato!'}</b> Sfida un collega su questo caso: vediamo chi lo legge meglio.</p>` : ''}<button type="button" class="${r.punteggio >= 70 ? 'primary' : 'ghost'}" id="btn-sfida-caso">🏁 Sfida un amico su questo caso</button>${AZIENDA() ? '' : `<a class="btn wa" id="btn-wa-caso" href="${esc(linkWhatsApp(`Ho appena letto questo caso su Quiz Radiologia: ${titoloPrima(V.caso, false, true) || 'un caso di radiologia'}. Tu che cosa vedi?`, V.caso.id))}" target="_blank" rel="noopener">💬 WhatsApp</a><button type="button" class="ghost" id="btn-cartolina">📸 Condividi il risultato</button>`}<p class="stato small" id="esito-condividi-msg" role="status"></p><div id="cartolina-box" hidden></div>`;
+    box.innerHTML = `${r.punteggio >= 70 ? `<p class="ec-tit"><b>${r.perfetta ? 'Risposta esatta!' : 'Bel risultato!'}</b> Sfida un collega su questo caso: vediamo chi lo legge meglio.</p>` : ''}<button type="button" class="${r.punteggio >= 70 ? 'primary' : 'ghost'}" id="btn-sfida-caso">🏁 Sfida un amico su questo caso</button><button type="button" class="ghost" id="btn-sfida-lampo">⚡ Sfida lampo: 5 casi</button>${AZIENDA() ? '' : `<a class="btn wa" id="btn-wa-caso" href="${esc(linkWhatsApp(`Ho appena letto questo caso su Quiz Radiologia: ${titoloPrima(V.caso, false, true) || 'un caso di radiologia'}. Tu che cosa vedi?`, V.caso.id))}" target="_blank" rel="noopener">💬 WhatsApp</a>${V.caso.localizza ? `<a class="btn wa" id="btn-wa-reperto" href="${esc(linkWhatsApp(r.modo === 'reperto' && r.perfetta ? '🎯 Ho trovato il reperto al primo tocco su Quiz Radiologia. Tu ci riesci?' : '📍 Sfida: trova il reperto in un tocco su questo caso di Quiz Radiologia. Ci riesci?', V.caso.id, '&modo=reperto'))}" target="_blank" rel="noopener">📍 Sfida: trova il reperto</a>` : ''}<button type="button" class="ghost" id="btn-cartolina">📸 Condividi il risultato</button>`}<p class="stato small" id="esito-condividi-msg" role="status"></p><div id="cartolina-box" hidden></div>`;
     dopo.after(box);
     const msg = (t) => { const m = $('#esito-condividi-msg'); if (m) m.textContent = t; };
+    $('#btn-sfida-lampo').onclick = async (e) => {   // 17/12/2026: 5 casi «trova il reperto» scelti dal server
+      const b = e.currentTarget; b.disabled = true; msg('');
+      try { const x = await postJSON('/api/sfide', { lampo: true }); try { localStorage.setItem('rq-sfida-nuova', JSON.stringify(x.codice)); } catch {} location.hash = '#/sfida/' + x.codice; }
+      catch (e2) { if (!(e2 instanceof NonAutorizzato)) msg(e2.message); b.disabled = false; }
+    };
     $('#btn-sfida-caso').onclick = async (e) => {
       const b = e.currentTarget; b.disabled = true; msg('');
       try {
@@ -7191,6 +7577,43 @@ async function disegnaCartolina(punteggio) {
   centro(EN ? 'Educational tool, not a medical device' : 'Strumento didattico, non è un dispositivo medico', 1880, F(400, 24), '#64748b');
   return cv;
 }
+// 17/12/2026 storia «la mia giornata»: casi di oggi, giorni di fila, livello; niente immagini dei casi né diagnosi
+function disegnaGiornata() {
+  const EN = document.documentElement.lang === 'en', W = 1080, H = 1920, g = GIOCO || {}, gi = g.giornata || { oggi: 0, obiettivo: 3, giorni: 0 };
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const k = cv.getContext('2d');
+  const gr = k.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#1e1b4b'); gr.addColorStop(0.55, '#6d28d9'); gr.addColorStop(1, '#db2777'); k.fillStyle = gr; k.fillRect(0, 0, W, H);
+  const F = (peso, px) => `${peso} ${px}px Inter, "Segoe UI", system-ui, -apple-system, sans-serif`;
+  const centro = (t, y, font, col) => { k.font = font; k.fillStyle = col; k.textAlign = 'center'; k.fillText(t, W / 2, y); };
+  k.font = F(800, 34); k.fillStyle = '#fde68a'; k.textAlign = 'left'; k.fillText('QUIZ RADIOLOGIA', 80, 120);
+  centro(EN ? 'My day of radiology' : 'La mia giornata di radiologia', 330, F(800, 70), '#fff');
+  const ob = OB(), cx = W / 2, cy = 760, R = 250, p = Math.min(1, gi.oggi / ob);
+  k.lineWidth = 44; k.strokeStyle = 'rgba(255,255,255,.22)'; k.beginPath(); k.arc(cx, cy, R, 0, Math.PI * 2); k.stroke();
+  k.strokeStyle = gi.oggi >= ob ? '#fbbf24' : '#34d399'; k.lineCap = 'round'; k.beginPath(); k.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); k.stroke();
+  k.textBaseline = 'middle'; centro(String(gi.oggi), cy - 20, F(900, 220), '#fff'); k.textBaseline = 'alphabetic';
+  centro(EN ? (gi.oggi === 1 ? 'case today' : 'cases today') : (gi.oggi === 1 ? 'caso oggi' : 'casi oggi'), cy + 140, F(700, 48), '#fde68a');
+  if (gi.giorni >= 1) centro(`🔥 ${gi.giorni} ${EN ? (gi.giorni === 1 ? 'day' : 'days in a row') : (gi.giorni === 1 ? 'giorno' : 'giorni di fila')}`, 1170, F(800, 84), '#fff');
+  if (g.livello) centro(`${EN ? 'Level' : 'Livello'} ${g.livello.n} · ${g.livello.nome}`, 1290, F(700, 56), '#fde68a');
+  centro(EN ? 'Your turn?' : 'Tocca a te?', 1560, F(800, 66), '#fff');
+  centro('radio-quiz.it', 1680, F(900, 96), '#fff');
+  centro(EN ? 'Real anonymised cases · free · open source' : 'Casi reali anonimi · gratuito · open source', 1750, F(600, 34), '#fce7f3');
+  centro(EN ? 'Educational tool, not a medical device' : 'Strumento didattico, non è un dispositivo medico', 1870, F(400, 24), 'rgba(255,255,255,.7)');
+  return cv;
+}
+async function mostraStoria(cv, nome, box, testo) {
+  const blob = await new Promise((ok, ko) => cv.toBlob((b) => (b ? ok(b) : ko(new Error('canvas'))), 'image/jpeg', 0.9));
+  const url = URL.createObjectURL(blob), file = new File([blob], nome, { type: 'image/jpeg' });
+  const puo = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  box.innerHTML = `<img src="${url}" alt="La tua giornata su Quiz Radiologia" class="cartolina-img">
+    <div class="cartolina-azioni">${puo ? '<button type="button" class="primary" id="storia-condividi">Condividi…</button>' : ''}<a class="btn${puo ? '' : ' primary'}" href="${url}" download="${nome}">Scarica l'immagine</a></div>`;
+  box.hidden = false;
+  const b = box.querySelector('#storia-condividi'); if (b) b.onclick = async () => { try { await navigator.share({ files: [file], text: testo }); } catch {} };
+  box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest?.('#btn-storia-giorno'); if (!b) return;
+  const box = b.closest('.gioco-esito, .gioco-card, #q-esito, main')?.querySelector('#storia-box') || $('#storia-box'); if (!box) return;
+  b.disabled = true; try { await mostraStoria(disegnaGiornata(), 'quiz-radiologia-la-mia-giornata.jpg', box, (document.documentElement.lang === 'en' ? 'Your turn? ' : 'Tocca a te? ') + 'https://radio-quiz.it'); } catch {} b.disabled = false;
+});
 async function mostraCartolina(punteggio) {
   const box = $('#cartolina-box'); if (!box) return;
   const cv = await disegnaCartolina(punteggio);
@@ -7229,8 +7652,8 @@ istanzaPronta.then(() => caricaSettimana()).catch(() => {});
 // risolto 3 casi, il riquadro «Inizia da qui». Il revisore dei casi trova in alto nel caso «Confermo» e «Da correggere».
 const PERCORSO_PRIMO = 'rx-primo-anno';
 // 6/12: percorso di partenza per profilo (studenti di medicina, medici non radiologi, TSRM); gli altri il primo anno
-const percorsoDiPartenza = () => ({ studente: ['st-leggere', '🧭 Leggere un\'immagine', 'per studenti di medicina: i segni di base'], clinico: ['cl-rx-torace', '🧭 RX del torace per il PS', 'per medici: che cosa vedi e che cosa fai'],
-  tsrm: ['tsrm-qualita', '🧭 Qualità, protocolli e dose', 'per tecnici di radiologia'] }[mioProfilo()] || [PERCORSO_PRIMO, '🧭 Percorso del primo anno', 'RX del torace e dello scheletro, dal caso più semplice']);
+const percorsoDiPartenza = (prof = mioProfilo()) => ({ studente: ['st-leggere', '🧭 Leggere un\'immagine', 'per studenti di medicina: i segni di base'], clinico: ['cl-rx-torace', '🧭 RX del torace per il PS', 'per medici: che cosa vedi e che cosa fai'],
+  tsrm: ['tsrm-qualita', '🧭 Qualità, protocolli e dose', 'per tecnici di radiologia'] }[prof] || [PERCORSO_PRIMO, '🧭 Percorso del primo anno', 'RX del torace e dello scheletro, dal caso più semplice']);
 let PROVA_P = null;
 const elencoProva = () => (PROVA_P ||= fetch('/api/prova', { credentials: 'same-origin', cache: 'no-store' })
   .then((r) => (r.ok ? r.json() : { giorno: '', casi: [] })).catch(() => { PROVA_P = null; return { giorno: '', casi: [] }; }));
@@ -7241,7 +7664,7 @@ function barraGuida(tipo = '') {
   const b = $('#guida-barra'); if (!b) return;
   b.hidden = !tipo; b.className = 'guida-barra' + (tipo ? ' ' + tipo : '');
   if (!tipo) { b.innerHTML = ''; return; }
-  if (tipo === 'ospite') b.innerHTML = `<span class="gb-testo"><b>Stai provando senza account.</b> <span>Iscriviti gratis per salvare i progressi e aprire tutti i casi.</span></span><span class="gb-az"><a class="btn primario" href="#/iscriviti">Iscriviti gratis</a><a class="btn" href="#/" data-guida="entra">Entra</a></span>`;
+  if (tipo === 'ospite') b.innerHTML = `<span class="gb-testo"><b>Stai provando senza account.</b> <span>Iscriviti gratis per salvare i progressi e aprire tutti i casi.</span></span><span class="gb-az"><a class="btn" href="#/benvenuto">← Primi casi</a><a class="btn primario" href="#/iscriviti">Iscriviti gratis</a><a class="btn" href="#/" data-guida="entra">Entra</a></span>`;
   else if (tipo === 'benvenuto') b.innerHTML = `<img class="gb-avatar" src="img/avatar-testa.svg" alt="" width="40" height="40"><span class="gb-testo"><b>Benvenuto! Il tuo primo caso.</b> <span>Scorri le immagini (rotellina, o trascina con il dito), poi rispondi alle domande e conferma: la correzione arriva subito.</span></span><button type="button" class="ghost gb-chiudi" data-guida="chiudi" aria-label="Chiudi">✕</button>`;
   else if (tipo === 'revisione') b.innerHTML = `<span class="gb-testo"><b>Revisione del caso</b></span><input id="gb-nota" maxlength="1000" placeholder="Nota (obbligatoria per «Da correggere»)" aria-label="Nota della revisione"><span class="gb-az"><button type="button" class="primary" data-guida="confermato">✅ Confermo</button><button type="button" data-guida="da-correggere">✏️ Da correggere</button><a class="btn" href="#/revisione">Casi da rivedere</a></span><span id="gb-msg" class="small"></span>`;
   b.querySelector('[data-guida="chiudi"]')?.addEventListener('click', () => { b.hidden = true; });
@@ -7271,7 +7694,15 @@ async function apriOspite(id) {
 // pleurico, torace normale, cardiomegalia); poi, tra i casi di prova, uno non ancora fatto, di preferenza una radiografia.
 // Se un caso dell'elenco non c'è (piattaforme delle aziende) si passa al successivo.
 const CASI_FACILI = ['caso-tcia-167', 'caso-tcia-166', 'caso-tcia-168'];
-const TRAGUARDO_PRIMO = 3;   // primo traguardo: 3 casi (è anche il limite del riquadro «Inizia da qui»)
+const TRAGUARDO_PRIMO = 3;
+// 18/12/2026: primi casi gratis (anche senza account, «prova: true»): i primi 5 dei percorsi di partenza dei profili
+const PRIMI_CASI = new Set(['caso-tcia-166', 'caso-tcia-167', 'caso-tcia-168', 'caso-tcia-169', 'caso-tcia-170', 'caso-tcia-171', 'caso-tcia-176', 'caso-tcia-103', 'caso-tcia-175', 'caso-tcia-002', 'caso-tcia-090', 'caso-tcia-091']);
+function casoSemplice(c) {
+  if (!c || CLIENT || esameDelCaso() || eScreening(c) || document.body.classList.contains('anteprima')) return false;
+  if (OSPITE) return true;
+  if (!UTENTE || ADMIN || DOCENTE || AUTORE || AZIENDA()) return false;
+  return PRIMI_CASI.has(c.id) && Object.keys(GIOCO?.casi || {}).length < 5;
+}   // primo traguardo: 3 casi (è anche il limite del riquadro «Inizia da qui»)
 async function casoFacileId(escludi = '') {
   if (!ELENCO.length) await caricaElencoDati().catch(() => {});
   const fatti = new Set([...provaFatti(), ...Object.keys(GIOCO?.casi || {}), escludi]), vis = new Set((ELENCO || []).map((c) => c.id));
@@ -7357,7 +7788,7 @@ function condividiTesta() {
   if (!a) { const t = $('#titolo-caso'); if (!t) return; a = document.createElement('a'); a.id = 'btn-wa-testa'; a.className = 'btn wa wa-testa'; a.target = '_blank'; a.rel = 'noopener';
     a.title = 'Manda questo caso su WhatsApp (senza la risposta): chi lo riceve lo apre dal link'; a.innerHTML = '<span aria-hidden="true">💬</span><span class="et"> Condividi</span>'; t.after(a); }
   const g = leggiSessione('quiz-giro', null), inEsame = g?.tipo === 'esame' && g.casi?.includes(V.caso?.id);
-  const si = !!V.caso && !CLIENT && !FINESTRA_N && !AZIENDA() && !inEsame && /^caso-[a-z0-9-]{1,40}$/i.test(V.caso.id || '') && !$('#vista-caso').hidden;
+  const si = !!V.caso && !CLIENT && !FINESTRA_N && !AZIENDA() && !inEsame && !V.caso.sirm && /^caso-[a-z0-9-]{1,40}$/i.test(V.caso.id || '') && !$('#vista-caso').hidden;   // 18/12: i casi SIRM non sono pubblici, il link non si apre agli altri
   a.hidden = !si; if (si) a.href = linkWhatsApp(`${titoloPrima(V.caso, false, true) || 'Un caso di radiologia'}: che cosa vedi? Prova a rispondere su Quiz Radiologia.`, V.caso.id);
   // sul telefono la barra in alto non ha posto: lo stesso pulsante sotto il titolo del pannello del caso (lo mostra il CSS)
   let p = $('#wa-pannello');
@@ -7365,7 +7796,7 @@ function condividiTesta() {
     p.innerHTML = '<a class="btn wa" target="_blank" rel="noopener">💬 Condividi su WhatsApp</a>'; q.after(p); }
   p.hidden = !si; if (si) p.firstChild.href = a.href;
 }
-function linkWhatsApp(testo, id) { return 'https://wa.me/?text=' + encodeURIComponent(`${testo} ${location.origin}/c/${id}?da=whatsapp`); }
+function linkWhatsApp(testo, id, extra = '') { return 'https://wa.me/?text=' + encodeURIComponent(`${testo} ${location.origin}/c/${id}?da=whatsapp${extra}`); }
 // 27/11: casi di prova (si aprono senza iscrizione): «Manda il caso a un collega» con il link per i social /c/<caso>
 function aggiungiMandaCaso() {
   if (CLIENT || AZIENDA() || !V.caso) return;
@@ -7581,6 +8012,20 @@ async function apriVistaReperto(v) {
 }
 $('#btn-reperto').addEventListener('click', () => V.vistaReperto && apriVistaReperto(V.vistaReperto));
 // docente: salva la vista attuale come vista del reperto
+$('#vista-torna').addEventListener('click', () => scriviSessione('quiz-imposta-vista', null));
+// 18/12/2026: la vista del reperto si imposta nella pagina di modifica del caso, con il visualizzatore incorporato
+function statoVistaEditor() { const vs = edCaso?.vista; $('#ed-vista-stato').textContent = vs ? `(impostata: immagine ${vs.idx + 1}${vs.segno ? ', con il segno' : ', senza segno'}${vs.misura ? ', con la misura di riferimento' : ''}${vs.nota ? ' — ' + vs.nota : ''})` : '(non impostata)'; }
+function chiudiVistaEditor() { const f = $('#ed-vista-vis'); if (f) { f.innerHTML = ''; f.hidden = true; } const b = $('#ed-vista-imposta'); if (b) b.textContent = '📍 Imposta sul visualizzatore'; }
+$('#ed-vista-imposta').addEventListener('click', () => {
+  if (!edCaso) return; const f = $('#ed-vista-vis');
+  if (!f.hidden) { chiudiVistaEditor(); return; }
+  f.innerHTML = `<p class="muted small">Scegli serie, immagine, finestra e zoom; disegna una ROI sul reperto (e, se serve, una distanza o un RECIST come misura di riferimento), poi «📍 Salva questa vista».</p><iframe title="Visualizzatore del caso" src="${location.pathname}?incorpora=vista#/caso/${encodeURIComponent(edCaso.id)}"></iframe>`;
+  f.hidden = false; $('#ed-vista-imposta').textContent = '✕ Chiudi il visualizzatore'; f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || e.data?.tipo !== 'vista-salvata' || !edCaso || e.data.caso !== edCaso.id) return;
+  edCaso.vista = e.data.vista; statoVistaEditor();   // così «Salva» dell'editor non riscrive la vista vecchia
+});
 $('#btn-salva-vista').addEventListener('click', async () => {
   const p = P(); if (!p.frames.length) return;
   const ms = (V.misure[chiaveMis(p)] || []).filter((m) => m.tipo === 'roi');
@@ -7596,11 +8041,12 @@ $('#btn-salva-vista').addEventListener('click', async () => {
     const completo = await getJSON(`/api/casi/${V.caso.id}/completo`);
     await getJSON(`/api/casi/${V.caso.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...completo, vista }) });
     V.caso.vista = vista;
+    if (VISTA_INCORPORATA && window.parent !== window) window.parent.postMessage({ tipo: 'vista-salvata', caso: V.caso.id, vista }, location.origin);
     $('#vista-stato').textContent = `Salvata: ${V.serie[p.sIdx].descrizione.slice(-40)}, immagine ${p.idx + 1}${roi ? ', con segno' : ' (disegna una ROI per aggiungere il segno)'}${misura ? ', con la misura di riferimento' : ''}`;
   } catch (e) { $('#vista-stato').textContent = 'Errore: ' + e.message; }
 });
 function riquadroGioco(g, perfetta) {
-  GIOCO = GIOCO ? { ...GIOCO, punti: g.punti, livello: g.livello, serie: g.serie, migliore: g.migliore } : null;
+  GIOCO = GIOCO ? { ...GIOCO, punti: g.punti, livello: g.livello, serie: g.serie, migliore: g.migliore, ...(g.giornata ? { giornata: g.giornata } : {}) } : null;
   if (GIOCO) disegnaGioco();
   const l = g.livello;
   const serie = !g.primoTentativo ? 'Punti e serie contano solo al primo tentativo.'
@@ -7610,7 +8056,21 @@ function riquadroGioco(g, perfetta) {
     ${g.salito ? `<div class="gioco-salito">Nuovo livello: ${l.n} · ${esc(l.nome)}</div>` : ''}
     <div class="gioco-riga"><b class="gioco-piu">+${g.guadagnati}</b> punti <span class="muted">· totale ${g.punti} · livello ${l.n} ${esc(l.nome)}</span></div>
     ${barraLivello(l, g.punti)}
-    <small>${serie}</small></div>`;
+    <small>${serie}</small>${htmlGiornata(g.giornata, g.giornata && g.primoTentativo !== false && g.giornata.oggi === OB())}</div>`;
+}
+// 17/12/2026 obiettivo del giorno (3 casi) e giorni di fila: anello che si riempie, fiamma con i giorni
+const OB = () => { try { return obiettivoGiorno(); } catch { return 3; } };   // obiettivo scelto in Allenamento (stesso numero ovunque)
+function anelloOggi(gi, grande = false) {
+  if (!gi) return '';
+  const p = Math.min(100, Math.round((gi.oggi / OB()) * 100));
+  return `<span class="anello-oggi${grande ? ' grande' : ''}${gi.oggi >= OB() ? ' fatto' : ''}" style="--p:${p}" title="Obiettivo di oggi: ${OB()} casi"><span>${Math.min(gi.oggi, OB())}/${OB()}</span></span>`;
+}
+function htmlGiornata(gi, raggiunto) {
+  if (!gi) return '';
+  const resta = OB() - gi.oggi;
+  return `<div class="giornata">${anelloOggi(gi, true)}<div><b>${raggiunto ? '🎉 Obiettivo di oggi raggiunto!' : resta > 0 ? `Oggi: ancora ${resta} ${resta === 1 ? 'caso' : 'casi'} per l'obiettivo` : 'Obiettivo di oggi fatto: continua così'}</b>
+    ${gi.giorni >= 1 ? `<small class="fuoco">🔥 ${gi.giorni} ${gi.giorni === 1 ? 'giorno' : 'giorni di fila'}</small>` : ''}</div>
+    ${!AZIENDA() && gi.oggi >= 1 ? '<button type="button" class="ghost piccolo" id="btn-storia-giorno">📸 La tua giornata in una storia</button>' : ''}</div><div id="storia-box" hidden></div>`;
 }
 $('#q-prom-vai')?.addEventListener('click', () => $('#q-domanda').scrollIntoView({ behavior: 'smooth', block: 'start' }));
 // uscire da un caso a metà (✕ Chiudi, «← Elenco dei casi»): le risposte non confermate si perderebbero, si chiede prima
@@ -7690,7 +8150,8 @@ async function apriEditor(id) {
   $('#ed-id').textContent = id;
   const visibileOra = edCaso.visibile !== false;
   $('#ed-visibile').checked = visibileOra;
-  $('#ed-localizza').checked = !!edCaso.localizza; $('#ed-localizza-modo').value = edCaso.localizza_modo || ''; $('#ed-ia').checked = edCaso.ia !== false;
+  statoVistaEditor(); chiudiVistaEditor();
+  $('#ed-localizza').checked = !!edCaso.localizza; $('#ed-localizza-modo').value = edCaso.localizza_modo || ''; $('#ed-ia').checked = edCaso.ia !== false; if ($('#ed-sirm')) $('#ed-sirm').checked = !!edCaso.sirm;
   for (const f of ['anatomia', 'scelte', 'score']) { const x = $('#ed-f-' + f); x.checked = edCaso[f] !== false; x.disabled = !ADMIN; }
   if ($('#ed-checklist')) $('#ed-checklist').value = edCaso.checklist || '';
   $('#ed-mancato').checked = !!edCaso.mancato; if ($('#ed-ia-prima')) $('#ed-ia-prima').checked = !!edCaso.ia_prima; $('#ed-lezione').value = edCaso.lezione || ''; $('#ed-regola').value = edCaso.regola || ''; $('#ed-rassegna').value = (edCaso.rassegna || []).map((x) => `${x.caso} | ${x.testo || ''}`).join('\n'); $('#ed-esito-tipo').value = edCaso.esito_clinico?.tipo || 'istologia'; $('#ed-esito').value = edCaso.esito_clinico?.testo || ''; $('#ed-acquisizione').checked = !!edCaso.acquisizione;
@@ -7797,7 +8258,7 @@ $('#ed-salva').addEventListener('click', async () => {
   const sv = $('#ed-serie').value;
   const dati = { ...edCaso, titolo: $('#ed-titolo').value, distretto: $('#ed-distretto').value, quesito: $('#ed-quesito').value,
     difficolta: $('#ed-difficolta').value, anamnesi: $('#ed-anamnesi').value, domanda: $('#ed-domanda').value, ...datiRichiestaEditor(),
-    spiegazione: $('#ed-spiegazione').value, nota_docente: $('#ed-nota-docente').value, localizza: $('#ed-localizza').checked, localizza_modo: $('#ed-localizza-modo').value, ia: $('#ed-ia').checked, anatomia: $('#ed-f-anatomia').checked, scelte: $('#ed-f-scelte').checked, score: $('#ed-f-score').checked, checklist: $('#ed-checklist')?.value || undefined, modello_referto: $('#ed-modello-referto')?.value || undefined, mancato: $('#ed-mancato').checked, ia_prima: $('#ed-ia-prima')?.checked || undefined, lezione: $('#ed-lezione').value, regola: $('#ed-regola').value, rassegna: leggiRassegna($('#ed-rassegna').value), esito_clinico: { tipo: $('#ed-esito-tipo').value, testo: $('#ed-esito').value }, acquisizione: $('#ed-acquisizione').checked, schede: [...$('#ed-schede').selectedOptions].map((o) => o.value), opzioni, sezioni, visibile, modalita: $('#ed-modalita').value, serie_iniziale: sv === '' ? null : Number(sv), riquadri: Number($('#ed-riquadri').value) || 0,
+    spiegazione: $('#ed-spiegazione').value, nota_docente: $('#ed-nota-docente').value, localizza: $('#ed-localizza').checked, localizza_modo: $('#ed-localizza-modo').value, ia: $('#ed-ia').checked, sirm: $('#ed-sirm')?.checked || undefined, anatomia: $('#ed-f-anatomia').checked, scelte: $('#ed-f-scelte').checked, score: $('#ed-f-score').checked, checklist: $('#ed-checklist')?.value || undefined, modello_referto: $('#ed-modello-referto')?.value || undefined, mancato: $('#ed-mancato').checked, ia_prima: $('#ed-ia-prima')?.checked || undefined, lezione: $('#ed-lezione').value, regola: $('#ed-regola').value, rassegna: leggiRassegna($('#ed-rassegna').value), esito_clinico: { tipo: $('#ed-esito-tipo').value, testo: $('#ed-esito').value }, acquisizione: $('#ed-acquisizione').checked, schede: [...$('#ed-schede').selectedOptions].map((o) => o.value), opzioni, sezioni, visibile, modalita: $('#ed-modalita').value, serie_iniziale: sv === '' ? null : Number(sv), riquadri: Number($('#ed-riquadri').value) || 0,
     serie_nascoste: [...qsAll('#ed-serie-lista input')].filter((c) => !c.checked).map((c) => +c.dataset.i), studi_info: datiStudiEditor(),
     disposizione: [...qsAll('.ed-disp')].map((s) => s.value).filter((v) => v !== '').map(Number) };
   try {
@@ -7806,7 +8267,7 @@ $('#ed-salva').addEventListener('click', async () => {
     // 7/12: il server ha tolto dati personali dai testi → l'editor si ricarica con il testo pulito
     if (r?.datiPersonali) { await apriEditor(edCaso.id); $('#ed-msg').textContent = `Salvato ✓ — tolti dati personali: ${r.datiPersonali.riassunto}. Controlla il testo.`; return; }
     $('#ed-msg').textContent = (visibile ? 'Salvato ✓ — visibile agli studenti' : 'Salvato come bozza ✓')
-      + (dati.localizza && !dati.vista?.segno && !dati.zona_vetrino?.domanda ? ' · Attenzione: per la domanda sulla figura manca il segno del reperto (apri il caso, disegna una ROI sul reperto e usa «Imposta la vista del reperto»).' : '');
+      + (dati.localizza && !dati.vista?.segno && !dati.zona_vetrino?.domanda ? ' · Attenzione: per la domanda sulla figura manca il segno del reperto (apri il caso, disegna una ROI sul reperto: «Modifica» → «Imposta sul visualizzatore»).' : '');
   } catch (e) { if (!(e instanceof NonAutorizzato)) $('#ed-msg').textContent = 'Errore: ' + e.message; }
 });
 
@@ -7867,7 +8328,7 @@ function vista(nome) {
   if (nome === 'caso' && !CLIENT && matchMedia('(max-width:1100px)').matches) { const pr = $('#q-promemoria'); if (pr && pr.hidden && !$('#q-prom-domanda').textContent) { $('#q-prom-domanda').textContent = '…'; pr.hidden = false; } }
   $('#btn-indietro').hidden = nome === 'elenco' || nome === 'accesso';
   if (nome !== 'caso') document.body.classList.remove('caso-screening');
-  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening', 'classifiche', 'concorsi', 'badge']) $(`#vista-${v}`).hidden = v !== nome;
+  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'benvenuto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening', 'classifiche', 'concorsi', 'badge']) $(`#vista-${v}`).hidden = v !== nome;
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
   if (nome !== 'caso') for (const w of [$('#btn-wa-testa'), $('#wa-pannello')]) if (w) w.hidden = true;
   if (nome !== 'caso' && !CLIENT) chiudiVetrinoPieno();
@@ -7879,6 +8340,8 @@ function vista(nome) {
   // 14/12: concorsi (commissione e amministratore); casi da disco (autori; on premise anche la commissione)
   { const m = $('#mg-concorsi'); if (m) m.hidden = !(CLOUD && (ADMIN || UTENTE?.commissione)); }
   { const m = $('#mg-importa'); if (m) m.hidden = !(CLOUD && (AUTORE || (ISTANZA.onprem && UTENTE?.commissione))); }
+  { const m = $('#mg-sirm'); if (m) m.hidden = !(CLOUD && (ADMIN || UTENTE?.sirm)); }   // 17/12: casi SIRM, prototipo solo per l'amministratore
+  { const m = $('#mg-formazione'); if (m) m.hidden = !(CLOUD && (ADMIN || DOCENTE)); }   // 17/12: dati anonimi sulla formazione
   $('#mg-spec').hidden = !(DOCENTE && CLOUD); $('#mg-cruscotto').hidden = !(DOCENTE && CLOUD);
   $('#menu-gestione').hidden = !(CLOUD && (DOCENTE || AUTORE || UTENTE?.revisore || UTENTE?.commissione)); $('#menu-gestione').open = false;   // 7/12: anche autori e revisori non docenti
   $('#btn-classi').hidden = !(DOCENTE && CLOUD); $('#btn-percorsi-doc').hidden = !(DOCENTE && CLOUD); $('#mg-revisione').hidden = !((AUTORE || UTENTE?.revisore) && CLOUD);
@@ -8013,7 +8476,9 @@ async function apriCaso(id, locale = null) {
   vista('caso');
   if (MPR.attivo) { MPR.token++; MPR.attivo = false; try { MPR.modulo?.chiudi(); } catch {} mostraMPR(false); statoMPR(''); }
   const liv = locale ? '' : await livelloDomande(id); if (vecchia()) return;
-  const caso = locale ? locale.caso : await getJSON(`/api/casi/${id}${liv ? `?livello=${liv}` : ''}`); if (vecchia()) return;
+  const ante = !locale && leggiSessione('quiz-anteprima', null) === id;   // 17/12: anteprima come studente
+  document.body.classList.toggle('anteprima', ante); mostraFasciaAnteprima(ante);
+  const caso = locale ? locale.caso : await getJSON(`/api/casi/${id}${liv || ante ? `?${[liv ? `livello=${liv}` : '', ante ? 'anteprima=1' : ''].filter(Boolean).join('&')}` : ''}`); if (vecchia()) return;
   V.caso = caso; V.scaleMie = {}; V.scalaManuale = {};
   $('#titolo-caso').textContent = titoloPrima(V.caso, GIOCO && GIOCO.casi?.[V.caso.id] != null) || id;
   condividiTesta();
@@ -8027,7 +8492,7 @@ async function apriCaso(id, locale = null) {
   V.vetriniCaso = V.serie.filter((s) => s.tipo === 'vetrino'); V.vetriniPronti = null; V.serie = V.serie.filter((s) => s.tipo !== 'vetrino');
   aggiornaBottoneVetrini();                     // indice originale (editor: disposizione, serie nascoste)
   const nascoste = new Set(V.caso.serie_nascoste || []);
-  if (!AUTORE) V.serie = V.serie.filter((s) => !nascoste.has(s._i));
+  if (!AUTORE || document.body.classList.contains('anteprima')) V.serie = V.serie.filter((s) => !nascoste.has(s._i));   // 17/12: in anteprima come lo studente
   BUF.clear(); if (locale) for (const [u, b] of locale.buf) BUF.set(u, b);
   // 1.261 (prova_memoria.mjs): i file grezzi del caso precedente non servono più e restavano in memoria fino al limite
   // (700 MB sul Mac) anche tornando all'elenco; nel sito si rileggono dal disco del browser se il caso si riapre
@@ -8073,7 +8538,11 @@ async function apriCaso(id, locale = null) {
   V.n = 1; V.solo = null; V.attivo = 0; V.pannelli = Array.from({ length: MAX_RIQUADRI }, nuovoPannello); V.offset = {}; V.allinea = null; COREG.provati.clear(); SM.lesioni = null; if ($('#sm-pannello')) $('#sm-pannello').hidden = true;
   V.layout = null; $('#riquadri').value = '1'; $('#btn-allinea').classList.remove('on'); $('#sincro-wrap').hidden = true; $('#misure-roi').hidden = true; $('#misure-roi').innerHTML = '';
   V.segno = null; V.vistaReperto = null; V.segniVetrino = null; $('#btn-reperto').hidden = true; $('#q-esito').after($('#btn-reperto')); $('#btn-reperto').after($('#btn-prossimo'));
-  $('#q-docente-vista').hidden = !AUTORE; $('#vista-stato').textContent = AUTORE ? (V.caso.vista ? 'Vista del reperto già impostata' : 'Nessuna vista del reperto') : '';
+  // 18/12: la pagina del caso è l'anteprima dell'esame; la vista del reperto si imposta solo arrivando dall'editor della domanda
+  { const imp = AUTORE && (VISTA_INCORPORATA || leggiSessione('quiz-imposta-vista', null) === V.caso.id); $('#q-docente-vista').hidden = !imp;
+    if (VISTA_INCORPORATA && imp && $('#q-docente-vista').parentElement !== document.body) document.body.append($('#q-docente-vista'));
+    $('#vista-stato').textContent = imp ? (V.caso.vista || leggiSessione('quiz-vista-gia', false) ? 'Vista del reperto già impostata: scegli serie, immagine e finestra, disegna una ROI sul reperto e salva di nuovo per cambiarla' : 'Scegli serie, immagine e finestra, disegna una ROI sul reperto e salva') : '';
+    $('#vista-torna').href = '#/editor/' + encodeURIComponent(V.caso.id); }
   if (!CLIENT) { renderQuiz(); mostraModoCasuale(); mostraGiro(); } aggiornaWorkspaceMG(); aggiornaWorkspaceFasi();
   { const met = metodicaDi(V.caso || {}); if (V.tool === 'scroll' || V.tool === 'wl') scegliStrumento(/^(RX|Mammografia|Ecografia|Ecocardio)$/.test(met) ? 'wl' : 'scroll'); }
   // 1.274: casi di soli vetrini (sezione «Vetrini»): il vetrino è l'immagine del caso e si apre subito nel riquadro del
@@ -8237,7 +8706,7 @@ function titoloPrima(c, fatto = false, perAltri = false) {   // perAltri (7/12):
 function cardCaso(c) {
   const met = metodicaDi(c) || '';
   return `<div class="card caso-c met-${esc(normal(met).replace(/[^a-z]+/g, '-'))}" data-id="${esc(c.id)}">${met ? `<span class="met-pill">${esc(met)}</span>` : ''}
-    ${c.quesito && !String(c.titolo || '').includes(c.quesito) ? `<div class="quesito-card">${esc(c.quesito)}</div>` : ''}<h3>${esc(titoloPrima(c, GIOCO && GIOCO.casi[c.id] != null))}${c.visibile === false ? '<span class="badge">bozza</span>' : ''}${origineDi(c) === 'TCIA' ? (c.origine === 'TCIA' ? '<span class="badge tcia" title="Immagini da The Cancer Imaging Archive (licenza CC BY)">📚 Archivio TCIA</span>' : '<span class="badge tcia" title="Immagini da un archivio pubblico con licenza aperta (fonte completa dopo la risposta)">📚 Archivio pubblico</span>') : ''}${GIOCO && GIOCO.casi[c.id] != null ? `<span class="badge fatto${GIOCO.casi[c.id] === 100 ? ' esatto' : ''}" title="Miglior punteggio">${GIOCO.casi[c.id] === 100 ? '✓ ' : ''}${GIOCO.casi[c.id]}%</span>` : ''}</h3><div class="tag">${esc([metodicaDi(c), c.distretto].filter(Boolean).join(' · ') || c.id)}${c.difficolta ? ` · <span class="diff diff-${esc(c.difficolta.toLowerCase())}" title="${c.difficoltaAuto ? `Calcolata dalle risposte: punteggio medio ${c.media}% su ${c.risposte} iscritti al primo tentativo` : 'Indicata dal docente (diventa automatica dopo 5 risposte)'}">${esc(nomeDiff(c.difficolta))}${c.difficoltaAuto ? ' ⓘ' : ''}</span>` : ''}${c.localizza ? ' · <span title="Ti verrà chiesto di indicare il reperto sull\'immagine">📍</span>' : ''}</div>
+    ${c.quesito && !String(c.titolo || '').includes(c.quesito) ? `<div class="quesito-card">${esc(c.quesito)}</div>` : ''}<h3>${esc(titoloPrima(c, GIOCO && GIOCO.casi[c.id] != null))}${c.visibile === false ? '<span class="badge">bozza</span>' : ''}${origineDi(c) === 'TCIA' ? (c.origine === 'TCIA' ? '<span class="badge tcia" title="Immagini da The Cancer Imaging Archive (licenza CC BY)">📚 Archivio TCIA</span>' : '<span class="badge tcia" title="Immagini da un archivio pubblico con licenza aperta (fonte completa dopo la risposta)">📚 Archivio pubblico</span>') : ''}${GIOCO && GIOCO.casi[c.id] != null ? `<span class="badge fatto${GIOCO.casi[c.id] === 100 ? ' esatto' : ''}" title="Miglior punteggio">${GIOCO.casi[c.id] === 100 ? '✓ ' : ''}${GIOCO.casi[c.id]}%</span>` : ''}</h3><div class="tag">${esc([metodicaDi(c), c.distretto].filter(Boolean).join(' · ') || c.id)}${c.difficolta ? ` · <span class="diff diff-${esc(c.difficolta.toLowerCase())}" title="${c.difficoltaAuto ? `Calcolata dalle risposte: punteggio medio ${c.media}% su ${c.risposte} iscritti al primo tentativo` : 'Indicata dal docente (diventa automatica dopo 5 risposte)'}">${esc(nomeDiff(c.difficolta))}${c.difficoltaAuto ? ' ⓘ' : ''}</span>` : ''}${c.localizza ? ' · <span title="Puoi anche rispondere segnando il reperto sull\'immagine">📍</span>' : ''}</div>
     ${AUTORE && c.risposte ? `<div class="tag muted">Media ${c.media}% · ${c.risposte} ${c.risposte === 1 ? 'risposta' : 'risposte'}${c.difficoltaDocente && c.difficoltaAuto && c.difficoltaDocente !== c.difficolta ? ` · il docente aveva indicato «${esc(c.difficoltaDocente)}»` : ''}</div>` : ''}
     ${AUTORE ? `<p><a href="#/editor/${esc(c.id)}" class="no-apri">Modifica</a></p>` : ''}</div>`;
 }
@@ -8408,7 +8877,7 @@ let filtroVtOrgano = leggiSessione('quiz-vt-organo', ''), filtroVtStato = leggiS
 const organoVetrino = (c) => c.schedaVetrino?.organo || c.distretto || 'Altro';
 function schedaVetrinoHtml(c) {
   const s = c.schedaVetrino || {}, parti = [organoVetrino(c), s.colorazione, s.campione, s.ingrandimento, s.formato].filter(Boolean);
-  return `<div class="vt-scheda">🧫 ${parti.map((p) => `<span>${esc(p)}</span>`).join(' · ')}${c.localizza ? ' · <span class="vt-dom" title="Prima di rispondere indichi il reperto sul vetrino">🎯 Indica sul vetrino</span>' : ''}</div>`;
+  return `<div class="vt-scheda">🧫 ${parti.map((p) => `<span>${esc(p)}</span>`).join(' · ')}${c.localizza ? ' · <span class="vt-dom" title="Puoi rispondere indicando il reperto sul vetrino">🎯 Indica sul vetrino</span>' : ''}</div>`;
 }
 async function apriVetriniPagina() {
   if (!ELENCO.length) ELENCO = await getJSON('/api/casi');
@@ -8437,7 +8906,8 @@ function aggiornaMenuVetrini() {
   const nav = $('#nav-principale'); if (!nav) return;
   const dentro = !CLOUD || !ELENCO.length || location.hash.startsWith('#/caso/') || $('#vista-accesso') && !$('#vista-accesso').hidden;
   nav.hidden = dentro; $('#btn-vetrini-pagina').hidden = !ELENCO.some(eVetrini); $('#btn-screening-pagina').hidden = !ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE));
-  { const sf = qs1('a[data-nav="sfide"]'); if (sf) sf.hidden = ADMIN; }   // le sfide si giocano con un account personale
+  { const sf = qs1('a[data-nav="sfide"]'); if (sf) sf.hidden = ADMIN; }
+  { const sr = $('#btn-sirm-pagina'); if (sr) sr.hidden = !(CLOUD && (ADMIN || UTENTE?.sirm)); }   // 17/12: casi SIRM per chi ha il profilo   // le sfide si giocano con un account personale
   const att = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'elenco';
   nav.querySelectorAll('a[data-nav]').forEach((a) => { a.classList.toggle('on', a.dataset.nav === att); if (a.dataset.nav === att) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const mu = $('#menu-utente'); if (mu) mu.hidden = $('#btn-profilo').hidden && $('#btn-esci').hidden;
@@ -8767,10 +9237,11 @@ function disegnaGioco() {
   chip.hidden = card.hidden = !g;
   if (!g) return;
   const l = g.livello;
-  chip.innerHTML = `<b>Liv. ${l.n}</b><span class="chip-extra"> · ${g.punti} pt${g.serie >= 2 ? ` · <span class="fuoco">serie ${g.serie}</span>` : ''}</span>`;
+  chip.innerHTML = `${anelloOggi(g.giornata)}<b>Liv. ${l.n}</b>${g.giornata?.giorni >= 2 ? ` <span class="fuoco">🔥${g.giornata.giorni}</span>` : ''}<span class="chip-extra"> · ${g.punti} pt${g.serie >= 2 ? ` · <span class="fuoco">serie ${g.serie}</span>` : ''}</span>`;
   const pcLiv = l.a ? Math.min(100, Math.round((g.punti - l.da) / (l.a - l.da) * 100)) : 100;
   card.innerHTML = `<div class="gioco-liv"><div class="gioco-n" style="--p:${pcLiv}%"><span>${l.n}</span></div><div><b>${esc(l.nome)}</b>
       <small class="muted">${l.a ? `ancora ${l.a - g.punti} punti per «${esc(l.prossimo)}»` : 'livello massimo raggiunto'}</small>${barraLivello(l, g.punti)}</div></div>
+    ${g.giornata ? `<div class="gioco-dato">${anelloOggi(g.giornata, true)}<small>casi oggi</small></div><div class="gioco-dato"><b>🔥 ${g.giornata.giorni}</b><small>giorni di fila</small></div>` : ''}
     <div class="gioco-dato"><b>${g.punti}</b><small>punti</small></div>
     <div class="gioco-dato"><b>${g.serie}</b><small>serie attuale</small></div>
     <div class="gioco-dato"><b>${g.migliore}</b><small>serie migliore</small></div>
@@ -8785,11 +9256,25 @@ function disegnaGioco() {
     ${CLOUD && !ADMIN ? '<a class="btn ghost" href="#/confronto" title="Percentile, sensibilità e specificità per metodica, confrontati in forma anonima con gli altri iscritti">Confronto con i colleghi</a>' : ''}
     ${CLOUD && !ADMIN && !AUTORE ? '<a class="btn ghost" href="#/proponi" title="Carica un esame anonimizzato: un docente lo controlla prima di pubblicarlo">＋ Proponi un caso</a>' : ''}
     <details class="gioco-regole"><summary>Come si guadagnano i punti</summary>
-      <p>Solo al primo tentativo di ogni caso: fino a 10 punti in base al punteggio, +5 se la risposta è esatta,
-      e un bonus da +1 a +5 se è esatta e allunga la serie di risposte esatte di fila. Una risposta non esatta azzera la serie;
-      i tentativi successivi non danno punti e non cambiano la serie.</p></details>`;
+      <p>Al primo tentativo di ogni caso in ciascuna modalità: fino a 10 punti in base al punteggio, +5 se la risposta è esatta,
+      e un bonus da +1 a +5 se è esatta e allunga la serie di risposte esatte di fila. Poi il peso della modalità: trova il reperto ×0,5,
+      scelta multipla ×1, referto ×2. Una risposta non esatta azzera la serie; i tentativi successivi nella stessa modalità non danno punti.</p></details>`;
   $('#btn-logbook').onclick = () => apriLogbook().catch((e) => alert('Logbook non disponibile: ' + e.message));
-  disegnaAllenamento();
+  disegnaAllenamento(); disegnaSettimana();
+}
+// 17/12/2026 classifica della settimana con compagni di classe e amici delle sfide (solo chi sceglie di comparire)
+async function disegnaSettimana() {
+  if (!CLOUD || CLIENT || ADMIN || OSPITE || !GIOCO) return;
+  let box = $('#settimana-card');
+  if (!box) { const dopo = $('#allenamento-card') || $('#gioco-card'); if (!dopo) return; box = document.createElement('section'); box.id = 'settimana-card'; box.className = 'settimana-card'; dopo.after(box); }
+  let d; try { d = await getJSON('/api/io/settimana'); } catch { box.hidden = true; return; }
+  box.hidden = false;
+  const righe = d.classifica.map((x, i) => `<li class="${x.io ? 'io' : ''}"><span class="pos">${i === 0 && x.punti > 0 ? '🥇' : i === 1 && x.punti > 0 ? '🥈' : i === 2 && x.punti > 0 ? '🥉' : i + 1}</span><b>${esc(x.nome)}${x.io ? ' <span class="muted small">(tu)</span>' : ''}</b><span class="muted small">${x.casi} ${x.casi === 1 ? 'caso' : 'casi'}</span><span class="pt">${x.punti} pt</span></li>`).join('');
+  box.innerHTML = `<h3>🏆 Classifica della settimana <span class="muted small">da lunedì</span></h3>
+    ${d.attivo ? (d.classifica.length > 1 ? `<ol class="sett-lista">${righe}</ol>` : `${righe ? `<ol class="sett-lista">${righe}</ol>` : ''}<p class="muted small">Per ora ci sei solo tu: manda una ⚡ sfida lampo a un amico o chiedi ai compagni di classe di entrare.</p>`)
+      : `<p>Gareggia ogni settimana con i compagni di classe (stesso docente) e con gli amici delle tue sfide${d.compagni ? ` <span class="muted small">(${d.compagni} ${d.compagni === 1 ? 'persona' : 'persone'})</span>` : ''}. Compaiono solo nome e iniziale del cognome, punti e casi della settimana.</p>`}
+    <p class="sett-azioni"><button type="button" class="${d.attivo ? 'ghost piccolo' : 'primary'}" id="sett-entra">${d.attivo ? 'Esci dalla classifica' : '🏆 Entra nella classifica'}</button>${d.attivo ? '' : ''}<a class="btn ghost piccolo" href="#/sfide">⚡ Sfida lampo</a></p>`;
+  $('#sett-entra').onclick = async (e) => { e.currentTarget.disabled = true; try { const io = await postJSON('/api/io/profilo', { classificaSettimana: !d.attivo }); if (UTENTE) UTENTE.classificaSettimana = io.classificaSettimana; } catch {} disegnaSettimana(); };
 }
 // 1.269: allenamento. Tutto dai tentativi già salvati (GIOCO.storico): nessun dato nuovo sul server. L'obiettivo del giorno
 // si sceglie qui e resta nel browser.
@@ -8891,6 +9376,9 @@ async function casoCasuale() {
   const pool = ELENCO.filter((c) => !eVetrini(c) && !eScreening(c) && (!stato.origine || origineDi(c) === stato.origine) && (stato.metodica === 'Tutte' || metodicaDi(c) === stato.metodica) && (!stato.area || stato.area === 'Tutte' || areaDi(c) === stato.area) && (!stato.corpo || parteDi(c) === stato.corpo) && (!stato.distretto || c.distretto === stato.distretto) && corrisponde(c) && (!AUTORE || c.visibile !== false || ELENCO.every((x) => x.visibile === false)));
   if (!pool.length) { location.hash = '#/'; return; }
   let liberi = pool.filter((c) => !stato.visti.includes(c.id));
+  // 17/12/2026: prima i casi non ancora fatti e, con «Trova il reperto», quelli con il reperto da trovare
+  { const nuovi = liberi.filter((c) => GIOCO?.casi?.[c.id] == null && c.id !== V.caso?.id); if (nuovi.length) liberi = nuovi;
+    if (prefRisposta().modo === 'reperto') { const loc = liberi.filter((c) => c.localizza); if (loc.length) liberi = loc; } }
   if (!liberi.length) { stato.visti = []; stato.giro = (stato.giro || 1) + 1; liberi = pool.filter((c) => c.id !== V.caso?.id); if (!liberi.length) liberi = pool; }
   const c = liberi[Math.floor(Math.random() * liberi.length)];
   stato.visti.push(c.id); stato.totale = pool.length;
@@ -8904,7 +9392,12 @@ $('#manichino')?.addEventListener('keydown', (e) => { const t = e.target.closest
 $('#corpo-parti')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-p]'); if (b) sceltaCorpo(b.dataset.p); });
 $('#corpo-distretti')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-d]'); if (b) sceltaCorpo(filtroCorpo, b.dataset.d); });
 if ($('#corpo-box')) { if (leggiSessione('quiz-corpo-chiuso', false)) $('#corpo-box').open = false; $('#corpo-box').addEventListener('toggle', () => scriviSessione('quiz-corpo-chiuso', !$('#corpo-box').open)); }
-$('#btn-prossimo').addEventListener('click', () => { if (!prossimoGiro()) casoCasuale(); });
+$('#btn-prossimo').addEventListener('click', () => {
+  if (prossimoGiro()) return;
+  // 17/12/2026: «Prossimo caso →» anche fuori dall'allenamento casuale: si parte da tutte le metodiche, senza filtri
+  if (!leggiSessione('quiz-casuale', null)) scriviSessione('quiz-casuale', { metodica: 'Tutte', visti: V.caso ? [V.caso.id] : [] });
+  casoCasuale();
+});
 $('#btn-esame').addEventListener('click', () => { location.hash = '#/esame'; });
 // ---------------------------------------------------------------- percorsi tematici e ripasso degli errori
 // «giro» in corso (sessionStorage): { tipo: 'percorso'|'ripasso', id, titolo, casi: [...] }
@@ -8934,7 +9427,7 @@ async function caricaPercorsi() {
 // Ognuno vede i percorsi del suo profilo (dalla categoria scelta nel profilo); docenti e amministratore li vedono tutti.
 const PROFILI = { medico: 'Radiologi e specializzandi', clinico: 'Medici non radiologi', studente: 'Studenti di medicina', tsrm: 'Tecnici di radiologia (TSRM)', infermiere: 'Infermieri e pronto soccorso' };
 // 6/12: studenti di medicina e medici di altre specialità hanno percorsi e domande loro (casi con «livelli»)
-const mioProfilo = () => UTENTE?.profilo || ({ tsrm: 'tsrm', infermiere: 'infermiere', studente: 'studente', medico: 'clinico' }[UTENTE?.categoria] || 'medico');
+const mioProfilo = () => UTENTE?.profilo || ({ tsrm: 'tsrm', infermiere: 'infermiere', studente: 'studente', medico: 'clinico' }[UTENTE ? UTENTE.categoria : (() => { try { return localStorage.getItem('rq-profilo-ospite'); } catch { return ''; } })()] || 'medico');   // 18/12: l'ospite sceglie il profilo nella pagina di benvenuto
 const PROFILI_MEDICI = ['medico', 'clinico', 'studente'];
 const vedeTutti = () => ADMIN || DOCENTE;
 let FILTRO_PROFILO = '', TEMI_MIEI = null, ERRORI_MIEI = null;
@@ -9164,6 +9657,9 @@ $('#filtro-diff').addEventListener('change', (e) => { filtroDiff = e.target.valu
 async function router() {
   const [, tipo, id] = location.hash.split('/');
   if (CLIENT) return routerClient(tipo);
+  // 17/12/2026 «👁 Anteprima» dalla gestione: il caso come lo vede uno studente online, senza salvare nulla
+  if (tipo === 'anteprima' && id) { scriviSessione('quiz-anteprima', decodeURIComponent(id)); location.replace('#/caso/' + id); return; }
+  if (tipo !== 'caso' && leggiSessione('quiz-anteprima', null)) { scriviSessione('quiz-anteprima', null); document.body.classList.remove('anteprima'); }
   if (OSPITE && tipo !== 'caso' && tipo !== 'prova') lasciaOspite();
   if (tipo !== 'caso') barraGuida('');
   // pagine raggiungibili anche senza accesso: link ricevuti per email e aiuto (con l'informativa sui dati)
@@ -9216,8 +9712,14 @@ async function router() {
     if (!UTENTE && CLOUD) {
       pronto = null;
       try { sessionStorage.setItem('rq-prima-prova', '1'); } catch {}
-      history.replaceState(null, '', location.pathname + location.search + '#/prova'); return router();
+      history.replaceState(null, '', location.pathname + location.search + '#/benvenuto'); return router();   // 18/12: prima la pagina di benvenuto
     }
+    if (!ok) return;
+  }
+  // 18/12/2026: pagina di benvenuto anche per chi non è entrato (primi casi gratis, profilo, che cosa offre la piattaforma)
+  if (tipo === 'benvenuto' && !UTENTE && !FINESTRA_N) {
+    const ok = await (pronto ||= chiSono(true));
+    if (!UTENTE && CLOUD && !AZIENDA()) { pronto = null; vista('benvenuto'); $('#vista-accesso').hidden = true; segnaVisita('benvenuto'); await (await caricaBenvenuto()).apri(); return; }
     if (!ok) return;
   }
   // 27/11: prova senza registrazione: «#/prova» apre il caso del giorno, un caso di prova si apre da ospite;
@@ -9296,13 +9798,16 @@ async function router() {
     else if (tipo === 'congressi' && CLOUD && (DOCENTE || AUTORE)) { vista('congresso'); const m = await caricaCongressi(); if (id) await m.apriRegia(decodeURIComponent(id)); else await m.apriElenco(); }
     else if (tipo === 'concorsi' && CLOUD && (ADMIN || UTENTE?.commissione)) { await (await caricaConcorsi()).apriCommissione(location.hash.split('/').slice(2).map(decodeURIComponent)); }
     else if (tipo === 'importa' && CLOUD && (AUTORE || (ISTANZA.onprem && UTENTE?.commissione))) { vista('concorsi'); const m = await caricaCasiDisco(); await m.apriImporta($('#concorsi-corpo')); }
+    else if (tipo === 'formazione' && CLOUD && (ADMIN || DOCENTE)) { vista('concorsi'); await (await import('./formazione.js')).apri($('#concorsi-corpo'), PONTE_CC); }   // 17/12: dati sulla formazione
+    else if (tipo === 'casi-sirm' && CLOUD && (ADMIN || UTENTE?.sirm)) { vista('concorsi'); await (await caricaSirm()).apriElenco($('#concorsi-corpo')); }   // 17/12: elenco dei casi SIRM dal menu in alto
+    else if (tipo === 'sirm' && CLOUD && (ADMIN || UTENTE?.sirm)) { vista('concorsi'); await (await caricaSirm()).apri($('#concorsi-corpo')); }   // 17/12: casi SIRM (prototipo, non pubblico)
     else if (tipo === 'confronto' && CLOUD) { vista('confronto'); await apriConfronto(); }
     else if (tipo === 'programma' && CLOUD) { if (!ELENCO.length || !GIOCO) await caricaElencoDati().catch(() => {}); vista('confronto'); await (await caricaProgramma()).apriProgramma(); }
     else if (tipo === 'mie-statistiche' && CLOUD) { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('confronto'); await apriStatistiche(); }
     else if (tipo === 'proponi' && CLOUD && !ADMIN && !AUTORE) { vista('nuovo'); await apriNuovo({ proposta: true }); }
     else if (tipo === 'errore') { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('errore'); await apriCercaErrore(); }
     else if (tipo === 'aiuto') { vista('aiuto'); await mostraAiuto(id); }
-    else if (tipo === 'profilo' && CLOUD && !ADMIN) { vista('profilo'); await apriProfilo(id === 'benvenuto'); }
+    else if (tipo === 'profilo' && CLOUD && (!ADMIN || passkeyPossibili())) { vista('profilo'); await apriProfilo(id === 'benvenuto'); }   // 17/12: l'amministratore vede le sue passkey
     else if (tipo === 'gestione-casi' && AUTORE && CLOUD) { vista('gestione-casi'); await apriGestioneCasi(); }
     else if (tipo === 'classi' && DOCENTE && CLOUD) { vista('classi'); await apriClassi(); }
     else if (tipo === 'percorsi' && DOCENTE && CLOUD) { vista('percorsi'); await apriPercorsiDoc(); }
@@ -9311,7 +9816,7 @@ async function router() {
     else if ((tipo === 'statistiche' || tipo === 'sponsor') && ADMIN) { vista('statistiche'); apriTraffico(); await apriSponsor(); if (tipo === 'sponsor') $('#sp-gest').scrollIntoView({ block: 'start' }); }
     else if (tipo === 'tenant' && ADMIN && !AZIENDA()) { vista('tenant'); await apriTenant(); }
     else if (tipo === 'account' && ADMIN) { vista('account'); $('#acc-codice').hidden = true; await apriAccount(); }
-    else if (tipo === 'benvenuto' && CLOUD && UTENTE) await primoCasoFacile();
+    else if (tipo === 'benvenuto' && CLOUD && UTENTE) { vista('benvenuto'); await (await caricaBenvenuto()).apri(); aggiornaMenuVetrini(); }   // 18/12: pagina di benvenuto, non più subito un caso
     else if (tipo === 'classe' && CLOUD && UTENTE && id) { vista('entra-classe'); await apriEntraClasse(decodeURIComponent(id)); }
     else await apriElenco();
   } catch (e) {
@@ -9325,8 +9830,20 @@ $('#btn-editor').addEventListener('click', () => { location.hash = `#/editor/${V
 
 
 // ---------------------------------------------------------------- traffico: pagine viste (solo totali giornalieri, nessun identificativo)
-const PAGINE_VISITA = new Set(['programma', 'sfida', 'sfide', 'congresso', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
+const PAGINE_VISITA = new Set(['benvenuto', 'programma', 'sfida', 'sfide', 'congresso', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
   'gestione-casi', 'classi', 'percorsi', 'revisione', 'account']);
+// 17/12/2026 fascia dell'anteprima: si vede il caso come uno studente online (domande, correzione completa), nulla si salva
+function mostraFasciaAnteprima(on) {
+  let f = $('#fascia-anteprima');
+  if (!on) { if (f) f.hidden = true; return; }
+  if (!f) { f = document.createElement('div'); f.id = 'fascia-anteprima'; f.className = 'fascia-anteprima'; f.setAttribute('role', 'status'); document.body.prepend(f); }
+  f.innerHTML = '<b>👁 Anteprima</b> <span>Vedi il caso come uno studente online. Risposte, punti e preferenze non vengono salvati.</span> <button type="button" class="ghost piccolo" id="esci-anteprima">Esci dall\'anteprima</button>';
+  f.hidden = false;
+  $('#esci-anteprima').onclick = () => { scriviSessione('quiz-anteprima', null); document.body.classList.remove('anteprima'); f.hidden = true; if (history.length > 1) history.back(); else location.hash = '#/gestione-casi'; };
+}
+// 17/12/2026 sfida «trova il reperto in un tocco» (link /c/<caso>?modo=reperto): il caso si apre una volta in quella modalità
+let MODO_LINK = null;
+try { const u = new URLSearchParams(location.search); if (u.get('modo') === 'reperto') { MODO_LINK = 'reperto'; u.delete('modo'); history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : '') + location.hash); } } catch {}
 // 27/11: provenienza della visita, solo alla prima pagina della sessione: etichetta «?da=» del link (anche dopo il #,
 // che si toglie subito dall'indirizzo) o categoria del sito di origine (instagram, google…); mai l'indirizzo completo
 const ORIGINE = (() => {
@@ -9471,7 +9988,7 @@ $('#pr-inizia')?.addEventListener('click', () => {
   const prova = () => { const b = $('#btn-casuale'); if (b && !$('#vista-elenco').hidden && b.offsetParent) b.click(); else if (Date.now() - t0 < 8000) setTimeout(prova, 150); };
   setTimeout(prova, 150);
 });
-let DOCENTI = [], SCELTI = [];
+let DOCENTI = [], SCELTI = [], IN_ATTESA = [];   // 17/12: IN_ATTESA = docenti chiesti, non ancora ammessi
 // 6/12/2026: pagina del link della classe (#/classe/<codice>): chi è la classe, chi è il docente, «Entra nella classe».
 // Entrando, il docente si aggiunge ai docenti di riferimento: vede i risultati e assegna i compiti.
 async function apriEntraClasse(cod) {
@@ -9486,19 +10003,28 @@ async function apriEntraClasse(cod) {
   catch (e) { if (e instanceof NonAutorizzato) throw e; box.innerHTML = `<h1>Classe non trovata</h1><p>${esc(e.message)}</p><p><a class="btn" href="#/">Vai ai casi</a></p>`; return; }
   if (c.tua) { box.innerHTML = `<h1 class="no-tr">${esc(c.nome)}</h1><p>È una tua classe: condividi questo link con gli studenti.</p><p><a class="btn primary" href="#/classi">Classi e compiti</a></p>`; return; }
   if (c.dentro) { box.innerHTML = fine(c); return; }
+  // 17/12/2026: classe in cui è il docente ad ammettere chi entra: la richiesta resta in attesa
+  const attesa = (c) => `<h1>Richiesta inviata</h1><p>Hai chiesto di entrare nella classe <span class="no-tr">«${esc(c.nome)}»</span>${c.docente ? ` di <b class="no-tr">${esc(c.docente)}</b>` : ''}. Il docente decide se ammetterti: se ti ammette, ricevi un'email e trovi i compiti in cima all'elenco dei casi.</p>
+    <p><a class="btn primary" href="#/">Vai ai casi</a></p>`;
+  if (c.inAttesa) { box.innerHTML = attesa(c); return; }
   box.innerHTML = `<h1>Entra nella classe <span class="no-tr">«${esc(c.nome)}»</span></h1>
     ${c.docente ? `<p>Docente: <b class="no-tr">${esc(c.docente)}</b></p>` : ''}
     <p>Entrando, ${c.docente ? `aggiungi ${esc(c.docente)} ai tuoi docenti di riferimento: vedrà i tuoi risultati e ti assegnerà dei casi` : 'vedrai i compiti della classe'}. Puoi uscire quando vuoi togliendo il docente dal profilo.</p>
-    <p><button id="ec-entra" class="primary">Entra nella classe</button> <a class="btn ghost" href="#/">Non ora</a></p><p id="ec-msg" class="small"></p>`;
+    ${c.approvazione ? '<p class="small muted">In questa classe è il docente ad ammettere chi entra: la tua richiesta resta in attesa finché non decide.</p>' : ''}
+    <p><button id="ec-entra" class="primary">${c.approvazione ? 'Chiedi di entrare' : 'Entra nella classe'}</button> <a class="btn ghost" href="#/">Non ora</a></p><p id="ec-msg" class="small"></p>`;
   $('#ec-entra').onclick = async () => {
     $('#ec-entra').disabled = true;
-    try { c = await postJSON(url, {}); box.innerHTML = fine(c); }
+    try { c = await postJSON(url, {}); box.innerHTML = c.inAttesa && !c.dentro ? attesa(c) : fine(c); }
     catch (e) { if (!(e instanceof NonAutorizzato)) { $('#ec-msg').textContent = 'Errore: ' + e.message; $('#ec-entra').disabled = false; } }
   };
 }
 async function apriProfilo(benvenuto = false) {
-  const [io, docenti] = await Promise.all([getJSON('/api/io'), getJSON('/api/docenti')]);
-  UTENTE = io; DOCENTI = docenti.filter((d) => d.id !== io.id); SCELTI = io.docenti.map((d) => d.id);
+  const [io, docenti] = await Promise.all([getJSON('/api/io'), getJSON('/api/docenti').catch(() => [])]);
+  // 17/12/2026: per l'amministratore il profilo mostra solo le passkey (il resto del profilo è degli iscritti)
+  const sezAdmin = io.ruolo === 'admin';
+  $('#vista-profilo').classList.toggle('profilo-admin', sezAdmin); $('#pr-nota-admin').hidden = !sezAdmin;
+  if (sezAdmin) { UTENTE = { ...UTENTE, ...io }; mostraPasskey(io.passkey || []); $('#pr-passkey-msg').textContent = ''; $('#pr-benvenuto').hidden = true; return; }
+  UTENTE = io; DOCENTI = docenti.filter((d) => d.id !== io.id); SCELTI = io.docenti.map((d) => d.id); IN_ATTESA = (io.docentiInAttesa || []).map((d) => d.id);
   $('#pr-nome').value = io.nome; $('#pr-email').value = io.email; $('#pr-email').readOnly = io.conPassword;
   $('#pr-email').title = io.conPassword ? 'È l\'indirizzo con cui entri: non si può cambiare da qui' : 'Indirizzo per gli avvisi e per entrare con la password';
   $('#pr-categoria').value = io.categoria || 'altro'; $('#pr-sede').value = io.sede; $('#pr-anno').value = io.anno || '';
@@ -9513,6 +10039,7 @@ async function apriProfilo(benvenuto = false) {
     }
     sel.value = io.paese || ''; $('#pr-ateneo').value = io.ateneo || ''; $('#pr-classifiche').checked = !!io.classificaSedi;
   }).catch(() => { $('#pr-sez-classifiche').hidden = true; });
+  { const m = io.modoRisposta || prefRisposta().modo || 'scelte'; qsAll('input[name="pr-modo"]').forEach((x) => { x.checked = x.value === m; }); if ($('#pr-checklist')) $('#pr-checklist').checked = !!(io.modoRisposta ? io.conChecklist : prefRisposta().check); }
   $('#pr-avvisi').checked = io.avvisi; if ($('#pr-settimana')) $('#pr-settimana').checked = !!io.settimana; if ($('#pr-richiamo')) $('#pr-richiamo').checked = !!io.richiamo; annoVisibile('#pr-categoria', '#pr-anno-campo');
   $('#pw-attuale').hidden = !io.conPassword;
   // accessi collegati (Google, LinkedIn): stato e pulsante «Collega»
@@ -9537,17 +10064,20 @@ async function apriProfilo(benvenuto = false) {
 }
 function disegnaDocenti() {
   const nome = (id) => DOCENTI.find((d) => d.id === id)?.nome || '?';
-  $('#pr-docenti-scelti').innerHTML = SCELTI.length ? SCELTI.map((id) => `<span class="chip">${esc(nome(id))}<button class="ghost" data-via="${esc(id)}" title="Togli">✕</button></span>`).join('')
+  // 17/12/2026: un docente scelto dall'elenco è una richiesta finché il docente (o l'amministratore) non la accoglie
+  $('#pr-docenti-scelti').innerHTML = SCELTI.length || IN_ATTESA.length ? SCELTI.map((id) => `<span class="chip">${esc(nome(id))}<button class="ghost" data-via="${esc(id)}" title="Togli">✕</button></span>`).join('')
+      + IN_ATTESA.map((id) => `<span class="chip chip-attesa" title="Richiesta inviata: il docente o l'amministratore decide se ammetterti">⏳ ${esc(nome(id))} <small>in attesa</small><button class="ghost" data-via="${esc(id)}" title="Ritira la richiesta">✕</button></span>`).join('')
     : '<span class="muted small">Nessun docente scelto.</span>';
   const f = normal($('#pr-docenti-cerca').value);
-  const l = DOCENTI.filter((d) => !SCELTI.includes(d.id) && (!f || normal(d.nome + ' ' + d.sede).includes(f)));
+  const l = DOCENTI.filter((d) => !SCELTI.includes(d.id) && !IN_ATTESA.includes(d.id) && (!f || normal(d.nome + ' ' + d.sede).includes(f)));
   $('#pr-docenti-lista').innerHTML = l.slice(0, 50).map((d) => `<button type="button" data-id="${esc(d.id)}"><b>${esc(d.nome)}</b> <span class="muted small">${esc([d.categoria, d.sede].filter(Boolean).join(' · '))}</span></button>`).join('')
     || `<p class="muted small" style="padding:8px">${DOCENTI.length ? 'Nessun docente corrisponde alla ricerca.' : 'Non ci sono ancora docenti sulla piattaforma.'}</p>`;
-  $('#pr-docenti-scelti').querySelectorAll('[data-via]').forEach((b) => b.onclick = () => salvaDocenti(SCELTI.filter((x) => x !== b.dataset.via)));
-  $('#pr-docenti-lista').querySelectorAll('[data-id]').forEach((b) => b.onclick = () => { $('#pr-docenti-cerca').value = ''; salvaDocenti([...SCELTI, b.dataset.id]); });
+  $('#pr-docenti-scelti').querySelectorAll('[data-via]').forEach((b) => b.onclick = () => salvaDocenti([...SCELTI, ...IN_ATTESA].filter((x) => x !== b.dataset.via)));
+  $('#pr-docenti-lista').querySelectorAll('[data-id]').forEach((b) => b.onclick = () => { $('#pr-docenti-cerca').value = ''; salvaDocenti([...SCELTI, ...IN_ATTESA, b.dataset.id], true); });
 }
-async function salvaDocenti(l) {
-  try { const io = await postJSON('/api/io/profilo', { docenti: l }); UTENTE = io; SCELTI = io.docenti.map((d) => d.id); $('#pr-doc-msg').textContent = 'Salvato ✓'; disegnaDocenti(); }
+async function salvaDocenti(l, chiesta = false) {
+  try { const io = await postJSON('/api/io/profilo', { docenti: l }); UTENTE = io; SCELTI = io.docenti.map((d) => d.id); IN_ATTESA = (io.docentiInAttesa || []).map((d) => d.id);
+    $('#pr-doc-msg').textContent = chiesta ? (inEN() ? 'Request sent ✓: the teacher or the administrator decides whether to admit you.' : 'Richiesta inviata ✓: il docente o l\'amministratore decide se ammetterti.') : (inEN() ? 'Saved ✓' : 'Salvato ✓'); disegnaDocenti(); }
   catch (e) { if (!(e instanceof NonAutorizzato)) $('#pr-doc-msg').textContent = 'Errore: ' + e.message; }
 }
 $('#pr-docenti-cerca').addEventListener('input', () => disegnaDocenti());
@@ -9557,7 +10087,8 @@ $('#form-profilo').addEventListener('submit', async (e) => {
   try {
     const io = await postJSON(UTENTE?.conPassword ? '/api/io/profilo' : '/api/io/email', { nome: $('#pr-nome').value, categoria: $('#pr-categoria').value, sede: $('#pr-sede').value,
       anno: $('#pr-categoria').value === 'specializzando' ? $('#pr-anno').value : '', avvisi: $('#pr-avvisi').checked,
-      ...($('#pr-sez-classifiche').hidden ? {} : { paese: $('#pr-paese').value, ateneo: $('#pr-ateneo').value.trim(), classificaSedi: $('#pr-classifiche').checked }), settimana: $('#pr-settimana')?.checked === true, richiamo: $('#pr-richiamo')?.checked === true, ...(UTENTE?.conPassword ? {} : { email: $('#pr-email').value.trim() }) });
+      ...($('#pr-sez-classifiche').hidden ? {} : { paese: $('#pr-paese').value, ateneo: $('#pr-ateneo').value.trim(), classificaSedi: $('#pr-classifiche').checked }), settimana: $('#pr-settimana')?.checked === true, richiamo: $('#pr-richiamo')?.checked === true,
+      modoRisposta: qs1('input[name="pr-modo"]:checked')?.value || 'scelte', conChecklist: $('#pr-checklist')?.checked === true, ...(UTENTE?.conPassword ? {} : { email: $('#pr-email').value.trim() }) });
     impostaUtente({ ...UTENTE, ...io });
     $('#pr-msg').textContent = $('#pr-classifiche')?.checked && !$('#pr-paese').value && !$('#pr-ateneo').value.trim() ? 'Salvato ✓ Per le classifiche scegli anche il paese o l\'università.' : 'Salvato ✓';
   } catch (e2) { if (!(e2 instanceof NonAutorizzato)) $('#pr-msg').textContent = 'Errore: ' + e2.message; }
@@ -9584,7 +10115,7 @@ $('#pr-elimina').addEventListener('click', async () => {
 window.addEventListener('hashchange', router);
 router();
 // Docenti e autori: nuovo caso, analisi, classi e compiti, revisione delle bozze, percorsi didattici, gestione dei casi: in docenti.js, scaricato la prima volta che serve (1.272). Qui il ponte e le funzioni di ingresso.
-const PONTE_DOC = { get $() { return $; }, get ADMIN() { return ADMIN; }, get AN() { return AN; }, get AZIENDA() { return AZIENDA; }, get ELENCO() { return ELENCO; }, set ELENCO(v) { ELENCO = v; }, get ESAME_MIN() { return ESAME_MIN; }, get ESAME_N() { return ESAME_N; }, get LIVELLI_ESAME() { return LIVELLI_ESAME; }, get NonAutorizzato() { return NonAutorizzato; }, get PERCORSI() { return PERCORSI; }, get PERCORSI_DOC() { return PERCORSI_DOC; }, get PERCORSI_FISSI() { return PERCORSI_FISSI; }, get PERCORSI_FISSI_TUTTI() { return PERCORSI_FISSI_TUTTI; }, get RE_STUDIO() { return RE_STUDIO; }, get aGruppi() { return aGruppi; }, get barra() { return barra; }, get caricaPercorsi() { return caricaPercorsi; }, get caricaScale() { return caricaScale; }, get decodificaDicom() { return decodificaDicom; }, get disegnaAnteprima() { return disegnaAnteprima; }, get disegnaMensile() { return disegnaMensile; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get htmlChecklistDoc() { return htmlChecklistDoc; }, get htmlChiaviDoc() { return htmlChiaviDoc; }, get impostazioniIA() { return impostazioniIA; }, get istanteDicom() { return istanteDicom; }, get metodicaDi() { return metodicaDi; }, get modAnalisi() { return modAnalisi; }, get modAnon() { return modAnon; }, get normal() { return normal; }, get pausa() { return pausa; }, get postJSON() { return postJSON; }, get qs1() { return qs1; }, get qsAll() { return qsAll; }, get scriviSessione() { return scriviSessione; }, get slug() { return slug; }, get testoEta() { return testoEta; }, get testoImpresso() { return testoImpresso; }, get AUTORE() { return AUTORE; } };
+const PONTE_DOC = { get $() { return $; }, get ADMIN() { return ADMIN; }, get CATEGORIE() { return CATEGORIE; }, get AN() { return AN; }, get AZIENDA() { return AZIENDA; }, get ELENCO() { return ELENCO; }, set ELENCO(v) { ELENCO = v; }, get ESAME_MIN() { return ESAME_MIN; }, get ESAME_N() { return ESAME_N; }, get LIVELLI_ESAME() { return LIVELLI_ESAME; }, get NonAutorizzato() { return NonAutorizzato; }, get PERCORSI() { return PERCORSI; }, get PERCORSI_DOC() { return PERCORSI_DOC; }, get PERCORSI_FISSI() { return PERCORSI_FISSI; }, get PERCORSI_FISSI_TUTTI() { return PERCORSI_FISSI_TUTTI; }, get RE_STUDIO() { return RE_STUDIO; }, get aGruppi() { return aGruppi; }, get barra() { return barra; }, get caricaPercorsi() { return caricaPercorsi; }, get caricaScale() { return caricaScale; }, get decodificaDicom() { return decodificaDicom; }, get disegnaAnteprima() { return disegnaAnteprima; }, get disegnaMensile() { return disegnaMensile; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get htmlChecklistDoc() { return htmlChecklistDoc; }, get htmlChiaviDoc() { return htmlChiaviDoc; }, get impostazioniIA() { return impostazioniIA; }, get istanteDicom() { return istanteDicom; }, get metodicaDi() { return metodicaDi; }, get modAnalisi() { return modAnalisi; }, get modAnon() { return modAnon; }, get normal() { return normal; }, get pausa() { return pausa; }, get postJSON() { return postJSON; }, get qs1() { return qs1; }, get qsAll() { return qsAll; }, get scriviSessione() { return scriviSessione; }, get slug() { return slug; }, get testoEta() { return testoEta; }, get testoImpresso() { return testoImpresso; }, get AUTORE() { return AUTORE; } };
 // Sfide tra amici: in sfide.js, scaricato la prima volta che serve (22/11/2026)
 const PONTE_SF = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
   get UTENTE() { return UTENTE; }, get ELENCO() { return ELENCO; }, get caricaElencoDati() { return caricaElencoDati; }, get normal() { return normal; }, get avvisoBreve() { return avvisoBreve; },
@@ -9601,6 +10132,8 @@ var caricaConcorsi_P = null;   // eslint-disable-line no-var -- var: il router l
 const caricaConcorsi = () => (caricaConcorsi_P ||= import('./concorsi.js').then((m) => { m.collega(PONTE_CC); return m; }).catch((e) => { caricaConcorsi_P = null; throw e; }));
 let caricaCasiDisco_P = null;   // 14/12 casi su disco (pacchetti.js); da non confondere con caricaPacchetti (pacchetti di immagini)
 const caricaCasiDisco = () => (caricaCasiDisco_P ||= import('./pacchetti.js').then((m) => { m.collega(PONTE_CC); return m; }).catch((e) => { caricaCasiDisco_P = null; throw e; }));
+let caricaSirm_P = null;   // 17/12 casi SIRM (sirm.js), usa i pacchetti dei casi su disco per esportare e importare
+const caricaSirm = () => (caricaSirm_P ||= Promise.all([import('./sirm.js'), caricaCasiDisco()]).then(([m, pk]) => { m.collega(PONTE_CC, pk); return m; }).catch((e) => { caricaSirm_P = null; throw e; }));
 const caricaCongressi = () => (caricaCongressi_P ||= import('./congressi.js').then((m) => { m.collega(PONTE_CG); return m; }).catch((e) => { caricaCongressi_P = null; throw e; }));
 // 11/12: classifiche per paese e università (classifiche.js, scaricato quando serve)
 let caricaClassifiche_P = null;
@@ -9609,6 +10142,15 @@ const PONTE_CLS = { get $() { return $; }, get esc() { return esc; }, get getJSO
 const caricaClassifiche = () => (caricaClassifiche_P ||= import('./classifiche.js').then((m) => { m.collega(PONTE_CLS); return m; }).catch((e) => { caricaClassifiche_P = null; throw e; }));
 // 16/12: badge da condividere (badge.js, scaricato quando serve): bacheca, link verificato, immagine, avviso dei nuovi
 let caricaBadge_P = null;
+// 18/12/2026: pagina di benvenuto (#/benvenuto) per ospiti e iscritti
+const PONTE_BV = { get $() { return $; }, get esc() { return esc; }, get NonAutorizzato() { return NonAutorizzato; }, get UTENTE() { return UTENTE; }, get GIOCO() { return GIOCO; },
+  get ELENCO() { return ELENCO; }, get PERCORSI() { return PERCORSI; }, get DOCENTE() { return DOCENTE || AUTORE; }, get CATEGORIE() { return CATEGORIE; },
+  prepara: () => caricaElencoDati(), elencoProva: () => elencoProva(), provaFatti: () => provaFatti(), mioProfilo: () => mioProfilo(), percorsoDiPartenza: (p) => percorsoDiPartenza(p),
+  percorsoPerProfilo: (p, prof) => profiliDi(p).includes(prof) || (['clinico', 'studente'].includes(prof) && profiliDi(p).includes('medico')), profiliDi: (p) => profiliDi(p),
+  statoPercorso: (p) => statoPercorso(p), avviaPercorso: (id) => avviaPercorso(id), casoFacileId: () => casoFacileId(), sceltaEmailCasi: (b, m) => sceltaEmailCasi(b, m),
+  titoloBreve: (c) => c?.titolo || '', numeroCasi: () => ELENCO.length, mostraAccesso: () => mostraAccesso() };
+let caricaBenvenuto_P = null;
+const caricaBenvenuto = () => (caricaBenvenuto_P ||= import('./benvenuto.js').then((m) => { m.collega(PONTE_BV); return m; }).catch((e) => { caricaBenvenuto_P = null; throw e; }));
 const PONTE_BD = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
   get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, get GIOCO() { return GIOCO; } };
 const caricaBadge = () => (caricaBadge_P ||= import('./badge.js').then((m) => { m.collega(PONTE_BD); return m; }).catch((e) => { caricaBadge_P = null; throw e; }));
@@ -10982,7 +11524,53 @@ function disegnaProfilo() {
     + (r.minimo ? `Punto più stretto a ${mm(r.minimo.s / 10)} cm dall'inizio: diametro ${mm(r.minimo.deq)} mm (min ${mm(r.minimo.dmin)}, max ${mm(r.minimo.dmax)}) contro ${mm(r.minimo.rif)} mm attesi, area ${mm(r.minimo.area)} mm². <b>Stenosi ${r.stenosi}% in diametro: ${r.gradoStenosi}</b>; in area ${Math.max(0, Math.round((1 - (r.minimo.deq / r.minimo.rif) ** 2) * 100))}%.` : '')
     + ` Lunghezza ${mm(r.lunghezza / 10)} cm. <button type="button" class="ghost piccolo" id="cpr-referto">Copia nel referto</button>`;
   $('#cpr-referto').onclick = () => { const t = $('#q-referto'); if (!t || !r.minimo) return;
-    t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + `Analisi del vaso (linea centrale automatica, ${mm(r.lunghezza / 10)} cm): restringimento massimo a ${mm(r.minimo.s / 10)} cm dall'inizio del tratto, diametro ${mm(r.minimo.deq)} mm contro ${mm(r.minimo.rif)} mm attesi: stenosi del ${r.stenosi}% in diametro (${r.gradoStenosi}).`;
+    t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + `Analisi del vaso (linea centrale automatica, ${mm(r.lunghezza / 10)} cm): restringimento massimo a ${mm(r.minimo.s / 10)} cm dall'inizio del tratto, diametro ${mm(r.minimo.deq)} mm contro ${mm(r.minimo.rif)} mm attesi: stenosi del ${r.stenosi}% in diametro (${r.gradoStenosi}).` + (r.placca ? ' ' + testoPlacca(r.placca) : '');
+    t.closest('details')?.setAttribute('open', ''); };
+  // 17/12: placca e CAD-RADS 2.0 (coronarie.js), solo in TC con il lume opacizzato
+  if (r.placca) {
+    // nosemgrep: react-unsanitized-method -- solo numeri calcolati dal visualizzatore e testi fissi
+    $('#cpr-esito').insertAdjacentHTML('beforeend', htmlPlacca(r.placca));
+    $('#coro-vaso').value = CORO_STATO.ultimo || 'IVA';
+    $('#coro-salva').onclick = () => { const v = $('#coro-vaso').value; CORO_STATO.ultimo = v;
+      CORO_STATO.vasi[v] = { vaso: v, stenosi: r.stenosi ?? 0, placca: (r.placca.volumi.placca || 0) >= 1, hrp: r.placca.hrp, caratteristiche: r.placca.caratteristiche, caso: V.caso?.id };
+      pannelloCadrads(); };
+  }
+  pannelloCadrads();
+}
+// ---------------------------------------------------------------- coronarie: placca e CAD-RADS 2.0 (17/12/2026)
+// Soglie e definizioni standard (coronarie.js): componenti −30…30 / 31…130 / 131…350 / > 350 HU, parete esterna
+// all'interfaccia con il grasso (−30 HU), rimodellamento ≥ 1,1, HRP con almeno due caratteristiche, CAD-RADS 2.0.
+const CORO_STATO = { vasi: {}, ultimo: null, caso: null };
+const pct = (x) => `${Math.round((x || 0) * 100)}%`;
+function htmlPlacca(p) {
+  const v = p.volumi, mm3 = (x) => virgola(x, x < 10 ? 1 : 0);
+  const comp = p.composizione ? Object.entries(CORO.NOMI_COMPONENTI).map(([k, n]) => `<tr><td>${n}</td><td>${mm3(v[k])} mm³</td><td>${pct(p.composizione[k])}</td></tr>`).join('') : '';
+  const vasi = Object.entries(CORO.VASI).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+  return `<div class="coro-placca"><b>Placca</b> <a class="small" href="/riferimenti.html#coronarie" target="_blank" rel="noopener" title="Metodi e articoli di riferimento">📚</a>
+    <span class="small muted">volume ${mm3(v.placca)} mm³ · carico di placca nel tratto ${pct(p.caricoTotale)}${p.caricoLesione != null ? `, nella lesione ${pct(p.caricoLesione)}` : ''}${p.indiceRimodellamento ? ` · indice di rimodellamento ${virgola(p.indiceRimodellamento, 2)}` : ''}</span>
+    ${comp ? `<table class="small coro-comp">${comp}</table>` : '<p class="small muted">Nessuna placca misurabile nel tratto.</p>'}
+    <p class="small">${p.caratteristiche.length ? `Caratteristiche ad alto rischio: <b>${p.caratteristiche.join(', ')}</b>${p.hrp ? ' → <b>HRP</b> (almeno due)' : ' (ne serve almeno un\'altra per HRP)'}.` : 'Nessuna caratteristica ad alto rischio misurata.'} Il segno dell'anello (napkin ring) va valutato a vista.</p>
+    <div class="riga"><select id="coro-vaso" class="compatto" title="Vaso analizzato">${vasi}</select><button type="button" class="ghost piccolo" id="coro-salva" title="Aggiunge la stenosi e la placca di questo vaso al CAD-RADS dell'esame">Aggiungi al CAD-RADS</button></div></div>
+    <div id="coro-cadrads" class="coro-cadrads"></div>`;
+}
+function testoPlacca(p) {
+  const v = p.volumi;
+  return `Placca nel tratto: ${virgola(v.placca, 0)} mm³ (carico ${pct(p.caricoTotale)}${p.caricoLesione != null ? `, ${pct(p.caricoLesione)} nella lesione` : ''}), ${p.composizione ? Object.entries(CORO.NOMI_COMPONENTI).map(([k, n]) => `${n} ${pct(p.composizione[k])}`).join(', ') : 'nessuna componente misurabile'}${p.indiceRimodellamento ? `; indice di rimodellamento ${virgola(p.indiceRimodellamento, 2)}` : ''}${p.caratteristiche.length ? `; caratteristiche ad alto rischio: ${p.caratteristiche.join(', ')}${p.hrp ? ' (HRP)' : ''}` : ''}.`;
+}
+function cacTotale() { const l = CAC.lesioni || []; return l.length ? l.reduce((a, x) => a + (x.agatston || 0), 0) : null; }
+function pannelloCadrads() {
+  const box = $('#coro-cadrads'); if (!box) return;
+  if (CORO_STATO.caso !== V.caso?.id) { CORO_STATO.caso = V.caso?.id; CORO_STATO.vasi = {}; }
+  const l = Object.values(CORO_STATO.vasi);
+  if (!l.length) { box.innerHTML = ''; return; }
+  const c = CORO.cadrads(l, { cac: cacTotale() });
+  box.innerHTML = `<b>${esc(c.sigla)}</b> <span class="small">— ${esc(c.descrizione)}. ${esc(c.gestione)}.</span>
+    <div class="small muted">${l.map((x) => `${esc(CORO.VASI[x.vaso])} ${x.stenosi}%${x.hrp ? ' (HRP)' : ''} <button type="button" class="ghost piccolo coro-via" data-v="${esc(x.vaso)}" title="Togli">✕</button>`).join(' · ')}${c.nota ? `<br>${esc(c.nota)}` : ''}</div>
+    <div class="small muted">Categoria dalla stenosi più grave tra i vasi analizzati: i vasi non analizzati non contano. Modificatori N, S, G, I ed E restano al radiologo.</div>
+    <button type="button" class="ghost piccolo" id="coro-referto">Copia il CAD-RADS nel referto</button>`;
+  box.querySelectorAll('.coro-via').forEach((b) => { b.onclick = () => { delete CORO_STATO.vasi[b.dataset.v]; pannelloCadrads(); }; });
+  $('#coro-referto').onclick = () => { const t = $('#q-referto'); if (!t) return;
+    t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + `${c.sigla}: ${c.descrizione} (${l.map((x) => `${CORO.VASI[x.vaso]} ${x.stenosi}%`).join(', ')}${c.cacUsato ? `; calcio coronarico ${Math.round(cacTotale())} Agatston` : ''}). ${c.gestione}.`;
     t.closest('details')?.setAttribute('open', ''); };
 }
 $('#cpr-angolo').addEventListener('input', disegnaCPR);
@@ -11523,6 +12111,10 @@ async function esportaClient() {
     st('Preparo le annotazioni DICOM…'); const fl = await esportaGSPS();
     if (fl.length === 1) scarica(new Blob([fl[0].dati], { type: 'application/dicom' }), `${base}_annotazioni.dcm`); else scarica(creaZip(fl), `${base}_annotazioni.zip`);
     st(`Annotazioni salvate in DICOM (presentation state, ${fl.length} ${fl.length === 1 ? 'file' : 'file, uno per studio'})${fl.suPiani ? (fl.suPiani === 1 ? ', compresa una misura fatta sui piani ricostruiti' : `, comprese ${fl.suPiani} misure fatte sui piani ricostruiti`) : ''}: aprile in un visualizzatore DICOM insieme alle immagini.`);
+  } else if (cosa === 'stl') {
+    st('Preparo la superficie per la stampa 3D…'); const fl = await esportaSTL();
+    if (fl.length === 1) scarica(new Blob([fl[0].dati], { type: 'model/stl' }), `${base}_${fl[0].nome}`); else scarica(creaZip(fl), `${base}_superfici_stl.zip`);
+    st(`${fl.length === 1 ? 'Superficie salvata' : fl.length + ' superfici salvate'} in STL (millimetri, coordinate del paziente): si apre nei programmi di stampa 3D e in 3D Slicer. Non è un dispositivo medico.`);
   } else if (cosa === 'seg') {
     st('Preparo la segmentazione DICOM…'); const fl = await esportaSEG();
     if (fl.length === 1) scarica(new Blob([fl[0].dati], { type: 'application/dicom' }), `${base}_segmentazione.dcm`); else scarica(creaZip(fl), `${base}_segmentazioni.zip`);
@@ -13043,7 +13635,7 @@ if (document.documentElement.lang === 'en') {
   for (const [c, h] of [['bold', '<b>B</b>'], ['italic', '<i>I</i>'], ['underline', '<u>U</u>']]) { const b = qs1(`.ref-barra [data-cmd="${c}"]`); if (b) { b.innerHTML = h; b.classList.add('no-tr'); } }
 }
 
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.includes('prova') || CLIENT)) window.__dbg = { geo: (k) => geometriaDi(k), preparaModelli, modelloAuto, modelloDelCaso, apriVetrinoClient, get VT() { return VT_APERTO; }, LES, mostraCorrispondenza, vistaRadiologica, mostraZonaVetrino, preparaLocalizza, IC, vaiIC, didascaliaBase, vaiChiaveDoc, dettagliTraccia, salvaAnnotazioni, misureMPREsporta, pixelDa, risultatiEco, immagineDi, normaleDi, ETICHETTE, statisticheROI, vistaDi, misureSR, graficiMisura, sommaMisureRecist, GPU2D, CPRS, CAC, CFIA, FIN_REF, vaiNoduloIA, calcioDa, mostraDi, anteprimaDi, esportaSEG, RAW, disegna, ricordaManiglie, fileDaManiglie, riapriUltimo, esportaGSPS, datiSessione, applicaSessione, CL, caricaClient, esportaClient, decodificaDicom, caricaCodec, misuraSotto, V, P, FUS, MPR, htmlSchede, elencoProfilo, impostaRiquadri, selezionaSerie, sincronizzaDa, collegaPunto, COLL, geometriaDi, aSchermo, aImmagine, volumeDa, seguiNelTempo, ANAT, cheStruttura, rispostaAnatomia, vaiAllaStruttura, etichetteImmagine, ECO, puntoEco, chiudiEco, geometria, mostra, isMultiEco, isCine, verificaEco, ME, CMR, autoCmr, puntoCmr, cifreCmr, recistDaMaschere, registraArchivio, ULTIMO, NOD, NODC, rett: rettangolo, puntiOMP, raddrizzaEncefalo, volumeDi, vaiPunto: async (w, k = V.attivo) => { const p = P(k); const t = await fettaVicina(p.frames, w, null).catch(() => null); if (t) await mostraDi(k, t.i); }, attiva: (k) => { V.attivo = k; } };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (location.search.includes('prova') || CLIENT)) window.__dbg = { geo: (k) => geometriaDi(k), SEG, FTC, preparaModelli, modelloAuto, modelloDelCaso, apriVetrinoClient, get VT() { return VT_APERTO; }, LES, mostraCorrispondenza, vistaRadiologica, mostraZonaVetrino, preparaLocalizza, IC, vaiIC, didascaliaBase, vaiChiaveDoc, dettagliTraccia, salvaAnnotazioni, misureMPREsporta, pixelDa, risultatiEco, immagineDi, normaleDi, ETICHETTE, statisticheROI, vistaDi, misureSR, graficiMisura, sommaMisureRecist, GPU2D, CPRS, CAC, CFIA, FIN_REF, vaiNoduloIA, calcioDa, mostraDi, anteprimaDi, esportaSEG, RAW, disegna, ricordaManiglie, fileDaManiglie, riapriUltimo, esportaGSPS, datiSessione, applicaSessione, CL, caricaClient, esportaClient, decodificaDicom, caricaCodec, misuraSotto, V, P, FUS, MPR, htmlSchede, elencoProfilo, impostaRiquadri, selezionaSerie, sincronizzaDa, collegaPunto, COLL, geometriaDi, aSchermo, aImmagine, volumeDa, seguiNelTempo, ANAT, cheStruttura, rispostaAnatomia, vaiAllaStruttura, etichetteImmagine, ECO, puntoEco, chiudiEco, geometria, mostra, isMultiEco, isCine, verificaEco, ME, CMR, autoCmr, puntoCmr, cifreCmr, recistDaMaschere, registraArchivio, ULTIMO, NOD, NODC, rett: rettangolo, puntiOMP, raddrizzaEncefalo, volumeDi, vaiPunto: async (w, k = V.attivo) => { const p = P(k); const t = await fettaVicina(p.frames, w, null).catch(() => null); if (t) await mostraDi(k, t.i); }, attiva: (k) => { V.attivo = k; } };
 
 $('#btn-vertebre')?.addEventListener('click', () => attivaVertebre(!VERT.attivo));
 $('#mpr-vertebre')?.addEventListener('click', () => attivaVertebre(!VERT.attivo));

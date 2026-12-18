@@ -1,0 +1,155 @@
+{
+ "id": "caso-sirm-006",
+ "visibile": true,
+ "sirm": true,
+ "aggiornato": "2026-12-17 20:43",
+ "titolo": "RM del retto per la stadiazione",
+ "distretto": "Pelvi",
+ "modalita": "RM",
+ "difficolta": "Avanzato",
+ "titolo_interno": "SIRM · referto strutturato della RM del retto: neoplasia del retto medio-alto a segnale intermedio in T2, con restrizione della diffusione (CMB-CRC MSB-09498)",
+ "quesito": "stadiazione locale di adenocarcinoma del retto",
+ "anamnesi": "Uomo con rettorragia. La colonscopia ha trovato una neoformazione del retto; la biopsia ha confermato un adenocarcinoma. RM della pelvi con protocollo per il retto per la stadiazione locale. Scenario didattico: la collezione pubblica non riporta età, storia, distanza dal margine anale né stadio.",
+ "domanda": "Compila il referto strutturato SIRM della RM del retto: tumore, voci da misurare e conclusione.",
+ "sezioni": [
+  {
+   "nome": "Sede, morfologia e segnale del tumore",
+   "domanda": "Che cosa descrivi?"
+  },
+  {
+   "nome": "Stadio T, fascia mesorettale, EMVI e linfonodi",
+   "domanda": "Che cosa va misurato e riportato?",
+   "singola": true
+  },
+  {
+   "nome": "Conclusioni e raccomandazioni",
+   "domanda": "Conclusione e indicazioni",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Ispessimento parietale del retto medio-alto, a segnale intermedio in T2 (più alto della muscolare, più basso della mucosa), dietro la vescica e sopra la prostata",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "T2 assiale, immagini 16-22, e sagittale, immagini 16-19: il tumore sostituisce la parete del retto. Il T2 ad alta risoluzione perpendicolare all'asse del tumore è la sequenza su cui si fa la stadiazione T."
+  },
+  {
+   "testo": "Il tumore ha segnale alto nella diffusione con b alto e basso nella mappa ADC (restrizione della diffusione)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "La DWI aiuta a trovare il tumore e soprattutto, dopo la terapia, il tumore residuo; la stadiazione T e la distanza dalla fascia si misurano sul T2."
+  },
+  {
+   "testo": "Ascesso perirettale con raccolta a segnale liquido",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non c'è una raccolta liquida con parete: la lesione è un ispessimento solido della parete, a segnale intermedio in T2."
+  },
+  {
+   "testo": "Le strutture a grappolo davanti al retto nelle immagini più basse sono linfonodi mesorettali metastatici",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Sono le vescicole seminali, simmetriche e a segnale alto in T2. Nel referto i linfonodi si giudicano per bordi irregolari e segnale disomogeneo, non solo per dimensione, e vanno distinti dalle strutture normali."
+  },
+  {
+   "testo": "Altezza del tumore (distanza del margine inferiore dalla giunzione anorettale o dal margine anale) e lunghezza; rapporto con la riflessione peritoneale; estensione extramurale in mm (cT); distanza minima dalla fascia mesorettale (MRF); invasione venosa extramurale (EMVI); linfonodi e depositi tumorali; linfonodi laterali",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Sono le voci obbligatorie del referto strutturato SIRM per il retto (e del consenso ESGAR): decidono tra chirurgia diretta, radio-chemioterapia o terapia totale neoadiuvante. Una MRF a ≤1 mm dal tumore, un'EMVI o linfonodi laterali sospetti cambiano la strategia."
+  },
+  {
+   "testo": "Basta indicare «neoplasia del retto», le misure le fa il chirurgo",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Le misure servono al gruppo multidisciplinare prima di decidere il trattamento: senza MRF, EMVI e altezza il referto non è utilizzabile."
+  },
+  {
+   "testo": "Neoplasia del retto medio-alto da stadiare con le voci del referto strutturato; completare la stadiazione con TC del torace e dell'addome con contrasto e discutere il caso nel gruppo multidisciplinare prima di qualsiasi trattamento",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "La RM dà lo stadio locale; le metastasi si cercano con la TC del torace e dell'addome. La scelta tra chirurgia e terapia neoadiuvante si fa in base a cT, MRF, EMVI, linfonodi e altezza."
+  },
+  {
+   "testo": "Proctite attinica: nessuna indicazione oncologica",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Il paziente non ha avuto radioterapia e la biopsia ha confermato un adenocarcinoma."
+  },
+  {
+   "testo": "Basta l'ecografia transrettale: la RM non serve",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "L'ecoendoscopia è utile nei tumori iniziali (T1-T2), ma non vede bene la fascia mesorettale e i linfonodi laterali: la RM è l'esame di riferimento per la stadiazione locale."
+  }
+ ],
+ "spiegazione": "Il referto strutturato SIRM della RM del retto (proposta di consenso per stadiazione e ristadiazione, 2021) segue l'ordine delle decisioni: tecnica (T2 ad alta risoluzione nei tre piani, perpendicolare al tumore, DWI), sede e altezza del tumore (dal margine anale e dalla giunzione anorettale), lunghezza, morfologia (polipoide, semi-anulare, anulare), rapporto con la riflessione peritoneale, cT con estensione extramurale in mm, distanza minima dalla fascia mesorettale, EMVI, linfonodi mesorettali e laterali, depositi tumorali, coinvolgimento degli sfinteri nei tumori bassi; poi la conclusione.\nQui il tumore è nel retto medio-alto, a segnale intermedio in T2 con restrizione della diffusione. Lo stadio esatto (cT, MRF, EMVI, linfonodi) non è nei dati pubblici della collezione: per questo le risposte chiedono di sapere che cosa misurare e come si conclude.\nAttenzione alle trappole: le vescicole seminali non sono linfonodi, e il T si misura sul T2, non sulla DWI.",
+ "regola": "Nella RM del retto non basta trovare il tumore: misura altezza, estensione extramurale, distanza dalla fascia mesorettale, EMVI e linfonodi, perché da queste voci dipende il trattamento.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Paziente con adenocarcinoma del colon-retto della collezione CMB-CRC (studio RM «retto»); stadio, trattamento ed esito non sono disponibili nei dati pubblici."
+ },
+ "serie_iniziale": 0,
+ "riquadri": 2,
+ "localizza": true,
+ "vista": {
+  "serie": 0,
+  "idx": 19,
+  "zoom": 1.3,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 110,
+    "y": 158
+   },
+   "b": {
+    "x": 182,
+    "y": 240
+   }
+  },
+  "nota": "Neoplasia del retto medio-alto"
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "SIRM – referto strutturato di consenso: Granata V, Caruso D, Grassi R, et al. Structured reporting of rectal cancer staging and restaging: a consensus proposal (panel SIRM). Cancers 2021;13:2135.",
+   "doi": "10.3390/cancers13092135"
+  },
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Tumori del colon e del retto (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Beets-Tan RGH, et al. Magnetic resonance imaging for clinical management of rectal cancer: updated recommendations from the 2016 ESGAR consensus meeting. Eur Radiol 2018;28(4):1465-1475.",
+   "doi": "10.1007/s00330-017-5026-2"
+  },
+  {
+   "tipo": "i",
+   "testo": "Glynne-Jones R, et al. Rectal cancer: ESMO Clinical Practice Guidelines for diagnosis, treatment and follow-up. Ann Oncol 2017;28(suppl 4):iv22-iv40.",
+   "doi": "10.1093/annonc/mdx224"
+  }
+ ],
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA), tramite NCI Imaging Data Commons",
+  "collezione": "CMB-CRC (Cancer Moonshot Biobank – Colorectal Cancer)",
+  "soggetto": "MSB-09498",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://doi.org/10.7937/djg7-gz87",
+  "citazione": "Cancer Moonshot Biobank. (2022). Cancer Moonshot Biobank – Colorectal Cancer Collection (CMB-CRC) [Data set]. The Cancer Imaging Archive. DOI 10.7937/djg7-gz87. Data used in this publication were generated by the National Cancer Institute's Cancer Moonshot Biobank."
+ },
+ "nota_docente": "Caso creato da Claude il 17/12/2026 per la sezione SIRM (paziente mai usato in altre sezioni; diverso dal 251). CMB-CRC MSB-09498, studio «MRI_Rectum»; i vetrini della collezione hanno sede «Colon» (possibile giunzione retto-sigma o codifica generica). La collezione non dà età, stadio né referto; anamnesi didattica. Lettura di Claude: ispessimento tumorale della parete del retto medio-alto (T2 assiale 16-22), segnale intermedio in T2, restrizione della diffusione; vescicole seminali davanti al retto nelle immagini più basse. cT, MRF, EMVI e linfonodi non stabiliti: le risposte corrette non li fissano. DWI: tenuta la serie con b più alto (scelta per intensità media, le b non sono nei tag). Da rivedere da un radiologo SIRM esperto di retto.",
+ "modello_referto": "sirm-retto"
+}

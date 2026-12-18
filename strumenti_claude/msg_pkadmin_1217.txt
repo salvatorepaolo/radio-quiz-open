@@ -1,0 +1,7 @@
+Passkey anche per l amministratore: profilo con la sola sezione passkey, accesso con impronta o volto
+
+- l amministratore del codice crea e toglie le passkey dal profilo (salvate nelle impostazioni, passkeyAdmin); il codice resta come accesso di emergenza
+- il profilo dell amministratore mostra solo le passkey; on premise con Active Directory nulla cambia
+- test in api-passkey.test.mjs
+
+EN: Administrators can sign in with a passkey (fingerprint or face); the profile shows the passkey section

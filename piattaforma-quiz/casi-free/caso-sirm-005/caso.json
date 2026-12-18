@@ -1,0 +1,165 @@
+{
+ "id": "caso-sirm-005",
+ "visibile": true,
+ "sirm": true,
+ "aggiornato": "2026-12-18 07:41",
+ "titolo": "Ittero indolore: TC con protocollo per il pancreas",
+ "distretto": "Pancreas",
+ "modalita": "TC",
+ "difficolta": "Avanzato",
+ "titolo_interno": "SIRM · referto strutturato della stadiazione del carcinoma del pancreas: massa ipodensa della testa con dilatazione delle vie biliari e del dotto pancreatico, senza contatto arterioso evidente; operato, pT3 N1 (CPTAC-PDA C3L-01689)",
+ "quesito": "ittero indolore: neoplasia della testa del pancreas?",
+ "anamnesi": "Uomo di 61 anni con ittero comparso da circa due settimane, senza dolore, e calo di peso. TC multifasica con protocollo per il pancreas: fase arteriosa tardiva (pancreatica) sull'addome superiore e fase portale su addome e pelvi. Ittero e calo di peso sono un contesto didattico coerente con le immagini: l'archivio pubblico riporta sede, istologia e stadio patologico.",
+ "domanda": "Compila il referto strutturato SIRM: tumore, rapporti con i vasi, metastasi e resecabilità.",
+ "sezioni": [
+  {
+   "nome": "Tumore (sede, dimensioni, densità) e dotti",
+   "domanda": "Tumore e reperti associati"
+  },
+  {
+   "nome": "Arterie e vene: contatto in gradi",
+   "domanda": "Rapporti con le arterie e le vene",
+   "singola": true
+  },
+  {
+   "nome": "Metastasi, resecabilità e conclusioni",
+   "domanda": "Resecabilità e indicazioni",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Massa ipodensa mal definita della testa del pancreas, di circa 3-4 cm (margini sfumati, misura difficile), meglio visibile in fase pancreatica",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Serie arteriosa, immagini 50-60, e portale, immagini 83-95: area ipodensa rispetto al parenchima che prende contrasto. L'adenocarcinoma duttale è ipovascolare: il contrasto con il pancreas sano è massimo nella fase pancreatica (circa 40-45 secondi). Il referto strutturato chiede sede, dimensioni e aspetto."
+  },
+  {
+   "testo": "Dilatazione delle vie biliari intra ed extraepatiche con colecisti distesa e dilatazione del dotto pancreatico a monte (segno del doppio dotto)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Serie portale, immagini 45-75: vie biliari intraepatiche dilatate, colecisti grande, Wirsung dilatato nel corpo. Una massa della testa che ostruisce sia il coledoco sia il Wirsung è tipica dell'adenocarcinoma."
+  },
+  {
+   "testo": "Pancreatite acuta edematosa con raccolte peripancreatiche",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non ci sono raccolte né edema del grasso peripancreatico; il quadro clinico (ittero indolore) e la massa ipodensa con doppio dotto indirizzano verso il tumore."
+  },
+  {
+   "testo": "Tumore neuroendocrino ipervascolare della testa",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La lesione è ipodensa nella fase arteriosa: un tumore neuroendocrino ben differenziato è di solito ipervascolare e raramente dilata le vie biliari."
+  },
+  {
+   "testo": "Nessun contatto con arteria mesenterica superiore, tripode celiaco e arteria epatica comune (piano adiposo conservato); da descrivere in gradi il rapporto con la vena mesenterica superiore e la porta, e le varianti arteriose",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Serie arteriosa, immagini 54-62: l'arteria mesenterica superiore è circondata da grasso. Il referto strutturato SIRM chiede per ogni vaso il contatto in gradi (≤180° o >180°), le irregolarità e le trombosi venose, e le varianti come l'arteria epatica destra dalla mesenterica: sono i dati che decidono la resecabilità."
+  },
+  {
+   "testo": "Il tumore avvolge l'arteria mesenterica superiore per più di 180°",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Il grasso attorno all'arteria mesenterica superiore è conservato: un contatto >180° renderebbe il tumore localmente avanzato."
+  },
+  {
+   "testo": "Trombosi completa della vena porta",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La porta e la vena mesenterica superiore sono pervie in fase portale."
+  },
+  {
+   "testo": "Nessuna metastasi epatica né ascite: tumore resecabile o al più borderline sul versante venoso secondo i criteri NCCN; discussione multidisciplinare per la duodenocefalopancreasectomia (drenaggio biliare solo se indicato)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "Senza contatto arterioso e senza metastasi il tumore è candidato alla chirurgia; un contatto venoso limitato può renderlo borderline e orientare la terapia neoadiuvante. Il paziente della collezione è stato operato: pT3 N1 M0, stadio IIB. Nell'8ª edizione AJCC pT3 vuol dire più di 4 cm: in TC l'adenocarcinoma del pancreas appare spesso più piccolo di quanto è, perché i margini sfumano nel parenchima infiammato."
+  },
+  {
+   "testo": "Tumore non resecabile: solo terapia palliativa",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Non ci sono contatti arteriosi estesi né metastasi: non ci sono criteri di non resecabilità."
+  },
+  {
+   "testo": "Esame non conclusivo: ripetere la TC senza contrasto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "La TC multifasica è l'esame di riferimento per la stadiazione; senza contrasto non si valutano né il tumore né i vasi."
+  }
+ ],
+ "spiegazione": "Il referto strutturato SIRM della TC e della RM nella stadiazione dell'adenocarcinoma del pancreas (consenso Delphi, 2021) chiede: tecnica (fase pancreatica e portale), sede, dimensioni e densità del tumore, dotti biliare e pancreatico, rapporti con le arterie (tripode celiaco, arteria epatica comune, mesenterica superiore, varianti) e con le vene (porta, mesenterica superiore, primo ramo digiunale) in gradi di contatto, irregolarità del calibro e trombosi, linfonodi, metastasi epatiche, peritoneali e a distanza, e la conclusione sulla resecabilità (resecabile, borderline, localmente avanzato).\nQui c'è una massa ipodensa della testa con il segno del doppio dotto (vie biliari e Wirsung dilatati), senza contatto con le arterie e senza metastasi: tumore candidato alla chirurgia. Il paziente è stato operato con esame istologico pT3 N1.\nIl referto non deve dire «infiltra i vasi» in modo generico: deve dare i gradi di contatto per ciascun vaso, perché da questi dipendono la terapia e il tipo di intervento.",
+ "regola": "Nel carcinoma del pancreas descrivi i rapporti con ogni arteria e vena in gradi (≤180° o >180°), cerca le varianti e le metastasi e concludi con la categoria di resecabilità.",
+ "esito_clinico": {
+  "tipo": "istologia",
+  "testo": "Dati clinici CPTAC (GDC): carcinoma duttale infiltrante della testa del pancreas, resecato; pT3 N1 M0, stadio IIB (AJCC)."
+ },
+ "serie_iniziale": 1,
+ "riquadri": 2,
+ "localizza": true,
+ "vista": {
+  "serie": 1,
+  "idx": 86,
+  "wc": 120,
+  "ww": 360,
+  "zoom": 1.5,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 170,
+    "y": 170
+   },
+   "b": {
+    "x": 255,
+    "y": 250
+   }
+  },
+  "nota": "Massa ipodensa della testa del pancreas"
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "SIRM – referto strutturato di consenso: Granata V, Morana G, D'Onofrio M, et al. Structured reporting of computed tomography and magnetic resonance in the staging of pancreatic adenocarcinoma: a Delphi consensus proposal (panel SIRM). Diagnostics 2021;11:2033.",
+   "doi": "10.3390/diagnostics11112033"
+  },
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Carcinoma del pancreas esocrino (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Conroy T, et al. Pancreatic cancer: ESMO clinical practice guideline for diagnosis, treatment and follow-up. Ann Oncol 2023;34:987-1002.",
+   "doi": "10.1016/j.annonc.2023.08.009"
+  },
+  {
+   "tipo": "i",
+   "testo": "Al-Hawary MM, et al. Pancreatic ductal adenocarcinoma radiology reporting template: consensus statement of the Society of Abdominal Radiology and the American Pancreatic Association. Radiology 2014;270:248-260.",
+   "doi": "10.1148/radiol.13131184"
+  }
+ ],
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "CPTAC-PDA",
+  "soggetto": "C3L-01689",
+  "doi": "10.7937/K9/TCIA.2018.SC20FO18",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://www.cancerimagingarchive.net/collection/cptac-pda/",
+  "citazione": "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2018). The Clinical Proteomic Tumor Analysis Consortium Pancreatic Ductal Adenocarcinoma Collection (CPTAC-PDA) (Version 15) [dataset]. The Cancer Imaging Archive. Data used in this publication were generated by the National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC)."
+ },
+ "nota_docente": "Caso creato da Claude il 17/12/2026 per la sezione SIRM (paziente mai usato in altre sezioni). Dati GDC: età alla diagnosi circa 62 anni (DICOM 61), testa del pancreas, pT3 N1 M0, IIB, resecato. Ittero e calo di peso sono un contesto didattico coerente con il quadro (vie biliari dilatate). Lettura di Claude: massa ipodensa della testa (portale 83-95, arteriosa 50-60), vie biliari intraepatiche dilatate, colecisti distesa, Wirsung dilatato nel corpo; arteria mesenterica superiore con piano adiposo conservato; rapporto con la vena mesenterica superiore non misurato in gradi; cisti renale destra semplice; piccole bolle d'aria nella regione della testa (duodeno o protesi biliare: in quel caso va scritto, perché la protesi altera l'aspetto dei dotti e del grasso). Revisione critica del 18/12: misura portata a 3-4 cm con la spiegazione del pT3 (>4 cm in AJCC 8ª). Da rivedere da un radiologo SIRM esperto di pancreas.",
+ "modello_referto": "sirm-pancreas"
+}

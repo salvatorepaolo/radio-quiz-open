@@ -959,6 +959,168 @@
     "ISSLS Degenerative Spinal Phenotypes Group. Measuring and reporting of vertebral endplate bone marrow lesions as seen on MRI (Modic changes): recommendations. Eur Spine J 2019. doi:10.1007/s00586-019-06119-6"
    ],
    "testo": "TECHNIQUE AND SEQUENCES: …\nCONTRAST AGENT (IF GIVEN): …\nCOMPARISON: …\nALIGNMENT: …\nVERTEBRAL BODIES AND MARROW (MODIC): …\nDISCS BY LEVEL (NASS 2,0 NOMENCLATURE): …\nSPINAL CANAL (STENOSIS): …\nNEURAL FORAMINA AND NERVE ROOTS: …\nFACET JOINTS AND LIGAMENTA FLAVA: …\nSPINAL CORD AND CONUS: …\nPARAVERTEBRAL SOFT TISSUES: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "sirm-mammografia",
+   "nome": "Mammography, first diagnosis (SIRM template)",
+   "metodiche": [
+    "Mammografia"
+   ],
+   "distretti": [
+    "Mammella"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-mammografia",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of x-ray mammography in the first diagnosis of breast cancer: a Delphi consensus proposal (sezione SIRM di radiologia senologica). Radiol Med 2022;127(5):471-483. doi:10.1007/s11547-022-01478-5",
+    "American College of Radiology. ACR BI-RADS Atlas, Breast Imaging Reporting and Data System."
+   ],
+   "testo": "SETTING (SCREENING, DIAGNOSTIC, SYMPTOMATIC): …\nHISTORY AND RISK (FAMILY, MUTATIONS, THERAPIES): …\nCLINICAL QUESTION (LUMP, DISCHARGE, SKIN, OTHER): …\nCOMPARISON WITH PREVIOUS EXAMINATIONS: …\nTECHNIQUE (BILATERAL, DIGITAL, TOMOSYNTHESIS): …\nDOSE CLASS (I-IV): …\nBREAST COMPOSITION (ACR A-D): …\nLOCATION (SIDE, QUADRANT, CLOCK, DEPTH, NIPPLE): …\nFINDING TYPE (MASS, CALCIFICATIONS, ASYMMETRY): …\nARCHITECTURAL DISTORTION: …\nSIZE (LARGEST DIAMETER IN MM): …\nASSOCIATED FEATURES (SKIN, NIPPLE, LYMPH NODES): …\nDIAGNOSTIC CATEGORY (BI-RADS 0-6): …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "sirm-polmone",
+   "nome": "CT staging of lung cancer (SIRM template)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-polmone",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of lung cancer staging: a consensus proposal (SIRM). Diagnostics 2021;11(9):1569. doi:10.3390/diagnostics11091569",
+    "Goldstraw P. et al. The IASLC Lung Cancer Staging Project: proposals for revision of the TNM stage groupings in the forthcoming (eighth) edition of the TNM classification for lung cancer. J Thorac Oncol 2016;11(1):39-51. doi:10.1016/j.jtho.2015.09.009"
+   ],
+   "testo": "CLINICAL DATA AND QUESTION: …\nTECHNIQUE AND PHASES: …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nTUMOUR SITE (LOBE, SEGMENT): …\nMORPHOLOGY, MARGINS AND DENSITY (SOLID, GROUND GLASS): …\nCONTRAST ENHANCEMENT: …\nSIZE (LARGEST DIAMETER): …\nLOCAL INVASION (PLEURA, CHEST WALL, MEDIASTINUM): …\nSATELLITE NODULES: …\nT CATEGORY (TNM 8): …\nLYMPH NODES (IASLC STATIONS, SHORT AXIS) AND N: …\nMETASTASES (SITES) AND M: …\nTARGET LESIONS (RECIST): …\nCLINICAL STAGE: …\nINCIDENTAL FINDINGS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "sirm-colon",
+   "nome": "CT staging of colon cancer (SIRM template)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Addome"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-colon",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of computed tomography in the staging of colon cancer: a Delphi consensus proposal (SIRM). Radiol Med 2022;127(1):21-29. doi:10.1007/s11547-021-01418-9"
+   ],
+   "testo": "CLINICAL DATA AND QUESTION: …\nTECHNIQUE AND PHASES: …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nTUMOUR SITE (COLONIC SEGMENT): …\nTYPE AND SIZE (LENGTH, THICKNESS): …\nSTENT OR STOMA: …\nLOCAL INVASION AND T CATEGORY: …\nEXTRAMURAL VENOUS INVASION: …\nREGIONAL LYMPH NODES AND N CATEGORY: …\nMETASTASES (LIVER, LUNG, OTHER) AND M: …\nPERITONEAL CARCINOMATOSIS (SUGARBAKER PCI): …\nCOMPLICATIONS (OBSTRUCTION, PERFORATION): …\nINCIDENTAL FINDINGS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "sirm-linfoma",
+   "nome": "CT staging of lymphoma (SIRM template)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace",
+    "Addome"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-linfoma",
+   "riferimenti": [
+    "Granata V. et al. Computed tomography structured reporting in the staging of lymphoma: a Delphi consensus proposal (SIRM). J Clin Med 2021;10(17):4007. doi:10.3390/jcm10174007",
+    "Cheson B.D. et al. Recommendations for initial evaluation, staging, and response assessment of Hodgkin and non-Hodgkin lymphoma: the Lugano classification. J Clin Oncol 2014;32(27):3059-3068. doi:10.1200/JCO.2013.54.8800"
+   ],
+   "testo": "CLINICAL DATA AND QUESTION (HISTOTYPE, B SYMPTOMS): …\nTECHNIQUE AND PHASES: …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nNODAL SITES (ABOVE AND BELOW THE DIAPHRAGM): …\nBULKY DISEASE (LARGEST DIAMETER): …\nSPLEEN (SIZE, FOCAL LESIONS): …\nEXTRANODAL SITES: …\nSIZE (LONG AXIS AND PERPENDICULAR): …\nAPPEARANCE (ENHANCEMENT, NECROSIS): …\nRELATION TO ADJACENT STRUCTURES: …\nNON-MEASURABLE LESIONS: …\nTARGET LESIONS (UP TO 6): …\nSTAGE (LUGANO, LIMITED OR ADVANCED): …\nCOMPLICATIONS (COMPRESSION, THROMBOSIS, EFFUSIONS): …\nINCIDENTAL FINDINGS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "sirm-stomaco",
+   "nome": "CT of gastric cancer (GIRCG-SIRM template)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Addome"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-stomaco",
+   "riferimenti": [
+    "Mazzei M.A. et al. Structured and shared CT radiological report of gastric cancer: a consensus proposal by the Italian Research Group for Gastric Cancer (GIRCG) and the Italian Society of Medical and Interventional Radiology (SIRM). Eur Radiol 2022;32(2):938-949. doi:10.1007/s00330-021-08205-0"
+   ],
+   "testo": "QUESTION (STAGING, RESTAGING, FOLLOW-UP): …\nTECHNIQUE (GASTRIC DISTENSION, PHASES): …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nT CATEGORY (SITE, EXTENT, SEROSA, ORGANS): …\nN CATEGORY (NODAL STATIONS): …\nPERITONEAL CARCINOMATOSIS (ASCITES, NODULES): …\nLIVER METASTASES: …\nOTHER METASTASES: …\nINFORMATION USEFUL TO THE SURGEON: …\nINCIDENTAL FINDINGS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "sirm-politrauma",
+   "nome": "Polytrauma CT (SIRM template)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Encefalo",
+    "Torace",
+    "Addome"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-politrauma",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of computed tomography in the polytrauma patient assessment: a Delphi consensus proposal (SIRM). Radiol Med 2023;128(2):222-233. doi:10.1007/s11547-023-01596-8",
+    "Kozar R.A. et al. Organ injury scaling 2018 update: spleen, liver, and kidney. J Trauma Acute Care Surg 2018;85(6):1119-1122. doi:10.1097/TA.0000000000002058"
+   ],
+   "testo": "TYPE OF TRAUMA AND CLINICAL CRITERIA: …\nTECHNIQUE AND PHASES: …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nDOSE CLASS (I-IV): …\nHEAD - SKULL VAULT AND EXTRA-AXIAL SPACES: …\nHEAD - PARENCHYMA, MIDLINE AND VENTRICLES: …\nNECK AND CERVICAL VESSELS: …\nCHEST - PLEURA, PERICARDIUM AND PNEUMOTHORAX: …\nCHEST - LUNG, AIRWAYS, WALL AND DIAPHRAGM: …\nCHEST - HEART, AORTA AND VESSELS: …\nABDOMEN - FLUID, PNEUMOPERITONEUM AND VESSELS: …\nSPLEEN AND LIVER (AAST GRADE): …\nPANCREAS, HOLLOW VISCERA AND MESENTERY: …\nKIDNEYS, ADRENALS AND URINARY TRACT (AAST GRADE): …\nSPINE AND PELVIS (AO SPINE): …\nLIMBS AND PERIPHERAL VESSELS: …\nOTHER FINDINGS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "sirm-pancreas",
+   "nome": "CT and MRI staging of pancreatic cancer (SIRM template)",
+   "metodiche": [
+    "TC",
+    "RM"
+   ],
+   "distretti": [
+    "Pancreas"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-pancreas",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of computed tomography and magnetic resonance in the staging of pancreatic adenocarcinoma: a Delphi consensus proposal (SIRM). Diagnostics 2021;11(11):2033. doi:10.3390/diagnostics11112033",
+    "Al-Hawary M.M. et al. Pancreatic ductal adenocarcinoma radiology reporting template: consensus statement of the Society of Abdominal Radiology and the American Pancreatic Association. Radiology 2014;270(1):248-260. doi:10.1148/radiol.13131184"
+   ],
+   "testo": "CLINICAL DATA AND QUESTION: …\nTECHNIQUE (PANCREATIC AND PORTAL PHASE): …\nCONTRAST AGENT (TYPE, VOLUME, REACTIONS): …\nDOSE CLASS (I-IV): …\nCOMPARISON: …\nTUMOUR SITE AND SIZE: …\nDENSITY AND MARGINS: …\nPANCREATIC DUCT AND BILE DUCTS: …\nARTERIES (COELIAC, HEPATIC, SMA), DEGREES OF CONTACT: …\nVEINS (PORTAL, SMV), DEGREES OF CONTACT, THROMBOSIS: …\nARTERIAL VARIANTS: …\nLYMPH NODES: …\nMETASTASES (LIVER, PERITONEUM, OTHER): …\nRESECTABILITY (RESECTABLE, BORDERLINE, ADVANCED): …\nINCIDENTAL FINDINGS: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
+  },
+  {
+   "id": "sirm-retto",
+   "nome": "MRI staging and restaging of rectal cancer (SIRM template)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Pelvi"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-retto",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of rectal cancer staging and restaging: a consensus proposal (SIRM). Cancers 2021;13(9):2135. doi:10.3390/cancers13092135",
+    "Beets-Tan R.G.H. et al. Magnetic resonance imaging for clinical management of rectal cancer: updated recommendations from the 2016 European Society of Gastrointestinal and Abdominal Radiology (ESGAR) consensus meeting. Eur Radiol 2018;28(4):1465-1475. doi:10.1007/s00330-017-5026-2"
+   ],
+   "testo": "CLINICAL DATA AND QUESTION: …\nTECHNIQUE (T2 IN THREE PLANES, DWI): …\nCONTRAST AGENT (IF GIVEN): …\nCOMPARISON: …\nSITE (DISTANCE FROM ANAL VERGE AND JUNCTION): …\nLENGTH AND MORPHOLOGY: …\nPERITONEAL REFLECTION: …\nT STAGE (EXTRAMURAL EXTENSION IN MM): …\nMESORECTAL FASCIA (MINIMUM DISTANCE): …\nEXTRAMURAL VENOUS INVASION (EMVI): …\nSPHINCTER COMPLEX (LOW TUMOURS): …\nMESORECTAL AND LATERAL LYMPH NODES: …\nTUMOUR DEPOSITS: …\nRESTAGING (MRTRG, DWI), IF AFTER THERAPY: …\nCONCLUSIONS (ANSWER TO THE CLINICAL QUESTION): …\nRECOMMENDATIONS AND COMMUNICATION: …"
   }
  ]
 }

@@ -144,6 +144,11 @@
  "riferimenti": [
   {
    "tipo": "n",
+   "testo": "SIRM – referto strutturato di consenso: Granata V, Morana G, D'Onofrio M, et al. Structured reporting of computed tomography and magnetic resonance in the staging of pancreatic adenocarcinoma: a Delphi consensus proposal (panel SIRM). Diagnostics 2021;11:2033.",
+   "doi": "10.3390/diagnostics11112033"
+  },
+  {
+   "tipo": "n",
    "testo": "AIOM. Linee guida Carcinoma del pancreas esocrino (Sistema Nazionale Linee Guida, ISS).",
    "url": "https://www.aiom.it/linee-guida-aiom/"
   },
@@ -157,5 +162,6 @@
    "testo": "Al-Hawary MM, et al. Pancreatic ductal adenocarcinoma radiology reporting template: consensus statement of the Society of Abdominal Radiology and the American Pancreatic Association. Radiology 2014;270:248-260.",
    "doi": "10.1148/radiol.13131184"
   }
- ]
+ ],
+ "modello_referto": "tc-pancreas"
 }

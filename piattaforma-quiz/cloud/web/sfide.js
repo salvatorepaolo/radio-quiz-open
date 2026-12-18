@@ -114,9 +114,11 @@ export async function apriSfida(codice) {
       <p>Risolvi i casi come al solito: <b>le correzioni le vedi alla fine</b>, quando hai consegnato tutti i casi. Conta la prima risposta che dai a ogni caso da adesso.</p>
       <label class="check"><input type="checkbox" id="sf-in-classifica"> Mostra il mio nome e il mio punteggio nella classifica della sfida</label>
       <label id="sf-nome-riga" hidden>Nome da mostrare (anche uno pseudonimo) <input id="sf-nome" maxlength="40" value="${A.esc((A.UTENTE?.nome || '').split(/\s+/)[0] || '')}"></label>
-      <p class="muted small">La classifica la vede chi ha il link della sfida: nome scelto, casi svolti, punteggio medio e tempo, mai le tue risposte. Se non scegli la classifica, il punteggio lo vedi solo tu. Puoi cambiare idea o lasciare la sfida quando vuoi.</p>
+      <p class="muted small">La classifica la vede chi ha il link della sfida: nome scelto, casi svolti e punteggio medio, mai le tue risposte. Se non scegli la classifica, il punteggio lo vedi solo tu. Puoi cambiare idea o lasciare la sfida quando vuoi.</p>
       <div class="sf-azioni"><button type="button" class="primary" id="sf-accetta">Accetta e inizia</button></div><p class="stato" id="sf-msg"></p></section>` : ''}
 
+    ${d.lampo ? `<p class="sf-lampo">📍 Si gioca in «Trova il reperto»: tocca l'immagine dove vedi il reperto principale. ${d.casi.length} casi, un tocco ciascuno.</p>` : ''}
+    ${d.lampo && io?.finito ? '<div class="sf-azioni"><button type="button" class="primary" id="sf-rivincita">⚡ Rivincita: altri 5 casi</button></div>' : ''}
     ${io && d.aperta && daFare.length ? `<div class="sf-azioni"><button type="button" class="primary" id="sf-gioca">${io.fatti ? '▶ Continua la sfida' : '▶ Inizia la sfida'} (${daFare.length} ${daFare.length === 1 ? 'caso' : 'casi'})</button></div>` : ''}
 
     <section class="sf-scheda"><h2>Casi</h2><ol class="sf-casi">${d.casi.map((x) => {
@@ -127,9 +129,9 @@ export async function apriSfida(codice) {
       <div id="sf-corr-box" hidden></div></section>
 
     <section class="sf-scheda"><h2>Classifica</h2>
-      ${d.classifica.length ? `<table class="sf-classifica"><thead><tr><th>#</th><th>Nome</th><th>Casi</th><th>Punteggio medio</th><th>Tempo</th></tr></thead><tbody>
-        ${d.classifica.map((x, i) => `<tr class="${x.io ? 'io' : ''}"><td>${i + 1}${i === 0 && x.fatti ? ' 🥇' : i === 1 && x.fatti ? ' 🥈' : i === 2 && x.fatti ? ' 🥉' : ''}</td><td>${A.esc(x.nome)}${x.io ? ' <span class="muted small">(tu)</span>' : ''}</td><td>${x.fatti}/${n}</td><td><b>${x.media}%</b></td><td>${mmss(x.tempo)}</td></tr>`).join('')}</tbody></table>
-        <p class="muted small">Ordine: punteggio medio sui ${n} casi (i casi non svolti valgono 0), poi tempo totale.</p>`
+      ${d.classifica.length ? `<table class="sf-classifica"><thead><tr><th>#</th><th>Nome</th><th>Casi</th><th>Punteggio medio</th></tr></thead><tbody>
+        ${d.classifica.map((x, i) => `<tr class="${x.io ? 'io' : ''}"><td>${i + 1}${i === 0 && x.fatti ? ' 🥇' : i === 1 && x.fatti ? ' 🥈' : i === 2 && x.fatti ? ' 🥉' : ''}</td><td>${A.esc(x.nome)}${x.io ? ' <span class="muted small">(tu)</span>' : ''}</td><td>${x.fatti}/${n}</td><td><b>${x.media}%</b></td></tr>`).join('')}</tbody></table>
+        <p class="muted small">Ordine: punteggio medio sui ${n} casi (i casi non svolti valgono 0), poi casi svolti.</p>`
         : '<p class="muted">Nessuno in classifica per ora: entra in classifica solo chi lo sceglie.</p>'}</section>
 
     ${(io || d.creatore) && !invitoInCima ? invito : ''}
@@ -146,7 +148,7 @@ export async function apriSfida(codice) {
   const gioca = (casi) => {
     const ora = Date.now();
     A.scriviSessione('quiz-casuale', null);
-    A.scriviSessione('quiz-giro', { tipo: 'esame', livello: 'sfida', sfida: c, id: 'sfida-' + c, titolo: d.titolo, casi: casi.map((x) => x.id), visti: [], inizio: ora,
+    A.scriviSessione('quiz-giro', { tipo: 'esame', livello: 'sfida', sfida: c, id: 'sfida-' + c, titolo: d.titolo, casi: casi.map((x) => x.id), visti: [], inizio: ora, ...(d.modo ? { modo: d.modo } : {}),
       scadenza: ora + 30 * 864e5, minuti: 0, ambito: `sfida «${d.titolo}»`, risultati: {}, totale: n, giaFatti: io?.fatti || 0 });
     location.hash = '#/caso/' + encodeURIComponent(casi[0].id);
   };
@@ -157,6 +159,8 @@ export async function apriSfida(codice) {
     catch (e) { if (!(e instanceof A.NonAutorizzato)) A.$('#sf-msg').textContent = e.message; acc.disabled = false; }
   };
   const g = A.$('#sf-gioca'); if (g) g.onclick = () => gioca(daFare);
+  const riv = A.$('#sf-rivincita');
+  if (riv) riv.onclick = async () => { riv.disabled = true; try { const x = await A.postJSON('/api/sfide', { lampo: true }); location.hash = '#/sfida/' + x.codice; } catch (e) { if (!(e instanceof A.NonAutorizzato)) alert(e.message); riv.disabled = false; } };
   if (io || d.creatore) attivaCondividi(d.link, d.titolo);
   const cb = A.$('#sf-corr');
   if (cb) cb.onclick = () => { const box = A.$('#sf-corr-box'); box.hidden = !box.hidden; if (!box.hidden) box.innerHTML = htmlCorrezioni(corr); };
@@ -183,7 +187,7 @@ function paginaEsame(c, d) {
   const stato = prima ? `Apre ${dataOra(d.apre)}` : !d.aperta ? 'Esame chiuso' : io?.finito ? 'Hai consegnato tutti i casi' : io && resta <= 0 ? 'Il tempo della tua prova è finito' : io ? `Prova in corso: svolti ${io.fatti} su ${n}` : '';
   const csv = () => {
     const q = (x) => `"${String(x ?? '').replace(/"/g, '""')}"`;
-    const righe = [['Nome', 'Inizio (UTC)', 'Casi svolti', 'Punteggio medio %', 'Tempo (s)', ...d.casi.map((x) => x.titolo)], ...d.risultati.map((p) => [p.nome, p.dal, p.fatti, p.media, p.tempo, ...d.casi.map((x) => p.casi[x.id] ?? '')])];
+    const righe = [['Nome', 'Inizio (UTC)', 'Casi svolti', 'Punteggio medio %', ...d.casi.map((x) => x.titolo)], ...d.risultati.map((p) => [p.nome, p.dal, p.fatti, p.media, ...d.casi.map((x) => p.casi[x.id] ?? '')])];
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + righe.map((r) => r.map(q).join(';')).join('\n')], { type: 'text/csv' })); a.download = `esame-${c}.csv`; a.click();
   };
   corpo().innerHTML = `<section class="sf-testa"><span class="sf-ico" aria-hidden="true">👩‍🏫</span><div>
@@ -192,15 +196,15 @@ function paginaEsame(c, d) {
       ${stato ? `<p class="sf-stato"><span>${A.esc(stato)}</span>${io ? ` · <span>punteggio medio</span> <b>${io.media}%</b>` : ''}</p>` : ''}</div></section>
     ${!io && d.aperta && !d.creatore ? `<section class="sf-scheda sf-accetta"><h2>Pronto a iniziare?</h2>
       <p>Hai <b>${min} minuti</b> da quando premi «Inizia»: il tempo non si ferma, anche se chiudi la pagina. Conta la prima risposta che dai a ogni caso; le correzioni le vedi alla fine.</p>
-      <p class="muted small">Il docente che ha preparato l'esame vede il tuo nome, i casi svolti, il punteggio di ogni caso e il tempo. Gli altri specializzandi non vedono i tuoi risultati.</p>
+      <p class="muted small">Il docente che ha preparato l'esame vede il tuo nome, i casi svolti e il punteggio di ogni caso. Gli altri specializzandi non vedono i tuoi risultati.</p>
       <div class="sf-azioni"><button type="button" class="primary" id="es-inizia">▶ Inizia l'esame</button></div><p class="stato" id="sf-msg"></p></section>` : ''}
     ${io && d.aperta && resta > 0 && daFare.length ? `<div class="sf-azioni"><button type="button" class="primary" id="es-continua">▶ Continua l'esame</button> <span class="muted">${daFare.length} ${daFare.length === 1 ? 'caso' : 'casi'} · ⏱ ${mmss(resta / 1000)}</span></div>` : ''}
     <section class="sf-scheda"><h2>Casi</h2><ol class="sf-casi">${d.casi.map((x) => { const p = io?.casi[x.id];
       return `<li><b>${A.esc(x.titolo)}</b> <span class="muted small">${A.esc([x.modalita, x.distretto].filter(Boolean).join(' · '))}</span>${p != null ? `<span class="sf-punti ${p >= 75 ? 'ok' : p >= 50 ? 'medio' : 'ko'}">${p}%</span>` : ''}</li>`; }).join('')}</ol>
       ${io && (io.finito || resta <= 0) && corr ? '<p><button type="button" class="ghost" id="sf-corr">Mostra le correzioni</button></p>' : ''}<div id="sf-corr-box" hidden></div></section>
     ${d.creatore ? `<section class="sf-scheda"><h2>Risultati degli specializzandi</h2>
-      ${d.risultati.length ? `<div class="tab-scorre"><table class="sf-classifica"><thead><tr><th>Nome</th><th>Inizio</th><th>Casi</th><th>Punteggio medio</th><th>Tempo</th>${d.casi.map((x, i) => `<th title="${A.esc(x.titolo)}">${i + 1}</th>`).join('')}</tr></thead><tbody>
-        ${d.risultati.map((p) => `<tr><td>${A.esc(p.nome)}</td><td>${A.esc(dataOra(p.dal))}</td><td>${p.fatti}/${n}</td><td><b>${p.media}%</b></td><td>${mmss(p.tempo)}</td>${d.casi.map((x) => `<td>${p.casi[x.id] ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      ${d.risultati.length ? `<div class="tab-scorre"><table class="sf-classifica"><thead><tr><th>Nome</th><th>Inizio</th><th>Casi</th><th>Punteggio medio</th>${d.casi.map((x, i) => `<th title="${A.esc(x.titolo)}">${i + 1}</th>`).join('')}</tr></thead><tbody>
+        ${d.risultati.map((p) => `<tr><td>${A.esc(p.nome)}</td><td>${A.esc(dataOra(p.dal))}</td><td>${p.fatti}/${n}</td><td><b>${p.media}%</b></td>${d.casi.map((x) => `<td>${p.casi[x.id] ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
         <p class="muted small">Punteggio medio sui ${n} casi (i non svolti valgono 0). Contano le risposte date entro ${min} minuti dall'inizio di ognuno. Le colonne numerate sono i casi, nell'ordine dell'elenco.</p>
         <p><button type="button" class="ghost" id="es-csv">⬇ Scarica i risultati (CSV)</button></p>` : '<p class="muted">Nessuno ha ancora iniziato.</p>'}</section>
       <section class="sf-scheda"><h2>Link per gli specializzandi</h2><p>Chi ti ha come docente di riferimento trova l'esame nella pagina «Esame»; agli altri manda questo link.</p>
@@ -251,11 +255,13 @@ export async function apriElencoSfide() {
   const l = await A.getJSON('/api/sfide');
   corpo().innerHTML = `<section class="sf-testa"><span class="sf-ico" aria-hidden="true">🏁</span><div><h1>Sfide</h1>
       <p>Scegli da ${MIN} a ${MAX} casi, condividi il link sui social o in chat e vedi chi legge meglio. Le correzioni arrivano alla fine; in classifica solo chi lo sceglie.</p></div></section>
-    <div class="sf-azioni"><a class="btn primary" href="#/sfide/nuova">＋ Crea una sfida</a></div>
+    <div class="sf-azioni"><button type="button" class="primary" id="sf-lampo-nuova">⚡ Sfida lampo: 5 casi, un tocco ciascuno</button><a class="btn ghost" href="#/sfide/nuova">＋ Crea una sfida</a></div><p class="stato" id="sf-lampo-msg"></p>
     <section class="sf-scheda"><h2>Le mie sfide</h2>${l.length ? `<ul class="sf-elenco">${l.map((s) => `<li><a href="#/sfida/${A.esc(s.codice)}"><b>${A.esc(s.titolo)}</b></a>
       <span class="muted small">${s.n} casi · ${s.partecipanti} ${s.partecipanti === 1 ? 'partecipante' : 'partecipanti'} · ${s.aperta ? traQuanto(s.fine) : 'chiusa'}${s.esame ? ' · 👩‍🏫 esame' : ''}${s.creatore ? (s.esame ? ' · preparato da te' : ' · creata da te') : ''}</span>
       ${s.mio ? `<span class="sf-punti ${s.mio.finito ? 'ok' : 'medio'}">${s.mio.finito ? 'completata' : `${s.mio.fatti}/${s.n}`} · ${s.mio.media}%</span>` : ''}</li>`).join('')}</ul>`
       : '<p class="muted">Non hai ancora sfide: creane una o apri il link che ti hanno mandato.</p>'}</section>`;
+  const b = A.$('#sf-lampo-nuova');
+  if (b) b.onclick = async () => { b.disabled = true; try { const x = await A.postJSON('/api/sfide', { lampo: true }); location.hash = '#/sfida/' + x.codice; } catch (e) { if (!(e instanceof A.NonAutorizzato)) A.$('#sf-lampo-msg').textContent = e.message; b.disabled = false; } };
 }
 export async function apriNuova(esame = false) {
   if (!A.ELENCO.length) await A.caricaElencoDati();

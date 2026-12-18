@@ -406,6 +406,12 @@ process.stdout.write(`,"casi":${casi},"metodiche":${met.size},"distretti":${dis.
 # modifiche non salvate in git
 COMMIT=$(git rev-parse --short=12 HEAD 2>/dev/null || true); [ -n "${COMMIT}" ] && [ -z "${CLOUD}" ] && [ -n "$(git status --porcelain --untracked-files=no -- . ../casi-free ':!.versione' ':!web/versione.json' ':!web/casi-clinici' ':!web/sitemap.xml' 2>/dev/null)" ] && COMMIT="${COMMIT}+"
 printf '{"versione":"%s","numero":%s,"data":"%s","mpr3d":"%s","commit":"%s"%s}\n' "${VERSIONE}" "${NUMERO}" "$(date '+%Y-%m-%d %H:%M')" "${H_MPR}" "${COMMIT}" "${NUMERI}" > "${STATICO}/versione.json"
+# 16/12/2026: novità di questa pubblicazione (pagina novita.html): elenco online + commit del sito arrivati dopo
+# l'ultima pubblicazione elencata (novita.mjs). Se non riesce si tiene l'elenco online, o lo storico in git.
+NOVITA_DOM=""; [ "${MODO}" = "azienda" ] || NOVITA_DOM="${DOMINIO}"
+if node novita.mjs --versione "${VERSIONE}" --numero "${NUMERO}" --data "$(date '+%Y-%m-%d %H:%M')" --commit "${COMMIT}" --dominio "${NOVITA_DOM}" --uscita "${STATICO}/novita.json" > .log-novita.txt 2>&1
+then ok "$(tail -1 .log-novita.txt)"
+else info "novità non aggiornate (dettaglio in cloud/.log-novita.txt)"; { curl -fsS --max-time 15 "https://${DOMINIO}/novita.json" -o "${STATICO}/novita.json" 2>/dev/null || cp novita-storico.json "${STATICO}/novita.json"; }; fi
 # no-cache: il browser ricontrolla a ogni apertura (risponde «non modificato» se è uguale), così
 # dopo una pubblicazione nessuno resta con la versione vecchia della pagina
 # copie di lavoro (*.bak*, backup_vista/) mai online: restano solo sul Mac

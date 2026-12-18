@@ -1,0 +1,38 @@
+[
+ {
+  "descrizione": "RCC (mammella destra, CC)",
+  "numero": 1,
+  "files": [
+   "serie/s1_0001_RCC/img_00001_00000.dcm"
+  ],
+  "data": "",
+  "eta": 59
+ },
+ {
+  "descrizione": "LCC (mammella sinistra, CC)",
+  "numero": 2,
+  "files": [
+   "serie/s2_0002_LCC/img_00002_00000.dcm"
+  ],
+  "data": "",
+  "eta": 59
+ },
+ {
+  "descrizione": "RMLO (mammella destra, MLO)",
+  "numero": 3,
+  "files": [
+   "serie/s3_0003_RMLO/img_00003_00000.dcm"
+  ],
+  "data": "",
+  "eta": 59
+ },
+ {
+  "descrizione": "LMLO (mammella sinistra, MLO)",
+  "numero": 4,
+  "files": [
+   "serie/s4_0004_LMLO/img_00004_00000.dcm"
+  ],
+  "data": "",
+  "eta": 59
+ }
+]

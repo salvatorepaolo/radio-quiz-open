@@ -43,7 +43,7 @@ test('regole pure: codici, fine della sfida, punteggi dalla prima risposta dopo 
     { account: 'y', caso: 'a', data: '2026-11-22 11:00', punteggio: 80, dettagli: { tempo: 20 } },
     { account: 'y', caso: 'b', data: '2026-11-22 11:05', punteggio: 60, dettagli: { tempo: 20 } }];
   const p = L.punteggiSfida(s, [{ account: 'x', nome: 'X', dal: '2026-11-22 10:30' }, { account: 'y', nome: 'Y', classifica: true, dal: '2026-11-22 10:30' }], righe);
-  assert.deepEqual(p.map((x) => [x.account, x.fatti, x.media, x.tempo, x.finito]), [['y', 2, 70, 40, true], ['x', 1, 20, 50, false]]);
+  assert.deepEqual(p.map((x) => [x.account, x.fatti, x.media, x.finito]), [['y', 2, 70, true], ['x', 1, 20, false]]);
   assert.deepEqual(p[1].casi, { a: 40 });
 });
 
@@ -92,12 +92,12 @@ test('creazione, adesione, classifica facoltativa, punteggi, chiusura, uscita', 
   for (const k of CASI.slice(0, 2)) assert.equal((await rispondi('bea', k, 40)).stato, 200);
   await rispondi('cleo', CASI[0]);
   b = (await chiama('bea', '/api/sfide/' + c)).j;
-  assert.equal(b.io.fatti, 2); assert.equal(b.io.tempo, 80); assert.equal(b.io.finito, false);
+  assert.equal(b.io.fatti, 2); assert.equal(b.io.finito, false);
   assert.deepEqual(Object.keys(b.io.casi).sort(), CASI.slice(0, 2));
   const a = (await chiama('ada', '/api/sfide/' + c)).j;
   assert.equal(a.creatore, true); assert.equal(a.io, null, 'chi crea non partecipa finché non accetta');
   assert.deepEqual(a.classifica.map((x) => x.nome), ['Bea la Rossa'], 'in classifica solo chi lo ha scelto');
-  assert.deepEqual(Object.keys(a.classifica[0]).sort(), ['fatti', 'media', 'nome', 'tempo'], 'niente risposte né account');
+  assert.deepEqual(Object.keys(a.classifica[0]).sort(), ['fatti', 'media', 'nome'], 'niente risposte né account');
   assert.ok(!JSON.stringify(a).includes('Cleo'));
   const c2 = (await chiama('cleo', '/api/sfide/' + c)).j; assert.equal(c2.io.fatti, 1); assert.equal(c2.io.classifica, false);
   // elenco delle mie sfide
@@ -151,6 +151,7 @@ test('esame preparato dal docente: solo i docenti, apertura a data, nome agli at
   assert.match(c, L.CODICE_SFIDA);
   // lo specializzando che ha Eva come docente di riferimento lo trova nella pagina Esame
   await chiama('bea', '/api/io/profilo', { docenti: [idEva] });
+  await chiama('eva', '/api/richieste-docenti', { account: (await chiama('bea', '/api/io')).j.id, docente: idEva, azione: 'ammetti' });   // 17/12: Eva accoglie la richiesta
   const loro = (await chiama('bea', '/api/sfide/DOCENTI')).j; assert.deepEqual(loro.map((x) => x.titolo).sort(), ['Prova di domani', 'Prova di semestre']);
   assert.equal(loro.find((x) => x.codice === c).docente, 'Eva Docente'); assert.equal(loro.find((x) => x.codice === c).minuti, 30);
   assert.deepEqual((await chiama('dino', '/api/sfide/DOCENTI')).j, [], 'chi non ha Eva come docente non lo vede');

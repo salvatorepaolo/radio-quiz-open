@@ -1,0 +1,33 @@
+// prova_vista_editor.mjs (18/12/2026): la pagina del caso non mostra più «Imposta la vista del reperto»;
+// l'editor della domanda ha «Imposta sul visualizzatore», che apre il caso con la barra e il ritorno all'editor.
+import { spawn } from 'node:child_process'; import { createRequire } from 'node:module'; import os from 'node:os';
+const T = '/Volumes/Caloggero/piattaforma-quiz/cloud/test/';
+const { chromium } = createRequire(T + 'package.json')('playwright');
+const PORTA = 23741, B = `http://localhost:${PORTA}`, OUT = os.homedir() + '/Documents/Caloggero/_prova_sirm';
+const sim = spawn(process.execPath, [T + 'simulatore.mjs'], { env: { ...process.env, PORTA: String(PORTA), CASI: '/Volumes/Caloggero/piattaforma-quiz/casi-free' }, stdio: ['ignore', 'pipe', 'inherit'] });
+await new Promise((ok) => sim.stdout.on('data', (d) => { if (/pronto/.test(d)) ok(); }));
+const ca = (await fetch(B + '/api/accesso', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ codice: 'admin-test-0000' }) })).headers.get('set-cookie').split(';')[0];
+let ok = 0, ko = 0; const err = [];
+const esito = (c, t) => { console.log(`${c ? 'OK' : 'KO'}  ${t}`); c ? ok++ : ko++; };
+const b = await chromium.launch({ headless: true, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, locale: 'it-IT' });
+const [n, v] = ca.split('='); await ctx.addCookies([{ name: n, value: v, url: B }]);
+const p = await ctx.newPage(); p.on('pageerror', (e) => err.push(e.message));
+const id = 'caso-sirm-004';
+await p.goto(`${B}/?prova=1#/caso/${id}`); await p.waitForSelector('#vista-caso:not([hidden]) #canvas', { timeout: 40000 }); await p.waitForTimeout(2500);
+esito(await p.$eval('#q-docente-vista', (e) => e.hidden), 'pagina del caso: niente «Imposta la vista del reperto»');
+await p.goto(`${B}/?prova=1#/editor/${id}`); await p.waitForSelector('#vista-editor:not([hidden]) #ed-vista-imposta', { timeout: 20000 }); await p.waitForTimeout(1000);
+esito(true, 'editor: ' + await p.$eval('.ed-vista', (e) => e.innerText.replace(/\s+/g, ' ')));
+await p.$eval('.ed-vista', (e) => e.scrollIntoView()); await p.screenshot({ path: `${OUT}/editor-vista.png` });
+await p.click('#ed-vista-imposta'); await p.waitForSelector('#ed-vista-vis iframe');
+const fr = p.frameLocator('#ed-vista-vis iframe'); await p.waitForTimeout(12000); await p.$eval('#ed-vista-vis', (e) => e.scrollIntoView()); await p.screenshot({ path: `${OUT}/editor-vista-incorporata.png` });
+console.log('iframe:', await fr.locator('body').innerText().then((t) => t.replace(/\s+/g, ' ').slice(0, 400)));
+console.log('vista-caso hidden?', await fr.locator('#vista-caso').evaluate((e) => e.hidden), await fr.locator('#canvas').count()); await p.waitForTimeout(3000);
+esito(await fr.locator('#btn-salva-vista').isVisible(), 'editor: visualizzatore incorporato con «Salva questa vista»');
+esito(!(await fr.locator('aside.quiz').isVisible()), 'nel visualizzatore incorporato niente domande');
+
+await p.$eval('#ed-vista-vis', (e) => e.scrollIntoView()); await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/editor-vista-incorporata.png` });
+p.once('dialog', () => {}); 
+esito(!err.length, `nessun errore JS ${err.join(' | ')}`);
+console.log(`\n${ok} OK, ${ko} KO`);
+await b.close(); sim.kill(); process.exit(ko ? 1 : 0);

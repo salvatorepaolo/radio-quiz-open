@@ -6,6 +6,7 @@
   "Abdomen^ABDOMEN (Adult)",
   "Abdomen^DUAL_PHASE_PANC (Adult)",
   "Angio-TC aorta",
+  "Mammografia bilaterale",
   "Anonymous",
   "Avanto RoutineImage Guidance",
   "B LT THIGH",
@@ -86,6 +87,8 @@
   "Ecografia addome",
   "TC encefalo",
   "TC addome",
-  "Screening mammografico bilaterale"
+  "Screening mammografico bilaterale",
+  "Ecografia dei tronchi sovraortici",
+  "Ecocardiogramma transtoracico"
  ]
 }

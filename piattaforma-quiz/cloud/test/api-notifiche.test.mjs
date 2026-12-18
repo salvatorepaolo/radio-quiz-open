@@ -31,6 +31,9 @@ before(async () => {
   // s1 e s2 scelgono Dario come docente; s3 sceglie Diana
   for (const k of ['s1', 's2']) await ok(k, '/api/io/profilo', { docenti: [id.doc] });
   await ok('s3', '/api/io/profilo', { docenti: [id.doc2] });
+  // 17/12: le richieste le accoglie il docente (o l'amministratore)
+  for (const k of ['s1', 's2']) await ok('doc', '/api/richieste-docenti', { account: id[k], docente: id.doc, azione: 'ammetti' });
+  await ok('admin', '/api/richieste-docenti', { account: id.s3, docente: id.doc2, azione: 'ammetti' });
 });
 after(() => { sim?.kill(); });
 

@@ -38,7 +38,7 @@ def leggi():
     casi = []
     for f in sorted(glob.glob(os.path.join(CASI, "caso-*", "caso.json"))):
         d = json.load(open(f, encoding="utf-8"))
-        if d.get("visibile") and re.fullmatch(r"caso-[a-z0-9-]{1,40}", d.get("id", "")): casi.append(d)
+        if d.get("visibile") and not d.get("sirm") and re.fullmatch(r"caso-[a-z0-9-]{1,40}", d.get("id", "")): casi.append(d)
     return casi
 
 def data_caso(d):

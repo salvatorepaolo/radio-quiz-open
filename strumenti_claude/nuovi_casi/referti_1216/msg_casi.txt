@@ -1,0 +1,11 @@
+Casi in bozza per i modelli di referto strutturato senza casi
+
+- 251 RM retto (CMB-CRC MSB-07414, CC BY 4.0): stadiazione locale secondo ESGAR 2016
+- 253 ecografia pelvica (CPTAC-UCEC C3N-02436, CC BY 4.0): endometrio ispessito e vascolarizzato, lessico IETA
+- 254 cisti pancreatica SIMULATA su Pancreas-CT PANCREAS_0001 (CC BY 3.0): Fukuoka 2017, linee guida europee 2018
+- 255 ecocolordoppler dei vasi del collo (Ar-PlaqSegm1, Mendeley, CC BY 4.0): placca carotidea
+- 256 ecocardiogramma (CAMUS, CC BY-NC-SA 4.0: solo sito gratuito)
+- modello di referto assegnato: tc-pancreas ai casi 023 e 146, tc-trauma ai casi 100 e 101
+- licenze: Pancreas-CT, Ar-PlaqSegm1, CAMUS; traduzioni inglesi, programma, fotografia dei casi
+
+Tutti i casi nuovi sono non visibili e «DA CONTROLLARE» per il revisore indipendente.

@@ -94,3 +94,20 @@ test('rifiuti: senza sessione non si crea, sfida d\'accesso usata per creare, fi
   // e con tutto in regola si entra
   assert.equal((await accedi(persona(), a)).stato, 200);
 });
+
+test('17/12: anche l\'amministratore (quello del codice) crea una passkey e poi entra con impronta o volto; il codice resta valido', async () => {
+  const p = persona(); assert.equal((await p('/api/accesso', { codice: 'admin-test-0000' })).stato, 200);
+  const a = autenticatore('ec', 'localhost', BASE);
+  const r = await crea(p, a, 'Mac dell\'amministratore'); assert.equal(r.stato, 200, JSON.stringify(r.j));
+  assert.deepEqual((await p('/api/io')).j.passkey.map((x) => x.nome), ['Mac dell\'amministratore']);
+  // un altro browser entra come amministratore con la passkey
+  const q = persona(), e = await accedi(q, a); assert.equal(e.stato, 200, JSON.stringify(e.j));
+  const io = (await q('/api/io')).j; assert.equal(io.ruolo, 'admin'); assert.ok(io.passkey[0].usata);
+  assert.equal((await q('/api/account')).stato, 200, 'ha i permessi dell\'amministratore');
+  // la passkey dell'amministratore non è di nessun account e non compare nelle impostazioni pubbliche
+  assert.ok(!JSON.stringify((await (await fetch(BASE + '/api/impostazioni')).json().catch(() => ({})))).includes('passkey'));
+  // il codice resta valido; eliminata la passkey, non si entra più con quella
+  assert.equal((await persona()('/api/accesso', { codice: 'admin-test-0000' })).stato, 200);
+  assert.deepEqual((await q('/api/passkey/elimina', { id: a.id })).j.passkey, []);
+  assert.equal((await accedi(persona(), a)).stato, 401);
+});

@@ -15,7 +15,7 @@ test('programma: id unici, casi esistenti, argomenti non rivelatori', () => {
   for (const id of nelProgramma) assert.ok(esistenti.has(id), `${id} nel programma ma non nei casi`);
   for (const id of esistenti) {
     const c = JSON.parse(fs.readFileSync(path.join(CASI, id, 'caso.json'), 'utf8'));
-    if (c.visibile === false) continue;
+    if (c.visibile === false || c.sirm) continue;   // i casi SIRM stanno solo nella loro sezione, non nel programma
     assert.ok(nelProgramma.has(id), `${id} («${c.titolo}») non è in nessun argomento di web/programma.json`);
   }
 });

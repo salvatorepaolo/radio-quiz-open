@@ -108,7 +108,7 @@ const src = fs.readFileSync(path.join(QUI, '../lib/stack.mjs'), 'utf8').match(/f
 const fg = path.join(os.tmpdir(), `guardia-test-${process.pid}.mjs`); fs.writeFileSync(fg, src + '\nexport { handler };');
 const { handler: guardia } = await import(pathToFileURL(fg).href); fs.unlinkSync(fg);
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.dcm': 'application/dicom', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.gz': 'application/gzip', '.png': 'image/png', '.mjs': 'text/javascript', '.wasm': 'application/wasm' };
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; worker-src 'self' blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com; worker-src 'self' blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
 // Copertura del codice del sito nel browser (qualita/copertura-browser.sh). Con COPERTURA_SITO=<cartella> i file JS del sito
 // (non le librerie né i worker) si servono «strumentati» con istanbul: ogni pagina rimanda i suoi contatori qui ogni 3 secondi
 // e alla chiusura; all'uscita il simulatore scrive la somma in <cartella>/sito-<porta>-<pid>.json. Senza la variabile non cambia nulla.

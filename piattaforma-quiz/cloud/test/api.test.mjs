@@ -194,16 +194,19 @@ test('domanda sulla figura: contorno e misura del reperto', async () => {
     const { u } = await nuovoAccount('Studente Test Contorno', 'specializzando');
     const g = (await u(`/api/casi/${c.id}`)).j;
     assert.deepEqual(g.localizza, { serie, modo: 'contorno' }); assert.ok(!g.vista, 'la vista del reperto non va allo studente prima della risposta');
-    const r = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { scelte: giuste, sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 120, y: 120, pts: cerchio } } });
+    const r = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { modo: 'reperto', scelte: [], sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 120, y: 120, pts: cerchio } } });
     assert.equal(r.stato, 200, r.t); assert.equal(r.j.localizzazione.esito, 'centrato'); assert.ok(r.j.localizzazione.dice > 0.9);
     assert.equal(r.j.punteggio, 100);
-    const fuori = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { scelte: giuste, sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 400, y: 400, pts: cerchio.map((q) => ({ x: q.x + 300, y: q.y + 300 })) } } });
-    assert.equal(fuori.j.localizzazione.esito, 'mancato'); assert.equal(fuori.j.punteggio, 80);
+    const fuori = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { modo: 'reperto', scelte: [], sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 400, y: 400, pts: cerchio.map((q) => ({ x: q.x + 300, y: q.y + 300 })) } } });
+    assert.equal(fuori.j.localizzazione.esito, 'mancato'); assert.equal(fuori.j.punteggio, 0);
+    // 17/12/2026: nella scelta multipla la localizzazione non c'entra più
+    const sc = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { modo: 'scelte', scelte: giuste, sicurezza: {}, dettagli: {} } });
+    assert.equal(sc.j.punteggio, 100); assert.ok(!sc.j.localizzazione); assert.equal(sc.j.modo, 'scelte');
     assert.equal((await admin(`/api/casi/${c.id}`, { metodo: 'POST', corpo: { ...comp, vista, localizza: true, localizza_modo: 'misura' } })).stato, 200);
     assert.deepEqual((await u(`/api/casi/${c.id}`)).j.localizza, { serie, modo: 'misura' });
-    const m = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { scelte: giuste, sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 121, y: 120, a: { x: 101, y: 120 }, b: { x: 141, y: 121 } } } });
+    const m = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { modo: 'reperto', scelte: [], sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 121, y: 120, a: { x: 101, y: 120 }, b: { x: 141, y: 121 } } } });
     assert.equal(m.j.localizzazione.esito, 'centrato'); assert.equal(m.j.localizzazione.atteso, 20);
-    const lunga = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { scelte: giuste, sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 120, y: 120, a: { x: 90, y: 120 }, b: { x: 150, y: 120 } } } });
+    const lunga = await u(`/api/casi/${c.id}/risposta`, { metodo: 'POST', corpo: { modo: 'reperto', scelte: [], sicurezza: {}, dettagli: {}, punto: { serie, idx, x: 120, y: 120, a: { x: 90, y: 120 }, b: { x: 150, y: 120 } } } });
     assert.equal(lunga.j.localizzazione.esito, 'mancato'); assert.equal(lunga.j.localizzazione.mm, 30);
   } finally {
     assert.equal((await admin(`/api/casi/${c.id}`, { metodo: 'POST', corpo: comp })).stato, 200);
@@ -214,6 +217,7 @@ test('percorsi dei docenti: visibilità e permessi', async () => {
   const d = await nuovoAccount('Docente Test Percorsi', 'docente');
   const s1 = await nuovoAccount('Studente Con Docente', 'specializzando'), s2 = await nuovoAccount('Studente Senza Docente', 'specializzando');
   await s1.u('/api/io/profilo', { metodo: 'POST', corpo: { docenti: [d.id] } });
+  await d.u('/api/richieste-docenti', { metodo: 'POST', corpo: { account: s1.id, docente: d.id, azione: 'ammetti' } });   // 17/12
   const p = await d.u('/api/percorsi', { metodo: 'POST', corpo: { titolo: 'Percorso test', casi: [visibili[0].id], pubblico: true } });
   assert.equal(p.stato, 200, p.t); assert.equal(p.j.pubblico, false, 'un docente non può renderlo pubblico');
   assert.ok((await s1.u('/api/percorsi')).j.some((x) => x.id === p.j.id));
@@ -226,6 +230,7 @@ test('percorsi dei docenti: visibilità e permessi', async () => {
 test('esami di livello: il punteggio lo calcola il server; il docente vede solo i suoi studenti', async () => {
   const d = await nuovoAccount('Docente Test Esami', 'docente'), s = await nuovoAccount('Studente Test Esami', 'specializzando'), x = await nuovoAccount('Studente Estraneo', 'specializzando');
   await s.u('/api/io/profilo', { metodo: 'POST', corpo: { docenti: [d.id] } });
+  await d.u('/api/richieste-docenti', { metodo: 'POST', corpo: { account: s.id, docente: d.id, azione: 'ammetti' } });   // 17/12
   const ids = visibili.filter((c) => c.scelte !== false).slice(0, 5).map((c) => c.id), t0 = new Date(Date.now() - 60e3).toISOString().slice(0, 16).replace('T', ' ');
   for (const id of ids.slice(0, 3)) await s.u(`/api/casi/${id}/risposta`, { metodo: 'POST', corpo: { scelte: [], sicurezza: {}, dettagli: {} } });
   const e = await s.u('/api/esami', { metodo: 'POST', corpo: { livello: 'Base', casi: ids, punteggio: 100, inizio: t0, minuti: 3 } });

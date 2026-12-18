@@ -1,0 +1,7 @@
+Casi 251, 254, 255, 256 visibili dopo il controllo; 253 resta in bozza
+
+- controllo da radiologo esperto (richiesto dall'utente): 251 RM retto, 254 cisti pancreatica simulata, 255 placca carotidea,
+  256 ecocardiogramma (VTD circa 185 ml e accorciamento ridotto in tutti i terzi dai contorni CAMUS)
+- un solo reperto principale per caso (le conclusioni diventano secondarie), come chiede controlliCaso
+- 256 nell'argomento «Funzione e valvole in RM cardiaca»
+- 253 ecografia pelvica resta in bozza: non è certo che le misure siano dell'endometrio

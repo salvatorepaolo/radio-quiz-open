@@ -1,0 +1,42 @@
+[
+ {
+  "descrizione": "Serie 1",
+  "numero": 1,
+  "files": [
+   "serie/0001_Serie_1/img_00001_00021.dcm",
+   "serie/0001_Serie_1/img_00002_00029.dcm",
+   "serie/0001_Serie_1/img_00003_00007.dcm",
+   "serie/0001_Serie_1/img_00004_00015.dcm",
+   "serie/0001_Serie_1/img_00005_00012.dcm",
+   "serie/0001_Serie_1/img_00006_00016.dcm",
+   "serie/0001_Serie_1/img_00007_00000.dcm",
+   "serie/0001_Serie_1/img_00008_00031.dcm",
+   "serie/0001_Serie_1/img_00009_00001.dcm",
+   "serie/0001_Serie_1/img_00010_00025.dcm",
+   "serie/0001_Serie_1/img_00011_00026.dcm",
+   "serie/0001_Serie_1/img_00012_00005.dcm",
+   "serie/0001_Serie_1/img_00013_00020.dcm",
+   "serie/0001_Serie_1/img_00014_00013.dcm",
+   "serie/0001_Serie_1/img_00015_00004.dcm",
+   "serie/0001_Serie_1/img_00016_00019.dcm",
+   "serie/0001_Serie_1/img_00017_00024.dcm",
+   "serie/0001_Serie_1/img_00018_00003.dcm",
+   "serie/0001_Serie_1/img_00019_00023.dcm",
+   "serie/0001_Serie_1/img_00020_00008.dcm",
+   "serie/0001_Serie_1/img_00021_00028.dcm",
+   "serie/0001_Serie_1/img_00022_00017.dcm",
+   "serie/0001_Serie_1/img_00023_00030.dcm",
+   "serie/0001_Serie_1/img_00024_00010.dcm",
+   "serie/0001_Serie_1/img_00025_00022.dcm",
+   "serie/0001_Serie_1/img_00026_00002.dcm",
+   "serie/0001_Serie_1/img_00027_00006.dcm",
+   "serie/0001_Serie_1/img_00028_00014.dcm",
+   "serie/0001_Serie_1/img_00029_00027.dcm",
+   "serie/0001_Serie_1/img_00030_00018.dcm",
+   "serie/0001_Serie_1/img_00031_00009.dcm",
+   "serie/0001_Serie_1/img_00032_00011.dcm"
+  ],
+  "data": "lug 2010",
+  "eta": 51
+ }
+]

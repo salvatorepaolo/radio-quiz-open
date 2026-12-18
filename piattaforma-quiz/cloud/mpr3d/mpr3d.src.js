@@ -22,7 +22,8 @@ import vtkVolumeMapper from '@kitware/vtk.js/Rendering/Core/VolumeMapper';
 import vtkColorTransferFunction from '@kitware/vtk.js/Rendering/Core/ColorTransferFunction';
 import vtkPiecewiseFunction from '@kitware/vtk.js/Common/DataModel/PiecewiseFunction';
 
-import { ritaglia, frangi, aggancia as agganciaVaso, percorsoMinimo, bordoFWHM } from '../web/vaso.js';   // 7/12: linea centrale e bordo FWHM
+import { ritaglia, frangi, aggancia as agganciaVaso, percorsoMinimo, bordoFWHM } from '../web/vaso.js';
+import { sezionePlacca, analisiPlacca } from '../web/coronarie.js';   // 17/12: placca coronarica e CAD-RADS 2.0   // 7/12: linea centrale e bordo FWHM
 import { affina as affinaLevelSet } from '../web/levelset.js';   // 7/12: contorno attivo geodetico sulle segmentazioni a regole
 const { ViewportType, OrientationAxis, BlendModes } = Enums;
 const { MouseBindings, KeyboardBindings } = TEnums;
@@ -2306,18 +2307,27 @@ function profiloVaso() {
     let A = N0 ? sotto(N0, T.map((x) => x * punto(N0, T))) : croce(T, Math.abs(T[2]) < 0.9 ? [0, 0, 1] : [0, 1, 0]); A = norm(A); N0 = A;
     const B = croce(T, A), c = curva[i];
     // intensità del lume: media vicino al centro; soglia a metà tra lume e fondo (TC: tessuti ~ 0 HU)
-    let ic = 0, nc = 0; for (let t = 0; t < 8; t++) { const a = t * Math.PI / 4; const v = campiona([0, 1, 2].map((q) => c[q] + (A[q] * Math.cos(a) + B[q] * Math.sin(a)) * 0.7)); if (v != null) { ic += v; nc++; } }
-    const v0 = campiona(c); if (v0 != null) { ic += v0; nc++; }
+    let ic = 0, nc = 0; const campioni = []; for (let t = 0; t < 8; t++) { const a = t * Math.PI / 4; const v = campiona([0, 1, 2].map((q) => c[q] + (A[q] * Math.cos(a) + B[q] * Math.sin(a)) * 0.7)); if (v != null) { ic += v; nc++; campioni.push(v); } }
+    const v0 = campiona(c); if (v0 != null) { ic += v0; nc++; campioni.push(v0); }
     if (!nc) { out.push(null); continue; }
     ic /= nc; const soglia = ct ? Math.max(100, (ic + 20) / 2) : ic / 2;
     const dirs = Array.from({ length: RAGGI }, (_, t) => { const a = t * 2 * Math.PI / RAGGI; return [0, 1, 2].map((q) => A[q] * Math.cos(a) + B[q] * Math.sin(a)); });
     const r = raggiLume(c, dirs, ic, soglia, 40).r;
+    // 17/12: placca nella sezione (TC con mezzo di contrasto, lume opacizzato): profili fino a 5 mm oltre il lume
+    let placca = null;
+    if (ct && ic >= 150) try {
+      const ds = 0.2, sd = Math.sqrt(campioni.reduce((a, x) => a + (x - ic) ** 2, 0) / Math.max(1, campioni.length - 1));
+      const profili = dirs.map((D, t) => { const v = []; for (let d = 0; d <= Math.min(40, r[t] + 6) + 1e-9; d += ds) v.push(campiona([0, 1, 2].map((q) => c[q] + D[q] * d))); return v; });
+      placca = sezionePlacca(profili, ds, r, { ic, sd: Math.max(10, sd) });
+      // il calcio a contatto con il lume non è lume: raggi del lume fermati prima della calcificazione
+      for (let t = 0; t < RAGGI; t++) r[t] = placca.rL[t];
+    } catch (e) { console.warn('placca non calcolata in questa sezione', e); placca = null; }
     let area = 0; for (let t = 0; t < RAGGI; t++) area += 0.5 * r[t] * r[(t + 1) % RAGGI] * Math.sin(2 * Math.PI / RAGGI);
     // distanza della linea centrale dal centro del lume nella sezione: per un cerchio spostato di o, r(θ) ≈ R + o·u(θ)
     let ox = 0, oy = 0; for (let t = 0; t < RAGGI; t++) { const a = t * 2 * Math.PI / RAGGI; ox += r[t] * Math.cos(a); oy += r[t] * Math.sin(a); }
     const fuoriCentro = Math.hypot(ox, oy) * 2 / RAGGI;
     let dmin = Infinity, dmax = 0; for (let t = 0; t < RAGGI / 2; t++) { const d = r[t] + r[t + RAGGI / 2]; if (d < dmin) dmin = d; if (d > dmax) dmax = d; }
-    out.push({ s: i, area, deq: 2 * Math.sqrt(area / Math.PI), dmin, dmax, fuoriCentro });
+    out.push({ s: i, area, deq: 2 * Math.sqrt(area / Math.PI), dmin, dmax, fuoriCentro, placca });
   }
   // riferimento interpolato (come nell'angiografia quantitativa): mediana del tratto iniziale e di quello
   // finale (20% ciascuno), raccordate in linea retta; la stenosi è il massimo restringimento rispetto
@@ -2330,7 +2340,10 @@ function profiloVaso() {
   const minimo = piu ? { s: piu.i, deq: piu.d, dmin: out[piu.i].dmin, dmax: out[piu.i].dmax, area: out[piu.i].area, rif: rifIn(piu.i) } : null;
   const stenosi = minimo ? Math.max(0, Math.round(piu.st * 100)) : null;
   const gradoStenosi = stenosi == null ? '' : stenosi < 1 ? 'nessuna stenosi' : stenosi < 25 ? 'minima (1-24%)' : stenosi < 50 ? 'lieve (25-49%)' : stenosi < 70 ? 'moderata (50-69%)' : stenosi < 100 ? 'severa (70-99%)' : 'occlusione';
-  return { profilo: out, lunghezza: n - 1, riferimento: rif, rifP, rifD, minimo, stenosi, gradoStenosi };
+  // 17/12: placca nel tratto (volumi, composizione, rimodellamento, caratteristiche ad alto rischio): coronarie.js;
+  // solo nei vasi del calibro delle coronarie (riferimento fino a 6 mm), non nell'aorta o nelle iliache
+  let placca = null; try { placca = ct && rif > 0 && rif <= 6 && out.some((x) => x?.placca) ? analisiPlacca(out.map((x) => x?.placca || null), { passo: 1, lesione: minimo ? minimo.s : null }) : null; } catch (e) { console.warn('analisi della placca non riuscita', e); }
+  return { profilo: out.map((x) => (x ? { ...x, placca: x.placca ? { aree: x.placca.aree } : null } : x)), lunghezza: n - 1, riferimento: rif, rifP, rifD, minimo, stenosi, gradoStenosi, placca };
 }
 
 // ---- diametri del vaso nelle sezioni perpendicolari alla linea centrale (aneurismi, ectasie)

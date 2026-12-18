@@ -24,7 +24,8 @@ const BACKUP = path.resolve(E.CARTELLA_BACKUP || path.join(QUI, 'dati/backup'));
 //  - modello del referto con IA (onprem/scarica-modello-referto.sh): le pagine non possono scaricarlo da Hugging Face
 //  - età ossea con IA (onprem/scarica-eta-ossea.sh): licenza non commerciale, si aggiunge solo accettandola
 const DATI = path.resolve(E.CARTELLA_DATI || path.dirname(CASI));
-const FACOLTATIVE = { '/modello-referto/': path.join(DATI, 'modello-referto'), '/lib/eta-ossea/': path.join(DATI, 'eta-ossea') };
+//  - albero coronarico con IA (onprem/scarica-coronarie.mjs, 17/12): dati di addestramento non commerciali, si aggiunge accettando l'avviso
+const FACOLTATIVE = { '/modello-referto/': path.join(DATI, 'modello-referto'), '/lib/eta-ossea/': path.join(DATI, 'eta-ossea'), '/modelli-ia/coronarie-v1/': path.join(DATI, 'coronarie') };
 const MODELLO_REFERTO = 'Qwen3-4B-q4f16_1-MLC';
 const modelloReferto = () => fs.existsSync(path.join(DATI, 'modello-referto', MODELLO_REFERTO, 'resolve/main/mlc-chat-config.json')) ? '/modello-referto/' : '';
 const PORTA = Number(E.PORTA || 8080);
@@ -85,8 +86,8 @@ const { handler: guardia } = await import(pathToFileURL(fg).href); fs.unlinkSync
 // (più gli eventuali indirizzi in CONNECT_EXTRA, per esempio il PACS DICOMweb dell'ospedale)
 const CSP = ["default-src 'self'", "script-src 'self' 'unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
   `connect-src 'self'${E.CONNECT_EXTRA ? ' ' + E.CONNECT_EXTRA : ''}`, "worker-src 'self' blob:", "font-src 'self' data:", "object-src 'none'", "base-uri 'self'",
-  "form-action 'self'", "frame-ancestors 'none'", ...(SICURO ? ['upgrade-insecure-requests'] : [])].join('; ');
-const FISSE = { 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', 'content-security-policy': CSP,
+  "form-action 'self'", "frame-ancestors 'self'", ...(SICURO ? ['upgrade-insecure-requests'] : [])].join('; ');
+const FISSE = { 'x-content-type-options': 'nosniff', 'x-frame-options': 'SAMEORIGIN', 'referrer-policy': 'same-origin', 'content-security-policy': CSP,
   'permissions-policy': 'camera=(), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()', 'cross-origin-opener-policy': 'same-origin-allow-popups',
   ...(SICURO ? { 'strict-transport-security': 'max-age=31536000' } : {}) };
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',

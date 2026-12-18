@@ -1,0 +1,149 @@
+{
+ "id": "caso-tcia-251",
+ "visibile": true,
+ "aggiornato": "2026-12-16 21:00",
+ "titolo": "RM della pelvi con protocollo per il retto: stadiazione prima del trattamento",
+ "distretto": "Pelvi",
+ "modalita": "RM",
+ "difficolta": "Avanzato",
+ "titolo_interno": "Adenocarcinoma del retto medio-basso con estensione nel grasso mesorettale (almeno cT3) e restrizione della diffusione (CMB-CRC MSB-07414)",
+ "quesito": "stadiazione locale di neoplasia del retto",
+ "modello_referto": "rm-retto",
+ "anamnesi": "Uomo adulto con diagnosi endoscopica e istologica di adenocarcinoma del retto (collezione pubblica di pazienti con tumore del colon-retto). RM della pelvi con protocollo dedicato per la stadiazione locale prima della discussione multidisciplinare: sequenze T2 ad alta risoluzione su tre piani orientate sul tumore, diffusione con mappa ADC, T1 dopo contrasto.",
+ "domanda": "Descrivi il tumore secondo il referto strutturato ESGAR e indica gli elementi che decidono il trattamento.",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi nel retto e intorno?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Che cosa deve contenere il referto?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Massa parietale del retto medio-basso a segnale intermedio in T2, che restringe il lume per gran parte della circonferenza",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Il tumore si vede bene nel T2 sagittale (immagini centrali) e assiale ad alta risoluzione: segnale intermedio, più alto della muscolare propria (scura) e più basso del grasso. Il polo inferiore arriva vicino alla giunzione anorettale: l'altezza dal margine anale e il rapporto con l'elevatore e gli sfinteri si misurano sul sagittale e sul coronale."
+  },
+  {
+   "testo": "Il tumore supera la muscolare propria con propaggini nel grasso mesorettale (almeno cT3)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Nel T2 assiale il contorno esterno non è più una linea scura continua: ci sono propaggini a segnale intermedio nel grasso del mesoretto. Il referto ESGAR chiede di misurare in millimetri quanto il tumore supera la muscolare (sottocategorie cT3a-d) e la distanza minima dalla fascia mesorettale."
+  },
+  {
+   "testo": "Forte restrizione della diffusione nel tumore (iperintenso a b alto, ipointenso nella mappa ADC)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "La diffusione aiuta a vedere il tumore e i suoi limiti e serve soprattutto dopo la terapia neoadiuvante, per cercare il tumore residuo. Per la stadiazione iniziale il T conta sul T2."
+  },
+  {
+   "testo": "Parete del retto regolare, senza lesioni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "C'è una massa evidente con restrizione della diffusione."
+  },
+  {
+   "testo": "Ispessimento parietale uniforme e stratificato da proctite, senza massa",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La proctite dà un ispessimento regolare, con strati conservati e edema della sottomucosa. Qui c'è una massa che sovverte la parete e la supera."
+  },
+  {
+   "testo": "Referto strutturato ESGAR: altezza dal margine anale e rapporto con la giunzione anorettale, estensione in circonferenza, cT con millimetri oltre la muscolare, distanza dalla fascia mesorettale (MRF), invasione venosa extramurale (EMVI), linfonodi e depositi tumorali; poi discussione multidisciplinare",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Sono gli elementi del consenso ESGAR 2016 e delle linee guida ESMO che decidono la terapia: un tumore basso con fascia mesorettale minacciata (≤ 1 mm), EMVI positiva o linfonodi laterali cambia l'indicazione verso la terapia neoadiuvante o la terapia totale neoadiuvante. La scelta si fa nel gruppo multidisciplinare."
+  },
+  {
+   "testo": "Basta scrivere «neoplasia del retto, si consiglia chirurgia»",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Senza MRF, EMVI, altezza e linfonodi il chirurgo e l'oncologo non possono scegliere tra chirurgia diretta e terapia neoadiuvante."
+  },
+  {
+   "testo": "La RM non serve: la colonscopia con biopsia basta per decidere il trattamento",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La colonscopia conferma la diagnosi ma non vede il mesoretto, la fascia mesorettale, l'EMVI e i linfonodi: per questo le linee guida chiedono la RM ad alta risoluzione prima del trattamento."
+  }
+ ],
+ "spiegazione": "La RM con protocollo per il retto è l'esame di riferimento per la stadiazione locale. Le sequenze che contano sono le T2 ad alta risoluzione (3 mm o meno) orientate perpendicolarmente al tumore; la diffusione aiuta a vederlo, soprattutto dopo la terapia; il contrasto non è necessario per la stadiazione iniziale secondo ESGAR 2016. Il referto segue l'ordine del modello «RM retto»: 1) morfologia (polipoide, anulare, semi-anulare) ed estensione in circonferenza; 2) altezza dal margine anale e dalla giunzione anorettale, lunghezza; 3) cT, con i millimetri oltre la muscolare propria; 4) distanza minima dalla fascia mesorettale (MRF): ≤ 1 mm è «minacciata» o coinvolta; 5) EMVI, cioè vene oltre la parete allargate e occupate da segnale tumorale; 6) linfonodi mesorettali e laterali, giudicati per forma, margini e segnale e non solo per dimensione; 7) depositi tumorali; 8) nei tumori bassi, rapporto con l'elevatore e gli sfinteri. Qui il tumore è voluminoso, nel retto medio-basso, e supera la muscolare: è almeno cT3. Gli elementi che il revisore deve confermare e che decidono la terapia sono la distanza dalla fascia mesorettale, l'EMVI, i linfonodi e il rapporto con il canale anale.",
+ "regola": "Nella stadiazione del retto non fermarti al T: altezza, fascia mesorettale, EMVI e linfonodi decidono la terapia più del numero cT.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Paziente con adenocarcinoma del retto della collezione CMB-CRC (Cancer Moonshot Biobank); il trattamento e l'esito non sono disponibili nei dati pubblici. Nella collezione ci sono TC di controllo nei mesi successivi."
+ },
+ "serie_iniziale": 1,
+ "riquadri": 2,
+ "localizza": true,
+ "vista": {
+  "serie": 1,
+  "idx": 13,
+  "wc": 669,
+  "ww": 1337,
+  "zoom": 1.6,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 160,
+    "y": 160
+   },
+   "b": {
+    "x": 250,
+    "y": 255
+   }
+  },
+  "nota": "Tumore del retto con propaggini nel grasso mesorettale"
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "SIRM – referto strutturato di consenso: Granata V, Caruso D, Grassi R, et al. Structured reporting of rectal cancer staging and restaging: a consensus proposal (panel SIRM). Cancers 2021;13:2135.",
+   "doi": "10.3390/cancers13092135"
+  },
+  {
+   "tipo": "i",
+   "testo": "Beets-Tan RGH, et al. Magnetic resonance imaging for clinical management of rectal cancer: updated recommendations from the 2016 ESGAR consensus meeting. Eur Radiol 2018;28(4):1465-1475.",
+   "doi": "10.1007/s00330-017-5026-2"
+  },
+  {
+   "tipo": "i",
+   "testo": "Glynne-Jones R, et al. Rectal cancer: ESMO Clinical Practice Guidelines for diagnosis, treatment and follow-up. Ann Oncol 2017;28(suppl 4):iv22-iv40.",
+   "doi": "10.1093/annonc/mdx224"
+  },
+  {
+   "tipo": "i",
+   "testo": "Elsholtz FHJ, et al. Introducing the Node Reporting and Data System 1.0 (Node-RADS). Eur Radiol 2021;31(8):6116-6124.",
+   "doi": "10.1007/s00330-020-07572-4"
+  },
+  {
+   "tipo": "l",
+   "testo": "Cancer Moonshot Biobank. Colorectal Cancer Collection (CMB-CRC). The Cancer Imaging Archive, 2022.",
+   "doi": "10.7937/djg7-gz87"
+  }
+ ],
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA), tramite NCI Imaging Data Commons",
+  "collezione": "CMB-CRC (Cancer Moonshot Biobank – Colorectal Cancer)",
+  "soggetto": "MSB-07414 — RM pelvica, serie RM selezionate",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://doi.org/10.7937/djg7-gz87",
+  "citazione": "Cancer Moonshot Biobank. (2022). Cancer Moonshot Biobank – Colorectal Cancer Collection (CMB-CRC) [Data set]. The Cancer Imaging Archive. DOI 10.7937/djg7-gz87. Data used in this publication were generated by the National Cancer Institute's Cancer Moonshot Biobank."
+ },
+ "nota_docente": "Controllato da Claude il 16/12/2026 come radiologo esperto, su richiesta dell'utente: massa del retto medio-basso con propaggini nel mesoretto e restrizione della diffusione confermate su T2 assiale, sagittale e coronale e DWI/ADC; le risposte corrette si limitano a ciò che è certo («almeno cT3»). Resta utile il parere del revisore su MRF, EMVI e linfonodi. Caso creato da Claude il 16/12/2026 per dare un caso al modello di referto «RM retto» (ESGAR 2016). Fonte: CMB-CRC MSB-07414 (CC BY 4.0), RM pelvica con protocollo per il retto; tenute solo 7 serie RM (T2 HASTE assiale, T2 SFOV assiale, coronale e sagittale, T1 FS VIBE dopo contrasto, DWI e ADC), escluse le TC dello stesso paziente. La collezione non fornisce età, stadio patologico né referto: la diagnosi di adenocarcinoma del retto viene dalla collezione. Punti per un eventuale secondo parere: altezza dal margine anale e rapporto con la giunzione anorettale e gli sfinteri, cT esatto con millimetri oltre la muscolare, distanza dalla fascia mesorettale, EMVI, linfonodi e depositi. Le opzioni dicono solo «almeno cT3»: se il revisore vede MRF coinvolta, EMVI o cT4 va aggiunto alle opzioni corrette. Riquadro di vista: serie T2 assiale, immagine 14."
+}

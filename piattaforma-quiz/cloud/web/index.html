@@ -43,6 +43,9 @@
 <link rel="modulepreload" href="lib/lossless-min.js">
 <link rel="modulepreload" href="scale-indice.js">
 <link rel="modulepreload" href="atlante-encefalo.js">
+<link rel="modulepreload" href="maschere-modifica.js">
+<link rel="modulepreload" href="coronarie.js">
+<link rel="modulepreload" href="funzione-tc.js">
 </head>
 <body>
 <header class="top">
@@ -50,6 +53,7 @@
   <span class="badge-poc" title="Proof of concept: versione dimostrativa e sperimentale della piattaforma">POC</span>
   <a id="btn-indietro" class="btn-indietro" href="#/" hidden title="Torna all'elenco dei casi">← Elenco dei casi</a>
   <nav id="nav-principale" class="nav-principale" aria-label="Sezioni" hidden>
+    <a href="#/benvenuto" data-nav="benvenuto" title="Inizio: da dove cominciare, percorsi, curricula, sfide"><span aria-hidden="true">🏠</span><span class="et">Inizio</span></a>
     <a href="#/" data-nav="elenco" title="Elenco dei casi"><span aria-hidden="true">🗂</span><span class="et">Casi</span></a>
     <a id="btn-vetrini-pagina" class="btn-vetrini-pagina" href="#/vetrini" data-nav="vetrini" title="Casi di anatomia patologica: vetrini digitali" hidden><span aria-hidden="true">🔬</span><span class="et">Vetrini</span></a>
     <a id="btn-screening-pagina" href="#/screening" data-nav="screening" title="Screening mammografico di primo livello: leggi una serie di mammografie e rispondi positivo, negativo o incerto; alla fine sensibilità, specificità e tasso di richiamo" hidden><span aria-hidden="true"><svg class="ico-mammella" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5c0 5 2.2 8.5 5 8.5s4.5-2.6 4.5-5.5c0 2.9 1.7 5.5 4.5 5.5s5-3.5 5-8.5"/><circle cx="7.5" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="14" r="1" fill="currentColor" stroke="none"/></svg></span><span class="et">Screening</span></a>
@@ -57,6 +61,7 @@
     <a href="#/allenamento" data-nav="allenamento" title="Esame simulato, percorsi tematici, «Cerca l'errore», obiettivo del giorno"><span aria-hidden="true">🎯</span><span class="et">Allenamento</span></a>
     <a href="#/sfide" data-nav="sfide" title="Sfida i tuoi amici sugli stessi casi: link da condividere, correzioni alla fine, classifica"><span aria-hidden="true">🏁</span><span class="et">Sfide</span></a>
     <a href="#/classifiche" data-nav="classifiche" title="Classifiche tra università e paesi: i casi che risolvi fanno salire la tua sede"><span aria-hidden="true">🏆</span><span class="et">Classifiche</span></a>
+    <a id="btn-sirm-pagina" href="#/casi-sirm" data-nav="casi-sirm" title="Casi SIRM: i casi preparati per la SIRM sui referti strutturati (solo con il profilo SIRM)" hidden><span aria-hidden="true">🩻</span><span class="et">Casi SIRM</span></a>
     <a href="#/progressi" data-nav="progressi" title="Punti e livello, statistiche, confronto con i colleghi, logbook"><span aria-hidden="true">📈</span><span class="et">I miei progressi</span></a>
   </nav>
   <span class="sub" id="titolo-caso"></span>
@@ -94,6 +99,8 @@
       <a id="btn-risultati" href="#/analisi" hidden><span class="mg-ic" style="--c:#3c8dde">📊</span><span class="mg-t"><b>Risultati e analisi</b><small>errori frequenti e andamento</small></span></a>
       <a id="mg-congressi" href="#/congressi" hidden><span class="mg-ic" style="--c:#b04fd6">🎤</span><span class="mg-t"><b>Congressi e lezioni in aula</b><small>la platea risponde dal telefono</small></span></a>
       <a id="mg-concorsi" href="#/concorsi" hidden><span class="mg-ic" style="--c:#8a6d1f">🏛</span><span class="mg-t"><b>Concorsi</b><small>prova anonima, correzione della commissione, graduatoria</small></span></a>
+      <a id="mg-formazione" href="#/formazione" hidden><span class="mg-ic" style="--c:#7c3aed">📊</span><span class="mg-t"><b>Dati sulla formazione</b><small>dove si sbaglia di più, anonimi e aggregati</small></span></a>
+      <a id="mg-sirm" href="#/sirm" hidden><span class="mg-ic" style="--c:#1f6fb2">🩻</span><span class="mg-t"><b>Casi SIRM</b><small>prototipo non pubblico: calendario delle uscite</small></span></a>
       </div>
       <div class="mg-gruppo"><div class="mg-tit">Piattaforma</div>
       <a id="btn-account" href="#/account" hidden><span class="mg-ic" style="--c:#6b74ff">👥</span><span class="mg-t"><b>Iscritti e docenti</b><small>ruoli, inviti, accessi</small></span></a>
@@ -118,7 +125,7 @@
         <p class="hv-kicker">Formazione in radiologia · gratuita · <a class="hv-kicker-link" href="https://github.com/salvatorepaolo/radio-quiz-open" rel="noopener" title="Il codice della piattaforma su GitHub (licenza EUPL 1.2)">open source</a></p>
         <h1 id="hv-eroe-tit">Impara a refertare su casi veri</h1>
         <p class="hv-sub">Apri un esame vero e anonimo, leggilo con gli strumenti di una workstation, rispondi come in un referto e ricevi subito la correzione, con l'immagine in cui il reperto si vede meglio.</p>
-        <div class="hv-cta"><a class="btn hv-grande hv-prova" id="hv-prova" href="#/prova" hidden>▶ Prova un caso, senza iscriverti</a><a class="btn primario hv-grande" href="#/iscriviti">Iscriviti gratis</a><a class="btn hv-grande hv-sec" href="#" data-vai="entra">Ho già un account</a></div>
+        <div class="hv-cta"><a class="btn hv-grande hv-prova" id="hv-prova" href="#/benvenuto" hidden>▶ Prova i primi casi, senza iscriverti</a><a class="btn primario hv-grande" href="#/iscriviti">Iscriviti gratis</a><a class="btn hv-grande hv-sec hv-entra" href="#" data-vai="entra">🔑 Entra: ho già un account</a></div>
         <div class="hv-avatar"><img src="img/avatar-testa.svg" alt="Avatar di Salvatore Paolo Buemi" width="56" height="56"><p class="hv-fumetto">Ciao! Sono Salvatore, ho creato Quiz Radiologia. <a id="hv-avatar-yt" href="https://youtube.com/shorts/1B3lX-8Sq30" target="_blank" rel="noopener">▶ Ti mostro come si usa, in un minuto</a> · <a href="#/aiuto/video">Tutti i video</a></p></div>
         <ul class="hv-numeri" aria-label="La piattaforma in numeri"><li><b data-num="casi">134</b><span>casi clinici</span></li><li><b data-num="metodiche">7</b><span>metodiche</span></li><li><b data-num="distretti">18</b><span>distretti</span></li><li><b>100%</b><span>open source</span></li></ul>
         <p class="hv-fiducia"><span><svg class="hv-ico-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Solo per la formazione</span><span><svg class="hv-ico-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Nessun dato di pazienti</span><span><svg class="hv-ico-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 0 2 2h12"/><path d="M8 7h6"/></svg>Casi da archivi pubblici</span><span><svg class="hv-ico-svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M7.5 14h9"/></svg>Versione dimostrativa</span></p>
@@ -507,6 +514,7 @@
   <label class="check"><input type="radio" name="ex-cosa" value="sr"> Misure come referto strutturato DICOM (SR)</label>
   <label class="check"><input type="radio" name="ex-cosa" value="gsps"> Annotazioni DICOM (presentation state)</label>
   <label class="check"><input type="radio" name="ex-cosa" value="seg"> Volumi e calcificazioni come segmentazione DICOM (SEG) per 3D Slicer o altri visualizzatori</label>
+  <label class="check"><input type="radio" name="ex-cosa" value="stl"> Volumi come superficie STL per la stampa 3D</label>
   <label class="check"><input type="radio" name="ex-cosa" value="dicom"> Esame anonimizzato (DICOM, .zip)</label>
   <label class="check ex-chiave"><input type="radio" name="ex-cosa" value="chiave-dcm"> Immagini chiave: DICOM Secondary Capture</label>
   <label class="check ex-chiave"><input type="radio" name="ex-cosa" value="chiave-pdf"> Immagini chiave: PDF</label>
@@ -590,6 +598,7 @@
   <p class="ref-pulsanti"><button type="button" id="ref-stampa" class="primary">🖨 Stampa</button><button type="button" id="ref-pdf">⤓ PDF</button><button type="button" id="ref-word">⤓ Word (.docx)</button><button type="button" id="ref-txt" class="ghost">Testo</button><span id="ref-stato" class="muted small"></span></p>
 </dialog>
 <div id="guida-barra" class="guida-barra" role="status" hidden></div>
+<main id="vista-benvenuto" class="benvenuto-pagina" hidden><div id="benvenuto-corpo"></div></main>
 <main id="vista-elenco" class="elenco">
   <section class="home-hero">
     <div class="home-hero-testo">
@@ -795,6 +804,9 @@
             <button data-tool="profilo" title="Profilo di densità: trascina una linea; sotto le immagini compare il grafico dei valori lungo la linea" aria-label="Profilo" class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M3 15l4-5 4 3 4-8 6 6"/></svg></button>
             <button data-tool="calcio" class="ico" aria-label="Calcio coronarico" title="Calcio coronarico (TC): scegli l'arteria e clicca su ogni calcificazione; punteggio di Agatston e categoria CAC-DRS, anche visiva per le TC del torace"><b style="font-size:10px;line-height:18px">CAC</b></button>
             <button data-tool="volume" class="ico" aria-label="Volume" title="Volume semiautomatico: clicca dentro la lesione; la piattaforma la segue nelle immagini vicine e calcola il volume. Con un precedente misurato, anche il tempo di raddoppio; con più esami, «Segui nel tempo» ritrova la lesione negli altri e ne fa il grafico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></button>
+            <button data-tool="pennello" class="ico" aria-label="Pennello e gomma" title="Pennello e gomma: disegna o correggi una segmentazione (anche in 3D), interpola tra le immagini, togli le isole; volume ricalcolato. STL e DICOM SEG dal visualizzatore scaricabile"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3l3 3-9 9-3-3z"/><path d="M9 12c-2 0-4 1.5-4 4 0 2-1 3-2 3 2 1 6 1 7.5-1 1-1.3 1.5-2.5 1.5-3"/></svg></button>
+            <button data-tool="ftc" class="ico" aria-label="Funzione del VS in TC" title="Funzione del ventricolo sinistro dalla TC cardiaca multifase: clicca il centro della cavità, l'apice e il centro della mitrale; volumi in ogni fase, frazione di eiezione"><b style="font-size:11px;line-height:1">FE</b></button>
+            <button id="btn-coronarie-ia" class="ico" aria-label="Albero coronarico con IA" title="Albero coronarico con IA (angio-TC coronarica): la rete segmenta le coronarie nel tuo computer; il risultato si corregge con pennello e gomma. Rete addestrata su ImageCAS (dati non commerciali): da controllare, non è un dispositivo medico"><b style="font-size:10px;line-height:1">IA<br>♥</b></button>
             <button data-tool="cobb" class="ico" aria-label="Angolo di Cobb" title="Angolo di Cobb: traccia la prima linea (piatto superiore della vertebra limite craniale), poi la seconda (piatto inferiore della vertebra limite caudale)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l16 3M4 18l16-4"/><path d="M14 8.5a6 6 0 0 1 0 6"/></svg></button>
             <button data-tool="ict" class="ico" aria-label="Indice cardio-toracico" title="Indice cardio-toracico: traccia il diametro trasverso massimo del cuore, poi il diametro interno massimo del torace"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M3 21h18"/></svg></button>
             <button data-tool="t2s" class="ico" aria-label="T2* e ferro" title="T2* e ferro (RM multi-eco): disegna una ROI nel setto interventricolare o nel fegato; la ROI si riporta su tutti gli echi della fetta e si calcolano T2*, R2* e la classe del sovraccarico di ferro" hidden><b style="font-size:11px;line-height:18px">T2*</b></button>
@@ -1028,7 +1040,12 @@
     <details id="q-precedenti" class="precedenti-caso" hidden><summary></summary><div class="prec-lista"></div></details>
     <div class="fonte-img fonte-alto small" id="q-fonte" hidden></div>
     <div id="q-revisione" class="q-revisione" hidden></div>
-    <div class="q-modo" role="group" aria-label="Modo di risposta"><button type="button" id="q-modo-scelte" class="on" title="Rispondi scegliendo tra le opzioni, distretto per distretto">☑ Risposte a scelta</button><button type="button" id="q-modo-referto" title="Scrivi il referto come in reparto, senza vedere le opzioni: dopo la conferma il confronto con il referto atteso">✍ Solo referto</button></div>
+    <p id="q-modo-riga" class="q-modo-riga" hidden></p>
+    <div class="q-modo" role="group" aria-labelledby="q-modo-tit"><p id="q-modo-tit" class="q-modo-tit">Come vuoi rispondere? <span class="muted small">La scelta vale per tutti i casi: la cambi quando vuoi.</span></p>
+      <button type="button" id="q-modo-reperto" data-modo="reperto" title="Trova il reperto principale e indicalo sull'immagine: un clic e hai finito"><span class="qm-ic">📍</span><b>Trova il reperto</b><small>Indica dove si trova · ×0,5</small><span class="qm-fatto"></span></button>
+      <button type="button" id="q-modo-scelte" data-modo="scelte" class="on" title="Scegli le risposte giuste tra quelle proposte"><span class="qm-ic">☑</span><b>Scelta multipla</b><small>Scegli tra le risposte · ×1</small><span class="qm-fatto"></span></button>
+      <button type="button" id="q-modo-referto" data-modo="referto" title="Scrivi il referto come in reparto, senza vedere le opzioni: dopo la conferma il confronto con il referto atteso"><span class="qm-ic">✍</span><b>Referto</b><small>Scrivi come in reparto · ×2</small><span class="qm-fatto"></span></button>
+      <button type="button" id="q-con-check" class="q-con-check" aria-pressed="false" hidden title="Prima di rispondere spunti le zone da controllare, come un radiologo esperto"><span class="qcc-box" aria-hidden="true"></span>🧭 Con la checklist di lettura <small>controlla ogni zona prima di rispondere</small></button></div>
     <p class="q-rapida-riga"><button type="button" id="q-rapida" class="ghost piccolo" hidden>⚙ Modalità completa</button></p>
     <div id="q-livello" class="q-livello small" hidden></div>
     <h3 id="q-domanda"></h3>
@@ -1040,14 +1057,13 @@
     <div id="q-nav" class="q-nav" hidden><button id="q-prec" type="button" class="ghost">‹ Indietro</button><button id="q-succ" type="button" class="primary"></button></div>
     <p id="q-nav-msg" class="avviso-vicino" role="alert" hidden></p>
     <section id="q-com-blocco" class="q-com-blocco" hidden aria-labelledby="q-com-tit">
-      <h4 id="q-com-tit">📞 Comunicazione dell'esito</h4>
-      <p class="muted small">Oltre al referto, questo esito va comunicato a qualcuno? Fa parte della risposta e viene valutato.</p>
+      <h4 id="q-com-tit" title="Oltre al referto, questo esito va comunicato a qualcuno? Fa parte della risposta e viene valutato.">📞 Comunichi l'esito? <span class="muted small">(valutato)</span></h4>
       <div id="q-com-pannello" class="com-pannello">
         <fieldset><legend class="sr-only">Urgenza</legend>
-          <label class="check"><input type="radio" name="com-liv" value="nessuna"> Basta il referto</label>
-          <label class="check"><input type="radio" name="com-liv" value="differita"> Differita: reperto inatteso rilevante, entro pochi giorni</label>
-          <label class="check"><input type="radio" name="com-liv" value="urgente"> Urgente: entro poche ore</label>
-          <label class="check"><input type="radio" name="com-liv" value="immediata"> Immediata: subito (minuti), pericolo di vita</label></fieldset>
+          <label class="check" title="Basta il referto"><input type="radio" name="com-liv" value="nessuna"> Solo referto</label>
+          <label class="check" title="Differita: reperto inatteso rilevante, entro pochi giorni"><input type="radio" name="com-liv" value="differita"> Differita</label>
+          <label class="check" title="Urgente: entro poche ore"><input type="radio" name="com-liv" value="urgente"> Urgente</label>
+          <label class="check" title="Immediata: subito (minuti), pericolo di vita"><input type="radio" name="com-liv" value="immediata"> Immediata</label></fieldset>
         <div id="com-dettagli" hidden>
         <div class="com-riga"><label>A chi <select id="com-a"><option value="">—</option><option value="richiedente">Medico richiedente / reparto che ha in cura il paziente</option><option value="ps">Medico del Pronto soccorso</option><option value="mmg">Medico di medicina generale</option><option value="paziente">Paziente direttamente</option></select></label>
           <label>Come <select id="com-come"><option value="">—</option><option value="telefono">Telefono, a voce, con conferma della ricezione</option><option value="messaggio">Messaggio tracciato (e-mail, sistema aziendale)</option><option value="referto">Solo nel referto</option></select></label></div>
@@ -1074,8 +1090,9 @@
     <button id="btn-reperto" hidden title="Porta il visualizzatore alla serie, all'immagine e alla finestra in cui il reperto si vede meglio">📍 Mostra il reperto</button>
     <button id="btn-prossimo" class="primary" hidden>Prossimo caso casuale →</button>
     <div id="q-docente-vista" class="docente-vista" hidden>
-      <button id="btn-salva-vista" title="Salva serie, immagine, finestra e zoom del riquadro attivo; l'ultima ROI disegnata diventa il segno del reperto; l'ultima distanza o RECIST diventa la misura di riferimento, confrontata con quella dello studente">📍 Imposta la vista del reperto</button>
+      <button id="btn-salva-vista" class="primary" title="Salva serie, immagine, finestra e zoom del riquadro attivo; l'ultima ROI disegnata diventa il segno del reperto; l'ultima distanza o RECIST diventa la misura di riferimento, confrontata con quella dello studente">📍 Salva questa vista</button>
       <span id="vista-stato" class="muted small"></span>
+      <a id="vista-torna" class="small" href="#/editor">← Torna all'editor della domanda</a>
     </div>
   </aside>
 </main>
@@ -1153,6 +1170,7 @@
 
 <!-- PROFILO -->
 <main id="vista-profilo" class="account profilo" hidden>
+  <p id="pr-nota-admin" class="muted small" hidden>Sei l'amministratore della piattaforma: qui puoi creare le passkey per entrare con l'impronta, il volto o il PIN invece del codice. Il codice resta valido come accesso di emergenza.</p>
   <div id="pr-benvenuto" class="benvenuto-box" hidden>
     <h2>Benvenuto! Il tuo account è attivo.</h2>
     <p>Come funziona: apri un caso, guarda le immagini nel visualizzatore (rotellina o trascinamento per scorrere, tasto destro per la finestra), poi rispondi alle domande sotto o accanto alle immagini, un passo alla volta, e conferma: vedrai subito la correzione.</p>
@@ -1172,6 +1190,14 @@
     <label class="campo">Sede di lavoro o di studio <input id="pr-sede" maxlength="120" placeholder="Scuola di specializzazione, ospedale o università"></label>
     <label class="campo" id="pr-anno-campo">Anno di corso <select id="pr-anno"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
     </fieldset>
+    <fieldset class="pr-gruppo" id="pr-sez-risposta"><legend>✏️ Come rispondi ai casi</legend>
+    <p class="muted small">Si usa sempre questa modalità, in tutti i casi e i percorsi. Punti: trovare il reperto ×0,5, scelta multipla ×1, referto ×2.</p>
+    <div class="pr-modi" role="radiogroup" aria-label="Come rispondi ai casi">
+      <label class="check"><input type="radio" name="pr-modo" value="reperto"> 📍 Trova il reperto <span class="muted small">(×0,5)</span></label>
+      <label class="check"><input type="radio" name="pr-modo" value="scelte"> ☑ Scelta multipla <span class="muted small">(×1)</span></label>
+      <label class="check"><input type="radio" name="pr-modo" value="referto"> ✍ Scrivi il referto <span class="muted small">(×2)</span></label></div>
+    <label class="check"><input type="checkbox" id="pr-checklist"> 🧭 Con la checklist di lettura: prima di rispondere spunto le zone controllate</label>
+    </fieldset>
     <fieldset class="pr-gruppo" id="pr-sez-classifiche"><legend>🏆 Classifiche tra università e paesi</legend>
     <p class="muted small">Facoltativo: i casi che risolvi fanno salire la tua università e il tuo paese nelle <a href="#/classifiche">classifiche</a>. Si vedono solo i numeri del gruppo, mai il tuo nome.</p>
     <div class="pr-riga2"><label class="campo">Paese <select id="pr-paese"><option value="">—</option></select></label>
@@ -1189,7 +1215,7 @@
 
   <section class="profilo-sez">
     <h2>I miei docenti di riferimento</h2>
-    <p class="muted small">Scegli tu i docenti che seguono la tua formazione (anche più d'uno): vedranno i tuoi risultati e potranno assegnarti dei compiti. Puoi toglierli quando vuoi.</p>
+    <p class="muted small">Chiedi di seguire i docenti che vuoi (anche più d'uno): la richiesta va al docente, che ti ammette o no (oppure l'amministratore). Una volta ammesso, il docente vede i tuoi risultati e può assegnarti dei compiti. Puoi toglierlo quando vuoi.</p>
     <div id="pr-docenti-scelti" class="chips"></div>
     <input id="pr-docenti-cerca" placeholder="Cerca un docente per nome o sede…">
     <div id="pr-docenti-lista" class="pr-docenti-lista"></div>
@@ -1336,6 +1362,7 @@
   <details class="gc-ia-box"><summary><span class="gc-ia-ico">✨</span><b>Funzioni con IA</b> <span id="gc-ia-stato" class="muted small"></span></summary>
   <label class="spunta gc-ia"><input type="checkbox" id="gc-ia"> <span><b>Segmentazione con IA (TotalSegmentator)</b> attiva per tutti: nell'MPR delle TC compaiono le strutture calcolate sul Mac. Senza spunta non la vede nessuno (studenti, docenti e amministratori). Si può anche spegnere caso per caso dall'editor.</span></label>
   <label class="spunta gc-ia"><input type="checkbox" id="gc-referto-locale"> <span><b>Correzione del referto con IA open source nel browser</b> (sperimentale): dopo la risposta chi ha un browser con WebGPU può far correggere il referto da Qwen3-4B (Apache-2.0) sul proprio computer, con WebLLM. Nessun costo per il servizio e il referto non esce dal computer; la prima volta il browser scarica il modello (circa 2,3 GB). Modello piccolo: giudizio indicativo, non cambia il punteggio. Autori e docenti la possono provare anche se spenta.</span></label>
+  <label class="spunta gc-ia solo-azienda"><input type="checkbox" id="gc-coronarie-nc"> <span><b>Albero coronarico con IA</b> nel visualizzatore (angio-TC coronarica): la rete gira nel browser di chi la usa. I pesi hanno licenza MIT, ma la rete è addestrata su ImageCAS, dati con licenza <b>non commerciale</b> (CC BY-NC 4.0): attivala solo se l'uso nella tua organizzazione è senza scopo di lucro o se avete verificato che è ammesso. Spenta all'installazione.</span></label>
   </details>
   <div class="gc-filtri"><div class="riga gc-barra"><input id="gc-filtro" placeholder="🔍 Filtra per titolo, sospetto, codice…">
     <select id="gc-stato" aria-label="Stato dei casi"><option value="">Tutti</option><option value="bozza">Solo bozze</option><option value="visibile">Solo visibili</option><option value="problemi">Con controlli da fare</option><option value="pronti">Bozze pronte da pubblicare</option><option value="miei">I miei casi</option></select>
@@ -1356,6 +1383,7 @@
 <main id="vista-classi" class="classi" hidden>
   <div class="riga testa-elenco"><h1>Classi e compiti</h1><span class="spacer"></span><button id="cl-nuova" class="primary">+ Nuova classe</button></div>
   <p class="muted">Raggruppa gli studenti e assegna loro un insieme di casi con una scadenza. Gli studenti entrano con il link della classe, oppure li aggiungi tu tra chi ti ha scelto come docente. Lo studente vede i compiti nell'elenco dei casi; qui segui chi li ha svolti e in tempo.</p>
+  <div id="cl-richieste-doc"></div>
   <div id="cl-lista"></div>
 </main>
 
@@ -1458,6 +1486,8 @@
 <div id="eco-pannello" class="eco-pannello" hidden></div>
 <div id="cmr-pannello" class="eco-pannello" hidden></div>
 <div id="t2s-pannello" class="eco-pannello" hidden></div>
+<div id="seg-pannello" class="eco-pannello" hidden></div>
+<div id="ftc-pannello" class="eco-pannello" hidden></div>
 <div id="calcio-pannello" class="eco-pannello calcio-pannello" hidden></div>
 <div id="clin-pannello" class="eco-pannello clin-pannello" hidden></div>
 <div id="cfia-pannello" class="eco-pannello cfia-pannello" hidden></div>
@@ -1591,6 +1621,7 @@
   <button id="ed-aggiungi" class="ghost">+ Aggiungi opzione</button>
   <label>Spiegazione (mostrata dopo la risposta) <textarea id="ed-spiegazione" rows="6"></textarea></label>
   <label>Nota per i docenti (fonte dei reperti, verifiche: non la vedono gli studenti) <textarea id="ed-nota-docente" rows="3"></textarea></label>
+  <label class="spunta"><input type="checkbox" id="ed-sirm"> <span><b>Caso SIRM</b> — compare solo nella sezione «Casi SIRM» (calendario e anteprime), mai nelle altre sezioni.</span></label>
   <label class="spunta"><input type="checkbox" id="ed-ia" checked> <span><b>Segmentazione IA</b> — nell'MPR delle TC compaiono le strutture segmentate con TotalSegmentator (se calcolate sul Mac con <code>strumenti/segmenta_ia.py</code>). Togli la spunta per nasconderle in questo caso.</span></label>
   <fieldset id="ed-funzioni" class="ed-funzioni"><legend>Funzioni per gli studenti in questo caso <span class="muted small">(le decide l'amministratore)</span></legend>
     <label class="spunta"><input type="checkbox" id="ed-f-anatomia" checked> <span><b>Riconoscimento della parte anatomica</b> — «?» (che struttura è), quiz «Anat» e vertebre numerate, dalla segmentazione IA</span></label>
@@ -1598,7 +1629,7 @@
     <label class="spunta"><input type="checkbox" id="ed-f-score" checked> <span><b>Compilazione degli score</b> — il pannello Σ delle scale (BI-RADS, Bosniak, RECIST…) per lo studente</span></label>
   </fieldset>
   <fieldset class="ed-funzioni" id="ed-didattica"><legend>Uso didattico</legend>
-    <label class="campo">Checklist di lettura per lo studente <select id="ed-checklist"><option value="">Facoltativa (la spunta chi vuole)</option><option value="obbligatoria">Obbligatoria prima di rispondere</option><option value="spenta">Nascosta in questo caso</option></select></label>
+    <label class="campo">Checklist di lettura per lo studente <select id="ed-checklist"><option value="">Facoltativa (la spunta chi vuole)</option><option value="obbligatoria">Obbligatoria negli esami (negli altri casi la sceglie lo studente)</option><option value="spenta">Nascosta in questo caso</option></select></label>
     <label class="spunta"><input type="checkbox" id="ed-mancato"> <span><b>Caso da un errore reale del reparto («mancato»)</b> — entra nel percorso «I mancati del reparto». Prima di caricarlo: immagini anonimizzate, nessun nome di paziente, medico o struttura, nessun dettaglio che permetta di riconoscere l'evento.</span></label>
     <label class="spunta"><input type="checkbox" id="ed-ia-prima"> <span><b>Trova l'errore dell'IA</b> — gli strumenti IA del visualizzatore (fratture, noduli, età ossea…) sono aperti anche prima della risposta, perché la domanda chiede di giudicarne il risultato. Negli esami restano chiusi.</span></label>
     <label class="campo" id="ed-lezione-campo">Lezione da trarne <span class="muted small">(mostrata dopo la risposta)</span><textarea id="ed-lezione" rows="2" maxlength="2000" placeholder="Es. nelle TC dell'addome guardare sempre le basi polmonari in finestra polmone"></textarea></label>
@@ -1609,7 +1640,10 @@
     <label class="spunta"><input type="checkbox" id="ed-acquisizione"> <span><b>Acquisizione sbagliata</b> — posizionamento, centratura, artefatti o protocollo da correggere: entra nella sezione «Acquisizioni sbagliate» per TSRM e radiologi.</span></label>
     <label class="campo">Schede teoriche collegate <span class="muted small">(dopo la risposta; vuoto = scelte in automatico dal testo)</span><select id="ed-schede" multiple size="5"></select></label>
   </fieldset>
-  <label class="spunta"><input type="checkbox" id="ed-localizza"> <span><b>Domanda sulla figura</b> — lo studente indica con un clic dove si trova il reperto; si confronta con il segno della «vista del reperto» (salvala dalla pagina del caso disegnando una ROI sul reperto). Vale il 20% del punteggio.</span></label>
+  <label class="spunta"><input type="checkbox" id="ed-localizza"> <span><b>Domanda sulla figura</b> — lo studente indica con un clic dove si trova il reperto; si confronta con il segno della «vista del reperto» (impostala qui sotto disegnando una ROI sul reperto). Vale il 20% del punteggio.</span></label>
+  <div class="ed-vista"><span><b>Vista del reperto</b> — serie, immagine, finestra e segno (ROI) del reperto; serve al pulsante «Mostra il reperto» e alla domanda sulla figura. <span id="ed-vista-stato" class="muted"></span></span>
+    <button type="button" id="ed-vista-imposta" class="ghost">📍 Imposta sul visualizzatore</button></div>
+  <div id="ed-vista-vis" class="ed-vista-vis" hidden></div>
   <label class="small">Come risponde lo studente: <select id="ed-localizza-modo"><option value="">con un clic sul reperto</option><option value="contorno">contornando il reperto (sovrapposizione con il contorno o il segno del docente)</option><option value="misura">misurando il reperto (confronto con la misura salvata nella vista del reperto)</option></select></label>
   <label class="spunta"><input type="checkbox" id="ed-visibile"> <span><b>Visibile agli studenti</b> — se non spunti, il caso resta in bozza e lo vedono solo i docenti</span></label>
   <div class="riga">
@@ -1665,7 +1699,7 @@
   <p class="muted">Quello che gli utenti scrivono con il pulsante 💬, da qualsiasi pagina. Restano 12 mesi, poi si cancellano da sole.</p>
   <div id="sgl-lista"></div>
 </main>
-<footer class="piede-sito"><span><img class="piede-avatar" src="img/avatar-testa.svg" alt="" width="22" height="22">radio-quiz.it · ideato e realizzato dall'<a href="#/aiuto/chi"><b>Ing. Salvatore Paolo Buemi</b></a> · <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a> · <a href="https://www.linkedin.com/in/salvatorepaolobuemi/" target="_blank" rel="noopener">LinkedIn</a></span><span><a href="/client/index.html" target="_blank" rel="noopener">Visualizzatore DICOM</a> · <a href="#" data-segnala="">💬 Segnalazioni e suggerimenti</a> · <a href="/casi-clinici/">Casi clinici</a> · <a href="/argomenti/">Argomenti</a> · <a href="/en/" hreflang="en" lang="en">English</a> · <a href="/vetrini-aperti.html">Vetrini aperti</a> · <a href="/qualita.html">Qualità e sicurezza del software</a> · <a href="/riferimenti.html">Riferimenti scientifici</a> · <a href="/licenze.html">Licenze e crediti</a> · <a href="https://github.com/salvatorepaolo/radio-quiz-open" rel="noopener">Codice sorgente</a> · <a href="/installa.html">Installazione on premise</a> · strumento didattico, non è un dispositivo medico</span><span class="piede-social solo-vetrina">Seguici <span class="social social-piccolo" role="group" aria-label="Quiz Radiologia sui social"><a class="social-facebook" href="https://www.facebook.com/profile.php?id=61596866219499" target="_blank" rel="noopener" aria-label="Quiz Radiologia su Facebook" title="Quiz Radiologia su Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21z"/></svg></a><a class="social-instagram" href="https://www.instagram.com/quiz.radiologia/" target="_blank" rel="noopener" aria-label="Quiz Radiologia su Instagram" title="Quiz Radiologia su Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a><a class="social-linkedin" href="https://www.linkedin.com/company/radio-quiz" target="_blank" rel="noopener" aria-label="Quiz Radiologia su LinkedIn" title="Quiz Radiologia su LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.5 9h3.2v10.5H4.5zM6.1 3.8a1.85 1.85 0 1 1 0 3.7 1.85 1.85 0 0 1 0-3.7zM9.7 9h3.1v1.4h.05c.43-.82 1.48-1.68 3.05-1.68 3.26 0 3.86 2.15 3.86 4.94v5.84h-3.2v-5.18c0-1.24-.02-2.83-1.72-2.83-1.73 0-2 1.35-2 2.74v5.27H9.7z"/></svg></a><a class="social-youtube" href="https://www.youtube.com/playlist?list=PLaHrPgfGWitU" target="_blank" rel="noopener" aria-label="Video tutorial su YouTube" title="Video tutorial su YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg></a></span></span><span class="piede-avviso">Piattaforma open source a scopo esclusivamente formativo, per medici e studenti. I contenuti sono preparati con il supporto dell'intelligenza artificiale e revisionati da medici: possono contenere errori. <a href="#/aiuto/condizioni">Condizioni d'uso</a> · Segnalazioni: <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a></span></footer>
+<footer class="piede-sito"><span><img class="piede-avatar" src="img/avatar-testa.svg" alt="" width="22" height="22">radio-quiz.it · ideato e realizzato dall'<a href="#/aiuto/chi"><b>Ing. Salvatore Paolo Buemi</b></a> · <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a> · <a href="https://www.linkedin.com/in/salvatorepaolobuemi/" target="_blank" rel="noopener">LinkedIn</a></span><span><a href="/novita.html">Novità</a> · <a href="/client/index.html" target="_blank" rel="noopener">Visualizzatore DICOM</a> · <a href="#" data-segnala="">💬 Segnalazioni e suggerimenti</a> · <a href="/casi-clinici/">Casi clinici</a> · <a href="/argomenti/">Argomenti</a> · <a href="/en/" hreflang="en" lang="en">English</a> · <a href="/vetrini-aperti.html">Vetrini aperti</a> · <a href="/qualita.html">Qualità e sicurezza del software</a> · <a href="/riferimenti.html">Riferimenti scientifici</a> · <a href="/licenze.html">Licenze e crediti</a> · <a href="https://github.com/salvatorepaolo/radio-quiz-open" rel="noopener">Codice sorgente</a> · <a href="/installa.html">Installazione on premise</a> · strumento didattico, non è un dispositivo medico</span><span class="piede-social solo-vetrina">Seguici <span class="social social-piccolo" role="group" aria-label="Quiz Radiologia sui social"><a class="social-facebook" href="https://www.facebook.com/profile.php?id=61596866219499" target="_blank" rel="noopener" aria-label="Quiz Radiologia su Facebook" title="Quiz Radiologia su Facebook"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.6 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.9v3h2.6V21z"/></svg></a><a class="social-instagram" href="https://www.instagram.com/quiz.radiologia/" target="_blank" rel="noopener" aria-label="Quiz Radiologia su Instagram" title="Quiz Radiologia su Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a><a class="social-linkedin" href="https://www.linkedin.com/company/radio-quiz" target="_blank" rel="noopener" aria-label="Quiz Radiologia su LinkedIn" title="Quiz Radiologia su LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4.5 9h3.2v10.5H4.5zM6.1 3.8a1.85 1.85 0 1 1 0 3.7 1.85 1.85 0 0 1 0-3.7zM9.7 9h3.1v1.4h.05c.43-.82 1.48-1.68 3.05-1.68 3.26 0 3.86 2.15 3.86 4.94v5.84h-3.2v-5.18c0-1.24-.02-2.83-1.72-2.83-1.73 0-2 1.35-2 2.74v5.27H9.7z"/></svg></a><a class="social-youtube" href="https://www.youtube.com/playlist?list=PLaHrPgfGWitU" target="_blank" rel="noopener" aria-label="Video tutorial su YouTube" title="Video tutorial su YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg></a></span></span><span class="piede-avviso">Piattaforma open source a scopo esclusivamente formativo, per medici e studenti. I contenuti sono preparati con il supporto dell'intelligenza artificiale e revisionati da medici: possono contenere errori. <a href="#/aiuto/condizioni">Condizioni d'uso</a> · Segnalazioni: <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a></span></footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -282,11 +282,11 @@ function handler(event) {
     const csp = [
       "default-src 'self'", "script-src 'self' 'unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
       `connect-src 'self' https://*.s3.${this.region}.amazonaws.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com`, "worker-src 'self' blob:", "font-src 'self' data:",
-      "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", 'upgrade-insecure-requests'].join('; ');
+      "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'", 'upgrade-insecure-requests'].join('; ');
     const fisse = {
       'strict-transport-security': 'max-age=31536000',
       'x-content-type-options': 'nosniff',
-      'x-frame-options': 'DENY',
+      'x-frame-options': 'SAMEORIGIN',   // 18/12: il visualizzatore si incorpora nella pagina di modifica del caso (stessa origine)
       'referrer-policy': 'same-origin',
       'content-security-policy': csp,
       // microfono solo per il sito stesso: la dettatura del referto (riconoscimento della voce sul computer)

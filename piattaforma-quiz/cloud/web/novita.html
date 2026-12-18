@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novità — Quiz Radiologia</title>
+<meta name="description" content="Le novità introdotte a ogni pubblicazione di Quiz Radiologia (radio-quiz.it).">
+<link rel="icon" href="logo.svg">
+<style>
+  :root { --sf: #ffffff; --txt: #1d2430; --muto: #5b6575; --bord: #d9dee6; --acc: #1f5fbf; --riga: #f4f6f9; }
+  @media (prefers-color-scheme: dark) { :root { --sf: #12161d; --txt: #e6e9ee; --muto: #9aa4b2; --bord: #2b3340; --acc: #6ea2ff; --riga: #1a2029; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--sf); color: var(--txt); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  header img { width: 44px; height: 44px; }
+  h1 { font-size: 1.6rem; margin: 0; }
+  h2 { font-size: 1.15rem; margin: 32px 0 8px; color: var(--acc); }
+  a { color: var(--acc); }
+  p.muto, .muto { color: var(--muto); }
+  .tab { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  .tab th, .tab td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--bord); }
+  .tab th { font-weight: 600; background: var(--riga); }
+  .scorri { overflow-x: auto; }
+  .lic { white-space: nowrap; font-weight: 600; }
+  @media (max-width: 600px) {
+    .tab thead { display: none; }
+    .tab tr { display: block; border-bottom: 1px solid var(--bord); padding: 8px 0; }
+    .tab td { display: block; border: 0; padding: 2px 0; }
+    .tab td:nth-child(2), .tab td:nth-child(4) { color: var(--muto); font-size: .9rem; }
+    .tab td.lic::before { content: "Licenza: "; font-weight: 400; color: var(--muto); }
+  }
+  .nota { border-left: 3px solid var(--acc); background: var(--riga); padding: 10px 14px; border-radius: 6px; }
+
+/* 11/12: fascia «negativoscopio» come /casi-clinici/ e /argomenti/ */
+.eroe{background:radial-gradient(700px 360px at 85% 15%,rgba(56,189,248,.22),transparent 60%),radial-gradient(500px 300px at 0% 100%,rgba(122,92,255,.18),transparent 60%),linear-gradient(135deg,#05080f,#0c1628);color:#e8eef6;border-bottom:1px solid #1d2a3d}
+.eroe-in{max-width:900px;margin:0 auto;padding:22px 16px 34px}
+.eroe nav.briciole{font-size:.9rem;color:#9fb0c4;margin-bottom:18px}.eroe nav.briciole a{color:#7dd3fc}
+.eroe .eroe-kicker{margin:0 0 8px;color:#7dd3fc;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.eroe header{margin:0;display:flex;align-items:center;gap:12px}.eroe header img{width:48px;height:48px;filter:drop-shadow(0 6px 18px rgba(56,189,248,.35))}
+.eroe h1{color:#fff;font-size:clamp(1.6rem,3.4vw,2.3rem);letter-spacing:-.025em;line-height:1.12;margin:0}
+main{padding-top:26px}
+h2::before{content:"";display:block;width:30px;height:3px;border-radius:3px;background:#38bdf8;margin-bottom:8px}
+main a,.breve li{overflow-wrap:anywhere}
+
+/* 16/12: novità */
+.pub{border:1px solid var(--bord);border-radius:10px;padding:12px 16px;margin:14px 0;background:var(--sf)}
+.pub h2{margin:0 0 6px;font-size:1.05rem;color:var(--txt)}.pub h2::before{display:none}
+.pub h2 .ver{color:var(--acc)}.pub h2 .quando{color:var(--muto);font-weight:400;font-size:.92rem;margin-left:6px}
+.pub ul{margin:4px 0 0;padding-left:20px}.pub li{margin:3px 0}
+.pub li .it{color:var(--muto);font-size:.88rem;display:block}
+#altro{margin-top:18px}.small{font-size:.88rem}
+</style>
+</head>
+<body>
+<div class="eroe"><div class="eroe-in">
+<nav class="briciole"><a href="/" id="b-home">Quiz Radiologia</a> › <span id="b-qui">Novità</span></nav>
+<p class="eroe-kicker" id="kicker">Aggiornamenti · versioni</p>
+<header><img src="logo.svg" alt=""><h1 id="titolo">Novità</h1></header>
+</div></div>
+<main>
+  <p id="intro">Ogni pubblicazione di Quiz Radiologia ha un numero di versione. Qui trovi, dalla più recente, le novità introdotte da ciascuna: nuove funzioni, casi, correzioni. L'elenco si aggiorna da solo a ogni pubblicazione.</p>
+  <p><a href="./" id="torna">← Torna a Quiz Radiologia</a> · <a href="#" id="lingua">English</a></p>
+  <div id="elenco"><p class="muto" id="carico">Caricamento…</p></div>
+  <p><button id="altro" hidden>Mostra le precedenti</button></p>
+  <p class="muto small" id="nota-storico"></p>
+</main>
+<script src="novita.js" defer></script>
+</body>
+</html>

@@ -47,7 +47,10 @@ const firmaCaricamento = (chiave) => urlFirmato({ bucket: BUCKET_SITO, regione: 
 
 // account: pk "ACCOUNT", sk = id
 // i dati dell'iscrizione (impronta della password, categoria, docenti scelti, gettoni di conferma…) stanno in «dati» (JSON)
-const EXTRA = ['pw', 'categoria', 'sede', 'anno', 'docenti', 'stato', 'conferma', 'reset', 'noDocente', 'avvisi', 'errori', 'bloccatoFino', 'ultimoInvio', 'privacy', 'condizioni', 'sessioneDa', 'avvisoInattivo', 'google', 'linkedin', 'microsoft', 'sfide', 'revisore', 'settimana', 'settimanaInviata', 'avvisoRevisore', 'richiamo', 'richiamoInviato', 'revisoreEscludi', 'paese', 'ateneo', 'classificaSedi'];   // 11/12: classifiche per sede;   // 7/12: distretti esclusi dal revisore; 27/11: revisore dei casi, caso della settimana per email
+// 17/12/2026: in «dati» va ogni campo che non ha una colonna sua. Prima c'era solo l'elenco EXTRA e i campi nuovi non
+// elencati (profilo SIRM, commissione, revisore indicato da un ente, modo di risposta, checklist, classifica della settimana,
+// richieste ai docenti) sembravano salvati ma sparivano alla lettura successiva.
+const COLONNE = new Set(['id', 'nome', 'ruolo', 'hash', 'attivo', 'creato', 'ultimoAccesso', 'azienda', 'email', 'autore']);
 const daItem = (i) => {
   if (!i) return i;
   let extra = {};
@@ -175,7 +178,7 @@ const magazzino = {
       pk: { S: 'ACCOUNT' }, sk: { S: a.id }, nome: { S: a.nome }, ruolo: { S: a.ruolo }, hash: { S: a.hash },
       attivo: { BOOL: a.attivo !== false }, creato: { S: a.creato || '' }, ultimoAccesso: { S: a.ultimoAccesso || '' },
       azienda: { S: a.azienda || '' }, email: { S: a.email || '' }, autore: { BOOL: !!a.autore },
-      dati: { S: JSON.stringify(Object.fromEntries(EXTRA.filter((k) => a[k] !== undefined).map((k) => [k, a[k]]))) },
+      dati: { S: JSON.stringify(Object.fromEntries(Object.keys(a).filter((k) => !COLONNE.has(k) && a[k] !== undefined).map((k) => [k, a[k]]))) },
     },
   })),
   // account cancellato: i suoi risultati restano per le statistiche dei casi, senza nome

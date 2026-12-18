@@ -22,7 +22,7 @@ esac
 case "$(intest default-src; printf '%s' "$CSP" | tr ';' '\n' | grep -i 'default-src')" in *"'self'"*) bene "CSP: default-src 'self'" ;; *) male "CSP: default-src non limitato" ;; esac
 HSTS=$(intest strict-transport-security); ETA=$(printf '%s' "$HSTS" | grep -o 'max-age=[0-9]*' | cut -d= -f2)
 [ "${ETA:-0}" -ge 15552000 ] && bene "HSTS (max-age ${ETA})" || male "HSTS assente o troppo breve: ${HSTS:-nessuno}"
-[ "$(intest x-frame-options | tr a-z A-Z)" = "DENY" ] && bene "X-Frame-Options DENY" || male "X-Frame-Options non DENY"
+[ "$(intest x-frame-options | tr a-z A-Z)" = "SAMEORIGIN" ] && bene "X-Frame-Options SAMEORIGIN" || male "X-Frame-Options non SAMEORIGIN"
 [ "$(intest x-content-type-options | tr A-Z a-z)" = "nosniff" ] && bene "X-Content-Type-Options nosniff" || male "nosniff assente"
 [ -n "$(intest referrer-policy)" ] && bene "Referrer-Policy: $(intest referrer-policy)" || male "Referrer-Policy assente"
 PP=$(intest permissions-policy)

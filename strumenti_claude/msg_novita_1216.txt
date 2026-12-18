@@ -1,0 +1,10 @@
+Pagina «Novità»: le novità di ogni pubblicazione, aggiornate da sole
+
+- novita.mjs (chiamato da pubblica.command dopo versione.json): elenco online + commit del sito dopo l'ultima
+  pubblicazione elencata; riga «EN: …» per l'inglese, «Novità: no» per escludere; i commit sui casi diventano
+  una riga generica (niente diagnosi svelate)
+- web/novita.html e novita.js (italiano e inglese), collegamento accanto alla versione e nel piè di pagina
+- novita-storico.json: principali novità di dicembre scritte a mano, base per le pubblicazioni successive
+- test/novita.test.mjs (4 test)
+
+EN: New «What's new» page listing the changes of every release

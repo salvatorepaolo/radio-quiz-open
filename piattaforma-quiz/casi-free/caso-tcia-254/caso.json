@@ -1,0 +1,144 @@
+{
+ "id": "caso-tcia-254",
+ "visibile": true,
+ "aggiornato": "2026-12-16 21:00",
+ "titolo": "🧪 SIMULATO – TC addome con mdc: reperto pancreatico in una TC fatta per altro",
+ "distretto": "Pancreas",
+ "modalita": "TC",
+ "difficolta": "Intermedio",
+ "titolo_interno": "Caso simulato: cisti uniloculare di circa 25 mm del corpo del pancreas, senza caratteristiche preoccupanti né stigmate ad alto rischio (base Pancreas-CT PANCREAS_0001)",
+ "quesito": "reperto incidentale del pancreas",
+ "modello_referto": "cisti-pancreas",
+ "anamnesi": "Adulto di mezza età, asintomatico per il pancreas, senza pancreatite nota, senza ittero e senza calo di peso. Scenario didattico: TC dell'addome con mezzo di contrasto in fase venosa eseguita per un controllo di altra natura. Caso SIMULATO: la lesione pancreatica è stata inserita al computer in una TC con pancreas normale di una collezione pubblica; il resto dell'esame è reale.",
+ "domanda": "Descrivi il reperto del pancreas e indica la gestione secondo le linee guida.",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi nel pancreas?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la gestione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Lesione cistica rotondeggiante del corpo del pancreas di circa 25 mm, a contenuto fluido (circa 10 HU) e parete sottile",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Immagini 118-138 (centro intorno alla 128): densità come l'acqua, contorni netti, parete appena visibile. La dimensione massima si misura sul piano in cui la cisti è più grande, anche in ricostruzione coronale."
+  },
+  {
+   "testo": "Nessun nodulo murale e nessun setto o parete ispessita che prenda contrasto",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Sono gli elementi che cambiano la gestione: un nodulo che prende contrasto (≥ 5 mm) è una stigmata ad alto rischio secondo Fukuoka 2017, una parete ispessita è una caratteristica preoccupante."
+  },
+  {
+   "testo": "Dotto pancreatico principale di calibro normale (sotto 5 mm)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il dotto principale tra 5 e 9 mm è una caratteristica preoccupante, dai 10 mm in su una stigmata ad alto rischio. Qui non è dilatato."
+  },
+  {
+   "testo": "Massa solida ipodensa del corpo del pancreas con dilatazione del dotto a monte",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La lesione ha densità di liquido (circa 10 HU), non di tessuto, e il dotto non è dilatato."
+  },
+  {
+   "testo": "Pseudocisti dopo pancreatite acuta, con raccolte peripancreatiche",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non c'è una storia di pancreatite né segni di flogosi o raccolte intorno al pancreas: senza questo contesto la pseudocisti è poco probabile."
+  },
+  {
+   "testo": "Cisti pancreatica incidentale di 2-3 cm senza caratteristiche preoccupanti: sorveglianza con RM e colangio-RM (o ecoendoscopia) secondo le linee guida, descrivendo dimensione, sede, rapporto con il dotto e i segni da controllare",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Le linee guida europee 2018 e il consenso di Fukuoka 2017 non chiedono la chirurgia per una cisti senza caratteristiche preoccupanti né stigmate ad alto rischio: indicano la sorveglianza, di preferenza con RM e colangio-RM, che mostra anche la comunicazione con il dotto (IPMN dei dotti secondari). Per le cisti tra 2 e 3 cm Fukuoka suggerisce l'ecoendoscopia entro 3-6 mesi. Il referto deve dare elementi confrontabili nel tempo."
+  },
+  {
+   "testo": "Intervento chirurgico subito, perché ogni cisti pancreatica è un tumore maligno",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La maggior parte delle cisti incidentali è benigna o a basso rischio; la chirurgia si riserva alle stigmate ad alto rischio, ai sintomi o alla crescita significativa."
+  },
+  {
+   "testo": "Nessun controllo: le cisti del pancreas sono sempre innocue",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Alcune cisti mucinose (IPMN, cistoadenomi mucinosi) possono evolvere: per questo le linee guida chiedono la sorveglianza."
+  }
+ ],
+ "spiegazione": "Le cisti del pancreas si trovano spesso per caso nelle TC e RM fatte per altro, soprattutto dopo i 60 anni. Il referto deve rispondere a poche domande precise, nell'ordine del modello «Cisti pancreatiche»: 1) numero, sede e dimensione massima di ogni cisti; 2) comunicazione con il dotto principale (si vede meglio in colangio-RM): suggerisce un IPMN dei dotti secondari; 3) calibro del dotto principale; 4) pareti e setti; 5) noduli murali e loro presa di contrasto; 6) crescita nel tempo, se c'è un esame precedente. Caratteristiche preoccupanti (Fukuoka 2017): cisti ≥ 3 cm, nodulo murale < 5 mm che prende contrasto, parete ispessita che prende contrasto, dotto principale 5-9 mm, brusco cambio di calibro del dotto con atrofia a valle, linfonodi, CA 19-9 elevato, crescita ≥ 5 mm in 2 anni. Stigmate ad alto rischio: ittero da lesione della testa, nodulo murale ≥ 5 mm che prende contrasto, dotto principale ≥ 10 mm. Qui la cisti misura circa 25 mm, non ha noduli né pareti ispessite e il dotto non è dilatato: è un caso da sorveglianza, non da intervento. L'esame giusto per seguirla è la RM con colangio-RM, che non usa radiazioni; l'ecoendoscopia serve quando compaiono caratteristiche preoccupanti o, secondo Fukuoka, nelle cisti tra 2 e 3 cm. Nota: caso SIMULATO a scopo didattico. La cisti è stata inserita al computer; per questo non ci sono una diagnosi istologica né un esame precedente con cui confrontarla.",
+ "regola": "In una cisti pancreatica cerca sempre i segni che cambiano la gestione: dimensione ≥ 3 cm, noduli murali che prendono contrasto, pareti ispessite e dotto principale dilatato. Senza questi segni si sorveglia con la RM.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Caso simulato: la cisti è stata inserita al computer a scopo didattico. Gestione attesa secondo le linee guida: sorveglianza con RM e colangio-RM (ecoendoscopia secondo Fukuoka per le cisti di 2-3 cm)."
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "localizza": true,
+ "vista": {
+  "serie": 0,
+  "idx": 127,
+  "wc": 40,
+  "ww": 400,
+  "zoom": 1.4,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 268,
+    "y": 222
+   },
+   "b": {
+    "x": 310,
+    "y": 264
+   }
+  },
+  "nota": "Cisti uniloculare del corpo del pancreas (simulata)"
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Tanaka M, et al. Revisions of international consensus Fukuoka guidelines for the management of IPMN of the pancreas. Pancreatology 2017;17(5):738-753.",
+   "doi": "10.1016/j.pan.2017.07.007"
+  },
+  {
+   "tipo": "i",
+   "testo": "European Study Group on Cystic Tumours of the Pancreas. European evidence-based guidelines on pancreatic cystic neoplasms. Gut 2018;67(5):789-804.",
+   "doi": "10.1136/gutjnl-2018-316027"
+  },
+  {
+   "tipo": "i",
+   "testo": "Megibow AJ, et al. Management of incidental pancreatic cysts: a white paper of the ACR Incidental Findings Committee. J Am Coll Radiol 2017;14(7):911-923.",
+   "doi": "10.1016/j.jacr.2017.03.010"
+  },
+  {
+   "tipo": "l",
+   "testo": "Roth HR, et al. Data from Pancreas-CT. The Cancer Imaging Archive, 2016.",
+   "doi": "10.7937/K9/TCIA.2016.tNB1kqBU"
+  }
+ ],
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA), tramite NCI Imaging Data Commons",
+  "collezione": "Pancreas-CT (NIH Clinical Center)",
+  "soggetto": "PANCREAS_0001 — immagini MODIFICATE: cisti simulata al computer",
+  "licenza": "CC BY 3.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/3.0/",
+  "url": "https://doi.org/10.7937/K9/TCIA.2016.tNB1kqBU",
+  "citazione": "Roth H.R., Farag A., Turkbey E.B., Lu L., Liu J., Summers R.M. Data from Pancreas-CT. The Cancer Imaging Archive, 2016. DOI 10.7937/K9/TCIA.2016.tNB1kqBU. Immagini modificate: lesione cistica inserita al computer a scopo didattico; fette raddrizzate (orientamento della collezione invertito)."
+ },
+ "nota_docente": "Controllato da Claude il 16/12/2026 come radiologo esperto, su richiesta dell'utente: cisti visibile nel corpo del pancreas, densità di liquido, nessun nodulo; gestione coerente con Fukuoka 2017 e linee guida europee 2018. Caso SIMULATO creato da Claude il 16/12/2026 per dare un caso al modello di referto «Cisti pancreatiche» (Fukuoka 2017, europee 2018). Base: Pancreas-CT PANCREAS_0001 (CC BY 3.0), TC venosa da 1 mm con pancreas normale; cisti uniloculare di circa 25 x 22 x 21 mm, contenuto 9 HU con rumore originale conservato, parete sottile, inserita nel corpo con strumenti_claude/nuovi_casi/referti_1216/cisti_pancreas.py (fette 118-138). Fette raddrizzate: la collezione ha IOP 1,0,0,0,-1,0. Punti per un eventuale secondo parere: aspetto realistico della cisti e dei margini, posizione nel corpo e non a ridosso dei vasi, calibro del dotto principale nelle immagini, coerenza della gestione con le linee guida. Età e sesso non disponibili nella collezione."
+}

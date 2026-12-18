@@ -34,13 +34,14 @@ after(async () => { await browser?.close(); sim?.kill(); });
 test('prima visita: si apre il caso del giorno da ospite; «Entra» porta all\'accesso', { skip: salta() }, async () => {
   const p = await pagina();
   await p.goto(B + '?da=whatsapp');
-  await p.waitForFunction(() => location.hash.startsWith('#/caso/') || location.hash === '#/prova', null, { timeout: 15000 });
+  // 18/12: la prima visita apre la pagina di benvenuto con i primi casi gratis; il primo si apre da ospite, semplificato
+  await p.waitForSelector('#vista-benvenuto:not([hidden]) #bv-primi .bv-scheda', { timeout: 20000 });
+  assert.equal(await p.evaluate(() => location.hash), '#/benvenuto');
+  await p.click('#bv-primi .bv-scheda >> nth=0');
   await p.waitForSelector('#vista-caso:not([hidden])', { timeout: 20000 });
   await p.waitForSelector('#guida-barra.ospite:not([hidden])', { timeout: 15000 });
   assert.match(await p.textContent('#guida-barra'), /Stai provando senza account/);
-  // 7/12: «Condividi» nella barra in alto già prima di rispondere
-  await p.waitForSelector('#btn-wa-testa:not([hidden])', { timeout: 10000 });
-  assert.match(await p.$eval('#btn-wa-testa', (x) => x.href), /^https:\/\/wa\.me\/\?text=.*da%3Dwhatsapp$/);
+  assert.ok(await p.evaluate(() => document.body.classList.contains('caso-semplice')), 'primo caso semplificato');
   // risposta da ospite: compare «Condividi su WhatsApp» con il link wa.me e la provenienza
   for (let k = 0; k < 15; k++) {
     await p.evaluate(() => { const i = [...document.querySelectorAll('#q-form input[type=checkbox], #q-form input[type=radio]')].find((x) => x.offsetParent); if (i && !i.checked) i.click(); i?.closest('.opz')?.querySelector('button[data-conf]')?.click(); });

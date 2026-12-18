@@ -1,0 +1,9 @@
+Classi: il docente ammette, rifiuta e toglie gli studenti e invita per email; seguire un docente è una richiesta
+
+- classe con «Ammetto io chi entra con il link»: chi apre il link chiede di entrare; il docente ammette o rifiuta
+- «Togli dalla classe» in qualsiasi momento: rientra solo se il docente lo ammette di nuovo
+- inviti per email (30 per volta, 100 al giorno, uno al giorno per indirizzo; resta solo l impronta dell indirizzo, l invitato entra subito)
+- docente scelto dall elenco del profilo = richiesta: la accoglie o la rifiuta il docente (o l amministratore per tutti)
+- test/api-classe-ammissione.test.mjs; test esistenti aggiornati alla richiesta
+
+EN: Classes: teachers admit, decline and remove students and invite by email; following a teacher is now a request they approve

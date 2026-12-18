@@ -31,7 +31,7 @@ test('ogni caso visibile ha linee guida o letteratura, con DOI e indirizzi valid
     if (!r.length || !r.some((x) => x.tipo === 'i' || x.tipo === 'n')) senza.push(c.id);
     assert.deepEqual(L.pulisciRiferimenti(r), r, `${c.id}: riferimenti non puliti`);
     // le regole (usate per i casi nuovi) danno, sui casi già curati, almeno una voce in comune con quelle scelte a mano
-    if (c.riferimenti?.length) {
+    if (c.riferimenti?.length && !c.sirm) {   // 18/12: i casi SIRM citano il documento SIRM del loro modello di referto
       const pred = new Set(L.riferimentiPredefiniti(c).map((x) => x.testo));
       if (!c.riferimenti.some((x) => pred.has(x.testo))) diverse.push(c.id);
     }

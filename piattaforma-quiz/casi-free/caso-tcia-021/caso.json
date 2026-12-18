@@ -189,6 +189,11 @@
  "riferimenti": [
   {
    "tipo": "n",
+   "testo": "SIRM – referto strutturato di consenso: Granata V, et al. Structured reporting of computed tomography in the staging of colon cancer: a Delphi consensus proposal (panel SIRM). Radiol Med 2022;127:21-29.",
+   "doi": "10.1007/s11547-021-01418-9"
+  },
+  {
+   "tipo": "n",
    "testo": "AIOM. Linee guida Tumori del colon e del retto (Sistema Nazionale Linee Guida, ISS).",
    "url": "https://www.aiom.it/linee-guida-aiom/"
   },

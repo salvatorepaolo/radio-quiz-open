@@ -1,0 +1,149 @@
+{
+ "id": "caso-tcia-253",
+ "visibile": false,
+ "aggiornato": "2026-12-16 21:30",
+ "titolo": "Ecografia pelvica transaddominale e transvaginale in una donna di 51 anni",
+ "distretto": "Pelvi",
+ "modalita": "Ecografia",
+ "difficolta": "Intermedio",
+ "titolo_interno": "Carcinoma dell'endometrio: endometrio ispessito e disomogeneo di circa 3 cm con vascolarizzazione interna al color Doppler (CPTAC-UCEC C3N-02436)",
+ "quesito": "sanguinamento uterino anomalo",
+ "modello_referto": "eco-pelvi",
+ "anamnesi": "Donna di 51 anni. Scenario didattico: perdite di sangue vaginali anomale; si esegue un'ecografia pelvica prima per via transaddominale, poi transvaginale con color Doppler. Le misure sullo schermo sono quelle dell'operatore.",
+ "domanda": "Descrivi l'utero e l'endometrio con il lessico IETA e indica il passo successivo.",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi nell'utero?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è il passo successivo?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Endometrio molto ispessito (circa 3 cm), disomogeneo, con margine endometrio-miometrio irregolare o non ben definibile",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Immagini transvaginali 19-28: l'eco endometriale non è una linea sottile ma una massa ecogena disomogenea che occupa la cavità; le misure dell'operatore sono di circa 2,9 cm (immagine 21) e 3,4 x 2,6 cm (immagine 28). Il lessico IETA chiede spessore, ecogenicità, linea mediana e aspetto della giunzione endometrio-miometrio."
+  },
+  {
+   "testo": "Al color Doppler vasi numerosi all'interno dell'endometrio, con più vasi che entrano dalla base (pattern multifocale)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini 22-24. Secondo IETA un unico vaso peduncolare fa pensare a un polipo; vasi multipli, multifocali e disordinati sono più frequenti nel carcinoma."
+  },
+  {
+   "testo": "Utero ingrandito (diametro longitudinale di circa 10 cm alla scansione transaddominale)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagine 4: misure dell'operatore di circa 10 x 4,7 cm. Il referto riporta le dimensioni dell'utero e descrive il miometrio."
+  },
+  {
+   "testo": "Endometrio sottile e regolare (sotto 4 mm), nella norma",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Lo spessore è di centimetri, non di millimetri."
+  },
+  {
+   "testo": "Cisti ovarica semplice anecogena come causa del sanguinamento",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Il reperto principale è nell'endometrio; nelle scansioni degli annessi non c'è una cisti che spieghi il quadro."
+  },
+  {
+   "testo": "Endometrio patologico: serve la valutazione istologica (biopsia endometriale o isteroscopia con biopsia); se si conferma un carcinoma, stadiazione con RM della pelvi secondo le linee guida ESGO/ESTRO/ESP",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "In una donna con sanguinamento anomalo, un endometrio ispessito e disomogeneo con vasi multipli richiede l'istologia. L'ecografia non fa diagnosi di tumore: indirizza alla biopsia. Dopo la diagnosi, la RM valuta l'invasione del miometrio e della cervice."
+  },
+  {
+   "testo": "Ripetere l'ecografia tra 6 mesi senza altri accertamenti",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Con questo quadro e un sanguinamento anomalo, attendere ritarda una diagnosi che va fatta subito con l'istologia."
+  },
+  {
+   "testo": "Assegnare una categoria O-RADS 5 all'utero",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "O-RADS US classifica le lesioni degli annessi (ovaio e tuba), non l'endometrio. Per l'endometrio si usa il lessico IETA."
+  }
+ ],
+ "spiegazione": "Il modello «Ecografia pelvica» separa l'utero e l'endometrio dagli annessi. Per l'endometrio il riferimento è il lessico del gruppo IETA (International Endometrial Tumor Analysis, 2010), ripreso dal consenso ISUOG 2026: spessore massimo misurato sul piano sagittale (le due pareti insieme), ecogenicità (uniforme o disomogenea), linea mediana, giunzione endometrio-miometrio (regolare, irregolare, interrotta, non definibile) e vascolarizzazione al color Doppler (nessun vaso, vaso singolo, vasi multipli a origine focale o multifocale). Nelle donne in postmenopausa con sanguinamento, un endometrio fino a 4 mm rende molto improbabile un carcinoma; sopra questa soglia, o se l'endometrio non si misura bene, serve l'istologia. In età perimenopausale lo spessore va letto con la fase del ciclo, ma un endometrio di centimetri, disomogeneo e con vasi multipli è sospetto in ogni caso. O-RADS US riguarda solo le lesioni degli annessi: non si usa per l'endometrio. Qui l'endometrio misura circa 3 cm ed è disomogeneo e vascolarizzato: il passo giusto è la biopsia. La paziente fa parte di una collezione di carcinomi dell'endometrio.",
+ "regola": "Davanti a un sanguinamento anomalo misura l'endometrio, descrivilo con il lessico IETA e, se è ispessito o disomogeneo, indirizza all'istologia: O-RADS non si usa per l'endometrio.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Carcinoma dell'endometrio (paziente della collezione CPTAC-UCEC, donna di 51 anni). Nella collezione c'è anche una TC torace-addome-pelvi eseguita due mesi dopo; stadio e trattamento non sono riportati nei dati di questo caso."
+ },
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "localizza": true,
+ "vista": {
+  "serie": 0,
+  "idx": 22,
+  "wc": 127,
+  "ww": 255,
+  "zoom": 1.2,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 160,
+    "y": 70
+   },
+   "b": {
+    "x": 360,
+    "y": 230
+   }
+  },
+  "nota": "Endometrio ispessito con vasi multipli al color Doppler"
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Leone FPG, et al. Terms, definitions and measurements to describe the sonographic features of the endometrium and intrauterine lesions: a consensus opinion from the IETA group. Ultrasound Obstet Gynecol 2010;35(1):103-112.",
+   "doi": "10.1002/uog.7487"
+  },
+  {
+   "tipo": "i",
+   "testo": "Van den Bosch T, et al. ISUOG Consensus Statement on sonographic assessment of the endometrium: how to perform a gynecological ultrasound scan and report the findings. Ultrasound Obstet Gynecol 2026.",
+   "doi": "10.1002/uog.70163"
+  },
+  {
+   "tipo": "i",
+   "testo": "Concin N, et al. ESGO/ESTRO/ESP guidelines for the management of patients with endometrial carcinoma. Int J Gynecol Cancer 2021;31(1):12-39.",
+   "doi": "10.1136/ijgc-2020-002230"
+  },
+  {
+   "tipo": "i",
+   "testo": "Andreotti RF, et al. O-RADS US risk stratification and management system: a consensus guideline from the ACR O-RADS Committee. Radiology 2020;294(1):168-185.",
+   "doi": "10.1148/radiol.2019191150"
+  },
+  {
+   "tipo": "l",
+   "testo": "National Cancer Institute CPTAC. The Clinical Proteomic Tumor Analysis Consortium Uterine Corpus Endometrial Carcinoma Collection (CPTAC-UCEC). The Cancer Imaging Archive, 2019.",
+   "doi": "10.7937/k9/tcia.2018.3r3juisw"
+  }
+ ],
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA), tramite NCI Imaging Data Commons",
+  "collezione": "CPTAC-UCEC",
+  "soggetto": "C3N-02436 — ecografia pelvica (32 immagini, regioni d'immagine dell'ecografo)",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://doi.org/10.7937/k9/tcia.2018.3r3juisw",
+  "citazione": "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2019). The Clinical Proteomic Tumor Analysis Consortium Uterine Corpus Endometrial Carcinoma Collection (CPTAC-UCEC) (Version 13) [Data set]. The Cancer Imaging Archive. DOI 10.7937/k9/tcia.2018.3r3juisw. Immagini ripulite fuori dalle regioni dell'ecografo."
+ },
+ "nota_docente": "DA CONTROLLARE. Lasciato in bozza dopo il controllo di Claude del 16/12/2026: dalle immagini non è certo che le misure di 2,9 cm e 3,4 x 2,6 cm siano dell'endometrio e non di un mioma o del corpo dell'utero; serve un revisore esperto di ecografia ginecologica. Caso creato da Claude il 16/12/2026 per dare un caso al modello di referto «Ecografia pelvica». Fonte: CPTAC-UCEC C3N-02436 (CC BY 4.0), donna di 51 anni con carcinoma dell'endometrio; 32 immagini ecografiche (transaddominali 1-18, transvaginali 19-32, color Doppler 6-7 e 22-24). Anonimizzate con anonimizza.py: restano solo le regioni d'immagine dichiarate dall'ecografo; dentro restano scritte tecniche, etichette dell'operatore (SAG UT, TRV, ADNX), calibri con le misure e l'ora dell'acquisizione (senza data): da confermare che l'ora sia accettabile. Il sanguinamento anomalo è uno scenario didattico, non un dato della collezione; stato menopausale non noto. Da verificare dal revisore: che le misure 2,9 cm e 3,4 x 2,6 cm siano dell'endometrio, descrizione IETA, annessi (immagini 29-32) senza reperti di rilievo."
+}

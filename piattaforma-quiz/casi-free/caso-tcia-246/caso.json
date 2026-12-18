@@ -1,6 +1,6 @@
 {
  "id": "caso-tcia-246",
- "visibile": false,
+ "visibile": true,
  "titolo": "Ictus acuto: perfusione TC (2)",
  "titolo_interno": "Nucleo esteso (circa 103 mL in diffusione) con tessuto a rischio ancora ampio (Tmax > 6 s circa 280 mL): oltre i criteri DEFUSE 3, nell'ambito degli studi sui grandi infarti (ISLES 2018 Train_53)",
  "distretto": "Encefalo",
@@ -109,8 +109,8 @@
    "doi": "10.1056/NEJMoa1713973"
   },
   {
-   "tipo": "l",
-   "testo": "Powers W.J. et al. Guidelines for the early management of patients with acute ischemic stroke: 2019 update. Stroke 2019;50:e344-e418.",
+   "tipo": "i",
+   "testo": "Powers WJ, et al. Guidelines for the early management of patients with acute ischemic stroke: 2019 update. Stroke 2019;50:e344-e418.",
    "doi": "10.1161/STR.0000000000000211"
   },
   {
@@ -149,5 +149,5 @@
   "url": "https://doi.org/10.5281/zenodo.17736412",
   "citazione": "Hakim A. et al. Predicting infarct core from computed tomography perfusion in acute ischemia with machine learning: lessons from the ISLES challenge. Stroke 2021;52:2328-2337. Cereda C.W. et al. A benchmarking tool to evaluate computer tomography perfusion infarct core predictions against a DWI standard. J Cereb Blood Flow Metab 2016;36:1780-1789. Dati: Zenodo, doi:10.5281/zenodo.17736412 (CC BY 4.0; Open Database License 1.0). Immagini riscritte in nuovi DICOM per il visualizzatore, senza dati del paziente."
  },
- "nota_docente": "Da controllare dal docente: caso creato da Claude l'11/12/2026 da ISLES 2018 (Train_53, case_84). Storia clinica e tempi inventati (scenario didattico). Il nucleo di riferimento è la maschera disegnata sulla diffusione RM fatta entro 3 ore dalla TC (collezione): 102,8 mL. Mappe della collezione nel tessuto: Tmax > 6 s 280,0 mL, > 10 s 181,9 mL, CBF < 30% del sano 92,8 mL. ATTENZIONE: l'affine dei NIfTI è l'identità, quindi il lato non è documentato; il caso non chiede il lato. L'intervallo di 1 s tra gli istanti è quello dichiarato dalla collezione (non c'è l'ora per immagine). Sedi (profonda, anteriore, territorio della cerebrale media) e ipodensità alla TC lette da Claude sulle immagini: da confermare. Volumi degli strumenti della piattaforma (prova nel browser 11/12): deconvoluzione nucleo 90 mL, Tmax > 6 s 113 mL (rapporto 1,3); rete neurale nucleo 67 mL, delay ≥ 3 s 144 mL (rapporto 2,1). REVISIONE CRITICA (11/12, Claude, non medico): serie «TC» di ISLES = basale della perfusione (identica ai primi istanti), rinominata; densità, CBF e CBV del nucleo misurati contro il lato speculare."
+ "nota_docente": "Controllato da Claude il 16/12/2026 come radiologo esperto, su richiesta dell'utente, sulle mappe e sulla TC basale: Tmax allungato su quasi tutto l'emisfero e CBF ridotto in sede anteriore e laterale; nucleo esteso con ancora tessuto a rischio, coerente con i volumi della collezione. Caso creato da Claude l'11/12/2026 da ISLES 2018 (Train_53, case_84). Storia clinica e tempi inventati (scenario didattico). Il nucleo di riferimento è la maschera disegnata sulla diffusione RM fatta entro 3 ore dalla TC (collezione): 102,8 mL. Mappe della collezione nel tessuto: Tmax > 6 s 280,0 mL, > 10 s 181,9 mL, CBF < 30% del sano 92,8 mL. ATTENZIONE: l'affine dei NIfTI è l'identità, quindi il lato non è documentato; il caso non chiede il lato. L'intervallo di 1 s tra gli istanti è quello dichiarato dalla collezione (non c'è l'ora per immagine). Sedi (profonda, anteriore, territorio della cerebrale media) e ipodensità alla TC lette da Claude sulle immagini e confermate nella revisione del 16/12. Volumi degli strumenti della piattaforma (prova nel browser 11/12): deconvoluzione nucleo 90 mL, Tmax > 6 s 113 mL (rapporto 1,3); rete neurale nucleo 67 mL, delay ≥ 3 s 144 mL (rapporto 2,1). REVISIONE CRITICA (11/12, Claude, non medico): serie «TC» di ISLES = basale della perfusione (identica ai primi istanti), rinominata; densità, CBF e CBV del nucleo misurati contro il lato speculare."
 }

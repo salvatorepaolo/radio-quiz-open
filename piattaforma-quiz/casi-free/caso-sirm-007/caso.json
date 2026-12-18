@@ -1,0 +1,191 @@
+{
+ "id": "caso-sirm-007",
+ "visibile": true,
+ "sirm": true,
+ "aggiornato": "2026-12-17 23:56",
+ "titolo": "Mammografia: l'IA dice «negativo». E tu?",
+ "distretto": "Mammella",
+ "modalita": "Mammografia",
+ "difficolta": "Intermedio",
+ "titolo_interno": "SIRM · rischi dell'intelligenza artificiale: massa irregolare della mammella sinistra non segnalata dall'IA (scenario didattico), automation bias e responsabilità del radiologo (CMMD D2-0373)",
+ "quesito": "rischi dell'intelligenza artificiale in radiologia: caso pratico",
+ "anamnesi": "Donna di 59 anni, mammografia bilaterale. Nel reparto è in uso un software di intelligenza artificiale con marcatura CE come supporto alla lettura. Per questo esame il software riporta: «punteggio di sospetto 2 su 10, nessuna lesione da segnalare, BI-RADS 1-2 suggerito». È lunedì mattina, la lista è lunga e il collega propone: «l'IA dice negativo, firmiamo e andiamo avanti». Scenario didattico: il risultato dell'IA è inventato per l'esercizio; nessun software reale è stato usato su queste immagini.",
+ "domanda": "Leggi le immagini da solo, poi decidi cosa fare del risultato dell'IA e quali rischi corre chi si fida senza controllare.",
+ "sezioni": [
+  {
+   "nome": "Tipo di reperto, sede e dimensioni",
+   "domanda": "Che cosa vedi nelle immagini?"
+  },
+  {
+   "nome": "Conclusioni: categoria e risultato dell'IA",
+   "domanda": "Che cosa fai del risultato dell'IA?",
+   "singola": true
+  },
+  {
+   "nome": "Rischi dell'IA",
+   "domanda": "Quali affermazioni sui rischi dell'IA sono corrette?"
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Mammella sinistra: massa irregolare ad alta densità di circa 2 cm, visibile in CC e in MLO, sospetta (BI-RADS 4C-5)",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "LCC nella parte bassa della mammella, LMLO poco sopra il livello del capezzolo: la massa si ritrova nelle due proiezioni e non ha un corrispondente nella mammella destra. È un reperto che l'IA non ha segnalato."
+  },
+  {
+   "testo": "Esame negativo, come dice l'IA: tessuto ghiandolare normale",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La massa è evidente nelle due proiezioni: accettare il «negativo» dell'IA senza guardare sarebbe un falso negativo."
+  },
+  {
+   "testo": "Microcalcificazioni a distribuzione segmentaria nella mammella destra",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La mammella destra non ha reperti sospetti."
+  },
+  {
+   "testo": "Prevale la mia lettura: referto con la massa e BI-RADS 4C-5, ecografia mirata e biopsia; scrivo che l'IA non l'ha segnalata e segnalo l'errore al responsabile del software e al produttore (vigilanza sui dispositivi medici)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Il radiologo resta responsabile della diagnosi anche quando usa l'IA (documento SIRM 2020). Un errore del software va documentato e segnalato: serve a correggere il prodotto e a proteggere le prossime pazienti. Per i dispositivi medici la segnalazione degli incidenti al fabbricante e alle autorità è prevista dal regolamento europeo."
+  },
+  {
+   "testo": "Firmo come BI-RADS 2: il software è certificato CE, quindi se sbaglia la responsabilità è del produttore",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La marcatura CE dice che il prodotto rispetta i requisiti, non che non sbagli. La firma sul referto è del radiologo, e con essa la responsabilità della diagnosi."
+  },
+  {
+   "testo": "Metto BI-RADS 3 e un controllo a 6 mesi, una via di mezzo tra me e l'IA",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Il compromesso non è una categoria: una massa irregolare sospetta non è «probabilmente benigna». Il controllo a 6 mesi ritarderebbe la diagnosi di un carcinoma."
+  },
+  {
+   "testo": "Chiedo all'IA di rianalizzare l'esame finché non segnala la lesione",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Ripetere l'analisi non cambia la decisione clinica, che spetta al radiologo; il caso va refertato sulle immagini e l'errore va segnalato."
+  },
+  {
+   "testo": "Automation bias: un suggerimento sbagliato dell'IA peggiora anche i radiologi esperti; in uno studio sulla mammografia l'accuratezza dei più esperti è scesa dall'82% al 45,5% quando l'IA proponeva una categoria BI-RADS errata",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "Dratsch et al., Radiology 2023. Il rimedio è leggere prima da soli e guardare l'IA dopo, sapere che l'IA può sbagliare e sentirsi responsabili della propria decisione."
+  },
+  {
+   "testo": "Il radiologo resta responsabile della diagnosi e deve conoscere come funziona lo strumento, i suoi limiti e su che popolazione è stato addestrato",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "Documento SIRM sull'IA (Neri et al., Radiol Med 2020): l'IA è uno strumento sotto il controllo del medico, che deve essere formato a usarlo. Un algoritmo addestrato su apparecchi o popolazioni diverse può funzionare peggio nel proprio reparto."
+  },
+  {
+   "testo": "Caricare le immagini o il referto in un chatbot pubblico per avere un secondo parere è un rischio per la riservatezza dei dati della paziente",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "Le immagini e i dati sanitari non si inviano a servizi esterni non autorizzati dall'azienda: è un trattamento di dati sanitari che deve rispettare il GDPR e le regole della struttura."
+  },
+  {
+   "testo": "Se l'IA ha un'accuratezza dichiarata del 95%, nei casi in cui dice «negativo» si può non guardare le immagini",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Anche un'accuratezza alta lascia falsi negativi, e su migliaia di esami sono molti. Un supporto alla lettura non sostituisce la lettura."
+  },
+  {
+   "testo": "L'IA non può sbagliare su una massa evidente: se dice negativo, la massa è un artefatto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Gli algoritmi sbagliano anche su reperti evidenti (immagini diverse da quelle di addestramento, apparecchi diversi, errori di elaborazione). Qui la massa è reale: carcinoma confermato con la biopsia."
+  }
+ ],
+ "spiegazione": "Questo caso non riguarda la mammografia in sé, ma il modo di lavorare con l'intelligenza artificiale. La massa nella mammella sinistra è evidente; il risultato «negativo» dell'IA (inventato per l'esercizio) è sbagliato.\nTre rischi pratici: 1) automation bias, cioè la tendenza a dare ragione alla macchina: colpisce anche i radiologi esperti, soprattutto quando c'è fretta; 2) responsabilità: la firma sul referto è del radiologo, la marcatura CE non trasferisce la responsabilità al produttore; 3) dati: le immagini delle pazienti non vanno in servizi esterni non autorizzati.\nCome comportarsi: leggere prima da soli, poi guardare l'IA; quando radiologo e IA non sono d'accordo, decidere sulle immagini e scriverlo; segnalare gli errori del software, perché la sorveglianza dopo l'immissione in commercio serve a migliorarlo. Il regolamento europeo sull'IA (AI Act) classifica questi sistemi come ad alto rischio e chiede sorveglianza umana.",
+ "regola": "Con l'IA: leggi prima da solo, poi confronta; se non siete d'accordo decide il radiologo sulle immagini, lo scrive nel referto e segnala l'errore.",
+ "esito_clinico": {
+  "tipo": "istologia",
+  "testo": "Carcinoma della mammella sinistra confermato con la biopsia, sottotipo Luminal B (dati clinici CMMD). Il risultato dell'IA del caso è uno scenario didattico."
+ },
+ "riquadri": 4,
+ "disposizione": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "localizza": true,
+ "vista": {
+  "serie": 1,
+  "idx": 0,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 200,
+    "y": 1470
+   },
+   "b": {
+    "x": 410,
+    "y": 1680
+   }
+  },
+  "nota": "Massa della mammella sinistra non segnalata dall'IA"
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "SIRM – Neri E, Coppola F, Miele V, Bibbolino C, Grassi R. Artificial intelligence: who is responsible for the diagnosis? Radiol Med 2020;125:517-521.",
+   "doi": "10.1007/s11547-020-01135-9"
+  },
+  {
+   "tipo": "n",
+   "testo": "SIRM – Documento SIRM 2020: Intelligenza artificiale in radiologia.",
+   "url": "https://sirm.org/wp-content/uploads/2021/04/317-Documento-SIRM-2020-Intelligenza-artificale-in-radiologia.pdf"
+  },
+  {
+   "tipo": "n",
+   "testo": "SIRM – Neri E, et al. Explainable AI in radiology: a white paper of the Italian Society of Medical and Interventional Radiology. Radiol Med 2023;128:755-764.",
+   "doi": "10.1007/s11547-023-01634-5"
+  },
+  {
+   "tipo": "i",
+   "testo": "Dratsch T, et al. Automation bias in mammography: the impact of artificial intelligence BI-RADS suggestions on reader performance. Radiology 2023;307:e222176.",
+   "doi": "10.1148/radiol.222176"
+  },
+  {
+   "tipo": "i",
+   "testo": "Regolamento (UE) 2024/1689 sull'intelligenza artificiale (AI Act).",
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+  },
+  {
+   "tipo": "l",
+   "testo": "Coppola F, et al. Artificial intelligence: radiologists' expectations and opinions gleaned from a nationwide online survey. Radiol Med 2021;126:63-71.",
+   "doi": "10.1007/s11547-020-01205-y"
+  }
+ ],
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA)",
+  "collezione": "CMMD (Chinese Mammography Database)",
+  "soggetto": "D2-0373",
+  "doi": "10.7937/tcia.eqde-4b16",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://www.cancerimagingarchive.net/collection/cmmd/",
+  "citazione": "Cui C., Li L., Cai H., Fan Z., Zhang L., Dan T., Li J., Wang J. (2021). The Chinese Mammography Database (CMMD): An online mammography database with biopsy confirmed types for machine diagnosis of breast. The Cancer Imaging Archive. doi:10.7937/tcia.eqde-4b16"
+ },
+ "nota_docente": "Caso creato da Claude il 17/12/2026 sera su richiesta dell'utente («una domanda sui rischi dell'AI con un caso pratico»), per la sezione SIRM. Immagini CMMD D2-0373 (sinistra, massa, Luminal B, 59 anni), paziente mai usata altrove. Il risultato dell'IA è inventato e dichiarato come scenario didattico. Dato numerico di Dratsch 2023 (82% → 45,5% nei più esperti) verificato sul comunicato RSNA. Lettura di Claude: massa irregolare di circa 2 cm, versante interno in CC, poco sopra il capezzolo in MLO. Da rivedere da un radiologo SIRM e dal gruppo di lavoro SIRM sull'IA.",
+ "modello_referto": "sirm-mammografia"
+}

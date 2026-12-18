@@ -244,5 +244,6 @@
    "testo": "McCollough CH, et al. Low-dose CT for the detection and classification of metastatic liver lesions: results of the 2016 Low Dose CT Grand Challenge. Med Phys 2017;44:e339-e352.",
    "doi": "10.1002/mp.12345"
   }
- ]
+ ],
+ "prova": true
 }

@@ -28,6 +28,8 @@ import { problemiInsieme as problemiVetrino } from './vetrino-tiff.mjs';
 import { gestisciCongressi } from './congressi.mjs';   // 6/12/2026: congressi e lezioni in aula (platea dal telefono)
 import { gestisciConcorsi } from './concorsi.mjs';     // 14/12/2026: concorsi con correzione anonima (radiologia e anatomia patologica)
 import { gestisciPacchetti } from './pacchetti.mjs';   // 14/12/2026: esportazione dei casi su disco e importazione (anche nei concorsi)
+import { gestisciFormazione } from './formazione.mjs';   // 17/12/2026: dati anonimi e aggregati sulla formazione (SIRM, scuole)
+import { gestisciSirm } from './sirm.mjs';   // 17/12/2026: casi SIRM, prototipo solo per l'amministratore (calendario con data e ora, esporta e reimporta)
 import { VOCI as RIF_VOCI, REGOLE as RIF_REGOLE, DISTRETTI as RIF_DISTRETTI, PREDEFINITI as RIF_PREDEFINITI } from './riferimenti-base.mjs';   // 8/12: linee guida dei casi nuovi
 import { CASO_SPOT } from './spot.mjs';
 import { calcolaBadge, paginaBadge, fraseBadge, ID_BADGE, FAMIGLIE_BADGE } from './badge.mjs';   // 16/12: badge da condividere sui social   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
@@ -337,7 +339,7 @@ const numero = (v, max) => { const n = Number(v); return Number.isFinite(n) && n
 export function pulisciDettagli(d) {
   d = d && typeof d === 'object' ? d : {};
   return {
-    tempo: Math.round(numero(d.tempo, 86400)), tempoAttivo: Math.round(numero(d.tempoAttivo, 86400)),
+    // 17/12/2026: il tempo passato sul caso non si conta più (né si salva)
     serie: (Array.isArray(d.serie) ? d.serie : []).slice(0, 50).map((x) => ({
       descrizione: String(x?.descrizione || '').slice(0, 80), viste: Math.round(numero(x?.viste, 5000)), totale: Math.round(numero(x?.totale, 5000)) })),
     mpr: !!d.mpr, mip: !!d.mip, vr: !!d.vr, misure: Math.round(numero(d.misure, 1000)), finestra: Math.round(numero(d.finestra, 10000)),
@@ -507,6 +509,7 @@ const pulisciCaso = (id, d) => ({
   disposizione: (Array.isArray(d.disposizione) ? d.disposizione : []).filter(Number.isInteger).slice(0, 4),
   serie_nascoste: (Array.isArray(d.serie_nascoste) ? d.serie_nascoste : []).filter(Number.isInteger).slice(0, 500),
   visibile: d.visibile === true,            // in bozza finché il docente non lo pubblica
+  ...(d.sirm === true ? { sirm: true } : {}),   // 17/12: caso SIRM, solo nella sezione Casi SIRM
   // vista del reperto per la correzione guidata: serie, immagine, finestra, zoom e un segno (ellisse)
   vista: pulisciVista(d.vista),
   // 1.297 correlazione radio-patologica: immagine radiologica ↔ zona del vetrino, con una nota (mostrata dopo la risposta)
@@ -851,7 +854,8 @@ function pulisciVista(v) {
     zoom: n(v.zoom, 0.2, 20) ?? 1, panX: n(v.panX, -5000, 5000) ?? 0, panY: n(v.panY, -5000, 5000) ?? 0, segno, ...(misura ? { misura } : {}), ...(contorno.length >= 3 ? { contorno } : {}),
     nota: String(v.nota || '').slice(0, 300) };
 }
-const visibile = (c) => c.visibile !== false;
+// 17/12/2026: i casi SIRM (campo «sirm») non compaiono in nessun'altra sezione: si aprono dal calendario Casi SIRM
+const visibile = (c) => c.visibile !== false && !c.sirm;
 // controlli di completezza per la gestione dei casi (solo autori): cosa manca prima di pubblicarlo
 // 27/11: perché un caso va rivisto da un medico (vuoto = non serve): scritto da Claude e non ancora rivisto, o dubbi nella nota
 // 7/12: ambiti del revisore. L'amministratore può escludere dei distretti (per es. «Mammella» per chi non legge
@@ -953,8 +957,8 @@ const csvCampo = (v) => { const s = String(v ?? ''); return /[";\n]/.test(s) ? `
 const pubblicoAccount = (a) => ({ id: a.id, nome: a.nome, ruolo: a.ruolo, attivo: a.attivo !== false,
   creato: a.creato || '', ultimoAccesso: a.ultimoAccesso || '', email: a.email || '', autore: !!a.autore,
   categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', confermato: a.stato !== 'attesa',
-  noDocente: !!a.noDocente, docenti: Array.isArray(a.docenti) ? a.docenti : [], conPassword: !!a.pw, conCodice: !!a.hash, revisore: !!a.revisore, commissione: !!a.commissione,
-  revisoreEscludi: Array.isArray(a.revisoreEscludi) ? a.revisoreEscludi : [],
+  noDocente: !!a.noDocente, docenti: Array.isArray(a.docenti) ? a.docenti : [], conPassword: !!a.pw, conCodice: !!a.hash, revisore: !!a.revisore, commissione: !!a.commissione, sirm: !!a.sirm,
+  revisoreEscludi: Array.isArray(a.revisoreEscludi) ? a.revisoreEscludi : [], revisoreEnte: a.revisoreEnte || '',
   ...(a.invitato && !a.pw ? { invitoInAttesa: a.invitato } : {}) });
 const pulisciTesto = (t, n) => String(t ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 // Fase 2 (28/11/2026): casi caricati dalla piattaforma (scuole e aziende). Ogni caso caricato dal pannello porta
@@ -1065,36 +1069,59 @@ export function ripasso(mie, adesso = new Date()) {
   }
   return out.sort((a, b) => a.scadenza.localeCompare(b.scadenza));
 }
-// stato di un compito per una persona: casi svolti (almeno un tentativo), entro la scadenza, punteggio medio (migliore per caso)
+// stato di un compito per una persona: casi svolti (almeno un tentativo), entro la scadenza, punteggio medio (primo tentativo di ogni caso)
 export function statoCompito(k, righe) {
   const fine = /^\d{4}-\d{2}-\d{2}$/.test(k.scadenza || '') ? fineGiornoItalia(k.scadenza) : null, migliori = {};
   let inTempo = 0;
   for (const id of k.casi || []) {
     const l = righe.filter((r) => String(r.caso) === id).sort((a, b) => String(a.data).localeCompare(String(b.data)));
     if (!l.length) continue;
-    migliori[id] = Math.max(...l.map((r) => Number(r.punteggio) || 0));
+    migliori[id] = Number(l[0].punteggio) || 0;   // 18/12: conta il primo tentativo (ripetere il caso non migliora il voto)
     if (!fine || String(l[0].data) <= fine) inTempo++;
   }
   const fatti = Object.keys(migliori).length, v = Object.values(migliori);
   return { fatti, totale: (k.casi || []).length, inTempo, media: v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null,
     fatti_ids: Object.keys(migliori) };
 }
-export function progressi(righe, account) {
+// 17/12/2026 modalità di risposta: le righe vecchie senza modo sono a scelta multipla
+export const MODI_RISPOSTA = ['scelte', 'reperto', 'referto'];
+// pesi dei punti (livello, classifiche) per modalità, decisi il 17/12/2026: trovare il reperto ×0,5, scelta multipla ×1,
+// scrittura del referto ×2. Il punteggio in % del caso resta quello della modalità.
+export const PESI_MODO = { reperto: 0.5, scelte: 1, referto: 2 };
+export function modoRisposta(m) { return MODI_RISPOSTA.includes(m) ? m : 'scelte'; }
+// il caso ha un reperto da segnare (segno o zona sul vetrino del docente)?
+export function localizzabile(c) { return !!(c?.zona_vetrino?.domanda || c?.vista?.segno || (c?.localizza_modo === 'contorno' && c?.vista?.contorno) || (c?.localizza_modo === 'misura' && c?.vista?.misura)); }
+// 17/12/2026 obiettivo del giorno (casi diversi fatti oggi, ora italiana) e giorni di fila con almeno un caso
+export const OBIETTIVO_GIORNO = 3;
+const giornoDi = (data) => { const t = Date.parse(String(data || '').replace(' ', 'T') + ':00Z'); return Number.isFinite(t) ? giornoItalia(t) : ''; };
+export function giornate(mie, adesso = Date.now()) {
+  const oggi = giornoItalia(adesso), giorni = new Set(mie.map((r) => giornoDi(r.data)).filter(Boolean));
+  const casiOggi = new Set(mie.filter((r) => giornoDi(r.data) === oggi).map((r) => String(r.caso))).size;
+  let fila = 0, t = adesso;
+  if (!giorni.has(oggi)) t -= 86400000;                // la serie resta viva finché oggi non è finito
+  while (giorni.has(giornoItalia(t))) { fila++; t -= 86400000; }
+  return { oggi: casiOggi, obiettivo: OBIETTIVO_GIORNO, giorni: fila, fattoOggi: giorni.has(oggi) };
+}
+export function progressi(righe, account, adesso = Date.now()) {
   const mie = righe.filter((r) => r.account === account).sort((a, b) => String(a.data).localeCompare(String(b.data)));
-  const visti = new Set(), casi = {};
+  const visti = new Set(), provati = new Set(), casi = {}, modi = {};
   let punti = 0, serie = 0, migliore = 0, perfetti = 0, ultimi = 0;
   for (const r of mie) {
-    const c = String(r.caso);
+    const c = String(r.caso), m = modoRisposta(r.dettagli?.modo), k = c + '|' + m;
     casi[c] = Math.max(casi[c] ?? 0, Number(r.punteggio) || 0);
-    if (visti.has(c)) { ultimi = 0; continue; }             // tentativi successivi: niente punti, la serie non cambia
+    (modi[c] ||= {})[m] = Math.max(modi[c][m] ?? 0, Number(r.punteggio) || 0);
     visti.add(c);
+    // 17/12/2026: i punti si guadagnano al primo tentativo di ogni modalità (scelta multipla, segna il reperto, referto),
+    // così rifare lo stesso caso in un altro modo conviene; i tentativi successivi nella stessa modalità non danno punti
+    if (provati.has(k)) { ultimi = 0; continue; }
+    provati.add(k);
     serie = r.perfetta ? serie + 1 : 0;
     if (r.perfetta) perfetti++;
     migliore = Math.max(migliore, serie);
-    ultimi = puntiRisposta(r.punteggio, r.perfetta, serie);
+    ultimi = Math.round(puntiRisposta(r.punteggio, r.perfetta, serie) * PESI_MODO[m]);
     punti += ultimi;
   }
-  return { punti, livello: livelloDi(punti), serie, migliore, casiRisolti: visti.size, perfetti, casi, ultimi, ripasso: ripasso(mie) };
+  return { punti, livello: livelloDi(punti), serie, migliore, casiRisolti: visti.size, perfetti, casi, modi, ultimi, ripasso: ripasso(mie), giornata: giornate(mie, adesso) };
 }
 
 
@@ -1397,6 +1424,8 @@ export async function riepilogoDocenti(cfg, oggi = new Date()) {
 // un iscritto «segue» una classe se ha ancora tra i suoi docenti chi l'ha creata (le classi vecchie non hanno proprietario)
 // codice del link della classe: 8 caratteri senza 0/O e 1/I/L, che si confondono a voce
 const ALFABETO_CLASSE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CODICE_CLASSE = /^[A-HJKMNP-Z2-9]{8}$/;
+// 17/12: impronta di un indirizzo email invitato in una classe (l'indirizzo non si salva)
+const improntaEmail = (e) => createHash('sha256').update('invito-classe:' + String(e || '').trim().toLowerCase()).digest('hex').slice(0, 32);
 const nuovoCodiceClasse = () => [...randomBytes(8)].map((b) => ALFABETO_CLASSE[b % ALFABETO_CLASSE.length]).join('');
 const segue = (a, c) => !c.proprietario || (Array.isArray(a?.docenti) && a.docenti.includes(c.proprietario));
 const eDocente = (a) => a && a.attivo !== false && a.stato !== 'attesa' && (a.ruolo === 'docente' || a.ruolo === 'referente');
@@ -1404,9 +1433,12 @@ const eDocente = (a) => a && a.attivo !== false && a.stato !== 'attesa' && (a.ru
 async function profiloDi(a, M) {
   const tutti = a.id === 'admin' ? [] : await M.elencoAccount();
   const docenti = (a.docenti || []).map((d) => tutti.find((x) => x.id === d)).filter(eDocente).map((x) => ({ id: x.id, nome: x.nome }));
+  if (a.id === 'admin' && M.leggiImpostazioni) a = { ...a, passkey: ((await M.leggiImpostazioni().catch(() => null)) || {}).passkeyAdmin || [] };   // 17/12: passkey dell'amministratore
+  // 17/12/2026: docenti chiesti dall'elenco e non ancora ammessi (li ammette il docente o l'amministratore)
+  const docentiInAttesa = (a.richiesteDocenti || []).map((r) => tutti.find((x) => x.id === r.id)).filter(eDocente).map((x) => ({ id: x.id, nome: x.nome }));
   return { id: a.id, ruolo: a.ruolo === 'referente' ? 'docente' : a.ruolo, nome: a.nome, autore: a.ruolo === 'admin' || !!a.autore,
-    email: a.email || '', categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', docenti, avvisi: a.avvisi !== false,
-    settimana: a.settimana === true, richiamo: a.richiamo === true, paese: a.paese || '', ateneo: a.ateneo || '', classificaSedi: a.classificaSedi === true, revisore: a.ruolo === 'admin' || !!a.revisore, commissione: a.ruolo === 'admin' || !!a.commissione, creato: a.creato || '',
+    email: a.email || '', categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', docenti, docentiInAttesa, avvisi: a.avvisi !== false,
+    settimana: a.settimana === true, richiamo: a.richiamo === true, paese: a.paese || '', ateneo: a.ateneo || '', classificaSedi: a.classificaSedi === true, modoRisposta: MODI_RISPOSTA.includes(a.modoRisposta) ? a.modoRisposta : '', conChecklist: a.conChecklist === true, classificaSettimana: a.classificaSettimana === true, revisore: a.ruolo === 'admin' || !!a.revisore, commissione: a.ruolo === 'admin' || !!a.commissione, sirm: a.ruolo === 'admin' || !!a.sirm, creato: a.creato || '',
     revisoreEscludi: Array.isArray(a.revisoreEscludi) ? a.revisoreEscludi : [],
     noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, conMicrosoft: !!a.microsoft, passkey: (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' })), profilo: profiloDidattico(a.categoria),
     seguaci: a.ruolo === 'docente' ? tutti.filter((x) => (x.docenti || []).includes(a.id) && x.attivo !== false).length : 0 };
@@ -1462,6 +1494,10 @@ function datiProfilo(d, prima = {}) {
   if (typeof d.paese === 'string') out.paese = PAESI_SEDI.includes(d.paese) ? d.paese : '';
   if (typeof d.ateneo === 'string') out.ateneo = pulisciTesto(d.ateneo, 100);
   if (typeof d.classificaSedi === 'boolean') out.classificaSedi = d.classificaSedi;
+  // 17/12/2026: come risponde ai casi (sempre quella) e se vuole la checklist di lettura
+  if (MODI_RISPOSTA.includes(d.modoRisposta)) out.modoRisposta = d.modoRisposta;
+  if (typeof d.conChecklist === 'boolean') out.conChecklist = d.conChecklist;
+  if (typeof d.classificaSettimana === 'boolean') out.classificaSettimana = d.classificaSettimana;   // 17/12: classifica della settimana
   return out;
 }
 // ---------------- sfide tra amici (22/11/2026): chi è iscritto sceglie da 3 a 10 casi e condivide un link
@@ -1566,19 +1602,20 @@ export function punteggiSfida(s, partecipanti, righe) {
     const mie = righe.filter((r) => r.account === p.account && casi.has(String(r.caso)) && String(r.data) >= p.dal && String(r.data) <= fineP)
       .sort((a, b) => String(a.data).localeCompare(String(b.data)));
     const per = {};
-    for (const r of mie) if (!(r.caso in per)) per[r.caso] = { punteggio: Number(r.punteggio) || 0, tempo: Math.max(0, Math.min(36000, Number(r.dettagli?.tempo) || 0)) };
+    for (const r of mie) if (!(r.caso in per)) per[r.caso] = { punteggio: Number(r.punteggio) || 0 };
     const v = Object.values(per), fatti = v.length;
     return { account: p.account, nome: p.nome, classifica: !!p.classifica, dal: p.dal, fatti, finito: fatti === n,
-      media: Math.round(v.reduce((t, x) => t + x.punteggio, 0) / n), tempo: Math.round(v.reduce((t, x) => t + x.tempo, 0)),
+      media: Math.round(v.reduce((t, x) => t + x.punteggio, 0) / n),
       casi: Object.fromEntries(Object.entries(per).map(([k, x]) => [k, x.punteggio])) };
-  }).sort((a, b) => b.media - a.media || b.fatti - a.fatti || a.tempo - b.tempo || String(a.dal).localeCompare(String(b.dal)));
+  }).sort((a, b) => b.media - a.media || b.fatti - a.fatti || String(a.dal).localeCompare(String(b.dal)));
 }
 // 27/11: pagina per i social di un caso (radio-quiz.it/c/<caso>?da=<canale>): anteprima con immagine, titolo e domanda
 // solo per i casi di prova (si aprono senza iscrizione); per gli altri un'anteprima generica. Rimanda al caso con la provenienza.
-export function paginaCaso(c, id, da, indirizzo) {
-  const base = radice(indirizzo), url = `${base}/?da=${encodeURIComponent(da)}#/caso/${encodeURIComponent(id)}`;
-  const titolo = c ? c.titolo || 'Caso clinico' : 'Quiz Radiologia: casi reali di diagnostica per immagini';
-  const descr = c ? `${c.domanda ? c.domanda + ' ' : ''}Prova il caso senza iscriverti: immagini vere nel visualizzatore e correzione immediata.` : 'Casi reali e anonimi da leggere nel visualizzatore DICOM, con la correzione subito. Gratuito, a scopo formativo.';
+export function paginaCaso(c, id, da, indirizzo, reperto = false) {
+  const base = radice(indirizzo), url = `${base}/?da=${encodeURIComponent(da)}${reperto ? '&modo=reperto' : ''}#/caso/${encodeURIComponent(id)}`;
+  const titolo = reperto ? '📍 Sfida: trova il reperto in un tocco' : c ? c.titolo || 'Caso clinico' : 'Quiz Radiologia: casi reali di diagnostica per immagini';
+  const descr = reperto ? `${c?.titolo ? c.titolo + '. ' : ''}Tocca l'immagine dove vedi il reperto: la correzione è immediata. Ci riesci?`
+    : c ? `${c.domanda ? c.domanda + ' ' : ''}Prova il caso senza iscriverti: immagini vere nel visualizzatore e correzione immediata.` : 'Casi reali e anonimi da leggere nel visualizzatore DICOM, con la correzione subito. Gratuito, a scopo formativo.';
   const img = c ? `${base}/img/condividi/${id}.jpg` : `${base}/img/condivisione.jpg`, wh = c ? [480, 480] : [1200, 630];
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${escH(titolo)} · Quiz Radiologia</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="description" content="${escH(descr)}">
@@ -1775,7 +1812,8 @@ export async function gestisci(req, cfg) {
     const prova = !!(c && c.prova === true && visibile(c) && istanzaDi(cfg).modo !== 'azienda');
     let da = pulisciOrigine(req.query?.da);
     if (!da) { let h = ''; try { h = new URL(String(req.headers?.referer || '')).hostname; } catch {} da = origineDaHost(h) || 'link-caso'; }
-    return { stato: c && visibile(c) ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, corpo: paginaCaso(prova ? c : null, id, da, cfg.indirizzo) };
+    const sfidaReperto = req.query?.modo === 'reperto' && !!c && localizzabile(c);   // 17/12: «trova il reperto in un tocco»
+    return { stato: c && visibile(c) ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, corpo: paginaCaso(prova ? c : null, id, da, cfg.indirizzo, sfidaReperto) };
   }
   // 11/12: attestato condiviso (radio-quiz.it/a/<codice>): verifica a ogni apertura, anteprima per i social
   if (parti[0] === 'a' && (metodo === 'GET' || metodo === 'HEAD') && parti.length === 2) {
@@ -2064,12 +2102,20 @@ export async function gestisci(req, cfg) {
     if (cfg.ldap) return json(404, { errore: 'accesso con passkey non attivo' });
     const { rpId, origine } = dominioPk(cfg.indirizzo);
     const opzP = opzCookie.replace(/^Path=\/;/, 'Path=/api/passkey;'), via = `qp=; Max-Age=0; ${opzP}`;
+    // 17/12/2026: anche l'amministratore della piattaforma (quello del codice) può entrare con una passkey: le sue
+    // passkey stanno nelle impostazioni (passkeyAdmin), non in un account. Il codice resta come accesso di emergenza.
     const io = async () => {
       const g = leggiGettone(cfg.segreto, cookie(req.headers));
-      if (!g || g.id === 'admin') return null;
+      if (!g) return null;
+      if (g.id === 'admin') return g.ruolo === 'admin' && M.leggiImpostazioni ? { id: 'admin', nome: 'Amministratore', ruolo: 'admin', _admin: true, passkey: ((await M.leggiImpostazioni().catch(() => null)) || {}).passkeyAdmin || [] } : null;
       const a = await M.leggiAccount(g.id);
       return a && a.attivo !== false && a.stato !== 'attesa' && a.ruolo === g.ruolo ? a : null;
     };
+    const salvaPk = async (a, lista) => {
+      if (a._admin) { await M.scriviImpostazioni({ ...((await M.leggiImpostazioni().catch(() => null)) || {}), passkeyAdmin: lista }); return { ...a, passkey: lista }; }
+      const nuovo = { ...a, passkey: lista }; await M.scriviAccount(nuovo); return nuovo;
+    };
+    const pkAdmin = async () => (M.leggiImpostazioni ? ((await M.leggiImpostazioni().catch(() => null)) || {}).passkeyAdmin || [] : []);
     const elenco = (a) => (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' }));
     if (parti[2] === 'opzioni') {
       const c = nuovaSfida();
@@ -2077,7 +2123,7 @@ export async function gestisci(req, cfg) {
         const a = await io(); if (!a) return json(401, { errore: 'Entra prima nel tuo account.' });
         const v = firmatoEsterno(cfg.segreto, 'qp', { c, u: a.id, t: 'create', scad: Date.now() + 300000 });
         return json(200, { challenge: c, rp: { id: rpId, name: IST.nome || 'Quiz Radiologia' },
-          user: { id: Buffer.from(a.id).toString('base64url'), name: a.email || a.id, displayName: a.nome || a.email || 'Utente' },
+          user: { id: Buffer.from(a.id).toString('base64url'), name: a._admin ? `amministratore@${rpId}` : a.email || a.id, displayName: a._admin ? `Amministratore ${IST.nome || 'Quiz Radiologia'}` : a.nome || a.email || 'Utente' },
           escludi: (a.passkey || []).map((p) => p.id) }, { 'set-cookie': `qp=${v}; Max-Age=300; ${opzP}` });
       }
       const v = firmatoEsterno(cfg.segreto, 'qp', { c, t: 'get', scad: Date.now() + 300000 });
@@ -2090,30 +2136,32 @@ export async function gestisci(req, cfg) {
       if ((a.passkey || []).length >= 10) return json(400, { errore: 'Hai già 10 passkey: eliminane una prima di crearne un\'altra.' });
       const r = verificaCreazione(dati, { sfida: st.c, rpId, origine });
       if (!r.ok) { console.error('passkey: creazione rifiutata', r.motivo); return json(400, { errore: `Passkey non accettata (${r.motivo}).` }, { 'set-cookie': via }); }
-      if ((await M.elencoAccount()).some((x) => (x.passkey || []).some((p) => p.id === r.id))) return json(409, { errore: 'Questa passkey è già registrata.' }, { 'set-cookie': via });
-      const nuovo = { ...a, passkey: [...(a.passkey || []), { id: r.id, spki: r.spki, alg: r.alg, n: r.contatore, nome: pulisciTesto(dati.nome, 60) || 'Passkey', creata: ora16(), usata: '' }] };
-      await M.scriviAccount(nuovo);
+      if ((await M.elencoAccount()).some((x) => (x.passkey || []).some((p) => p.id === r.id)) || (await pkAdmin()).some((p) => p.id === r.id)) return json(409, { errore: 'Questa passkey è già registrata.' }, { 'set-cookie': via });
+      const nuovo = await salvaPk(a, [...(a.passkey || []), { id: r.id, spki: r.spki, alg: r.alg, n: r.contatore, nome: pulisciTesto(dati.nome, 60) || 'Passkey', creata: ora16(), usata: '' }]);
       await conta('_passkeyNuova');
       return json(200, { ok: true, passkey: elenco(nuovo) }, { 'set-cookie': via });
     }
     if (parti[2] === 'accedi') {
       if (!st || st.t !== 'get') return json(400, { errore: 'Richiesta scaduta: premi di nuovo «Entra con una passkey».' });
       const cid = String(dati.id || '').slice(0, 800), tutti = await M.elencoAccount();
-      const a = cid ? tutti.find((x) => (x.passkey || []).some((p) => p.id === cid)) : null, pk = a?.passkey.find((p) => p.id === cid);
-      if (!pk) { await ritardo(400); return json(401, { errore: 'Passkey non riconosciuta (forse è stata eliminata dal profilo): entra con email e password.' }, { 'set-cookie': via }); }
+      const adm = cid ? await pkAdmin() : [];
+      const a = !cid ? null : tutti.find((x) => (x.passkey || []).some((p) => p.id === cid)) || (adm.some((p) => p.id === cid) ? { id: 'admin', nome: 'Amministratore', ruolo: 'admin', _admin: true, passkey: adm } : null);
+      const pk = a?.passkey.find((p) => p.id === cid);
+      if (!pk) { await ritardo(400); return json(401, { errore: 'Questa passkey non è registrata sul sito (forse è stata eliminata, o creata prima del 18/12/2026, quando le passkey degli account non restavano salvate): entra con email e password, creane una nuova dal profilo e cancella quella vecchia dal telefono o dal computer.' }, { 'set-cookie': via }); }
       if (dati.userHandle && Buffer.from(String(dati.userHandle), 'base64url').toString('utf8') !== a.id) { await ritardo(400); return json(401, { errore: 'Passkey non valida.' }, { 'set-cookie': via }); }
       const r = verificaAccesso(dati, pk, { sfida: st.c, rpId, origine });
       if (!r.ok) { console.error('passkey: accesso rifiutato', r.motivo); await ritardo(400); return json(401, { errore: 'Passkey non valida: riprova o entra con email e password.' }, { 'set-cookie': via }); }
       if (a.attivo === false) return json(403, { errore: 'Account disattivato: scrivi all\'amministratore della piattaforma.' }, { 'set-cookie': via });
       if (a.stato === 'attesa') return json(403, { errore: 'Conferma prima il tuo indirizzo email.' }, { 'set-cookie': via });
-      const ris = await entra({ ...a, passkey: a.passkey.map((p) => (p.id === cid ? { ...p, n: r.contatore, usata: ora16() } : p)) });
+      const aggiornate = a.passkey.map((p) => (p.id === cid ? { ...p, n: r.contatore, usata: ora16() } : p));
+      if (a._admin) await salvaPk(a, aggiornate);
+      const ris = await entra(a._admin ? { id: 'admin', nome: 'Amministratore', ruolo: 'admin' } : { ...a, passkey: aggiornate });
       if (ris.stato === 200) { await conta('_passkey'); ris.headers['set-cookie'] = [ris.headers['set-cookie'], via].flat(); }
       return ris;
     }
     if (parti[2] === 'elimina') {
       const a = await io(); if (!a) return json(401, { errore: 'Entra prima nel tuo account.' });
-      const nuovo = { ...a, passkey: (a.passkey || []).filter((p) => p.id !== String(dati.id || '')) };
-      await M.scriviAccount(nuovo);
+      const nuovo = await salvaPk(a, (a.passkey || []).filter((p) => p.id !== String(dati.id || '')));
       return json(200, { ok: true, passkey: elenco(nuovo) });
     }
     return json(404, { errore: 'non trovato' });
@@ -2320,6 +2368,29 @@ export async function gestisci(req, cfg) {
   };
   const classeMia = (c) => admin || c.proprietario === io.id;
 
+  // 17/12/2026 classifica della settimana: compagni di classe (stesso docente) e amici delle mie sfide che hanno scelto di
+  // comparire; punti guadagnati da lunedì (ora italiana), con i pesi delle modalità; nome e iniziale del cognome
+  if (parti[1] === 'io' && parti[2] === 'settimana' && metodo === 'GET') {
+    const tutti = await M.elencoAccount(), mieiDoc = new Set([...(io.docenti || []), ...(eDocente(io) ? [io.id] : [])]);
+    const vicini = new Set(tutti.filter((a) => a.id !== io.id && ((a.docenti || []).some((d) => mieiDoc.has(d)) || mieiDoc.has(a.id) && (io.docenti || []).includes(a.id))).map((a) => a.id));
+    if (M.elencoSfide && M.partecipantiSfida) {
+      const mie = new Set(Array.isArray(io.sfide) ? io.sfide : []);
+      for (const s of (await M.elencoSfide()).filter((x) => !x.esame && !x.doppia && (x.creatore === io.id || mie.has(x.codice))).slice(0, 50)) {
+        if (s.creatore !== io.id) vicini.add(s.creatore);
+        for (const p of await M.partecipantiSfida(s.codice)) if (p.account !== io.id) vicini.add(p.account);
+      }
+    }
+    const oggi = giornoItalia(), dow = (new Date(oggi + 'T12:00:00Z').getUTCDay() + 6) % 7, lunedi = giornoItalia(Date.parse(oggi + 'T12:00:00Z') - dow * 86400000);
+    const righe = await M.risultati(), per = new Map(tutti.map((a) => [a.id, a]));
+    const breve = (n) => { const p = String(n || '').trim().split(/\s+/); return p.length > 1 ? `${p[0]} ${p[p.length - 1][0]}.` : p[0] || 'senza nome'; };
+    const punti = (id) => { const mie = righe.filter((r) => r.account === id), prima = mie.filter((r) => giornoDi(r.data) < lunedi);
+      return { punti: progressi(mie, id).punti - progressi(prima, id).punti, casi: new Set(mie.filter((r) => giornoDi(r.data) >= lunedi).map((r) => String(r.caso))).size }; };
+    const dentro = [...vicini].map((id) => per.get(id)).filter((a) => a && a.attivo !== false && a.classificaSettimana === true);
+    if (io.classificaSettimana === true) dentro.push(io);
+    const l = dentro.map((a) => ({ nome: breve(a.nome), ...punti(a.id), ...(a.id === io.id ? { io: true } : {}) })).filter((x) => x.casi > 0 || x.io)
+      .sort((a, b) => b.punti - a.punti || b.casi - a.casi).slice(0, 20);
+    return json(200, { attivo: io.classificaSettimana === true, dal: lunedi, compagni: vicini.size, classifica: l });
+  }
   if (parti[1] === 'io' && parti[2] === 'progressi') {
     const righe = await M.risultati();
     const { ultimi, ...p } = progressi(righe, io.id);
@@ -2404,11 +2475,17 @@ export async function gestisci(req, cfg) {
       if (email && (await perEmail(email))?.id && (await perEmail(email)).id !== io.id) return json(400, { errore: 'indirizzo già usato da un altro account' });
       nuovo.email = email;
     }
+    // 17/12/2026: l'iscritto toglie un docente subito, ma un docente nuovo scelto dall'elenco diventa una richiesta:
+    // lo ammette (o no) il docente stesso o l'amministratore. Al più 10 docenti tra scelti e richiesti.
     let nuoviDocenti = [];
     if (Array.isArray(dati.docenti)) {
       const tutti = new Map((await M.elencoAccount()).map((a) => [a.id, a]));
-      nuovo.docenti = [...new Set(dati.docenti)].filter((d) => d !== io.id && eDocente(tutti.get(d))).slice(0, 10);
-      nuoviDocenti = nuovo.docenti.filter((d) => !(io.docenti || []).includes(d)).map((d) => tutti.get(d));
+      const voluti = [...new Set(dati.docenti)].filter((d) => typeof d === 'string' && d !== io.id && eDocente(tutti.get(d)));
+      nuovo.docenti = (io.docenti || []).filter((d) => voluti.includes(d));
+      const prima = (io.richiesteDocenti || []).filter((r) => voluti.includes(r.id) && !nuovo.docenti.includes(r.id));
+      const aggiunte = voluti.filter((d) => !nuovo.docenti.includes(d) && !prima.some((r) => r.id === d));
+      nuovo.richiesteDocenti = [...prima, ...aggiunte.map((d) => ({ id: d, data: ora16() }))].slice(0, Math.max(0, 10 - nuovo.docenti.length));
+      nuoviDocenti = nuovo.richiesteDocenti.filter((r) => aggiunte.includes(r.id)).map((r) => tutti.get(r.id));
     }
     let gettone = {};
     if (typeof dati.docente === 'boolean' && io.ruolo !== 'referente' && (dati.docente ? 'docente' : 'specializzando') !== io.ruolo) {
@@ -2424,10 +2501,10 @@ export async function gestisci(req, cfg) {
     for (const d of nuoviDocenti) {
       if (!cfg.inviaEmail || !d?.email || d.avvisi === false) continue;
       const chi = [CATEGORIE[nuovo.categoria], nuovo.anno ? `${nuovo.anno}° anno` : '', nuovo.sede].filter(Boolean).join(', ');
-      await cfg.inviaEmail(d.email, `${nuovo.nome} ti ha scelto come docente`, corpoEmail([`Ciao ${d.nome},`,
-        `${nuovo.nome}${chi ? ` (${chi})` : ''} ti ha scelto come docente di riferimento su Quiz Radiologia.`,
-        'Da ora vedi i suoi risultati e puoi assegnargli dei casi: lo trovi in Gestione → I miei studenti e in Classi e compiti.'],
-      radice(cfg.indirizzo) + '/#/analisi/persone', { pulsante: 'Apri i tuoi studenti', piede: PIEDE_DOCENTE })).catch((e) => console.error('email', e?.message || e));
+      await cfg.inviaEmail(d.email, `${nuovo.nome} chiede di seguirti come docente`, corpoEmail([`Ciao ${d.nome},`,
+        `${nuovo.nome}${chi ? ` (${chi})` : ''} chiede di averti come docente di riferimento su Quiz Radiologia.`,
+        'Se lo ammetti, vedi i suoi risultati e puoi assegnargli dei casi. Decidi in Classi e compiti, nella sezione «Chiedono di seguirti».'],
+      radice(cfg.indirizzo) + '/#/classi', { pulsante: 'Apri le richieste', piede: PIEDE_DOCENTE })).catch((e) => console.error('email', e?.message || e));
     }
     return json(200, await profiloDi(nuovo, M), gettone);
   }
@@ -2466,7 +2543,7 @@ export async function gestisci(req, cfg) {
   // impostazioni generali del servizio (per ora: segmentazione con IA attiva o no), decise dall'amministratore
   if (parti[1] === 'impostazioni') {
     const imp = (M.leggiImpostazioni ? await M.leggiImpostazioni().catch(() => null) : null) || {};
-    const pubbliche = (x) => ({ ia: x.ia !== false, refertoLocale: x.refertoLocale === true });
+    const pubbliche = (x) => ({ ia: x.ia !== false, refertoLocale: x.refertoLocale === true, coronarieNC: x.coronarieNC === true });   // 17/12: albero coronarico (dati NC), versione per le aziende
     // 29/11: soglie del freno sulle iscrizioni, solo per l'amministratore (un robot non deve conoscerle)
     const freno = (x) => { const f = { ...LIMITI, ...(x.freno || {}) }; return { pow: f.pow, blocco: f.blocco, giorno: f.giorno }; };
     if (metodo === 'GET') return json(200, { ...pubbliche(imp), ...(admin ? { freno: freno(imp) } : {}) });
@@ -2476,6 +2553,7 @@ export async function gestisci(req, cfg) {
       const nuovo = { ...imp, aggiornato: ora16() };
       if (typeof dati?.ia === 'boolean') nuovo.ia = dati.ia;
       if (typeof dati?.refertoLocale === 'boolean') nuovo.refertoLocale = dati.refertoLocale;
+      if (typeof dati?.coronarieNC === 'boolean') nuovo.coronarieNC = dati.coronarieNC;
       if (dati?.freno && typeof dati.freno === 'object') {
         const n = (v) => (typeof v === 'number' && Number.isInteger(v) ? v : NaN), f = { pow: n(dati.freno.pow), blocco: n(dati.freno.blocco), giorno: n(dati.freno.giorno) };
         if (!(f.pow >= 1 && f.pow <= 10000 && f.blocco > f.pow && f.blocco <= 100000 && f.giorno >= 1 && f.giorno <= 100000)) return json(400, { errore: 'Soglie non valide: numeri interi, con il blocco più alto della verifica anti-robot.' });
@@ -2934,6 +3012,8 @@ export async function gestisci(req, cfg) {
       if (typeof dati.revisore === 'boolean') nuovo.revisore = dati.revisore;
       // 14/12: membro di commissione dei concorsi (crea concorsi, entra nelle commissioni; on premise esporta i casi)
       if (typeof dati.commissione === 'boolean') nuovo.commissione = dati.commissione;
+      if (typeof dati.sirm === 'boolean') nuovo.sirm = dati.sirm;   // 17/12: profilo SIRM (gestisce «Casi SIRM» come l'amministratore)
+      if (typeof dati.revisoreEnte === 'string') { const e = pulisciTesto(dati.revisoreEnte, 40); if (e) nuovo.revisoreEnte = e; else delete nuovo.revisoreEnte; }   // 17/12: es. SIRM
       if (Array.isArray(dati.revisoreEscludi)) nuovo.revisoreEscludi = [...new Set(dati.revisoreEscludi.filter((x) => typeof x === 'string').map((x) => pulisciTesto(x, 40)).filter(Boolean))].slice(0, 30);
       // docenti di riferimento assegnati dall'amministratore: l'iscritto riceve un avviso e può toglierli dal suo profilo
       let aggiunti = [];
@@ -2941,6 +3021,7 @@ export async function gestisci(req, cfg) {
         const tutti = new Map((await M.elencoAccount()).map((x) => [x.id, x]));
         nuovo.docenti = [...new Set(dati.docenti)].filter((d) => typeof d === 'string' && d !== id && eDocente(tutti.get(d))).slice(0, 10);
         aggiunti = nuovo.docenti.filter((d) => !(acc.docenti || []).includes(d)).map((d) => tutti.get(d));
+        nuovo.richiesteDocenti = (acc.richiesteDocenti || []).filter((r) => !nuovo.docenti.includes(r.id));   // 17/12: assegnato dall'amministratore = richiesta accolta
       }
       await M.scriviAccount(nuovo);
       // nuova funzione (docente, autore dei casi): l'interessato riceve un'email con cosa può fare da ora
@@ -2982,6 +3063,39 @@ export async function gestisci(req, cfg) {
     return json(404, { errore: 'percorso non valido' });
   }
 
+  // ---------------- 17/12/2026: richieste di seguire un docente (scelto dall'elenco nel profilo)
+  // GET /api/richieste-docenti: il docente vede chi chiede di seguirlo, l'amministratore tutte le richieste.
+  // POST /api/richieste-docenti { account, docente, azione: 'ammetti' | 'rifiuta' }
+  if (parti[1] === 'richieste-docenti') {
+    if (!docente) return json(403, { errore: 'solo docenti' });
+    const tutti = await M.elencoAccount(), per = new Map(tutti.map((a) => [a.id, a]));
+    if (metodo === 'GET') {
+      const l = [];
+      for (const a of tutti) for (const r of a.richiesteDocenti || []) {
+        if (a.attivo === false || !eDocente(per.get(r.id)) || (!admin && r.id !== io.id)) continue;
+        l.push({ account: a.id, nome: a.nome, categoria: a.categoria || '', anno: a.anno || '', sede: a.sede || '', docente: r.id, nomeDocente: per.get(r.id).nome, data: r.data || '' });
+      }
+      return json(200, l.sort((x, y) => String(y.data).localeCompare(String(x.data))));
+    }
+    if (metodo !== 'POST') return json(404, { errore: 'percorso non valido' });
+    const a = per.get(String(dati.account || '')), did = String(dati.docente || '');
+    if (!a || !(a.richiesteDocenti || []).some((r) => r.id === did)) return json(404, { errore: 'Richiesta non trovata: forse è già stata gestita o ritirata.' });
+    if (!admin && did !== io.id) return json(403, { errore: 'Puoi decidere solo sulle richieste che riguardano te.' });
+    const resto = (a.richiesteDocenti || []).filter((r) => r.id !== did);
+    if (dati.azione === 'ammetti') {
+      const docenti = [...new Set([...(a.docenti || []), did])].slice(0, 10);
+      await M.scriviAccount({ ...a, docenti, richiesteDocenti: resto });
+      const d = per.get(did);
+      if (cfg.inviaEmail && a.email && a.avvisi !== false) {
+        cfg.inviaEmail(a.email, `${d.nome} è il tuo docente su Quiz Radiologia`, corpoEmail([`Ciao ${a.nome},`,
+          `${admin && did !== io.id ? 'L\'amministratore ha accolto' : `${d.nome} ha accolto`} la tua richiesta: ${d.nome} è ora tra i tuoi docenti di riferimento, vede i tuoi risultati e può assegnarti dei casi.`,
+          'Puoi toglierlo in qualsiasi momento dal tuo profilo.'], radice(cfg.indirizzo) + '/#/profilo', { pulsante: 'Apri il profilo' })).catch((e) => console.error('email', e?.message || e));
+      }
+      return json(200, { ok: true });
+    }
+    if (dati.azione === 'rifiuta') { await M.scriviAccount({ ...a, richiesteDocenti: resto }); return json(200, { ok: true }); }
+    return json(400, { errore: 'azione non valida' });
+  }
   // ---------------- classi e compiti con scadenza
   // Classe: { id, nome, proprietario, membri: [id account], compiti: [{ id, titolo, casi: [id caso], scadenza: 'AAAA-MM-GG' }] }
   // Il docente compone le classi solo con chi lo ha scelto come riferimento; se l'iscritto toglie il docente, la classe sparisce per lui.
@@ -2997,7 +3111,8 @@ export async function gestisci(req, cfg) {
       // stato di ogni membro per ogni compito: casi svolti (prima della scadenza / dopo) e punteggio medio
       const righe = await risultatiAmbito(), acc = Object.fromEntries((await M.elencoAccount()).map((a) => [a.id, a]));
       const membriValidi = (c) => (c.membri || []).filter((m) => admin || segue(acc[m], c));
-      const gestite = tutte.filter(classeMia).map((c) => ({ ...c, gestita: true, membri: membriValidi(c).map((m) => ({ id: m, nome: acc[m]?.nome || '(account eliminato)' })),
+      const gestite = tutte.filter(classeMia).map(({ invitati, tolti, ...c }) => ({ ...c, gestita: true, invitati: (invitati || []).length, membri: membriValidi(c).map((m) => ({ id: m, nome: acc[m]?.nome || '(account eliminato)' })),
+        richieste: (c.richieste || []).filter((r) => acc[r.id] && acc[r.id].attivo !== false).map((r) => ({ id: r.id, data: r.data, nome: acc[r.id].nome, categoria: acc[r.id].categoria || '' })),
         compiti: (c.compiti || []).map((k) => ({ ...k, stato: membriValidi(c).map((m) => statoCompito(k, righe.filter((r) => r.account === m))) })) }));
       // un docente può essere anche iscritto alle classi di un altro docente
       return json(200, [...gestite, ...daStudente.filter((c) => !gestite.some((x) => x.id === c.id))]);
@@ -3012,20 +3127,39 @@ export async function gestisci(req, cfg) {
       const doc = c?.proprietario ? (await M.elencoAccount()).find((a) => a.id === c.proprietario) : null;
       if (!c || (c.proprietario && !eDocente(doc))) { await ritardo(400); return json(404, { errore: 'Link della classe non valido o disattivato: chiedi al docente il link aggiornato.' }); }
       const dentro = (c.membri || []).includes(io.id) && segue(io, c);
-      const info = { id: c.id, nome: c.nome, docente: doc?.nome || '', compiti: (c.compiti || []).length, dentro, tua: admin || c.proprietario === io.id };
+      // 17/12/2026: con «il docente ammette chi entra» chi apre il link manda una richiesta; chi è stato invitato per email
+      // (impronta dell'indirizzo in c.invitati) entra subito; chi è stato tolto dalla classe può solo chiedere di rientrare
+      const invitato = !!io.email && (c.invitati || []).includes(improntaEmail(io.email));
+      const daAmmettere = (!!c.approvazione && !invitato) || ((c.tolti || []).includes(io.id) && !invitato);
+      const inAttesa = !dentro && (c.richieste || []).some((r) => r.id === io.id);
+      const info = { id: c.id, nome: c.nome, docente: doc?.nome || '', compiti: (c.compiti || []).length, dentro, inAttesa, approvazione: daAmmettere, tua: admin || c.proprietario === io.id };
       if (metodo === 'GET') return json(200, info);
       if (metodo !== 'POST') return json(404, { errore: 'percorso non valido' });
       if (info.tua) return json(400, { errore: admin ? 'L\'amministratore gestisce le classi da Classi e compiti.' : 'È una tua classe: gli studenti entrano con questo link.' });
       if (dentro) return json(200, info);
       const giaMembro = (c.membri || []).includes(io.id);
       if (!giaMembro && (c.membri || []).length >= 300) return json(400, { errore: 'La classe è al completo (300 studenti): scrivi al docente.' });
+      if (daAmmettere && !giaMembro) {
+        if (inAttesa) return json(200, info);
+        const ora = (await M.elencoClassi()).find((x) => x.id === c.id) || c;
+        if ((ora.richieste || []).length >= 300) return json(400, { errore: 'Troppe richieste in attesa per questa classe: scrivi al docente.' });
+        await M.scriviClasse({ ...ora, richieste: [...(ora.richieste || []).filter((r) => r.id !== io.id), { id: io.id, data: ora16() }], aggiornato: ora16() });
+        if (cfg.inviaEmail && doc?.email && doc.avvisi !== false) {
+          cfg.inviaEmail(doc.email, `${io.nome} chiede di entrare nella classe «${c.nome}»`, corpoEmail([`Ciao ${doc.nome},`,
+            `${io.nome} ha aperto il link della classe «${c.nome}» e chiede di entrare.`,
+            'Nella pagina delle classi puoi ammetterlo o rifiutare la richiesta.'],
+          radice(cfg.indirizzo) + '/#/classi', { pulsante: 'Apri le classi', piede: PIEDE_DOCENTE })).catch((e) => console.error('email', e?.message || e));
+        }
+        return json(200, { ...info, inAttesa: true });
+      }
       if (c.proprietario && !(io.docenti || []).includes(c.proprietario)) {
         if ((io.docenti || []).length >= 10) return json(400, { errore: 'Hai già 10 docenti di riferimento: togline uno dal profilo e riprova.' });
         await M.scriviAccount({ ...io, docenti: [...(io.docenti || []), c.proprietario] });
       }
       if (!giaMembro) {
         const ora = (await M.elencoClassi()).find((x) => x.id === c.id) || c;      // riletta: altri possono essere entrati nel frattempo
-        await M.scriviClasse({ ...ora, membri: [...new Set([...(ora.membri || []), io.id])], aggiornato: ora16() });
+        await M.scriviClasse({ ...ora, membri: [...new Set([...(ora.membri || []), io.id])], richieste: (ora.richieste || []).filter((r) => r.id !== io.id),
+          tolti: (ora.tolti || []).filter((x) => x !== io.id), aggiornato: ora16() });
       }
       if (cfg.inviaEmail && doc?.email && doc.avvisi !== false) {
         cfg.inviaEmail(doc.email, `${io.nome} è entrato nella classe «${c.nome}»`, corpoEmail([`Ciao ${doc.nome},`,
@@ -3039,6 +3173,67 @@ export async function gestisci(req, cfg) {
     const prima = cid ? (await M.elencoClassi()).find((c) => c.id === cid) : null;
     if (prima && !classeMia(prima)) return json(404, { errore: 'classe non trovata' });
     if (metodo === 'POST' && cid && parti[3] === 'elimina') { await M.eliminaClasse(cid); return json(200, { ok: true }); }
+    // 17/12/2026: il docente decide chi sta nella classe. «approvazione»: chi apre il link chiede e il docente ammette;
+    // «ammetti» / «rifiuta» una richiesta; «togli» uno studente (può rientrare solo se il docente lo ammette di nuovo)
+    if (metodo === 'POST' && prima && parti[3] === 'approvazione') {
+      await M.scriviClasse({ ...prima, approvazione: !!dati.attiva, aggiornato: ora16() }); return json(200, { approvazione: !!dati.attiva });
+    }
+    if (metodo === 'POST' && prima && ['ammetti', 'rifiuta', 'togli'].includes(parti[3])) {
+      const chi = String(dati.account || ''); if (!ID_OK.test(chi)) return json(400, { errore: 'studente non valido' });
+      const ora = (await M.elencoClassi()).find((x) => x.id === prima.id) || prima;
+      const senza = (l) => (l || []).filter((r) => (r.id || r) !== chi);
+      if (parti[3] === 'rifiuta') { await M.scriviClasse({ ...ora, richieste: senza(ora.richieste), aggiornato: ora16() }); return json(200, { ok: true }); }
+      if (parti[3] === 'togli') {
+        await M.scriviClasse({ ...ora, membri: senza(ora.membri), richieste: senza(ora.richieste), tolti: [...new Set([...(ora.tolti || []), chi])].slice(-500), aggiornato: ora16() });
+        return json(200, { ok: true });
+      }
+      const a = (await M.elencoAccount()).find((x) => x.id === chi);
+      if (!a || a.attivo === false) return json(404, { errore: 'account non trovato' });
+      if (!(ora.richieste || []).some((r) => r.id === chi)) return json(400, { errore: 'Nessuna richiesta di questo studente: forse è già stata gestita.' });
+      if ((ora.membri || []).length >= 300) return json(400, { errore: 'La classe è al completo (300 studenti).' });
+      if (ora.proprietario && !(a.docenti || []).includes(ora.proprietario)) {
+        if ((a.docenti || []).length >= 10) return json(400, { errore: `${a.nome} ha già 10 docenti di riferimento: deve toglierne uno dal suo profilo prima di entrare.` });
+        await M.scriviAccount({ ...a, docenti: [...(a.docenti || []), ora.proprietario] });
+      }
+      await M.scriviClasse({ ...ora, membri: [...new Set([...(ora.membri || []), chi])], richieste: senza(ora.richieste), tolti: (ora.tolti || []).filter((x) => x !== chi), aggiornato: ora16() });
+      if (cfg.inviaEmail && a.email && a.avvisi !== false) {
+        cfg.inviaEmail(a.email, `Sei nella classe «${ora.nome}»`, corpoEmail([`Ciao ${a.nome},`,
+          `${io.nome} ti ha ammesso nella classe «${ora.nome}»: vedi i compiti della classe e il docente vede i tuoi risultati.`,
+          'Se non sei d\'accordo puoi togliere il docente in qualsiasi momento dal tuo profilo.'], radice(cfg.indirizzo) + '/#/', { pulsante: 'Apri Quiz Radiologia' }))
+          .catch((e) => console.error('email', e?.message || e));
+      }
+      return json(200, { ok: true });
+    }
+    // 17/12/2026: inviti per email. Il docente scrive uno o più indirizzi: ognuno riceve il link della classe (creato se
+    // manca). Gli indirizzi non si salvano: resta solo l'impronta (SHA-256), per far entrare subito
+    // l'invitato anche quando la classe chiede l'approvazione. Al più 30 indirizzi per volta e 100 al giorno per docente;
+    // lo stesso indirizzo riceve al più un invito al giorno per classe.
+    if (metodo === 'POST' && prima && parti[3] === 'invita') {
+      if (!cfg.inviaEmail) return json(503, { errore: 'In questa installazione l\'invio delle email non è attivo: condividi il link della classe.' });
+      const indirizzi = [...new Set(String(dati.email || '').split(/[\s,;]+/).map(pulisciEmail).filter(Boolean))];
+      if (!indirizzi.length) return json(400, { errore: 'Scrivi almeno un indirizzo email valido.' });
+      if (indirizzi.length > 30) return json(400, { errore: 'Al più 30 indirizzi per volta.' });
+      const oggi = ora16().slice(0, 10), fatti = io.invitiGiorno?.d === oggi ? io.invitiGiorno.n || 0 : 0;
+      if (fatti + indirizzi.length > 100) return json(429, { errore: `Oggi puoi mandare ancora ${Math.max(0, 100 - fatti)} inviti (al più 100 al giorno).` });
+      let ora = (await M.elencoClassi()).find((x) => x.id === prima.id) || prima;
+      if (!ora.codice) ora = { ...ora, codice: nuovoCodiceClasse(), codiceSpento: false };
+      const link = `${radice(cfg.indirizzo)}/#/classe/${ora.codice}`, sito = istanzaDi(cfg).nome || 'Quiz Radiologia';
+      let inviati = 0; const giaOggi = [];
+      for (const e of indirizzi) {
+        const imp = improntaEmail(e);
+        if (M.usaUnaVolta && !(await M.usaUnaVolta(`invito#${ora.id}#${imp}#${oggi}`))) { giaOggi.push(e); continue; }
+        try {
+          await cfg.inviaEmail(e, `${io.nome} ti invita nella classe «${ora.nome}» su ${sito}`, corpoEmail([
+            `${io.nome} ti invita nella classe «${ora.nome}» su ${sito}, la piattaforma gratuita di casi radiologici anonimi per la formazione.`,
+            'Apri il link: se non hai ancora un account puoi iscriverti gratis, poi entri nella classe. Il docente vedrà i tuoi risultati nei casi della classe.'],
+          link, { pulsante: 'Entra nella classe', piede: `Ricevi questo messaggio perché ${io.nome} ha scritto il tuo indirizzo per invitarti. Se non lo conosci, ignoralo: senza il tuo consenso non succede nulla e l'indirizzo non viene conservato.` }));
+          inviati++; ora = { ...ora, invitati: [...new Set([...(ora.invitati || []), imp])].slice(-1000) };
+        } catch (err) { console.error('email', err?.message || err); }
+      }
+      await M.scriviClasse({ ...ora, aggiornato: ora16() });
+      if (inviati) await M.scriviAccount({ ...io, invitiGiorno: { d: oggi, n: fatti + inviati } });
+      return json(200, { inviati, giaOggi: giaOggi.length, codice: ora.codice });
+    }
     if (metodo === 'POST' && prima && parti[3] === 'codice') {         // link della classe: nuovo (il vecchio smette di funzionare) o disattivato
       const spento = dati.azione === 'spegni';
       const classe = { ...prima, codice: spento ? '' : nuovoCodiceClasse(), codiceSpento: spento, aggiornato: ora16() };
@@ -3050,6 +3245,8 @@ export async function gestisci(req, cfg) {
       const data = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d : '');
       const classe = { id, nome: pulisciTesto(dati.nome, 80) || 'Classe', proprietario: prima ? prima.proprietario || '' : (admin ? '' : io.id),
         codice: prima ? (prima.codice || (prima.codiceSpento ? '' : nuovoCodiceClasse())) : nuovoCodiceClasse(), codiceSpento: !!prima?.codiceSpento,
+        approvazione: dati.approvazione === undefined ? !!prima?.approvazione : !!dati.approvazione,   // 17/12: il docente ammette chi entra con il link
+        richieste: prima?.richieste || [], invitati: prima?.invitati || [], tolti: prima?.tolti || [],
         membri: (Array.isArray(dati.membri) ? dati.membri : []).filter((m) => ID_OK.test(m) && mieiAccount.has(m)).slice(0, 300),
         compiti: (Array.isArray(dati.compiti) ? dati.compiti : []).slice(0, 100).map((k) => ({
           id: ID_OK.test(k.id || '') ? k.id : randomBytes(4).toString('hex'), titolo: pulisciTesto(k.titolo, 120) || 'Compito',
@@ -3250,7 +3447,7 @@ export async function gestisci(req, cfg) {
     const confTesto = (r) => (r.opzioni || []).filter((o) => o.s).map((o) => `${o.t}: ${o.conf || '-'}`).join(' | ');
     const csv = ['data_ora;nome;categoria;caso;tentativo;punteggio_%;risposta_perfetta;scelte;sicurezza;tempo_s;tempo_attivo_s;mpr;mip;misure;roi;angoli;confronto_fasi;profili;sottrazione;annotazioni;immagini_chiave;referto_libero;referto_confronto_auto_%;voto_docente;commento_docente',
       ...righe.map((r) => [r.data, r.nome, catDi[r.account] || '', r.caso, r.tentativo || '', r.punteggio, r.perfetta ? 'si' : 'no', r.scelte, confTesto(r),
-        r.dettagli?.tempo ?? '', r.dettagli?.tempoAttivo ?? '', r.dettagli?.mpr ? 'si' : '', r.dettagli?.mip ? 'si' : '', r.dettagli?.misure ?? '',
+        '', '', r.dettagli?.mpr ? 'si' : '', r.dettagli?.mip ? 'si' : '', r.dettagli?.misure ?? '',
         r.dettagli?.roi ?? '', r.dettagli?.angoli ?? '', r.dettagli?.confronto ? 'si' : '',
         r.dettagli?.profili ?? '', r.dettagli?.sottrazione ? 'si' : '', r.dettagli?.note ?? '',
         (r.dettagli?.chiavi || []).map((k) => `${k.d ? '«' + k.d + '» ' : ''}${k.s} img ${k.i}${k.n?.length ? ' (' + k.n.join('; ') + ')' : ''}`).join(' | '), r.dettagli?.referto || '',
@@ -3263,6 +3460,9 @@ export async function gestisci(req, cfg) {
   if (parti[1] === 'congressi') { const r = await gestisciCongressi({ parti, metodo, dati, query: req.query, io, M, json, valuta, visibile, pubblico: false }); if (r) return r; }
   // ---------------- concorsi (14/12): la commissione prepara, avvia, corregge, apre le buste e pubblica la graduatoria
   if (parti[1] === 'concorsi' && !ospite) { const r = await gestisciConcorsi({ parti, metodo, dati, req, io, admin, M: MR, json, cfg, H: H_CONC, pubblico: false }); if (r) return r; }
+  // ---------------- casi SIRM (17/12): prototipo, solo amministratore, nessuna pagina pubblica
+  if (parti[1] === 'formazione' && !ospite) { const r = await gestisciFormazione({ parti, metodo, query: req.query, admin, docente, M, json }); if (r) return r; }
+  if (parti[1] === 'sirm' && !ospite) { const r = await gestisciSirm({ parti, metodo, dati, admin, lettore: !!io?.sirm, M, json }); if (r) return r; }
   // ---------------- casi su disco (14/12): esportazione (solo casi degli autori) e importazione, anche nei concorsi
   if (!ospite && ((parti[1] === 'casi' && parti[3] === 'esporta') || parti[1] === 'importa')) { const r = await gestisciPacchetti({ parti, metodo, dati, io, admin, autore, M: MR, json, cfg, H: H_CONC }); if (r) return r; }
   // ---------------- sfide tra amici (vedi punteggiSfida)
@@ -3389,12 +3589,16 @@ export async function gestisci(req, cfg) {
     if (!c && metodo === 'POST') {
       const esame = dati.esame === true;
       if (esame && !docente) return json(403, { errore: 'Solo i docenti preparano gli esami.' });
+      // 17/12/2026 sfida lampo: 5 casi a caso con il reperto da trovare, si gioca in «Trova il reperto», 7 giorni
+      const lampo = dati.lampo === true && !esame;
+      if (lampo) { dati = { ...dati, titolo: pulisciTesto(dati.titolo, 80).length >= 3 ? dati.titolo : '⚡ Sfida lampo: trova il reperto', durata: 7, unita: 'giorni' }; }
       const titolo = pulisciTesto(dati.titolo, 80);
       if (titolo.length < 3) return json(400, { errore: 'Dai un titolo alla sfida (almeno 3 caratteri).' });
       const vis = await visibili();
-      const casi = [...new Set((Array.isArray(dati.casi) ? dati.casi : []).filter((x) => typeof x === 'string' && ID_OK.test(x) && vis.has(x)))];
+      const casi = lampo ? [...vis.values()].filter((x) => localizzabile(x) && x.modalita !== 'Vetrini' && !x.screening).sort(() => Math.random() - 0.5).slice(0, 5).map((x) => x.id)
+        : [...new Set((Array.isArray(dati.casi) ? dati.casi : []).filter((x) => typeof x === 'string' && ID_OK.test(x) && vis.has(x)))];
       // dal caso appena risolto («Sfida un amico su questo caso»): basta un caso
-      const minimo = esame ? ESAME_DOC_MIN : dati.daCaso === true ? 1 : SFIDA_MIN, massimo = esame ? ESAME_DOC_MAX : SFIDA_MAX;
+      const minimo = esame ? ESAME_DOC_MIN : dati.daCaso === true || lampo ? 1 : SFIDA_MIN, massimo = esame ? ESAME_DOC_MAX : SFIDA_MAX;
       if (casi.length < minimo || casi.length > massimo) return json(400, { errore: minimo === 1 ? 'Caso non disponibile per una sfida.' : `Scegli da ${minimo} a ${massimo} casi.` });
       const oggi = giornoItalia(), scadenza = /^\d{4}-\d{2}-\d{2}$/.test(dati.scadenza || '') ? dati.scadenza : '';
       const minEsame = esame ? Math.round(+dati.minuti) : 0, apre = esame && /^\d{4}-\d{2}-\d{2}$/.test(dati.apre || '') ? dati.apre : '';
@@ -3407,7 +3611,7 @@ export async function gestisci(req, cfg) {
       if (tutte.filter((s) => s.creatore === io.id && String(s.creata) > piuMinuti(adesso, -1440)).length >= SFIDE_AL_GIORNO) return json(429, { errore: `Puoi creare al massimo ${SFIDE_AL_GIORNO} sfide al giorno.` });
       let codice = codiceSfida(); while (tutte.some((s) => s.codice === codice)) codice = codiceSfida();
       const s = { codice, titolo, casi, creatore: io.id, creata: adesso, scadenza: minuti ? '' : scadenza, ...(minuti ? { fine: piuMinuti(adesso, minuti) } : {}), chiusa: false,
-        ...(esame ? { esame: { minuti: minEsame }, ...(apre && apre > oggi ? { apre: inizioGiornoItalia(apre) } : {}) } : {}) };
+        ...(esame ? { esame: { minuti: minEsame }, ...(apre && apre > oggi ? { apre: inizioGiornoItalia(apre) } : {}) } : {}), ...(lampo ? { modo: 'reperto', lampo: true } : {}) };
       await M.scriviSfida(s);
       await conta(esame ? '_esame_docente' : '_sfida');
       return json(200, { codice, titolo, n: casi.length, fine: fineSfida(s), link: radice(cfg.indirizzo) + '/s/' + codice });
@@ -3419,13 +3623,13 @@ export async function gestisci(req, cfg) {
     const azione = parti[3] || '';
     if (metodo === 'GET' && !azione) {
       const vis = await visibili(), righe = await M.risultati(), pt = punteggiSfida(s, part, righe), io2 = pt.find((p) => p.account === io.id);
-      const esDoc = s.esame ? { esame: s.esame, apre: s.apre || '', ...(s.creatore === io.id ? { risultati: pt.map((p) => ({ nome: p.nome || 'senza nome', dal: p.dal, fatti: p.fatti, media: p.media, tempo: p.tempo, finito: p.finito, casi: p.casi })) } : {}) } : {};
-      return json(200, { codice: c, titolo: s.titolo, aperta, chiusa: !!s.chiusa, fine: fineSfida(s), creata: s.creata, creatore: s.creatore === io.id, link: radice(cfg.indirizzo) + '/s/' + c, ...esDoc,
+      const esDoc = s.esame ? { esame: s.esame, apre: s.apre || '', ...(s.creatore === io.id ? { risultati: pt.map((p) => ({ nome: p.nome || 'senza nome', dal: p.dal, fatti: p.fatti, media: p.media, finito: p.finito, casi: p.casi })) } : {}) } : {};
+      return json(200, { codice: c, titolo: s.titolo, aperta, chiusa: !!s.chiusa, fine: fineSfida(s), creata: s.creata, creatore: s.creatore === io.id, link: radice(cfg.indirizzo) + '/s/' + c, ...esDoc, ...(s.modo ? { modo: s.modo, lampo: !!s.lampo } : {}),
         casi: s.casi.filter((x) => vis.has(x)).map((x) => ({ id: x, titolo: vis.get(x).titolo || x, modalita: vis.get(x).modalita || '', distretto: vis.get(x).distretto || '' })),
         partecipanti: part.length,
         io: mio ? { nome: mio.nome, classifica: !!mio.classifica, dal: mio.dal, fatti: io2.fatti, media: io2.media, tempo: io2.tempo, finito: io2.finito, casi: io2.casi } : null,
         // classifica: solo chi ha scelto di entrarci; nome scelto, casi svolti, punteggio medio, tempo (mai le risposte)
-        classifica: s.esame ? [] : pt.filter((p) => p.classifica).map((p) => ({ nome: p.nome, fatti: p.fatti, media: p.media, tempo: p.tempo, ...(p.account === io.id ? { io: true } : {}) })) });
+        classifica: s.esame ? [] : pt.filter((p) => p.classifica).map((p) => ({ nome: p.nome, fatti: p.fatti, media: p.media, ...(p.account === io.id ? { io: true } : {}) })) });
     }
     if (metodo === 'POST' && azione === 'partecipa') {
       if (s.esame && mio) return json(200, { ok: true, nome: mio.nome, classifica: false, dal: mio.dal });   // la prova è già iniziata: il tempo non riparte
@@ -3502,7 +3706,7 @@ export async function gestisci(req, cfg) {
       const s = st[c.id];
       // difficoltà mostrata: quella calcolata dalle risposte quando ce ne sono abbastanza, altrimenti quella del docente
       return { id: c.id, titolo: c.titolo || c.id, distretto: c.distretto || '', difficolta: s?.livello || c.difficolta || '', modalita: c.modalita || '', quesito: c.quesito || '',
-        ...(s?.livello ? { difficoltaAuto: true, media: s.media, risposte: s.n } : {}), ...(c.localizza && (c.vista?.segno || c.zona_vetrino?.domanda) ? { localizza: true } : {}),
+        ...(s?.livello ? { difficoltaAuto: true, media: s.media, risposte: s.n } : {}), ...(localizzabile(c) ? { localizza: true } : {}),
         ...(c.mancato ? { mancato: true } : {}), ...(c.acquisizione ? { acquisizione: true } : {}), ...(c.esito_clinico ? { esitoNoto: true } : {}),
         // origine delle immagini: casi del Polime (predefinito) o da archivi pubblici (es. TCIA), tenuti separati nell'elenco
         ...(c.fonte?.archivio ? { origine: /TCIA|Cancer Imaging Archive/i.test(c.fonte.archivio) ? 'TCIA' : 'Archivio pubblico' } : {}),
@@ -3578,7 +3782,7 @@ export async function gestisci(req, cfg) {
     if (M.ripristinaCodice) await M.ripristinaCodice(id);         // un codice già eliminato torna utilizzabile
     return json(200, { ok: true, creato: true, ...(datiPers ? { datiPersonali: datiPers } : {}) });
   }
-  if (!caso || (!autore && !visibile(caso))) return json(404, { errore: 'caso non trovato' });
+  if (!caso || (!autore && !visibile(caso) && !(io?.sirm && caso.sirm))) return json(404, { errore: 'caso non trovato' });
   // eliminazione (docenti): immagini cancellate, domande archiviate, risultati conservati
   if (metodo === 'POST' && azione === 'elimina') {
     if (!autore) return json(403, { errore: 'solo autori dei casi' });
@@ -3688,24 +3892,29 @@ export async function gestisci(req, cfg) {
     return { 'set-cookie': `${nome}=${val}; Path=/casi/${id}; Max-Age=${DURATA}; ${opzCookie.replace(/^Path=\/; /, "")}` };
   };
   if (metodo === 'GET' && azione === '') {
+    // 17/12/2026 anteprima dalla gestione: il caso come lo vede uno studente online (?anteprima=1)
+    const prev = req.query?.anteprima === '1', vAut = autore && !prev, vDoc = docente && !prev, vRev = revisore && !prev;
     if (ospite) await conta('_provaApri');
     const casoL = casoAlLivello(caso, String(req.query?.livello || ''));   // 6/12 domande per profilo
     const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, riferimenti: _rif, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, anonimato, screening, livelli: _livelli, livelloDomande, ...resto } = casoL;
     if (caso.livelli && Object.keys(caso.livelli).length) resto.livelli = Object.keys(caso.livelli);
+    if (!vAut && !vDoc && !vRev) { delete resto.revisione; if (caso.revisione?.esito === 'confermato' && caso.revisione.ente) resto.rivistoDa = caso.revisione.ente; }   // 17/12: «rivisto da un revisore SIRM»
     if (livelloDomande) resto.livello = livelloDomande;
-    if (zona_vetrino && (autore || docente)) resto.zona_vetrino = zona_vetrino;   // agli studenti con la correzione
+    if (zona_vetrino && (vAut || vDoc)) resto.zona_vetrino = zona_vetrino;   // agli studenti con la correzione
     // screening: prima della risposta solo quali mammelle si leggono; classe e lesioni con la correzione (autori e docenti subito)
-    if (screening) resto.screening = autore || docente ? screening : { mammelle: screening.mammelle || [], ...(screening.livello === 2 ? { livello: 2, primo: screening.primo || '' } : {}) };
-    if (comunicazione && (autore || docente)) resto.comunicazione = comunicazione;
-    if (correlazioni?.length && (autore || docente)) resto.correlazioni = correlazioni;   // agli studenti con la correzione
+    if (screening) resto.screening = vAut || vDoc ? screening : { mammelle: screening.mammelle || [], ...(screening.livello === 2 ? { livello: 2, primo: screening.primo || '' } : {}) };
+    if (comunicazione && (vAut || vDoc)) resto.comunicazione = comunicazione;
+    if (correlazioni?.length && (vAut || vDoc)) resto.correlazioni = correlazioni;   // agli studenti con la correzione
     // fonte delle immagini: prima della risposta solo archivio e licenza (agli autori e ai docenti tutto)
-    if (fonte) resto.fonte = autore || docente ? fonte : { archivio: fonte.archivio, ...(fonte.licenza ? { licenza: fonte.licenza } : {}), ...(fonte.licenza_url ? { licenza_url: fonte.licenza_url } : {}) };
-    // scale: lo studente sa quali compilare, il risultato del docente arriva con la correzione (gli autori lo vedono subito)
-    if (Array.isArray(scale) && scale.length) { resto.scaleRichieste = scale.map((x) => x.id); if (autore || docente) resto.scale = scale; }   // vista e titolo con la diagnosi: solo dopo la risposta / agli autori
+    if (fonte) resto.fonte = vAut || vDoc ? fonte : { archivio: fonte.archivio, ...(fonte.licenza ? { licenza: fonte.licenza } : {}), ...(fonte.licenza_url ? { licenza_url: fonte.licenza_url } : {}) };
+    // scale: lo studente sa quali compilare, il risultato del vDoc arriva con la correzione (gli autori lo vedono subito)
+    if (Array.isArray(scale) && scale.length) { resto.scaleRichieste = scale.map((x) => x.id); if (vAut || vDoc) resto.scale = scale; }   // vista e titolo con la diagnosi: solo dopo la risposta / agli autori
     // domanda sulla figura: allo studente si dice solo in quale serie indicare il reperto
-    if (localizza && zona_vetrino?.domanda) resto.localizza = { vetrino: zona_vetrino.i, ...(zona_vetrino.chiedi ? { chiedi: zona_vetrino.chiedi } : {}) };   // domanda sul vetrino: quale vetrino e che cosa cercare, mai la zona
-    else if (localizza && caso.localizza_modo === 'misura' && vista?.misura) resto.localizza = { serie: vista.serie, modo: 'misura' };
-    else if (localizza && (vista?.segno || vista?.contorno)) resto.localizza = { serie: vista.serie, ...(caso.localizza_modo === 'contorno' ? { modo: 'contorno' } : {}) };
+    // 17/12/2026: «Segna il reperto» è una modalità di risposta: disponibile in ogni caso con il segno del vDoc
+    const segnabile = localizzabile(caso);
+    if (segnabile && zona_vetrino?.domanda) resto.localizza = { vetrino: zona_vetrino.i, ...(zona_vetrino.chiedi ? { chiedi: zona_vetrino.chiedi } : {}) };   // domanda sul vetrino: quale vetrino e che cosa cercare, mai la zona
+    else if (segnabile && caso.localizza_modo === 'misura' && vista?.misura) resto.localizza = { serie: vista.serie, modo: 'misura' };
+    else if (segnabile && (vista?.segno || vista?.contorno)) resto.localizza = { serie: vista.serie, ...(caso.localizza_modo === 'contorno' ? { modo: 'contorno' } : {}) };
     return json(200, { ...resto, id, opzioni: (opzioni || []).map((o) => ({ testo: o.testo, ...(Number.isInteger(o.sezione) ? { sezione: o.sezione } : {}) })) }, await cookieImmagini());
   }
   // Fase 2: controllo dell'anonimato di un caso caricato dal pannello, fatto da un autore nel browser (intestazioni di tutti
@@ -3730,7 +3939,7 @@ export async function gestisci(req, cfg) {
     const nota = pulisciTesto(dati.nota, 1000);
     if (esito === 'da-correggere' && nota.length < 3) return json(400, { errore: 'Scrivi che cosa va corretto.' });
     const data = ora16(), chi = io.nome || 'Revisore';
-    await M.scriviCaso(id, { ...caso, revisione: { esito, da: chi, account: io.id, data, ...(nota ? { nota } : {}) },
+    await M.scriviCaso(id, { ...caso, revisione: { esito, da: chi, account: io.id, data, ...(nota ? { nota } : {}), ...(io.revisoreEnte ? { ente: io.revisoreEnte } : {}) },
       nota_docente: notaDopoRevisione(caso.nota_docente, esito, chi, data, nota) });
     return json(200, { ok: true, esito, data });
   }
@@ -3741,7 +3950,7 @@ export async function gestisci(req, cfg) {
   // «Cerca l'errore» (6): referto fatto con i reperti attesi, con una frase sostituita da un distrattore della stessa
   // sezione o un reperto tolto. Solo sui casi a cui si è già risposto (la soluzione viaggia con l'esercizio).
   if (metodo === 'GET' && azione === 'errore') {
-    if (!caso || (!autore && !visibile(caso))) return json(404, { errore: 'caso non trovato' });
+    if (!caso || (!autore && !visibile(caso) && !(io?.sirm && caso.sirm))) return json(404, { errore: 'caso non trovato' });
     if (!autore && !(await M.risultati()).some((r) => r.account === io.id && String(r.caso) === id)) return json(403, { errore: 'rispondi prima al caso' });
     const opz = caso.opzioni || [], sez = caso.sezioni || [];
     const zc = sez.findIndex((z) => /conclusion/i.test(z.nome || '')), zt = sez.findIndex((z) => /tecnica/i.test(z.nome || ''));
@@ -3765,7 +3974,7 @@ export async function gestisci(req, cfg) {
   }
   // risultato di «cerca l'errore»: salvato per lo storico personale e per il docente (riepilogo mensile)
   if (metodo === 'POST' && azione === 'errore') {
-    if (!caso || (!autore && !visibile(caso))) return json(404, { errore: 'caso non trovato' });
+    if (!caso || (!autore && !visibile(caso) && !(io?.sirm && caso.sirm))) return json(404, { errore: 'caso non trovato' });
     if (!autore && !(await M.risultati()).some((r) => r.account === io.id && String(r.caso) === id)) return json(403, { errore: 'rispondi prima al caso' });
     const tipo = dati.tipo === 'manca' ? 'manca' : 'sbagliata', trovata = tipo === 'sbagliata' && dati.trovata === true, corretta = dati.corretta === true;
     const e = { account: io.id, nome: io.nome || '', caso: id, tipo, ...(tipo === 'sbagliata' ? { trovata } : {}), corretta,
@@ -3776,25 +3985,30 @@ export async function gestisci(req, cfg) {
   }
   if (metodo === 'POST' && azione === 'risposta') {
     const cl = casoAlLivello(caso, String(dati.livello || ''));   // 6/12 domande per profilo
-    const soloReferto = dati.modo === 'referto';
-    if (cl.scelte === false && !soloReferto) return json(400, { errore: 'In questo caso si risponde solo scrivendo il referto.' });
-    const r = valuta(cl, soloReferto ? [] : dati.scelte);
+    // 17/12/2026 tre modalità separate, scelte all'inizio del caso (di base la scelta multipla): «scelte» (solo le opzioni),
+    // «reperto» (solo la localizzazione sull'immagine o sul vetrino) e «referto» (solo il referto). Ogni tentativo usa una
+    // modalità; lo stesso caso si può rifare nelle altre.
+    const modo = modoRisposta(dati.modo);
+    const soloReferto = modo === 'referto', soloReperto = modo === 'reperto';
+    if (cl.scelte === false && modo === 'scelte') return json(400, { errore: 'In questo caso si risponde solo scrivendo il referto.' });
+    if (soloReperto && !localizzabile(cl)) return json(400, { errore: 'Questo caso non ha un reperto da segnare.' });
+    const r = valuta(cl, modo === 'scelte' ? dati.scelte : []);
     // comunicazione dell'esito (esiti critici): valutata solo se il docente l'ha indicata nel caso
-    if (cl.comunicazione) r.comunicazione = valutaComunicazione(cl.comunicazione, pulisciComunicazioneFatta(dati.dettagli?.comunicazione), String(dati.dettagli?.referto || ''));
+    if (cl.comunicazione && !soloReperto) r.comunicazione = valutaComunicazione(cl.comunicazione, pulisciComunicazioneFatta(dati.dettagli?.comunicazione), String(dati.dettagli?.referto || ''));
     if (soloReferto) {
       const testoRef = String(dati.dettagli?.referto || '').slice(0, 4000);
       if (togliModello(testoRef).length < 40) return json(400, { errore: 'Scrivi il referto (almeno qualche riga).' });
       const vr = valutaReferto(cl, testoRef);
       r.punteggio = vr.punteggio; r.perfetta = false; r.refertoAuto = vr; r.modo = 'referto';
     }
-    // domanda sulla figura: la localizzazione pesa il 20% del punteggio e serve per la risposta perfetta
-    const loc = !cl.localizza ? null : cl.zona_vetrino?.domanda ? valutaPuntoVetrino(cl.zona_vetrino, dati.punto)
+    // «Segna il reperto»: il punteggio è solo la localizzazione (centrato 100, vicino 50)
+    const loc = !soloReperto ? null : cl.zona_vetrino?.domanda ? valutaPuntoVetrino(cl.zona_vetrino, dati.punto)
       : cl.localizza_modo === 'misura' && cl.vista?.misura ? valutaMisura(cl.vista, dati.punto)
       : cl.localizza_modo === 'contorno' ? valutaContorno(cl.vista, dati.punto) : valutaPunto(cl.vista, dati.punto);
     if (loc) {
-      r.localizzazione = loc;
-      r.punteggio = Math.round(r.punteggio * 0.8 + (loc.esito === 'centrato' ? 20 : loc.esito === 'vicino' ? 10 : 0));
-      r.perfetta = r.perfetta && loc.esito === 'centrato';
+      r.localizzazione = loc; r.modo = 'reperto';
+      r.punteggio = loc.esito === 'centrato' ? 100 : loc.esito === 'vicino' ? 50 : 0;
+      r.perfetta = loc.esito === 'centrato';
     }
     // confronto automatico del referto con i reperti attesi (anche quello facoltativo): resta per il docente
     const testoLibero = String(dati.dettagli?.referto || '').slice(0, 4000);
@@ -3803,14 +4017,16 @@ export async function gestisci(req, cfg) {
     const opz = cl.opzioni || [];
     const sic = dati.sicurezza && typeof dati.sicurezza === 'object' ? dati.sicurezza : {};
     // istantanea delle opzioni: l'analisi resta corretta anche se il docente modifica il caso dopo
-    const istantanea = soloReferto ? [] : opz.map((o, i) => ({ t: o.testo, tipo: tipoOpzione(opz, i), s: r.esito[i].stato === 'corretta' || r.esito[i].stato === 'errata',
+    const istantanea = modo !== 'scelte' ? [] : opz.map((o, i) => ({ t: o.testo, tipo: tipoOpzione(opz, i), s: r.esito[i].stato === 'corretta' || r.esito[i].stato === 'errata',
       ...(LIVELLI_SICUREZZA.includes(sic[i]) ? { conf: sic[i] } : {}), ...(Number.isInteger(o.sezione) ? { z: o.sezione } : {}) }));
-    const tentativo = ospite ? 1 : await M.contaTentativo(io.id, id);
-    const prima = ospite ? null : await M.risultati().catch(() => null);         // per i punti: risultati prima di questa risposta
+    // 17/12/2026 anteprima dalla gestione (autori e docenti): correzione completa, niente salvato, niente punti
+    const prova = dati.anteprima === true && (autore || docente || !!io.sirm);
+    const tentativo = ospite || prova ? 1 : await M.contaTentativo(io.id, id);
+    const prima = ospite || prova ? null : await M.risultati().catch(() => null);         // per i punti: risultati prima di questa risposta
     const riga = { data: ora16(), nome: io.nome, account: io.id, ruolo: io.ruolo, caso: id,
       punteggio: r.punteggio, perfetta: r.perfetta, scelte: r.scelteTesti.join(' | '),
-      tentativo, ...(cl.livelloDomande ? { livello: cl.livelloDomande } : {}), opzioni: istantanea, dettagli: { ...pulisciDettagli(dati.dettagli), ...(soloReferto ? { modo: 'referto' } : {}), ...(valutazioneRef ? { valutazione: valutazioneRef } : {}), ...(r.comunicazione ? { valComunicazione: { punteggio: r.comunicazione.punteggio, atteso: r.comunicazione.atteso, fatto: r.comunicazione.fatto } } : {}) }, ...(loc ? { loc: loc.esito } : {}) };
-    if (!ospite) { await M.salvaRisultato(riga); cacheStat = null; } else await conta('_prova');   // l'ospite: nessun dato salvato, solo il conteggio
+      tentativo, ...(cl.livelloDomande ? { livello: cl.livelloDomande } : {}), opzioni: istantanea, dettagli: { ...pulisciDettagli(dati.dettagli), modo, ...(valutazioneRef ? { valutazione: valutazioneRef } : {}), ...(r.comunicazione ? { valComunicazione: { punteggio: r.comunicazione.punteggio, atteso: r.comunicazione.atteso, fatto: r.comunicazione.fatto } } : {}) }, ...(loc ? { loc: loc.esito } : {}) };
+    if (prova) { /* anteprima: nulla da salvare */ } else if (!ospite) { await M.salvaRisultato(riga); cacheStat = null; } else await conta('_prova');   // l'ospite: nessun dato salvato, solo il conteggio
     const { scelteTesti, ...pubblico } = r;
     if (cl.vista) pubblico.vista = cl.vista;
     if (cl.lezione) pubblico.lezione = cl.lezione;
@@ -3827,14 +4043,28 @@ export async function gestisci(req, cfg) {
     if (cl.screening) pubblico.screening = cl.screening;
     if (cl.fonte) pubblico.fonte = cl.fonte;
     if (Array.isArray(cl.scale) && cl.scale.length) pubblico.scale = cl.scale;
+    pubblico.modo = modo;
+    // 17/12/2026 confronto con la community: primo tentativo degli altri iscritti nella stessa modalità, solo con
+    // almeno 5 persone (come il confronto anonimo); mai nomi, solo la percentuale e la media
+    if (prima) {
+      const altri = new Map();
+      for (const x of prima) {
+        if (String(x.caso) !== id || x.account === io.id || !x.account || modoRisposta(x.dettagli?.modo) !== modo) continue;
+        const g = altri.get(x.account); if (!g || String(x.data) < String(g.data)) altri.set(x.account, x);
+      }
+      const v = [...altri.values()].map((x) => Number(x.punteggio) || 0);
+      if (v.length >= 5) pubblico.community = { n: v.length, meglio: Math.round((100 * v.filter((x) => x < r.punteggio).length) / v.length), media: Math.round(v.reduce((a, b) => a + b, 0) / v.length) };
+    }
     if (prima) {
       const mie = prima.filter((x) => x.account === io.id && String(x.data) <= riga.data);
       const p0 = progressi(mie, io.id), p1 = progressi([...mie, riga], io.id);
-      const primoTentativo = !mie.some((x) => String(x.caso) === id);
-      pubblico.gioco = { guadagnati: primoTentativo ? p1.ultimi : 0, primoTentativo, punti: p1.punti, livello: p1.livello,
+      const primoTentativo = !mie.some((x) => String(x.caso) === id && modoRisposta(x.dettagli?.modo) === modo);   // 17/12: per modalità
+      pubblico.gioco = { guadagnati: primoTentativo ? p1.ultimi : 0, primoTentativo, punti: p1.punti, livello: p1.livello, giornata: p1.giornata,
+        obiettivoRaggiunto: p1.giornata.oggi >= OBIETTIVO_GIORNO && p0.giornata.oggi < OBIETTIVO_GIORNO,
         serie: p1.serie, migliore: p1.migliore, salito: p1.livello.n > p0.livello.n };
     }
     if (ospite) pubblico.ospite = true;
+    if (prova) pubblico.anteprima = true;
     return json(200, pubblico);
   }
   // testo del caso di riferimento per la correzione del referto con il modello open source nel browser (refertolocale.js):

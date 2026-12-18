@@ -108,10 +108,10 @@ test('email: nomi e titoli scritti dagli utenti restano testo anche nell\'HTML; 
   const [o2] = L.testoAssegnazione({ nome: 'Ada' }, { nome: 'K' }, [{ titolo: 'A', casi: ['c1'] }, { titolo: 'B', casi: ['c2'] }], titoli);
   assert.equal(o2, '2 nuovi compiti');
 });
-test('statoCompito: casi svolti, svolti entro la scadenza (primo tentativo) e media dei migliori punteggi', () => {
+test('statoCompito: casi svolti, svolti entro la scadenza (primo tentativo) e media dei primi tentativi (18/12: ripetere non migliora il voto)', () => {
   const k = { casi: ['a', 'b', 'c'], scadenza: '2026-06-10' };
   const st = L.statoCompito(k, [{ caso: 'a', punteggio: 40, data: '2026-06-09 10:00' }, { caso: 'a', punteggio: 90, data: '2026-06-12 10:00' }, { caso: 'b', punteggio: 60, data: '2026-06-11 09:00' }]);
-  assert.deepEqual({ ...st, fatti_ids: st.fatti_ids.sort() }, { fatti: 2, totale: 3, inTempo: 1, media: 75, fatti_ids: ['a', 'b'] });
+  assert.deepEqual({ ...st, fatti_ids: st.fatti_ids.sort() }, { fatti: 2, totale: 3, inTempo: 1, media: 50, fatti_ids: ['a', 'b'] });
   assert.deepEqual(L.statoCompito({ casi: [] }, []), { fatti: 0, totale: 0, inTempo: 0, media: null, fatti_ids: [] });
 });
 test('statistiche dello studente: solo primi tentativi, sensibilità e specificità, per esame e per mese', () => {

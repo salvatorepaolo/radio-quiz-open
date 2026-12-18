@@ -25,7 +25,8 @@ before(async () => {
     const a = (await chiama('admin', '/api/account', { nome, ruolo })).j; assert.ok(a?.codice, nome);
     id[k] = a.account.id; ck[k] = await entra({ codice: a.codice });
   }
-  await ok('s2', '/api/io/profilo', { docenti: [id.doc2] });     // Silvio segue solo Diana
+  await ok('s2', '/api/io/profilo', { docenti: [id.doc2] });     // Silvio chiede di seguire Diana
+  await ok('doc2', '/api/richieste-docenti', { account: id.s2, docente: id.doc2, azione: 'ammetti' });   // 17/12: Diana lo ammette
 });
 after(() => { sim?.kill(); });
 

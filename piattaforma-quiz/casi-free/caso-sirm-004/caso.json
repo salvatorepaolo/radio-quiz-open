@@ -1,0 +1,175 @@
+{
+ "id": "caso-sirm-004",
+ "visibile": true,
+ "sirm": true,
+ "aggiornato": "2026-12-18 07:41",
+ "titolo": "TC di stadiazione: carcinoma del colon destro",
+ "distretto": "Addome",
+ "modalita": "TC",
+ "difficolta": "Intermedio",
+ "titolo_interno": "SIRM · referto strutturato della stadiazione del carcinoma del colon: massa stenosante del cieco e del colon ascendente, lunga circa 7 cm, senza metastasi epatiche o polmonari evidenti (CMB-CRC MSB-03203)",
+ "quesito": "stadiazione di carcinoma del colon",
+ "anamnesi": "Anemia sideropenica e alvo irregolare. La colonscopia ha trovato una neoformazione vegetante del colon destro; la biopsia ha confermato un adenocarcinoma. TC del torace, dell'addome e della pelvi con mezzo di contrasto per la stadiazione. Scenario didattico: la collezione pubblica conferma il carcinoma del colon, ma non riporta età, sesso, storia né stadio.",
+ "domanda": "Compila il referto strutturato SIRM della stadiazione: tumore primitivo, linfonodi, metastasi e conclusione.",
+ "sezioni": [
+  {
+   "nome": "Sede, tipo e dimensioni del tumore",
+   "domanda": "Il tumore primitivo"
+  },
+  {
+   "nome": "Invasione locale e linfonodi (T e N)",
+   "domanda": "Che cosa scrivi per T e N?"
+  },
+  {
+   "nome": "Metastasi e carcinosi peritoneale (M)",
+   "domanda": "Fegato, polmoni e peritoneo",
+   "singola": true
+  },
+  {
+   "nome": "Conclusioni e raccomandazioni",
+   "domanda": "Conclusione e indicazioni",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Ispessimento parietale circonferenziale e massa del cieco e del colon ascendente, lunghi circa 7 cm, con lume ristretto",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Serie addome e pelvi, immagini 85-115 circa: la parete del colon destro è ispessita in modo irregolare e circonferenziale, con aspetto «a torsolo di mela» (immagine 97) e una componente vegetante che riempie il cieco (immagine 108). Il referto strutturato chiede sede (segmento), lunghezza e morfologia."
+  },
+  {
+   "testo": "Descrivere il margine esterno della parete e il grasso pericolico (liscio o con strie e noduli), il rapporto con gli organi vicini e la parete addominale, e i linfonodi lungo i vasi ileocolici",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 1,
+   "nota": "Sono le voci del T e dell'N nel referto strutturato SIRM: la TC distingue con fatica T2 da T3, ma deve segnalare l'estensione nel grasso (T3), l'infiltrazione del peritoneo viscerale (T4a) o degli organi vicini (T4b) e i linfonodi sospetti per forma, margini o disomogeneità, più che per dimensione."
+  },
+  {
+   "testo": "Appendicite acuta con ascesso periappendicolare",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La lesione è un ispessimento parietale lungo e irregolare con lume ristretto, in un paziente con biopsia positiva: è il tumore, non un processo infiammatorio dell'appendice."
+  },
+  {
+   "testo": "Ileite terminale da malattia di Crohn",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "L'alterazione interessa il cieco e il colon ascendente con un aspetto a massa, non un lungo tratto di ileo con stratificazione della parete."
+  },
+  {
+   "testo": "Nessuna metastasi evidente: fegato senza lesioni focali, polmoni senza noduli sospetti, nessuna ascite né noduli peritoneali",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 2,
+   "nota": "Il referto strutturato chiede di scrivere sempre fegato (in fase portale), polmoni (la TC del torace fa parte della stadiazione) e peritoneo. Piccoli noduli polmonari non specifici, se presenti, vanno descritti e seguiti."
+  },
+  {
+   "testo": "Metastasi epatiche multiple bilobari",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Il fegato in fase portale è omogeneo, senza lesioni ipodense."
+  },
+  {
+   "testo": "Carcinosi peritoneale con ascite",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 2,
+   "nota": "Non c'è liquido libero né ispessimento nodulare del peritoneo o dell'omento."
+  },
+  {
+   "testo": "Carcinoma del colon destro senza metastasi a distanza evidenti alla TC: indicazione a discussione multidisciplinare per l'emicolectomia destra con linfoadenectomia; colonscopia completa (o colon-TC se la stenosi non si supera) per escludere tumori sincroni e dosaggio del CEA prima dell'intervento",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 3,
+   "nota": "Nel carcinoma del colon non metastatico il trattamento standard è la chirurgia con asportazione dei linfonodi regionali; la TC serve a escludere metastasi e a segnalare T4 o linfonodi voluminosi, che possono cambiare la strategia (terapia neoadiuvante in casi selezionati). La conferma dello stadio è istologica (pT, pN)."
+  },
+  {
+   "testo": "Tumore non operabile: solo chemioterapia palliativa",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 3,
+   "nota": "Senza metastasi e senza invasione di strutture non resecabili, il tumore è candidato alla chirurgia."
+  },
+  {
+   "testo": "RM del retto per completare la stadiazione locale",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 3,
+   "nota": "La RM pelvica con protocollo dedicato serve per il retto, non per il colon destro: qui la stadiazione locale si fa con la TC."
+  },
+  {
+   "testo": "Un linfonodo regionale si considera metastatico solo se l'asse corto supera i 3 cm",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "No: nel colon i linfonodi metastatici sono spesso piccoli; contano forma tondeggiante, margini irregolari, disomogeneità e gruppi di linfonodi vicino al tumore."
+  }
+ ],
+ "spiegazione": "Il referto strutturato SIRM della TC nella stadiazione del carcinoma del colon (consenso Delphi, 2022) raccoglie: tecnica (fase portale su addome e pelvi, torace incluso), sede e lunghezza del tumore, morfologia, estensione oltre la parete (grasso pericolico, peritoneo viscerale, organi vicini), invasione venosa extramurale se visibile, linfonodi regionali (sede e caratteristiche sospette), metastasi epatiche, polmonari, peritoneali e in altre sedi, complicanze (occlusione, perforazione), e la conclusione con lo stadio clinico ipotizzato.\nQui la massa è nel cieco e nel colon ascendente, lunga circa 7 cm, con lume ristretto e una componente vegetante. Non si vedono metastasi epatiche, polmonari o peritoneali. Il passo successivo è la discussione multidisciplinare per l'emicolectomia destra; lo stadio definitivo lo darà l'esame istologico.\nNella TC del colon la distinzione tra T2 e T3 è difficile: il referto deve dire con chiarezza ciò che si vede oltre la parete e ciò che cambierebbe la strategia (T4, linfonodi voluminosi, metastasi).",
+ "regola": "Nella stadiazione del colon descrivi sede, lunghezza ed estensione del tumore oltre la parete, linfonodi regionali e sempre fegato, polmoni e peritoneo; concludi con ciò che conta per il chirurgo.",
+ "esito_clinico": {
+  "tipo": "altro",
+  "testo": "Paziente con adenocarcinoma del colon della collezione CMB-CRC (sede «colon» sui vetrini istologici della collezione); il trattamento e lo stadio patologico non sono disponibili nei dati pubblici."
+ },
+ "serie_iniziale": 1,
+ "riquadri": 1,
+ "localizza": true,
+ "vista": {
+  "serie": 1,
+  "idx": 107,
+  "wc": 60,
+  "ww": 360,
+  "zoom": 1.3,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 78,
+    "y": 128
+   },
+   "b": {
+    "x": 180,
+    "y": 244
+   }
+  },
+  "nota": "Massa del cieco e del colon ascendente"
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "SIRM – referto strutturato di consenso: Granata V, et al. Structured reporting of computed tomography in the staging of colon cancer: a Delphi consensus proposal (panel SIRM). Radiol Med 2022;127:21-29.",
+   "doi": "10.1007/s11547-021-01418-9"
+  },
+  {
+   "tipo": "n",
+   "testo": "AIOM. Linee guida Tumori del colon e del retto (Sistema Nazionale Linee Guida, ISS).",
+   "url": "https://www.aiom.it/linee-guida-aiom/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Argilés G, et al. Localised colon cancer: ESMO Clinical Practice Guidelines for diagnosis, treatment and follow-up. Ann Oncol 2020;31:1291-1305.",
+   "doi": "10.1016/j.annonc.2020.06.022"
+  },
+  {
+   "tipo": "l",
+   "testo": "Nerad E, et al. Diagnostic accuracy of CT for local staging of colon cancer: a systematic review and meta-analysis. AJR Am J Roentgenol 2016;207:984-995.",
+   "doi": "10.2214/AJR.15.15785"
+  }
+ ],
+ "fonte": {
+  "archivio": "The Cancer Imaging Archive (TCIA), tramite NCI Imaging Data Commons",
+  "collezione": "CMB-CRC (Cancer Moonshot Biobank – Colorectal Cancer)",
+  "soggetto": "MSB-03203",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://doi.org/10.7937/djg7-gz87",
+  "citazione": "Cancer Moonshot Biobank. (2022). Cancer Moonshot Biobank – Colorectal Cancer Collection (CMB-CRC) [Data set]. The Cancer Imaging Archive. DOI 10.7937/djg7-gz87. Data used in this publication were generated by the National Cancer Institute's Cancer Moonshot Biobank."
+ },
+ "nota_docente": "Caso creato da Claude il 17/12/2026 per la sezione SIRM (paziente mai usato in altre sezioni). CMB-CRC MSB-03203: sede «Colon» dai metadati dei vetrini (sm_index di IDC); la collezione non dà età, sesso, stadio né referto. L'anamnesi è un contesto didattico. Serie originale unica con due acquisizioni (torace 112 immagini; addome e pelvi 188) separate in due serie. Lettura di Claude: massa circonferenziale del cieco-ascendente (immagini 85-115 della serie addome), nessuna lesione epatica focale, nessun nodulo polmonare evidente alla lettura rapida, nessuna ascite. Il T (T3 o T4a) e i linfonodi non sono stati stabiliti con sicurezza: le risposte corrette chiedono di descriverli, non li fissano. Da rivedere da un radiologo addominale SIRM.",
+ "modello_referto": "sirm-colon"
+}

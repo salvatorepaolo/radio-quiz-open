@@ -327,6 +327,25 @@ async function apriClassi() {
   if (!A.PERCORSI.length) await A.caricaPercorsi();
   [CLASSI, SPECIALIZZANDI] = await Promise.all([A.getJSON('/api/classi').then((l) => l.filter((c) => c.gestita)), A.getJSON('/api/specializzandi')]);
   disegnaClassi();
+  richiesteDocenti().catch(() => {});
+}
+// 17/12/2026: chi chiede di seguire il docente (scelto dall'elenco nel profilo): il docente, o l'amministratore per tutti, ammette o rifiuta
+async function richiesteDocenti() {
+  const box = A.$('#cl-richieste-doc'); if (!box) return;
+  const l = await A.getJSON('/api/richieste-docenti'), admin = !!A.ADMIN;
+  box.innerHTML = l.length ? `<section class="classe cl-richieste-doc"><h2><span>Chiedono di seguirti</span> <span class="no-tr">(${l.length})</span></h2>
+    <p class="small muted">${admin ? 'Tutte le richieste degli iscritti ai docenti.' : 'Se ammetti una persona, vedi i suoi risultati e puoi assegnarle dei casi; lei può toglierti quando vuole.'}</p>
+    ${l.map((r) => `<div class="riga" data-acc="${A.esc(r.account)}" data-doc="${A.esc(r.docente)}"><span><b>${A.esc(r.nome)}</b></span>
+      <small class="muted">${A.esc([A.CATEGORIE?.[r.categoria] || r.categoria, r.anno ? r.anno + '° anno' : '', r.sede].filter(Boolean).join(' · '))}</small>
+      ${admin ? `<small>→ ${A.esc(r.nomeDocente)}</small>` : ''}<small class="muted">${A.esc(String(r.data || '').slice(0, 10).split('-').reverse().join('/'))}</small><span class="spacer"></span>
+      <button class="primary rd-ammetti">Ammetti</button><button class="ghost rd-rifiuta">Rifiuta</button></div>`).join('')}</section>` : '';
+  box.querySelectorAll('.rd-ammetti, .rd-rifiuta').forEach((b) => b.onclick = async () => {
+    const r = b.closest('[data-acc]'), az = b.classList.contains('rd-ammetti') ? 'ammetti' : 'rifiuta';
+    if (az === 'rifiuta' && !confirm(`Rifiutare la richiesta di ${r.querySelector('b').textContent}?`)) return;
+    b.disabled = true;
+    try { await A.postJSON('/api/richieste-docenti', { account: r.dataset.acc, docente: r.dataset.doc, azione: az }); await apriClassi(); }
+    catch (e) { alert('Errore: ' + e.message); b.disabled = false; }
+  });
 }
 function disegnaClassi() {
   const oggiISO = new Date().toLocaleDateString('sv-SE'), titolo = Object.fromEntries(A.ELENCO.map((c) => [c.id, c.titolo]));
@@ -336,6 +355,11 @@ function disegnaClassi() {
     <div class="riga cl-link">${c.codice ? `<span class="small">🔗 Link per entrare nella classe:</span> <input class="cl-link-url" style="flex:1;min-width:16em" readonly value="${A.esc(linkClasse(c.codice))}" aria-label="Link per entrare nella classe">
       <button class="ghost cl-copia">Copia</button><a class="btn ghost cl-wa" target="_blank" rel="noopener" title="Manda il link su WhatsApp" href="https://wa.me/?text=${encodeURIComponent(`Entra nella classe «${c.nome}» su Quiz Radiologia: ${linkClasse(c.codice)}`)}">WhatsApp</a><button class="ghost cl-codice" data-az="nuovo" title="Crea un link nuovo: quello vecchio smette di funzionare">Nuovo link</button><button class="ghost cl-codice" data-az="spegni" title="Nessuno potrà più entrare con il link; chi è già nella classe resta">Disattiva</button>`
       : `<button class="ghost cl-codice" data-az="nuovo">🔗 Crea il link per entrare nella classe</button>`}</div>
+    <div class="riga cl-inviti"><label class="check" title="Chi apre il link manda una richiesta e entra solo quando lo ammetti; chi hai invitato per email entra subito"><input type="checkbox" class="cl-appr" ${c.approvazione ? 'checked' : ''}> Ammetto io chi entra con il link</label>
+      <span class="spacer"></span><input type="text" class="cl-email" style="flex:1;min-width:14em" placeholder="Email degli studenti, separate da virgola" aria-label="Email degli studenti da invitare"><button class="ghost cl-invita">✉ Invita per email</button></div>
+    ${c.richieste?.length ? `<div class="cl-richieste"><b class="small"><span>Chiedono di entrare</span> <span class="no-tr">(${c.richieste.length})</span></b>${c.richieste.map((r) => `<div class="riga" data-acc="${A.esc(r.id)}"><span>${A.esc(r.nome)}</span>${r.categoria ? ` <small class="muted">${A.esc(A.CATEGORIE?.[r.categoria] || r.categoria)}</small>` : ''}<small class="muted">${A.esc(String(r.data || '').slice(0, 10).split('-').reverse().join('/'))}</small><span class="spacer"></span>
+      <button class="primary cl-ammetti">Ammetti</button><button class="ghost cl-rifiuta">Rifiuta</button></div>`).join('')}</div>` : ''}
+    ${c.membri.length ? `<details class="cl-studenti"><summary class="small"><span>Studenti della classe</span> <span class="no-tr">(${c.membri.length})</span></summary>${c.membri.map((m) => `<div class="riga" data-acc="${A.esc(m.id)}"><span>${A.esc(m.nome)}</span><span class="spacer"></span><button class="ghost cl-togli-st" title="Esce dalla classe: non vede più i compiti; può rientrare solo se lo ammetti di nuovo">Togli dalla classe</button></div>`).join('')}</details>` : ''}
     ${c.compiti.length && c.membri.length ? `<table class="tab cl-stato"><thead><tr><th>Studente</th>${c.compiti.map((k) =>
       `<th title="${A.esc(k.casi.map((x) => titolo[x] || x).join('\n'))}">${A.esc(k.titolo)}<br><small>${k.casi.length} casi${k.scadenza ? ' · entro ' + k.scadenza.split('-').reverse().join('/') : ''}</small></th>`).join('')}</tr></thead><tbody>
       ${c.membri.map((m, i) => `<tr><td>${A.esc(m.nome)}</td>${c.compiti.map((k) => { const st = k.stato[i], completo = st.fatti === st.totale, scaduto = k.scadenza && k.scadenza < oggiISO;
@@ -356,6 +380,31 @@ function disegnaClassi() {
     if (b.dataset.az === 'nuovo' && c.codice && !confirm(`Creare un link nuovo per «${c.nome}»? Quello vecchio smetterà di funzionare.`)) return;
     try { await A.postJSON(`/api/classi/${c.id}/codice`, { azione: b.dataset.az }); await apriClassi(); }
     catch (e) { alert('Errore: ' + e.message); }
+  });
+  // 17/12/2026: il docente decide chi entra (richieste da ammettere), toglie uno studente, invita per email
+  const classeDi = (el) => CLASSI.find((x) => x.id === el.closest('.classe').dataset.id);
+  A.qsAll('.cl-appr').forEach((x) => x.onchange = async () => {
+    try { await A.postJSON(`/api/classi/${classeDi(x).id}/approvazione`, { attiva: x.checked }); await apriClassi(); } catch (e) { alert('Errore: ' + e.message); x.checked = !x.checked; }
+  });
+  for (const [sel, az] of [['.cl-ammetti', 'ammetti'], ['.cl-rifiuta', 'rifiuta'], ['.cl-togli-st', 'togli']]) A.qsAll(sel).forEach((b) => b.onclick = async () => {
+    const c = classeDi(b), acc = b.closest('[data-acc]').dataset.acc, nome = b.closest('[data-acc]').querySelector('span').textContent;
+    if (az === 'togli' && !confirm(`Togliere ${nome} dalla classe «${c.nome}»? Non vedrà più i compiti della classe; potrà rientrare solo se lo ammetti di nuovo. I suoi risultati restano.`)) return;
+    if (az === 'rifiuta' && !confirm(`Rifiutare la richiesta di ${nome}?`)) return;
+    b.disabled = true;
+    try { await A.postJSON(`/api/classi/${c.id}/${az}`, { account: acc }); await apriClassi(); } catch (e) { alert('Errore: ' + e.message); b.disabled = false; }
+  });
+  A.qsAll('.cl-invita').forEach((b) => b.onclick = async () => {
+    const c = classeDi(b), campo = b.closest('.classe').querySelector('.cl-email'), testo = campo.value.trim();
+    if (!testo) { campo.focus(); return; }
+    b.disabled = true;
+    try {
+      const r = await A.postJSON(`/api/classi/${c.id}/invita`, { email: testo });
+      await apriClassi();
+      const m = document.createElement('p'); m.className = 'stato ok';
+      m.textContent = document.documentElement.lang === 'en' ? `Invitation sent to ${r.inviati} ${r.inviati === 1 ? 'address' : 'addresses'}${r.giaOggi ? ` (${r.giaOggi} already invited today: not sent again)` : ''}.`
+        : `Invito inviato a ${r.inviati} ${r.inviati === 1 ? 'indirizzo' : 'indirizzi'}${r.giaOggi ? ` (${r.giaOggi} già invitati oggi: non rimandato)` : ''}.`;
+      A.$(`#cl-lista .classe[data-id="${CSS.escape(c.id)}"]`)?.prepend(m);
+    } catch (e) { alert('Errore: ' + e.message); b.disabled = false; }
   });
   A.qsAll('.cl-elimina').forEach((b) => b.onclick = async () => {
     const c = CLASSI.find((x) => x.id === b.closest('.classe').dataset.id);
@@ -677,7 +726,7 @@ let GC;   // valore in avvio()
 const statoIAgc = () => { const el = A.$('#gc-ia-stato'); if (el) el.textContent = [A.$('#gc-ia').checked ? 'segmentazione attiva' : 'segmentazione spenta', A.$('#gc-referto-locale').checked ? 'correzione del referto attiva' : 'correzione del referto spenta'].join(' · '); };
 async function apriGestioneCasi() {
   A.impostazioniIA(true).then((on) => { A.$('#gc-ia').checked = on; statoIAgc(); }).catch(() => {});
-  A.getJSON('/api/impostazioni', { cache: 'no-store' }).then((x) => { A.$('#gc-referto-locale').checked = !!x.refertoLocale; statoIAgc(); }).catch(() => {});
+  A.getJSON('/api/impostazioni', { cache: 'no-store' }).then((x) => { A.$('#gc-referto-locale').checked = !!x.refertoLocale; if (A.$('#gc-coronarie-nc')) A.$('#gc-coronarie-nc').checked = !!x.coronarieNC; statoIAgc(); }).catch(() => {});
   GC.casi = await A.getJSON('/api/casi'); GC.sel.clear(); GC.ord ||= { campo: 'id', verso: 1 };
   const opz = (el, val) => { const v = el.value; el.innerHTML = el.options[0].outerHTML + [...new Set(val)].filter(Boolean).sort((a, b) => a.localeCompare(b)).map((x) => `<option>${A.esc(x)}</option>`).join(''); el.value = v; };
   opz(A.$('#gc-metodica'), GC.casi.map(A.metodicaDi)); opz(A.$('#gc-distretto'), GC.casi.map((c) => c.distretto));
@@ -708,7 +757,7 @@ function disegnaGestioneCasi() {
     <td class="small">${c.controlli?.length ? `<span class="badge gc-prob" title="${A.esc(c.controlli.join('\n'))}">${c.controlli.length} da fare</span><div class="muted small">${A.esc(c.controlli[0])}${c.controlli.length > 1 ? '…' : ''}</div>` : '<span class="gc-ok">✓</span>'}</td>
     <td class="small">${A.esc((c.aggiornato || '').slice(0, 10))}</td>
     <td>${c.visibile === false ? '<span class="acc-stato attesa">bozza</span>' : '<span class="acc-stato ok">visibile</span>'}</td>
-    <td class="small gc-azioni"><a class="gc-az" href="#/caso/${encodeURIComponent(c.id)}" title="Apri il caso">👁 Apri</a><a class="gc-az" href="#/editor/${encodeURIComponent(c.id)}" title="Modifica domande e risposte">✎ Modifica</a><a class="gc-az" href="#/aggiungi/${encodeURIComponent(c.id)}" title="Aggiungi immagini">＋ Immagini</a></td></tr>`).join('') || '<tr><td colspan="11" class="muted">Nessun caso.</td></tr>';
+    <td class="small gc-azioni"><a class="gc-az" href="#/caso/${encodeURIComponent(c.id)}" title="Apri il caso">👁 Apri</a><a class="gc-az" href="#/anteprima/${encodeURIComponent(c.id)}" title="Anteprima: il caso come lo vede uno studente online">▶ Anteprima</a><a class="gc-az" href="#/editor/${encodeURIComponent(c.id)}" title="Modifica domande e risposte">✎ Modifica</a><a class="gc-az" href="#/aggiungi/${encodeURIComponent(c.id)}" title="Aggiungi immagini">＋ Immagini</a></td></tr>`).join('') || '<tr><td colspan="11" class="muted">Nessun caso.</td></tr>';
   A.$('#gc-lista').querySelectorAll('input').forEach((x) => { x.onchange = () => { x.checked ? GC.sel.add(x.dataset.id) : GC.sel.delete(x.dataset.id); A.$('#gc-sel').textContent = GC.sel.size ? `${GC.sel.size} selezionati` : ''; }; });
   A.$('#gc-tutti').checked = l.length > 0 && l.every((c) => GC.sel.has(c.id));
   A.$('#gc-tutti').onchange = (e) => { l.forEach((c) => (e.target.checked ? GC.sel.add(c.id) : GC.sel.delete(c.id))); disegnaGestioneCasi(); };
@@ -765,7 +814,7 @@ function htmlCasi(a) {
   return a.casi.filter((c) => c.n).map((c) => `<details class="an-caso">
     <summary><span class="tit"><b>${A.esc(c.titolo)}${c.visibile === false ? '<span class="badge">bozza</span>' : ''}${giudizioCaso(c)}</b><small>${A.esc([c.distretto, c.modalita].filter(Boolean).join(' · ') || c.id)}</small></span>
       <span class="kpi">Risposte<b>${c.n}</b></span><span class="kpi">Punteggio medio<b>${fn(c.punteggio)}</b></span>
-      <span class="kpi">Esatte<b>${fp(c.perfette)}</b></span><span class="kpi">Tempo mediano<b>${ft(c.tempo)}</b></span>
+      <span class="kpi">Esatte<b>${fp(c.perfette)}</b></span>
       <span class="kpi">Reperti sec. mancati<b>${fp(c.secondariMancatiAlmenoUno)}</b></span></summary>
     <div class="an-dett">
       <div><h4>Opzioni</h4><table class="tab"><thead><tr><th>Opzione</th><th>Tipo</th><th>Scelta da</th><th>Corretti</th><th>Discriminazione</th><th>Sicurezza di chi l'ha scelta</th></tr></thead><tbody>
@@ -910,11 +959,11 @@ function htmlIscritti(a) {
 function htmlPersone(a) {
   const cal = (c) => (c.n ? `${fp(c.corrette)} <span class="muted small">(${c.n})</span>` : '<span class="muted">—</span>');
   return `<table class="tab an-persone"><thead><tr><th>Studente</th><th>Casi</th><th>Punteggio medio</th><th>Andamento</th><th>Sec. trovati</th>
-    <th title="Quanto spesso è corretta una scelta dichiarata…">Corrette se «sicuro»</th><th>se «probabile»</th><th>se «ipotesi»</th><th>Errori convinti</th><th>Tempo</th><th>MPR</th></tr></thead><tbody>
+    <th title="Quanto spesso è corretta una scelta dichiarata…">Corrette se «sicuro»</th><th>se «probabile»</th><th>se «ipotesi»</th><th>Errori convinti</th><th>MPR</th></tr></thead><tbody>
     ${a.persone.map((p) => `<tr class="cliccabile"><td><b>${A.esc(p.nome)}</b><br><span class="small muted">ultimo: ${A.esc(p.ultimo)}</span></td>
       <td class="num">${p.n}</td><td class="num">${fn(p.punteggio)}${mini(p.punteggio == null ? null : p.punteggio / 100)}</td><td>${spark(p.curva)}</td>
       <td class="num">${fp(p.secondariTrovati)}</td><td class="num">${cal(p.calibrazione.sicuro)}</td><td class="num">${cal(p.calibrazione.probabile)}</td>
-      <td class="num">${cal(p.calibrazione.ipotesi)}</td><td class="num">${p.distrattoriConvinti || '—'}</td><td class="num">${ft(p.tempo)}</td><td class="num">${fp(p.usoMpr)}</td></tr>
+      <td class="num">${cal(p.calibrazione.ipotesi)}</td><td class="num">${p.distrattoriConvinti || '—'}</td><td class="num">${fp(p.usoMpr)}</td></tr>
       <tr class="an-persona-dett" hidden><td colspan="11"><div class="griglia2">
         <div><h4>Per area</h4><table class="tab"><thead><tr><th>Area</th><th>Casi</th><th>Punteggio</th></tr></thead><tbody>
           ${p.aree.map((x) => `<tr><td>${A.esc(x.area)}</td><td class="num">${x.n}</td><td class="num">${fn(x.punteggio)}${mini(x.punteggio / 100, x.punteggio >= 70 ? 'ok' : x.punteggio >= 40 ? 'warn' : 'ko')}</td></tr>`).join('')}</tbody></table></div>
