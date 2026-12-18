@@ -510,6 +510,8 @@ const pulisciCaso = (id, d) => ({
   serie_nascoste: (Array.isArray(d.serie_nascoste) ? d.serie_nascoste : []).filter(Number.isInteger).slice(0, 500),
   visibile: d.visibile === true,            // in bozza finché il docente non lo pubblica
   ...(d.sirm === true ? { sirm: true } : {}),   // 17/12: caso SIRM, solo nella sezione Casi SIRM
+  // 18/12: serie che si aprono solo dopo la risposta (indici di serie.json), es. la PET della PET-TC
+  ...((Array.isArray(d.serie_dopo) ? d.serie_dopo : []).filter(Number.isInteger).length ? { serie_dopo: d.serie_dopo.filter(Number.isInteger).slice(0, 50) } : {}),
   // vista del reperto per la correzione guidata: serie, immagine, finestra, zoom e un segno (ellisse)
   vista: pulisciVista(d.vista),
   // 1.297 correlazione radio-patologica: immagine radiologica ↔ zona del vetrino, con una nota (mostrata dopo la risposta)
@@ -3783,6 +3785,8 @@ export async function gestisci(req, cfg) {
     return json(200, { ok: true, creato: true, ...(datiPers ? { datiPersonali: datiPers } : {}) });
   }
   if (!caso || (!autore && !visibile(caso) && !(io?.sirm && caso.sirm))) return json(404, { errore: 'caso non trovato' });
+  // 18/12/2026: il revisore SIRM (profilo SIRM) può cambiare tutto di un caso SIRM, come un autore (non eliminarlo)
+  const autoreC = autore || !!(io?.sirm && caso.sirm);
   // eliminazione (docenti): immagini cancellate, domande archiviate, risultati conservati
   if (metodo === 'POST' && azione === 'elimina') {
     if (!autore) return json(403, { errore: 'solo autori dei casi' });
@@ -3795,7 +3799,7 @@ export async function gestisci(req, cfg) {
   // Gli indici delle serie usati dal caso (serie iniziale, riquadri, nascoste, sezioni, vista del reperto)
   // vengono riallineati; le immagini tolte sono cancellate. Il Mac le riprende alla prossima pubblicazione.
   if (metodo === 'POST' && azione === 'immagini') {
-    if (!autore) return json(403, { errore: 'solo autori dei casi' });
+    if (!autoreC) return json(403, { errore: 'solo autori dei casi' });
     if (!M.leggiSerie || !M.scriviSerie) return json(501, { errore: 'non disponibile' });
     const serie = await M.leggiSerie(id);
     if (!Array.isArray(serie)) return json(409, { errore: 'elenco delle serie non trovato' });
@@ -3920,7 +3924,7 @@ export async function gestisci(req, cfg) {
   // Fase 2: controllo dell'anonimato di un caso caricato dal pannello, fatto da un autore nel browser (intestazioni di tutti
   // i file, testo impresso, anteprime guardate). Con «ok» il caso si può pubblicare; si rifà se si aggiungono immagini.
   if (metodo === 'POST' && azione === 'anonimato') {
-    if (!autore) return json(403, { errore: 'solo autori dei casi' });
+    if (!autoreC) return json(403, { errore: 'solo autori dei casi' });
     const esito = dati.esito === 'ok' ? 'ok' : 'problemi';
     const voce = voceRegistro(io, 'controllo', { ...dati, esito });
     if (esito === 'ok' && !voce.file) return json(400, { errore: 'controllo senza file' });
@@ -3944,14 +3948,14 @@ export async function gestisci(req, cfg) {
     return json(200, { ok: true, esito, data });
   }
   if (metodo === 'GET' && azione === 'completo') {
-    if (!autore) return json(403, { errore: 'solo autori dei casi' });
+    if (!autoreC) return json(403, { errore: 'solo autori dei casi' });
     return json(200, { ...caso, id }, await cookieImmagini());
   }
   // «Cerca l'errore» (6): referto fatto con i reperti attesi, con una frase sostituita da un distrattore della stessa
   // sezione o un reperto tolto. Solo sui casi a cui si è già risposto (la soluzione viaggia con l'esercizio).
   if (metodo === 'GET' && azione === 'errore') {
     if (!caso || (!autore && !visibile(caso) && !(io?.sirm && caso.sirm))) return json(404, { errore: 'caso non trovato' });
-    if (!autore && !(await M.risultati()).some((r) => r.account === io.id && String(r.caso) === id)) return json(403, { errore: 'rispondi prima al caso' });
+    if (!autoreC && !(await M.risultati()).some((r) => r.account === io.id && String(r.caso) === id)) return json(403, { errore: 'rispondi prima al caso' });
     const opz = caso.opzioni || [], sez = caso.sezioni || [];
     const zc = sez.findIndex((z) => /conclusion/i.test(z.nome || '')), zt = sez.findIndex((z) => /tecnica/i.test(z.nome || ''));
     const giuste = opz.map((o, i) => ({ ...o, i })).filter((o) => o.corretta);
@@ -3975,7 +3979,7 @@ export async function gestisci(req, cfg) {
   // risultato di «cerca l'errore»: salvato per lo storico personale e per il docente (riepilogo mensile)
   if (metodo === 'POST' && azione === 'errore') {
     if (!caso || (!autore && !visibile(caso) && !(io?.sirm && caso.sirm))) return json(404, { errore: 'caso non trovato' });
-    if (!autore && !(await M.risultati()).some((r) => r.account === io.id && String(r.caso) === id)) return json(403, { errore: 'rispondi prima al caso' });
+    if (!autoreC && !(await M.risultati()).some((r) => r.account === io.id && String(r.caso) === id)) return json(403, { errore: 'rispondi prima al caso' });
     const tipo = dati.tipo === 'manca' ? 'manca' : 'sbagliata', trovata = tipo === 'sbagliata' && dati.trovata === true, corretta = dati.corretta === true;
     const e = { account: io.id, nome: io.nome || '', caso: id, tipo, ...(tipo === 'sbagliata' ? { trovata } : {}), corretta,
       punti: tipo === 'manca' ? (corretta ? 100 : 0) : (trovata ? 50 : 0) + (corretta ? 50 : 0), data: ora16() };
@@ -4087,12 +4091,19 @@ export async function gestisci(req, cfg) {
     return json(200, { ok: true, scale });
   }
   if (metodo === 'POST' && azione === '') {
-    if (!autore) return json(403, { errore: 'solo autori dei casi' });
+    if (!autoreC) return json(403, { errore: 'solo autori dei casi' });
     const [nuovo, datiPers] = senzaDatiPersonali(pulisciCaso(id, dati), daDatasetPubblico(caso));
     // le funzioni del caso per gli studenti le decide solo l'amministratore: per gli altri autori restano come erano
     if (!admin) for (const f of ['anatomia', 'scelte', 'score']) { delete nuovo[f]; if (caso[f] === false) nuovo[f] = false; }
     if (!admin) { delete nuovo.prova; if (caso.prova === true) nuovo.prova = true; }
     if (caso.revisione) nuovo.revisione = caso.revisione;   // la revisione la scrive solo POST /api/casi/<id>/revisione
+    // 18/12/2026: revisione del revisore SIRM sui casi SIRM: la scrive solo il server (chi, quando); l'editor la conferma o la toglie
+    if (caso.sirm) {
+      delete nuovo.revisione_sirm;
+      if (dati.revisione_sirm_ok === true && (admin || io?.sirm)) nuovo.revisione_sirm = caso.revisione_sirm?.data ? caso.revisione_sirm : { da: io.nome || io.id, data: ora16() };
+      else if (dati.revisione_sirm_ok !== false && caso.revisione_sirm) nuovo.revisione_sirm = caso.revisione_sirm;
+      if (!admin) nuovo.sirm = true;   // il revisore SIRM non può togliere il caso dalla sezione SIRM
+    }
     if (caso.anonimato) nuovo.anonimato = caso.anonimato;   // lo scrivono solo il caricamento e POST /api/casi/<id>/anonimato
     if (caso?.livelli) nuovo.livelli = caso.livelli;   // 6/12 domande per profilo: dal Mac, l'editor non le tocca
     if (caso.anonimato && !caso.proposta && caso.anonimato.stato !== 'ok' && nuovo.visibile && caso.visibile === false)

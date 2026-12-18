@@ -7010,7 +7010,11 @@ function renderQuiz() {
     if (f) el.innerHTML = `<b>📚 Caso da archivio pubblico</b><br>Immagini: ${esc(f.archivio)}${f.licenza ? ` · licenza ${f.licenza_url ? `<a href="${esc(f.licenza_url)}" target="_blank" rel="noopener">${esc(f.licenza)}</a>` : esc(f.licenza)}` : ''}${f.collezione ? ` · ${esc(f.collezione)}` : '<br><span class="muted">Collezione, paziente dell\'archivio e citazione compaiono dopo la risposta.</span>'}`; }
   mostraRevisioni(c.id);
   { let rv = $('#q-rivisto'); if (!rv) { rv = document.createElement('p'); rv.id = 'q-rivisto'; rv.className = 'q-rivisto small'; $('#q-fonte')?.after(rv); }   // 17/12: revisore indicato da un ente
-    rv.hidden = !c.rivistoDa; if (c.rivistoDa) rv.textContent = `✓ Caso rivisto da un revisore ${c.rivistoDa}`; }
+    rv.hidden = !c.rivistoDa; if (c.rivistoDa) rv.textContent = `✓ Caso rivisto da un revisore ${c.rivistoDa}`;
+    // 18/12/2026: casi SIRM: bollino finché il revisore SIRM non li ha revisionati
+    rv.classList.remove('sirm-da-rivedere');
+    if (c.sirm) { const ok = !!c.revisione_sirm?.data || /SIRM/i.test(c.rivistoDa || ''); rv.hidden = false; rv.classList.toggle('sirm-da-rivedere', !ok);
+      rv.textContent = ok ? `✓ Revisionato dal revisore SIRM${c.revisione_sirm?.data ? ` (${c.revisione_sirm.data.slice(0, 10).split('-').reverse().join('/')})` : ''}` : '⚠ Non ancora revisionato dal revisore SIRM: il caso può contenere errori'; } }
   mostraEsrPrima(c);
   setTimeout(() => preparaAnnotazioni(c.id), 800);
   $('#q-domanda').textContent = QZ.domanda = c.domanda || (sez.length ? 'Referta in ordine, un distretto alla volta.' : 'Quali diagnosi sono corrette?');
@@ -8174,6 +8178,8 @@ async function apriEditor(id) {
   const visibileOra = edCaso.visibile !== false;
   $('#ed-visibile').checked = visibileOra;
   statoVistaEditor(); chiudiVistaEditor();
+  { const box = $('#ed-sirm-rev'), r = edCaso.revisione_sirm; if (box) { box.hidden = !edCaso.sirm; box.classList.toggle('ok', !!r?.data); $('#ed-rev-sirm').checked = !!r?.data; $('#ed-rev-sirm').disabled = !(ADMIN || UTENTE?.sirm);
+    $('#ed-rev-sirm-stato').textContent = r?.data ? `(revisionato da ${r.da || '—'} il ${r.data.slice(0, 10).split('-').reverse().join('/')})` : '(non ancora revisionato)'; } }
   $('#ed-localizza').checked = !!edCaso.localizza; $('#ed-localizza-modo').value = edCaso.localizza_modo || ''; $('#ed-ia').checked = edCaso.ia !== false; if ($('#ed-sirm')) $('#ed-sirm').checked = !!edCaso.sirm;
   for (const f of ['anatomia', 'scelte', 'score']) { const x = $('#ed-f-' + f); x.checked = edCaso[f] !== false; x.disabled = !ADMIN; }
   if ($('#ed-checklist')) $('#ed-checklist').value = edCaso.checklist || '';
@@ -8281,7 +8287,7 @@ $('#ed-salva').addEventListener('click', async () => {
   const sv = $('#ed-serie').value;
   const dati = { ...edCaso, titolo: $('#ed-titolo').value, distretto: $('#ed-distretto').value, quesito: $('#ed-quesito').value,
     difficolta: $('#ed-difficolta').value, anamnesi: $('#ed-anamnesi').value, domanda: $('#ed-domanda').value, ...datiRichiestaEditor(),
-    spiegazione: $('#ed-spiegazione').value, nota_docente: $('#ed-nota-docente').value, localizza: $('#ed-localizza').checked, localizza_modo: $('#ed-localizza-modo').value, ia: $('#ed-ia').checked, sirm: $('#ed-sirm')?.checked || undefined, anatomia: $('#ed-f-anatomia').checked, scelte: $('#ed-f-scelte').checked, score: $('#ed-f-score').checked, checklist: $('#ed-checklist')?.value || undefined, modello_referto: $('#ed-modello-referto')?.value || undefined, mancato: $('#ed-mancato').checked, ia_prima: $('#ed-ia-prima')?.checked || undefined, lezione: $('#ed-lezione').value, regola: $('#ed-regola').value, rassegna: leggiRassegna($('#ed-rassegna').value), esito_clinico: { tipo: $('#ed-esito-tipo').value, testo: $('#ed-esito').value }, acquisizione: $('#ed-acquisizione').checked, schede: [...$('#ed-schede').selectedOptions].map((o) => o.value), opzioni, sezioni, visibile, modalita: $('#ed-modalita').value, serie_iniziale: sv === '' ? null : Number(sv), riquadri: Number($('#ed-riquadri').value) || 0,
+    spiegazione: $('#ed-spiegazione').value, nota_docente: $('#ed-nota-docente').value, localizza: $('#ed-localizza').checked, localizza_modo: $('#ed-localizza-modo').value, ia: $('#ed-ia').checked, sirm: $('#ed-sirm')?.checked || undefined, revisione_sirm_ok: edCaso?.sirm ? !!$('#ed-rev-sirm')?.checked : undefined, anatomia: $('#ed-f-anatomia').checked, scelte: $('#ed-f-scelte').checked, score: $('#ed-f-score').checked, checklist: $('#ed-checklist')?.value || undefined, modello_referto: $('#ed-modello-referto')?.value || undefined, mancato: $('#ed-mancato').checked, ia_prima: $('#ed-ia-prima')?.checked || undefined, lezione: $('#ed-lezione').value, regola: $('#ed-regola').value, rassegna: leggiRassegna($('#ed-rassegna').value), esito_clinico: { tipo: $('#ed-esito-tipo').value, testo: $('#ed-esito').value }, acquisizione: $('#ed-acquisizione').checked, schede: [...$('#ed-schede').selectedOptions].map((o) => o.value), opzioni, sezioni, visibile, modalita: $('#ed-modalita').value, serie_iniziale: sv === '' ? null : Number(sv), riquadri: Number($('#ed-riquadri').value) || 0,
     serie_nascoste: [...qsAll('#ed-serie-lista input')].filter((c) => !c.checked).map((c) => +c.dataset.i), studi_info: datiStudiEditor(),
     disposizione: [...qsAll('.ed-disp')].map((s) => s.value).filter((v) => v !== '').map(Number) };
   try {
@@ -8562,7 +8568,8 @@ async function apriCaso(id, locale = null) {
   V.layout = null; $('#riquadri').value = '1'; $('#btn-allinea').classList.remove('on'); $('#sincro-wrap').hidden = true; $('#misure-roi').hidden = true; $('#misure-roi').innerHTML = '';
   V.segno = null; V.vistaReperto = null; V.segniVetrino = null; $('#btn-reperto').hidden = true; $('#q-esito').after($('#btn-reperto')); $('#btn-reperto').after($('#btn-prossimo'));
   // 18/12: la pagina del caso è l'anteprima dell'esame; la vista del reperto si imposta solo arrivando dall'editor della domanda
-  { const imp = AUTORE && (VISTA_INCORPORATA || leggiSessione('quiz-imposta-vista', null) === V.caso.id); $('#q-docente-vista').hidden = !imp;
+  $('#btn-editor').hidden = !(AUTORE || (UTENTE?.sirm && V.caso?.sirm));   // 18/12: anche il revisore SIRM, sui casi SIRM
+  { const imp = (AUTORE || (UTENTE?.sirm && V.caso?.sirm)) && (VISTA_INCORPORATA || leggiSessione('quiz-imposta-vista', null) === V.caso.id); $('#q-docente-vista').hidden = !imp;
     if (VISTA_INCORPORATA && imp && $('#q-docente-vista').parentElement !== document.body) document.body.append($('#q-docente-vista'));
     $('#vista-stato').textContent = imp ? (V.caso.vista || leggiSessione('quiz-vista-gia', false) ? 'Vista del reperto già impostata: scegli serie, immagine e finestra, disegna una ROI sul reperto e salva di nuovo per cambiarla' : 'Scegli serie, immagine e finestra, disegna una ROI sul reperto e salva') : '';
     $('#vista-torna').href = '#/editor/' + encodeURIComponent(V.caso.id); }
@@ -10147,7 +10154,7 @@ let caricaSfide_P = null;
 var caricaCongressi_P = null;   // eslint-disable-line no-var -- var: il router la legge prima di questa riga. congressi.js: sessioni per la platea in aula (6/12)
 const PONTE_CG = PONTE_SF;
 // 14/12/2026 concorsi e casi su disco: moduli caricati solo quando servono
-const PONTE_CC = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
+const PONTE_CC = { puoModificareSirm: () => ADMIN || !!UTENTE?.sirm, get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
   get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, get AUTORE() { return AUTORE; }, get ISTANZA() { return ISTANZA; }, get V() { return V; }, get CONC() { return CONC; },
   get avvisoBreve() { return avvisoBreve; }, get vista() { return vista; }, get apriCaso() { return apriCaso; }, get applicaConcorso() { return applicaConcorso; },
   get modAnon() { return modAnon; }, get caricaCasiDisco() { return caricaCasiDisco; }, get modelloDelCaso() { return modelloDelCaso; } };

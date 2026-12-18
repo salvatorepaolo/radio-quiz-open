@@ -66,7 +66,8 @@ export function avvisi(voci, casi) {
   return out;
 }
 const scheda = (c) => (c ? { titolo: c.titoloInterno || c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', visibile: c.visibile !== false,
-  bozza: (!!c.bozza || c.visibile === false) && !c.sirm, sirm: !!c.sirm, esportabile: casoEsportabile(c), archivio: c.fonte?.archivio || '' } : null);
+  bozza: (!!c.bozza || c.visibile === false) && !c.sirm, sirm: !!c.sirm, esportabile: casoEsportabile(c), archivio: c.fonte?.archivio || '',
+  ...(c.sirm ? { revisioneSirm: c.revisione_sirm?.data ? { da: c.revisione_sirm.da || '', data: c.revisione_sirm.data } : null } : {}) } : null);   // 18/12: revisione del revisore SIRM
 
 export async function gestisciSirm({ parti, metodo, dati, admin, lettore = false, M, json }) {
   if (parti[1] !== 'sirm') return null;

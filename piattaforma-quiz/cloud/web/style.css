@@ -3740,3 +3740,10 @@ body.caso-semplice #schema-lettura,body.caso-semplice .q-rapida-riga,body.caso-s
 
 /* 18/12: barra dell'ospite in una riga sul telefono (più spazio alle immagini) */
 @media (max-width:700px){.guida-barra.ospite{padding:.35rem .6rem;gap:.4rem;flex-wrap:nowrap}.guida-barra.ospite .gb-testo{display:none}.guida-barra.ospite .gb-az{display:flex;gap:6px;width:100%}.guida-barra.ospite .gb-az .btn{flex:1;padding:.45rem .4rem;font-size:.82rem;min-height:38px;text-align:center;justify-content:center}}
+
+/* 18/12: bollino della revisione SIRM */
+.sirm-bollino{display:inline-block;margin-top:4px;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#fde68a;color:#78350f;width:max-content}
+.sirm-bollino.ok{background:#bbf7d0;color:#14532d}
+.sirm-modifica{display:inline-block;margin-top:4px;font-size:.78rem;text-decoration:underline;cursor:pointer}
+.q-rivisto.sirm-da-rivedere{background:#fef3c7;color:#78350f;border:1px solid #f59e0b;border-radius:8px;padding:4px 8px;font-weight:600}
+.ed-sirm-rev{margin:.6rem 0;padding:.6rem .8rem;border:2px solid #f59e0b;border-radius:10px;background:#fffbeb}.ed-sirm-rev.ok{border-color:#16a34a;background:#f0fdf4}

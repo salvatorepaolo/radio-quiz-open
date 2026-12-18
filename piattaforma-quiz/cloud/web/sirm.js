@@ -230,7 +230,9 @@ export async function apriElenco(corpo) {
       <span class="sirm-carta-ic" aria-hidden="true">🩻</span>
       <span class="sirm-carta-t"><b>${esc(c.titolo || c.id)}</b>
       <small>${esc([c.modalita, c.distretto].filter(Boolean).join(' · '))}${v.sezione ? ` · ${esc(v.sezione)}` : ''}</small>
-      ${v.uscita ? `<small class="muted">${L('Uscita', 'Release')}: ${esc(leggibile(v.uscita))}</small>` : ''}</span>
+      ${v.uscita ? `<small class="muted">${L('Uscita', 'Release')}: ${esc(leggibile(v.uscita))}</small>` : ''}
+      ${c.sirm ? (c.revisioneSirm ? `<span class="sirm-bollino ok">✓ ${L('Revisionato dal revisore SIRM', 'Reviewed by the SIRM reviewer')}</span>` : `<span class="sirm-bollino">⚠ ${L('Non ancora revisionato dal revisore SIRM', 'Not yet reviewed by the SIRM reviewer')}</span>`) : ''}
+      ${A.puoModificareSirm?.() ? `<span class="sirm-modifica" data-href="#/editor/${encodeURIComponent(c.id)}">✏️ ${L('Modifica', 'Edit')}</span>` : ''}</span>
       <span class="sirm-carta-vai" aria-hidden="true">›</span></a>`; };
   corpo.innerHTML = `<div class="sirm sirm-elenco">
     <h2>🩻 ${L('Casi SIRM', 'SIRM cases')} <span class="sirm-proto">${L('Prototipo · non pubblico', 'Prototype · not public')}</span></h2>
@@ -238,4 +240,5 @@ export async function apriElenco(corpo) {
       'Cases prepared for SIRM: each follows a structured report template published by SIRM (report schemes agreed by expert panels). Only the administrator and SIRM profiles see them; they do not appear in other sections.')}</p>
     ${casi.length ? `<div class="sirm-carte">${casi.map(carta).join('')}</div>` : `<p class="muted">${L('Nessun caso SIRM per ora.', 'No SIRM cases yet.')}</p>`}
     <p class="small"><a href="#/sirm">🗓 ${L('Calendario delle uscite', 'Release calendar')}</a></p></div>`;
+  corpo.querySelectorAll('.sirm-modifica').forEach((x) => { x.onclick = (e) => { e.preventDefault(); e.stopPropagation(); location.hash = x.dataset.href; }; });
 }
