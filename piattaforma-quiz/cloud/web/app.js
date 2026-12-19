@@ -10236,7 +10236,7 @@ const caricaClassifiche = () => (caricaClassifiche_P ||= import('./classifiche.j
 // 16/12: badge da condividere (badge.js, scaricato quando serve): bacheca, link verificato, immagine, avviso dei nuovi
 let caricaBadge_P = null;
 // 18/12/2026: pagina di benvenuto (#/benvenuto) per ospiti e iscritti
-const PONTE_BV = { get $() { return $; }, get esc() { return esc; }, get NonAutorizzato() { return NonAutorizzato; }, get UTENTE() { return UTENTE; }, get GIOCO() { return GIOCO; },
+const PONTE_BV = { sostieni: () => SOSTIENI(), get $() { return $; }, get esc() { return esc; }, get NonAutorizzato() { return NonAutorizzato; }, get UTENTE() { return UTENTE; }, get GIOCO() { return GIOCO; },
   get ELENCO() { return ELENCO; }, get PERCORSI() { return PERCORSI; }, get DOCENTE() { return DOCENTE || AUTORE; }, get CATEGORIE() { return CATEGORIE; },
   prepara: () => caricaElencoDati(), elencoProva: () => elencoProva(), provaFatti: () => provaFatti(), mioProfilo: () => mioProfilo(), percorsoDiPartenza: (p) => percorsoDiPartenza(p),
   percorsoPerProfilo: (p, prof) => profiliDi(p).includes(prof) || (['clinico', 'studente'].includes(prof) && profiliDi(p).includes('medico')), profiliDi: (p) => profiliDi(p),

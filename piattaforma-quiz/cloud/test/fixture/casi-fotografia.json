@@ -1373,18 +1373,21 @@
    ]
   },
   "refertoGiusto": {
-   "p": 70,
+   "p": 85,
    "citati": 3,
    "attesi": 3,
-   "errori": 2
+   "errori": 1
   },
   "refertoSbagliato": {
    "p": 0,
-   "citati": 2,
+   "citati": 1,
    "attesi": 3,
    "errori": 9
   },
-  "controlli": []
+  "punto": "centrato",
+  "controlli": [
+   "nota: DA CONTROLLARE"
+  ]
  },
  "caso-scr-024": {
   "tutteGiuste": {
@@ -3258,7 +3261,9 @@
    "attesi": 3,
    "errori": 9
   },
-  "controlli": []
+  "controlli": [
+   "nota: DA CONTROLLARE"
+  ]
  },
  "caso-scr-055": {
   "tutteGiuste": {
@@ -16284,64 +16289,6 @@
    "nota: da verificare"
   ]
  },
- "caso-tcia-189": {
-  "tutteGiuste": {
-   "p": 100,
-   "ok": true,
-   "sez": [
-    100,
-    100
-   ]
-  },
-  "soloPrincipale": {
-   "p": 25,
-   "ok": false,
-   "sez": [
-    0,
-    100
-   ]
-  },
-  "tutte": {
-   "p": 0,
-   "ok": false,
-   "sez": [
-    33,
-    0
-   ]
-  },
-  "nessuna": {
-   "p": 0,
-   "ok": false,
-   "sez": [
-    0,
-    0
-   ]
-  },
-  "conDistrattore": {
-   "p": 75,
-   "ok": false,
-   "sez": [
-    67,
-    100
-   ]
-  },
-  "refertoGiusto": {
-   "p": 100,
-   "citati": 4,
-   "attesi": 4,
-   "errori": 0
-  },
-  "refertoSbagliato": {
-   "p": 0,
-   "citati": 0,
-   "attesi": 4,
-   "errori": 4
-  },
-  "comGiusta": 100,
-  "comAssente": 0,
-  "punto": "centrato",
-  "controlli": []
- },
  "caso-tcia-190": {
   "tutteGiuste": {
    "p": 100,
@@ -18684,8 +18631,8 @@
    "p": 25,
    "ok": false,
    "sez": [
-    33,
-    0
+    0,
+    100
    ]
   },
   "tutte": {
@@ -18728,7 +18675,6 @@
   "comAssente": 0,
   "punto": "centrato",
   "controlli": [
-   "3 reperti principali",
    "nota: da verificare"
   ]
  },
@@ -18745,8 +18691,8 @@
    "p": 33,
    "ok": false,
    "sez": [
-    50,
-    0
+    0,
+    100
    ]
   },
   "tutte": {
@@ -18789,7 +18735,6 @@
   "comAssente": 0,
   "punto": "centrato",
   "controlli": [
-   "2 reperti principali",
    "nota: da verificare"
   ]
  },
@@ -18806,8 +18751,8 @@
    "p": 33,
    "ok": false,
    "sez": [
-    50,
-    0
+    0,
+    100
    ]
   },
   "tutte": {
@@ -18850,7 +18795,126 @@
   "comAssente": 0,
   "punto": "centrato",
   "controlli": [
-   "2 reperti principali",
+   "nota: da verificare"
+  ]
+ },
+ "caso-tcia-266": {
+  "tutteGiuste": {
+   "p": 100,
+   "ok": true,
+   "sez": [
+    100,
+    100
+   ]
+  },
+  "soloPrincipale": {
+   "p": 33,
+   "ok": false,
+   "sez": [
+    0,
+    100
+   ]
+  },
+  "tutte": {
+   "p": 0,
+   "ok": false,
+   "sez": [
+    0,
+    0
+   ]
+  },
+  "nessuna": {
+   "p": 0,
+   "ok": false,
+   "sez": [
+    0,
+    0
+   ]
+  },
+  "conDistrattore": {
+   "p": 67,
+   "ok": false,
+   "sez": [
+    50,
+    100
+   ]
+  },
+  "refertoGiusto": {
+   "p": 100,
+   "citati": 3,
+   "attesi": 3,
+   "errori": 0
+  },
+  "refertoSbagliato": {
+   "p": 0,
+   "citati": 0,
+   "attesi": 3,
+   "errori": 4
+  },
+  "comGiusta": 100,
+  "comAssente": 0,
+  "punto": "centrato",
+  "controlli": [
+   "nota: da verificare"
+  ]
+ },
+ "caso-tcia-267": {
+  "tutteGiuste": {
+   "p": 100,
+   "ok": true,
+   "sez": [
+    100,
+    100
+   ]
+  },
+  "soloPrincipale": {
+   "p": 33,
+   "ok": false,
+   "sez": [
+    0,
+    100
+   ]
+  },
+  "tutte": {
+   "p": 0,
+   "ok": false,
+   "sez": [
+    0,
+    0
+   ]
+  },
+  "nessuna": {
+   "p": 0,
+   "ok": false,
+   "sez": [
+    0,
+    0
+   ]
+  },
+  "conDistrattore": {
+   "p": 67,
+   "ok": false,
+   "sez": [
+    50,
+    100
+   ]
+  },
+  "refertoGiusto": {
+   "p": 100,
+   "citati": 3,
+   "attesi": 3,
+   "errori": 0
+  },
+  "refertoSbagliato": {
+   "p": 0,
+   "citati": 0,
+   "attesi": 3,
+   "errori": 3
+  },
+  "comGiusta": 100,
+  "comAssente": 0,
+  "punto": "centrato",
+  "controlli": [
    "nota: da verificare"
   ]
  }

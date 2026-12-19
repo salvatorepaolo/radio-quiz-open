@@ -1,6 +1,6 @@
 {
  "id": "caso-tcia-264",
- "visibile": false,
+ "visibile": true,
  "titolo": "Ragazzo di 17 anni caduto sulla mano",
  "titolo_interno": "Frattura trasversa del corpo dello scafoide carpale sinistro in un ragazzo di 17 anni, con lieve scalino della corticale radiale, visibile nella PA e non nella laterale (GRAZPEDWRI-DX paziente 1407, AO 72B(b)) — DA CONFERMARE la scomposizione",
  "distretto": "Muscolo-scheletrico",
@@ -24,7 +24,7 @@
   {
    "testo": "Linea chiara trasversa che attraversa il corpo (la parte centrale) dello scafoide",
    "corretta": true,
-   "tipo": "principale",
+   "tipo": "secondario",
    "sezione": 0,
    "nota": "Proiezione PA (immagine 1): la rima attraversa tutto lo scafoide a metà, con un piccolo scalino della corticale sul versante radiale. È la sede più frequente (circa due terzi delle fratture dello scafoide)."
   },
@@ -109,6 +109,11 @@
    "tipo": "i",
    "testo": "Torabi M, et al. ACR Appropriateness Criteria® Acute Hand and Wrist Trauma. J Am Coll Radiol 2019;16(5S):S7-S17.",
    "doi": "10.1016/j.jacr.2019.02.029"
+  },
+  {
+   "tipo": "i",
+   "testo": "NICE. Fractures (non-complex): assessment and management (NG38, 2016).",
+   "url": "https://www.nice.org.uk/guidance/ng38"
   },
   {
    "tipo": "l",

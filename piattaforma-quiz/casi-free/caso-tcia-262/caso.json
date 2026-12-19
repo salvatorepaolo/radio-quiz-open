@@ -1,6 +1,6 @@
 {
  "id": "caso-tcia-262",
- "visibile": false,
+ "visibile": true,
  "titolo": "Vertigine improvvisa e difficoltà a camminare",
  "titolo_interno": "Infarti ischemici acuti cerebellari bilaterali in territori diversi: emisfero cerebellare inferiore sinistro (territorio della PICA, circa 5 mL) e cervelletto destro accanto al quarto ventricolo, tra verme e peduncolo cerebellare medio (SCA o AICA, circa 2 mL), più piccoli focolai a destra; tronco risparmiato; DWI positiva con ADC ridotto (circa 610 x 10^-6 mm²/s): embolia nel circolo vertebro-basilare (ISLES 2022 sub-strokecase0028) — DA CONFERMARE",
  "distretto": "Encefalo",
@@ -24,14 +24,14 @@
   {
    "testo": "Area chiara in diffusione nell'emisfero cerebellare inferiore sinistro",
    "corretta": true,
-   "tipo": "principale",
+   "tipo": "secondario",
    "sezione": 0,
    "nota": "Immagini DWI ~56-64 (a destra nell'immagine = sinistra del paziente): territorio dell'arteria cerebellare postero-inferiore (PICA), circa 5 mL."
   },
   {
    "testo": "Un secondo focolaio nel cervelletto destro, accanto al quarto ventricolo, dietro al ponte",
    "corretta": true,
-   "tipo": "principale",
+   "tipo": "secondario",
    "sezione": 0,
    "nota": "Immagini DWI ~45-55: tra verme e peduncolo cerebellare medio destro, territorio dell'arteria cerebellare superiore o antero-inferiore (SCA o AICA), circa 2 mL, con altri piccoli focolai a destra. Il ponte è risparmiato e il quarto ventricolo non è compresso. Lesioni in più territori e dei due lati fanno pensare a emboli nel circolo vertebro-basilare."
   },

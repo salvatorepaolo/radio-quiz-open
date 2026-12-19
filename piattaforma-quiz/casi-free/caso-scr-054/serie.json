@@ -6,7 +6,7 @@
    "serie/s1_0001_RCC/img_00001_00000.dcm"
   ],
   "data": "",
-  "eta": 64
+  "eta": 53
  },
  {
   "descrizione": "LCC (mammella sinistra, CC)",
@@ -15,7 +15,7 @@
    "serie/s2_0002_LCC/img_00002_00000.dcm"
   ],
   "data": "",
-  "eta": 64
+  "eta": 53
  },
  {
   "descrizione": "RMLO (mammella destra, MLO)",
@@ -24,7 +24,7 @@
    "serie/s3_0003_RMLO/img_00003_00000.dcm"
   ],
   "data": "",
-  "eta": 64
+  "eta": 53
  },
  {
   "descrizione": "LMLO (mammella sinistra, MLO)",
@@ -33,6 +33,6 @@
    "serie/s4_0004_LMLO/img_00004_00000.dcm"
   ],
   "data": "",
-  "eta": 64
+  "eta": 53
  }
 ]

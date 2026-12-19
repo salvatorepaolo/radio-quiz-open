@@ -175,7 +175,7 @@ REGOLE=[
  (r'schwannoma',['SCHWANNOMA']),
  (r'ictus|infarto ischemico|ischemia cerebrale|cerebrale media|aspects',['ICTUS']),
  (r'emorragia subaracnoidea',['aha_esa','ottawa_esa']),
- (r'ematoma (subdurale|epidurale|extradurale)|trauma cranico',['btf_tbi','canadian_head']),
+ (r'ematom[ai] (subdural|sottodural|epidural|extradural)|trauma cranico|encefalo dopo (un |una )?(trauma|caduta|colpo)|contusion\w* (emorragic|cerebral|frontal|temporal)',['btf_tbi','canadian_head']),   # 19/12: anche sottodurale, contusioni cerebrali, «encefalo dopo un trauma»
  (r'ematoma intraparenchimale|emorragia cerebrale|emorragia intraparenchimale',['aha_ich','abc2','isospread']),
  (r'linfoma|deauville',['PET_LINFOMA']),
  (r'melanoma',['aiom_melanoma','esmo_melanoma','eanm_fdg']),

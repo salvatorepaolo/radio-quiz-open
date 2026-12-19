@@ -146,7 +146,7 @@ CASI['caso-tcia-264'] = dict(
  vista=dict(serie=0, idx=0, zoom=1, nota=("Frattura del corpo dello scafoide", "Fracture of the scaphoid waist"), segno={'a': {'x': 368, 'y': 617}, 'b': {'x': 492, 'y': 692}}),
  comunicazione=dict(livello='differita', accettabili=['urgente'], destinatari=['richiedente'], parole=['scafoide', 'frattura'],
                     motivo=("Frattura in un paziente stabile: basta il referto tempestivo, con l'indicazione all'immobilizzazione.", "Fracture in a stable patient: a timely report with the advice to immobilise is enough.")),
- riferimenti=[ACRW, MAL, GRZ],
+ riferimenti=[ACRW, R('i', "NICE. Fractures (non-complex): assessment and management (NG38, 2016).", url='https://www.nice.org.uk/guidance/ng38'), MAL, GRZ],
  fonte={'archivio': 'figshare (Scientific Data), non TCIA', 'collezione': 'GRAZPEDWRI-DX', 'doi': '10.6084/m9.figshare.14825193', 'soggetto': 'paziente 1407 (1407_0719149567_01_WRI-L1_M017, 1407_0719149648_01_WRI-L2_M017)',
         'licenza': 'CC BY 4.0', 'licenza_url': 'https://creativecommons.org/licenses/by/4.0/', 'url': 'https://doi.org/10.6084/m9.figshare.14825193',
         'citazione': 'Nagy E, Janisch M, Hržić F, Sorantin E, Tschauner S. A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX) for machine learning. Scientific Data 2022;9:222. doi:10.1038/s41597-022-01328-z. Immagini PNG convertite in DICOM per il visualizzatore.'},
@@ -166,7 +166,8 @@ for cid, d in CASI.items():
     S = json.load(open(f'{B}/{cid}/serie.json'))
     v = d['vista']
     vista = {'serie': v['serie'], 'idx': v['idx'], **({'wc': v['wc'], 'ww': v['ww']} if 'wc' in v else {}), 'zoom': v['zoom'], 'panX': 0, 'panY': 0, 'segno': v['segno'], 'nota': v['nota'][0]}
-    caso = {'id': cid, 'visibile': False, 'titolo': d['titolo'][0], 'titolo_interno': d['titolo_interno'][0], 'distretto': d['distretto'], 'modalita': d['modalita'], 'difficolta': d['difficolta'],
+    caso = {'id': cid, 'visibile': True,   # 19/12: visibili dopo la revisione severa
+            'titolo': d['titolo'][0], 'titolo_interno': d['titolo_interno'][0], 'distretto': d['distretto'], 'modalita': d['modalita'], 'difficolta': d['difficolta'],
             'quesito': d['quesito'][0], 'anamnesi': d['anamnesi'][0], 'domanda': d['domanda'][0], 'sezioni': SEZ,
             'opzioni': [{'testo': o['t'][0], 'corretta': o['c'], 'tipo': o['tipo'], 'sezione': o['s'], 'nota': o['n'][0]} for o in d['opzioni']],
             'spiegazione': d['spiegazione'][0], 'regola': d['regola'][0], 'serie_iniziale': 0, 'riquadri': 1, **d['extra'], 'vista': vista,

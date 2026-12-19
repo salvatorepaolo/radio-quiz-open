@@ -1,0 +1,146 @@
+{
+ "id": "caso-tcia-267",
+ "visibile": true,
+ "titolo": "TC senza mezzo di contrasto: dolore al fianco destro",
+ "titolo_interno": "Calcolo dell'uretere prossimale destro di circa 9-10 mm (fino a circa 1400 HU) all'altezza di L3-L4, con calcolosi renale bilaterale (rene destro e più calcoli nel rene sinistro) (TotalSegmentator s0306, uomo di 51 anni) — DA CONFERMARE il grado di dilatazione a monte",
+ "distretto": "Addome",
+ "modalita": "TC",
+ "difficolta": "Intermedio",
+ "quesito": "colica renale destra: calcolo? ostruzione?",
+ "anamnesi": "Uomo di 51 anni (età e sesso dalla collezione). Scenario didattico: da alcune ore dolore colico al fianco destro irradiato all'inguine, senza febbre; funzione renale normale. TC addome-pelvi senza mezzo di contrasto.",
+ "domanda": "Segui l'uretere destro dal rene alla vescica: dov'è il calcolo, quanto è grande e che cosa si fa?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Calcolo dell'uretere prossimale destro di circa 9-10 mm, all'altezza di L3-L4",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini ~97-101: focolaio rotondo fino a circa 1400 HU davanti al margine mediale dello psoas destro, laterale alla vena cava, sotto il polo inferiore del rene: è il decorso dell'uretere. In coronale (C) si segue dal rene al calcolo."
+  },
+  {
+   "testo": "Calcoli anche nei reni: piccoli a destra, più calcoli nel rene sinistro",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Rene destro: piccoli calcoli caliceali (immagini ~73-77). Rene sinistro: più calcoli, fino a circa 7-8 mm (immagini ~61-69). La calcolosi è bilaterale: conta per la prevenzione e per gli esami metabolici."
+  },
+  {
+   "testo": "Il focolaio vicino allo psoas è un flebolito della pelvi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "I fleboliti stanno nelle vene della pelvi, sotto la linea tra le spine iliache, e spesso hanno un centro chiaro; questo è nell'addome, sul decorso dell'uretere, sopra la pelvi."
+  },
+  {
+   "testo": "Calcificazione della parete dell'aorta scambiata per calcolo",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "C'è una calcificazione nella parete dell'aorta (immagini ~88-90), ma sta davanti alla colonna, a sinistra della linea mediana; il calcolo è a destra, staccato dai vasi."
+  },
+  {
+   "testo": "Calcolo ureterale destro di circa 1 cm: poco probabile che passi da solo; analgesia e valutazione urologica (ureteroscopia o litotrissia); urgenza se compaiono febbre, rene unico o insufficienza renale",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "Oltre circa 6 mm la probabilità di espulsione spontanea cala molto; nei calcoli grandi dell'uretere prossimale la terapia medica espulsiva serve poco (studio SUSPEND). Con febbre (rene ostruito infetto) la decompressione con nefrostomia o stent diventa un'emergenza."
+  },
+  {
+   "testo": "Il dolore non è urinario: nessun calcolo nell'uretere",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Il calcolo c'è, sul decorso dell'uretere destro: spiega la colica."
+  },
+  {
+   "testo": "Serve subito una TC con mezzo di contrasto",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Per i calcoli la TC senza contrasto a bassa dose è l'esame di riferimento; il contrasto serve in casi selezionati (dubbio diagnostico, pianificazione)."
+  }
+ ],
+ "spiegazione": "Nella colica renale la TC senza mezzo di contrasto a bassa dose trova quasi tutti i calcoli, anche quelli di acido urico. Si segue l'uretere dal giunto pielo-ureterale alla vescica (meglio in coronale), si misura il calcolo (asse maggiore e densità) e si cercano i segni indiretti di ostruzione: dilatazione delle cavità e dell'uretere a monte, strie di grasso intorno al rene e all'uretere, «rim sign» intorno al calcolo. Le trappole: fleboliti della pelvi, calcificazioni vascolari, linfonodi calcifici. Dimensione e sede decidono la terapia (EAU). Nota: qui la pelvi destra sembra appena più ampia della sinistra, ma il rumore della bassa dose non permette di dirlo con certezza. Immagini dalla collezione TotalSegmentator (CC BY 4.0), convertite da NIfTI.",
+ "regola": "Colica renale: segui l'uretere fino alla vescica, misura il calcolo e distinguilo da fleboliti e calcificazioni dei vasi.",
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "vista": {
+  "serie": 0,
+  "idx": 98,
+  "wc": 40,
+  "ww": 400,
+  "zoom": 1.6,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 95,
+    "y": 88
+   },
+   "b": {
+    "x": 117,
+    "y": 110
+   }
+  },
+  "nota": "Calcolo dell'uretere prossimale destro"
+ },
+ "comunicazione": {
+  "livello": "differita",
+  "accettabili": [
+   "urgente"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "calcolo",
+   "uretere",
+   "destro"
+  ],
+  "motivo": "Calcolo ureterale di circa 1 cm, poco probabile che passi da solo: il richiedente va informato per la valutazione urologica; senza febbre né insufficienza renale non è un'emergenza."
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "European Association of Urology. EAU Guidelines on Urolithiasis.",
+   "url": "https://uroweb.org/guidelines/urolithiasis"
+  },
+  {
+   "tipo": "l",
+   "testo": "Smith-Bindman R, et al. Ultrasonography versus computed tomography for suspected nephrolithiasis. N Engl J Med 2014;371:1100-1110.",
+   "doi": "10.1056/NEJMoa1404446"
+  },
+  {
+   "tipo": "l",
+   "testo": "Pickard R, et al. Medical expulsive therapy in adults with ureteric colic: a multicentre, randomised, placebo-controlled trial (SUSPEND). Lancet 2015;386:341-349.",
+   "doi": "10.1016/S0140-6736(15)60933-3"
+  },
+  {
+   "tipo": "l",
+   "testo": "Wasserthal J, et al. TotalSegmentator: robust segmentation of 104 anatomic structures in CT images. Radiol Artif Intell 2023;5:e230024.",
+   "doi": "10.1148/ryai.230024"
+  }
+ ],
+ "fonte": {
+  "archivio": "Zenodo",
+  "collezione": "TotalSegmentator dataset v2.0.1 (Wasserthal et al., Ospedale universitario di Basilea)",
+  "soggetto": "s0306 (immagini convertite da NIfTI in DICOM: non sono DICOM originali)",
+  "doi": "10.5281/zenodo.10047292",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://doi.org/10.5281/zenodo.10047292",
+  "citazione": "Wasserthal J., Breit H.-C., Meyer M.T., et al. TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images. Radiology: Artificial Intelligence 2023;5(5):e230024. Dataset: Zenodo, doi:10.5281/zenodo.10047292 (CC BY 4.0). Immagini convertite dal formato NIfTI in DICOM per il visualizzatore."
+ },
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 19/12/2026 al posto della bozza 189 (focolaio denso vicino a L3 fuori dall'uretere, rene non dilatato), dal dataset TotalSegmentator v2.0.1 (CC BY 4.0), s0306 (nel meta.csv uomo di 51 anni, TC addome-pelvi senza contrasto), già indicato come riserva il 4/12. Lettura di Claude con ricerca automatica dei focolai > 300 HU staccati dalle ossa: calcolo di circa 600 mm³ (circa 9-10 mm) fino a 1426 HU alle immagini ~97-101, davanti al margine mediale dello psoas destro, laterale alla cava, sotto il polo inferiore del rene destro; calcoli caliceali destri piccoli; più calcoli nel rene sinistro; calcificazione di parete dell'aorta. Protesi dell'anca destra in basso. Da confermare: sede ureterale, grado di dilatazione delle cavità destre (forse lieve). Lo scenario clinico è inventato."
+}

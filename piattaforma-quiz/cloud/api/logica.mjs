@@ -4070,7 +4070,7 @@ export async function gestisci(req, cfg) {
     // altri casi con lo stesso segno: solo quelli pubblicati, con il titolo che vedono gli studenti
     if (cl.rassegna?.length) {
       const altri = await Promise.all(cl.rassegna.map((x) => M.leggiCaso(x.caso).catch(() => null)));
-      pubblico.rassegna = cl.rassegna.map((x, k) => (altri[k] && altri[k].visibile !== false ? { ...x, titolo: altri[k].titolo || x.caso, ...(altri[k].modalita === 'Vetrini' ? { vetrino: true } : {}) } : null)).filter(Boolean);
+      pubblico.rassegna = cl.rassegna.map((x, k) => (altri[k] && (visibile(altri[k]) || (io?.sirm && altri[k].sirm)) ? {   /* 19/12: niente bozze né casi SIRM a chi non è nel gruppo SIRM */ ...x, titolo: altri[k].titolo || x.caso, ...(altri[k].modalita === 'Vetrini' ? { vetrino: true } : {}) } : null)).filter(Boolean);
     }
     if (cl.esito_clinico) pubblico.esitoClinico = cl.esito_clinico;
     pubblico.riferimenti = cl.riferimenti?.length ? cl.riferimenti : riferimentiPredefiniti(cl);   // 7/12: linee guida e letteratura; 8/12: predefinite per i casi nuovi

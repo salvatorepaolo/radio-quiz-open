@@ -104,6 +104,8 @@ export async function apri() {
   if (!ospite && !(U.settimana && U.richiamo)) h += `<section class="bv-sez bv-email"><label class="spunta"><input type="checkbox" data-email> <span><b>Un caso nuovo ogni settimana per email</b> — e un promemoria se non passi da qualche giorno. Lo togli quando vuoi.</span></label><p class="small muted" data-email-msg></p></section>`;
   if (ospite) h += `<section class="bv-sez bv-iscriviti"><h2>Tutto il resto è gratis con l'iscrizione</h2><p>Più di ${Math.max(100, Math.floor((A.numeroCasi() || 200) / 10) * 10)} casi, i percorsi con attestato, i curricula, gli esami simulati, le sfide e i tuoi progressi salvati.</p>
     <p class="bv-azioni"><a class="btn primario bv-grande" href="#/iscriviti">Iscriviti gratis</a><a class="btn bv-grande" href="#" data-vai="entra">🔑 Ho già un account</a></p></section>`;
+  // 19/12/2026: invito discreto alle donazioni volontarie (solo sulla vetrina radio-quiz.it)
+  if (A.sostieni?.()) h += '<section class="bv-sez bv-sostieni"><p class="small"><a href="/grazie.html">❤ Sostieni il progetto</a> — Quiz Radiologia è gratis per tutti: se ti è utile puoi aiutarci a pagare i server con una donazione volontaria. Nessun vantaggio in cambio, la piattaforma resta uguale per tutti.</p></section>';
   box.innerHTML = `<div class="bv">${h}</div>`;
 
   box.querySelectorAll('[data-cat]').forEach((b) => { b.onclick = () => { try { localStorage.setItem('rq-profilo-ospite', b.dataset.cat); } catch {} apri(); }; });

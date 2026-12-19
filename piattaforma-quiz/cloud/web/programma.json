@@ -192,7 +192,8 @@
      "anno": 2,
      "casi": [
       "caso-tcia-188",
-      "caso-tcia-200"
+      "caso-tcia-200",
+      "caso-tcia-266"
      ],
      "esr": [
       "B-I-2"
@@ -263,7 +264,7 @@
       "caso-tcia-103",
       "caso-tcia-190",
       "caso-tcia-192",
-      "caso-tcia-189"
+      "caso-tcia-267"
      ],
      "esr": [
       "B-I-4",
@@ -298,7 +299,7 @@
      "nome": "Dolore al fianco: colica renale",
      "anno": 1,
      "casi": [
-      "caso-tcia-189"
+      "caso-tcia-267"
      ],
      "esr": [
       "B-I-4",
@@ -621,7 +622,9 @@
       "caso-scr-067",
       "caso-scr-068",
       "caso-scr-069",
-      "caso-scr-070"
+      "caso-scr-070",
+      "caso-scr-023",
+      "caso-scr-054"
      ],
      "esr": [
       "B-I-1"
@@ -1119,7 +1122,8 @@
       "caso-tcia-188",
       "caso-tcia-192",
       "caso-tcia-193",
-      "caso-tcia-262"
+      "caso-tcia-262",
+      "caso-tcia-266"
      ],
      "esr": [
       "B-I-17"

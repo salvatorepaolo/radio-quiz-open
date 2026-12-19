@@ -1,6 +1,6 @@
 {
  "id": "caso-tcia-263",
- "visibile": false,
+ "visibile": true,
  "titolo": "Caduta e dolore all'anca",
  "titolo_interno": "Frattura extracapsulare scomposta del femore prossimale destro nella regione trocanterica (pertrocanterica o sottotrocanterica), con risalita della diafisi e lunga sovrapposizione sul massiccio trocanterico; testa femorale nell'acetabolo; anca controlaterale nei limiti (FracAtlas IMG0002337) — DA CONFERMARE lato (nessun repere) e tipo",
  "distretto": "Muscolo-scheletrico",
@@ -24,7 +24,7 @@
   {
    "testo": "Frattura del femore prossimale destro nella regione trocanterica, fuori dalla capsula articolare",
    "corretta": true,
-   "tipo": "principale",
+   "tipo": "secondario",
    "sezione": 0,
    "nota": "La frattura è nella regione trocanterica, sotto il collo: è extracapsulare. Con la diafisi sovrapposta per diversi centimetri non si stabilisce se la rima sia pertrocanterica o sottotrocanterica: per il planning servono la proiezione assiale o la TC. Il lato è destro per la convenzione della proiezione AP (destra del paziente a sinistra dell'immagine): manca il repere, nel referto va scritto."
   },

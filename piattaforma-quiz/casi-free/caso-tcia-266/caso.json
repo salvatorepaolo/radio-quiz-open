@@ -1,0 +1,140 @@
+{
+ "id": "caso-tcia-266",
+ "visibile": true,
+ "titolo": "Massa pulsante addominale scoperta dal medico di famiglia",
+ "titolo_interno": "Aneurisma dell'aorta addominale sottorenale di grandi dimensioni (circa 8,5-9 cm), con ampio trombo murale e lume eccentrico e tortuoso, fino alla biforcazione; nessun segno evidente di rottura (AortaSeg-60 Anev_04) — DA CONFERMARE diametro esterno e colletto",
+ "distretto": "Addome",
+ "modalita": "TC",
+ "difficolta": "Base",
+ "quesito": "massa pulsante addominale: aneurisma dell'aorta?",
+ "anamnesi": "Scenario didattico: il medico di famiglia sente una massa pulsante in mesogastrio in un paziente senza dolore e con pressione stabile; si esegue un'angio-TC dell'aorta. La collezione pubblica non riporta età, sesso né storia clinica.",
+ "domanda": "Misura l'aorta addominale (diametro esterno, da parete a parete) e descrivi l'aneurisma: che cosa si fa?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Aneurisma dell'aorta addominale sottorenale di circa 8,5-9 cm di diametro esterno",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Immagini ~61-111: la dilatazione comincia sotto le arterie renali (~53-57) e arriva alla biforcazione; il massimo è intorno all'immagine 87. Si misura il diametro esterno, da parete a parete, perpendicolare all'asse del vaso (righello R, meglio in MPR), non il lume opacizzato."
+  },
+  {
+   "testo": "Ampio trombo murale intorno a un lume eccentrico e tortuoso",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Il lume opacizzato è molto più piccolo del sacco: chi misura solo il mezzo di contrasto sottostima l'aneurisma. Il lume tortuoso a volte compare due volte nella stessa fetta (due cerchi brillanti)."
+  },
+  {
+   "testo": "Dissezione aortica con due lumi",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "I due cerchi brillanti sono lo stesso lume tortuoso tagliato due volte, dentro il trombo: non c'è un flap intimale che divide un lume vero da un lume falso. Segui il lume nelle fette vicine o in coronale."
+  },
+  {
+   "testo": "Ematoma retroperitoneale da rottura dell'aneurisma",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Non si vede una raccolta densa nel retroperitoneo né sangue intorno al sacco. Con un aneurisma rotto il quadro clinico (dolore, ipotensione) e l'ematoma cambierebbero tutto: sala operatoria subito."
+  },
+  {
+   "testo": "Aneurisma dell'aorta addominale di circa 9 cm, non rotto: comunicazione urgente al richiedente e valutazione chirurgica vascolare a breve per la riparazione (endovascolare o aperta)",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "Le linee guida ESVS 2024 indicano la riparazione sopra 5,5 cm negli uomini (5,0 cm nelle donne): il rischio di rottura cresce molto con il diametro, oltre 8 cm è di decine per cento all'anno. Per l'endoprotesi servono le misure del colletto (lunghezza, angolo, trombo) e degli assi iliaci."
+  },
+  {
+   "testo": "Aorta ectasica: controllo ecografico tra un anno",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Con questo diametro la sorveglianza non è più indicata: serve il chirurgo vascolare."
+  },
+  {
+   "testo": "Intervento in emergenza notturno",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Senza dolore né segni di rottura l'intervento si programma in tempi brevi; l'emergenza è l'aneurisma sintomatico o rotto."
+  }
+ ],
+ "spiegazione": "L'aneurisma dell'aorta addominale è una dilatazione oltre 3 cm, quasi sempre sottorenale. In angio-TC si misura il diametro esterno massimo perpendicolare all'asse (meglio in MPR), si descrivono colletto (distanza dalle renali, lunghezza, angolo, trombo e calcio), estensione alle iliache, trombo murale e segni di rottura o di instabilità (ematoma, sangue nel trombo a falce, «aorta drappeggiata» sulla colonna). La soglia per la riparazione è 5,5 cm negli uomini e 5,0 cm nelle donne, o una crescita oltre 1 cm all'anno, o i sintomi (ESVS 2024, ESC 2024). Nota: immagini dalla collezione AortaSeg-60 (CC0), convertite da NIfTI; la storia è uno scenario didattico.",
+ "regola": "Aneurisma dell'aorta: misura il diametro esterno, non il lume, perpendicolare all'asse; oltre 5,5 cm (5,0 nelle donne) va dal chirurgo vascolare.",
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "vista": {
+  "serie": 0,
+  "idx": 86,
+  "wc": 60,
+  "ww": 500,
+  "zoom": 1.2,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 158,
+    "y": 108
+   },
+   "b": {
+    "x": 348,
+    "y": 298
+   }
+  },
+  "nota": "Aneurisma dell'aorta addominale con trombo murale"
+ },
+ "comunicazione": {
+  "livello": "urgente",
+  "accettabili": [
+   "immediata"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "aneurisma",
+   "aorta"
+  ],
+  "motivo": "Aneurisma di circa 9 cm non rotto: rischio di rottura molto alto, il richiedente va informato subito per la valutazione chirurgica vascolare."
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Wanhainen A, et al. European Society for Vascular Surgery (ESVS) 2024 clinical practice guidelines on the management of abdominal aorto-iliac artery aneurysms. Eur J Vasc Endovasc Surg 2024;67:192-331.",
+   "doi": "10.1016/j.ejvs.2023.11.002"
+  },
+  {
+   "tipo": "i",
+   "testo": "Mazzolai L, et al. 2024 ESC guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J 2024;45:3538-3700.",
+   "doi": "10.1093/eurheartj/ehae179"
+  },
+  {
+   "tipo": "i",
+   "testo": "Isselbacher EM, et al. 2022 ACC/AHA guideline for the diagnosis and management of aortic disease. Circulation 2022;146:e334-e482.",
+   "doi": "10.1161/CIR.0000000000001106"
+  }
+ ],
+ "fonte": {
+  "archivio": "Zenodo",
+  "collezione": "AortaSeg-60 – Open Real-World CT-Angiography Dataset of the Aorta (El Rahal, Rotzinger, Fahrni)",
+  "soggetto": "Anev_04 (immagini convertite da NIfTI in DICOM: non sono DICOM originali)",
+  "doi": "10.5281/zenodo.18147025",
+  "licenza": "CC0 1.0",
+  "licenza_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://doi.org/10.5281/zenodo.18147025",
+  "citazione": "El Rahal D., Rotzinger D.C., Fahrni G. (2026). AortaSeg-60: An Open Real-World CT-Angiography Dataset of the Aorta with Automated Segmentation Masks and Pathological Variability. Zenodo, doi:10.5281/zenodo.18147025. Immagini convertite dal formato NIfTI in DICOM per il visualizzatore."
+ },
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 19/12/2026 al posto della bozza 257 (angio-TC coronarica senza diagnosi: non esistono raccolte aperte di angio-TC coronariche con il grado di stenosi), dalla collezione AortaSeg-60 (CC0; categoria «Anev»; Anev_07 è un duplicato dello stesso esame). Volume convertito con nifti2dcm.py (--inverti_z, strati di 2,4 mm, dalla pelvi a poco sopra il cuore: niente collo né volto); orientamento controllato. Lettura di Claude: aneurisma sottorenale dalle immagini ~61 alla biforcazione (~111), diametro esterno massimo circa 8,5-9 cm all'immagine ~87 (stimato con un cerchio di 9 cm), ampio trombo murale, lume tortuoso tagliato due volte in alcune fette, calcificazioni di parete; nessun ematoma retroperitoneale evidente. Da confermare: diametro esterno, lunghezza del colletto, iliache, tessuto periaortico. Storia inventata."
+}

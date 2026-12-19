@@ -1,6 +1,6 @@
 [
  {
-  "descrizione": "TC addome-pelvi senza mdc, bassa dose (1,5 mm, convertita da NIfTI)",
+  "descrizione": "TC addome-pelvi senza mezzo di contrasto (1,5 mm, convertita da NIfTI)",
   "numero": 1,
   "files": [
    "serie/0001_TC_addome/img_00001.dcm",
@@ -227,30 +227,7 @@
    "serie/0001_TC_addome/img_00222.dcm",
    "serie/0001_TC_addome/img_00223.dcm",
    "serie/0001_TC_addome/img_00224.dcm",
-   "serie/0001_TC_addome/img_00225.dcm",
-   "serie/0001_TC_addome/img_00226.dcm",
-   "serie/0001_TC_addome/img_00227.dcm",
-   "serie/0001_TC_addome/img_00228.dcm",
-   "serie/0001_TC_addome/img_00229.dcm",
-   "serie/0001_TC_addome/img_00230.dcm",
-   "serie/0001_TC_addome/img_00231.dcm",
-   "serie/0001_TC_addome/img_00232.dcm",
-   "serie/0001_TC_addome/img_00233.dcm",
-   "serie/0001_TC_addome/img_00234.dcm",
-   "serie/0001_TC_addome/img_00235.dcm",
-   "serie/0001_TC_addome/img_00236.dcm",
-   "serie/0001_TC_addome/img_00237.dcm",
-   "serie/0001_TC_addome/img_00238.dcm",
-   "serie/0001_TC_addome/img_00239.dcm",
-   "serie/0001_TC_addome/img_00240.dcm",
-   "serie/0001_TC_addome/img_00241.dcm",
-   "serie/0001_TC_addome/img_00242.dcm",
-   "serie/0001_TC_addome/img_00243.dcm",
-   "serie/0001_TC_addome/img_00244.dcm",
-   "serie/0001_TC_addome/img_00245.dcm",
-   "serie/0001_TC_addome/img_00246.dcm",
-   "serie/0001_TC_addome/img_00247.dcm"
-  ],
-  "anteprima": "serie/0001_TC_addome/anteprima.rqa.gz"
+   "serie/0001_TC_addome/img_00225.dcm"
+  ]
  }
 ]

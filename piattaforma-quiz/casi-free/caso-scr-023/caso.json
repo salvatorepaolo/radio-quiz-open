@@ -1,14 +1,14 @@
 {
  "id": "caso-scr-023",
- "visibile": false,
- "aggiornato": "2026-12-06 13:24",
- "titolo": "Screening: donna di 48 anni",
- "titolo_interno": "Screening: carcinoma della mammella sinistra, massa con microcalcificazioni (CMMD D2-0199, HER2-enriched)",
+ "visibile": true,
+ "aggiornato": "2026-12-19 12:45",
+ "titolo": "Screening: donna di 53 anni",
+ "titolo_interno": "Screening: carcinoma della mammella destra, massa o asimmetria (CMMD D2-0719, HER2-enriched)",
  "distretto": "Mammella",
  "quesito": "screening mammografico",
  "modalita": "Mammografia",
- "difficolta": "Avanzato",
- "anamnesi": "Donna di 48 anni invitata al programma di screening mammografico. Mammografia bilaterale in 4 proiezioni (RCC, LCC, RMLO, LMLO). Nessun esame precedente per il confronto.",
+ "difficolta": "Intermedio",
+ "anamnesi": "Donna di 53 anni invitata al programma di screening mammografico. Mammografia bilaterale in 4 proiezioni (RCC, LCC, RMLO, LMLO). Nessun esame precedente per il confronto.",
  "domanda": "Lettura di primo livello: positivo, negativo o incerto? Se non è negativo, indica la mammella e il tipo di reperto.",
  "sezioni": [
   {
@@ -51,15 +51,15 @@
   },
   {
    "testo": "Mammella destra",
-   "corretta": false,
-   "tipo": "distrattore",
+   "corretta": true,
+   "tipo": "secondario",
    "sezione": 1,
    "nota": ""
   },
   {
    "testo": "Mammella sinistra",
-   "corretta": true,
-   "tipo": "secondario",
+   "corretta": false,
+   "tipo": "distrattore",
    "sezione": 1,
    "nota": ""
   },
@@ -86,8 +86,8 @@
   },
   {
    "testo": "Massa o asimmetria",
-   "corretta": false,
-   "tipo": "distrattore",
+   "corretta": true,
+   "tipo": "secondario",
    "sezione": 2,
    "nota": ""
   },
@@ -100,8 +100,8 @@
   },
   {
    "testo": "Massa con microcalcificazioni",
-   "corretta": true,
-   "tipo": "secondario",
+   "corretta": false,
+   "tipo": "distrattore",
    "sezione": 2,
    "nota": ""
   },
@@ -113,11 +113,11 @@
    "nota": ""
   }
  ],
- "spiegazione": "Nella mammella sinistra c'è un carcinoma confermato con la biopsia (massa con microcalcificazioni); nell'altra mammella la collezione non segnala lesioni. Al primo livello la risposta giusta è «positivo»: la natura del reperto si chiarisce al secondo livello.\nUna massa con microcalcificazioni al suo interno o intorno è un reperto da richiamare: le calcificazioni associate a una massa aumentano il sospetto.\nIl confronto tra le due mammelle nella stessa proiezione (RCC con LCC, RMLO con LMLO) è il modo più rapido per accorgersi di una massa o di un'asimmetria.\nSottotipo molecolare: HER2-enriched.\nLettura delle immagini (Claude, revisione): il tumore della tabella clinica non si riconosce con sicurezza in nessuna proiezione; il caso resta nascosto finché il docente non lo rivede.",
+ "spiegazione": "Nella mammella destra c'è un carcinoma confermato con la biopsia (massa o asimmetria); nell'altra mammella la collezione non segnala lesioni. Al primo livello la risposta giusta è «positivo»: la natura del reperto si chiarisce al secondo livello.\nUna massa, o un'asimmetria che si ritrova nelle due proiezioni e non ha un corrispondente nell'altra mammella, va richiamata se non ha l'aspetto tipico di un reperto benigno: margini spiculati, indistinti o microlobulati aumentano il sospetto.\nIl confronto tra le due mammelle nella stessa proiezione (RCC con LCC, RMLO con LMLO) è il modo più rapido per accorgersi di una massa o di un'asimmetria.\nSottotipo molecolare: HER2-enriched.",
  "regola": "Al primo livello si decide solo negativo o positivo (richiamo): confronta le due mammelle e richiama ciò che si ritrova nelle due proiezioni e non è chiaramente benigno.",
  "esito_clinico": {
   "tipo": "istologia",
-  "testo": "Carcinoma della mammella sinistra confermato con la biopsia (massa con microcalcificazioni; dati clinici CMMD); nell'altra mammella nessuna lesione segnalata."
+  "testo": "Carcinoma della mammella destra confermato con la biopsia (massa o asimmetria; dati clinici CMMD); nell'altra mammella nessuna lesione segnalata."
  },
  "screening": {
   "mammelle": [
@@ -127,19 +127,19 @@
   "classe": "cancro",
   "lesioni": [
    {
-    "lato": "sn",
-    "tipo": "Massa con microcalcificazioni",
-    "sede": "Mammella sinistra"
+    "lato": "dx",
+    "tipo": "Massa o asimmetria",
+    "sede": "Mammella destra: quadranti esterni, terzo medio-posteriore"
    }
   ],
-  "fonte": "CMMD D2-0199"
+  "fonte": "CMMD D2-0719"
  },
  "fonte": {
   "archivio": "The Cancer Imaging Archive (TCIA)",
   "collezione": "CMMD (Chinese Mammography Database)",
   "doi": "10.7937/tcia.eqde-4b16",
   "url": "https://www.cancerimagingarchive.net/collection/cmmd/",
-  "soggetto": "D2-0199",
+  "soggetto": "D2-0719",
   "licenza": "CC BY 4.0",
   "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
   "citazione": "Cui C., Li L., Cai H., Fan Z., Zhang L., Dan T., Li J., Wang J. (2021). The Chinese Mammography Database (CMMD): An online mammography database with biopsy confirmed types for machine diagnosis of breast. The Cancer Imaging Archive. doi:10.7937/tcia.eqde-4b16"
@@ -156,7 +156,18 @@
   "idx": 0,
   "zoom": 1,
   "panX": 0,
-  "panY": 0
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 420,
+    "y": 560
+   },
+   "b": {
+    "x": 920,
+    "y": 930
+   }
+  },
+  "nota": "Mammella destra: quadranti esterni, terzo medio-posteriore (lettura di Claude, da confermare)"
  },
- "nota_docente": "Caso creato da Claude il 6/12/2026 per la sezione «Screening mammografico». Messo online su richiesta dell'utente (6/12/2026) dopo la rilettura delle immagini da parte di Claude; non è la revisione del docente, che resta da fare. Fonte CMMD D2-0199. Tabella clinica CMMD: tumore L, both, HER2-enriched; nessuna lesione nell'altra mammella. Lesione vista sulle immagini da Claude (sottile). Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella. [revisione Claude 6/12 sera] Lettura delle immagini (Claude, revisione): il tumore della tabella clinica non si riconosce con sicurezza in nessuna proiezione; il caso resta nascosto finché il docente non lo rivede. [revisione Claude 16/12] Riletto di nuovo: il tumore della tabella clinica non si riconosce con sicurezza in nessuna proiezione; resta in bozza per il revisore di senologia."
+ "nota_docente": "Caso creato da Claude il 6/12/2026, sostituito il 19/12/2026 (la bozza precedente, CMMD D2-0199, aveva un tumore non riconoscibile sulle immagini) per la sezione «Screening mammografico» (bozza, DA CONTROLLARE). Fonte CMMD D2-0719. Tabella clinica CMMD: tumore R, mass, HER2-enriched; nessuna lesione nell'altra mammella. Lesione vista sulle immagini da Claude. Le due fonti hanno apparecchi diversi (CMMD: tumori; EA1141: normali, mammelle dense): l'aspetto delle immagini può suggerire l'esito; armonizzati pixel, contrasto e area fuori dalla mammella. Lettura di Claude: massa irregolare della mammella destra, più densa e più ampia dell'area corrispondente a sinistra, visibile in CC (quadranti esterni) e in MLO (terzo medio); da confermare."
 }

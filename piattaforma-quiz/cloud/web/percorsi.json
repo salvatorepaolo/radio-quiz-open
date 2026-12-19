@@ -105,7 +105,9 @@
    "caso-tcia-182",
    "caso-tcia-183",
    "caso-tcia-262",
-   "caso-tcia-263"
+   "caso-tcia-263",
+   "caso-tcia-266",
+   "caso-tcia-267"
   ]
  },
  {
@@ -180,7 +182,9 @@
    "caso-tcia-131",
    "caso-tcia-145",
    "caso-tcia-146",
-   "caso-tcia-090"
+   "caso-tcia-090",
+   "caso-tcia-266",
+   "caso-tcia-267"
   ]
  },
  {
@@ -745,7 +749,9 @@
    "caso-tcia-190",
    "caso-tcia-200",
    "caso-tcia-118",
-   "caso-tcia-048"
+   "caso-tcia-048",
+   "caso-tcia-266",
+   "caso-tcia-267"
   ],
   "obiettivi": [
    "Riconoscere i quadri addominali e vascolari urgenti",
