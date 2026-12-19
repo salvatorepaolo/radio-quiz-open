@@ -3,6 +3,9 @@
 # Dopo la pubblicazione controlla il sito vero (controllo_live.mjs) e, se qualcosa non va, manda un'email a info@radio-quiz.it.
 rm -f /tmp/pub.fine
 export PATH=/opt/homebrew/bin:$PATH
+# 19/12/2026: file temporanei (mktemp, node, browser di prova) sul disco esterno: il disco interno del Mac è quasi pieno.
+# Se il disco esterno non c'è, si resta sul /tmp normale.
+if [ -d /Volumes/Caloggero ]; then mkdir -p /Volumes/Caloggero/_tmp && export TMPDIR=/Volumes/Caloggero/_tmp/; fi
 cd /Volumes/Caloggero/piattaforma-quiz/cloud || exit 1
 # 7/12/2026: si pubblica l'ultimo commit da una copia separata, non la cartella di lavoro (pubblica_da_git.sh).
 # Emergenza, per pubblicare la cartella così com'è: DALLA_CARTELLA=1

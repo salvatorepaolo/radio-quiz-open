@@ -137,3 +137,4 @@ piattaforma-quiz/onprem/.env
 /piattaforma-quiz/cloud/web/lib/eta-ossea/
 # 16/12/2026: novità di ogni pubblicazione, rigenerate da cloud/novita.mjs (lo storico iniziale è cloud/novita-storico.json)
 /piattaforma-quiz/cloud/web/novita.json
+_tmp/

@@ -231,11 +231,14 @@ async function inviaAccesso(url, dati, giro = 0) {
     return { ok: r.ok, stato: r.status, dati: j };
   } catch { return { ok: false, stato: 0, dati: { errore: 'Connessione non riuscita: riprova.' } }; }
 }
+const LINK_PRECISO = /^#\/(caso|percorso|compito|vetrino|sfida|classe|congresso|concorso|anteprima)\/./;
 function entrato(d, verso = '') {
   impostaUtente(d);
   $('#vista-accesso').hidden = true;
   pronto = Promise.resolve(true);
-  if (!verso && /^(#|#\/|#\/prova|#\/iscriviti|)$/.test(location.hash) && CLOUD && !AZIENDA() && !ADMIN && !DOCENTE) verso = '#/benvenuto';   // 18/12: dopo l'accesso la pagina di benvenuto (non per amministratori e docenti)
+  // 19/12: dopo ogni accesso la pagina di inizio, per tutti i ruoli (benvenuto sulla vetrina, elenco nelle aziende e on premise);
+  // restano solo i link a qualcosa di preciso (caso condiviso, invito in classe, sfida, percorso…)
+  if (!verso && !LINK_PRECISO.test(location.hash)) verso = CLOUD && !AZIENDA() ? '#/benvenuto' : '#/';
   if (verso && location.hash !== verso) location.hash = verso; else router();
 }
 async function conBottone(form, fn) {
@@ -303,13 +306,13 @@ $('#form-nuova').addEventListener('submit', (e) => { e.preventDefault(); conBott
   if ($('#nuova-pw').value !== $('#nuova-pw2').value) { $('#msg-accesso').textContent = 'Le due password non coincidono.'; return; }
   const r = await inviaAccesso('/api/password/nuova', { codice: CODICE_NUOVA, password: $('#nuova-pw').value });
   if (!r.ok) { $('#msg-accesso').textContent = r.dati.errore || 'Non riuscito.'; return; }
-  $('#nuova-pw').value = $('#nuova-pw2').value = ''; entrato(r.dati, '#/');
+  $('#nuova-pw').value = $('#nuova-pw2').value = ''; entrato(r.dati);   // 19/12: anche qui la pagina di inizio
 }); });
 // link ricevuti per email: conferma dell'iscrizione e nuova password (funzionano senza sessione)
 // accesso con Google e LinkedIn: il pulsante porta al server, che manda al fornitore; si torna alla pagina in cui si era
 const NOMI_ESTERNI = { google: 'Google', linkedin: 'LinkedIn', microsoft: 'Microsoft' };
 qsAll('[data-esterno]').forEach((a) => a.addEventListener('click', () => {
-  const h = location.hash, dopo = /^#\/(caso|percorso|percorsi|compito|aiuto|vetrino|vetrini|sfida)\//.test(h) ? h : '';
+  const h = location.hash, dopo = /^#\/(caso|percorso|percorsi|compito|aiuto|vetrino|vetrini|sfida)\//.test(h) ? h : '#/benvenuto';   // 19/12: senza link preciso, la pagina di inizio
   a.href = `/api/${a.dataset.esterno}/inizia` + (dopo ? '?dopo=' + encodeURIComponent(dopo) : '');
 }));
 const ESITI_ESTERNI = {

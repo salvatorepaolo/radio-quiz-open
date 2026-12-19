@@ -1,4 +1,4 @@
-/* global document, location */
+/* global document, location, MouseEvent */
 // 7/12/2026: prima visita → caso del giorno (non la pagina di accesso); «Condividi su WhatsApp» nei casi;
 // riquadro «Cosa dicono i numeri» nella dashboard senza errori.
 import { test, before, after } from 'node:test';
@@ -76,7 +76,9 @@ test('dashboard: «Cosa dicono i numeri» non rompe la pagina', { skip: salta() 
   const p = await pagina({ vera: false });
   await p.goto(B + '#/'); await accesso(p);
   await p.click('[data-vai="codice"]'); await p.fill('#codice', 'admin-test-0000'); await p.press('#codice', 'Enter');
-  await p.waitForSelector('#vista-elenco:not([hidden])', { timeout: 15000 });
+  // 19/12: dopo l'accesso tutti (anche l'amministratore) vanno alla pagina di benvenuto
+  await p.waitForSelector('#vista-benvenuto:not([hidden]) .bv', { timeout: 15000 });
+  assert.equal(await p.evaluate(() => location.hash), '#/benvenuto');
   await p.goto(B + '#/statistiche');
   await p.waitForFunction(() => document.querySelector('#tr-corpo')?.dataset.pronto === '1' || /Traffico/.test(document.querySelector('#tr-corpo')?.textContent || ''), null, { timeout: 20000 });
   await p.waitForTimeout(1000);
@@ -91,4 +93,39 @@ test('dashboard: «Cosa dicono i numeri» non rompe la pagina', { skip: salta() 
   await p.goto(B + '#/'); await p.waitForTimeout(500);
   assert.equal(await p.$eval('#btn-wa-testa', (x) => x.hidden), true, 'fuori dal caso il pulsante resta');
   controllaErrori('dashboard');
+});
+
+// 19/12/2026: dopo ogni accesso si va alla pagina di inizio (benvenuto), per tutti i ruoli e da qualunque pagina;
+// restano solo i link a qualcosa di preciso (qui un caso). Anche Google torna alla pagina di inizio.
+test('dopo l\'accesso: sempre la pagina di inizio, salvo i link a un caso', { skip: salta() }, async () => {
+  const entra = async (da) => {
+    const p = await pagina({ vera: false });
+    await p.goto(B + da); await accesso(p);
+    await p.click('[data-vai="codice"]'); await p.fill('#codice', 'admin-test-0000'); await p.press('#codice', 'Enter');
+    return p;
+  };
+  let id = null;
+  for (const da of ['#/', '#/progressi', '#/statistiche']) {
+    const p = await entra(da);
+    await p.waitForSelector('#vista-benvenuto:not([hidden]) .bv', { timeout: 15000 });
+    assert.equal(await p.evaluate(() => location.hash), '#/benvenuto', `accesso da ${da}`);
+    id ||= await p.evaluate(async () => {
+      const prova = new Set(((await (await fetch('/api/prova')).json()).casi || []).map((c) => c.id));
+      return ((await (await fetch('/api/casi')).json()) || []).find((c) => !prova.has(c.id) && !c.sirm)?.id || null;
+    });
+    await p.context().close();
+  }
+  if (id) {
+    const p = await entra(`#/caso/${id}`);
+    await p.waitForFunction(() => !document.querySelector('#vista-caso')?.hidden, null, { timeout: 20000 });
+    assert.equal(await p.evaluate(() => location.hash), `#/caso/${id}`);
+    await p.context().close();
+  }
+  // Google: il pulsante porta il ritorno alla pagina di inizio
+  const p = await pagina({ vera: false });
+  await p.goto(B + '#/progressi'); await accesso(p);
+  const href = await p.evaluate(() => { const a = document.querySelector('[data-esterno="google"]'); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); return a.getAttribute('href'); });
+  assert.equal(href, '/api/google/inizia?dopo=' + encodeURIComponent('#/benvenuto'));
+  await p.context().close();
+  controllaErrori('accesso e pagina di inizio');
 });

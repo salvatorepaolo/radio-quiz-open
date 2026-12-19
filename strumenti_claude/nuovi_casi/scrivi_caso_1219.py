@@ -22,6 +22,9 @@ def scrivi(B, W, cid, d, visibile=True, lic_en=None):
             'spiegazione': d['spiegazione'][0], 'regola': d['regola'][0], 'serie_iniziale': d.get('serie_iniziale', 0), 'riquadri': 1, **d.get('extra', {}), 'vista': vista,
             'comunicazione': {**{k: d['comunicazione'][k] for k in ('livello', 'accettabili', 'destinatari', 'parole')}, 'motivo': d['comunicazione']['motivo'][0]},
             'riferimenti': d['riferimenti'], 'fonte': d['fonte'], 'nota_docente': d['nota_docente'][0]}
+    # 19/12: un solo reperto principale (la diagnosi, l'ultimo); gli altri diventano secondari, come chiede verifica_casi.mjs
+    pr = [o for o in caso['opzioni'] if o.get('tipo') == 'principale']
+    for o in pr[:-1]: o['tipo'] = 'secondario'
     json.dump(caso, open(f'{B}/{cid}/caso.json', 'w'), ensure_ascii=False, indent=1)
     en = {}
     for k in ('titolo', 'titolo_interno', 'quesito', 'anamnesi', 'domanda', 'spiegazione', 'regola', 'nota_docente'): en[d[k][0]] = d[k][1]
