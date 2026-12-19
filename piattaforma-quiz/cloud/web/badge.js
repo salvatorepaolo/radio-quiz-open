@@ -37,6 +37,7 @@ export async function apri() {
       return `<section class="bd-famiglia"><h3>${A.esc(EN() && fam.en ? fam.en : fam.nome)} <small class="muted">${l.filter((b) => b.ottenuto).length}/${l.length}</small></h3>
         <div class="bd-griglia">${l.map(card).join('')}</div></section>`; }).join('')}
     <p class="muted small">Il nome sulla pagina del badge e sull'immagine lo scegli tu al momento di condividere. Scopo formativo: i badge non sono titoli ECM né certificazioni professionali.${DATI.badge.some((b) => b.id.startsWith('esr-')) ? ' I badge ESR sono mappati sull\'European Training Curriculum, non approvati né riconosciuti dall\'ESR.' : ''}</p>`;
+  if (A.sostieni?.()) box.insertAdjacentHTML('beforeend', '<p class="muted small sostieni-riga">Ti è stato utile? <a href="/grazie.html" target="_blank" rel="noopener">❤ Sostieni i server</a> con una donazione volontaria.</p>');   // 19/12/2026
   box.querySelectorAll('[data-cond]').forEach((bt) => { bt.onclick = () => condividi(DATI.badge.find((b) => b.id === bt.closest('[data-bd]').dataset.bd)); });
 }
 

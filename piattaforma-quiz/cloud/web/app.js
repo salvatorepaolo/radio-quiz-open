@@ -79,6 +79,8 @@ function applicaConcorso(c) {
 // istanza: la vetrina pubblica (radio-quiz.it) o la piattaforma di un'azienda (accesso su invito)
 let ISTANZA = { modo: 'vetrina', nome: '', contatto: '' };
 const AZIENDA = () => ISTANZA.modo === 'azienda';
+// 19/12/2026: donazioni volontarie (GitHub Sponsors) solo sulla vetrina radio-quiz.it: mai nelle piattaforme delle aziende, on premise o nel client
+const SOSTIENI = () => ISTANZA.modo === 'vetrina' && !ISTANZA.onprem && !CLIENT && /(^|\.)radio-quiz\.it$/.test(location.hostname);
 // risposte chieste da index.html prima che arrivasse app.js (si usano una volta sola: il corpo si legge una volta)
 setTimeout(() => document.documentElement.classList.remove('apre-caso'), 20000);   // rotta.js: mai pagina vuota per sempre
 window.__rqAppAvviato = true;   // per prima.js, se arriva dopo app.js
@@ -92,6 +94,7 @@ const istanzaPronta = (CLIENT ? Promise.resolve(null) : (rispostaPrima('istanza'
     qs1('#vista-accesso')?.prepend(d);
   }
   document.body.classList.toggle('azienda', AZIENDA());
+  qsAll('.solo-sostieni').forEach((e) => { e.hidden = !(x && SOSTIENI()); });   // 19/12/2026: ❤ Sostieni il progetto
   // accesso con Google e LinkedIn: solo i fornitori che il server offre
   qsAll('.solo-google').forEach((e) => { e.hidden = !ISTANZA.google; });
   qsAll('.solo-linkedin').forEach((e) => { e.hidden = !ISTANZA.linkedin; });
@@ -7898,6 +7901,7 @@ function attestatoPronto() {
   box.querySelector('[data-chiudi]').onclick = () => { scriviSessione('quiz-attestato', null); box.remove(); };
   box.querySelector('[data-li]').onclick = () => condividiAttestato('percorso', p.id);
   invitoSede(box);
+  if (SOSTIENI()) box.insertAdjacentHTML('beforeend', '<p class="muted small sostieni-riga">Ti è stato utile? <a href="/grazie.html" target="_blank" rel="noopener">❤ Sostieni i server</a> con una donazione volontaria.</p>');   // 19/12/2026
   const prima = $('#lista-casi'); if (prima) prima.before(box);
 }
 // revisione dei casi: cruscotto dei revisori (28/11) in testa alla pagina «Revisione delle bozze»
@@ -10241,7 +10245,7 @@ const PONTE_BV = { get $() { return $; }, get esc() { return esc; }, get NonAuto
   haScreening: () => ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE)), haVetrini: () => ELENCO.some(eVetrini), sirm: () => !!(ADMIN || UTENTE?.sirm) };   // 18/12: anche screening, vetrini, «Cerca l'errore» e casi SIRM nel benvenuto
 let caricaBenvenuto_P = null;
 const caricaBenvenuto = () => (caricaBenvenuto_P ||= import('./benvenuto.js').then((m) => { m.collega(PONTE_BV); return m; }).catch((e) => { caricaBenvenuto_P = null; throw e; }));
-const PONTE_BD = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
+const PONTE_BD = { sostieni: () => SOSTIENI(), get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
   get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, get GIOCO() { return GIOCO; } };
 const caricaBadge = () => (caricaBadge_P ||= import('./badge.js').then((m) => { m.collega(PONTE_BD); return m; }).catch((e) => { caricaBadge_P = null; throw e; }));
 function invitoSede(el) { if (CLOUD && !AZIENDA() && !CLIENT) caricaClassifiche().then((m) => m.invito(el)).catch(() => {}); }
@@ -11828,7 +11832,8 @@ async function mostraAiuto(ancora = '') {
   setTimeout(() => { if (ancora) document.getElementById('aiuto-' + ancora)?.scrollIntoView(); }, 50);
   const sez = AIUTO.sezioni.filter((z) => !mio || mio.includes(z.per));
   // video tutorial: su YouTube, solo come link (la copertina è nostra, la pagina non si collega a YouTube finché non si apre il video)
-  const blocco = (b) => (b && b.youtube
+  const blocco = (b) => (b && b.solo === 'vetrina' && !SOSTIENI() ? ''   // 19/12/2026: es. il sostegno al progetto, solo su radio-quiz.it
+    : b && b.youtube
     ? `<figure class="aiuto-video"><a class="aiuto-yt" href="${esc(b.youtube)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(b.titolo)} (YouTube)"><img src="${esc(b.poster || '')}" alt="" loading="lazy"><span class="aiuto-play" aria-hidden="true">▶</span></a><figcaption><b>${esc(b.titolo)}</b><br>${esc(b.testo || '')}<br><a href="${esc(b.youtube)}" target="_blank" rel="noopener noreferrer">Guarda su YouTube ↗</a></figcaption></figure>`
     : b && b.video   // video ospitato nel sito (non più usato dal 22/11/2026: i tutorial sono su YouTube)
     ? `<figure class="aiuto-video"><video controls playsinline preload="none" src="${esc(b.video)}" poster="${esc(b.poster || '')}"></video><figcaption><b>${esc(b.titolo)}</b><br>${esc(b.testo || '')}</figcaption></figure>`
