@@ -1,0 +1,138 @@
+{
+ "id": "caso-tcia-263",
+ "visibile": false,
+ "titolo": "Caduta e dolore all'anca",
+ "titolo_interno": "Frattura extracapsulare scomposta del femore prossimale destro nella regione trocanterica (pertrocanterica o sottotrocanterica), con risalita della diafisi e lunga sovrapposizione sul massiccio trocanterico; testa femorale nell'acetabolo; anca controlaterale nei limiti (FracAtlas IMG0002337) — DA CONFERMARE lato (nessun repere) e tipo",
+ "distretto": "Muscolo-scheletrico",
+ "modalita": "RX",
+ "difficolta": "Base",
+ "quesito": "caduta, dolore all'anca e arto accorciato: frattura del femore?",
+ "anamnesi": "Scenario didattico: dopo una caduta il paziente non riesce a stare in piedi; l'arto è accorciato e ruotato all'esterno. Radiografia del bacino in proiezione AP in Pronto soccorso. La collezione pubblica non riporta età, sesso né storia; l'immagine non ha il repere del lato.",
+ "domanda": "Confronta le due anche e descrivi la frattura: dove passa e che cosa si fa?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Frattura del femore prossimale destro nella regione trocanterica, fuori dalla capsula articolare",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "La frattura è nella regione trocanterica, sotto il collo: è extracapsulare. Con la diafisi sovrapposta per diversi centimetri non si stabilisce se la rima sia pertrocanterica o sottotrocanterica: per il planning servono la proiezione assiale o la TC. Il lato è destro per la convenzione della proiezione AP (destra del paziente a sinistra dell'immagine): manca il repere, nel referto va scritto."
+  },
+  {
+   "testo": "Frammenti scomposti: la diafisi è risalita e si sovrappone al massiccio trocanterico (arto accorciato)",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "La zona più bianca è la sovrapposizione dei frammenti. La testa resta nell'acetabolo. Confronta con l'anca sinistra, normale."
+  },
+  {
+   "testo": "Lussazione posteriore dell'anca",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La testa femorale è congruente con l'acetabolo: la frattura è sotto il collo, non nell'articolazione."
+  },
+  {
+   "testo": "Frattura del collo femorale intracapsulare (sottocapitata)",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "La rima non sta sotto la testa ma nella regione trocanterica. La distinzione conta: l'intracapsulare scomposta compromette l'irrorazione della testa e di solito si tratta con la protesi."
+  },
+  {
+   "testo": "Frattura extracapsulare scomposta del femore prossimale destro: referto tempestivo al Pronto soccorso e all'ortopedico; intervento di osteosintesi (di solito chiodo endomidollare) entro 24-48 ore",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "Le linee guida (NICE CG124) chiedono l'intervento il giorno stesso o il successivo: il ritardo aumenta complicanze e mortalità. Le extracapsulari si fissano; le intracapsulari scomposte si protesizzano."
+  },
+  {
+   "testo": "Contusione: riposo e controllo radiografico tra 10 giorni",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La frattura è evidente e scomposta: serve l'intervento."
+  },
+  {
+   "testo": "Serve subito una RM per vedere la frattura",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La RM (o la TC) serve quando la radiografia è negativa ma il sospetto resta alto (frattura occulta, ACR Appropriateness Criteria). Qui la frattura si vede già."
+  }
+ ],
+ "spiegazione": "Le fratture del femore prossimale si dividono in intracapsulari (sottocapitate, transcervicali) ed extracapsulari (pertrocanteriche, sottotrocanteriche): la sede decide il trattamento, perché nelle intracapsulari scomposte la testa perde l'irrorazione. Nella radiografia si confrontano sempre le due anche (linea di Shenton, profilo del collo, trocanteri) e, se il dubbio resta, si chiede la proiezione assiale o la RM. Nel referto: lato, sede, scomposizione, comminuzione del piccolo trocantere e della parete laterale (instabilità), osteoporosi o lesioni sospette (frattura patologica). Nota: immagine dalla collezione FracAtlas (CC BY 4.0), JPG convertito in DICOM, senza dati clinici né repere del lato.",
+ "regola": "Anca dolorosa dopo una caduta: confronta i due lati e decidi se la frattura è dentro o fuori dalla capsula.",
+ "serie_iniziale": 0,
+ "riquadri": 1,
+ "vista": {
+  "serie": 0,
+  "idx": 0,
+  "zoom": 1.4,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 60,
+    "y": 960
+   },
+   "b": {
+    "x": 560,
+    "y": 1660
+   }
+  },
+  "nota": "Frattura extracapsulare scomposta del femore destro"
+ },
+ "comunicazione": {
+  "livello": "differita",
+  "accettabili": [
+   "urgente"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "frattura",
+   "femore"
+  ],
+  "motivo": "Frattura in Pronto soccorso con paziente stabile: basta un referto tempestivo; la comunicazione diretta all'ortopedico è accettabile."
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "NICE clinical guideline CG124. Hip fracture: management. National Institute for Health and Care Excellence, 2011 (aggiornata 2023).",
+   "url": "https://www.nice.org.uk/guidance/cg124"
+  },
+  {
+   "tipo": "i",
+   "testo": "Ross AB, et al. ACR Appropriateness Criteria® Acute Hip Pain–Suspected Fracture. J Am Coll Radiol 2019;16(5S):S18-S25.",
+   "doi": "10.1016/j.jacr.2019.02.028"
+  },
+  {
+   "tipo": "l",
+   "testo": "Abedeen I, et al. FracAtlas: a dataset for fracture classification, localization and segmentation of musculoskeletal radiographs. Sci Data 2023;10:521.",
+   "doi": "10.1038/s41597-023-02432-4"
+  }
+ ],
+ "fonte": {
+  "archivio": "figshare (Scientific Data), non TCIA",
+  "collezione": "FracAtlas",
+  "doi": "10.6084/m9.figshare.22363012",
+  "soggetto": "IMG0002337.jpg",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://doi.org/10.6084/m9.figshare.22363012",
+  "citazione": "Abedeen I, Rahman MA, Prottyasha FZ, et al. FracAtlas: a dataset for fracture classification, localization and segmentation of musculoskeletal radiographs. Scientific Data 2023;10:521. doi:10.1038/s41597-023-02432-4. Immagine JPG convertita in DICOM per il visualizzatore."
+ },
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 19/12/2026 per la lacuna MSK (trauma dell'anca), dalla collezione FracAtlas (CC BY 4.0), IMG0002337 (anca, frattura annotata dagli autori; immagine NON usata per addestrare la rete delle fratture del visualizzatore). Nessun repere del lato e nessun dato clinico: lato destro dato per la convenzione AP; scenario inventato (il bacino sembra maschile; l'osso non sembra osteoporotico: forse un trauma ad alta energia in un adulto non anziano, per questo lo scenario non dice «in casa»). Da confermare: tipo (pertrocanterica o sottotrocanterica), comminuzione del piccolo trocantere."
+}

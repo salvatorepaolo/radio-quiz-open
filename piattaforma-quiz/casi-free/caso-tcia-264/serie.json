@@ -1,0 +1,16 @@
+[
+ {
+  "descrizione": "RX polso sinistro, proiezione PA",
+  "numero": 1,
+  "files": [
+   "serie/0001_RX_polso_PA/img_00001.dcm"
+  ]
+ },
+ {
+  "descrizione": "RX polso sinistro, proiezione laterale",
+  "numero": 2,
+  "files": [
+   "serie/0002_RX_polso_LL/img_00001.dcm"
+  ]
+ }
+]

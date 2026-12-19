@@ -1,0 +1,135 @@
+{
+ "id": "caso-tcia-264",
+ "visibile": false,
+ "titolo": "Ragazzo di 17 anni caduto sulla mano",
+ "titolo_interno": "Frattura trasversa del corpo dello scafoide carpale sinistro in un ragazzo di 17 anni, con lieve scalino della corticale radiale, visibile nella PA e non nella laterale (GRAZPEDWRI-DX paziente 1407, AO 72B(b)) — DA CONFERMARE la scomposizione",
+ "distretto": "Muscolo-scheletrico",
+ "modalita": "RX",
+ "difficolta": "Intermedio",
+ "quesito": "caduta sulla mano iperestesa, dolore alla tabacchiera anatomica: frattura dello scafoide?",
+ "anamnesi": "Ragazzo di 17 anni (età e sesso dalla collezione). Scenario didattico: caduta sulla mano iperestesa, dolore alla tabacchiera anatomica. Radiografie del polso sinistro in due proiezioni.",
+ "domanda": "Ingrandisci il carpo (Z) e segui la corticale dello scafoide in tutte e due le proiezioni: dove è la frattura e che cosa si fa?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Linea chiara trasversa che attraversa il corpo (la parte centrale) dello scafoide",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Proiezione PA (immagine 1): la rima attraversa tutto lo scafoide a metà, con un piccolo scalino della corticale sul versante radiale. È la sede più frequente (circa due terzi delle fratture dello scafoide)."
+  },
+  {
+   "testo": "Nella proiezione laterale la frattura non si vede",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Nella laterale lo scafoide si sovrappone alle altre ossa del carpo: per questo una sola proiezione non basta e si chiedono le proiezioni dedicate (PA con deviazione ulnare, oblique)."
+  },
+  {
+   "testo": "Frattura a toro (buckle) della metafisi distale del radio",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "È tipica dei bambini più piccoli. Qui la corticale del radio è regolare e a 17 anni le fisi sono quasi chiuse: le fratture diventano quelle dell'adulto."
+  },
+  {
+   "testo": "Lussazione perilunata",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Nella laterale semilunare e capitato sono allineati con il radio; nella PA gli archi di Gilula sono regolari."
+  },
+  {
+   "testo": "Frattura del corpo dello scafoide: immobilizzazione e referto all'ortopedico; TC se serve misurare la scomposizione per decidere tra gesso e chirurgia",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "Lo scafoide è irrorato da distale: una frattura del corpo non trattata può non consolidare o portare alla necrosi del polo prossimale. Le composte si trattano di solito con il gesso; con scomposizione oltre 1-2 mm o angolazione si valuta la fissazione con vite. Quando le radiografie sono negative ma il sospetto è alto, la RM è il secondo esame (ACR; Cochrane 2015)."
+  },
+  {
+   "testo": "Contusione del polso: nessuna immobilizzazione",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La frattura c'è: senza immobilizzazione il rischio di mancata consolidazione cresce."
+  }
+ ],
+ "spiegazione": "Lo scafoide è l'osso del carpo che si rompe più spesso, soprattutto negli adolescenti e nei giovani adulti, con una caduta sulla mano iperestesa. Fino a un quinto delle fratture non si vede alle prime radiografie, e spesso si vede in una sola proiezione. Le complicanze (mancata consolidazione, necrosi del polo prossimale, artrosi) sono più frequenti quanto più la frattura è prossimale, perché i vasi entrano dal polo distale. Si chiedono le proiezioni dedicate (PA con deviazione ulnare, oblique); con radiografie negative e forte sospetto, RM o TC precoci (ACR Appropriateness Criteria). Nel referto: sede (polo distale, corpo, polo prossimale), scomposizione, comminuzione. Nota: immagini dalla collezione GRAZPEDWRI-DX (CC BY 4.0), PNG convertite in DICOM.",
+ "regola": "Dolore alla tabacchiera anatomica dopo una caduta: è uno scafoide finché non si dimostra il contrario. Guardalo in tutte le proiezioni.",
+ "serie_iniziale": 0,
+ "riquadri": 2,
+ "disposizione": [
+  0,
+  1
+ ],
+ "vista": {
+  "serie": 0,
+  "idx": 0,
+  "zoom": 1,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 368,
+    "y": 617
+   },
+   "b": {
+    "x": 492,
+    "y": 692
+   }
+  },
+  "nota": "Frattura del corpo dello scafoide"
+ },
+ "comunicazione": {
+  "livello": "differita",
+  "accettabili": [
+   "urgente"
+  ],
+  "destinatari": [
+   "richiedente"
+  ],
+  "parole": [
+   "scafoide",
+   "frattura"
+  ],
+  "motivo": "Frattura in un paziente stabile: basta il referto tempestivo, con l'indicazione all'immobilizzazione."
+ },
+ "riferimenti": [
+  {
+   "tipo": "i",
+   "testo": "Torabi M, et al. ACR Appropriateness Criteria® Acute Hand and Wrist Trauma. J Am Coll Radiol 2019;16(5S):S7-S17.",
+   "doi": "10.1016/j.jacr.2019.02.029"
+  },
+  {
+   "tipo": "l",
+   "testo": "Mallee WH, et al. Computed tomography versus magnetic resonance imaging versus bone scintigraphy for clinically suspected scaphoid fractures in patients with negative plain radiographs. Cochrane Database Syst Rev 2015;(6):CD010023.",
+   "doi": "10.1002/14651858.CD010023.pub2"
+  },
+  {
+   "tipo": "l",
+   "testo": "Nagy E, et al. A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX) for machine learning. Sci Data 2022;9:222.",
+   "doi": "10.1038/s41597-022-01328-z"
+  }
+ ],
+ "fonte": {
+  "archivio": "figshare (Scientific Data), non TCIA",
+  "collezione": "GRAZPEDWRI-DX",
+  "doi": "10.6084/m9.figshare.14825193",
+  "soggetto": "paziente 1407 (1407_0719149567_01_WRI-L1_M017, 1407_0719149648_01_WRI-L2_M017)",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://doi.org/10.6084/m9.figshare.14825193",
+  "citazione": "Nagy E, Janisch M, Hržić F, Sorantin E, Tschauner S. A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX) for machine learning. Scientific Data 2022;9:222. doi:10.1038/s41597-022-01328-z. Immagini PNG convertite in DICOM per il visualizzatore."
+ },
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 19/12/2026 per le lacune MSK e bambino, dalla collezione GRAZPEDWRI-DX (CC BY 4.0), paziente 1407 (maschio, 17,8 anni, polso sinistro PA e laterale, AO 72B(b), frattura visibile secondo gli autori, riquadro nella PA). Sostituisce il paziente 0100 scelto prima: nella revisione severa del 19/12 la sua rima non era convincente. Lettura di Claude: rima trasversa del corpo con lieve scalino della corticale radiale nella PA, non visibile nella laterale. Da confermare la scomposizione. ATTENZIONE: immagine usata per addestrare la rete delle fratture del visualizzatore, non usarla per valutarla."
+}

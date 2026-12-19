@@ -64,6 +64,10 @@ L={
 'esvs_carotidi':('i',"Naylor R, et al. European Society for Vascular Surgery (ESVS) 2023 clinical practice guidelines on the management of atherosclerotic carotid and vertebral artery disease. Eur J Vasc Endovasc Surg 2023;65(1):7-111.",'10.1016/j.ejvs.2022.04.011',''),
 'ase_camere':('i',"Lang RM, et al. Recommendations for cardiac chamber quantification by echocardiography in adults: an update from the ASE and the EACVI. J Am Soc Echocardiogr 2015;28(1):1-39.e14.",'10.1016/j.echo.2014.10.003',''),
 'esc_sc2021':('i',"McDonagh TA, et al. 2021 ESC Guidelines for the diagnosis and treatment of acute and chronic heart failure. Eur Heart J 2021;42(36):3599-3726.",'10.1093/eurheartj/ehab368',''),
+# 18/12: ALCAPA (caso 258)
+'esc_achd2020':('i',"Baumgartner H, et al. 2020 ESC Guidelines for the management of adult congenital heart disease. Eur Heart J 2021;42(6):563-645.",'10.1093/eurheartj/ehaa554',''),
+'aha_achd2018':('i',"Stout KK, et al. 2018 AHA/ACC Guideline for the Management of Adults With Congenital Heart Disease. Circulation 2019;139(14):e698-e800.",'10.1161/CIR.0000000000000603',''),
+'oncel_alcapa':('l',"Oncel G, et al. Anomalous origin of the left coronary artery from the pulmonary artery: diagnosis with CT angiography. J Clin Imaging Sci 2013;3:4.",'10.4103/2156-7514.106618',''),
 'esvs_aaa':('i',"Wanhainen A, et al. European Society for Vascular Surgery (ESVS) 2024 clinical practice guidelines on the management of abdominal aorto-iliac artery aneurysms. Eur J Vasc Endovasc Surg 2024;67:192-331.",'10.1016/j.ejvs.2023.11.002',''),
 'svs_dissezione':('i',"Lombardi JV, et al. Society for Vascular Surgery (SVS) and Society of Thoracic Surgeons (STS) reporting standards for type B aortic dissections. J Vasc Surg 2020;71:723-747.",'10.1016/j.jvs.2019.11.013',''),
 'esc_sca2023':('i',"Byrne RA, et al. 2023 ESC guidelines for the management of acute coronary syndromes. Eur Heart J 2023;44:3720-3826.",'10.1093/eurheartj/ehad191',''),

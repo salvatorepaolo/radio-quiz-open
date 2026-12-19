@@ -103,7 +103,9 @@
    "caso-tcia-177",
    "caso-tcia-181",
    "caso-tcia-182",
-   "caso-tcia-183"
+   "caso-tcia-183",
+   "caso-tcia-262",
+   "caso-tcia-263"
   ]
  },
  {
@@ -333,7 +335,9 @@
    "caso-tcia-161",
    "caso-tcia-172",
    "caso-tcia-173",
-   "caso-tcia-174"
+   "caso-tcia-174",
+   "caso-tcia-263",
+   "caso-tcia-264"
   ]
  },
  {
@@ -360,7 +364,8 @@
    "caso-tcia-182",
    "caso-tcia-183",
    "caso-tcia-184",
-   "caso-tcia-185"
+   "caso-tcia-185",
+   "caso-tcia-262"
   ]
  },
  {
@@ -585,7 +590,8 @@
    "caso-tcia-237",
    "caso-tcia-200",
    "caso-tcia-118",
-   "caso-tcia-048"
+   "caso-tcia-048",
+   "caso-tcia-262"
   ],
   "obiettivi": [
    "Riconoscere sangue, ischemia e aria dove non dovrebbero esserci",
@@ -694,7 +700,9 @@
    "caso-tcia-174",
    "caso-tcia-098",
    "caso-tcia-099",
-   "caso-tcia-101"
+   "caso-tcia-101",
+   "caso-tcia-263",
+   "caso-tcia-264"
   ],
   "obiettivi": [
    "Riconoscere le fratture e i loro tranelli",
@@ -714,7 +722,8 @@
    "caso-tcia-094",
    "caso-tcia-095",
    "caso-tcia-097",
-   "caso-tcia-196"
+   "caso-tcia-196",
+   "caso-tcia-264"
   ],
   "obiettivi": [
    "Distinguere le fratture dalle fisi",

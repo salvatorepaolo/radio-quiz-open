@@ -28,21 +28,21 @@
    "corretta": true,
    "tipo": "principale",
    "sezione": 0,
-   "nota": "Immagini transvaginali 19-28: l'eco endometriale non è una linea sottile ma una massa ecogena disomogenea che occupa la cavità; le misure dell'operatore sono di circa 2,9 cm (immagine 21) e 3,4 x 2,6 cm (immagine 28). Il lessico IETA chiede spessore, ecogenicità, linea mediana e aspetto della giunzione endometrio-miometrio."
+   "nota": "Immagini transvaginali 19-28 (etichetta dell'operatore «UT EC», eco endometriale): l'endometrio non è una linea sottile ma un'area ecogena disomogenea al centro dell'utero; l'operatore lo misura circa 2,9 cm (immagine 21). La misura di 3,4 x 2,6 cm dell'immagine 28 riguarda invece un'area rotonda ipoecogena accanto all'endometrio (probabile mioma): non va usata come spessore endometriale. Il lessico IETA chiede spessore, ecogenicità, linea mediana e aspetto della giunzione endometrio-miometrio."
   },
   {
-   "testo": "Al color Doppler vasi numerosi all'interno dell'endometrio, con più vasi che entrano dalla base (pattern multifocale)",
+   "testo": "Al color Doppler vasi multipli e disordinati all'interno dell'endometrio ispessito",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Immagini 22-24. Secondo IETA un unico vaso peduncolare fa pensare a un polipo; vasi multipli, multifocali e disordinati sono più frequenti nel carcinoma."
+   "nota": "Immagini 22-24. Secondo IETA un unico vaso peduncolare fa pensare a un polipo; vasi multipli e disordinati sono più frequenti nel carcinoma. Da queste immagini statiche non si può dire con sicurezza da dove entrino i vasi (origine focale o multifocale): conta che non è un singolo vaso peduncolare."
   },
   {
-   "testo": "Utero ingrandito (diametro longitudinale di circa 10 cm alla scansione transaddominale)",
+   "testo": "Utero di circa 10 x 4,7 cm alla scansione transaddominale, con miometrio disomogeneo",
    "corretta": true,
    "tipo": "secondario",
    "sezione": 0,
-   "nota": "Immagine 4: misure dell'operatore di circa 10 x 4,7 cm. Il referto riporta le dimensioni dell'utero e descrive il miometrio."
+   "nota": "Immagine 4: misure dell'operatore di circa 10 x 4,7 cm, al limite superiore per l'età; il miometrio è disomogeneo (area rotonda ipoecogena nell'immagine 28, probabile mioma). Il referto riporta le dimensioni dell'utero e descrive il miometrio; il reperto che decide è l'endometrio."
   },
   {
    "testo": "Endometrio sottile e regolare (sotto 4 mm), nella norma",
@@ -145,5 +145,5 @@
   "url": "https://doi.org/10.7937/k9/tcia.2018.3r3juisw",
   "citazione": "National Cancer Institute Clinical Proteomic Tumor Analysis Consortium (CPTAC). (2019). The Clinical Proteomic Tumor Analysis Consortium Uterine Corpus Endometrial Carcinoma Collection (CPTAC-UCEC) (Version 13) [Data set]. The Cancer Imaging Archive. DOI 10.7937/k9/tcia.2018.3r3juisw. Immagini ripulite fuori dalle regioni dell'ecografo."
  },
- "nota_docente": "DA CONTROLLARE. Lasciato in bozza dopo il controllo di Claude del 16/12/2026: dalle immagini non è certo che le misure di 2,9 cm e 3,4 x 2,6 cm siano dell'endometrio e non di un mioma o del corpo dell'utero; serve un revisore esperto di ecografia ginecologica. Caso creato da Claude il 16/12/2026 per dare un caso al modello di referto «Ecografia pelvica». Fonte: CPTAC-UCEC C3N-02436 (CC BY 4.0), donna di 51 anni con carcinoma dell'endometrio; 32 immagini ecografiche (transaddominali 1-18, transvaginali 19-32, color Doppler 6-7 e 22-24). Anonimizzate con anonimizza.py: restano solo le regioni d'immagine dichiarate dall'ecografo; dentro restano scritte tecniche, etichette dell'operatore (SAG UT, TRV, ADNX), calibri con le misure e l'ora dell'acquisizione (senza data): da confermare che l'ora sia accettabile. Il sanguinamento anomalo è uno scenario didattico, non un dato della collezione; stato menopausale non noto. Da verificare dal revisore: che le misure 2,9 cm e 3,4 x 2,6 cm siano dell'endometrio, descrizione IETA, annessi (immagini 29-32) senza reperti di rilievo."
+ "nota_docente": "Revisione severa di Claude del 18/12/2026 (da radiologo, non sostituisce un revisore esperto di ecografia ginecologica): il dubbio del 16/12 è in parte risolto. Le immagini 21-27 hanno l'etichetta dell'operatore «UT EC» (eco endometriale) e i calibri dell'immagine 21 (2,93 cm) stanno sull'area ecogena centrale, che al color Doppler (22-24) contiene vasi multipli: il reperto principale regge. Corretto: la misura 3,4 x 2,6 cm dell'immagine 28 è di un'area rotonda ipoecogena accanto all'endometrio (probabile mioma), non dell'endometrio; tolta l'affermazione sull'origine multifocale dei vasi (non giudicabile da immagini statiche); «utero ingrandito» sostituito dalle misure (10 x 4,7 cm, al limite superiore). Restano da confermare: stato menopausale (non noto), annessi 29-32 (piccole strutture anecogene a sinistra, verosimilmente follicoli), ora di acquisizione visibile nelle immagini (senza data). Resta in bozza finché un revisore non conferma.\n\nDA CONTROLLARE. Lasciato in bozza dopo il controllo di Claude del 16/12/2026: dalle immagini non è certo che le misure di 2,9 cm e 3,4 x 2,6 cm siano dell'endometrio e non di un mioma o del corpo dell'utero; serve un revisore esperto di ecografia ginecologica. Caso creato da Claude il 16/12/2026 per dare un caso al modello di referto «Ecografia pelvica». Fonte: CPTAC-UCEC C3N-02436 (CC BY 4.0), donna di 51 anni con carcinoma dell'endometrio; 32 immagini ecografiche (transaddominali 1-18, transvaginali 19-32, color Doppler 6-7 e 22-24). Anonimizzate con anonimizza.py: restano solo le regioni d'immagine dichiarate dall'ecografo; dentro restano scritte tecniche, etichette dell'operatore (SAG UT, TRV, ADNX), calibri con le misure e l'ora dell'acquisizione (senza data): da confermare che l'ora sia accettabile. Il sanguinamento anomalo è uno scenario didattico, non un dato della collezione; stato menopausale non noto. Da verificare dal revisore: che le misure 2,9 cm e 3,4 x 2,6 cm siano dell'endometrio, descrizione IETA, annessi (immagini 29-32) senza reperti di rilievo."
 }

@@ -1,0 +1,160 @@
+{
+ "id": "caso-tcia-262",
+ "visibile": false,
+ "titolo": "Vertigine improvvisa e difficoltà a camminare",
+ "titolo_interno": "Infarti ischemici acuti cerebellari bilaterali in territori diversi: emisfero cerebellare inferiore sinistro (territorio della PICA, circa 5 mL) e cervelletto destro accanto al quarto ventricolo, tra verme e peduncolo cerebellare medio (SCA o AICA, circa 2 mL), più piccoli focolai a destra; tronco risparmiato; DWI positiva con ADC ridotto (circa 610 x 10^-6 mm²/s): embolia nel circolo vertebro-basilare (ISLES 2022 sub-strokecase0028) — DA CONFERMARE",
+ "distretto": "Encefalo",
+ "modalita": "RM",
+ "difficolta": "Intermedio",
+ "quesito": "vertigine acuta con atassia: ictus della circolazione posteriore?",
+ "anamnesi": "Scenario didattico: vertigine improvvisa, vomito e difficoltà a stare in piedi da alcune ore. La TC senza contrasto è stata letta come negativa. Si esegue una RM dell'encefalo con diffusione. La collezione pubblica non riporta età, sesso né storia clinica.",
+ "domanda": "Scorri la diffusione fino alla fossa posteriore e confronta con la mappa ADC: dove sono le lesioni e che cosa indicano?",
+ "sezioni": [
+  {
+   "nome": "Reperti",
+   "domanda": "Che cosa vedi?"
+  },
+  {
+   "nome": "Conclusioni",
+   "domanda": "Qual è la conclusione più adatta?",
+   "singola": true
+  }
+ ],
+ "opzioni": [
+  {
+   "testo": "Area chiara in diffusione nell'emisfero cerebellare inferiore sinistro",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Immagini DWI ~56-64 (a destra nell'immagine = sinistra del paziente): territorio dell'arteria cerebellare postero-inferiore (PICA), circa 5 mL."
+  },
+  {
+   "testo": "Un secondo focolaio nel cervelletto destro, accanto al quarto ventricolo, dietro al ponte",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 0,
+   "nota": "Immagini DWI ~45-55: tra verme e peduncolo cerebellare medio destro, territorio dell'arteria cerebellare superiore o antero-inferiore (SCA o AICA), circa 2 mL, con altri piccoli focolai a destra. Il ponte è risparmiato e il quarto ventricolo non è compresso. Lesioni in più territori e dei due lati fanno pensare a emboli nel circolo vertebro-basilare."
+  },
+  {
+   "testo": "Nelle stesse aree l'ADC è basso: la diffusione è davvero ridotta",
+   "corretta": true,
+   "tipo": "secondario",
+   "sezione": 0,
+   "nota": "Misura con una ROI (E): circa 600 × 10⁻⁶ mm²/s nelle lesioni contro 800-900 nel cervelletto sano. Una DWI chiara con ADC normale sarebbe effetto T2."
+  },
+  {
+   "testo": "Infarto nel territorio dell'arteria cerebrale media",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Gli emisferi cerebrali sono indenni: le lesioni sono tutte nella fossa posteriore."
+  },
+  {
+   "testo": "Le zone chiare alla base del cranio sono solo artefatti da suscettibilità",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 0,
+   "nota": "Gli artefatti stanno vicino a seni e rocche temporali e non hanno un ADC basso; queste lesioni stanno nel parenchima cerebellare e hanno l'ADC ridotto."
+  },
+  {
+   "testo": "Infarti cerebellari acuti bilaterali in territori diversi: comunicazione immediata allo stroke team, studio dei vasi vertebro-basilari (angio-TC o angio-RM) e controllo del rischio di edema e idrocefalo nella fossa posteriore",
+   "corretta": true,
+   "tipo": "principale",
+   "sezione": 1,
+   "nota": "Più territori posteriori insieme fanno temere una stenosi, un'occlusione o una dissezione vertebrale o basilare: servono i vasi. L'infarto cerebellare può gonfiarsi nei giorni successivi, comprimere il quarto ventricolo e il tronco: le linee guida AHA/ASA 2014 indicano il monitoraggio e la chirurgia decompressiva nei casi che peggiorano."
+  },
+  {
+   "testo": "Vertigine periferica (neurite vestibolare): nessun provvedimento",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "La diffusione mostra infarti: non è una vertigine periferica. Al letto del malato l'esame HINTS aiuta a distinguere, ma nelle prime ore anche la RM può essere negativa nelle lesioni piccole del tronco."
+  },
+  {
+   "testo": "Infarti vecchi: nessuna urgenza",
+   "corretta": false,
+   "tipo": "distrattore",
+   "sezione": 1,
+   "nota": "Con l'ADC ancora basso l'infarto è acuto o subacuto recente (di solito meno di 7-10 giorni)."
+  }
+ ],
+ "spiegazione": "Gli ictus della circolazione posteriore sono circa uno su cinque e si perdono spesso: vertigine, vomito e atassia somigliano a un disturbo periferico, e la TC senza contrasto vede male la fossa posteriore per gli artefatti dell'osso. La RM con diffusione è l'esame più sensibile (anche se nelle prime ore può non vedere le lesioni piccole del tronco). Nel referto: territori interessati (PICA, AICA, SCA, tronco), un lato o due, segni di edema (quarto ventricolo, cisterne, idrocefalo), stato dei vasi vertebrali e basilare. Lesioni in territori diversi orientano verso emboli. Nota: immagini dalla collezione ISLES 2022, già senza la teca cranica e convertite in DICOM; la storia è uno scenario didattico.",
+ "regola": "Vertigine acuta con atassia: pensa alla fossa posteriore. Diffusione, ADC e poi i vasi vertebro-basilari.",
+ "serie_iniziale": 0,
+ "riquadri": 2,
+ "disposizione": [
+  0,
+  1
+ ],
+ "vista": {
+  "serie": 0,
+  "idx": 48,
+  "zoom": 1.6,
+  "panX": 0,
+  "panY": 0,
+  "segno": {
+   "a": {
+    "x": 42,
+    "y": 69
+   },
+   "b": {
+    "x": 56,
+    "y": 82
+   }
+  },
+  "nota": "Infarto cerebellare destro accanto al quarto ventricolo"
+ },
+ "comunicazione": {
+  "livello": "immediata",
+  "accettabili": [
+   "urgente"
+  ],
+  "destinatari": [
+   "richiedente",
+   "ps"
+  ],
+  "parole": [
+   "cerebell",
+   "ischemi"
+  ],
+  "motivo": "Ictus acuto della circolazione posteriore: lo stroke team deve valutare subito i vasi e il trattamento; l'edema cerebellare può peggiorare rapidamente."
+ },
+ "riferimenti": [
+  {
+   "tipo": "n",
+   "testo": "ISO-SPREAD – Italian Stroke Organization. Linee guida italiane di prevenzione e trattamento dell'ictus cerebrale.",
+   "url": "https://isa-aii.com/linee-guida/"
+  },
+  {
+   "tipo": "i",
+   "testo": "Powers WJ, et al. Guidelines for the early management of patients with acute ischemic stroke: 2019 update to the 2018 guidelines. Stroke 2019;50:e344-e418.",
+   "doi": "10.1161/STR.0000000000000211"
+  },
+  {
+   "tipo": "i",
+   "testo": "Wijdicks EFM, et al. Recommendations for the management of cerebral and cerebellar infarction with swelling: a statement from the AHA/ASA. Stroke 2014;45:1222-1238.",
+   "doi": "10.1161/01.str.0000441965.15164.d6"
+  },
+  {
+   "tipo": "l",
+   "testo": "Kattah JC, et al. HINTS to diagnose stroke in the acute vestibular syndrome. Stroke 2009;40:3504-3510.",
+   "doi": "10.1161/STROKEAHA.109.551234"
+  },
+  {
+   "tipo": "l",
+   "testo": "Hernandez Petzsche MR, et al. ISLES 2022: a multi-center magnetic resonance imaging stroke lesion segmentation dataset. Sci Data 2022;9:762.",
+   "doi": "10.1038/s41597-022-01875-5"
+  }
+ ],
+ "fonte": {
+  "archivio": "Zenodo · Hugging Face (MedOtter/isles2022)",
+  "collezione": "ISLES 2022 (Ischemic Stroke Lesion Segmentation Challenge 2022)",
+  "soggetto": "sub-strokecase0028 (immagini convertite da NIfTI in DICOM: non sono DICOM originali)",
+  "doi": "10.5281/zenodo.7153326",
+  "licenza": "CC BY 4.0",
+  "licenza_url": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://doi.org/10.5281/zenodo.7153326",
+  "citazione": "Hernandez Petzsche M.R., de la Rosa E., Hanning U. et al. (2022). ISLES 2022: A multi-center magnetic resonance imaging stroke lesion segmentation dataset. Scientific Data 9:762. doi:10.1038/s41597-022-01875-5. Dati: Zenodo, doi:10.5281/zenodo.7153326. Immagini convertite dal formato NIfTI in DICOM per il visualizzatore."
+ },
+ "nota_docente": "Da controllare dal docente: caso creato da Claude il 19/12/2026 per la lacuna «neuro non tumorale» (circolazione posteriore), dal dataset ISLES 2022 (CC BY 4.0), soggetto sub-strokecase0028; DWI e ADC scaricate dalla copia Hugging Face MedOtter/isles2022 (la copia non ha la FLAIR né il JSON con età e sesso). Lesione segmentata dalla collezione: 6 componenti, le principali di circa 4,9 mL (cervelletto inferiore sinistro) e 2,1 mL (cervelletto destro accanto al quarto ventricolo, dietro al ponte). Revisione del 19/12: tronco risparmiato, quarto ventricolo non compresso; il focolaio destro sta tra verme e peduncolo cerebellare medio (SCA o AICA). Da confermare: territori, ADC (mediana circa 600 × 10⁻⁶ mm²/s nelle lesioni). La storia clinica è inventata."
+}
