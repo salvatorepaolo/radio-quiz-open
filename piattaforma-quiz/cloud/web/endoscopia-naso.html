@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endoscopia del naso dalla TC — Quiz Radiologia</title>
+<meta name="description" content="Endoscopia virtuale del naso da una TC vera: dalla narice al rinofaringe, con i nomi delle strutture, la posizione sulla TC e che cosa scrivere nel referto.">
+<link rel="canonical" href="https://radio-quiz.it/endoscopia-naso.html">
+<link rel="alternate" hreflang="it" href="https://radio-quiz.it/endoscopia-naso.html">
+<link rel="alternate" hreflang="en" href="https://radio-quiz.it/endoscopia-naso.en.html">
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/endoscopia-naso/naso.css">
+</head>
+<body><main>
+<nav class="briciole"><a href="/">Quiz Radiologia</a> › Endoscopia del naso</nav>
+<header><div><h1>Endoscopia del naso dalla TC</h1><p>TC vera e anonima. La vista interna è calcolata: i colori non sono reali.</p></div>
+<div class="vie" id="vie" role="group" aria-label="Percorso"></div></header>
+<div class="scena"><div class="scopio" id="scopio" tabindex="0" role="group" aria-label="Vista dell’endoscopio: trascina o usa le frecce per guardarti intorno"><canvas id="gl" aria-label="Vista dall'interno del naso"></canvas><div id="attesa" role="status">Carico la TC…</div><svg id="frecce" aria-hidden="true"></svg><div id="nomi"></div><span class="lato l">Endoscopio</span><span class="lato r" id="lato"></span></div>
+<div class="tc"><figure><canvas id="cor" aria-label="TC coronale nel punto dell'endoscopio"></canvas><figcaption>Coronale</figcaption><i style="left:8px">D</i><i style="right:8px">S</i></figure>
+<figure><canvas id="sag" aria-label="TC sagittale con la punta dell'endoscopio"></canvas><figcaption>Sagittale</figcaption><i style="left:8px">A</i><i style="right:8px">P</i></figure></div></div>
+
+<div class="comandi"><button id="vola">Avanza da solo</button><button id="indietro" aria-label="Indietro di 3 mm">− 3 mm</button><input id="pos" type="range" min="0" max="100" value="0" step="1" aria-label="Posizione dell'endoscopio"><button id="avanti" aria-label="Avanti di 3 mm">+ 3 mm</button><button id="quiz" aria-pressed="false">Nascondi i nomi</button></div>
+<div class="tappe" id="tappe" role="group" aria-label="Tappe"></div>
+<div class="sotto"><section class="tappa" aria-live="polite"><h2 id="t-tit"></h2><p id="t-testo"></p><p class="caso"><b>In questo esame:</b> <span id="t-caso"></span></p></section><section class="referto"><h2>Cosa scrivere nel referto</h2><ul id="t-ref"></ul></section></div>
+<p class="note"><b>Nomi e testi preparati e ricontrollati con l’intelligenza artificiale, non ancora verificati da un medico.</b> Se trovi un errore scrivi a <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>.<br>Limiti: l’endoscopia virtuale non mostra il colore della mucosa e non distingue il muco dal tessuto, quindi non sostituisce l’endoscopia. Con strati di 1,5 mm le pareti ossee sottili possono sembrare bucate: un foro qui non è un reperto. L’area nera in basso nel rinofaringe è il punto in cui finisce la TC.<br>Immagini: <a href="https://doi.org/10.5281/zenodo.13893419">NasalSeg</a> (Zhang Y. et al., Scientific Data 2024), paziente P113, <a href="https://creativecommons.org/licenses/by/4.0/deed.it">CC BY 4.0</a>, ritagliate e ricampionate. Le orbite sono oscurate dagli autori della raccolta.</p>
+<footer>Strumento didattico, non è un dispositivo medico. <a href="/endoscopia-naso.en.html">English</a> · <a href="/licenze.html">Licenze e crediti</a></footer>
+</main>
+<script type="module" src="/endoscopia-naso/naso.js"></script>
+</body>
+</html>

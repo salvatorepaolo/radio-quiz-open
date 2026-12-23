@@ -86,7 +86,7 @@ jobs:
           node --test pagina.test.mjs scale.test.mjs anonimizza-fuzz.test.mjs anonimizza-py.test.mjs strumenti-py.test.mjs moduli.test.mjs \
             analisi.test.mjs referto.test.mjs logica.test.mjs logica-avvisi.test.mjs proprieta.test.mjs date.test.mjs formati.test.mjs \
             cmr.test.mjs t2star.test.mjs \
-            passkey.test.mjs formazione.test.mjs rami.test.mjs
+            passkey.test.mjs formazione.test.mjs rami.test.mjs endoscopia-naso.test.mjs
 
       - name: Test on premise (server, Active Directory finto, PACS finto; uno alla volta)
         working-directory: piattaforma-quiz/onprem
