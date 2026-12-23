@@ -1,0 +1,844 @@
+[
+ {
+  "id": "base",
+  "titolo": "Primo approccio: un caso per metodica",
+  "descrizione": "RX e TC del torace, mammografia, TC dell'addome e RM: il punto di partenza per chi comincia, con casi da archivi pubblici.",
+  "casi": [
+   "caso-tcia-010",
+   "caso-tcia-001",
+   "caso-tcia-002",
+   "caso-tcia-003",
+   "caso-tcia-005",
+   "caso-tcia-015",
+   "caso-tcia-096",
+   "caso-tcia-098",
+   "caso-tcia-117",
+   "caso-tcia-131"
+  ]
+ },
+ {
+  "id": "rx-primo-anno",
+  "titolo": "Primo anno: RX del torace e dello scheletro",
+  "descrizione": "Le radiografie che si refertano dal primo giorno: un torace normale e i quadri più comuni, fratture e una radiografia senza fratture. Si legge sempre con lo stesso ordine.",
+  "casi": [
+   "caso-tcia-166",
+   "caso-tcia-167",
+   "caso-tcia-168",
+   "caso-tcia-169",
+   "caso-tcia-170",
+   "caso-tcia-171",
+   "caso-tcia-175",
+   "caso-tcia-176",
+   "caso-tcia-172",
+   "caso-tcia-173",
+   "caso-tcia-174",
+   "caso-tcia-098",
+   "caso-tcia-099"
+  ]
+ },
+ {
+  "id": "torace",
+  "titolo": "Torace: RX e TC",
+  "descrizione": "Noduli polmonari, polmonite virale, angio-TC per embolia e stadiazione con PET-TC.",
+  "casi": [
+   "caso-tcia-001",
+   "caso-tcia-005",
+   "caso-tcia-010",
+   "caso-tcia-014",
+   "caso-tcia-012",
+   "caso-tcia-025",
+   "caso-tcia-026",
+   "caso-tcia-041",
+   "caso-tcia-042",
+   "caso-tcia-043",
+   "caso-tcia-047",
+   "caso-tcia-048",
+   "caso-tcia-049",
+   "caso-tcia-052",
+   "caso-tcia-072",
+   "caso-tcia-073",
+   "caso-tcia-101",
+   "caso-tcia-118",
+   "caso-tcia-119",
+   "caso-tcia-120",
+   "caso-tcia-110",
+   "caso-tcia-111",
+   "caso-tcia-112",
+   "caso-tcia-142",
+   "caso-tcia-166",
+   "caso-tcia-167",
+   "caso-tcia-168",
+   "caso-tcia-169",
+   "caso-tcia-170",
+   "caso-tcia-171",
+   "caso-tcia-175",
+   "caso-tcia-176",
+   "caso-tcia-091",
+   "caso-tcia-092",
+   "caso-tcia-135"
+  ]
+ },
+ {
+  "id": "urgenze",
+  "titolo": "Urgenze: embolia polmonare",
+  "descrizione": "Angio-TC per sospetta embolia: trombi centrali e segmentari, segni di sovraccarico destro, esame non diagnostico; e la comunicazione dell'esito critico.",
+  "casi": [
+   "caso-tcia-048",
+   "caso-tcia-049",
+   "caso-tcia-014",
+   "caso-tcia-052",
+   "caso-tcia-072",
+   "caso-tcia-073",
+   "caso-tcia-094",
+   "caso-tcia-096",
+   "caso-tcia-098",
+   "caso-tcia-100",
+   "caso-tcia-101",
+   "caso-tcia-102",
+   "caso-tcia-103",
+   "caso-tcia-114",
+   "caso-tcia-118",
+   "caso-tcia-119",
+   "caso-tcia-120",
+   "caso-tcia-177",
+   "caso-tcia-181",
+   "caso-tcia-182",
+   "caso-tcia-183",
+   "caso-tcia-262",
+   "caso-tcia-263",
+   "caso-tcia-266",
+   "caso-tcia-267",
+   "caso-tcia-268",
+   "caso-tcia-269",
+   "caso-tcia-270",
+   "caso-tcia-271",
+   "caso-tcia-272"
+  ]
+ },
+ {
+  "id": "mammella",
+  "titolo": "Mammella: lettura mammografica e BI-RADS",
+  "descrizione": "Massa sospetta e microcalcificazioni.",
+  "casi": [
+   "caso-tcia-002",
+   "caso-tcia-006",
+   "caso-tcia-055",
+   "caso-tcia-056",
+   "caso-tcia-113",
+   "caso-tcia-117",
+   "caso-tcia-121",
+   "caso-tcia-122",
+   "caso-tcia-123",
+   "caso-tcia-143",
+   "caso-tcia-147",
+   "caso-tcia-156",
+   "caso-tcia-157",
+   "caso-tcia-158",
+   "caso-tcia-159",
+   "caso-tcia-160"
+  ]
+ },
+ {
+  "id": "addome",
+  "titolo": "Addome: TC multifasiche",
+  "descrizione": "Rene, fegato, surrene e pancreas: fasi contrastografiche e diagnosi differenziale delle masse.",
+  "casi": [
+   "caso-tcia-003",
+   "caso-tcia-007",
+   "caso-tcia-008",
+   "caso-tcia-004",
+   "caso-tcia-009",
+   "caso-tcia-021",
+   "caso-tcia-023",
+   "caso-tcia-027",
+   "caso-tcia-028",
+   "caso-tcia-029",
+   "caso-tcia-031",
+   "caso-tcia-024",
+   "caso-tcia-044",
+   "caso-tcia-069",
+   "caso-tcia-067",
+   "caso-tcia-068",
+   "caso-tcia-077",
+   "caso-tcia-078",
+   "caso-tcia-079",
+   "caso-tcia-080",
+   "caso-tcia-081",
+   "caso-tcia-084",
+   "caso-tcia-085",
+   "caso-tcia-086",
+   "caso-tcia-087",
+   "caso-tcia-088",
+   "caso-tcia-089",
+   "caso-tcia-100",
+   "caso-tcia-102",
+   "caso-tcia-103",
+   "caso-tcia-105",
+   "caso-tcia-118",
+   "caso-tcia-120",
+   "caso-tcia-109",
+   "caso-tcia-124",
+   "caso-tcia-125",
+   "caso-tcia-126",
+   "caso-tcia-127",
+   "caso-tcia-128",
+   "caso-tcia-129",
+   "caso-tcia-130",
+   "caso-tcia-131",
+   "caso-tcia-145",
+   "caso-tcia-146",
+   "caso-tcia-090",
+   "caso-tcia-266",
+   "caso-tcia-267",
+   "caso-tcia-268",
+   "caso-tcia-269",
+   "caso-tcia-270",
+   "caso-tcia-271",
+   "caso-tcia-272"
+  ]
+ },
+ {
+  "id": "pelvi",
+  "titolo": "Pelvi e prostata",
+  "descrizione": "Ovaio, cervice uterina e prostata: stadiazione locale in TC e RM.",
+  "casi": [
+   "caso-tcia-013",
+   "caso-tcia-018",
+   "caso-tcia-022",
+   "caso-tcia-030",
+   "caso-tcia-032",
+   "caso-tcia-033",
+   "caso-tcia-039",
+   "caso-tcia-040",
+   "caso-tcia-082",
+   "caso-tcia-083",
+   "caso-tcia-132",
+   "caso-tcia-134"
+  ]
+ },
+ {
+  "id": "oncologia",
+  "titolo": "Oncologia: stadiazione",
+  "descrizione": "Lettura sistematica di TC, RM e PET-TC nel paziente oncologico.",
+  "casi": [
+   "caso-tcia-012",
+   "caso-tcia-013",
+   "caso-tcia-021",
+   "caso-tcia-023",
+   "caso-tcia-011",
+   "caso-tcia-018",
+   "caso-tcia-026",
+   "caso-tcia-032",
+   "caso-tcia-033",
+   "caso-tcia-024",
+   "caso-tcia-045",
+   "caso-tcia-050",
+   "caso-tcia-051",
+   "caso-tcia-053",
+   "caso-tcia-054",
+   "caso-tcia-055",
+   "caso-tcia-058",
+   "caso-tcia-061",
+   "caso-tcia-062",
+   "caso-tcia-068",
+   "caso-tcia-074",
+   "caso-tcia-075",
+   "caso-tcia-076",
+   "caso-tcia-077",
+   "caso-tcia-078",
+   "caso-tcia-079",
+   "caso-tcia-080",
+   "caso-tcia-081",
+   "caso-tcia-084",
+   "caso-tcia-085",
+   "caso-tcia-086",
+   "caso-tcia-087",
+   "caso-tcia-088",
+   "caso-tcia-089",
+   "caso-tcia-104",
+   "caso-tcia-105",
+   "caso-tcia-106",
+   "caso-tcia-107",
+   "caso-tcia-110",
+   "caso-tcia-113",
+   "caso-tcia-117",
+   "caso-tcia-121",
+   "caso-tcia-123",
+   "caso-tcia-124",
+   "caso-tcia-125",
+   "caso-tcia-126",
+   "caso-tcia-127",
+   "caso-tcia-128",
+   "caso-tcia-129",
+   "caso-tcia-130",
+   "caso-tcia-131",
+   "caso-tcia-143",
+   "caso-tcia-144",
+   "caso-tcia-146",
+   "caso-tcia-147",
+   "caso-tcia-178",
+   "caso-tcia-179",
+   "caso-tcia-180",
+   "caso-tcia-184",
+   "caso-tcia-090",
+   "caso-tcia-132",
+   "caso-tcia-133",
+   "caso-tcia-134",
+   "caso-tcia-135"
+  ]
+ },
+ {
+  "id": "cervice",
+  "titolo": "Carcinoma della cervice: stadiazione FIGO in RM",
+  "descrizione": "Tumori HPV-correlati della cervice uterina a stadi diversi: dimensione, anello stromale e parametri, vagina, vie urinarie, vescica e retto.",
+  "casi": [
+   "caso-tcia-032",
+   "caso-tcia-018",
+   "caso-tcia-033",
+   "caso-tcia-019"
+  ]
+ },
+ {
+  "id": "simulati",
+  "titolo": "🧪 Casi simulati: noduli polmonari, lesioni epatiche, endometriosi",
+  "descrizione": "TC vere e normali con lesioni aggiunte al computer: allenano la ricerca, la misura e la caratterizzazione. Non hanno istologia.",
+  "casi": [
+   "caso-tcia-036",
+   "caso-tcia-034",
+   "caso-tcia-035",
+   "caso-tcia-037",
+   "caso-tcia-038",
+   "caso-tcia-082",
+   "caso-tcia-083",
+   "caso-tcia-100",
+   "caso-tcia-101",
+   "caso-tcia-102",
+   "caso-tcia-103",
+   "caso-tcia-177",
+   "caso-tcia-181",
+   "caso-tcia-182",
+   "caso-tcia-183"
+  ]
+ },
+ {
+  "id": "msk",
+  "titolo": "Muscoloscheletrico: masse dei tessuti molli e scheletro",
+  "descrizione": "Sarcomi dei tessuti molli in RM e metastasi ossee in TC.",
+  "casi": [
+   "caso-tcia-015",
+   "caso-tcia-016",
+   "caso-tcia-017",
+   "caso-tcia-011",
+   "caso-tcia-054",
+   "caso-tcia-074",
+   "caso-tcia-075",
+   "caso-tcia-076",
+   "caso-tcia-094",
+   "caso-tcia-095",
+   "caso-tcia-096",
+   "caso-tcia-097",
+   "caso-tcia-098",
+   "caso-tcia-099",
+   "caso-tcia-104",
+   "caso-tcia-106",
+   "caso-tcia-151",
+   "caso-tcia-152",
+   "caso-tcia-153",
+   "caso-tcia-154",
+   "caso-tcia-155",
+   "caso-tcia-161",
+   "caso-tcia-172",
+   "caso-tcia-173",
+   "caso-tcia-174",
+   "caso-tcia-263",
+   "caso-tcia-264"
+  ]
+ },
+ {
+  "id": "neuro",
+  "titolo": "Encefalo e basicranio",
+  "descrizione": "RM dell'angolo ponto-cerebellare.",
+  "casi": [
+   "caso-tcia-020",
+   "caso-tcia-060",
+   "caso-tcia-059",
+   "caso-tcia-057",
+   "caso-tcia-063",
+   "caso-tcia-062",
+   "caso-tcia-058",
+   "caso-tcia-061",
+   "caso-tcia-064",
+   "caso-tcia-065",
+   "caso-tcia-066",
+   "caso-tcia-177",
+   "caso-tcia-178",
+   "caso-tcia-179",
+   "caso-tcia-180",
+   "caso-tcia-181",
+   "caso-tcia-182",
+   "caso-tcia-183",
+   "caso-tcia-184",
+   "caso-tcia-185",
+   "caso-tcia-262"
+  ]
+ },
+ {
+  "id": "cuore",
+  "titolo": "Cuore: RM cardiaca",
+  "descrizione": "Cine bSSFP: viste standard, funzione ventricolare e flussi turbolenti; prima il normale, poi la patologia. T2*: sovraccarico di ferro del cuore e del fegato nella talassemia.",
+  "casi": [
+   "caso-tcia-071",
+   "caso-tcia-070",
+   "caso-tcia-114",
+   "caso-tcia-115",
+   "caso-tcia-116",
+   "caso-tcia-108",
+   "caso-tcia-109",
+   "caso-tcia-148",
+   "caso-tcia-149",
+   "caso-tcia-150"
+  ]
+ },
+ {
+  "id": "ostetricia",
+  "titolo": "Ecografia ostetrica: biometria fetale",
+  "descrizione": "Misurare la testa fetale (diametro biparietale e circonferenza cranica) su immagini vere, dalla più facile alla più difficile.",
+  "casi": [
+   "caso-tcia-162",
+   "caso-tcia-163",
+   "caso-tcia-164"
+  ]
+ },
+ {
+  "id": "normale",
+  "titolo": "Normale o patologico? Le trappole",
+  "descrizione": "Esami negativi o subottimali: quando il referto deve dire cosa non si può escludere.",
+  "casi": [
+   "caso-tcia-014",
+   "caso-tcia-007",
+   "caso-tcia-041",
+   "caso-tcia-039",
+   "caso-tcia-040",
+   "caso-tcia-042",
+   "caso-tcia-046",
+   "caso-tcia-071",
+   "caso-tcia-097",
+   "caso-tcia-116",
+   "caso-tcia-112",
+   "caso-tcia-155",
+   "caso-tcia-166",
+   "caso-tcia-174"
+  ]
+ },
+ {
+  "id": "visualizzatore",
+  "titolo": "Usare il visualizzatore: MPR, 3D e misure",
+  "descrizione": "TC e PET-TC per esercitarsi con MPR, 3D, finestre, misure e SUV.",
+  "casi": [
+   "caso-tcia-003",
+   "caso-tcia-004",
+   "caso-tcia-012",
+   "caso-tcia-011"
+  ],
+  "profili": [
+   "medico",
+   "tsrm"
+  ]
+ },
+ {
+  "id": "ia-critica",
+  "titolo": "Trova l'errore dell'IA",
+  "descrizione": "Gli strumenti di IA del visualizzatore sbagliano anche: falsi positivi, fratture non segnalate, misure e stime da controllare. Si guarda prima l'immagine, poi il risultato della rete, e si decide.",
+  "profili": [
+   "medico"
+  ],
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-248",
+   "caso-tcia-249",
+   "caso-tcia-242"
+  ],
+  "obiettivi": [
+   "Usare l'IA come seconda lettura, dopo la propria",
+   "Riconoscere falsi positivi e falsi negativi di una rete",
+   "Leggere le prestazioni dichiarate insieme alla popolazione su cui sono misurate"
+  ]
+ },
+ {
+  "id": "acquisizioni",
+  "titolo": "Acquisizioni sbagliate",
+  "descrizione": "Esami da ripetere o da correggere: posizionamento, centratura, movimento, artefatti e protocollo. Per tecnici e radiologi. Si arricchisce con i casi segnati come «acquisizione sbagliata».",
+  "profili": [
+   "tsrm",
+   "medico"
+  ],
+  "livello": "Intermedio",
+  "auto": "acquisizione",
+  "casi": [],
+  "obiettivi": [
+   "Riconoscere un'acquisizione non diagnostica prima che arrivi al referto",
+   "Distinguere gli artefatti da movimento, da troncamento, da indurimento del fascio e del detettore",
+   "Sapere come si corregge: centratura, immobilizzazione, campo di vista, protocollo, quando ripetere"
+  ]
+ },
+ {
+  "id": "mancati",
+  "titolo": "I mancati del reparto",
+  "descrizione": "Casi nati da errori reali, anonimizzati: i reperti che si perdono più facilmente e la lezione da trarne. Si arricchisce con i casi segnati come «mancato».",
+  "profili": [
+   "medico",
+   "tsrm",
+   "infermiere"
+  ],
+  "livello": "Intermedio",
+  "auto": "mancato",
+  "casi": [],
+  "obiettivi": [
+   "Riconoscere i reperti che si perdono più spesso",
+   "Applicare una lettura sistematica che li eviti"
+  ]
+ },
+ {
+  "id": "st-leggere",
+  "titolo": "Leggere un'immagine: semeiotica di base",
+  "descrizione": "Per gli studenti di medicina: la RX del torace normale, il versamento, il pneumotorace, la polmonite, l'aria libera e la frattura. Domande semplici: che cosa vedi e di che cosa si tratta.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-166",
+   "caso-tcia-167",
+   "caso-tcia-171",
+   "caso-tcia-176",
+   "caso-tcia-103",
+   "caso-tcia-172"
+  ],
+  "obiettivi": [
+   "Leggere una radiografia con un ordine fisso",
+   "Riconoscere i segni radiologici più comuni"
+  ]
+ },
+ {
+  "id": "st-esame",
+  "titolo": "Esame di Diagnostica per immagini: un caso per metodica",
+  "descrizione": "Per preparare l'esame del corso: angio-TC, TC senza contrasto, mammografia, ecografia, RM e TC con contrasto, con i segni da conoscere per ciascuna.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-048",
+   "caso-tcia-177",
+   "caso-tcia-002",
+   "caso-tcia-156",
+   "caso-tcia-151",
+   "caso-tcia-021"
+  ],
+  "obiettivi": [
+   "Sapere che cosa mostra ogni metodica",
+   "Riconoscere densità, ecogenicità e segnale"
+  ]
+ },
+ {
+  "id": "st-ssm",
+  "titolo": "Concorso di specializzazione (SSM): le immagini dell'urgenza",
+  "descrizione": "I quadri d'urgenza che compaiono più spesso nelle domande con immagini: emorragie cerebrali, ictus ischemico, occlusione intestinale, aneurisma aortico, frattura di femore. Con la domanda «che cosa fai adesso».",
+  "profili": [
+   "studente"
+  ],
+  "domande": "clinico",
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-182",
+   "caso-tcia-183",
+   "caso-tcia-181",
+   "caso-tcia-192",
+   "caso-tcia-200",
+   "caso-tcia-098"
+  ],
+  "obiettivi": [
+   "Riconoscere i quadri d'urgenza",
+   "Scegliere il passo successivo"
+  ]
+ },
+ {
+  "id": "st-torace",
+  "titolo": "RX del torace: i quadri da riconoscere",
+  "descrizione": "Normale, versamento, cardiomegalia, pneumotorace, polmonite e opacità del lobo superiore: i segni di base della radiografia del torace, con domande da studente.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-166",
+   "caso-tcia-167",
+   "caso-tcia-168",
+   "caso-tcia-171",
+   "caso-tcia-176",
+   "caso-tcia-196",
+   "caso-tcia-072",
+   "caso-tcia-170",
+   "caso-tcia-073"
+  ],
+  "obiettivi": [
+   "Riconoscere il torace normale e i segni più comuni",
+   "Usare il segno della silhouette e il confronto nel tempo"
+  ]
+ },
+ {
+  "id": "st-urgenze",
+  "titolo": "Le urgenze che lo studente deve riconoscere",
+  "descrizione": "Ematoma epidurale e sottodurale, emorragia subaracnoidea, ictus ischemico, aria libera, occlusione, colica renale, aneurisma e dissezione dell'aorta, embolia polmonare.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-193",
+   "caso-tcia-103",
+   "caso-tcia-237",
+   "caso-tcia-200",
+   "caso-tcia-118",
+   "caso-tcia-048",
+   "caso-tcia-262",
+   "caso-tcia-272"
+  ],
+  "obiettivi": [
+   "Riconoscere sangue, ischemia e aria dove non dovrebbero esserci",
+   "Capire quando avvisare subito"
+  ]
+ },
+ {
+  "id": "st-eco",
+  "titolo": "Ecografia: le basi",
+  "descrizione": "Cisti e noduli della mammella, appendicite, trombosi venosa profonda con e senza trombo, calcoli della colecisti: che cosa è nero, grigio e bianco, e che cosa vuol dire.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-156",
+   "caso-tcia-157",
+   "caso-tcia-158",
+   "caso-tcia-223",
+   "caso-tcia-225",
+   "caso-tcia-191"
+  ],
+  "obiettivi": [
+   "Riconoscere liquido, tessuto e calcio in ecografia",
+   "Conoscere i segni di benignità e di sospetto"
+  ]
+ },
+ {
+  "id": "st-ossa",
+  "titolo": "Ossa e rachide: normale o patologico?",
+  "descrizione": "Polso normale e fratturato, femore prossimale, tibia, RM lombare normale ed ernie discali: seguire le corticali, chiedere due proiezioni, contare i dischi.",
+  "profili": [
+   "studente"
+  ],
+  "domande": "studente",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-174",
+   "caso-tcia-172",
+   "caso-tcia-096",
+   "caso-tcia-173",
+   "caso-tcia-098",
+   "caso-tcia-155",
+   "caso-tcia-152",
+   "caso-tcia-151"
+  ],
+  "obiettivi": [
+   "Distinguere frattura, fisi e osso normale",
+   "Riconoscere il disco sano e l'ernia"
+  ]
+ },
+ {
+  "id": "cl-rx-torace",
+  "titolo": "RX del torace per il medico di Pronto soccorso",
+  "descrizione": "Normale, versamento, cardiomegalia, pneumotorace, polmonite e opacità lobare: che cosa vedi, che cosa fai e quale esame chiedi dopo.",
+  "profili": [
+   "clinico"
+  ],
+  "domande": "clinico",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-166",
+   "caso-tcia-167",
+   "caso-tcia-168",
+   "caso-tcia-171",
+   "caso-tcia-176",
+   "caso-tcia-170"
+  ],
+  "obiettivi": [
+   "Leggere la RX del torace in urgenza",
+   "Scegliere l'esame successivo appropriato"
+  ]
+ },
+ {
+  "id": "cl-encefalo",
+  "titolo": "TC dell'encefalo in urgenza",
+  "descrizione": "Emorragia intraparenchimale, ictus ischemico, ematoma subdurale ed emorragia subaracnoidea: le decisioni che seguono la TC senza contrasto.",
+  "profili": [
+   "clinico"
+  ],
+  "domande": "clinico",
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-177",
+   "caso-tcia-181",
+   "caso-tcia-182",
+   "caso-tcia-183"
+  ],
+  "obiettivi": [
+   "Escludere il sangue e riconoscere l'ischemia precoce",
+   "Sapere quando servono angio-TC e specialisti"
+  ]
+ },
+ {
+  "id": "cl-fratture",
+  "titolo": "Fratture da non perdere",
+  "descrizione": "Polso, scafoide, femore prossimale, omero e coste: quando una proiezione non basta e che cosa fare dopo.",
+  "profili": [
+   "clinico"
+  ],
+  "domande": "clinico",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-172",
+   "caso-tcia-174",
+   "caso-tcia-098",
+   "caso-tcia-099",
+   "caso-tcia-101",
+   "caso-tcia-263",
+   "caso-tcia-264"
+  ],
+  "obiettivi": [
+   "Riconoscere le fratture e i loro tranelli",
+   "Chiedere le proiezioni giuste"
+  ]
+ },
+ {
+  "id": "cl-pediatria",
+  "titolo": "Imaging pediatrico",
+  "descrizione": "Fratture del polso del bambino, fisi normali, polmonite e appendicite: l'esame giusto con meno radiazioni.",
+  "profili": [
+   "clinico"
+  ],
+  "domande": "clinico",
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-094",
+   "caso-tcia-095",
+   "caso-tcia-097",
+   "caso-tcia-196",
+   "caso-tcia-264"
+  ],
+  "obiettivi": [
+   "Distinguere le fratture dalle fisi",
+   "Preferire gli esami senza radiazioni"
+  ]
+ },
+ {
+  "id": "cl-addome",
+  "titolo": "Urgenze in TC: addome e vasi",
+  "descrizione": "Perforazione, occlusione, pancreatite, aneurisma, dissezione aortica ed embolia polmonare: che cosa vedi e che cosa fai.",
+  "profili": [
+   "clinico"
+  ],
+  "domande": "clinico",
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-103",
+   "caso-tcia-192",
+   "caso-tcia-190",
+   "caso-tcia-200",
+   "caso-tcia-118",
+   "caso-tcia-048",
+   "caso-tcia-266",
+   "caso-tcia-267",
+   "caso-tcia-269",
+   "caso-tcia-271",
+   "caso-tcia-272"
+  ],
+  "obiettivi": [
+   "Riconoscere i quadri addominali e vascolari urgenti",
+   "Decidere il passo successivo"
+  ]
+ },
+ {
+  "id": "tsrm-errori",
+  "titolo": "Esami da completare o ripetere",
+  "descrizione": "Per i tecnici di radiologia: marcatore di lato mancante, proiezioni mancanti nel trauma, RX a letto con oggetti nel campo, RX del torace nel bambino. Che cosa non va e come si rimedia.",
+  "profili": [
+   "tsrm"
+  ],
+  "domande": "tsrm",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-098",
+   "caso-tcia-172",
+   "caso-tcia-099",
+   "caso-tcia-010",
+   "caso-tcia-176"
+  ],
+  "obiettivi": [
+   "Riconoscere un esame incompleto o difettoso",
+   "Sapere come completarlo senza dose inutile"
+  ]
+ },
+ {
+  "id": "tsrm-protocolli",
+  "titolo": "Protocolli di TC, RM e PET: fasi, sequenze e preparazione",
+  "descrizione": "Angio-TC dell'aorta, TC multifasica del fegato e dei reni, noduli subsolidi a bassa dose, RM della prostata, T2* per il ferro, PET con FDG ed ecografia nel bambino.",
+  "profili": [
+   "tsrm"
+  ],
+  "domande": "tsrm",
+  "livello": "Intermedio",
+  "casi": [
+   "caso-tcia-118",
+   "caso-tcia-128",
+   "caso-tcia-003",
+   "caso-tcia-092",
+   "caso-tcia-022",
+   "caso-tcia-108",
+   "caso-tcia-046"
+  ],
+  "obiettivi": [
+   "Scegliere fasi e tempi del contrasto",
+   "Preparare il paziente e ottenere un esame ripetibile"
+  ]
+ },
+ {
+  "id": "tsrm-qualita",
+  "titolo": "Qualità dell'immagine, protocolli e dose",
+  "descrizione": "Per i tecnici di radiologia: criteri di qualità della RX del torace e della mammografia, dose e rumore in TC, angio-TC polmonare, sicurezza e protocolli in RM.",
+  "profili": [
+   "tsrm"
+  ],
+  "domande": "tsrm",
+  "livello": "Base",
+  "casi": [
+   "caso-tcia-166",
+   "caso-tcia-175",
+   "caso-tcia-002",
+   "caso-tcia-090",
+   "caso-tcia-091",
+   "caso-tcia-048",
+   "caso-tcia-151",
+   "caso-tcia-071"
+  ],
+  "obiettivi": [
+   "Valutare i criteri di qualità",
+   "Scegliere la dose in base al compito",
+   "Applicare la sicurezza in RM"
+  ]
+ }
+]

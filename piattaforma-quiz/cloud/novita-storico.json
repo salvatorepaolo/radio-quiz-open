@@ -1,0 +1,89 @@
+{
+ "nota": "Storico iniziale scritto a mano il 16/12/2026 (principali novità di dicembre); dalla 1.533 una voce per pubblicazione da cloud/novita.mjs",
+ "pubblicazioni": [
+  {
+   "versione": "1.532",
+   "numero": 532,
+   "data": "2026-12-16 21:38",
+   "commit": "04e07f281d1a",
+   "voci": [
+    {
+     "it": "Referti strutturati: 15 modelli nuovi basati sulle linee guida delle società scientifiche, con i riferimenti per ogni modello",
+     "en": "Structured reports: 15 new templates based on the guidelines of scientific societies, with references for each template"
+    },
+    {
+     "it": "Nel referto si sceglie il modello per metodica ed esame e lo si inserisce nel testo già scritto",
+     "en": "In the report you choose the template by modality and exam and insert it into the text already written"
+    },
+    {
+     "it": "Visualizzatore da scaricare: galleria delle immagini chiave nel referto e PDF con referto, referto strutturato e immagini scelte, tutto in locale e «per uso didattico e non diagnostico»",
+     "en": "Downloadable viewer: key-image gallery in the report and a PDF with report, structured report and chosen images, all local and «for teaching use, not for diagnosis»"
+    },
+    {
+     "it": "Accesso con Microsoft, accanto a Google e LinkedIn",
+     "en": "Sign in with Microsoft, alongside Google and LinkedIn"
+    },
+    {
+     "it": "Badge da condividere sui social, con bacheca nel profilo",
+     "en": "Badges to share on social media, with a board in your profile"
+    },
+    {
+     "it": "Casi clinici nuovi o aggiornati",
+     "en": "New or updated clinical cases"
+    }
+   ]
+  },
+  {
+   "versione": "",
+   "numero": 0,
+   "data": "2026-12-14",
+   "commit": "",
+   "voci": [
+    {
+     "it": "Sezione Concorsi: prova anonima, correzione della commissione e graduatoria per codice",
+     "en": "Exams section: anonymous test, marking by the board and ranking by code"
+    },
+    {
+     "it": "Esportazione e reimportazione su disco dei casi inseriti dagli autori",
+     "en": "Export to disk and re-import of the cases added by authors"
+    },
+    {
+     "it": "Caricamento delle immagini con la conferma delle condizioni d'uso e della titolarità dei dati",
+     "en": "Image upload with confirmation of the terms of use and data ownership"
+    }
+   ]
+  },
+  {
+   "versione": "",
+   "numero": 0,
+   "data": "2026-12-12",
+   "commit": "",
+   "voci": [
+    {
+     "it": "Modalità rapida per chi è nuovo (una pagina) e correzione più semplice, con i dettagli a richiesta",
+     "en": "Quick mode for newcomers (one page) and simpler marking, with details on request"
+    },
+    {
+     "it": "Fratture in radiografia con l'IA nel visualizzatore, sul computer di chi lo usa",
+     "en": "Fracture detection on radiographs with AI in the viewer, on the user's own computer"
+    }
+   ]
+  },
+  {
+   "versione": "",
+   "numero": 0,
+   "data": "2026-12-11",
+   "commit": "",
+   "voci": [
+    {
+     "it": "Nuova grafica di tutta la piattaforma, con il visualizzatore chiaro o scuro",
+     "en": "New look for the whole platform, with a light or dark viewer"
+    },
+    {
+     "it": "Programma mappato sul curriculum europeo ESR (livelli I e II, con attestati): serve a prepararsi, non è approvato né riconosciuto dall'ESR",
+     "en": "Programme mapped onto the ESR European Training Curriculum (levels I and II, with certificates): for preparation only, not approved or endorsed by the ESR"
+    }
+   ]
+  }
+ ]
+}

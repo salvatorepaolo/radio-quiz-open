@@ -1,0 +1,1126 @@
+{
+ "nota": "Modelli di referto strutturato per distretto, secondo le linee guida internazionali (ESR, ACR, RSNA e i sistemi RADS) e della SIRM; i riferimenti di ogni modello sono in riferimenti.html#modello-<id>. I titoli in MAIUSCOLO seguiti da «:» e i segnaposto «…» non contano nella valutazione automatica del referto.",
+ "modelli": [
+  {
+   "id": "tc-torace",
+   "nome": "TC torace",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace"
+   ],
+   "parole": [
+    "torac",
+    "polmon",
+    "chest",
+    "lung",
+    "nodul",
+    "mediastin"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-torace",
+   "riferimenti": [
+    "Hansell D.M. et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246(3):697-722. doi:10.1148/radiol.2462070712",
+    "MacMahon H. et al. Guidelines for management of incidental pulmonary nodules detected on CT images: from the Fleischner Society 2017. Radiology 2017;284(1):228-243. doi:10.1148/radiol.2017161659",
+    "Christensen J. et al. ACR Lung-RADS v2022: assessment categories and management recommendations. J Am Coll Radiol 2024;21(3):473-488. doi:10.1016/j.jacr.2023.09.009",
+    "Granata V. et al. Structured reporting of lung cancer staging: a consensus proposal (SIRM). Diagnostics 2021;11(9):1569. doi:10.3390/diagnostics11091569",
+    "Eisenhauer E.A. et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). Eur J Cancer 2009;45(2):228-247. doi:10.1016/j.ejca.2008.10.026",
+    "Elsholtz F.H.J. et al. Introducing the Node Reporting and Data System 1.0 (Node-RADS): a concept for standardized assessment of lymph nodes in cancer. Eur Radiol 2021;31(8):6116-6124. doi:10.1007/s00330-020-07572-4"
+   ],
+   "testo": "TECNICA: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nPARENCHIMA POLMONARE: …\nNODULI (SEDE, DIAMETRO MEDIO, TIPO, FLEISCHNER O LUNG-RADS): …\nVIE AEREE: …\nPLEURA: …\nMEDIASTINO E ILI (LINFONODI, ASSE CORTO, NODE-RADS): …\nCUORE E GRANDI VASI: …\nPARETE TORACICA E OSSA: …\nADDOME SUPERIORE INCLUSO: …\nREPERTI INCIDENTALI: …\nRISPOSTA ALLA TERAPIA (RECIST), SE IN TRATTAMENTO: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-addome",
+   "nome": "TC addome e pelvi",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Addome",
+    "Fegato",
+    "Rene",
+    "Pancreas",
+    "Stomaco",
+    "Surrene",
+    "Pelvi"
+   ],
+   "parole": [
+    "addom",
+    "abdom",
+    "fegat",
+    "liver",
+    "rene",
+    "renal",
+    "kidney",
+    "surren",
+    "milza",
+    "ematuria",
+    "sangue nelle urine",
+    "chemioemboliz"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-addome",
+   "riferimenti": [
+    "Chernyak V. et al. Liver Imaging Reporting and Data System (LI-RADS) version 2018: imaging of hepatocellular carcinoma in at-risk patients. Radiology 2018;289(3):816-830. doi:10.1148/radiol.2018181494",
+    "Silverman S.G. et al. Bosniak classification of cystic renal masses, version 2019: an update proposal and needs assessment. Radiology 2019;292(2):475-488. doi:10.1148/radiol.2019182646",
+    "Mayo-Smith W.W. et al. Management of incidental adrenal masses: a white paper of the ACR Incidental Findings Committee. J Am Coll Radiol 2017;14(8):1038-1044. doi:10.1016/j.jacr.2017.05.001",
+    "Herts B.R. et al. Management of the incidental renal mass on CT: a white paper of the ACR Incidental Findings Committee. J Am Coll Radiol 2018;15(2):264-273. doi:10.1016/j.jacr.2017.04.028",
+    "Eisenhauer E.A. et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). Eur J Cancer 2009;45(2):228-247. doi:10.1016/j.ejca.2008.10.026",
+    "Elsholtz F.H.J. et al. Introducing the Node Reporting and Data System 1.0 (Node-RADS): a concept for standardized assessment of lymph nodes in cancer. Eur Radiol 2021;31(8):6116-6124. doi:10.1007/s00330-020-07572-4"
+   ],
+   "testo": "TECNICA E FASI: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nFEGATO (LI-RADS SE A RISCHIO DI HCC): …\nVIE BILIARI E COLECISTI: …\nPANCREAS: …\nMILZA: …\nSURRENI: …\nRENI E VIE URINARIE (BOSNIAK PER LE CISTI): …\nSTOMACO E INTESTINO: …\nLINFONODI (ASSE CORTO, NODE-RADS 1-5): …\nPERITONEO E VERSAMENTO: …\nVASI: …\nORGANI PELVICI: …\nOSSA E PARETI: …\nBASI POLMONARI: …\nREPERTI INCIDENTALI: …\nRISPOSTA ALLA TERAPIA (RECIST), SE IN TRATTAMENTO: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-oncologica",
+   "nome": "TC oncologica (stadiazione e risposta, SIRM-AIOM)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace",
+    "Addome",
+    "Fegato",
+    "Rene",
+    "Pancreas",
+    "Stomaco",
+    "Surrene",
+    "Pelvi"
+   ],
+   "parole": [
+    "stadiaz",
+    "oncolog",
+    "metasta",
+    "recist",
+    "restaging",
+    "staging",
+    "risposta alla terapia",
+    "neoplas",
+    "carcinom",
+    "tumor"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-oncologica",
+   "riferimenti": [
+    "Granata V. et al. Request and reporting models for computed tomography in the multidisciplinary management of cancer patients: consensus between the Italian Society of Medical and Interventional Radiology (SIRM) and the Italian Society of Medical Oncology (AIOM). Radiol Med 2026;131:1643-1663. Pubblicato anche nel Sistema Nazionale Linee Guida dell'ISS. doi:10.1007/s11547-026-02255-4",
+    "Eisenhauer E.A. et al. New response evaluation criteria in solid tumours: revised RECIST guideline (version 1.1). Eur J Cancer 2009;45(2):228-247. doi:10.1016/j.ejca.2008.10.026",
+    "Elsholtz F.H.J. et al. Introducing the Node Reporting and Data System 1.0 (Node-RADS): a concept for standardized assessment of lymph nodes in cancer. Eur Radiol 2021;31(8):6116-6124. doi:10.1007/s00330-020-07572-4"
+   ],
+   "testo": "FASE (STADIAZIONE, VALUTAZIONE DELLA TERAPIA, FOLLOW-UP): …\nTECNICA E FASI: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO (DATA DELL'ESAME DI RIFERIMENTO): …\nTUMORE PRIMITIVO (SEDE, DIMENSIONI, ESTENSIONE): …\nLINFONODI LOCOREGIONALI (NODE-RADS): …\nLINFONODI A DISTANZA (NODE-RADS): …\nMETASTASI EPATICHE: …\nMETASTASI POLMONARI: …\nMETASTASI ENCEFALICHE (SE INCLUSO): …\nALTRI ORGANI E SCHELETRO: …\nPERITONEO (PERITONEAL CANCER INDEX): …\nLESIONI BERSAGLIO E SOMMA DEI DIAMETRI (RECIST): …\nCOMPLICANZE DELLA TERAPIA: …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-encefalo",
+   "nome": "TC encefalo",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Encefalo"
+   ],
+   "parole": [
+    "encef",
+    "cranio",
+    "brain",
+    "head",
+    "ictus",
+    "stroke",
+    "emorrag",
+    "cerebr",
+    "ischemi",
+    "afasia",
+    "emiparesi",
+    "deficit neurolog",
+    "cefalea"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-encefalo",
+   "riferimenti": [
+    "Barber P.A. et al. Validity and reliability of a quantitative computed tomography score in predicting outcome of hyperacute stroke before thrombolytic therapy (ASPECTS). Lancet 2000;355(9216):1670-1674. doi:10.1016/S0140-6736(00)02237-6",
+    "European Society of Radiology (ESR). Good practice for radiological reporting. Guidelines from the European Society of Radiology. Insights Imaging 2011;2(2):93-96. doi:10.1007/s13244-011-0066-7"
+   ],
+   "testo": "TECNICA: …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nPARENCHIMA CEREBRALE (ASPECTS SE ISCHEMIA ACUTA): …\nSOSTANZA BIANCA: …\nEMORRAGIE E RACCOLTE EXTRA-ASSIALI: …\nSPAZI LIQUORALI E LINEA MEDIANA: …\nFOSSA CRANICA POSTERIORE: …\nTECA CRANICA E SENI PARANASALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-encefalo",
+   "nome": "RM encefalo",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Encefalo"
+   ],
+   "parole": [
+    "encef",
+    "brain",
+    "cerebr",
+    "sclerosi multipla",
+    "demenz",
+    "glioma"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-encefalo",
+   "riferimenti": [
+    "Fazekas F. et al. MR signal abnormalities at 1.5 T in Alzheimer's dementia and normal aging. AJR Am J Roentgenol 1987;149(2):351-356. doi:10.2214/ajr.149.2.351",
+    "Wattjes M.P. et al. 2021 MAGNIMS-CMSC-NAIMS consensus recommendations on the use of MRI in patients with multiple sclerosis. Lancet Neurol 2021;20(8):653-670. doi:10.1016/S1474-4422(21)00095-8"
+   ],
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCONFRONTO: …\nPARENCHIMA E SOSTANZA BIANCA (FAZEKAS): …\nDIFFUSIONE: …\nSUSCETTIBILITA' (MICROSANGUINAMENTI): …\nIMPREGNAZIONE DOPO CONTRASTO: …\nSPAZI LIQUORALI E LINEA MEDIANA: …\nFOSSA CRANICA POSTERIORE: …\nVUOTI DI FLUSSO: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-prostata",
+   "nome": "RM prostata (PI-RADS v2.1)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Prostata"
+   ],
+   "parole": [
+    "prostat",
+    "pi-rads",
+    "psa"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-prostata",
+   "riferimenti": [
+    "Turkbey B. et al. Prostate Imaging Reporting and Data System version 2.1: 2019 update of Prostate Imaging Reporting and Data System version 2. Eur Urol 2019;76(3):340-351. doi:10.1016/j.eururo.2019.02.033",
+    "Elsholtz F.H.J. et al. Introducing the Node Reporting and Data System 1.0 (Node-RADS): a concept for standardized assessment of lymph nodes in cancer. Eur Radiol 2021;31(8):6116-6124. doi:10.1007/s00330-020-07572-4"
+   ],
+   "testo": "TECNICA (T2, DWI/ADC, DCE): …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nQUALITA' DELL'ESAME: …\nCONFRONTO: …\nVOLUME PROSTATICO E PSA-DENSITY: …\nZONA PERIFERICA: …\nZONA DI TRANSIZIONE: …\nLESIONE INDICE (SETTORE E DIMENSIONI): …\nT2: …\nDWI/ADC: …\nDCE: …\nCATEGORIA PI-RADS (PER LESIONE): …\nCAPSULA E VESCICOLE SEMINALI: …\nLINFONODI (NODE-RADS) E OSSA: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-pelvi",
+   "nome": "RM pelvi femminile (cervice, FIGO)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Pelvi"
+   ],
+   "parole": [
+    "cervice",
+    "cervical cancer",
+    "utero",
+    "figo",
+    "endometri",
+    "pelvi femminile"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-pelvi",
+   "riferimenti": [
+    "Bhatla N. et al. Revised FIGO staging for carcinoma of the cervix uteri. Int J Gynaecol Obstet 2019;145(1):129-135. doi:10.1002/ijgo.12749",
+    "Manganaro L. et al. Staging, recurrence and follow-up of uterine cervical cancer using MRI: updated guidelines of the European Society of Urogenital Radiology after revised FIGO staging 2018. Eur Radiol 2021;31(10):7802-7816. doi:10.1007/s00330-020-07632-9",
+    "Thomassin-Naggara I. et al. Ovarian-Adnexal Reporting Data System Magnetic Resonance Imaging (O-RADS MRI) score for risk stratification of sonographically indeterminate adnexal masses. JAMA Netw Open 2020;3(1):e1919896. doi:10.1001/jamanetworkopen.2019.19896",
+    "Elsholtz F.H.J. et al. Introducing the Node Reporting and Data System 1.0 (Node-RADS): a concept for standardized assessment of lymph nodes in cancer. Eur Radiol 2021;31(8):6116-6124. doi:10.1007/s00330-020-07572-4"
+   ],
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCONFRONTO: …\nUTERO E CERVICE: …\nLESIONE (SEDE E DIMENSIONI): …\nPARAMETRI: …\nVAGINA: …\nVESCICA E RETTO: …\nURETERI E IDRONEFROSI: …\nLINFONODI PELVICI E LOMBOAORTICI (NODE-RADS): …\nOVAIE E ANNESSI (O-RADS MRI SE MASSA): …\nSTADIO FIGO 2018: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "mammografia",
+   "nome": "Mammografia (BI-RADS)",
+   "metodiche": [
+    "Mammografia"
+   ],
+   "distretti": [
+    "Mammella"
+   ],
+   "parole": [
+    "mamm",
+    "seno",
+    "breast",
+    "screening"
+   ],
+   "fonti": "/riferimenti.html#modello-mammografia",
+   "riferimenti": [
+    "American College of Radiology. ACR BI-RADS® v2025 Manual, Breast Imaging Reporting and Data System. Reston (VA): American College of Radiology, 2025 (estensione della 5ª edizione del 2013).",
+    "Minichetti P., Cereser L., Versienti E. et al. BI-RADS v2025: key updates and implications for breast imaging practice. AJR Am J Roentgenol 2026 (online). doi:10.2214/AJR.26.35051",
+    "Neri E. et al. Structured reporting of x-ray mammography in the first diagnosis of breast cancer: a Delphi consensus proposal (SIRM). Radiol Med 2022;127(5):471-483. doi:10.1007/s11547-022-01478-5"
+   ],
+   "testo": "INDICAZIONE (SCREENING O CLINICA): …\nTECNICA E PROIEZIONI: …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nCOMPOSIZIONE DELLA MAMMELLA (A-D): …\nMAMMELLA DESTRA: …\nMAMMELLA SINISTRA: …\nCALCIFICAZIONI (MORFOLOGIA E DISTRIBUZIONE): …\nREPERTI SECONDARI (DISTORSIONE, CUTE, CAPEZZOLO): …\nLINFONODI (INTRAMAMMARI E ASCELLARI): …\nBI-RADS DESTRA: …\nBI-RADS SINISTRA: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI (GESTIONE SECONDO BI-RADS): …"
+  },
+  {
+   "id": "rx-torace",
+   "nome": "RX torace",
+   "metodiche": [
+    "RX"
+   ],
+   "distretti": [
+    "Torace"
+   ],
+   "parole": [
+    "torac",
+    "chest",
+    "polmon",
+    "lung"
+   ],
+   "fonti": "/riferimenti.html#modello-rx-torace",
+   "riferimenti": [
+    "Hansell D.M. et al. Fleischner Society: glossary of terms for thoracic imaging. Radiology 2008;246(3):697-722. doi:10.1148/radiol.2462070712",
+    "European Society of Radiology (ESR). Good practice for radiological reporting. Guidelines from the European Society of Radiology. Insights Imaging 2011;2(2):93-96. doi:10.1007/s13244-011-0066-7"
+   ],
+   "testo": "TECNICA E PROIEZIONI (POSIZIONE, QUALITA'): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nPARENCHIMA POLMONARE: …\nSENI COSTOFRENICI E PLEURA: …\nILI E MEDIASTINO: …\nOMBRA CARDIACA: …\nSCHELETRO E PARTI MOLLI: …\nDISPOSITIVI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "pet-fdg",
+   "nome": "PET-TC FDG",
+   "metodiche": [
+    "Medicina nucleare"
+   ],
+   "distretti": [],
+   "parole": [
+    "pet",
+    "fdg",
+    "linfom",
+    "lymphoma"
+   ],
+   "fonti": "/riferimenti.html#modello-pet-fdg",
+   "riferimenti": [
+    "Boellaard R. et al. FDG PET/CT: EANM procedure guidelines for tumour imaging: version 2.0. Eur J Nucl Med Mol Imaging 2015;42(2):328-354. doi:10.1007/s00259-014-2961-x",
+    "Cheson B.D. et al. Recommendations for initial evaluation, staging, and response assessment of Hodgkin and non-Hodgkin lymphoma: the Lugano classification. J Clin Oncol 2014;32(27):3059-3068. doi:10.1200/JCO.2013.54.8800",
+    "Wahl R.L. et al. From RECIST to PERCIST: evolving considerations for PET response criteria in solid tumors. J Nucl Med 2009;50(Suppl 1):122S-150S. doi:10.2967/jnumed.108.057307"
+   ],
+   "testo": "TECNICA (GLICEMIA, DIGIUNO, TEMPO DI ACQUISIZIONE): …\nRADIOFARMACO E ATTIVITA' SOMMINISTRATA (MBQ): …\nCLASSE DI DOSE (I-IV): …\nTC (A BASSA DOSE O CON MEZZO DI CONTRASTO): …\nCONFRONTO: …\nRIFERIMENTI (SUV MEDIASTINO E FEGATO): …\nCOLLO: …\nTORACE: …\nADDOME E PELVI: …\nSCHELETRO E MIDOLLO: …\nCAPTAZIONI FISIOLOGICHE O NON SPECIFICHE: …\nDEAUVILLE E LUGANO (LINFOMA): …\nRISPOSTA METABOLICA (PERCIST), SE IN TRATTAMENTO: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "eco-addome",
+   "nome": "Ecografia addome",
+   "metodiche": [
+    "Ecografia"
+   ],
+   "distretti": [
+    "Addome"
+   ],
+   "parole": [
+    "addom",
+    "abdom",
+    "fegat",
+    "colecist",
+    "rene"
+   ],
+   "fonti": "/riferimenti.html#modello-eco-addome",
+   "riferimenti": [
+    "American College of Radiology. Ultrasound LI-RADS® v2017 Core.",
+    "European Society of Radiology (ESR). Good practice for radiological reporting. Guidelines from the European Society of Radiology. Insights Imaging 2011;2(2):93-96. doi:10.1007/s13244-011-0066-7"
+   ],
+   "testo": "TECNICA (SONDA E CONDIZIONI DELL'ESAME): …\nCONFRONTO: …\nFEGATO (US LI-RADS SE IN SORVEGLIANZA): …\nVIE BILIARI E COLECISTI: …\nPANCREAS: …\nMILZA: …\nRENI: …\nAORTA: …\nVESCICA: …\nLIQUIDO LIBERO: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rx-msk",
+   "nome": "RX muscolo-scheletrico (trauma)",
+   "metodiche": [
+    "RX"
+   ],
+   "distretti": [
+    "Muscolo-scheletrico"
+   ],
+   "parole": [
+    "frattur",
+    "fracture",
+    "polso",
+    "caviglia",
+    "anca",
+    "femore",
+    "ginocch",
+    "spalla",
+    "mano",
+    "piede",
+    "trauma",
+    "eta ossea",
+    "bone age"
+   ],
+   "fonti": "/riferimenti.html#modello-rx-msk",
+   "riferimenti": [
+    "Meinberg E.G. et al. Fracture and dislocation classification compendium-2018. J Orthop Trauma 2018;32(Suppl 1):S1-S170. doi:10.1097/BOT.0000000000001063"
+   ],
+   "testo": "TECNICA E PROIEZIONI: …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nALLINEAMENTO E RAPPORTI ARTICOLARI: …\nFRATTURE (SEDE, SCOMPOSIZIONE, CLASSE AO/OTA): …\nCARTILAGINI DI ACCRESCIMENTO (ETA' EVOLUTIVA): …\nSPAZI ARTICOLARI: …\nPARTI MOLLI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-msk",
+   "nome": "RM muscolo-scheletrica (articolazioni e parti molli)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Muscolo-scheletrico"
+   ],
+   "parole": [
+    "articol",
+    "tendin",
+    "muscol",
+    "parti molli",
+    "caviglia",
+    "anca",
+    "gomito",
+    "polso"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-msk",
+   "riferimenti": [
+    "European Society of Radiology (ESR). Good practice for radiological reporting. Guidelines from the European Society of Radiology. Insights Imaging 2011;2(2):93-96. doi:10.1007/s13244-011-0066-7",
+    "RSNA. RadReport: modelli di referto strutturato (RSNA ed ESR, standard IHE MRRT)."
+   ],
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCONFRONTO: …\nOSSO E MIDOLLO OSSEO: …\nCARTILAGINE E SPAZI ARTICOLARI: …\nMENISCHI / LABBRO / FIBROCARTILAGINI: …\nLEGAMENTI E TENDINI: …\nMUSCOLI E PARTI MOLLI: …\nVERSAMENTO E SINOVIA: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-rachide",
+   "nome": "TC rachide",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Rachide"
+   ],
+   "parole": [
+    "rachid",
+    "vertebr",
+    "spine",
+    "colonna",
+    "lombar",
+    "cervical"
+   ],
+   "fonti": "/riferimenti.html#modello-tc-rachide",
+   "riferimenti": [
+    "Fardon D.F. et al. Lumbar disc nomenclature: version 2.0. Recommendations of the combined task forces of the North American Spine Society, the American Society of Spine Radiology and the American Society of Neuroradiology. Spine J 2014;14(11):2525-2545. doi:10.1016/j.spinee.2014.04.022",
+    "Granata V. et al. Structured reporting of computed tomography in the polytrauma patient assessment: a Delphi consensus proposal (SIRM). Radiol Med 2023;128(2):222-233. doi:10.1007/s11547-023-01596-8"
+   ],
+   "testo": "TECNICA: …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nALLINEAMENTO: …\nSOMI VERTEBRALI (FRATTURE, ALTEZZA): …\nELEMENTI POSTERIORI: …\nDISCHI (PROTRUSIONE, ERNIA, ESTRUSIONE): …\nCANALE VERTEBRALE E FORAMI DI CONIUGAZIONE: …\nPARTI MOLLI PARAVERTEBRALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-addome",
+   "nome": "RM addome (fegato, vie biliari, pancreas, reni)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Addome",
+    "Fegato",
+    "Rene",
+    "Pancreas",
+    "Surrene"
+   ],
+   "parole": [
+    "fegat",
+    "liver",
+    "colangio",
+    "mrcp",
+    "pancrea",
+    "rene",
+    "renal",
+    "surren"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-addome",
+   "riferimenti": [
+    "Chernyak V. et al. Liver Imaging Reporting and Data System (LI-RADS) version 2018: imaging of hepatocellular carcinoma in at-risk patients. Radiology 2018;289(3):816-830. doi:10.1148/radiol.2018181494",
+    "Silverman S.G. et al. Bosniak classification of cystic renal masses, version 2019: an update proposal and needs assessment. Radiology 2019;292(2):475-488. doi:10.1148/radiol.2019182646",
+    "Mayo-Smith W.W. et al. Management of incidental adrenal masses: a white paper of the ACR Incidental Findings Committee. J Am Coll Radiol 2017;14(8):1038-1044. doi:10.1016/j.jacr.2017.05.001",
+    "Elsholtz F.H.J. et al. Introducing the Node Reporting and Data System 1.0 (Node-RADS): a concept for standardized assessment of lymph nodes in cancer. Eur Radiol 2021;31(8):6116-6124. doi:10.1007/s00330-020-07572-4"
+   ],
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (EXTRACELLULARE O EPATOSPECIFICO): …\nCONFRONTO: …\nFEGATO (LI-RADS SE A RISCHIO DI HCC): …\nVIE BILIARI E COLECISTI: …\nPANCREAS: …\nMILZA: …\nSURRENI: …\nRENI (BOSNIAK PER LE CISTI): …\nLINFONODI (ASSE CORTO, NODE-RADS 1-5): …\nVASI: …\nLIQUIDO LIBERO: …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-mammella",
+   "nome": "RM mammella (BI-RADS)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Mammella"
+   ],
+   "parole": [
+    "mamm",
+    "seno",
+    "breast"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-mammella",
+   "riferimenti": [
+    "American College of Radiology. ACR BI-RADS® v2025 Manual, Breast Imaging Reporting and Data System. Reston (VA): American College of Radiology, 2025 (estensione della 5ª edizione del 2013).",
+    "Minichetti P., Cereser L., Versienti E. et al. BI-RADS v2025: key updates and implications for breast imaging practice. AJR Am J Roentgenol 2026 (online). doi:10.2214/AJR.26.35051",
+    "Mann R.M. et al. Breast MRI: guidelines from the European Society of Breast Imaging. Eur Radiol 2008;18(7):1307-1318. doi:10.1007/s00330-008-0863-7"
+   ],
+   "testo": "INDICAZIONE: …\nTECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCONFRONTO: …\nTESSUTO FIBROGHIANDOLARE (A-D) ED ENHANCEMENT DI FONDO: …\nMAMMELLA DESTRA: …\nMAMMELLA SINISTRA: …\nSEGNALE T2 (IPERINTENSO / NON IPERINTENSO): …\nDIFFUSIONE (DWI), SE ACQUISITA: …\nCINETICA DELL'ENHANCEMENT (FASE PRECOCE E TARDIVA): …\nLINFONODI (INTRAMAMMARI E ASCELLARI): …\nCATEGORIA BI-RADS: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI (GESTIONE SECONDO BI-RADS): …"
+  },
+  {
+   "id": "rm-cuore",
+   "nome": "RM cardiaca",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Cuore"
+   ],
+   "parole": [
+    "cuore",
+    "cardi",
+    "miocard",
+    "heart"
+   ],
+   "fonti": "/riferimenti.html#modello-rm-cuore",
+   "riferimenti": [
+    "Hundley W.G. et al. Society for Cardiovascular Magnetic Resonance (SCMR) guidelines for reporting cardiovascular magnetic resonance examinations. J Cardiovasc Magn Reson 2022;24(1):29. doi:10.1186/s12968-021-00827-z",
+    "Cerqueira M.D. et al. Standardized myocardial segmentation and nomenclature for tomographic imaging of the heart. Circulation 2002;105(4):539-542. doi:10.1161/hc0402.102975",
+    "Ferreira V.M. et al. Cardiovascular magnetic resonance in nonischemic myocardial inflammation: expert recommendations (Lake Louise 2018). J Am Coll Cardiol 2018;72(24):3158-3176. doi:10.1016/j.jacc.2018.09.072"
+   ],
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nQUALITA' DELL'ESAME E RITMO: …\nCONFRONTO: …\nVENTRICOLO SINISTRO (VOLUMI, FE, MASSA): …\nVENTRICOLO DESTRO: …\nCINETICA SEGMENTARIA (17 SEGMENTI): …\nATRI: …\nVALVOLE E FLUSSI: …\nCARATTERIZZAZIONE TISSUTALE (T1, T2, T2 STAR, ECV): …\nENHANCEMENT TARDIVO (SEDE, PATTERN, ESTENSIONE): …\nPERICARDIO: …\nREPERTI EXTRACARDIACI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "eco-collo",
+   "nome": "Ecografia del collo (tiroide)",
+   "metodiche": [
+    "Ecografia"
+   ],
+   "distretti": [
+    "Collo"
+   ],
+   "parole": [
+    "tiroid",
+    "collo",
+    "neck",
+    "thyroid",
+    "paratiroid"
+   ],
+   "fonti": "/riferimenti.html#modello-eco-collo",
+   "riferimenti": [
+    "Tessler F.N. et al. ACR Thyroid Imaging, Reporting and Data System (TI-RADS): white paper of the ACR TI-RADS Committee. J Am Coll Radiol 2017;14(5):587-595. doi:10.1016/j.jacr.2017.01.046",
+    "Russ G. et al. European Thyroid Association guidelines for ultrasound malignancy risk stratification of thyroid nodules in adults: the EU-TIRADS. Eur Thyroid J 2017;6(5):225-237. doi:10.1159/000478927"
+   ],
+   "testo": "TECNICA: …\nCONFRONTO: …\nTIROIDE (DIMENSIONI ED ECOSTRUTTURA): …\nNODULI (SEDE, DIMENSIONI, TI-RADS): …\nPARATIROIDI: …\nLINFONODI LATEROCERVICALI: …\nGHIANDOLE SALIVARI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI (AGOASPIRATO O CONTROLLO): …"
+  },
+  {
+   "id": "ecocardio",
+   "nome": "Ecocardiogramma",
+   "metodiche": [
+    "Altro",
+    "Ecocardio"
+   ],
+   "distretti": [
+    "Cuore"
+   ],
+   "parole": [
+    "ecocard",
+    "cuore",
+    "echocard"
+   ],
+   "fonti": "/riferimenti.html#modello-ecocardio",
+   "riferimenti": [
+    "Lang R.M. et al. Recommendations for cardiac chamber quantification by echocardiography in adults: an update from the ASE and the EACVI. J Am Soc Echocardiogr 2015;28(1):1-39.e14. doi:10.1016/j.echo.2014.10.003",
+    "Nagueh S.F. et al. Recommendations for the evaluation of left ventricular diastolic function by echocardiography: an update from the ASE and the EACVI. J Am Soc Echocardiogr 2016;29(4):277-314. doi:10.1016/j.echo.2016.01.011"
+   ],
+   "testo": "FINESTRE E QUALITA': …\nCONFRONTO: …\nVENTRICOLO SINISTRO (DIMENSIONI, FE): …\nCINETICA SEGMENTARIA: …\nFUNZIONE DIASTOLICA: …\nVENTRICOLO DESTRO: …\nATRI: …\nVALVOLE: …\nPERICARDIO: …\nAORTA E VENA CAVA: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "anatomia-patologica",
+   "nome": "Anatomia patologica (vetrino)",
+   "metodiche": [
+    "Vetrini"
+   ],
+   "distretti": [],
+   "parole": [
+    "vetrin",
+    "istolog",
+    "slide"
+   ],
+   "fonti": "/riferimenti.html#modello-anatomia-patologica",
+   "riferimenti": [
+    "International Collaboration on Cancer Reporting (ICCR). Datasets per il referto anatomopatologico dei tumori."
+   ],
+   "testo": "MATERIALE E DATI CLINICI: …\nDESCRIZIONE MICROSCOPICA: …\nISTOTIPO: …\nGRADO: …\nMITOSI: …\nINVASIONE LINFOVASCOLARE E PERINEURALE: …\nMARGINI: …\nIMMUNOISTOCHIMICA E BIOMARCATORI: …\nSTADIO PATOLOGICO (PTNM): …\nDIAGNOSI: …\nNOTE E COMMENTI: …"
+  },
+  {
+   "id": "rm-generica",
+   "nome": "Schema generico",
+   "metodiche": [],
+   "distretti": [],
+   "parole": [],
+   "fonti": "/riferimenti.html#modello-rm-generica",
+   "riferimenti": [
+    "European Society of Radiology (ESR). Good practice for radiological reporting. Guidelines from the European Society of Radiology. Insights Imaging 2011;2(2):93-96. doi:10.1007/s13244-011-0066-7",
+    "American College of Radiology. ACR Practice Parameter for Communication of Diagnostic Imaging Findings (revisione 2020, Resolution 37)."
+   ],
+   "testo": "TECNICA: …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCLASSE DI DOSE (SE RADIAZIONI IONIZZANTI): …\nCONFRONTO: …\nREPERTI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-embolia",
+   "nome": "Angio-TC polmonare (embolia)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace"
+   ],
+   "parole": [
+    "embolia",
+    "embolism",
+    "tep ",
+    "tromboembol",
+    "arterie polmonari",
+    "arteria polmonare",
+    "pulmonary embol",
+    "ctpa",
+    "angio-tc polmon",
+    "angiotc polmon"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-tc-embolia",
+   "riferimenti": [
+    "Konstantinides S.V. et al. 2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism developed in collaboration with the European Respiratory Society (ERS). Eur Heart J 2020;41(4):543-603. doi:10.1093/eurheartj/ehz405"
+   ],
+   "testo": "TECNICA (FASE ARTERIOSA POLMONARE): …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nQUALITA' DELL'OPACIZZAZIONE (HU NEL TRONCO POLMONARE): …\nTROMBI (CENTRALI, LOBARI, SEGMENTARI, SUBSEGMENTARI): …\nCARICO TROMBOTICO: …\nVENTRICOLO DESTRO (RAPPORTO VD/VS): …\nSETTO E REFLUSSO IN VENA CAVA INFERIORE: …\nPARENCHIMA POLMONARE (INFARTI, ADDENSAMENTI): …\nPLEURA E PERICARDIO: …\nMEDIASTINO E ALTRI REPERTI: …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-aorta",
+   "nome": "Angio-TC aorta",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace",
+    "Addome",
+    "Vasi"
+   ],
+   "parole": [
+    "aort",
+    "dissezione aortica",
+    "aorta addominale",
+    "aorta toracica",
+    "aneurisma aortico",
+    "aneurisma dell'aorta",
+    "ematoma intramural",
+    "ulcera penetrante",
+    "sindrome aortica",
+    "aortic",
+    "dolore toracico trafittivo"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-tc-aorta",
+   "riferimenti": [
+    "Mazzolai L. et al. 2024 ESC Guidelines for the management of peripheral arterial and aortic diseases. Eur Heart J 2024;45(36):3538-3700. doi:10.1093/eurheartj/ehae179",
+    "Czerny M. et al. EACTS/STS Guidelines for diagnosing and treating acute and chronic syndromes of the aortic organ (classificazione TEM: tipo, sede della porta di ingresso, malperfusione). Eur J Cardiothorac Surg 2024;65(2):ezad426. doi:10.1093/ejcts/ezad426"
+   ],
+   "testo": "TECNICA (BASALE, ARTERIOSA, TARDIVA, GATING ECG): …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nDIAMETRI AORTICI (SEDI STANDARD, PIANO PERPENDICOLARE): …\nSINDROME AORTICA ACUTA (DISSEZIONE, EMATOMA, ULCERA): …\nCLASSIFICAZIONE (STANFORD, TEM EACTS/STS): …\nPORTA DI INGRESSO, LUME VERO E LUME FALSO: …\nESTENSIONE E COINVOLGIMENTO DEI RAMI: …\nMALPERFUSIONE D'ORGANO: …\nANEURISMA (SEDE, DIAMETRO MASSIMO, TROMBO): …\nSEGNI DI ROTTURA O DI ROTTURA IMMINENTE: …\nPERICARDIO, PLEURA E MEDIASTINO: …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-trauma",
+   "nome": "TC politrauma (total body)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace",
+    "Addome",
+    "Encefalo",
+    "Rachide",
+    "Pelvi"
+   ],
+   "parole": [
+    "politrauma",
+    "polytrauma",
+    "incidente strad",
+    "trauma maggiore",
+    "trauma grave",
+    "total body",
+    "whole-body",
+    "whole body",
+    "investito",
+    "precipitat"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-tc-trauma",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of computed tomography in the polytrauma patient assessment: a Delphi consensus proposal (SIRM). Radiol Med 2023;128(2):222-233. doi:10.1007/s11547-023-01596-8",
+    "Kozar R.A. et al. Organ injury scaling 2018 update: spleen, liver, and kidney (American Association for the Surgery of Trauma). J Trauma Acute Care Surg 2018;85(6):1119-1122. doi:10.1097/TA.0000000000002058"
+   ],
+   "testo": "TECNICA (PROTOCOLLO E FASI): …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nENCEFALO E TECA CRANICA: …\nMASSICCIO FACCIALE: …\nRACHIDE CERVICALE: …\nTORACE (PNEUMOTORACE, EMOTORACE, CONTUSIONI): …\nMEDIASTINO E AORTA: …\nFEGATO (GRADO AAST): …\nMILZA (GRADO AAST): …\nRENI E SURRENI (GRADO AAST): …\nPANCREAS E DUODENO: …\nINTESTINO E MESENTERE: …\nVESCICA E URETRA: …\nEMOPERITONEO E SANGUINAMENTO ATTIVO: …\nRACHIDE TORACO-LOMBARE: …\nBACINO: …\nDISPOSITIVI (TUBI, CATETERI, DRENAGGI): …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-addome-acuto",
+   "nome": "TC addome acuto",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Addome",
+    "Pelvi"
+   ],
+   "parole": [
+    "addome acuto",
+    "appendic",
+    "occlusione intestinal",
+    "occlusione del tenue",
+    "perforaz",
+    "diverticolit",
+    "colica",
+    "pneumoperitoneo",
+    "ischemia mesenter",
+    "dolore addominale",
+    "fossa iliaca",
+    "peritonit",
+    "acute abdomen",
+    "calcol",
+    "litiasi",
+    "idronefrosi",
+    "pancreatite",
+    "colecistit",
+    "subocclus",
+    "alvo chiuso",
+    "vomito"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-tc-addome-acuto",
+   "riferimenti": [
+    "Sartelli M. et al. 2020 update of the WSES guidelines for the management of acute colonic diverticulitis in the emergency setting. World J Emerg Surg 2020;15:32. doi:10.1186/s13017-020-00313-4",
+    "Ten Broek R.P.G. et al. Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the evidence-based guidelines from the World Society of Emergency Surgery ASBO working group. World J Emerg Surg 2018;13:24. doi:10.1186/s13017-018-0185-2",
+    "Banks P.A. et al. Classification of acute pancreatitis-2012: revision of the Atlanta classification and definitions by international consensus. Gut 2013;62(1):102-111. doi:10.1136/gutjnl-2012-302779"
+   ],
+   "testo": "TECNICA E FASI: …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nARIA LIBERA E PERFORAZIONE: …\nOCCLUSIONE (SEDE, PUNTO DI TRANSIZIONE, SOFFERENZA): …\nAPPENDICE: …\nCOLON E DIVERTICOLI (CLASSE WSES): …\nVIE BILIARI E COLECISTI: …\nPANCREAS (ATLANTA SE PANCREATITE): …\nRENI E VIE URINARIE (CALCOLI, DILATAZIONE): …\nVASI MESENTERICI E PARETE INTESTINALE: …\nLIQUIDO LIBERO E RACCOLTE: …\nORGANI PELVICI: …\nBASI POLMONARI: …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-retto",
+   "nome": "RM retto (stadiazione ESGAR)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Pelvi",
+    "Retto",
+    "Addome"
+   ],
+   "parole": [
+    "retto",
+    "rettal",
+    "rectal",
+    "rectum",
+    "mesorett"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-rm-retto",
+   "riferimenti": [
+    "Beets-Tan R.G.H. et al. Magnetic resonance imaging for clinical management of rectal cancer: updated recommendations from the 2016 European Society of Gastrointestinal and Abdominal Radiology (ESGAR) consensus meeting. Eur Radiol 2018;28(4):1465-1475. doi:10.1007/s00330-017-5026-2",
+    "Elsholtz F.H.J. et al. Introducing the Node Reporting and Data System 1.0 (Node-RADS): a concept for standardized assessment of lymph nodes in cancer. Eur Radiol 2021;31(8):6116-6124. doi:10.1007/s00330-020-07572-4"
+   ],
+   "testo": "TECNICA (T2 AD ALTA RISOLUZIONE, DWI): …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCONFRONTO: …\nSEDE (DISTANZA DAL MARGINE ANALE): …\nMORFOLOGIA ED ESTENSIONE IN LUNGHEZZA: …\nSTADIO T (T3 CON SOTTOSTADIO IN MM): …\nFASCIA MESORETTALE (MRF, DISTANZA MINIMA): …\nINVASIONE VASCOLARE EXTRAMURALE (EMVI): …\nCOMPLESSO SFINTERIALE (TUMORI BASSI): …\nLINFONODI MESORETTALI E LATERALI (NODE-RADS): …\nDEPOSITI TUMORALI: …\nRISTADIAZIONE (MRTRG, DWI), SE DOPO TERAPIA: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "tc-pancreas",
+   "nome": "TC pancreas (resecabilità)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Pancreas"
+   ],
+   "parole": [
+    "adenocarcinoma pancrea",
+    "neoplasia pancrea",
+    "massa pancrea",
+    "tumore pancrea",
+    "resecab",
+    "pancreatic cancer",
+    "pancreatic mass",
+    "testa del pancreas",
+    "carcinoma pancrea"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-tc-pancreas",
+   "riferimenti": [
+    "Al-Hawary M.M. et al. Pancreatic ductal adenocarcinoma radiology reporting template: consensus statement of the Society of Abdominal Radiology and the American Pancreatic Association. Radiology 2014;270(1):248-260. doi:10.1148/radiol.13131184",
+    "Elsholtz F.H.J. et al. Introducing the Node Reporting and Data System 1.0 (Node-RADS): a concept for standardized assessment of lymph nodes in cancer. Eur Radiol 2021;31(8):6116-6124. doi:10.1007/s00330-020-07572-4",
+    "National Comprehensive Cancer Network (NCCN). NCCN Clinical Practice Guidelines in Oncology: Pancreatic Adenocarcinoma (versione corrente; criteri di resecabilità)."
+   ],
+   "testo": "TECNICA (FASE PANCREATICA E PORTALE): …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nTUMORE (SEDE, DIMENSIONI, ATTENUAZIONE): …\nDOTTO PANCREATICO E VIA BILIARE: …\nARTERIA MESENTERICA SUPERIORE (CONTATTO IN GRADI): …\nTRIPODE CELIACO E ARTERIA EPATICA COMUNE: …\nVARIANTI ARTERIOSE: …\nVENA PORTA E VENA MESENTERICA SUPERIORE: …\nLINFONODI (ASSE CORTO, NODE-RADS 1-5): …\nMETASTASI (FEGATO, PERITONEO, ALTRE SEDI): …\nCATEGORIA DI RESECABILITA' (NCCN): …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "cisti-pancreas",
+   "nome": "Cisti pancreatiche (Fukuoka, linee guida europee)",
+   "metodiche": [
+    "TC",
+    "RM"
+   ],
+   "distretti": [
+    "Pancreas"
+   ],
+   "parole": [
+    "cisti pancrea",
+    "ipmn",
+    "cistica del pancreas",
+    "cystic",
+    "pancreatic cyst",
+    "neoplasia cistica",
+    "cisti del pancreas"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-cisti-pancreas",
+   "riferimenti": [
+    "Tanaka M. et al. Revisions of international consensus Fukuoka guidelines for the management of IPMN of the pancreas. Pancreatology 2017;17(5):738-753. doi:10.1016/j.pan.2017.07.007",
+    "European Study Group on Cystic Tumours of the Pancreas. European evidence-based guidelines on pancreatic cystic neoplasms. Gut 2018;67(5):789-804. doi:10.1136/gutjnl-2018-316027"
+   ],
+   "testo": "TECNICA E SEQUENZE (MRCP): …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCLASSE DI DOSE (SE TC): …\nCONFRONTO: …\nCISTI (NUMERO, SEDE, DIMENSIONE MASSIMA): …\nCOMUNICAZIONE CON IL DOTTO: …\nDOTTO PANCREATICO PRINCIPALE (CALIBRO): …\nPARETI E SETTI (ISPESSIMENTO, ENHANCEMENT): …\nNODULI MURALI (DIMENSIONI, ENHANCEMENT): …\nCRESCITA NEL TEMPO (MM ALL'ANNO): …\nSTIGMATE AD ALTO RISCHIO: …\nCARATTERISTICHE PREOCCUPANTI: …\nLINFONODI E ALTRI REPERTI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI (SORVEGLIANZA O ECOENDOSCOPIA): …"
+  },
+  {
+   "id": "tc-coronarie",
+   "nome": "TC coronarica (CAD-RADS 2.0)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Cuore"
+   ],
+   "parole": [
+    "coronar",
+    "cad-rads",
+    "calcium score",
+    "calcio coronar",
+    "ccta",
+    "cardio-tc",
+    "cardio tc",
+    "angio-tc cuore",
+    "cuore"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-tc-coronarie",
+   "riferimenti": [
+    "Cury R.C. et al. CAD-RADS 2.0 - 2022 Coronary Artery Disease - Reporting and Data System: an expert consensus document of SCCT, ACC, ACR and NASCI. J Cardiovasc Comput Tomogr 2022;16(6):536-557. doi:10.1016/j.jcct.2022.07.002",
+    "Hecht H.S. et al. CAC-DRS: Coronary Artery Calcium Data and Reporting System. An expert consensus document of the Society of Cardiovascular Computed Tomography (SCCT). J Cardiovasc Comput Tomogr 2018. doi:10.1016/j.jcct.2018.03.008"
+   ],
+   "testo": "TECNICA (GATING, FREQUENZA, NITRATI): …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nQUALITA' DELL'ESAME: …\nCONFRONTO: …\nCALCIO CORONARICO (AGATSTON, CAC-DRS): …\nDOMINANZA: …\nTRONCO COMUNE: …\nDISCENDENTE ANTERIORE E DIAGONALI: …\nCIRCONFLESSA E MARGINALI: …\nCORONARIA DESTRA: …\nPLACCHE (COMPOSIZIONE, CARATTERI AD ALTO RISCHIO): …\nCATEGORIA CAD-RADS (0-5): …\nCARICO DI PLACCA (P1-P4): …\nMODIFICATORI (N, HRP, I, S, G, E): …\nREPERTI EXTRACARDIACI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "eco-tsa",
+   "nome": "Ecocolordoppler dei tronchi sovraortici",
+   "metodiche": [
+    "Ecografia"
+   ],
+   "distretti": [
+    "Collo",
+    "Vasi"
+   ],
+   "parole": [
+    "carotid",
+    "tronchi sovraortici",
+    "tsa",
+    "vasi del collo",
+    "vertebral",
+    "stenosi carot",
+    "doppler collo",
+    "carotid"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-eco-tsa",
+   "riferimenti": [
+    "Grant E.G. et al. Carotid artery stenosis: gray-scale and Doppler US diagnosis. Society of Radiologists in Ultrasound Consensus Conference. Radiology 2003;229(2):340-346. doi:10.1148/radiol.2292030516",
+    "Naylor R. et al. European Society for Vascular Surgery (ESVS) 2023 clinical practice guidelines on the management of atherosclerotic carotid and vertebral artery disease. Eur J Vasc Endovasc Surg 2023;65(1):7-111. doi:10.1016/j.ejvs.2022.04.011"
+   ],
+   "testo": "TECNICA (SONDA E DOPPLER): …\nCONFRONTO: …\nCAROTIDE COMUNE DESTRA: …\nBIFORCAZIONE E CAROTIDE INTERNA DESTRA: …\nCAROTIDE ESTERNA DESTRA: …\nCAROTIDE COMUNE SINISTRA: …\nBIFORCAZIONE E CAROTIDE INTERNA SINISTRA: …\nCAROTIDE ESTERNA SINISTRA: …\nPLACCHE (SEDE, MORFOLOGIA, SUPERFICIE): …\nVELOCITA' (PSV, EDV, RAPPORTO ICA/CCA): …\nGRADO DI STENOSI (CRITERI SRU, NASCET): …\nARTERIE VERTEBRALI (DIREZIONE DEL FLUSSO): …\nSUCCLAVIE: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "eco-venosa",
+   "nome": "Ecocolordoppler venoso degli arti inferiori",
+   "metodiche": [
+    "Ecografia"
+   ],
+   "distretti": [
+    "Vasi",
+    "Arti",
+    "Muscolo-scheletrico"
+   ],
+   "parole": [
+    "tvp",
+    "trombosi venosa",
+    "venos",
+    "dvt",
+    "deep vein",
+    "safena",
+    "femorale comune",
+    "arto inferiore"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-eco-venosa",
+   "riferimenti": [
+    "Needleman L. et al. Ultrasound for lower extremity deep venous thrombosis: multidisciplinary recommendations from the Society of Radiologists in Ultrasound Consensus Conference. Circulation 2018;137(14):1505-1515. doi:10.1161/CIRCULATIONAHA.117.030687"
+   ],
+   "testo": "TECNICA (COMPRESSIONE E DOPPLER): …\nLATO ESAMINATO: …\nCONFRONTO: …\nVENA FEMORALE COMUNE: …\nVENA FEMORALE: …\nVENA FEMORALE PROFONDA (TRATTO PROSSIMALE): …\nVENA POPLITEA: …\nVENE DI GAMBA (TIBIALI, PERONIERE, MUSCOLARI): …\nVENE SUPERFICIALI (GRANDE E PICCOLA SAFENA): …\nTROMBO (ESTENSIONE, ACUTO O CRONICO): …\nREPERTI ASSOCIATI (CISTI DI BAKER, EDEMA): …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "eco-pelvi",
+   "nome": "Ecografia pelvica (annessi, O-RADS US)",
+   "metodiche": [
+    "Ecografia"
+   ],
+   "distretti": [
+    "Pelvi"
+   ],
+   "parole": [
+    "ovai",
+    "annes",
+    "pelvic",
+    "transvagin",
+    "adnex",
+    "cisti ovar",
+    "utero",
+    "endometri",
+    "ginecolog"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-eco-pelvi",
+   "riferimenti": [
+    "Andreotti R.F. et al. O-RADS US risk stratification and management system: a consensus guideline from the ACR Ovarian-Adnexal Reporting and Data System Committee. Radiology 2020;294(1):168-185. doi:10.1148/radiol.2019191150",
+    "Strachowski L.M. et al. O-RADS US v2022: an update from the American College of Radiology Ovarian-Adnexal Reporting and Data System US Committee. Radiology 2023;308(3):e230685. doi:10.1148/radiol.230685"
+   ],
+   "testo": "TECNICA (TRANSADDOMINALE, TRANSVAGINALE): …\nSTATO MENOPAUSALE E FASE DEL CICLO: …\nCONFRONTO: …\nUTERO (DIMENSIONI, MIOMETRIO): …\nENDOMETRIO (SPESSORE): …\nOVAIO DESTRO: …\nOVAIO SINISTRO: …\nLESIONE ANNESSIALE (LESSICO O-RADS, DIMENSIONI): …\nCOMPONENTE SOLIDA E VASCOLARIZZAZIONE (COLOR SCORE): …\nCATEGORIA O-RADS US: …\nLIQUIDO NEL DOUGLAS: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI (GESTIONE SECONDO O-RADS): …"
+  },
+  {
+   "id": "eco-mammella",
+   "nome": "Ecografia mammaria (BI-RADS)",
+   "metodiche": [
+    "Ecografia"
+   ],
+   "distretti": [
+    "Mammella"
+   ],
+   "parole": [
+    "mamm",
+    "seno",
+    "breast",
+    "ascell"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-eco-mammella",
+   "riferimenti": [
+    "American College of Radiology. ACR BI-RADS® v2025 Manual, Breast Imaging Reporting and Data System. Reston (VA): American College of Radiology, 2025 (estensione della 5ª edizione del 2013)."
+   ],
+   "testo": "INDICAZIONE: …\nTECNICA: …\nCONFRONTO: …\nCOMPOSIZIONE ECOGRAFICA DEL TESSUTO: …\nMAMMELLA DESTRA: …\nMAMMELLA SINISTRA: …\nLESIONE (ORE, DISTANZA DAL CAPEZZOLO, DIMENSIONI): …\nFORMA, ORIENTAMENTO E MARGINI: …\nECOGENICITA' E REPERTI POSTERIORI: …\nVASCOLARIZZAZIONE ED ELASTOGRAFIA: …\nLINFONODI ASCELLARI: …\nBI-RADS DESTRA: …\nBI-RADS SINISTRA: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI (GESTIONE SECONDO BI-RADS): …"
+  },
+  {
+   "id": "rm-ginocchio",
+   "nome": "RM ginocchio",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Muscolo-scheletrico",
+    "Ginocchio"
+   ],
+   "parole": [
+    "ginocch",
+    "knee",
+    "menisc",
+    "crociat",
+    "rotul"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-rm-ginocchio",
+   "riferimenti": [
+    "American College of Radiology, Society for Pediatric Radiology, Society of Skeletal Radiology. ACR–SPR–SSR Practice Parameter for the Performance and Interpretation of Magnetic Resonance Imaging (MRI) of the Knee (revisione 2020, Resolution 31).",
+    "European Society of Radiology (ESR). Good practice for radiological reporting. Guidelines from the European Society of Radiology. Insights Imaging 2011;2(2):93-96. doi:10.1007/s13244-011-0066-7"
+   ],
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCONFRONTO: …\nVERSAMENTO E SINOVIA: …\nMENISCO MEDIALE (CORNI, CORPO, RADICE): …\nMENISCO LATERALE (CORNI, CORPO, RADICE): …\nLEGAMENTO CROCIATO ANTERIORE: …\nLEGAMENTO CROCIATO POSTERIORE: …\nLEGAMENTO COLLATERALE MEDIALE: …\nANGOLO POSTERO-LATERALE: …\nAPPARATO ESTENSORE E ROTULA: …\nCARTILAGINE (FEMORO-TIBIALE E FEMORO-ROTULEA): …\nOSSO SUBCONDRALE ED EDEMA: …\nCISTI E PARTI MOLLI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-spalla",
+   "nome": "RM spalla",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Muscolo-scheletrico",
+    "Spalla"
+   ],
+   "parole": [
+    "spalla",
+    "shoulder",
+    "cuffia",
+    "rotator",
+    "labbro glen",
+    "sovraspinat"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-rm-spalla",
+   "riferimenti": [
+    "American College of Radiology, Society for Pediatric Radiology, Society of Skeletal Radiology. ACR–SPR–SSR Practice Parameter for the Performance and Interpretation of Magnetic Resonance Imaging (MRI) of the Shoulder.",
+    "European Society of Radiology (ESR). Good practice for radiological reporting. Guidelines from the European Society of Radiology. Insights Imaging 2011;2(2):93-96. doi:10.1007/s13244-011-0066-7"
+   ],
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (ARTRO-RM SE ESEGUITA): …\nCONFRONTO: …\nTENDINE SOVRASPINATO: …\nTENDINE SOTTOSPINATO: …\nTENDINE SOTTOSCAPOLARE: …\nPICCOLO ROTONDO: …\nCAPO LUNGO DEL BICIPITE E PULEGGIA: …\nMUSCOLI (ATROFIA E INFILTRAZIONE ADIPOSA): …\nLABBRO GLENOIDEO E LEGAMENTI GLENOOMERALI: …\nCARTILAGINE E OSSO (HILL-SACHS, BANKART OSSEO): …\nARTICOLAZIONE ACROMIOCLAVEARE E ACROMION: …\nBORSA SUBACROMIALE E VERSAMENTO: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "rm-rachide",
+   "nome": "RM rachide",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Rachide"
+   ],
+   "parole": [
+    "rachid",
+    "colonna",
+    "spine",
+    "lombar",
+    "cervical",
+    "midollo spin",
+    "ernia",
+    "lombosacr",
+    "dorsal"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-rm-rachide",
+   "riferimenti": [
+    "Fardon D.F. et al. Lumbar disc nomenclature: version 2.0. Recommendations of the combined task forces of the North American Spine Society, the American Society of Spine Radiology and the American Society of Neuroradiology. Spine J 2014;14(11):2525-2545. doi:10.1016/j.spinee.2014.04.022",
+    "American College of Radiology, American Society of Neuroradiology, Society of Advanced Body Imaging, Society of Skeletal Radiology. ACR–ASNR–SABI–SSR Practice Parameter for the Performance of Magnetic Resonance Imaging (MRI) of the Adult Spine.",
+    "ISSLS Degenerative Spinal Phenotypes Group. Measuring and reporting of vertebral endplate bone marrow lesions as seen on MRI (Modic changes): recommendations. Eur Spine J 2019. doi:10.1007/s00586-019-06119-6"
+   ],
+   "testo": "TECNICA E SEQUENZE: …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCONFRONTO: …\nALLINEAMENTO: …\nSOMI VERTEBRALI E MIDOLLO OSSEO (MODIC): …\nDISCHI PER LIVELLO (NOMENCLATURA NASS 2,0): …\nCANALE VERTEBRALE (STENOSI): …\nFORAMI DI CONIUGAZIONE E RADICI: …\nFACCETTE ARTICOLARI E LEGAMENTI GIALLI: …\nMIDOLLO SPINALE E CONO: …\nPARTI MOLLI PARAVERTEBRALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "sirm-mammografia",
+   "nome": "Mammografia, prima diagnosi (modello SIRM)",
+   "metodiche": [
+    "Mammografia"
+   ],
+   "distretti": [
+    "Mammella"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-mammografia",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of x-ray mammography in the first diagnosis of breast cancer: a Delphi consensus proposal (sezione SIRM di radiologia senologica). Radiol Med 2022;127(5):471-483. doi:10.1007/s11547-022-01478-5",
+    "American College of Radiology. ACR BI-RADS Atlas, Breast Imaging Reporting and Data System."
+   ],
+   "testo": "CONTESTO (SCREENING, DIAGNOSTICO, SINTOMATICO): …\nANAMNESI E RISCHIO (FAMILIARITA, MUTAZIONI, TERAPIE): …\nQUESITO CLINICO (NODULO, SECREZIONE, CUTE, ALTRO): …\nCONFRONTO CON ESAMI PRECEDENTI: …\nTECNICA (BILATERALE, DIGITALE, TOMOSINTESI): …\nCLASSE DI DOSE (I-IV): …\nCOMPOSIZIONE DELLA MAMMELLA (ACR A-D): …\nSEDE (LATO, QUADRANTE, ORE, PROFONDITA, CAPEZZOLO): …\nTIPO DI REPERTO (MASSA, CALCIFICAZIONI, ASIMMETRIA): …\nDISTORSIONE ARCHITETTURALE: …\nDIMENSIONI (DIAMETRO MAGGIORE IN MM): …\nREPERTI ASSOCIATI (CUTE, CAPEZZOLO, LINFONODI): …\nCATEGORIA DIAGNOSTICA (BI-RADS 0-6): …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "sirm-polmone",
+   "nome": "TC stadiazione del tumore del polmone (modello SIRM)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-polmone",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of lung cancer staging: a consensus proposal (SIRM). Diagnostics 2021;11(9):1569. doi:10.3390/diagnostics11091569",
+    "Goldstraw P. et al. The IASLC Lung Cancer Staging Project: proposals for revision of the TNM stage groupings in the forthcoming (eighth) edition of the TNM classification for lung cancer. J Thorac Oncol 2016;11(1):39-51. doi:10.1016/j.jtho.2015.09.009"
+   ],
+   "testo": "DATI CLINICI E QUESITO: …\nTECNICA E FASI: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nSEDE DEL TUMORE (LOBO, SEGMENTO): …\nMORFOLOGIA, MARGINI E DENSITA (SOLIDO, VETRO): …\nIMPREGNAZIONE CONTRASTOGRAFICA: …\nDIMENSIONI (DIAMETRO MAGGIORE): …\nINVASIONE LOCALE (PLEURA, PARETE, MEDIASTINO): …\nNODULI SATELLITI: …\nPARAMETRO T (TNM 8): …\nLINFONODI (STAZIONI IASLC, ASSE CORTO) E PARAMETRO N: …\nMETASTASI (SEDI) E PARAMETRO M: …\nLESIONI BERSAGLIO (RECIST): …\nSTADIO CLINICO: …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "sirm-colon",
+   "nome": "TC stadiazione del carcinoma del colon (modello SIRM)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Addome"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-colon",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of computed tomography in the staging of colon cancer: a Delphi consensus proposal (SIRM). Radiol Med 2022;127(1):21-29. doi:10.1007/s11547-021-01418-9"
+   ],
+   "testo": "DATI CLINICI E QUESITO: …\nTECNICA E FASI: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nSEDE DEL TUMORE (SEGMENTO DEL COLON): …\nTIPO E DIMENSIONI (LUNGHEZZA, SPESSORE): …\nPROTESI O STOMIA: …\nINVASIONE LOCALE E PARAMETRO T: …\nINVASIONE VENOSA EXTRAMURALE: …\nLINFONODI REGIONALI E PARAMETRO N: …\nMETASTASI (FEGATO, POLMONE, ALTRE) E PARAMETRO M: …\nCARCINOSI PERITONEALE (PCI DI SUGARBAKER): …\nCOMPLICANZE (OCCLUSIONE, PERFORAZIONE): …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "sirm-linfoma",
+   "nome": "TC stadiazione del linfoma (modello SIRM)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Torace",
+    "Addome"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-linfoma",
+   "riferimenti": [
+    "Granata V. et al. Computed tomography structured reporting in the staging of lymphoma: a Delphi consensus proposal (SIRM). J Clin Med 2021;10(17):4007. doi:10.3390/jcm10174007",
+    "Cheson B.D. et al. Recommendations for initial evaluation, staging, and response assessment of Hodgkin and non-Hodgkin lymphoma: the Lugano classification. J Clin Oncol 2014;32(27):3059-3068. doi:10.1200/JCO.2013.54.8800"
+   ],
+   "testo": "DATI CLINICI E QUESITO (ISTOTIPO, SINTOMI B): …\nTECNICA E FASI: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nSEDI LINFONODALI (SOPRA E SOTTO IL DIAFRAMMA): …\nMALATTIA BULKY (DIAMETRO MAGGIORE): …\nMILZA (DIMENSIONI, LESIONI FOCALI): …\nSEDI EXTRANODALI: …\nDIMENSIONI (ASSE LUNGO E PERPENDICOLARE): …\nASPETTO (IMPREGNAZIONE, NECROSI): …\nRAPPORTI CON LE STRUTTURE VICINE: …\nLESIONI NON MISURABILI: …\nLESIONI BERSAGLIO (FINO A 6): …\nSTADIO (LUGANO, LIMITATO O AVANZATO): …\nCOMPLICANZE (COMPRESSIONI, TROMBOSI, VERSAMENTI): …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "sirm-stomaco",
+   "nome": "TC del carcinoma gastrico (modello GIRCG-SIRM)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Addome"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-stomaco",
+   "riferimenti": [
+    "Mazzei M.A. et al. Structured and shared CT radiological report of gastric cancer: a consensus proposal by the Italian Research Group for Gastric Cancer (GIRCG) and the Italian Society of Medical and Interventional Radiology (SIRM). Eur Radiol 2022;32(2):938-949. doi:10.1007/s00330-021-08205-0"
+   ],
+   "testo": "QUESITO (STADIAZIONE, RISTADIAZIONE, FOLLOW-UP): …\nTECNICA (DISTENSIONE GASTRICA, FASI): …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nPARAMETRO T (SEDE, ESTENSIONE, SIEROSA, ORGANI): …\nPARAMETRO N (STAZIONI LINFONODALI): …\nCARCINOSI PERITONEALE (ASCITE, NODULI): …\nMETASTASI EPATICHE: …\nALTRE METASTASI: …\nINFORMAZIONI UTILI AL CHIRURGO: …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "sirm-politrauma",
+   "nome": "TC politrauma (modello SIRM)",
+   "metodiche": [
+    "TC"
+   ],
+   "distretti": [
+    "Encefalo",
+    "Torace",
+    "Addome"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-politrauma",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of computed tomography in the polytrauma patient assessment: a Delphi consensus proposal (SIRM). Radiol Med 2023;128(2):222-233. doi:10.1007/s11547-023-01596-8",
+    "Kozar R.A. et al. Organ injury scaling 2018 update: spleen, liver, and kidney. J Trauma Acute Care Surg 2018;85(6):1119-1122. doi:10.1097/TA.0000000000002058"
+   ],
+   "testo": "TIPO DI TRAUMA E CRITERI CLINICI: …\nTECNICA E FASI: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCAPO - TECA E SPAZI EXTRA-ASSIALI: …\nCAPO - PARENCHIMA, LINEA MEDIANA E VENTRICOLI: …\nCOLLO E VASI CERVICALI: …\nTORACE - PLEURA, PERICARDIO E PNEUMOTORACE: …\nTORACE - POLMONE, VIE AEREE, PARETE E DIAFRAMMA: …\nTORACE - CUORE, AORTA E VASI: …\nADDOME - VERSAMENTO, PNEUMOPERITONEO E VASI: …\nMILZA E FEGATO (GRADO AAST): …\nPANCREAS, VISCERI CAVI E MESENTERE: …\nRENI, SURRENI E VIE URINARIE (GRADO AAST): …\nRACHIDE E BACINO (AO SPINE): …\nARTI E VASI PERIFERICI: …\nALTRI REPERTI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "sirm-pancreas",
+   "nome": "TC e RM stadiazione del carcinoma del pancreas (modello SIRM)",
+   "metodiche": [
+    "TC",
+    "RM"
+   ],
+   "distretti": [
+    "Pancreas"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-pancreas",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of computed tomography and magnetic resonance in the staging of pancreatic adenocarcinoma: a Delphi consensus proposal (SIRM). Diagnostics 2021;11(11):2033. doi:10.3390/diagnostics11112033",
+    "Al-Hawary M.M. et al. Pancreatic ductal adenocarcinoma radiology reporting template: consensus statement of the Society of Abdominal Radiology and the American Pancreatic Association. Radiology 2014;270(1):248-260. doi:10.1148/radiol.13131184"
+   ],
+   "testo": "DATI CLINICI E QUESITO: …\nTECNICA (FASE PANCREATICA E PORTALE): …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nCONFRONTO: …\nSEDE E DIMENSIONI DEL TUMORE: …\nDENSITA E MARGINI: …\nDOTTO PANCREATICO E VIE BILIARI: …\nARTERIE (TRIPODE, EPATICA, AMS), CONTATTO IN GRADI: …\nVENE (PORTA, VMS), CONTATTO IN GRADI E TROMBOSI: …\nVARIANTI ARTERIOSE: …\nLINFONODI: …\nMETASTASI (FEGATO, PERITONEO, ALTRE): …\nRESECABILITA (RESECABILE, BORDERLINE, AVANZATO): …\nREPERTI INCIDENTALI: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "sirm-retto",
+   "nome": "RM stadiazione e ristadiazione del retto (modello SIRM)",
+   "metodiche": [
+    "RM"
+   ],
+   "distretti": [
+    "Pelvi"
+   ],
+   "parole": [
+    "sirm"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-sirm-retto",
+   "riferimenti": [
+    "Granata V. et al. Structured reporting of rectal cancer staging and restaging: a consensus proposal (SIRM). Cancers 2021;13(9):2135. doi:10.3390/cancers13092135",
+    "Beets-Tan R.G.H. et al. Magnetic resonance imaging for clinical management of rectal cancer: updated recommendations from the 2016 European Society of Gastrointestinal and Abdominal Radiology (ESGAR) consensus meeting. Eur Radiol 2018;28(4):1465-1475. doi:10.1007/s00330-017-5026-2"
+   ],
+   "testo": "DATI CLINICI E QUESITO: …\nTECNICA (T2 NEI TRE PIANI, DWI): …\nMEZZO DI CONTRASTO (SE SOMMINISTRATO): …\nCONFRONTO: …\nSEDE (DISTANZA DAL MARGINE ANALE E DALLA GIUNZIONE): …\nLUNGHEZZA E MORFOLOGIA: …\nRIFLESSIONE PERITONEALE: …\nSTADIO T (ESTENSIONE EXTRAMURALE IN MM): …\nFASCIA MESORETTALE (DISTANZA MINIMA): …\nINVASIONE VENOSA EXTRAMURALE (EMVI): …\nCOMPLESSO SFINTERIALE (TUMORI BASSI): …\nLINFONODI MESORETTALI E LATERALI: …\nDEPOSITI TUMORALI: …\nRISTADIAZIONE (MRTRG, DWI), SE DOPO TERAPIA: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  }
+ ]
+}

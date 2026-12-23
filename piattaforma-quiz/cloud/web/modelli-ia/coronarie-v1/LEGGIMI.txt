@@ -1,0 +1,11 @@
+Albero coronarico con IA — modello radio-quiz «coronarie-v1» (dicembre 2026).
+Rete: 3D U-Net di MONAI (5 livelli 32-512, 2 unità residue, InstanceNorm, 19,2 milioni di parametri), pesi di
+Noah Schuetz, https://huggingface.co/noahschuetz/coronary-segmentation (licenza MIT, LICENSE-modello-MIT.txt),
+addestrata su ImageCAS (dati CC BY-NC 4.0, LICENSE-dati-addestramento.txt).
+Convertita in ONNX e quantizzata a int8 (QDQ statico per canale) da radio-quiz.it: strumenti_claude/coronarie
+(esporta_onnx.py, quantizza.py). Ingresso 96×96×96 a 1 mm in RAS, finestra −260…760 HU → 0…1 con riduzione del rumore
+a variazione totale (Chambolle, peso 0,06); uscita: logit fondo/arteria. Dice con la segmentazione degli autori sui casi
+ImageCAS 91, 98, 99 (non usati per l'addestramento): 0,84, 0,71, 0,79 a 1 mm.
+Eseguita nel browser con onnxruntime-web (MIT, LICENSE-onnxruntime-web.txt): le immagini non lasciano il computer.
+Dati non commerciali: nella versione per le aziende è spenta finché l'amministratore non la attiva. Strumento didattico: non è un dispositivo
+medico e non serve per decisioni cliniche; i rami distali e le stenosi serrate sono i punti più deboli.
