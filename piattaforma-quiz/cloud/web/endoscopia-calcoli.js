@@ -7,7 +7,7 @@
 export const TIPI = {
   naso: { soglie: [-450, -350, -250], m0: [22, 20, 28], m1: [22, 22, 28], K: 1, Q: 420, avanti: 11 },
   aereo: { soglie: [-900, -870, -830], m0: [25, 25, 30], m1: [25, 25, 30], K: 1.5, Q: 1100, avanti: 14 },
-  cavo: { soglie: [-700, -550, -400], m0: [50, 50, 50], m1: [50, 50, 50], K: 4, Q: 5000, avanti: 22 },
+  cavo: { soglie: [-700, -550, -400], m0: [50, 50, 50], m1: [50, 50, 50], K: 4, Q: 1500, avanti: 22 },
 };
 export function sfoca(v, [nx, ny, nz], sigma = 0.6) {
   const r = 2, K = []; let t = 0; for (let q = -r; q <= r; q++) { K.push(Math.exp(-(q * q) / (2 * sigma * sigma))); t += K.at(-1); }
