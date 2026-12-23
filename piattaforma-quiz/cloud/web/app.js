@@ -11577,7 +11577,7 @@ function disegnaDiametri() {
 $('#cpr-pos').addEventListener('input', () => { CPRS.pos = +$('#cpr-pos').value; disegnaDiametri(); disegnaCPR(); });
 $('#cpr-annulla').addEventListener('click', () => MPR.modulo?.annullaPuntoCPR?.());
 $('#cpr-esci').addEventListener('click', esciCPR);
-$('#cpr-rami').onclick = async () => (await import('./rami.js')).apri({ $, MPR });   // 23/12: rami dell'aneurisma
+$('#cpr-rami').onclick = $('#cpr-naso').onclick = async (e) => (await import(e.currentTarget.dataset.m)).apri({ $, MPR });   // 23/12: rami dell'aneurisma (rami.js) ed endoscopia del naso (endoscopia-via.js)
 // 5/12: endoscopia virtuale lungo i punti della CPR (vie aeree, colon): il riquadro grande passa al 3D con la camera dentro il lume
 const ENDO = { attivo: false };
 function testoEndo(s) { if (!s) return; $('#endo-pos').value = s.i; $('#endo-testo').textContent = `${virgola(s.mm ?? s.i * 2, 0)} mm di ${virgola((+$('#endo-pos').max) * 2, 0)}`; }
@@ -11656,15 +11656,15 @@ function disegnaProfilo() {
     + (r.minimo ? `Punto più stretto a ${mm(r.minimo.s / 10)} cm dall'inizio: diametro ${mm(r.minimo.deq)} mm (min ${mm(r.minimo.dmin)}, max ${mm(r.minimo.dmax)}) contro ${mm(r.minimo.rif)} mm attesi, area ${mm(r.minimo.area)} mm². <b>Stenosi ${r.stenosi}% in diametro: ${r.gradoStenosi}</b>; in area ${Math.max(0, Math.round((1 - (r.minimo.deq / r.minimo.rif) ** 2) * 100))}%.` : '')
     + ` Lunghezza ${mm(r.lunghezza / 10)} cm. <button type="button" class="ghost piccolo" id="cpr-referto">Copia nel referto</button>`;
   $('#cpr-referto').onclick = () => { const t = $('#q-referto'); if (!t || !r.minimo) return;
-    t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + `Analisi del vaso (linea centrale automatica, ${mm(r.lunghezza / 10)} cm): restringimento massimo a ${mm(r.minimo.s / 10)} cm dall'inizio del tratto, diametro ${mm(r.minimo.deq)} mm contro ${mm(r.minimo.rif)} mm attesi: stenosi del ${r.stenosi}% in diametro (${r.gradoStenosi}).` + (r.placca ? ' ' + testoPlacca(r.placca) : '');
+    t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + `Analisi del vaso (linea centrale automatica, ${mm(r.lunghezza / 10)} cm): restringimento massimo a ${mm(r.minimo.s / 10)} cm dall'inizio del tratto, diametro ${mm(r.minimo.deq)} mm contro ${mm(r.minimo.rif)} mm attesi: stenosi del ${r.stenosi}% in diametro (${r.gradoStenosi}).` + (r.placca ? ' ' + CORO.testoPlacca(r.placca) : '');
     t.closest('details')?.setAttribute('open', ''); };
   // 17/12: placca e CAD-RADS 2.0 (coronarie.js), solo in TC con il lume opacizzato
   if (r.placca) {
     // nosemgrep: react-unsanitized-method -- solo numeri calcolati dal visualizzatore e testi fissi
-    $('#cpr-esito').insertAdjacentHTML('beforeend', htmlPlacca(r.placca));
+    $('#cpr-esito').insertAdjacentHTML('beforeend', CORO.htmlPlacca(r.placca));
     $('#coro-vaso').value = CORO_STATO.ultimo || 'IVA';
     $('#coro-salva').onclick = () => { const v = $('#coro-vaso').value; CORO_STATO.ultimo = v;
-      CORO_STATO.vasi[v] = { vaso: v, stenosi: r.stenosi ?? 0, placca: (r.placca.volumi.placca || 0) >= 1, hrp: r.placca.hrp, caratteristiche: r.placca.caratteristiche, caso: V.caso?.id };
+      CORO_STATO.vasi[v] = { vaso: v, stenosi: r.stenosi ?? 0, placca: r.placca.presente ?? (r.placca.volumi.placca || 0) >= 1, hrp: r.placca.hrp, caratteristiche: r.placca.caratteristiche, caso: V.caso?.id };
       pannelloCadrads(); };
   }
   pannelloCadrads();
@@ -11673,22 +11673,6 @@ function disegnaProfilo() {
 // Soglie e definizioni standard (coronarie.js): componenti −30…30 / 31…130 / 131…350 / > 350 HU, parete esterna
 // all'interfaccia con il grasso (−30 HU), rimodellamento ≥ 1,1, HRP con almeno due caratteristiche, CAD-RADS 2.0.
 const CORO_STATO = { vasi: {}, ultimo: null, caso: null };
-const pct = (x) => `${Math.round((x || 0) * 100)}%`;
-function htmlPlacca(p) {
-  const v = p.volumi, mm3 = (x) => virgola(x, x < 10 ? 1 : 0);
-  const comp = p.composizione ? Object.entries(CORO.NOMI_COMPONENTI).map(([k, n]) => `<tr><td>${n}</td><td>${mm3(v[k])} mm³</td><td>${pct(p.composizione[k])}</td></tr>`).join('') : '';
-  const vasi = Object.entries(CORO.VASI).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
-  return `<div class="coro-placca"><b>Placca</b> <a class="small" href="/riferimenti.html#coronarie" target="_blank" rel="noopener" title="Metodi e articoli di riferimento">📚</a>
-    <span class="small muted">volume ${mm3(v.placca)} mm³ · carico di placca nel tratto ${pct(p.caricoTotale)}${p.caricoLesione != null ? `, nella lesione ${pct(p.caricoLesione)}` : ''}${p.indiceRimodellamento ? ` · indice di rimodellamento ${virgola(p.indiceRimodellamento, 2)}` : ''}</span>
-    ${comp ? `<table class="small coro-comp">${comp}</table>` : '<p class="small muted">Nessuna placca misurabile nel tratto.</p>'}
-    <p class="small">${p.caratteristiche.length ? `Caratteristiche ad alto rischio: <b>${p.caratteristiche.join(', ')}</b>${p.hrp ? ' → <b>HRP</b> (almeno due)' : ' (ne serve almeno un\'altra per HRP)'}.` : 'Nessuna caratteristica ad alto rischio misurata.'} Il segno dell'anello (napkin ring) va valutato a vista.</p>
-    <div class="riga"><select id="coro-vaso" class="compatto" title="Vaso analizzato">${vasi}</select><button type="button" class="ghost piccolo" id="coro-salva" title="Aggiunge la stenosi e la placca di questo vaso al CAD-RADS dell'esame">Aggiungi al CAD-RADS</button></div></div>
-    <div id="coro-cadrads" class="coro-cadrads"></div>`;
-}
-function testoPlacca(p) {
-  const v = p.volumi;
-  return `Placca nel tratto: ${virgola(v.placca, 0)} mm³ (carico ${pct(p.caricoTotale)}${p.caricoLesione != null ? `, ${pct(p.caricoLesione)} nella lesione` : ''}), ${p.composizione ? Object.entries(CORO.NOMI_COMPONENTI).map(([k, n]) => `${n} ${pct(p.composizione[k])}`).join(', ') : 'nessuna componente misurabile'}${p.indiceRimodellamento ? `; indice di rimodellamento ${virgola(p.indiceRimodellamento, 2)}` : ''}${p.caratteristiche.length ? `; caratteristiche ad alto rischio: ${p.caratteristiche.join(', ')}${p.hrp ? ' (HRP)' : ''}` : ''}.`;
-}
 function cacTotale() { const l = CAC.lesioni || []; return l.length ? l.reduce((a, x) => a + (x.agatston || 0), 0) : null; }
 function pannelloCadrads() {
   const box = $('#coro-cadrads'); if (!box) return;

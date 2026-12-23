@@ -117,3 +117,14 @@ test('biforcazione: le sezioni sull\'ostio del ramo non si misurano', () => {
   const a = C.analisiPlacca(sez, { passo: 1 });
   assert.deepEqual(a.biforcazioni, [10]); assert.ok(a.volumi.placca < 1, `placca ${a.volumi.placca}`); assert.equal(a.rimodellamento, false);
 });
+
+test('lume molto opacizzato (700 HU): il bordo sfumato non è calcio; vaso sano = nessuna placca presente', () => {
+  const profili = [], rLume = [];
+  for (let t = 0; t < N; t++) { const v = []; for (let k = 0; k * DS <= 12; k++) { const d = k * DS; v.push(d < 1.2 ? 700 : d < 2.2 ? 700 - 800 * (d - 1.2) : -100); } profili.push(v); rLume.push(1.7); }
+  const s = C.sezionePlacca(profili, DS, rLume, { ic: 700, sd: 30 });
+  assert.equal(s.aree.calcio, 0, 'il bordo del lume a 400-600 HU non è calcio');
+  const a = C.analisiPlacca(Array.from({ length: 31 }, () => C.sezionePlacca(profili, DS, rLume, { ic: 700, sd: 30 })), { passo: 1 });
+  assert.equal(a.presente, false); assert.match(a.avvertenze.join(' '), /molto opacizzato/);
+  // il calcio vero (1200 HU) resta calcio
+  const c = sezione(1.25, 2.6, 60, { calcio: { raggi: 4, hu: 1200 } }); assert.ok(c.aree.calcio > 0);
+});

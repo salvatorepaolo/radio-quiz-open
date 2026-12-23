@@ -18,6 +18,11 @@
 //     raggio si prende come fondo la mediana dello spessore nello stesso raggio (e nei due vicini) entro ±7 mm, e
 //     resta placca solo lo spessore oltre il fondo (correggiTessutoAdiacente). Una placca diffusa lunga più di ~15 mm
 //     viene sottostimata: scelta prudente di Claude contro i falsi positivi, da rivedere con un radiologo.
+//     Soglia del calcio legata al lume (23/12): la densità della placca e del lume dipende dall'opacizzazione
+//     (Cademartiri F et al., Eur Radiol 2005; Dey D et al., Radiology 2010; Matsumoto H et al., Eur Radiol 2019: soglie specifiche per l'esame più
+//     vicine all'IVUS delle soglie fisse). Con il lume a 600-700 HU il bordo sfumato del lume supera 350 HU: è calcio
+//     solo ciò che è più denso del lume di 3 deviazioni standard (e comunque oltre 350 HU), come fa il radiologo che
+//     riconosce il calcio perché è più bianco del contrasto. Tra 350 HU e quella soglia la placca conta come fibrosa.
 //  3. Composizione con le soglie fisse più usate (ACC 2024, «Quantitative coronary plaque analysis by CCTA»;
 //     SCCT 2021 consensus sulla quantificazione della placca): bassa attenuazione −30…30 HU (sotto 30 HU,
 //     LAP), fibro-adiposa 31…130, fibrosa 131…350, calcifica oltre 350 HU.
@@ -62,7 +67,7 @@ export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5
     rv = Math.max(rv, r);
     // parete fino a 1 mm senza calcio: parete normale, non placca (volume parziale dei due bordi)
     let conCalcio = false;
-    for (let k = Math.ceil(r / ds); k * ds < rv; k++) if (v[k] != null && v[k] > SOGLIE.calcio) { conCalcio = true; break; }
+    for (let k = Math.ceil(r / ds); k * ds < rv; k++) if (v[k] != null && v[k] > sogliaCalcioLume) { conCalcio = true; break; }
     if (!conCalcio && rv - r <= pareteNormale) rv = r;
     rL.push(r); rV.push(rv);
     // composizione: anello tra lume e parete esterna, area di ogni campione = d·dθ·ds; senza i margini di volume
@@ -71,7 +76,7 @@ export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5
     for (let k = Math.ceil(r / ds); k * ds < rv; k++) {
       const x = v[k]; if (x == null) break;
       const a = k * ds * dth * ds, bordo = k * ds < r + margine || k * ds > rv - margine;
-      if (x > SOGLIE.calcio) { aree.calcio += a; calc = true; }
+      if (x > sogliaCalcioLume) { aree.calcio += a; calc = true; }
       else if (bordo) continue;
       else if (x > SOGLIE.fibroadiposa[1]) aree.fibrosa += a;
       else if (x > SOGLIE.lap[1]) aree.fibroadiposa += a;
@@ -86,7 +91,7 @@ export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5
   if (somma > 0) { const k = aree.placca / somma; for (const c of ['lap', 'fibroadiposa', 'fibrosa', 'calcio']) aree[c] *= k; }
   // arco della calcificazione (gradi) nella sezione
   const arcoCalcio = calcioRaggi.filter(Boolean).length * 360 / n;
-  return { rL, rV, aree, arcoCalcio, deqVaso: 2 * Math.sqrt(aree.vaso / Math.PI), deqLume: 2 * Math.sqrt(aree.lume / Math.PI) };
+  return { rL, rV, aree, arcoCalcio, ic, sogliaCalcio: sogliaCalcioLume, deqVaso: 2 * Math.sqrt(aree.vaso / Math.PI), deqLume: 2 * Math.sqrt(aree.lume / Math.PI) };
 }
 
 /** spessore della parete raggio per raggio lungo il vaso: toglie le punte isolate (mediana 3×3: raggi vicini × sezioni
@@ -158,7 +163,18 @@ export function analisiPlacca(sezioni, { passo = 1, lesione = null, rif = null, 
   const puntiforme = placcaVera && tratti.some((x) => (x.a - x.da + 1) * passo <= 3 && x.arco < 90 && vicino(x.da) && vicino(x.a));
   const rimodellamento = placcaVera && ir != null && ir >= 1.1;
   const caratteristiche = [rimodellamento && 'rimodellamento positivo', lap && 'bassa attenuazione', puntiforme && 'calcificazione puntiforme'].filter(Boolean);
+  // placca presente come la dichiarerebbe il radiologo: almeno 2 mm di seguito con carico ≥ 25%, o calcio vero
+  // (soglie di Claude, da rivedere con un radiologo); i pochi mm³ sparsi sono al limite della risoluzione della TC
+  let fila = 0, presente = false;
+  sezioni.forEach((s) => { if (presente) return; const c = s && (s.aree.placca / Math.max(1e-6, s.aree.vaso) >= 0.25 || s.aree.calcio >= CALCIO_MIN); fila = c ? fila + 1 : 0; if (fila * passo >= 2) presente = true; });
+  const icM = mediana(ok.map(([s]) => s.ic)), avvertenze = [];
+  if (icM > 500) avvertenze.push(`Lume molto opacizzato (${Math.round(icM)} HU): la densità della placca sale con quella del lume, quindi con le soglie fisse la componente a bassa attenuazione può essere sottostimata.`);
+  else if (icM < 250) avvertenze.push(`Lume poco opacizzato (${Math.round(icM)} HU): bordo del lume e composizione della placca meno affidabili.`);
+  if (sL && sL.aree.calcio >= CALCIO_MIN) avvertenze.push('Calcio nella lesione: l\'effetto blooming allarga il calcio e può far sovrastimare la stenosi; confrontare con le finestre larghe (L 300-400, W 1500).');
+  if (biforcazioni.length) avvertenze.push(`${biforcazioni.length === 1 ? 'Una biforcazione esclusa' : biforcazioni.length + ' biforcazioni escluse'} dalla misura (ostio del ramo).`);
+  if (!presente) avvertenze.push('Nessuna placca focale: i pochi mm³ misurati sono al limite della risoluzione della TC e non bastano per dire placca.');
   return {
+    presente, avvertenze, luminale: icM,
     volumi: vol, caricoTotale: vol.placca / Math.max(1e-6, vol.vaso), caricoLesione, lesione: iL, indiceRimodellamento: ir,
     riferimentoEsterno: { prossimale: dP, distale: dD }, rimodellamento, lap, lapLesione: lapLes, puntiforme, placcaVera, tratticalcio: tratti.length,
     caratteristiche, hrp: caratteristiche.length >= 2, biforcazioni,
@@ -199,4 +215,23 @@ export function cadrads(vasi, { cac = null, nonDiagnostico = false, stent = fals
     5: 'coronarografia e/o valutazione della vitalità' }[cat];
   return { categoria: cat, P, modificatori: mod, sigla, descrizione, gestione, stenosiMassima: max, cacUsato: cac != null,
     nota: P == null && cat !== '0' ? 'Carico di placca P non calcolato: serve il calcio coronarico (strumento CAC sulla TC senza mezzo di contrasto) o la stima visiva del radiologo.' : '' };
+}
+
+// ---- scheda della placca e testo per il referto (spostati da app.js il 23/12 per il peso della pagina)
+const virgola = (x, d) => x.toFixed(d).replace('.', ',');
+const pct = (x) => `${Math.round((x || 0) * 100)}%`;
+export function htmlPlacca(p) {
+  const v = p.volumi, mm3 = (x) => virgola(x, x < 10 ? 1 : 0);
+  const comp = p.composizione ? Object.entries(NOMI_COMPONENTI).map(([k, n]) => `<tr><td>${n}</td><td>${mm3(v[k])} mm³</td><td>${pct(p.composizione[k])}</td></tr>`).join('') : '';
+  const vasi = Object.entries(VASI).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
+  return `<div class="coro-placca"><b>Placca</b> <a class="small" href="/riferimenti.html#coronarie" target="_blank" rel="noopener" title="Metodi e articoli di riferimento">📚</a>
+    <span class="small muted">volume ${mm3(v.placca)} mm³ · carico di placca nel tratto ${pct(p.caricoTotale)}${p.caricoLesione != null ? `, nella lesione ${pct(p.caricoLesione)}` : ''}${p.indiceRimodellamento ? ` · indice di rimodellamento ${virgola(p.indiceRimodellamento, 2)}` : ''}</span>
+    ${comp ? `<table class="small coro-comp">${comp}</table>` : '<p class="small muted">Nessuna placca misurabile nel tratto.</p>'}
+    <p class="small">${p.caratteristiche.length ? `Caratteristiche ad alto rischio: <b>${p.caratteristiche.join(', ')}</b>${p.hrp ? ' → <b>HRP</b> (almeno due)' : ' (ne serve almeno un\'altra per HRP)'}.` : 'Nessuna caratteristica ad alto rischio misurata.'} Il segno dell'anello (napkin ring) va valutato a vista.</p>${(p.avvertenze || []).map((x) => `<p class="small muted">⚠ ${x}</p>`).join('')}
+    <div class="riga"><select id="coro-vaso" class="compatto" title="Vaso analizzato">${vasi}</select><button type="button" class="ghost piccolo" id="coro-salva" title="Aggiunge la stenosi e la placca di questo vaso al CAD-RADS dell'esame">Aggiungi al CAD-RADS</button></div></div>
+    <div id="coro-cadrads" class="coro-cadrads"></div>`;
+}
+export function testoPlacca(p) {
+  const v = p.volumi;
+  return `Placca nel tratto: ${virgola(v.placca, 0)} mm³ (carico ${pct(p.caricoTotale)}${p.caricoLesione != null ? `, ${pct(p.caricoLesione)} nella lesione` : ''}), ${p.composizione ? Object.entries(NOMI_COMPONENTI).map(([k, n]) => `${n} ${pct(p.composizione[k])}`).join(', ') : 'nessuna componente misurabile'}${p.indiceRimodellamento ? `; indice di rimodellamento ${virgola(p.indiceRimodellamento, 2)}` : ''}${p.caratteristiche.length ? `; caratteristiche ad alto rischio: ${p.caratteristiche.join(', ')}${p.hrp ? ' (HRP)' : ''}` : ''}.`;
 }
