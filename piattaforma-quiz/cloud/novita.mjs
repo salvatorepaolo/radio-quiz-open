@@ -16,11 +16,15 @@ export const PERCORSI = ['piattaforma-quiz/cloud/web', 'piattaforma-quiz/cloud/a
 const ESCLUDI = [':(exclude)piattaforma-quiz/cloud/web/versione.json', ':(exclude)piattaforma-quiz/cloud/web/sitemap.xml', ':(exclude)piattaforma-quiz/cloud/web/casi-clinici',
   ':(exclude)*.bak*'];
 
-export const CASI = /^(nuovi\s+|tre\s+|due\s+)?cas[oi]\b|\b(cas[oi]|vetrin\w*)\b[^.;]*\d{2,3}|\bbozz|caso-\w/i;
+export const CASI = /^(nuovi\s+|\w+\s+)?cas[oi]\b|\bcas[oi]\s+(clinic[oi]\s+)?nuov[oi]\b|\bnuov[oi]\s+cas[oi]\b|\b(cas[oi]|vetrin\w*)\b[^.;]*\d{2,3}|\bbozz|caso-\w/i;
 export const VOCE_CASI = { it: 'Casi clinici nuovi o aggiornati', en: 'New or updated clinical cases' };
 // 23/12/2026 (richiesta dell'utente): le voci sulla collaborazione con la società scientifica non compaiono mai, né le nuove né
 // quelle già in elenco
 export const RISERVATA = (v) => /\briservato\b/i.test(`${v?.it || ''} ${v?.en || ''}`);
+// inglese delle voci uscite senza la riga «EN:» (23/12/2026): novita-en.json, { italiano: inglese }
+const INGLESE = (() => { try { return JSON.parse(fs.readFileSync(path.join(QUI, 'novita-en.json'), 'utf8')); } catch { return {}; } })();
+// voce già in elenco: quelle sui casi diventano generiche (una diceva le diagnosi di cinque casi), alle altre si aggiunge l'inglese
+export const ripulisci = (v) => (v.it !== VOCE_CASI.it && CASI.test(v.it) ? { ...VOCE_CASI } : !v.en && INGLESE[v.it] ? { ...v, en: INGLESE[v.it] } : v);
 // messaggio di commit → { it, en } oppure null (da non mostrare)
 export function voceDaCommit(oggetto, corpo = '') {
   const it = String(oggetto || '').trim().slice(0, 240);
@@ -28,13 +32,13 @@ export function voceDaCommit(oggetto, corpo = '') {
   // i commit sui casi possono svelare la diagnosi (titolo interno, revisione): nell'elenco solo una riga generica
   if (CASI.test(it)) return { ...VOCE_CASI };
   const en = (String(corpo).match(/^EN:\s*(.+)$/m) || [])[1]?.trim() || '';
-  return en ? { it, en } : { it };
+  return ripulisci(en ? { it, en } : { it });
 }
 // elenco precedente + commit nuovi → elenco nuovo (la voce nuova solo se ci sono commit)
 export function aggiorna(elenco, nuova, commit) {
   const visti = new Set(), voci = commit.map((c) => voceDaCommit(c.oggetto, c.corpo)).filter((v) => v && !RISERVATA(v) && !visti.has(v.it) && visti.add(v.it));
   const pubb = Array.isArray(elenco?.pubblicazioni) ? elenco.pubblicazioni
-    .map((p) => ({ ...p, voci: (p.voci || []).filter((v) => !RISERVATA(v)) })).filter((p) => p.voci.length) : [];
+    .map((p) => ({ ...p, voci: (p.voci || []).filter((v) => !RISERVATA(v)).map(ripulisci).filter((v, i, l) => l.findIndex((x) => x.it === v.it) === i) })).filter((p) => p.voci.length) : [];
   if (voci.length) pubb.unshift({ ...nuova, voci });
   return { nota: 'Novità di ogni pubblicazione di radio-quiz.it (generato da cloud/novita.mjs)', pubblicazioni: pubb.slice(0, MAX_VOCI) };
 }

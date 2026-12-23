@@ -44,3 +44,11 @@ test('novità: le voci riservate non entrano e si tolgono da quelle già in elen
   const dopo = N.aggiorna(prima, { versione: '1.3', commit: 'ccc' }, [{ oggetto: 'Bollino RISERVATO', corpo: '' }]);
   assert.deepEqual(dopo.pubblicazioni, [{ versione: '1.2', commit: 'bbb', voci: [{ it: 'Pagina nuova' }] }]);
 });
+
+test('una voce sui casi non dice le diagnosi, nemmeno se è già in elenco; le altre hanno l\'inglese', () => {
+  const brutta = 'Cinque casi nuovi di urgenza addominale: trauma, sanguinamento, occlusione e colecistite';
+  assert.deepEqual(N.voceDaCommit(brutta), N.VOCE_CASI);
+  assert.deepEqual(N.aggiorna({ pubblicazioni: [{ versione: '1', voci: [{ it: brutta }] }] }, {}, []).pubblicazioni[0].voci, [N.VOCE_CASI]);
+  assert.ok(N.ripulisci({ it: 'Canale WhatsApp tra i link social (20/12)' }).en);
+  assert.equal(N.ripulisci({ it: 'Come rispondere ai casi: trova il reperto, scelta multipla o referto, scelti una volta nel profilo' }).it.startsWith('Come'), true);
+});
