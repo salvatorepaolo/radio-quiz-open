@@ -113,9 +113,11 @@ test('punte isolate di un solo raggio in una sola sezione (rumore): non sono pla
 });
 
 test('biforcazione: le sezioni sull\'ostio del ramo non si misurano', () => {
-  const sez = Array.from({ length: 31 }, (_, i) => (i === 10 ? sezione(2.4, 4.5, 60) : sezione(1.4, 1.7, 60)));
+  const sez = Array.from({ length: 31 }, (_, i) => (Math.abs(i - 10) <= 1 ? sezione(2.4, 4.5, 60) : sezione(1.4, 1.7, 60)));   // ostio largo 3 mm
   const a = C.analisiPlacca(sez, { passo: 1 });
-  assert.deepEqual(a.biforcazioni, [10]); assert.ok(a.volumi.placca < 1, `placca ${a.volumi.placca}`); assert.equal(a.rimodellamento, false);
+  // SCCT 2024: la placca della biforcazione si conta (qui la carena 2,4→4,5 mm), ma lì non si prende né lesione né riferimento
+  assert.deepEqual(a.biforcazioni, [9, 10, 11]); assert.ok(a.volumi.placca > 30, `placca ${a.volumi.placca}`); assert.ok(Math.abs(a.lesione - 10) > 1); assert.equal(a.rimodellamento, false);
+  assert.match(a.avvertenze.join(' '), /biforcazione/);
 });
 
 test('lume molto opacizzato (700 HU): il bordo sfumato non è calcio; vaso sano = nessuna placca presente', () => {
@@ -127,4 +129,22 @@ test('lume molto opacizzato (700 HU): il bordo sfumato non è calcio; vaso sano 
   assert.equal(a.presente, false); assert.match(a.avvertenze.join(' '), /molto opacizzato/);
   // il calcio vero (1200 HU) resta calcio
   const c = sezione(1.25, 2.6, 60, { calcio: { raggi: 4, hu: 1200 } }); assert.ok(c.aree.calcio > 0);
+});
+
+test('letteratura: placca presente da 1 mm² in due sezioni (SCCT), rimodellamento > 1,1, riferimento entro 10 mm, sotto 45 HU', () => {
+  // 1 mm² in una sola sezione non basta; in due sezioni di seguito sì
+  const una = Array.from({ length: 31 }, (_, i) => (i === 15 ? sezione(1.25, 2.6, 60) : sezione(1.25, 1.5, 60)));
+  assert.equal(C.analisiPlacca(una, { passo: 1 }).presente, false);
+  const due = Array.from({ length: 31 }, (_, i) => (i === 15 || i === 16 ? sezione(1.25, 2.6, 60) : sezione(1.25, 1.5, 60)));
+  assert.equal(C.analisiPlacca(due, { passo: 1 }).presente, true);
+  // vaso che si allarga lontano (oltre 10 mm): il riferimento vicino alla lesione non ne risente
+  const sez = Array.from({ length: 61 }, (_, i) => (Math.abs(i - 30) <= 2 ? sezione(1.0, 2.5, 60) : i < 10 ? sezione(2.5, 2.8, 60) : sezione(1.25, 1.5, 60)));
+  const a = C.analisiPlacca(sez, { passo: 1, lesione: 30 });
+  assert.equal(a.riferimentoEsterno.vicino, true); assert.ok(Math.abs(a.riferimentoEsterno.prossimale - 2.5) < 0.1, JSON.stringify(a.riferimentoEsterno));   // non i 5 mm del tratto largo
+  // indice esattamente 1,1: non è rimodellamento positivo (CAD-RADS 2.0: maggiore di 1,1)
+  const conIR = (rv) => C.analisiPlacca(Array.from({ length: 41 }, (_, i) => (Math.abs(i - 20) <= 2 ? sezione(0.3, rv, 60) : sezione(1.25, 1.5, 60))), { passo: 1, lesione: 20 });
+  const b = conIR(1.37); assert.ok(b.indiceRimodellamento <= 1.1, `IR ${b.indiceRimodellamento}`); assert.equal(b.rimodellamento, false);
+  const b2 = conIR(1.5); assert.ok(b2.indiceRimodellamento > 1.1 && b2.rimodellamento, `IR ${b2.indiceRimodellamento}`);
+  // la componente sotto 45 HU comprende quella sotto 30 HU
+  const c = sezione(1.25, 2.6, 40); assert.ok(c.aree.lap45 > 0.9 * c.aree.placca && c.aree.lap === 0);
 });

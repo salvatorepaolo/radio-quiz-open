@@ -27,17 +27,20 @@
 //     SCCT 2021 consensus sulla quantificazione della placca): bassa attenuazione −30…30 HU (sotto 30 HU,
 //     LAP), fibro-adiposa 31…130, fibrosa 131…350, calcifica oltre 350 HU.
 //  4. Caratteristiche di placca ad alto rischio (CAD-RADS 2.0, Cury RC et al., JCCT 2022;16:536-557):
-//     rimodellamento positivo con indice ≥ 1,1 (diametro esterno nella lesione / media dei diametri esterni di
+//     rimodellamento positivo con indice > 1,1 (diametro esterno nella lesione / media dei diametri esterni di
 //     riferimento prossimale e distale), placca a bassa attenuazione (< 30 HU), calcificazione puntiforme (≤ 3 mm).
-//     HRP se ci sono almeno due caratteristiche. Il segno dell'anello (napkin ring) resta alla lettura del radiologo.
-//     Le sezioni a una biforcazione (lume oltre 1,5 volte la mediana entro ±5 mm) e quelle entro 1,5 mm non si misurano.
-//     Le caratteristiche sono della stessa placca: si cercano solo entro ±5 mm dalla lesione, e solo se lì c'è una
-//     placca vera (carico ≥ 40%, calcio puntiforme di almeno 0,5 mm² in sezione, bassa attenuazione ≥ 1 mm³):
-//     soglie di Claude per non segnalare il rumore, da rivedere con un radiologo.
+//     HRP se una placca mostra almeno due caratteristiche. Il segno dell'anello (napkin ring) resta alla lettura.
+//     Placca presente come nella SCCT (Leipsic 2014, ripresa in Nieman 2024): tessuto ≥ 1 mm² in almeno due piani,
+//     qui ≥ 1 mm² in due sezioni di seguito (o calcio vero). Le caratteristiche si cercano entro ±5 mm dalla lesione e
+//     solo se lì c'è placca presente. Riferimento del rimodellamento: la sezione più normale entro 10 mm prima e dopo
+//     la lesione, senza biforcazioni in mezzo (ASCI-PT, Koo 2024); alle biforcazioni la placca si conta ma lì non si
+//     prende il riferimento. Componente sotto 45 HU mostrata accanto (Matsumoto H et al., Eur Radiol 2019:
+//     identifica la componente lipidica dell'IVUS meglio di 30 HU). Restano di Claude, da rivedere con un radiologo:
+//     calcio puntiforme di almeno 0,5 mm² in sezione e bassa attenuazione di almeno 1 mm³ nella lesione.
 //  5. CAD-RADS 2.0: categoria dalla stenosi più grave per paziente (0, 1-24, 25-49, 50-69, 70-99, 100%); 4B se tronco
 //     comune ≥ 50% o tre vasi ≥ 70%; carico di placca P1-P4 dal calcio coronarico (1-100, 101-300, 301-999, > 1000).
 
-export const SOGLIE = { grasso: -30, lap: [-30, 30], fibroadiposa: [31, 130], fibrosa: [131, 350], calcio: 350 };
+export const SOGLIE = { grasso: -30, lap: [-30, 30], fibroadiposa: [31, 130], fibrosa: [131, 350], calcio: 350, lap45: 45 };
 export const NOMI_COMPONENTI = { lap: 'bassa attenuazione (< 30 HU)', fibroadiposa: 'fibro-adiposa (31-130 HU)', fibrosa: 'fibrosa (131-350 HU)', calcio: 'calcifica (> 350 HU)' };
 
 const mediana = (a) => { const b = a.filter(Number.isFinite).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : NaN; };
@@ -47,10 +50,10 @@ const mediana = (a) => { const b = a.filter(Number.isFinite).sort((x, y) => x - 
  * del lume (FWHM). ic = densità del lume al centro, sd = deviazione standard del lume (rumore).
  * Restituisce raggi corretti e aree (mm²) di lume, vaso, placca e componenti.
  */
-export const PARETE_NORMALE = 1.0, MARGINE_VP = 0.5, CARICO_MIN = 0.4, CALCIO_MIN = 0.5;
+export const PARETE_NORMALE = 1.0, MARGINE_VP = 0.5, AREA_MIN = 1, CALCIO_MIN = 0.5;
 export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5, pareteNormale = PARETE_NORMALE, margine = MARGINE_VP } = {}) {
   const n = profili.length, dth = 2 * Math.PI / n, sogliaCalcioLume = Math.max(SOGLIE.calcio, ic + 3 * sd);
-  const rL = [], rV = [], aree = { lume: 0, vaso: 0, placca: 0, lap: 0, fibroadiposa: 0, fibrosa: 0, calcio: 0 };
+  const rL = [], rV = [], aree = { lume: 0, vaso: 0, placca: 0, lap: 0, fibroadiposa: 0, fibrosa: 0, calcio: 0, lap45: 0 };
   const calcioRaggi = [];
   for (let t = 0; t < n; t++) {
     const v = profili[t];
@@ -81,6 +84,7 @@ export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5
       else if (x > SOGLIE.fibroadiposa[1]) aree.fibrosa += a;
       else if (x > SOGLIE.lap[1]) aree.fibroadiposa += a;
       else aree.lap += a;
+      if (!bordo && x <= SOGLIE.lap45) aree.lap45 += a;   // sotto 45 HU (Matsumoto 2019): accanto alla componente, non al posto
     }
     calcioRaggi.push(calc);
   }
@@ -88,7 +92,7 @@ export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5
   aree.placca = Math.max(0, aree.vaso - aree.lume);
   // la somma dei componenti campionati e l'area della placca differiscono di poco (discretizzazione): si riportano in proporzione
   const somma = aree.lap + aree.fibroadiposa + aree.fibrosa + aree.calcio;
-  if (somma > 0) { const k = aree.placca / somma; for (const c of ['lap', 'fibroadiposa', 'fibrosa', 'calcio']) aree[c] *= k; }
+  if (somma > 0) { const k = aree.placca / somma; for (const c of ['lap', 'fibroadiposa', 'fibrosa', 'calcio', 'lap45']) aree[c] *= k; }
   // arco della calcificazione (gradi) nella sezione
   const arcoCalcio = calcioRaggi.filter(Boolean).length * 360 / n;
   return { rL, rV, aree, arcoCalcio, ic, sogliaCalcio: sogliaCalcioLume, deqVaso: 2 * Math.sqrt(aree.vaso / Math.PI), deqLume: 2 * Math.sqrt(aree.lume / Math.PI) };
@@ -113,7 +117,7 @@ export function correggiTessutoAdiacente(sezioni, { passo = 1, finestra = 7, par
     }
     let vaso = 0; for (let t = 0; t < n; t++) vaso += 0.5 * rV[t] * rV[(t + 1) % n] * Math.sin(dth);
     const placca = Math.max(0, vaso - s.aree.lume), k = s.aree.placca > 0 ? placca / s.aree.placca : 0;
-    const aree = { ...s.aree, vaso, placca }; for (const c of ['lap', 'fibroadiposa', 'fibrosa', 'calcio']) aree[c] = s.aree[c] * k;
+    const aree = { ...s.aree, vaso, placca }; for (const c of ['lap', 'fibroadiposa', 'fibrosa', 'calcio', 'lap45']) aree[c] = (s.aree[c] || 0) * k;
     // il calcio non è rumore né tessuto adiacente: resta tutto, la placca non scende sotto il calcio
     if (s.aree.calcio > aree.calcio) { aree.calcio = s.aree.calcio; aree.placca = Math.max(placca, aree.lap + aree.fibroadiposa + aree.fibrosa + aree.calcio); aree.vaso = aree.lume + aree.placca; }
     return { ...s, rV, aree, deqVaso: 2 * Math.sqrt(aree.vaso / Math.PI) };
@@ -126,57 +130,72 @@ export function correggiTessutoAdiacente(sezioni, { passo = 1, finestra = 7, par
  */
 export function analisiPlacca(sezioni, { passo = 1, lesione = null, rif = null, adiacente = true } = {}) {
   if (adiacente) sezioni = correggiTessutoAdiacente(sezioni, { passo });
-  // biforcazioni: dove parte un ramo la sezione taglia anche il suo ostio (lume oltre 1,5 volte la mediana entro ±5 mm)
-  // e la «parete» comprende la carena; come nell'analisi quantitativa della placca queste sezioni non si misurano
+  // biforcazioni: dove parte un ramo la sezione taglia anche il suo ostio (lume oltre 1,5 volte la mediana entro ±5 mm,
+  // e le sezioni entro 1,5 mm). Come nello standard SCCT 2024 (Nieman K et al., JCCT 2024;18:429-443) la placca della
+  // biforcazione si conta, ma lì non si prende il riferimento né la lesione, e si avvisa che la misura è incerta
   const k5b = Math.round(5 / passo), biforcazioni = [];
   sezioni.forEach((s, i) => { if (!s) return; const m = mediana(sezioni.slice(Math.max(0, i - k5b), i + k5b + 1).filter(Boolean).map((q) => q.aree.lume)); if (s.aree.lume > 1.5 * m) biforcazioni.push(i); });
-  // l'ostio di un ramo è largo quanto il ramo (2-3 mm): via anche le sezioni accanto
-  const kb = Math.max(1, Math.round(1.5 / passo)); sezioni = sezioni.map((s, i) => (biforcazioni.some((b) => Math.abs(b - i) <= kb) ? null : s));
+  const kb = Math.max(1, Math.round(1.5 / passo)), suBif = (i) => biforcazioni.some((b) => Math.abs(b - i) <= kb);
   const ok = sezioni.map((s, i) => [s, i]).filter(([s]) => s);
   if (!ok.length) return null;
-  const vol = { lume: 0, vaso: 0, placca: 0, lap: 0, fibroadiposa: 0, fibrosa: 0, calcio: 0 };
-  for (const [s] of ok) for (const c in vol) vol[c] += s.aree[c] * passo;
-  const n = sezioni.length, kRif = Math.max(2, Math.round(n * 0.2));
-  const rP = rif?.p || [1, kRif], rD = rif?.d || [n - 1 - kRif, n - 2];
-  const tratto = ([a, b]) => sezioni.slice(Math.max(0, a), Math.min(n, b + 1)).filter(Boolean);
-  const dP = mediana(tratto(rP).map((s) => s.deqVaso)), dD = mediana(tratto(rD).map((s) => s.deqVaso));
-  // sezione della lesione: quella indicata (lume minimo) o quella con il carico di placca massimo
+  const n = sezioni.length, usabile = (i) => !!sezioni[i] && !suBif(i);
+  const vol = { lume: 0, vaso: 0, placca: 0, lap: 0, fibroadiposa: 0, fibrosa: 0, calcio: 0, lap45: 0 };
+  for (const [s] of ok) for (const c in vol) vol[c] += (s.aree[c] || 0) * passo;
+  const carico = (s) => s.aree.placca / Math.max(1e-6, s.aree.vaso);
+  // placca come la definisce la SCCT (Leipsic J et al., JCCT 2014;8:342-358; ripresa in Nieman 2024): tessuto ≥ 1 mm²
+  // dentro o accanto al lume, visto in almeno due piani: qui almeno 1 mm² in due sezioni di seguito, o calcio vero
+  const conPlacca = (s) => !!s && (s.aree.placca >= AREA_MIN || s.aree.calcio >= CALCIO_MIN);
+  const tratti2 = []; { let da = null; sezioni.forEach((s, i) => { if (conPlacca(s)) { if (da == null) da = i; } else { if (da != null && (i - da) * passo >= 2) tratti2.push([da, i - 1]); da = null; } }); if (da != null && (n - da) * passo >= 2) tratti2.push([da, n - 1]); }
+  const presente = tratti2.length > 0;
+  // sezione della lesione: quella indicata (lume minimo) o quella con il carico di placca massimo, fuori dalle biforcazioni
   let iL = lesione;
-  const m0 = Math.round(n * 0.1), m1 = n - 1 - m0;   // lontano dagli estremi (ostio, biforcazioni), come la stenosi
-  if (iL == null || !sezioni[iL]) { let best = -1; for (const [s, i] of ok) { if (i < m0 || i > m1) continue; const b = s.aree.placca / Math.max(1e-6, s.aree.vaso); if (b > best) { best = b; iL = i; } } }
-  if (iL == null || !sezioni[iL]) iL = ok[ok.length >> 1][1];
-  // diametro esterno nella lesione: il più grande entro ±2 mm (la placca più spessa può stare accanto al lume minimo)
-  const vicine = sezioni.slice(Math.max(0, iL - Math.round(2 / passo)), iL + Math.round(2 / passo) + 1).filter(Boolean);
-  const dLes = Math.max(...vicine.map((s) => s.deqVaso));
+  const m0 = Math.round(n * 0.1), m1 = n - 1 - m0;
+  if (iL == null || !usabile(iL)) { iL = null; let best = -1; for (const [s, i] of ok) { if (i < m0 || i > m1 || suBif(i)) continue; const b = carico(s); if (b > best) { best = b; iL = i; } } }
+  if (iL == null) iL = ok[ok.length >> 1][1];
+  // riferimento come nell'IVUS e nel consenso ASCI-PT (Koo HJ et al., Korean J Radiol 2024;25:331-342): la sezione più
+  // normale (carico minimo) entro 10 mm prima e dopo la lesione, senza biforcazioni in mezzo; media dei due; se manca, il
+  // tratto iniziale e finale (20%) come prima
+  const k10 = Math.round(10 / passo), k2 = Math.round(2 / passo);
+  // «più normale» = la metà delle sezioni con meno placca; se ne prende la mediana del diametro esterno, perché la
+  // sola sezione con il carico minimo è di solito anche la più stretta e gonfierebbe l'indice di rimodellamento
+  const piuNormale = (dir) => { const l = []; for (let j = iL + dir * (k2 + 1); Math.abs(j - iL) <= k10 && j >= 0 && j < n; j += dir) { if (suBif(j)) break; if (sezioni[j]) l.push(sezioni[j]); } if (!l.length) return null; l.sort((a, b) => carico(a) - carico(b)); return { deqVaso: mediana(l.slice(0, Math.ceil(l.length / 2)).map((s) => s.deqVaso)) }; };
+  const sP = rif ? null : piuNormale(-1), sD = rif ? null : piuNormale(1);
+  const kRif = Math.max(2, Math.round(n * 0.2)), rP = rif?.p || [1, kRif], rD = rif?.d || [n - 1 - kRif, n - 2];
+  const tratto = ([a, b]) => sezioni.slice(Math.max(0, a), Math.min(n, b + 1)).filter((s, q) => s && usabile(Math.max(0, a) + q));
+  const dP = sP ? sP.deqVaso : mediana(tratto(rP).map((s) => s.deqVaso)), dD = sD ? sD.deqVaso : mediana(tratto(rD).map((s) => s.deqVaso));
+  const rifVicino = !!(sP || sD);
+  // diametro esterno nella lesione (CAD-RADS 2.0: nel punto della placca): media della sezione e delle due accanto,
+  // non il massimo entro ±2 mm, che con il rumore della TC gonfia l'indice di rimodellamento
+  const vicine = sezioni.slice(Math.max(0, iL - 1), iL + 2).filter((s, q) => s && usabile(Math.max(0, iL - 1) + q));
+  const dLes = vicine.length ? vicine.reduce((a, s) => a + s.deqVaso, 0) / vicine.length : NaN;
   const rifEst = [dP, dD].filter(Number.isFinite), dRif = rifEst.length ? rifEst.reduce((a, b) => a + b, 0) / rifEst.length : NaN;
-  const ir = Number.isFinite(dRif) && dRif > 0 ? dLes / dRif : null;
-  const sL = sezioni[iL], caricoLesione = sL ? sL.aree.placca / Math.max(1e-6, sL.aree.vaso) : null;
-  // caratteristiche della placca della lesione: entro ±5 mm, solo se lì c'è una placca vera (carico ≥ 40%)
+  const ir = Number.isFinite(dRif) && dRif > 0 && Number.isFinite(dLes) ? dLes / dRif : null;
+  const sL = sezioni[iL], caricoLesione = sL ? carico(sL) : null;
+  // CAD-RADS 2.0: HRP se una placca mostra almeno due caratteristiche; qui la placca della lesione (±5 mm), se c'è
   const k5 = Math.round(5 / passo), vicino = (i) => Math.abs(i - iL) <= k5;
-  const placcaVera = caricoLesione != null && sezioni.some((s, i) => s && vicino(i) && s.aree.placca / Math.max(1e-6, s.aree.vaso) >= CARICO_MIN);
-  // bassa attenuazione: almeno 1 mm³ nella lesione (sotto si confonde con il rumore e l'effetto di volume parziale)
+  const placcaVera = tratti2.some(([a, b]) => a <= iL + k5 && b >= iL - k5);
+  // bassa attenuazione < 30 HU: almeno 1 mm³ nella lesione (sotto si confonde con il rumore e il volume parziale)
   const lapLes = sezioni.reduce((a, s, i) => a + (s && vicino(i) ? s.aree.lap * passo : 0), 0);
   const lap = placcaVera && lapLes >= 1;
   // calcificazione puntiforme: calcio presente in un tratto lungo ≤ 3 mm e con arco < 90° in ogni sezione
   const tratti = []; let cur = null;
   sezioni.forEach((s, i) => { const c = s && s.aree.calcio >= CALCIO_MIN; if (c) { if (!cur) { cur = { da: i, a: i, arco: 0 }; tratti.push(cur); } cur.a = i; cur.arco = Math.max(cur.arco, s.arcoCalcio); } else cur = null; });
   const puntiforme = placcaVera && tratti.some((x) => (x.a - x.da + 1) * passo <= 3 && x.arco < 90 && vicino(x.da) && vicino(x.a));
-  const rimodellamento = placcaVera && ir != null && ir >= 1.1;
+  // rimodellamento positivo: indice > 1,1 (CAD-RADS 2.0, maggiore stretto)
+  const rimodellamento = placcaVera && ir != null && ir > 1.1;
   const caratteristiche = [rimodellamento && 'rimodellamento positivo', lap && 'bassa attenuazione', puntiforme && 'calcificazione puntiforme'].filter(Boolean);
-  // placca presente come la dichiarerebbe il radiologo: almeno 2 mm di seguito con carico ≥ 25%, o calcio vero
-  // (soglie di Claude, da rivedere con un radiologo); i pochi mm³ sparsi sono al limite della risoluzione della TC
-  let fila = 0, presente = false;
-  sezioni.forEach((s) => { if (presente) return; const c = s && (s.aree.placca / Math.max(1e-6, s.aree.vaso) >= 0.25 || s.aree.calcio >= CALCIO_MIN); fila = c ? fila + 1 : 0; if (fila * passo >= 2) presente = true; });
   const icM = mediana(ok.map(([s]) => s.ic)), avvertenze = [];
   if (icM > 500) avvertenze.push(`Lume molto opacizzato (${Math.round(icM)} HU): la densità della placca sale con quella del lume, quindi con le soglie fisse la componente a bassa attenuazione può essere sottostimata.`);
   else if (icM < 250) avvertenze.push(`Lume poco opacizzato (${Math.round(icM)} HU): bordo del lume e composizione della placca meno affidabili.`);
   if (sL && sL.aree.calcio >= CALCIO_MIN) avvertenze.push('Calcio nella lesione: l\'effetto blooming allarga il calcio e può far sovrastimare la stenosi; confrontare con le finestre larghe (L 300-400, W 1500).');
-  if (biforcazioni.length) avvertenze.push(`${biforcazioni.length === 1 ? 'Una biforcazione esclusa' : biforcazioni.length + ' biforcazioni escluse'} dalla misura (ostio del ramo).`);
-  if (!presente) avvertenze.push('Nessuna placca focale: i pochi mm³ misurati sono al limite della risoluzione della TC e non bastano per dire placca.');
+  const nBif = biforcazioni.filter((b, q) => q === 0 || b - biforcazioni[q - 1] > kb).length;
+  if (nBif) avvertenze.push(`${nBif === 1 ? 'Una biforcazione' : nBif + ' biforcazioni'} nel tratto: la placca all'ostio del ramo è contata ma è meno affidabile, e lì non si prende il riferimento.`);
+  if (!rifVicino && !rif) avvertenze.push('Nessuna sezione di riferimento entro 10 mm dalla lesione: riferimento dal tratto iniziale e finale.');
+  if (!presente) avvertenze.push('Nessuna placca secondo la definizione SCCT (almeno 1 mm² in due sezioni di seguito): i pochi mm³ misurati sono al limite della risoluzione della TC.');
   return {
     presente, avvertenze, luminale: icM,
     volumi: vol, caricoTotale: vol.placca / Math.max(1e-6, vol.vaso), caricoLesione, lesione: iL, indiceRimodellamento: ir,
-    riferimentoEsterno: { prossimale: dP, distale: dD }, rimodellamento, lap, lapLesione: lapLes, puntiforme, placcaVera, tratticalcio: tratti.length,
+    riferimentoEsterno: { prossimale: dP, distale: dD, vicino: rifVicino }, rimodellamento, lap, lapLesione: lapLes, puntiforme, placcaVera, tratticalcio: tratti.length,
     caratteristiche, hrp: caratteristiche.length >= 2, biforcazioni,
     composizione: vol.placca > 0 ? { lap: vol.lap / vol.placca, fibroadiposa: vol.fibroadiposa / vol.placca, fibrosa: vol.fibrosa / vol.placca, calcio: vol.calcio / vol.placca } : null,
   };
@@ -226,7 +245,7 @@ export function htmlPlacca(p) {
   const vasi = Object.entries(VASI).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
   return `<div class="coro-placca"><b>Placca</b> <a class="small" href="/riferimenti.html#coronarie" target="_blank" rel="noopener" title="Metodi e articoli di riferimento">📚</a>
     <span class="small muted">volume ${mm3(v.placca)} mm³ · carico di placca nel tratto ${pct(p.caricoTotale)}${p.caricoLesione != null ? `, nella lesione ${pct(p.caricoLesione)}` : ''}${p.indiceRimodellamento ? ` · indice di rimodellamento ${virgola(p.indiceRimodellamento, 2)}` : ''}</span>
-    ${comp ? `<table class="small coro-comp">${comp}</table>` : '<p class="small muted">Nessuna placca misurabile nel tratto.</p>'}
+    ${comp ? `<table class="small coro-comp">${comp}</table><p class="small muted">Sotto 45 HU ${mm3(v.lap45 || 0)} mm³ (${pct((v.lap45 || 0) / Math.max(1e-6, v.placca))}): soglia che nell'IVUS riconosce meglio la componente lipidica (Matsumoto 2019).</p>` : '<p class="small muted">Nessuna placca misurabile nel tratto.</p>'}
     <p class="small">${p.caratteristiche.length ? `Caratteristiche ad alto rischio: <b>${p.caratteristiche.join(', ')}</b>${p.hrp ? ' → <b>HRP</b> (almeno due)' : ' (ne serve almeno un\'altra per HRP)'}.` : 'Nessuna caratteristica ad alto rischio misurata.'} Il segno dell'anello (napkin ring) va valutato a vista.</p>${(p.avvertenze || []).map((x) => `<p class="small muted">⚠ ${x}</p>`).join('')}
     <div class="riga"><select id="coro-vaso" class="compatto" title="Vaso analizzato">${vasi}</select><button type="button" class="ghost piccolo" id="coro-salva" title="Aggiunge la stenosi e la placca di questo vaso al CAD-RADS dell'esame">Aggiungi al CAD-RADS</button></div></div>
     <div id="coro-cadrads" class="coro-cadrads"></div>`;
