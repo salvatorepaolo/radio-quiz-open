@@ -2676,7 +2676,7 @@ async function alberoCoronaricoIA() {
     if (!r.maschere.size) { avvisoBreve('La rete non ha trovato coronarie in questa serie (serve un\'angio-TC coronarica con buon contrasto)'); return; }
     const st = studioDi(V.serie[si]), idxs = [...r.maschere.keys()].sort((a, b) => a - b), mezzo = idxs[idxs.length >> 1], l = r.maschere.get(mezzo);
     const v = { sIdx: si, k: V.attivo, maschere: r.maschere, vol: 0, media: 0, sconfina: false, estensione: 0, unita: unita(img), pet: null, diametro: 0, studio: st.id, data: st.data,
-      idx: mezzo, x: l[0] % img.cols, y: (l[0] / img.cols) | 0, _cv: new Map(), manuale: true, ia: 'Coronarie, segmentazione con IA (rete 3D U-Net addestrata su ImageCAS): da controllare', iaBreve: 'coronarie' };
+      idx: mezzo, x: l[0] % img.cols, y: (l[0] / img.cols) | 0, _cv: new Map(), manuale: true, ia: 'Coronarie, segmentazione con IA (rete 3D U-Net addestrata su ImageCAS): da controllare', iaBreve: 'coronarie', albero: true };
     V.volumi.push(v); SEG.sel = V.volumi.length - 1;
     await ricalcolaSeg(v);
     avvisoBreve(`Albero coronarico con IA: ${Math.round(r.voxel)} mm³ in ${r.finestre} finestre, ${virgola(r.secondi, 0)} s. Contorno arancione sulle immagini: controllalo e correggilo con pennello e gomma; per la stenosi usa la CPR.`);
@@ -2868,10 +2868,10 @@ async function ricalcolaSeg(v) {
   for (const j of idxs) { const im = await immagineDi(p, j), l = v.maschere.get(j); if (l.length > v.maschere.get(best).length) best = j; for (const q of l) { somma += im.pix[q] * im.slope + im.inter; vox++; } }
   v.passo = passoSeg(p, idxs[0]) || v.passo || 1;
   v.vol = vox * (im0.spCol || 1) * (im0.spRow || 1) * v.passo / 1000; v.media = somma / vox;
-  v.estensione = (idxs[idxs.length - 1] - idxs[0] + 1) * v.passo; v.diametro = diametroMaschere(v.maschere, im0); v.sconfina = false; v.manuale = true;
+  v.estensione = (idxs[idxs.length - 1] - idxs[0] + 1) * v.passo; v.diametro = v.albero ? 0 : diametroMaschere(v.maschere, im0); v.sconfina = false; v.manuale = true;
   if (!v.maschere.has(v.idx)) { const l = v.maschere.get(best); let sx = 0, sy = 0; for (const q of l) { sx += q % im0.cols; sy += (q / im0.cols) | 0; } v.idx = best; v.x = Math.round(sx / l.length); v.y = Math.round(sy / l.length); }
   togliRecistSeg(v);
-  const rc = recistDaMaschere(v.maschere, im0);
+  const rc = !v.albero && recistDaMaschere(v.maschere, im0);   // 23/12: un albero di vasi non ha un diametro RECIST
   if (rc) { const key = `${v.sIdx}:${rc.j}`, m = { tipo: 'recist', a: rc.a, b: rc.b, auto: true, sp: [im0.spCol, im0.spRow] }; (V.misure[key] = V.misure[key] || []).push(m); v.recist = rc; v.recistMisura = m; }
   disegnaVolumiLista(); pannelloSeg(); disegna();
 }
