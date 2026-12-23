@@ -60,10 +60,15 @@ test('tratto: rimodellamento positivo, bassa attenuazione, carico di placca e HR
 });
 
 test('calcificazione puntiforme: tratto breve con arco piccolo', () => {
-  const sez = Array.from({ length: 31 }, (_, i) => (i === 15 || i === 16 ? sezione(1.25, 1.8, 60, { calcio: { raggi: 3, hu: 800 } }) : sezione(1.25, 1.5, 60)));
+  // nella placca non calcifica (13-18 mm, parete 1,35 mm, carico ~77%) un punto di calcio lungo 2 mm e di 45°
+  const placca = (i, calcio) => (i >= 13 && i <= 18 ? sezione(1.25, 2.6, 60, calcio ? { calcio } : {}) : sezione(1.25, 1.5, 60));
+  const sez = Array.from({ length: 31 }, (_, i) => placca(i, i === 15 || i === 16 ? { raggi: 3, hu: 800 } : null));
   assert.equal(C.analisiPlacca(sez, { passo: 1 }).puntiforme, true);
-  const lunga = Array.from({ length: 31 }, (_, i) => (i > 5 && i < 20 ? sezione(1.25, 1.8, 60, { calcio: { raggi: 12, hu: 800 } }) : sezione(1.25, 1.5, 60)));
+  const lunga = Array.from({ length: 31 }, (_, i) => (i > 5 && i < 20 ? sezione(1.25, 2.2, 60, { calcio: { raggi: 12, hu: 800 } }) : sezione(1.25, 1.5, 60)));
   assert.equal(C.analisiPlacca(lunga, { passo: 1 }).puntiforme, false);
+  // un punto di calcio in un vaso senza placca non calcifica: non è una caratteristica della placca ad alto rischio
+  const solo = Array.from({ length: 31 }, (_, i) => (i === 15 || i === 16 ? sezione(1.25, 1.8, 60, { calcio: { raggi: 3, hu: 800 } }) : sezione(1.25, 1.5, 60)));
+  assert.equal(C.analisiPlacca(solo, { passo: 1 }).hrp, false);
 });
 
 test('CAD-RADS 2.0: categorie, 4B, carico P dal calcio, modificatori', () => {
@@ -78,4 +83,37 @@ test('CAD-RADS 2.0: categorie, 4B, carico P dal calcio, modificatori', () => {
   assert.equal(C.cadrads([{ vaso: 'IVA', stenosi: 40 }], { cac: 1500, stent: true }).sigla, 'CAD-RADS 2/P4/S');
   assert.match(C.cadrads([{ vaso: 'IVA', stenosi: 40 }]).nota, /calcio coronarico/);
   assert.equal(C.caricoDaCAC(100), 1); assert.equal(C.caricoDaCAC(101), 2); assert.equal(C.caricoDaCAC(1000), 4);
+});
+
+// sezione con il miocardio dallo stesso lato (raggi 0-5: tessuto a 80 HU per 2,5 mm prima del grasso)
+function conTessuto(rl, { da = 0, a = 6, sp = 2.5, extra = null } = {}) {
+  const profili = [], rLume = [];
+  for (let t = 0; t < N; t++) {
+    const v = []; const est = t >= da && t < a ? rl + sp : rl + 0.4, plac = extra && t >= extra.da && t < extra.a ? rl + extra.sp : rl;
+    for (let k = 0; k * DS <= 12; k++) { const d = k * DS; v.push(d < rl ? 400 : d < Math.max(est, plac) ? (d < plac ? extra.hu : 80) : -100); }
+    profili.push(v); rLume.push(rl);
+  }
+  return C.sezionePlacca(profili, DS, rLume, { ic: 400, sd: 20 });
+}
+
+test('tessuto accanto al vaso per tutto il tratto (solco atrio-ventricolare): non è placca', () => {
+  const sez = Array.from({ length: 41 }, () => conTessuto(1.4));
+  assert.ok(sez[20].aree.placca > 2, 'senza correzione sembrerebbe placca');
+  const a = C.analisiPlacca(sez, { passo: 1 });
+  assert.ok(a.volumi.placca < 1, `placca ${a.volumi.placca}`); assert.equal(a.hrp, false);
+  // una placca vera di 6 mm dall'altro lato resta
+  const b = C.analisiPlacca(Array.from({ length: 41 }, (_, i) => conTessuto(1.4, { extra: Math.abs(i - 20) <= 3 ? { da: 10, a: 18, sp: 2.2, hu: 60 } : null })), { passo: 1, lesione: 20 });
+  assert.ok(b.volumi.placca > 15, `placca vera ${b.volumi.placca}`);
+});
+
+test('punte isolate di un solo raggio in una sola sezione (rumore): non sono placca', () => {
+  const sez = Array.from({ length: 31 }, (_, i) => conTessuto(1.4, { da: (i * 7) % N, a: (i * 7) % N + 1, sp: 1.6 }));
+  const a = C.analisiPlacca(sez, { passo: 1 });
+  assert.ok(a.volumi.placca < 0.5, `placca ${a.volumi.placca}`);
+});
+
+test('biforcazione: le sezioni sull\'ostio del ramo non si misurano', () => {
+  const sez = Array.from({ length: 31 }, (_, i) => (i === 10 ? sezione(2.4, 4.5, 60) : sezione(1.4, 1.7, 60)));
+  const a = C.analisiPlacca(sez, { passo: 1 });
+  assert.deepEqual(a.biforcazioni, [10]); assert.ok(a.volumi.placca < 1, `placca ${a.volumi.placca}`); assert.equal(a.rimodellamento, false);
 });

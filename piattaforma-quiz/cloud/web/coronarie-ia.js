@@ -152,8 +152,8 @@ export async function segmenta(x, d, esegui, avanza = () => {}) {
   for (let i = 0, w = 0; i < d[0]; i++) for (let j = 0; j < d[1]; j++) { const s = (i * dp[1] + j) * dp[2]; for (let k = 0; k < d[2]; k++, w++) m[w] = acc[s + k] > 0 ? 1 : 0; }
   return { m, finestre: pos.length };
 }
-/** componenti connesse (26-vicini) sotto i min voxel tolte (rumore lontano dalle coronarie) */
-export function togliPiccole(m, d, min = 50) {
+/** componenti connesse (26-vicini) sotto i min voxel tolte (rumore lontano dalle coronarie), e con x quelle non opacizzate */
+export function togliPiccole(m, d, min = 50, x = null) {
   const [X, Y, Z] = d, YZ = Y * Z, lab = new Int32Array(m.length), coda = new Int32Array(m.length); let L = 0;
   for (let q0 = 0; q0 < m.length; q0++) {
     if (!m[q0] || lab[q0]) continue; L++; let t = 0, n = 0; coda[n++] = q0; lab[q0] = L;
@@ -161,10 +161,16 @@ export function togliPiccole(m, d, min = 50) {
       for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
         const ii = i + a, jj = j + b, kk = k + c; if ((!a && !b && !c) || ii < 0 || jj < 0 || kk < 0 || ii >= X || jj >= Y || kk >= Z) continue;
         const r = q + a * YZ + b * Z + c; if (m[r] && !lab[r]) { lab[r] = L; coda[n++] = r; } } }
-    if (n < min) for (let h = 0; h < n; h++) m[coda[h]] = 0;
+    // 23/12: un pezzo dove la mediana della densità è grasso, aria o osso non è coronaria. x = finestra −260…760 HU →
+    // 0…1 dopo la riduzione del rumore; a 1 mm il bordo pesa molto (sul caso ImageCAS 98 la mediana dell'albero vero
+    // è sotto 150 HU), quindi soglie larghe 0-900 HU: scelta di Claude, da rivedere con un radiologo
+    let via = n < min;
+    if (!via && x) { const v = []; for (let h = 0; h < n; h += Math.max(1, (n / 400) | 0)) v.push(x[coda[h]]); v.sort((p, q) => p - q); const hu = FIN[0] + v[v.length >> 1] * (FIN[1] - FIN[0]); via = hu < HU_LUME[0] || hu > HU_LUME[1]; }
+    if (via) for (let h = 0; h < n; h++) m[coda[h]] = 0;
   }
   return m;
 }
+export const HU_LUME = [0, 900];
 /** maschera nella griglia RAS → maschere per immagine della serie (Map idx → indici dei pixel), vicino più prossimo */
 export function aMaschereSerie(vol, prep, m) {
   const { G, lo, d } = prep, { W, H, N, assi: A, sp, origine: o } = vol, out = new Map();
@@ -196,7 +202,7 @@ export async function alberoCoronarico(vol, avanza = () => {}, centro = null) {
   avanza(0.1, 'Avvio della rete…');
   const M = await motore();
   const { m, finestre } = await segmenta(prep.x, prep.d, M.esegui, (f, t) => avanza(0.1 + 0.85 * f, t));
-  togliPiccole(m, prep.d);
+  togliPiccole(m, prep.d, 50, prep.x);
   let voxel = 0; for (const v of m) voxel += v;
   avanza(0.97, 'Riporto il risultato sulle immagini…');
   let maschere = aMaschereSerie(vol, prep, m);

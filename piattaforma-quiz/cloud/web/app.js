@@ -11754,7 +11754,8 @@ function testaDaImmagine(img) {
   let x0 = W, x1 = -1;
   for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (P_[y * W + x] > soglia) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
   const larg = (x1 - x0) * img.spCol;
-  return (img._testa = x1 > x0 && larg > 100 && larg < 210);
+  // 23/12: una ricostruzione cardiaca (campo stretto) taglia il torace ai bordi: la testa sta tutta dentro l'immagine
+  return (img._testa = x1 > x0 && larg > 100 && larg < 210 && x0 > 3 && x1 < W - 4);
 }
 // (il vecchio pulsante «3D» resta nascosto: il 3D si sceglie dal menu, «MPR» lo toglie)
 $('#mpr-3d').addEventListener('click', () => {

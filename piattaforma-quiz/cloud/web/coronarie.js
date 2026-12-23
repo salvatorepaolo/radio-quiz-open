@@ -12,6 +12,12 @@
 //     due ci sono sempre campioni tra −30 e 130 HU anche in un vaso sano. Un raggio con parete fino a 1 mm senza calcio
 //     è parete normale (non risolvibile in TC: vaso = lume); nella composizione si escludono 0,5 mm dopo il lume e
 //     prima del grasso, tranne il calcio (scelta prudente di Claude per un vaso sano, da rivedere con un radiologo).
+//     Tessuto accanto al vaso (23/12): la coronaria destra nel solco atrio-ventricolare e i tratti intramiocardici
+//     toccano il miocardio o la parete delle camere, che dal lato del contatto sembrano «parete» di 2-4 mm fino al
+//     grasso. Quel tessuto c'è per un lungo tratto e sempre dallo stesso lato, la placca è un tratto breve: per ogni
+//     raggio si prende come fondo la mediana dello spessore nello stesso raggio (e nei due vicini) entro ±7 mm, e
+//     resta placca solo lo spessore oltre il fondo (correggiTessutoAdiacente). Una placca diffusa lunga più di ~15 mm
+//     viene sottostimata: scelta prudente di Claude contro i falsi positivi, da rivedere con un radiologo.
 //  3. Composizione con le soglie fisse più usate (ACC 2024, «Quantitative coronary plaque analysis by CCTA»;
 //     SCCT 2021 consensus sulla quantificazione della placca): bassa attenuazione −30…30 HU (sotto 30 HU,
 //     LAP), fibro-adiposa 31…130, fibrosa 131…350, calcifica oltre 350 HU.
@@ -19,6 +25,10 @@
 //     rimodellamento positivo con indice ≥ 1,1 (diametro esterno nella lesione / media dei diametri esterni di
 //     riferimento prossimale e distale), placca a bassa attenuazione (< 30 HU), calcificazione puntiforme (≤ 3 mm).
 //     HRP se ci sono almeno due caratteristiche. Il segno dell'anello (napkin ring) resta alla lettura del radiologo.
+//     Le sezioni a una biforcazione (lume oltre 1,5 volte la mediana entro ±5 mm) e quelle entro 1,5 mm non si misurano.
+//     Le caratteristiche sono della stessa placca: si cercano solo entro ±5 mm dalla lesione, e solo se lì c'è una
+//     placca vera (carico ≥ 40%, calcio puntiforme di almeno 0,5 mm² in sezione, bassa attenuazione ≥ 1 mm³):
+//     soglie di Claude per non segnalare il rumore, da rivedere con un radiologo.
 //  5. CAD-RADS 2.0: categoria dalla stenosi più grave per paziente (0, 1-24, 25-49, 50-69, 70-99, 100%); 4B se tronco
 //     comune ≥ 50% o tre vasi ≥ 70%; carico di placca P1-P4 dal calcio coronarico (1-100, 101-300, 301-999, > 1000).
 
@@ -32,7 +42,7 @@ const mediana = (a) => { const b = a.filter(Number.isFinite).sort((x, y) => x - 
  * del lume (FWHM). ic = densità del lume al centro, sd = deviazione standard del lume (rumore).
  * Restituisce raggi corretti e aree (mm²) di lume, vaso, placca e componenti.
  */
-export const PARETE_NORMALE = 1.0, MARGINE_VP = 0.5;
+export const PARETE_NORMALE = 1.0, MARGINE_VP = 0.5, CARICO_MIN = 0.4, CALCIO_MIN = 0.5;
 export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5, pareteNormale = PARETE_NORMALE, margine = MARGINE_VP } = {}) {
   const n = profili.length, dth = 2 * Math.PI / n, sogliaCalcioLume = Math.max(SOGLIE.calcio, ic + 3 * sd);
   const rL = [], rV = [], aree = { lume: 0, vaso: 0, placca: 0, lap: 0, fibroadiposa: 0, fibrosa: 0, calcio: 0 };
@@ -79,11 +89,44 @@ export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5
   return { rL, rV, aree, arcoCalcio, deqVaso: 2 * Math.sqrt(aree.vaso / Math.PI), deqLume: 2 * Math.sqrt(aree.lume / Math.PI) };
 }
 
+/** spessore della parete raggio per raggio lungo il vaso: toglie le punte isolate (mediana 3×3: raggi vicini × sezioni
+ * vicine; una placca vera occupa almeno 3 raggi, 45°, e 2-3 mm) e il tessuto accanto al vaso (fondo lungo il vaso,
+ * stesso raggio). Nuove sezioni con rV e aree corrette */
+export function correggiTessutoAdiacente(sezioni, { passo = 1, finestra = 7, pareteNormale = PARETE_NORMALE } = {}) {
+  const w = Math.max(2, Math.round(finestra / passo)), N = sezioni.length;
+  const T = sezioni.map((s) => (s ? s.rV.map((r, t) => r - s.rL[t]) : null));
+  const val = (i, t) => { const q = T[i]; if (!q) return NaN; const n = q.length; return q[((t % n) + n) % n]; };
+  const M = T.map((q, i) => q && q.map((_, t) => { const a = []; for (let j = i - 1; j <= i + 1; j++) for (let u = t - 1; u <= t + 1; u++) if (j >= 0 && j < N && T[j] && T[j].length === q.length) a.push(val(j, u)); return mediana(a); }));
+  return sezioni.map((s, i) => {
+    if (!s) return s;
+    const n = s.rL.length, dth = 2 * Math.PI / n, rV = s.rV.slice();
+    for (let t = 0; t < n; t++) {
+      if (T[i][t] <= 0) continue;
+      const fondo = []; for (let j = Math.max(0, i - w); j <= Math.min(N - 1, i + w); j++) if (M[j] && M[j].length === n) fondo.push(M[j][t]);
+      const resto = Math.min(T[i][t], M[i][t]) - Math.max(0, mediana(fondo) || 0);
+      rV[t] = s.rL[t] + (resto > pareteNormale ? resto : 0);
+    }
+    let vaso = 0; for (let t = 0; t < n; t++) vaso += 0.5 * rV[t] * rV[(t + 1) % n] * Math.sin(dth);
+    const placca = Math.max(0, vaso - s.aree.lume), k = s.aree.placca > 0 ? placca / s.aree.placca : 0;
+    const aree = { ...s.aree, vaso, placca }; for (const c of ['lap', 'fibroadiposa', 'fibrosa', 'calcio']) aree[c] = s.aree[c] * k;
+    // il calcio non è rumore né tessuto adiacente: resta tutto, la placca non scende sotto il calcio
+    if (s.aree.calcio > aree.calcio) { aree.calcio = s.aree.calcio; aree.placca = Math.max(placca, aree.lap + aree.fibroadiposa + aree.fibrosa + aree.calcio); aree.vaso = aree.lume + aree.placca; }
+    return { ...s, rV, aree, deqVaso: 2 * Math.sqrt(aree.vaso / Math.PI) };
+  });
+}
+
 /**
  * Tratto analizzato: sezioni[i] (una ogni passo mm, null se non misurabile) come restituite da sezionePlacca.
  * lesione = indice della sezione con il lume minimo; rif = { p: [i0, i1], d: [i0, i1] } tratti di riferimento.
  */
-export function analisiPlacca(sezioni, { passo = 1, lesione = null, rif = null } = {}) {
+export function analisiPlacca(sezioni, { passo = 1, lesione = null, rif = null, adiacente = true } = {}) {
+  if (adiacente) sezioni = correggiTessutoAdiacente(sezioni, { passo });
+  // biforcazioni: dove parte un ramo la sezione taglia anche il suo ostio (lume oltre 1,5 volte la mediana entro ±5 mm)
+  // e la «parete» comprende la carena; come nell'analisi quantitativa della placca queste sezioni non si misurano
+  const k5b = Math.round(5 / passo), biforcazioni = [];
+  sezioni.forEach((s, i) => { if (!s) return; const m = mediana(sezioni.slice(Math.max(0, i - k5b), i + k5b + 1).filter(Boolean).map((q) => q.aree.lume)); if (s.aree.lume > 1.5 * m) biforcazioni.push(i); });
+  // l'ostio di un ramo è largo quanto il ramo (2-3 mm): via anche le sezioni accanto
+  const kb = Math.max(1, Math.round(1.5 / passo)); sezioni = sezioni.map((s, i) => (biforcazioni.some((b) => Math.abs(b - i) <= kb) ? null : s));
   const ok = sezioni.map((s, i) => [s, i]).filter(([s]) => s);
   if (!ok.length) return null;
   const vol = { lume: 0, vaso: 0, placca: 0, lap: 0, fibroadiposa: 0, fibrosa: 0, calcio: 0 };
@@ -94,25 +137,31 @@ export function analisiPlacca(sezioni, { passo = 1, lesione = null, rif = null }
   const dP = mediana(tratto(rP).map((s) => s.deqVaso)), dD = mediana(tratto(rD).map((s) => s.deqVaso));
   // sezione della lesione: quella indicata (lume minimo) o quella con il carico di placca massimo
   let iL = lesione;
-  if (iL == null || !sezioni[iL]) { let best = -1; for (const [s, i] of ok) { const b = s.aree.placca / Math.max(1e-6, s.aree.vaso); if (b > best) { best = b; iL = i; } } }
+  const m0 = Math.round(n * 0.1), m1 = n - 1 - m0;   // lontano dagli estremi (ostio, biforcazioni), come la stenosi
+  if (iL == null || !sezioni[iL]) { let best = -1; for (const [s, i] of ok) { if (i < m0 || i > m1) continue; const b = s.aree.placca / Math.max(1e-6, s.aree.vaso); if (b > best) { best = b; iL = i; } } }
+  if (iL == null || !sezioni[iL]) iL = ok[ok.length >> 1][1];
   // diametro esterno nella lesione: il più grande entro ±2 mm (la placca più spessa può stare accanto al lume minimo)
   const vicine = sezioni.slice(Math.max(0, iL - Math.round(2 / passo)), iL + Math.round(2 / passo) + 1).filter(Boolean);
   const dLes = Math.max(...vicine.map((s) => s.deqVaso));
   const rifEst = [dP, dD].filter(Number.isFinite), dRif = rifEst.length ? rifEst.reduce((a, b) => a + b, 0) / rifEst.length : NaN;
   const ir = Number.isFinite(dRif) && dRif > 0 ? dLes / dRif : null;
   const sL = sezioni[iL], caricoLesione = sL ? sL.aree.placca / Math.max(1e-6, sL.aree.vaso) : null;
-  // bassa attenuazione: almeno 1 mm³ nel tratto (sotto si confonde con il rumore e l'effetto di volume parziale)
-  const lap = vol.lap >= 1;
+  // caratteristiche della placca della lesione: entro ±5 mm, solo se lì c'è una placca vera (carico ≥ 40%)
+  const k5 = Math.round(5 / passo), vicino = (i) => Math.abs(i - iL) <= k5;
+  const placcaVera = caricoLesione != null && sezioni.some((s, i) => s && vicino(i) && s.aree.placca / Math.max(1e-6, s.aree.vaso) >= CARICO_MIN);
+  // bassa attenuazione: almeno 1 mm³ nella lesione (sotto si confonde con il rumore e l'effetto di volume parziale)
+  const lapLes = sezioni.reduce((a, s, i) => a + (s && vicino(i) ? s.aree.lap * passo : 0), 0);
+  const lap = placcaVera && lapLes >= 1;
   // calcificazione puntiforme: calcio presente in un tratto lungo ≤ 3 mm e con arco < 90° in ogni sezione
   const tratti = []; let cur = null;
-  sezioni.forEach((s, i) => { const c = s && s.aree.calcio > 0.05; if (c) { if (!cur) { cur = { da: i, a: i, arco: 0 }; tratti.push(cur); } cur.a = i; cur.arco = Math.max(cur.arco, s.arcoCalcio); } else cur = null; });
-  const puntiforme = tratti.some((x) => (x.a - x.da + 1) * passo <= 3 && x.arco < 90);
-  const rimodellamento = ir != null && ir >= 1.1;
+  sezioni.forEach((s, i) => { const c = s && s.aree.calcio >= CALCIO_MIN; if (c) { if (!cur) { cur = { da: i, a: i, arco: 0 }; tratti.push(cur); } cur.a = i; cur.arco = Math.max(cur.arco, s.arcoCalcio); } else cur = null; });
+  const puntiforme = placcaVera && tratti.some((x) => (x.a - x.da + 1) * passo <= 3 && x.arco < 90 && vicino(x.da) && vicino(x.a));
+  const rimodellamento = placcaVera && ir != null && ir >= 1.1;
   const caratteristiche = [rimodellamento && 'rimodellamento positivo', lap && 'bassa attenuazione', puntiforme && 'calcificazione puntiforme'].filter(Boolean);
   return {
     volumi: vol, caricoTotale: vol.placca / Math.max(1e-6, vol.vaso), caricoLesione, lesione: iL, indiceRimodellamento: ir,
-    riferimentoEsterno: { prossimale: dP, distale: dD }, rimodellamento, lap, puntiforme, tratticalcio: tratti.length,
-    caratteristiche, hrp: caratteristiche.length >= 2,
+    riferimentoEsterno: { prossimale: dP, distale: dD }, rimodellamento, lap, lapLesione: lapLes, puntiforme, placcaVera, tratticalcio: tratti.length,
+    caratteristiche, hrp: caratteristiche.length >= 2, biforcazioni,
     composizione: vol.placca > 0 ? { lap: vol.lap / vol.placca, fibroadiposa: vol.fibroadiposa / vol.placca, fibrosa: vol.fibrosa / vol.placca, calcio: vol.calcio / vol.placca } : null,
   };
 }

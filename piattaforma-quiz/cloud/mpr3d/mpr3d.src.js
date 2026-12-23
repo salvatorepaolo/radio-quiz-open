@@ -2319,6 +2319,7 @@ function profiloVaso() {
       const ds = 0.2, sd = Math.sqrt(campioni.reduce((a, x) => a + (x - ic) ** 2, 0) / Math.max(1, campioni.length - 1));
       const profili = dirs.map((D, t) => { const v = []; for (let d = 0; d <= Math.min(40, r[t] + 6) + 1e-9; d += ds) v.push(campiona([0, 1, 2].map((q) => c[q] + D[q] * d))); return v; });
       placca = sezionePlacca(profili, ds, r, { ic, sd: Math.max(10, sd) });
+      if (globalThis.__profiliPlacca) globalThis.__profiliPlacca.push({ i, profili, r: r.slice(), ic, sd: Math.max(10, sd) });   // solo per le prove
       // il calcio a contatto con il lume non è lume: raggi del lume fermati prima della calcificazione
       for (let t = 0; t < RAGGI; t++) r[t] = placca.rL[t];
     } catch (e) { console.warn('placca non calcolata in questa sezione', e); placca = null; }
@@ -2332,11 +2333,16 @@ function profiloVaso() {
   // riferimento interpolato (come nell'angiografia quantitativa): mediana del tratto iniziale e di quello
   // finale (20% ciascuno), raccordate in linea retta; la stenosi è il massimo restringimento rispetto
   // al riferimento atteso in quel punto, cercato lontano dagli estremi (10% per parte)
-  const val = out.filter(Boolean), med = (a) => { const b = a.map((x) => x.deq).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
+  // 23/12: all'ostio di un ramo la sezione taglia anche il ramo (lume oltre 1,5 volte la mediana entro ±5 mm, e 1 mm
+  // accanto): quelle sezioni non fanno da riferimento né da punto più stretto (come in coronarie.js)
+  const medA = (a) => { const b = a.filter(Boolean).map((x) => x.area).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
+  const bif = out.map((x, i) => !!x && x.area > 1.5 * medA(out.slice(Math.max(0, i - 5), i + 6)));
+  const suBif = (i) => bif[i] || bif[i - 1] || bif[i + 1];
+  const val = out.filter((x, i) => x && !suBif(i)), med = (a) => { const b = a.map((x) => x.deq).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
   const k = Math.max(2, Math.round(val.length * 0.2)), rifP = med(val.slice(1, k + 1)), rifD = med(val.slice(-k - 1, -1));
   const rifIn = (i) => rifP + (rifD - rifP) * i / Math.max(1, n - 1), rif = (rifP + rifD) / 2;
   const m0 = Math.max(2, Math.round(out.length * 0.1)), m1 = Math.min(out.length - 2, Math.round(out.length * 0.9));
-  let piu = null; for (let i = m0; i < m1; i++) { const w = out.slice(i - 1, i + 2); if (w.some((x) => !x)) continue; const d = w.reduce((a, x) => a + x.deq, 0) / 3, st = 1 - d / rifIn(i); if (!piu || st > piu.st) piu = { d, i, st }; }
+  let piu = null; for (let i = m0; i < m1; i++) { const w = out.slice(i - 1, i + 2); if (w.some((x) => !x) || suBif(i)) continue; const d = w.reduce((a, x) => a + x.deq, 0) / 3, st = 1 - d / rifIn(i); if (!piu || st > piu.st) piu = { d, i, st }; }
   const minimo = piu ? { s: piu.i, deq: piu.d, dmin: out[piu.i].dmin, dmax: out[piu.i].dmax, area: out[piu.i].area, rif: rifIn(piu.i) } : null;
   const stenosi = minimo ? Math.max(0, Math.round(piu.st * 100)) : null;
   const gradoStenosi = stenosi == null ? '' : stenosi < 1 ? 'nessuna stenosi' : stenosi < 25 ? 'minima (1-24%)' : stenosi < 50 ? 'lieve (25-49%)' : stenosi < 70 ? 'moderata (50-69%)' : stenosi < 100 ? 'severa (70-99%)' : 'occlusione';
