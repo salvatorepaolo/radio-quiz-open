@@ -1,3 +1,4 @@
+import { VS, FS, FOV } from '../endoscopia-ombre.js';
 // 23/12/2026: endoscopia virtuale del naso da una TC vera (NasalSeg P113, CC BY 4.0). Il volume è in tc.png (rosso = densità,
 // verde = distanza dalla parete); percorsi e punti delle etichette in dati.json. Sorgenti: strumenti_claude/naso_2312.
 const EN=document.documentElement.lang==='en', L=(i,e)=>EN?e:i;let VIE,ANC;
@@ -21,33 +22,13 @@ const ISO=(-450+1024)/1900*255;
 function camera(){const c=VIE[via],p=c[i],a=c[Math.max(0,i-6)],b=c[Math.min(c.length-1,i+22)];let f=nor(sub(b,i>c.length-12?a:p));
  let su=nor(piu([0,0,1],f,-f[2])),r=cro(f,su);const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);
  let g=piu(f.map(x=>x*cy),r,sy);r=nor(cro(g,su));const h=nor(piu(g.map(x=>x*cp),su,sp));return{p,f:h,r,u:cro(r,h)}}
-const FOV=Math.tan(46*Math.PI/180);
-const VS=`#version 300 es
-in vec2 a;out vec2 q;void main(){q=a;gl_Position=vec4(a,0.,1.);}`;
-const FS=`#version 300 es
-precision highp float;precision highp sampler3D;in vec2 q;out vec4 o;uniform sampler3D V;uniform vec3 P,F,R,U;uniform float iso;
-const vec3 B=vec3(66.5,101.5,76.5);
-vec2 s(vec3 p){return texture(V,p/B).rg;}
-vec3 n(vec3 p,float e){vec2 h=vec2(e,0.);return -vec3(s(p+h.xyy).r-s(p-h.xyy).r,s(p+h.yxy).r-s(p-h.yxy).r,s(p+h.yyx).r-s(p-h.yyx).r);}
-float ru(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-#define H(c) fract(sin(dot(i+c,vec3(12.99,78.23,37.72)))*43758.5)
-return mix(mix(mix(H(vec3(0)),H(vec3(1,0,0)),f.x),mix(H(vec3(0,1,0)),H(vec3(1,1,0)),f.x),f.y),mix(mix(H(vec3(0,0,1)),H(vec3(1,0,1)),f.x),mix(H(vec3(0,1,1)),H(vec3(1,1,1)),f.x),f.y),f.z);}
-void main(){float r=length(q);if(r>1.){o=vec4(0.);return;}
- vec3 d=normalize(F+(R*q.x+U*q.y)*${FOV.toFixed(4)}*(1.+.12*r*r)),p;float t=.05,a=.05;bool c=false;
- for(int k=0;k<150;k++){p=P+d*t;if(any(lessThan(p,vec3(0)))||any(greaterThan(p,B)))break;vec2 v=s(p);if(v.r>iso){c=true;break;}a=t;t+=max(.12,v.g*12.75*.85-.35);if(t>95.)break;}
- if(!c){o=vec4(.015,.008,.008,1.);return;}
- for(int k=0;k<6;k++){float m=(a+t)*.5;if(s(P+d*m).r>iso)t=m;else a=m;}
- p=P+d*t;vec3 g=normalize(n(p,.55)+n(p,1.1)*.8);float l=max(dot(g,-d),0.),ao=clamp(s(p+g*1.6).g*12.75/1.5,0.,1.)*.55+clamp(s(p+g*4.).g*12.75/3.5,0.,1.)*.45;
- float at=1./(1.+t*t/420.),m=ru(p*1.3)*.6+ru(p*4.)*.4;
- vec3 b=mix(vec3(.80,.36,.33),vec3(.93,.58,.52),m*.55+.45*ao);b=mix(b*vec3(.8,.5,.5),b,.35+.65*ao);
- vec3 k=b*(.10+.95*pow(l,.8))*at*(.45+.55*ao)*1.45;vec3 g2=normalize(g+(vec3(ru(p*3.),ru(p*3.+7.),ru(p*3.+13.))-.5)*.1);
- k+=vec3(1.,.95,.9)*pow(max(dot(g2,-d),0.),60.)*.45*at;k*=smoothstep(1.,.86,r);o=vec4(pow(k,vec3(.8)),1.);}`;
+
 function avviaGL(){const c=$('gl');gl=c.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true});if(!gl){$('attesa').textContent=L('Questo browser non mostra il 3D (serve WebGL 2).','This browser cannot show the 3D view (WebGL 2 needed).');return false}
  const pr=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(pr,h)}
  gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
  const rg=new Uint8Array(R.length*2);for(let k=0;k<R.length;k++){rg[2*k]=R[k];rg[2*k+1]=D[k]}
  gl.bindTexture(gl.TEXTURE_3D,gl.createTexture());gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage3D(gl.TEXTURE_3D,0,gl.RG8,...N,0,gl.RG,gl.UNSIGNED_BYTE,rg);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_R,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_3D,k,v);
- for(const k of['P','F','R','U','iso'])U[k]=gl.getUniformLocation(pr,k);return true}
+ for(const k of['P','F','R','U','B','K','Q','iso'])U[k]=gl.getUniformLocation(pr,k);gl.uniform3f(U.B,66.5,101.5,76.5);gl.uniform1f(U.K,1);gl.uniform1f(U.Q,420);return true}
 function visibile(p,a){const v=sub(a,p),L=Math.hypot(...v),u=nor(v);for(let s=.3;s<L-1.2;s+=.35)if(val(R,piu(p,u,s))>ISO)return false;return true}
 function etichette(C){const W=$('scopio').clientWidth,out=[],usati=[];for(const[k,l]of Object.entries(ANC[via])){let m=null;for(const a of l){const v=sub(a,C.p),z=dot(v,C.f),L=Math.hypot(...v);if(z<2.5||L>(k==='rino'?60:/^(toro|ostio|fossa)/.test(k)?26:32))continue;const x=dot(v,C.r)/z/FOV,y=dot(v,C.u)/z/FOV,r=Math.hypot(x,y);if(r>.86)continue;const pt=Math.abs(L-13)*.03+r*.5;if((!m||pt<m.pt)&&visibile(C.p,a))m={k,x:x*(1-.09*r*r),y:y*(1-.09*r*r),pt,a}}if(m)out.push(m)}
  out.sort((a,b)=>b.y-a.y);let s='';const box=$('nomi'),messi=[];box.replaceChildren();

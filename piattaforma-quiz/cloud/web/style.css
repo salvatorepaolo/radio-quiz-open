@@ -3767,6 +3767,7 @@ header.top .chi.con-emoji::before{background:var(--ava-col);font-size:.95rem}
 .rami-tab select{background:#1f2630;color:#f5f7fa;border:1px solid #4a5563;border-radius:6px;padding:2px 4px;max-width:150px}
 .mpr.con-rami .cpr-guida{display:none}
 #mpr.con-rami .mpr-centro{display:none!important}
+.naso-tipi{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.naso-tipi .on{background:#6ee7b7!important;color:#04241a!important;border-color:#6ee7b7}
 .naso-vista{display:grid;place-items:center;margin:4px 0}.naso-vista canvas{width:min(100%,340px);aspect-ratio:1;border-radius:50%;background:#000;touch-action:none;cursor:grab}
 @media (max-width:700px){.naso-vista canvas{width:min(100%,210px)}}
 .naso-pannello.grande{width:min(640px,calc(100% - 16px))}.naso-pannello.grande .naso-vista canvas{width:min(100%,44vh)}.naso-com{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.naso-pannello input[type=range]{width:100%}.naso-mm{text-align:center}
