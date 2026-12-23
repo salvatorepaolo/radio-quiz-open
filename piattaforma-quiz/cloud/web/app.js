@@ -690,8 +690,10 @@ async function volumeDi(si, avanza) {
     const nel2D = new Map(V.pannelli.flatMap((q) => q.frames).filter((f) => !f.virt).map((f) => [f.url, f]));
     let frames = s.files.map((f) => nel2D.get(`/casi/${V.caso.id}/${f}`) || { url: `/casi/${V.caso.id}/${f}` });
     // serie enormi (oltre ~350 milioni di voxel, circa 700 MB): una immagine ogni due o tre per le ricostruzioni nel 2D
-    if (frames.length > 900) { const passo = Math.ceil(frames.length / 900); frames = frames.filter((_, k) => k % passo === 0); }
+    let orig = frames.map((_, k) => k);
+    if (frames.length > 900) { const passo = Math.ceil(frames.length / 900); frames = frames.filter((_, k) => k % passo === 0); orig = orig.filter((_, k) => k % passo === 0); }
     const fette = await decodificaAPezzi(frames, { suv: s.suv, paralleli: 8, avanza: (a, b) => avanza?.(a, b) });
+    fette.forEach((f, q) => { f.iSerie = orig[q]; });
     const f0 = fette[0];
     if (fette.some((f) => f.rows !== f0.rows || f.cols !== f0.cols || !f.ipp || !f.iop || f.rgb || !stessaOrientazione(f.iop, f0.iop, 0.02)))
       throw new Error('le immagini della serie non hanno tutte la stessa dimensione e lo stesso orientamento');
@@ -702,19 +704,19 @@ async function volumeDi(si, avanza) {
     const dz = passi[passi.length >> 1], W = f0.cols, H = f0.rows, N = Math.round((d[d.length - 1] - d[0]) / dz) + 1;
     if (N > fette.length * 3 || N > 2500) throw new Error('le immagini non sono contigue');
     const intero = fette.every((f) => Number.isInteger(f.slope) && Number.isInteger(f.inter));
-    const dati = intero ? new Int16Array(W * H * N) : new Float32Array(W * H * N);
+    const dati = intero ? new Int16Array(W * H * N) : new Float32Array(W * H * N), kSerie = new Int32Array(N);
     for (let k = 0, j = 0; k < N; k++) {     // salti tra le fette: ogni posizione prende la fetta più vicina
       const z = d[0] + k * dz; while (j < fette.length - 1 && Math.abs(d[j + 1] - z) <= Math.abs(d[j] - z)) j++;
-      const f = fette[j], o = k * W * H, px = f.pix, sl = f.slope, it = f.inter;
+      const f = fette[j], o = k * W * H, px = f.pix, sl = f.slope, it = f.inter; kSerie[k] = f.iSerie;
       for (let q = 0; q < W * H; q++) dati[o + q] = px[q] * sl + it;
     }
-    const { pix, ...meta } = f0;
+    const { pix, iSerie: _i0, ...meta } = f0;
     // gantry inclinato: le fette avanzano lungo il tavolo, non lungo la normale; «taglio» = spostamento nel piano per fetta (mm)
     const ultima = fette[fette.length - 1].ipp, L = d[d.length - 1] - d[0], resto = [0, 1, 2].map((r) => ultima[r] - fette[0].ipp[r] - L * n[r]);
     const taglio = L > 0 && Math.hypot(...resto) > 0.5 ? resto.map((v) => v * dz / L) : [0, 0, 0];
     const assi = [f0.iop.slice(0, 3), f0.iop.slice(3, 6), n];
     if (taglio.some((v) => v)) return raddrizzaTaglio({ si, W, H, N, dati, assi, sp: [f0.spCol, f0.spRow, dz], origine: fette[0].ipp, meta }, taglio);
-    return { si, W, H, N, dati, assi, sp: [f0.spCol, f0.spRow, dz], origine: fette[0].ipp, taglio, meta };
+    return { si, W, H, N, dati, assi, sp: [f0.spCol, f0.spRow, dz], origine: fette[0].ipp, taglio, meta, kSerie };
   })();
   VOLS.set(chiave, pr); pr.catch(() => VOLS.delete(chiave));
   while (VOLS.size > 5) VOLS.delete(VOLS.keys().next().value);   // 11/11: fino a 4 esami a confronto

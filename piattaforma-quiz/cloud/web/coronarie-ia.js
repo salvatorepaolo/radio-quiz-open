@@ -199,6 +199,9 @@ export async function alberoCoronarico(vol, avanza = () => {}, centro = null) {
   togliPiccole(m, prep.d);
   let voxel = 0; for (const v of m) voxel += v;
   avanza(0.97, 'Riporto il risultato sulle immagini…');
-  const maschere = aMaschereSerie(vol, prep, m);
+  let maschere = aMaschereSerie(vol, prep, m);
+  // 23/12: le chiavi sono le fette del volume (ordinate lungo la normale); vol.kSerie le riporta alle immagini della
+  // serie, che può essere salvata anche dalla testa ai piedi (prima il contorno finiva nell'immagine speculare)
+  if (vol.kSerie) { const s = new Map(); for (const [k, l] of maschere) { const i = vol.kSerie[k]; s.set(i, s.has(i) ? [...new Set([...s.get(i), ...l])] : l); } maschere = s; }
   return { maschere, voxel, finestre, secondi: (performance.now() - t0) / 1000, prep, m };
 }

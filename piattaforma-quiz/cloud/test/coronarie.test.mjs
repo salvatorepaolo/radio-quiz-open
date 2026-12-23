@@ -18,13 +18,25 @@ function sezione(rl, rv, pv, { calcio = null } = {}) {
 }
 
 test('sezione: aree di lume, vaso e placca vicine a quelle geometriche; componente giusta', () => {
-  const s = sezione(1.5, 2.5, 60);
-  const aL = Math.PI * 1.5 ** 2, aV = Math.PI * 2.5 ** 2;
+  const s = sezione(1.5, 3.0, 60);
+  const aL = Math.PI * 1.5 ** 2, aV = Math.PI * 3.0 ** 2;
   assert.ok(Math.abs(s.aree.lume - aL) / aL < 0.05, `lume ${s.aree.lume}`);
   assert.ok(Math.abs(s.aree.vaso - aV) / aV < 0.06, `vaso ${s.aree.vaso}`);
   assert.ok(s.aree.fibroadiposa > 0.95 * s.aree.placca && s.aree.lap === 0 && s.aree.calcio === 0);
-  const t = sezione(1.5, 2.5, 10); assert.ok(t.aree.lap > 0.95 * t.aree.placca, 'sotto 30 HU: bassa attenuazione');
-  const f = sezione(1.5, 2.5, 200); assert.ok(f.aree.fibrosa > 0.95 * f.aree.placca, '131-350 HU: fibrosa');
+  const t = sezione(1.5, 3.0, 10); assert.ok(t.aree.lap > 0.95 * t.aree.placca, 'sotto 30 HU: bassa attenuazione');
+  const f = sezione(1.5, 3.0, 200); assert.ok(f.aree.fibrosa > 0.95 * f.aree.placca, '131-350 HU: fibrosa');
+});
+
+test('parete normale (fino a 1 mm) e volume parziale: nessuna placca in un vaso sano', () => {
+  const s = sezione(1.5, 2.3, 60);
+  assert.equal(s.aree.placca, 0); assert.ok(Math.abs(s.deqVaso - s.deqLume) < 0.01);
+  // bordo sfumato come nella TC: lume 400 → grasso −100 in 1 mm, nessuna placca vera
+  const profili = [], rLume = [];
+  for (let t = 0; t < N; t++) { const v = []; for (let k = 0; k * DS <= 12; k++) { const d = k * DS; v.push(d < 1.0 ? 400 : d < 2.0 ? 400 - 500 * (d - 1.0) : -100); } profili.push(v); rLume.push(1.5); }
+  const b = C.sezionePlacca(profili, DS, rLume, { ic: 400, sd: 20 });
+  assert.equal(b.aree.lap, 0, 'la sfumatura del bordo non è placca a bassa attenuazione');
+  const a = C.analisiPlacca(Array.from({ length: 31 }, () => C.sezionePlacca(profili, DS, rLume, { ic: 400, sd: 20 })), { passo: 1 });
+  assert.equal(a.hrp, false); assert.equal(a.lap, false);
 });
 
 test('calcio a contatto con il lume: resta fuori dal lume e conta come placca calcifica', () => {

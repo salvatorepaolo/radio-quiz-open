@@ -8,6 +8,10 @@
 //  2. Parete esterna: interfaccia con il grasso epicardico, primo punto oltre il lume sotto −30 HU (grasso tra −190 e
 //     −30 HU: Antonopoulos AS et al., Sci Transl Med 2017;9:eaal2658), al più 5 mm dal lume. Area del vaso = area entro
 //     la parete esterna; placca = vaso − lume; carico di placca = placca / vaso.
+//     Volume parziale (23/12): i bordi del lume e del grasso sono sfumati (risoluzione della TC ~0,5 mm), quindi tra i
+//     due ci sono sempre campioni tra −30 e 130 HU anche in un vaso sano. Un raggio con parete fino a 1 mm senza calcio
+//     è parete normale (non risolvibile in TC: vaso = lume); nella composizione si escludono 0,5 mm dopo il lume e
+//     prima del grasso, tranne il calcio (scelta prudente di Claude per un vaso sano, da rivedere con un radiologo).
 //  3. Composizione con le soglie fisse più usate (ACC 2024, «Quantitative coronary plaque analysis by CCTA»;
 //     SCCT 2021 consensus sulla quantificazione della placca): bassa attenuazione −30…30 HU (sotto 30 HU,
 //     LAP), fibro-adiposa 31…130, fibrosa 131…350, calcifica oltre 350 HU.
@@ -28,7 +32,8 @@ const mediana = (a) => { const b = a.filter(Number.isFinite).sort((x, y) => x - 
  * del lume (FWHM). ic = densità del lume al centro, sd = deviazione standard del lume (rumore).
  * Restituisce raggi corretti e aree (mm²) di lume, vaso, placca e componenti.
  */
-export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5 } = {}) {
+export const PARETE_NORMALE = 1.0, MARGINE_VP = 0.5;
+export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5, pareteNormale = PARETE_NORMALE, margine = MARGINE_VP } = {}) {
   const n = profili.length, dth = 2 * Math.PI / n, sogliaCalcioLume = Math.max(SOGLIE.calcio, ic + 3 * sd);
   const rL = [], rV = [], aree = { lume: 0, vaso: 0, placca: 0, lap: 0, fibroadiposa: 0, fibrosa: 0, calcio: 0 };
   const calcioRaggi = [];
@@ -45,13 +50,19 @@ export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5
     }
     if (!trovato) rv = r + Math.min(spessoreMax, 0.5);   // parete non distinta dal grasso: parete sottile normale
     rv = Math.max(rv, r);
+    // parete fino a 1 mm senza calcio: parete normale, non placca (volume parziale dei due bordi)
+    let conCalcio = false;
+    for (let k = Math.ceil(r / ds); k * ds < rv; k++) if (v[k] != null && v[k] > SOGLIE.calcio) { conCalcio = true; break; }
+    if (!conCalcio && rv - r <= pareteNormale) rv = r;
     rL.push(r); rV.push(rv);
-    // composizione: anello tra lume e parete esterna, area di ogni campione = d·dθ·ds
+    // composizione: anello tra lume e parete esterna, area di ogni campione = d·dθ·ds; senza i margini di volume
+    // parziale (tranne il calcio, sempre placca)
     let calc = false;
     for (let k = Math.ceil(r / ds); k * ds < rv; k++) {
       const x = v[k]; if (x == null) break;
-      const a = k * ds * dth * ds;
+      const a = k * ds * dth * ds, bordo = k * ds < r + margine || k * ds > rv - margine;
       if (x > SOGLIE.calcio) { aree.calcio += a; calc = true; }
+      else if (bordo) continue;
       else if (x > SOGLIE.fibroadiposa[1]) aree.fibrosa += a;
       else if (x > SOGLIE.lap[1]) aree.fibroadiposa += a;
       else aree.lap += a;
