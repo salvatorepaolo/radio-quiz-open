@@ -190,6 +190,7 @@ const magazzino = {
     // esami simulati dell'account: cancellati (sono dati solo suoi)
     for (const i of await interroga('ESAME')) if (String(i.sk?.S || '').startsWith(id + '#')) await db.send(new DeleteItemCommand({ TableName: TABELLA, Key: { pk: i.pk, sk: i.sk } }));
     for (const i of await interroga('ERRORE')) if (String(i.sk?.S || '').startsWith(id + '#')) await db.send(new DeleteItemCommand({ TableName: TABELLA, Key: { pk: i.pk, sk: i.sk } }));
+    await magazzino.eliminaSerieRx(id);
   },
   eliminaAccount: (id) => db.send(new DeleteItemCommand({ TableName: TABELLA, Key: { pk: { S: 'ACCOUNT' }, sk: { S: id } } })),
   // Elimina un caso: le domande vanno in eliminati/<id>/ (il bucket ha le versioni: si possono recuperare),
@@ -265,6 +266,10 @@ const magazzino = {
   // esercizi «cerca l'errore»: pk "ERRORE", sk = account#data#casuale, dati JSON
   elencoErrori: async () => (await interroga('ERRORE')).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   scriviErrore: (e) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'ERRORE' }, sk: { S: `${e.account}#${e.data}#${Math.random().toString(36).slice(2, 8)}` }, dati: { S: JSON.stringify(e) } } })),
+  // radiografie in serie (24/12/2026): una partizione per account, pk "SERIERX#<account>", sk = data#casuale, dati JSON
+  serieRxDi: async (id) => (await interroga('SERIERX#' + id)).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
+  scriviSerieRx: (e) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'SERIERX#' + e.account }, sk: { S: `${e.data}#${Math.random().toString(36).slice(2, 8)}` }, dati: { S: JSON.stringify(e) } } })),
+  eliminaSerieRx: async (id) => { for (const i of await interroga('SERIERX#' + id)) await db.send(new DeleteItemCommand({ TableName: TABELLA, Key: { pk: i.pk, sk: i.sk } })); },
   // percorsi didattici dei docenti: pk "PERCORSO", sk = id, dati JSON
   elencoPercorsi: async () => (await interroga('PERCORSO')).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   scriviPercorso: (p) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'PERCORSO' }, sk: { S: p.id }, dati: { S: JSON.stringify(p) } } })),

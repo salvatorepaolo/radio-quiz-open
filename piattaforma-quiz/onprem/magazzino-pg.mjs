@@ -93,6 +93,7 @@ export function creaMagazzino({ pool, casi }) {
       await q(`UPDATE voci SET dati = dati || jsonb_build_object('nome', 'Account eliminato', 'account', 'eliminato-' || left($1, 4)), aggiornato = now()
         WHERE pk = 'RISULTATO' AND dati->>'account' = $1`, [id]);
       await q(`DELETE FROM voci WHERE pk IN ('ESAME', 'ERRORE') AND starts_with(sk, $1 || '#')`, [id]);
+      await q('DELETE FROM voci WHERE pk = $1', ['SERIERX#' + id]);
     },
     // ---- aziende, sponsor (non usati on premise, ma l'interfaccia è completa)
     elencoAziende: () => lista('AZIENDA'), leggiAzienda: (id) => leggi('AZIENDA', id), scriviAzienda: (a) => scrivi('AZIENDA', a.id, a), eliminaAzienda: (id) => togli('AZIENDA', id),
@@ -113,6 +114,7 @@ export function creaMagazzino({ pool, casi }) {
     // ---- esami simulati, «cerca l'errore», percorsi, classi, sfide, segnalazioni
     elencoEsami: () => lista('ESAME'), scriviEsame: (e) => scrivi('ESAME', `${e.account}#${e.data}#${casuale(3)}`, e),
     elencoErrori: () => lista('ERRORE'), scriviErrore: (e) => scrivi('ERRORE', `${e.account}#${e.data}#${casuale(3)}`, e),
+    serieRxDi: (id) => lista('SERIERX#' + id), scriviSerieRx: (e) => scrivi('SERIERX#' + e.account, `${e.data}#${casuale(3)}`, e), eliminaSerieRx: (id) => q('DELETE FROM voci WHERE pk = $1', ['SERIERX#' + id]),   // 24/12
     elencoPercorsi: () => lista('PERCORSO'), scriviPercorso: (p) => scrivi('PERCORSO', p.id, p), eliminaPercorso: (id) => togli('PERCORSO', id),
     elencoClassi: () => lista('CLASSE'), scriviClasse: (c) => scrivi('CLASSE', c.id, c), eliminaClasse: (id) => togli('CLASSE', id),
     elencoSfide: () => lista('SFIDA'), leggiSfida: (c) => leggi('SFIDA', c), scriviSfida: (x) => scrivi('SFIDA', x.codice, x),

@@ -125,6 +125,13 @@ test('riavvio del server: account, casi, risultati e registro restano (PostgreSQ
   assert.equal((await s2(`/api/casi/${ID}`)).stato, 200);
 });
 
+test('radiografie in serie: risultati nel database, uno per account, cancellati a richiesta (24/12/2026)', async () => {
+  const s = utente(); assert.equal((await s('/api/accesso', { corpo: { codice: ENV.CODICE_STUD } })).stato, 200);
+  const serie = (da) => ({ modo: 'a', risposte: Array.from({ length: 20 }, (_, i) => ({ f: 'r' + String(da + i).padStart(3, '0'), g: i < 9 ? 'vp' : 'vn' })) });
+  assert.equal((await s('/api/io/serie', { corpo: serie(1) })).stato, 200); assert.equal((await s('/api/io/serie', { corpo: serie(21) })).stato, 200);
+  const m = (await s('/api/io/serie')).j; assert.equal(m.a.serie, 2); assert.equal(m.a.vp, 18); assert.equal(m.visti.length, 40);
+  assert.equal((await s('/api/io/serie', { corpo: { azione: 'cancella' } })).stato, 200); assert.equal((await s('/api/io/serie')).j.a, null);
+});
 test('eliminazione del caso: domande archiviate, immagini tolte dal disco', async () => {
   const a = utente(); await a('/api/accesso', { corpo: { codice: CODICE_ADMIN } });
   const r = await a(`/api/casi/${ID}/elimina`, { corpo: { conferma: ID } });

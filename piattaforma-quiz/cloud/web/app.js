@@ -9864,7 +9864,7 @@ async function router() {
     else if (tipo === 'formazione' && CLOUD && (ADMIN || DOCENTE)) { vista('concorsi'); await (await import('./formazione.js')).apri($('#concorsi-corpo'), PONTE_CC); }   // 17/12: dati sulla formazione
     else if (tipo === 'confronto' && CLOUD) { vista('confronto'); await apriConfronto(); }
     else if (tipo === 'programma' && CLOUD) { if (!ELENCO.length || !GIOCO) await caricaElencoDati().catch(() => {}); vista('confronto'); await (await caricaProgramma()).apriProgramma(); }
-    else if (tipo === 'mie-statistiche' && CLOUD) { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('confronto'); await apriStatistiche(); }
+    else if (tipo === 'mie-statistiche' && CLOUD) { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('confronto'); await apriStatistiche(); import('./serie-rx/mie.js').then((m) => m.mostra($('#confronto-corpo'))).catch(() => {}); }
     else if (tipo === 'proponi' && CLOUD && !ADMIN && !AUTORE) { vista('nuovo'); await apriNuovo({ proposta: true }); }
     else if (tipo === 'errore') { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('errore'); await apriCercaErrore(); }
     else if (tipo === 'aiuto') { vista('aiuto'); await mostraAiuto(id); }

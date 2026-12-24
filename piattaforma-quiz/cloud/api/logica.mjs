@@ -32,6 +32,7 @@ import { conTraduzioni } from './traduzioni.mjs';   // 23/12/2026: testi inglesi
 import { gestisciFormazione } from './formazione.mjs';
 import { VOCI as RIF_VOCI, REGOLE as RIF_REGOLE, DISTRETTI as RIF_DISTRETTI, PREDEFINITI as RIF_PREDEFINITI } from './riferimenti-base.mjs';   // 8/12: linee guida dei casi nuovi
 import { CASO_SPOT } from './spot.mjs';
+import { gestisciSerie } from './serie-rx.mjs';   // 24/12/2026: radiografie in serie, risultati nell'account
 import { stagioneDi, inCorso, casiUsciti, prossimi, righeStagione, punteggiStagione, classificaPubblica, nickValido, nickVietato, chiaveNick } from './stagione.mjs';   // 20/12/2026: sfida a stagioni con classifica pubblica (nickname)
 import { calcolaBadge, paginaBadge, fraseBadge, ID_BADGE, FAMIGLIE_BADGE } from './badge.mjs';   // 16/12: badge da condividere sui social   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
 // 7/12/2026: dati che identificano il paziente nei TESTI dei casi (nomi, date, codici fiscali, telefoni, strutture…):
@@ -2366,6 +2367,7 @@ async function gestisciRichiesta(req, cfg) {
   // ---------------- da qui serve un gettone valido, di un account ancora attivo (o un ospite su un caso di prova)
   const g = leggiGettone(cfg.segreto, cookie(req.headers));
   const ospite = !g && parti[1] === 'casi' && ((metodo === 'GET' && parti.length === 3) || (metodo === 'POST' && parti.length === 4 && parti[3] === 'risposta')) && await casoDiProva(parti[2]);
+  if (!g && parti[1] === 'io' && parti[2] === 'serie') return gestisciSerie({ metodo, dati, io: null, M, json });   // pagina pubblica: chiede se c'è un accesso
   if (!g && !ospite) return json(401, { errore: 'accesso richiesto' });
   let io;
   if (ospite) io = { id: 'ospite', nome: 'Ospite', ruolo: 'ospite' };
@@ -2497,6 +2499,7 @@ async function gestisciRichiesta(req, cfg) {
     const [righe, casi] = await Promise.all([M.risultati(), M.elencoCasi()]);
     return json(200, { aree: confrontoColleghi(letturaPerArea(righe, Object.fromEntries(casi.map((c) => [c.id, c]))), io.id) });
   }
+  if (parti[1] === 'io' && parti[2] === 'serie' && parti.length === 3) return gestisciSerie({ metodo, dati, io, M, json });
   // storico personale di «cerca l'errore»
   if (parti[1] === 'io' && parti[2] === 'errori' && metodo === 'GET') {
     const mie = M.elencoErrori ? (await M.elencoErrori()).filter((e) => e.account === io.id).sort((x, y) => String(x.data).localeCompare(String(y.data))) : [];
@@ -2600,7 +2603,7 @@ async function gestisciRichiesta(req, cfg) {
     const sfide = M.partecipantiSfida ? (await Promise.all((Array.isArray(io.sfide) ? io.sfide : []).map(async (c) => {
       const s = await M.leggiSfida(c).catch(() => null), p = s && (await M.partecipantiSfida(c)).find((x) => x.account === io.id);
       return p ? { sfida: s.titolo, codice: c, nome: p.nome, classifica: p.classifica, dal: p.dal } : null; }))).filter(Boolean) : [];
-    const doc = { esportato: new Date().toISOString(), titolare: 'Quiz Radiologia — privacy@radio-quiz.it', profilo, classi, sfide, risposte: righe };
+    const doc = { esportato: new Date().toISOString(), titolare: 'Quiz Radiologia — privacy@radio-quiz.it', profilo, classi, sfide, risposte: righe, radiografie_in_serie: M.serieRxDi ? (await M.serieRxDi(io.id)).map(({ account, ...x }) => x) : [] };
     return { stato: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': 'attachment; filename="i-miei-dati-quiz-radiologia.json"', 'cache-control': 'no-store' },
       corpo: JSON.stringify(doc, null, 2) };
   }

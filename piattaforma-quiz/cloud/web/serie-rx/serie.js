@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: EUPL-1.2
 // «Radiografie in serie» (24/12/2026): 1) serie rapida «frattura sì o no» con correzione subito; 2) «Prima tu, poi l'IA».
 // Radiografie e riquadri: GRAZPEDWRI-DX (CC BY 4.0), solo immagini mai usate per addestrare la rete. Le risposte dell'IA sono quelle
-// vere della rete «fratture-v1» alla soglia alta. I risultati restano in questo browser.
+// vere della rete «fratture-v1» alla soglia alta. Con l'accesso i risultati si salvano nell'account (/api/io/serie), altrimenti
+// restano in questo browser.
 import { serieRapida, serieIA, giudica, riassumi, riassumiIA, spiegaAO } from './calcoli.js';
+import { risultati, leggiMie } from './mie.js';
 const EN = document.documentElement.lang === 'en', L = (it, en) => (EN ? en : it), $ = (q) => document.querySelector(q);
 const D = await (await fetch('/serie-rx/dati.json')).json();
+let ACC = null;   // risultati dell'account, se c'è un accesso
 let S = null, vista = { z: 1, x: 0, y: 0, k: 1 };
 const leggi = () => { try { return JSON.parse(localStorage.getItem('serie-rx') || '{}'); } catch { return {}; } };
 const salva = (d) => { try { localStorage.setItem('serie-rx', JSON.stringify(d)); } catch { /* spazio non disponibile */ } };
@@ -16,10 +19,20 @@ const chi = (x) => { const n = Math.floor(x.e); return [EN ? `${x.s === 'F' ? 'G
 function storico() {
   const d = leggi(), r = []; if (d.a?.n) r.push(L(`Serie rapida: ${d.a.serie} ${d.a.serie === 1 ? 'serie' : 'serie'}, ${d.a.n} radiografie. Fratture trovate ${pct(d.a.vp, d.a.f)}, normali riconosciute ${pct(d.a.vn, d.a.n - d.a.f)}.`, `Quick series: ${d.a.serie} series, ${d.a.n} radiographs. Fractures found ${pct(d.a.vp, d.a.f)}, normals recognised ${pct(d.a.vn, d.a.n - d.a.f)}.`));
   if (d.b?.n) r.push(L(`Prima tu, poi l'IA: ${d.b.n} radiografie. L'IA ti ha aiutato ${d.b.aiuti} volte e ingannato ${d.b.inganni}.`, `You first, then the AI: ${d.b.n} radiographs. The AI helped you ${d.b.aiuti} times and misled you ${d.b.inganni}.`));
-  $('#storico').replaceChildren(...(r.length ? [el('h2', {}, L('I tuoi risultati in questo browser', 'Your results in this browser')), ...r.map((t) => el('p', {}, t)), el('button', { onclick: () => { salva({}); storico(); } }, L('Cancella i risultati', 'Clear results'))] : []));
+  const out = [];
+  if (ACC) out.push(el('h2', {}, L('I tuoi risultati', 'Your results')), ...(ACC.a || ACC.b ? [...risultati(ACC, EN), el('p', { class: 'dim' }, L('Salvati nel tuo account: li vedi solo tu, anche in ', 'Saved in your account: only you see them, also in '), el('a', { href: EN ? '/?lang=en#/mie-statistiche' : '/#/mie-statistiche' }, L('«Le mie statistiche»', '“My statistics”')), '.'), el('button', { id: 'svuota', onclick: svuota }, L('Cancella i risultati', 'Clear results'))] : [el('p', { class: 'dim' }, L('Sei nel tuo account: alla fine di ogni serie il risultato si salva lì, e lo vedi solo tu.', 'You are signed in: at the end of each series the result is saved in your account, and only you see it.'))]));
+  if (r.length) out.push(el('h2', { style: 'margin-top:18px' }, ACC ? L('Prima, in questo browser', 'Earlier, in this browser') : L('I tuoi risultati in questo browser', 'Your results in this browser')), ...r.map((t) => el('p', {}, t)), el('button', { onclick: () => { salva({}); storico(); } }, L('Cancella i risultati', 'Clear results')));
+  if (!ACC) out.push(el('p', { class: 'dim', style: 'margin-top:12px' }, el('a', { href: EN ? '/?lang=en' : '/' }, L('Entra nel tuo account', 'Sign in')), L(' prima di cominciare per conservare i risultati e vedere come migliori.', ' before you start to keep your results and see how you improve.')));
+  $('#storico').replaceChildren(...out);
+}
+const manda = async (corpo) => { const r = await fetch('/api/io/serie', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) }); if (!r.ok) throw new Error(r.status); return r.json(); };
+// due tocchi: la cancellazione non si può annullare
+async function svuota(e) {
+  const b = e.currentTarget; if (!b.dataset.sicuro) { b.dataset.sicuro = 1; b.textContent = L('Tocca ancora: cancella tutto dall’account', 'Tap again: delete everything from the account'); return; }
+  try { ACC = await manda({ azione: 'cancella' }); storico(); } catch { b.textContent = L('Non riuscito: riprova', 'Failed: try again'); delete b.dataset.sicuro; }
 }
 function comincia(modo) {
-  const v = leggi().visti || []; S = { modo, i: 0, lista: modo === 'a' ? serieRapida(D.A, v) : serieIA(D.B, v), dati: [] }; pagina('lettura'); mostra();
+  const v = [...new Set([...(leggi().visti || []), ...(ACC?.visti || [])])]; S = { modo, i: 0, lista: modo === 'a' ? serieRapida(D.A, v) : serieIA(D.B, v), dati: [] }; pagina('lettura'); mostra();
 }
 function mostra() {
   const x = S.lista[S.i]; S.seg = null; S.fase = 'prima'; S.prima = null;
@@ -70,7 +83,13 @@ function fine() {
     num(String(q.aiuti), L('volte in cui l’IA ti ha aiutato: da sbagliata a giusta', 'times the AI helped: from wrong to right')); num(String(q.inganni), L('volte in cui l’IA ti ha ingannato: da giusta a sbagliata', 'times the AI misled you: from right to wrong')); num(`${q.prima} → ${q.dopo}`, L(`risposte giuste su ${q.n}, prima e dopo l’IA`, `correct answers out of ${q.n}, before and after the AI`)); num(`${q.resisti} / ${q.iaSbaglia}`, L('errori dell’IA che non ti hanno trascinato', 'AI errors that did not drag you along'));
     f.push(el('h1', {}, q.inganni ? L('L’IA ti ha ingannato almeno una volta', 'The AI misled you at least once') : q.aiuti ? L('L’IA ti ha aiutato senza ingannarti', 'The AI helped without misleading you') : L('L’IA non ha cambiato il tuo risultato', 'The AI did not change your result')), n, el('p', {}, L(`In questa serie l’IA ha sbagliato ${q.iaSbaglia} volte su ${q.n}: molto più del normale, apposta.`, `In this series the AI was wrong ${q.iaSbaglia} times out of ${q.n}: far more than usual, on purpose.`)));
   }
-  salva(d); f.push(el('p', { class: 'dim' }, L(`Con ${r.n} radiografie questi numeri oscillano molto: contano di più dopo parecchie serie.`, `With ${r.n} radiographs these figures vary a lot: they mean more after many series.`)));
+  // con l'accesso il risultato va nell'account; se non ci riesce resta qui, e lo si dice
+  const dove = el('p', { id: 'dove', role: 'status' }), qui = () => salva(d); f.push(dove);
+  if (ACC) { dove.textContent = L('Salvo nel tuo account…', 'Saving to your account…');
+    manda({ modo: S.modo, risposte: S.dati.map((q) => (S.modo === 'a' ? { f: q.x.f, g: q.g } : { f: q.x.f, g: q.g, g0: q.g0, ia: q.x.k })) }).then((x) => { ACC = x; dove.textContent = L('Salvato nel tuo account: lo vedi solo tu.', 'Saved in your account: only you see it.'); })
+      .catch(() => { qui(); dove.textContent = L('Non è stato possibile salvare nel tuo account: il risultato resta in questo browser.', 'It could not be saved in your account: the result stays in this browser.'); });
+  } else { qui(); dove.textContent = L('Il risultato resta solo in questo browser: non hai fatto l’accesso.', 'The result stays only in this browser: you are not signed in.'); }
+  f.push(el('p', { class: 'dim' }, L(`Con ${r.n} radiografie questi numeri oscillano molto: contano di più dopo parecchie serie.`, `With ${r.n} radiographs these figures vary a lot: they mean more after many series.`)));
   const e = S.dati.filter((q) => !giudica.giusto(q.g)); if (e.length) f.push(el('h2', {}, L('Rivedi gli errori', 'Review your errors')), el('div', { class: 'err' }, ...e.map((q, i) => el('button', { onclick: () => rivedi(q), 'aria-label': L(`Rivedi l’errore ${i + 1}`, `Review error ${i + 1}`) }, el('img', { src: `/serie-rx/img/${q.x.f}.webp`, alt: '' })))));
   f.push(el('div', { class: 'strum' }, el('button', { class: 'si', onclick: () => comincia(S.modo) }, L('Un’altra serie', 'Another series')), el('button', { onclick: torna }, L('Torna all’inizio', 'Back to start')))); $('#fine').replaceChildren(...f); pagina('fine');
 }
@@ -87,5 +106,5 @@ function torna() { storico(); pagina('inizio'); }
   l.onpointerup = (e) => { const a = qui(e), solo = dita.size === 1; dita.delete(e.pointerId); if (!solo || mosso > 6 || !(S.fase === 'prima' || S.fase === 'cambio')) return; const k = vista.k * vista.z, p = [(a[0] - vista.x) / k / S.x.w, (a[1] - vista.y) / k / S.x.h]; if (p.every((v) => v >= 0 && v <= 1)) segna(p); }; l.onpointercancel = (e) => dita.delete(e.pointerId);
   l.addEventListener('wheel', (e) => { e.preventDefault(); const p = qui(e); zoom(e.deltaY < 0 ? 1.18 : 1 / 1.18, ...p); }, { passive: false }); }
 $('#piu').onclick = () => zoom(1.5); $('#meno').onclick = () => zoom(1 / 1.5); $('#inverti').onclick = (e) => { const s = $('#lastra').classList.toggle('inv'); e.currentTarget.setAttribute('aria-pressed', s); }; $('#esci').onclick = torna; addEventListener('resize', () => { if (S?.x && !$('#lettura').hidden) adatta(); });
-$('#via-a').onclick = () => comincia('a'); $('#via-b').onclick = () => comincia('b'); for (const b of ['#via-a', '#via-b']) $(b).disabled = false; storico();
+$('#via-a').onclick = () => comincia('a'); $('#via-b').onclick = () => comincia('b'); for (const b of ['#via-a', '#via-b']) $(b).disabled = false; storico(); leggiMie().then((x) => { ACC = x; if (x) storico(); });
 export const _stato = () => S;   // prove automatiche

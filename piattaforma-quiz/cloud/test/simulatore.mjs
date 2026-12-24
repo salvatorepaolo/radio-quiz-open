@@ -44,7 +44,7 @@ const magazzino = {
   leggiIntervallo: async (id, f, o, n) => { const fd = fs.openSync(caricato(id, f), 'r'); try { const b = Buffer.alloc(Math.max(0, n)); const k = fs.readSync(fd, b, 0, b.length, o); return new Uint8Array(b.buffer, b.byteOffset, k); } finally { fs.closeSync(fd); } }, segnaModificaImmagini: async () => {},
   salvaRisultato: async (r) => ris.push({ ...r, id: new Date().toISOString() + '#' + Math.random().toString(16).slice(2, 10) }), risultati: async () => [...ris],
   revisionaRisultato: async (id, rev) => { const r = ris.find((x) => x.id === id); if (r) { r.dettagli = { ...(r.dettagli || {}) }; if (rev) r.dettagli.revisione = rev; else delete r.dettagli.revisione; } },
-  anonimizzaRisultati: async (id) => { for (const r of ris) if (r.account === id) { r.account = 'eliminato'; r.nome = 'Account eliminato'; } for (let i = esami.length - 1; i >= 0; i--) if (esami[i].account === id) esami.splice(i, 1); for (let i = errori.length - 1; i >= 0; i--) if (errori[i].account === id) errori.splice(i, 1); },
+  anonimizzaRisultati: async (id) => { for (const r of ris) if (r.account === id) { r.account = 'eliminato'; r.nome = 'Account eliminato'; } for (let i = esami.length - 1; i >= 0; i--) if (esami[i].account === id) esami.splice(i, 1); for (let i = errori.length - 1; i >= 0; i--) if (errori[i].account === id) errori.splice(i, 1); voci.delete('SERIERX#' + id); },
   elencoAccount: async () => [...acc.values()].map((a) => ({ ...a })), leggiAccount: async (id) => (acc.has(id) ? { ...acc.get(id) } : null),
   scriviAccount: async (a) => { acc.set(a.id, { ...a }); }, eliminaAccount: async (id) => { acc.delete(id); }, ripristinaCodice: async () => {},
   elencoSfide: async () => [...sfide.values()].map((x) => ({ ...x })), leggiSfida: async (c) => (sfide.has(c) ? { ...sfide.get(c) } : null), scriviSfida: async (x) => { sfide.set(x.codice, { ...x }); },
@@ -72,6 +72,7 @@ const magazzino = {
   leggiImpostazioni: async () => ({ ...IMP }), scriviImpostazioni: async (x) => { Object.assign(IMP, x); },
   elencoPercorsi: async () => [...perc.values()], scriviPercorso: async (p) => { perc.set(p.id, p); }, eliminaPercorso: async (id) => { perc.delete(id); },
   elencoEsami: async () => [...esami], scriviEsame: async (e) => { esami.push(e); },
+  serieRxDi: async (id) => listaV('SERIERX#' + id), scriviSerieRx: async (e) => scriviV('SERIERX#' + e.account, `${e.data}#${Math.random()}`, e), eliminaSerieRx: async (id) => { voci.delete('SERIERX#' + id); },   // 24/12
   elencoErrori: async () => [...errori], scriviErrore: async (e) => { errori.push(e); },
   contaVisita: async (g, v) => { const k = g + '#' + v; visite.set(k, (visite.get(k) || 0) + 1); },
   leggiLimite: async (sk) => limiti.get(sk) || 0, contaLimite: async (sk) => { limiti.set(sk, (limiti.get(sk) || 0) + 1); return limiti.get(sk); },
