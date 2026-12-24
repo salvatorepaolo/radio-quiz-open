@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locked room: the viewer is the only way out — Quiz Radiologia</title>
+<meta name="description" content="A radiology escape room to play in a real DICOM viewer, with real exams. Five puzzles, about 10 minutes, no account.">
+<link rel="canonical" href="https://radio-quiz.it/stanza-chiusa.en.html">
+<link rel="alternate" hreflang="it" href="https://radio-quiz.it/stanza-chiusa.html">
+<link rel="alternate" hreflang="en" href="https://radio-quiz.it/stanza-chiusa.en.html">
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/stanza/stanza.css">
+</head>
+<body><main>
+<nav class="briciole"><a href="/en/">Quiz Radiologia</a></nav>
+<section id="inizio"><h1>You are locked in the reading room</h1><p class="guida">Four real exams, one real DICOM viewer. Each puzzle is solved with one of its tools and gives you a digit. All four open the door.</p>
+<ul class="strumenti"><li><b>Density</b>ROI with mean HU</li><li><b>Window and zoom</b>on a radiograph</li><li><b>Linked series</b>FLAIR next to T1</li><li><b>Reconstructed coronal</b>and ruler</li></ul>
+<div class="riga"><button class="si" id="entra" disabled>Enter the room</button><a class="btn" href="/stanza-chiusa-poster.en.pdf">Poster with QR code for your department (PDF)</a></div><p>About 10 minutes, alone or with your department. No account. Best on a computer; it works on a phone too.</p></section>
+<section id="gioco" hidden><iframe id="visore" title="DICOM viewer with the puzzle exam" allow="fullscreen"></iframe>
+<div class="lato"><div id="cifre" role="group" aria-label="Digits found"></div><div id="enigma"></div><a class="btn" id="esci" href="/stanza-chiusa.en.html">← Leave the room</a></div></section>
+<section id="fine" hidden><h1>The door is open</h1><p class="guida" id="fine-testo"></p><div class="riga"><a class="btn si" id="wa" target="_blank" rel="noopener">Challenge a colleague on WhatsApp</a><a class="btn" href="/?lang=en#/prova">Read more cases</a><a class="btn" href="/client/index.html">Open your own exams in the viewer</a><button id="ancora">Start again</button></div></section>
+<div class="note"><p><b>What to know.</b> It is a game to learn how to use the viewer, not a test. Measurements have wide margins, because no two people measure the same way. The solutions give away the answer to four trial cases on this site.<br><b>Where the answers come from.</b> Clots, fracture and lesions are marked by the datasets; brain and kidney have histology. Measurements and texts were prepared with artificial intelligence and are <b>not yet verified by a physician</b>. If you find an error, write to <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>.<br><b>Privacy.</b> Your progress stays in this browser and is not sent. Cases open like the other trial cases: the site only counts how many times.<br><b>Images.</b> <a href="https://doi.org/10.6084/m9.figshare.c.4107803">FUMPE</a> (Masoudi et al., 2018), <a href="https://doi.org/10.6084/m9.figshare.22363012">FracAtlas</a> (Abedeen et al., 2023), <a href="https://doi.org/10.7937/3RAG-D070">ReMIND</a> (Juvekar et al., 2023), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; <a href="https://doi.org/10.7937/TCIA.2019.IX49E8NX">C4KC-KiTS</a> (Heller et al., 2019), <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p><p>Educational tool, not a medical device. <a href="/stanza-chiusa.html">Italiano</a> · <a href="/licenze.html">Licences and credits</a></p></div>
+</main>
+<script type="module" src="/stanza/stanza.js"></script>
+</body>
+</html>

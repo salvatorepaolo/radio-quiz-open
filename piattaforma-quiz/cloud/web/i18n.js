@@ -147,6 +147,7 @@ if (EN) {
     document.querySelectorAll('a[href="/qualita.html"]').forEach((a) => { a.href = '/qualita.en.html'; });
     document.querySelectorAll('a[href="/vetrini-aperti.html"]').forEach((a) => { a.href = '/vetrini-aperti.en.html'; });
     document.querySelectorAll('a[href="/endoscopia-naso.html"]').forEach((a) => { a.href = '/endoscopia-naso.en.html'; });
+    document.querySelectorAll('a[href="/stanza-chiusa.html"]').forEach((a) => { a.href = '/stanza-chiusa.en.html'; });
     document.querySelectorAll('a[href="/radiografie-in-serie.html"]').forEach((a) => { a.href = '/radiografie-in-serie.en.html'; });
     document.querySelectorAll('a[href="/installa.html"]').forEach((a) => { a.href = '/installa.en.html'; });
     // riferimenti scientifici in inglese (5/12/2026); anche i collegamenti dei pannelli, creati dopo: al clic
