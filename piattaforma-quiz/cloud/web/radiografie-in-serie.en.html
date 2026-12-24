@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radiographs in series: fracture or not? — Quiz Radiologia</title>
+<meta name="description" content="Quick practice on children’s wrist fractures: 20 real radiographs with immediate feedback, and “You first, then the AI” to measure how much artificial intelligence helps or misleads you.">
+<link rel="canonical" href="https://radio-quiz.it/radiografie-in-serie.en.html">
+<link rel="alternate" hreflang="it" href="https://radio-quiz.it/radiografie-in-serie.html">
+<link rel="alternate" hreflang="en" href="https://radio-quiz.it/radiografie-in-serie.en.html">
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/serie-rx/serie.css">
+</head>
+<body><main>
+<nav class="briciole"><a href="/en/">Quiz Radiologia</a> › Radiographs in series</nav>
+<section id="inizio"><h1>Radiographs in series: fracture or not?</h1><p class="dim">Wrists of children and teenagers after an injury. Real, anonymous radiographs, with the answer right after each one.</p>
+<div class="scelte"><div class="scelta"><h2>Quick series</h2><p>20 radiographs. Tap the fracture, or “No fracture”. At the end you see how many fractures you find and how many normal radiographs you recognise.</p><button class="si" id="via-a" disabled>Start: 20 radiographs</button></div>
+<div class="scelta"><h2>You first, then the AI</h2><p>12 radiographs. You answer, then the AI appears and you can change your mind. At the end you see how often it helped and how often it misled you.</p><p class="dim">The AI answers are real, but many of its errors were chosen on purpose.</p><button class="si" id="via-b" disabled>Start: 12 radiographs</button></div></div>
+<div id="storico"></div></section>
+<section id="lettura" hidden><p style="margin:0"><b id="conta"></b> <span class="dim" id="chi"></span></p><div class="barra"><i id="avanza"></i></div>
+<div class="lettura"><div><div class="lastra" id="lastra" role="img" aria-label="Radiograph: tap to mark the fracture"><div class="piano" id="piano"></div></div>
+<div class="strum"><button id="meno" aria-label="Zoom out">−</button><button id="piu" aria-label="Zoom in">+</button><button id="inverti" aria-pressed="false">Invert</button><button id="esci">Exit</button></div></div>
+<div class="lato"><div class="scatola" id="pannello"></div></div></div></section>
+<section id="fine" hidden></section>
+<div class="note"><p><b>What to know.</b> About half of the radiographs have a fracture: far more than in an emergency department, so the results do not tell you how you would do in practice. Only one view is shown, while a real exam has at least two. Images are reduced to 900 pixels.<br><b>Who decided the right answer.</b> The green boxes and fracture codes come from the pediatric radiologists in Graz who prepared the dataset. The explanations were prepared with artificial intelligence and are <b>not yet verified by a physician</b>. If you find an error, write to <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>.<br><b>The AI.</b> It is our “fratture-v1” network, at the high threshold; these images were not used to train it. On its test set it flags 97.5% of radiographs with a fracture and leaves 84.5% of normal ones clean: here errors are far more frequent because they were selected.<br><b>Privacy.</b> Results stay in this browser and are not sent.<br><b>Images.</b> <a href="https://doi.org/10.1038/s41597-022-01328-z">GRAZPEDWRI-DX</a> (Nagy E. et al., Scientific Data 2022), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, reduced and converted to 8 bits.</p><p>Educational tool, not a medical device. <a href="/radiografie-in-serie.html">Italiano</a> · <a href="/licenze.html">Licences and credits</a></p></div>
+</main>
+<script type="module" src="/serie-rx/serie.js"></script>
+</body>
+</html>
