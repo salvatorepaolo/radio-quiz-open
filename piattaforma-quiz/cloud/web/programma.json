@@ -55,7 +55,12 @@
       "caso-tcia-169",
       "caso-tcia-170",
       "caso-tcia-171",
-      "caso-tcia-175"
+      "caso-tcia-175",
+      "caso-tcia-274",
+      "caso-tcia-275",
+      "caso-tcia-276",
+      "caso-tcia-277",
+      "caso-tcia-278"
      ],
      "esr": [
       "B-I-3"
@@ -251,7 +256,8 @@
       "caso-tcia-100",
       "caso-tcia-101",
       "caso-tcia-268",
-      "caso-tcia-269"
+      "caso-tcia-269",
+      "caso-tcia-289"
      ],
      "esr": [
       "B-I-4",
@@ -268,7 +274,10 @@
       "caso-tcia-192",
       "caso-tcia-267",
       "caso-tcia-272",
-      "caso-tcia-273"
+      "caso-tcia-273",
+      "caso-tcia-286",
+      "caso-tcia-288",
+      "caso-tcia-290"
      ],
      "esr": [
       "B-I-4",
@@ -282,7 +291,8 @@
      "casi": [
       "caso-tcia-192",
       "caso-tcia-237",
-      "caso-tcia-271"
+      "caso-tcia-271",
+      "caso-tcia-287"
      ],
      "esr": [
       "B-I-4",
@@ -853,7 +863,10 @@
       "caso-tcia-173",
       "caso-tcia-174",
       "caso-tcia-263",
-      "caso-tcia-264"
+      "caso-tcia-264",
+      "caso-tcia-279",
+      "caso-tcia-280",
+      "caso-tcia-281"
      ],
      "esr": [
       "B-I-4",
@@ -921,7 +934,10 @@
       "caso-tcia-096",
       "caso-tcia-097",
       "caso-tcia-173",
-      "caso-tcia-264"
+      "caso-tcia-264",
+      "caso-tcia-283",
+      "caso-tcia-284",
+      "caso-tcia-285"
      ],
      "esr": [
       "B-I-9",
@@ -1137,7 +1153,8 @@
       "caso-tcia-268",
       "caso-tcia-269",
       "caso-tcia-270",
-      "caso-tcia-273"
+      "caso-tcia-273",
+      "caso-tcia-289"
      ],
      "esr": [
       "B-I-17"

@@ -33,7 +33,16 @@
    "caso-tcia-173",
    "caso-tcia-174",
    "caso-tcia-098",
-   "caso-tcia-099"
+   "caso-tcia-099",
+   "caso-tcia-274",
+   "caso-tcia-275",
+   "caso-tcia-276",
+   "caso-tcia-277",
+   "caso-tcia-278",
+   "caso-tcia-279",
+   "caso-tcia-280",
+   "caso-tcia-281",
+   "caso-tcia-284"
   ]
  },
  {
@@ -75,7 +84,12 @@
    "caso-tcia-176",
    "caso-tcia-091",
    "caso-tcia-092",
-   "caso-tcia-135"
+   "caso-tcia-135",
+   "caso-tcia-274",
+   "caso-tcia-275",
+   "caso-tcia-276",
+   "caso-tcia-277",
+   "caso-tcia-278"
   ]
  },
  {
@@ -196,7 +210,12 @@
    "caso-tcia-270",
    "caso-tcia-271",
    "caso-tcia-272",
-   "caso-tcia-273"
+   "caso-tcia-273",
+   "caso-tcia-286",
+   "caso-tcia-287",
+   "caso-tcia-288",
+   "caso-tcia-289",
+   "caso-tcia-290"
   ]
  },
  {
@@ -353,7 +372,13 @@
    "caso-tcia-173",
    "caso-tcia-174",
    "caso-tcia-263",
-   "caso-tcia-264"
+   "caso-tcia-264",
+   "caso-tcia-279",
+   "caso-tcia-280",
+   "caso-tcia-281",
+   "caso-tcia-283",
+   "caso-tcia-284",
+   "caso-tcia-285"
   ]
  },
  {
@@ -429,7 +454,23 @@
    "caso-tcia-112",
    "caso-tcia-155",
    "caso-tcia-166",
-   "caso-tcia-174"
+   "caso-tcia-174",
+   "caso-tcia-274",
+   "caso-tcia-275",
+   "caso-tcia-276",
+   "caso-tcia-277",
+   "caso-tcia-278",
+   "caso-tcia-279",
+   "caso-tcia-280",
+   "caso-tcia-281",
+   "caso-tcia-283",
+   "caso-tcia-284",
+   "caso-tcia-285",
+   "caso-tcia-286",
+   "caso-tcia-287",
+   "caso-tcia-288",
+   "caso-tcia-289",
+   "caso-tcia-290"
   ]
  },
  {
@@ -584,7 +625,9 @@
    "caso-tcia-196",
    "caso-tcia-072",
    "caso-tcia-170",
-   "caso-tcia-073"
+   "caso-tcia-073",
+   "caso-tcia-274",
+   "caso-tcia-275"
   ],
   "obiettivi": [
    "Riconoscere il torace normale e i segni più comuni",
@@ -655,7 +698,10 @@
    "caso-tcia-098",
    "caso-tcia-155",
    "caso-tcia-152",
-   "caso-tcia-151"
+   "caso-tcia-151",
+   "caso-tcia-279",
+   "caso-tcia-281",
+   "caso-tcia-283"
   ],
   "obiettivi": [
    "Distinguere frattura, fisi e osso normale",
@@ -677,7 +723,9 @@
    "caso-tcia-168",
    "caso-tcia-171",
    "caso-tcia-176",
-   "caso-tcia-170"
+   "caso-tcia-170",
+   "caso-tcia-275",
+   "caso-tcia-277"
   ],
   "obiettivi": [
    "Leggere la RX del torace in urgenza",
@@ -720,7 +768,10 @@
    "caso-tcia-099",
    "caso-tcia-101",
    "caso-tcia-263",
-   "caso-tcia-264"
+   "caso-tcia-264",
+   "caso-tcia-280",
+   "caso-tcia-281",
+   "caso-tcia-285"
   ],
   "obiettivi": [
    "Riconoscere le fratture e i loro tranelli",
@@ -741,7 +792,9 @@
    "caso-tcia-095",
    "caso-tcia-097",
    "caso-tcia-196",
-   "caso-tcia-264"
+   "caso-tcia-264",
+   "caso-tcia-283",
+   "caso-tcia-284"
   ],
   "obiettivi": [
    "Distinguere le fratture dalle fisi",
@@ -769,7 +822,9 @@
    "caso-tcia-269",
    "caso-tcia-271",
    "caso-tcia-272",
-   "caso-tcia-273"
+   "caso-tcia-273",
+   "caso-tcia-287",
+   "caso-tcia-289"
   ],
   "obiettivi": [
    "Riconoscere i quadri addominali e vascolari urgenti",
