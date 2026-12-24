@@ -7,7 +7,7 @@ button[aria-pressed=true]{background:var(--menta);color:#04241a;border-color:var
 :focus-visible{outline:3px solid var(--oro);outline-offset:2px}h1{font-size:clamp(26px,4.4vw,38px);line-height:1.08;margin:0}h2{font-size:20px;margin:0 0 6px}p{margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;margin-bottom:14px}header p{color:var(--dim)}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between;margin-bottom:14px}header p{color:var(--dim)}header details{color:var(--dim);max-width:70ch}header summary{cursor:pointer;color:#6ee7b7;font-weight:700;padding:6px 0}
 .vie{display:flex;flex-wrap:wrap;gap:8px}
 .scena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,350px);gap:22px;align-items:center}
 .scopio{position:relative;aspect-ratio:1;max-width:660px;width:100%;margin:0 auto;touch-action:none;cursor:grab}
