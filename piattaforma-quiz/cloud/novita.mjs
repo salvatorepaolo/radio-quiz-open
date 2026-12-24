@@ -20,7 +20,8 @@ export const CASI = /^(nuovi\s+|\w+\s+)?cas[oi]\b|\bcas[oi]\s+(clinic[oi]\s+)?nu
 export const VOCE_CASI = { it: 'Casi clinici nuovi o aggiornati', en: 'New or updated clinical cases' };
 // 23/12/2026 (richiesta dell'utente): le voci sulla collaborazione con la società scientifica non compaiono mai, né le nuove né
 // quelle già in elenco
-export const RISERVATA = (v) => /\briservato\b/i.test(`${v?.it || ''} ${v?.en || ''}`);
+// 24/12: anche «Novità: no» scritto senza riga vuota dopo l'oggetto (git lo unisce all'oggetto)
+export const RISERVATA = (v) => /\briservato\b|\bNovit[àa]:\s*no\b/i.test(`${v?.it || ''} ${v?.en || ''}`);
 // inglese delle voci uscite senza la riga «EN:» (23/12/2026): novita-en.json, { italiano: inglese }
 const INGLESE = (() => { try { return JSON.parse(fs.readFileSync(path.join(QUI, 'novita-en.json'), 'utf8')); } catch { return {}; } })();
 // voce già in elenco: quelle sui casi diventano generiche (una diceva le diagnosi di cinque casi), alle altre si aggiunge l'inglese

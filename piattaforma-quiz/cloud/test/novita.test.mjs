@@ -52,3 +52,9 @@ test('una voce sui casi non dice le diagnosi, nemmeno se è già in elenco; le a
   assert.ok(N.ripulisci({ it: 'Canale WhatsApp tra i link social (20/12)' }).en);
   assert.equal(N.ripulisci({ it: 'Come rispondere ai casi: trova il reperto, scelta multipla o referto, scelti una volta nel profilo' }).it.startsWith('Come'), true);
 });
+test('novità: «Novità: no» unito all\'oggetto non compare, nemmeno se è già in elenco; il gioco ha il nome nuovo (24/12/2026)', async () => {
+  const { voceDaCommit: voce, aggiorna: agg } = await import('../novita.mjs');
+  assert.equal(voce('Cambio interno Novità: no'), null);
+  const e = agg({ pubblicazioni: [{ versione: '1', voci: [{ it: '«Stanza chiusa» diventa «Il referto perduto» Novità: no' }] }, { versione: '0', voci: [{ it: 'Stanza chiusa: un\'escape room' }] }] }, { versione: '2' }, []);
+  assert.equal(e.pubblicazioni.length, 1); assert.match(e.pubblicazioni[0].voci[0].it, /^Il referto perduto/);
+});
