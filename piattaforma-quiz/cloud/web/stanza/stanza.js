@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-// «Stanza chiusa» (24/12/2026): a sinistra il visualizzatore del sito (stessa pagina dei casi, ?incorpora=vista), a destra gli enigmi.
+// «Il referto perduto» (24/12/2026): a sinistra il visualizzatore del sito (stessa pagina dei casi, ?incorpora=vista), a destra gli enigmi.
 import { ENIGMI, CODICE, controlla } from './enigmi.js';
 const EN = document.documentElement.lang === 'en', L = (it, en) => (EN ? en : it), $ = (q) => document.querySelector(q), N = ENIGMI.length;
 const el = (tag, attr = {}, ...f) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attr)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e[k] = v; else e.setAttribute(k, v); } e.append(...f.filter((x) => x != null)); return e; };
@@ -14,13 +14,13 @@ function apriCaso(i) {
 }
 // numero dell'immagine mostrata nel riquadro attivo, letto dal cursore del visualizzatore (stessa origine)
 function immagine() { try { const c = visore().contentDocument.querySelector('#slider'); return { n: +c.value + 1, totale: +c.max + 1 }; } catch { return { n: NaN, totale: 0 }; } }
-function serratura() { $('#cifre').replaceChildren(...ENIGMI.map((e, i) => { const t = e[EN ? 'en' : 'it'], ok = S.fatti.includes(i); return el('button', { class: 'cifra' + (ok ? ' ok' : '') + (i === ora ? ' ora' : ''), onclick: () => mostra(i), 'aria-label': `${t.zona}: ${ok ? e.cifra : L('chiuso', 'locked')}` }, el('b', {}, ok ? String(e.cifra) : '?'), t.zona); }), el('button', { class: 'cifra porta' + (ora === N ? ' ora' : ''), onclick: () => mostra(N), disabled: S.fatti.length < N ? '' : null }, el('b', {}, '🔒'), L('Porta', 'Door'))); const p = $('.porta'); if (S.fatti.length >= N) p.disabled = false; }
+function serratura() { $('#cifre').replaceChildren(...ENIGMI.map((e, i) => { const t = e[EN ? 'en' : 'it'], ok = S.fatti.includes(i); return el('button', { class: 'cifra' + (ok ? ' ok' : '') + (i === ora ? ' ora' : ''), onclick: () => mostra(i), 'aria-label': `${t.zona}: ${ok ? e.cifra : L('chiuso', 'locked')}` }, el('b', {}, ok ? String(e.cifra) : '?'), t.zona); }), el('button', { class: 'cifra referto' + (ora === N ? ' ora' : ''), onclick: () => mostra(N), disabled: S.fatti.length < N ? '' : null }, el('b', {}, '🔒'), L('Referto', 'Report'))); const p = $('.referto'); if (S.fatti.length >= N) p.disabled = false; }
 function mostra(i) {
   ora = i; serratura(); scrollTo(0, 0); const box = $('#enigma'); if (i === N) { porta(box); return; }
   const e = ENIGMI[i], t = e[EN ? 'en' : 'it'], esito = el('p', { id: 'esito', role: 'status' }), fatto = S.fatti.includes(i); apriCaso(i);
   const prova = (r) => { const k = controlla(e, r); if (k === 'ok') { S.fatti = [...new Set([...S.fatti, i])]; salva(); mostra(i); return; } esito.textContent = k === 'vuoto' ? L('Scrivi il numero che leggi nel visualizzatore.', 'Type the number you read in the viewer.') : t[k]; };
   let risposta;
-  if (fatto) risposta = el('div', { class: 'vinto' }, el('p', {}, el('b', {}, L(`Aperto. La cifra è ${e.cifra}.`, `Open. The digit is ${e.cifra}.`))), el('p', {}, t.perla), el('button', { class: 'si', id: 'avanti', onclick: () => { const q = ENIGMI.findIndex((_, j) => !S.fatti.includes(j)); mostra(q < 0 ? N : q); } }, S.fatti.length < N ? L('Prossimo enigma', 'Next puzzle') : L('Vai alla porta', 'Go to the door')));
+  if (fatto) risposta = el('div', { class: 'vinto' }, el('p', {}, el('b', {}, L(`Aperto. La cifra è ${e.cifra}.`, `Open. The digit is ${e.cifra}.`))), el('p', {}, t.perla), el('button', { class: 'si', id: 'avanti', onclick: () => { const q = ENIGMI.findIndex((_, j) => !S.fatti.includes(j)); mostra(q < 0 ? N : q); } }, S.fatti.length < N ? L('Prossimo enigma', 'Next puzzle') : L('Apri il referto', 'Open the report')));
   else if (e.tipo === 'scelta') risposta = el('div', { class: 'azioni' }, ...t.opzioni.map((o, j) => el('button', { onclick: () => prova(j) }, o)));
   else if (e.tipo === 'immagine') risposta = el('div', { class: 'azioni' }, el('button', { class: 'si', id: 'questa', onclick: () => prova(immagine()) }, L('È questa immagine', 'It is this image')));
   else { const inp = el('input', { id: 'numero', inputmode: 'decimal', autocomplete: 'off', 'aria-label': t.chiede }); risposta = el('form', { class: 'riga', onsubmit: (ev) => { ev.preventDefault(); prova(inp.value); } }, inp, el('span', {}, e.unita), el('button', { class: 'si', id: 'prova' }, L('Prova', 'Try'))); }
@@ -30,12 +30,13 @@ function mostra(i) {
 }
 function porta(box) {
   const inp = el('input', { id: 'codice', inputmode: 'numeric', maxlength: '4', autocomplete: 'off', 'aria-label': L('Codice di 4 cifre', '4-digit code') }), esito = el('p', { id: 'esito', role: 'status' });
-  box.replaceChildren(el('p', { class: 'stru' }, L('Ultimo enigma', 'Last puzzle')), el('h2', {}, L('La porta', 'The door')), el('p', {}, L('Hai quattro cifre, ma sono in disordine. Sulla porta c’è scritto: «Si legge come il paziente, dalla testa ai piedi».', 'You have four digits, but out of order. The door says: “Read it like the patient, from head to foot”.')),
-    el('form', { class: 'riga', onsubmit: (ev) => { ev.preventDefault(); if (inp.value.replace(/\D/g, '') === CODICE) { S.fine = 1; salva(); fine(); } else esito.textContent = L('La porta resta chiusa. Metti in ordine i quattro distretti.', 'The door stays shut. Put the four body regions in order.'); } }, inp, el('button', { class: 'si', id: 'apri' }, L('Apri', 'Open'))), esito); inp.focus({ preventScroll: true });
+  box.replaceChildren(el('p', { class: 'stru' }, L('Ultimo enigma', 'Last puzzle')), el('h2', {}, L('Il codice del referto', 'The report code')), el('p', {}, L('Hai quattro cifre, ma sono in disordine. Accanto al codice c’è scritto: «Si legge come il paziente, dalla testa ai piedi».', 'You have four digits, but out of order. A note by the code says: “Read it like the patient, from head to foot”.')),
+    el('form', { class: 'riga', onsubmit: (ev) => { ev.preventDefault(); if (inp.value.replace(/\D/g, '') === CODICE) { S.fine = 1; salva(); fine(); } else esito.textContent = L('Il referto resta bloccato. Metti in ordine i quattro distretti.', 'The report stays locked. Put the four body regions in order.'); } }, inp, el('button', { class: 'si', id: 'apri' }, L('Apri', 'Open'))), esito); inp.focus({ preventScroll: true });
 }
 function fine() {
-  const senza = N - S.aiuti.length, testo = L(`Sono uscito dalla stanza chiusa di radio-quiz.it: ${senza} enigmi su ${N} senza indizi, su esami veri. Provaci:`, `I escaped the locked reading room on radio-quiz.it: ${senza} of ${N} puzzles without hints, on real exams. Try it:`), url = 'https://radio-quiz.it/stanza-chiusa' + (EN ? '.en' : '') + '.html';
-  $('#fine-testo').textContent = L(`Quattro esami veri, quattro strumenti del visualizzatore. Enigmi risolti senza indizi: ${senza} su ${N}.`, `Four real exams, four viewer tools. Puzzles solved without hints: ${senza} of ${N}.`);
+  const senza = N - S.aiuti.length, testo = L(`Ho ritrovato il referto perduto di radio-quiz.it: ${senza} enigmi su ${N} senza indizi, su esami veri. Provaci:`, `I recovered the lost report on radio-quiz.it: ${senza} of ${N} puzzles without hints, on real exams. Try it:`), url = 'https://radio-quiz.it/referto-perduto' + (EN ? '.en' : '') + '.html';
+  $('#fine-testo').textContent = L(`Quattro pazienti, quattro strumenti del visualizzatore. Enigmi risolti senza indizi: ${senza} su ${N}.`, `Four patients, four viewer tools. Puzzles solved without hints: ${senza} of ${N}.`);
+  $('#referto').replaceChildren(...[...ENIGMI].sort((a, b) => CODICE.indexOf(a.cifra) - CODICE.indexOf(b.cifra)).flatMap((e) => { const t = e[EN ? 'en' : 'it']; return [el('dt', {}, t.zona), el('dd', {}, t.riga)]; }));
   $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(testo + ' ' + url); pagina('fine');
 }
 $('#entra').onclick = () => { pagina('gioco'); const q = ENIGMI.findIndex((_, j) => !S.fatti.includes(j)); mostra(q < 0 ? N : q); };

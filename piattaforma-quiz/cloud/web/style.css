@@ -3786,7 +3786,7 @@ header.top.s6 .gioco-chip{display:none}header.top.s6 .nav-principale{flex:0 1 au
 @media (max-width:700px){#filtro-diff{max-width:100%;min-width:0}}
 @media (max-width:1650px){html[lang="en"] header.top #btn-indietro::before{content:"← Start"!important}}
 
-/* 24/12/2026 visualizzatore incorporato (stanza chiusa, editor): tutta la larghezza e tutta l'altezza, senza la colonna del quiz */
+/* 24/12/2026 visualizzatore incorporato (referto perduto, editor): tutta la larghezza e tutta l'altezza, senza la colonna del quiz */
 html.incorpora-vista,html.incorpora-vista body{background:var(--bg)}html.incorpora-vista .caso{height:100vh;height:100dvh;padding:0!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;grid-template-areas:"viewer" "serie"!important}
 html.incorpora-vista .caso>.viewer{min-height:0}
 html.incorpora-vista .stage{height:auto!important;max-height:none!important;flex:1 1 0!important;min-height:0!important}
