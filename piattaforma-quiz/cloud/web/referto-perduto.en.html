@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The lost report: four real exams, one real viewer — Quiz Radiologia</title>
+<title>The lost report: a radiology game in a real viewer — Quiz Radiologia</title>
 <meta name="description" content="A radiology game in a real DICOM viewer, with real exams. Five puzzles, about 10 minutes, no account.">
 <link rel="canonical" href="https://radio-quiz.it/referto-perduto.en.html">
 <link rel="alternate" hreflang="it" href="https://radio-quiz.it/referto-perduto.html">
@@ -13,9 +13,10 @@
 </head>
 <body><main>
 <nav class="briciole"><a href="/en/">Quiz Radiologia</a></nav>
-<section id="inizio"><h1>The lost report</h1><p class="guida">Last night’s report covers four patients and is locked by a code nobody remembers. The images are still there: real exams to read again in a real DICOM viewer. Each puzzle is solved with one of its tools and gives back a digit.</p>
-<ul class="strumenti"><li><b>Density</b>ROI with mean HU</li><li><b>Window and zoom</b>on a radiograph</li><li><b>Linked series</b>FLAIR next to T1</li><li><b>Reconstructed coronal</b>and ruler</li></ul>
-<div class="riga"><button class="si" id="entra" disabled>Find the report</button><a class="btn" href="/referto-perduto-poster.en.pdf">Poster with QR code for your department (PDF)</a></div><p>About 10 minutes, alone or with your department. No account. Best on a computer; it works on a phone too.</p></section>
+<section id="inizio"><p class="gioco">A radiology game</p><h1>The lost report</h1><p class="guida">Last night’s report covers four patients and is locked by a code nobody remembers. The images are still there: real exams to read again in a real DICOM viewer. Each puzzle is solved with one of its tools and gives back a digit.</p>
+<ol class="come"><li>Read the puzzle</li><li>Find the answer in the exam</li><li>Win a digit: four digits in the right order open the report</li></ol>
+<div class="riga"><button class="si" id="entra" disabled>Play</button><a class="btn" href="/referto-perduto-poster.en.pdf">Poster with QR code for your department (PDF)</a></div><p>About 10 minutes, alone or with your department. No account. Best on a computer; it works on a phone too.</p>
+<ul class="strumenti"><li><b>Density</b>ROI with mean HU</li><li><b>Window and zoom</b>on a radiograph</li><li><b>Linked series</b>FLAIR next to T1</li><li><b>Reconstructed coronal</b>and ruler</li></ul></section>
 <section id="gioco" hidden><iframe id="visore" title="DICOM viewer with the puzzle exam" allow="fullscreen"></iframe>
 <div class="lato"><div id="cifre" role="group" aria-label="Digits found"></div><div id="enigma"></div><a class="btn" id="esci" href="/referto-perduto.en.html">← Back to the introduction</a></div></section>
 <section id="fine" hidden><h1>Report recovered</h1><p class="guida" id="fine-testo"></p><dl id="referto"></dl><div class="riga"><a class="btn si" id="wa" target="_blank" rel="noopener">Challenge a colleague on WhatsApp</a><a class="btn" href="/?lang=en#/prova">Read more cases</a><a class="btn" href="/client/index.html">Open your own exams in the viewer</a><button id="ancora">Start again</button></div></section>

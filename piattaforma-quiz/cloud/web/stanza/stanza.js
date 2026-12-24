@@ -34,7 +34,7 @@ function porta(box) {
     el('form', { class: 'riga', onsubmit: (ev) => { ev.preventDefault(); if (inp.value.replace(/\D/g, '') === CODICE) { S.fine = 1; salva(); fine(); } else esito.textContent = L('Il referto resta bloccato. Metti in ordine i quattro distretti.', 'The report stays locked. Put the four body regions in order.'); } }, inp, el('button', { class: 'si', id: 'apri' }, L('Apri', 'Open'))), esito); inp.focus({ preventScroll: true });
 }
 function fine() {
-  const senza = N - S.aiuti.length, testo = L(`Ho ritrovato il referto perduto di radio-quiz.it: ${senza} enigmi su ${N} senza indizi, su esami veri. Provaci:`, `I recovered the lost report on radio-quiz.it: ${senza} of ${N} puzzles without hints, on real exams. Try it:`), url = 'https://radio-quiz.it/referto-perduto' + (EN ? '.en' : '') + '.html';
+  const senza = N - S.aiuti.length, testo = L(`Ho risolto «Il referto perduto», il gioco di radiologia di radio-quiz.it: ${senza} enigmi su ${N} senza indizi, su esami veri. Provaci:`, `I solved “The lost report”, the radiology game on radio-quiz.it: ${senza} of ${N} puzzles without hints, on real exams. Try it:`), url = 'https://radio-quiz.it/referto-perduto' + (EN ? '.en' : '') + '.html';
   $('#fine-testo').textContent = L(`Quattro pazienti, quattro strumenti del visualizzatore. Enigmi risolti senza indizi: ${senza} su ${N}.`, `Four patients, four viewer tools. Puzzles solved without hints: ${senza} of ${N}.`);
   $('#referto').replaceChildren(...[...ENIGMI].sort((a, b) => CODICE.indexOf(a.cifra) - CODICE.indexOf(b.cifra)).flatMap((e) => { const t = e[EN ? 'en' : 'it']; return [el('dt', {}, t.zona), el('dd', {}, t.riga)]; }));
   $('#wa').href = 'https://wa.me/?text=' + encodeURIComponent(testo + ' ' + url); pagina('fine');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Il referto perduto: quattro esami veri, un visualizzatore vero — Quiz Radiologia</title>
+<title>Il referto perduto: un gioco di radiologia in un visualizzatore vero — Quiz Radiologia</title>
 <meta name="description" content="Un gioco di radiologia in un visualizzatore DICOM vero, con esami veri. Cinque enigmi, circa 10 minuti, senza account.">
 <link rel="canonical" href="https://radio-quiz.it/referto-perduto.html">
 <link rel="alternate" hreflang="it" href="https://radio-quiz.it/referto-perduto.html">
@@ -13,9 +13,10 @@
 </head>
 <body><main>
 <nav class="briciole"><a href="/">Quiz Radiologia</a></nav>
-<section id="inizio"><h1>Il referto perduto</h1><p class="guida">Il referto di stanotte raccoglie quattro pazienti ed è bloccato da un codice che nessuno ricorda. Restano le immagini: esami veri, da rileggere in un visualizzatore DICOM vero. Ogni enigma si risolve con uno dei suoi strumenti e restituisce una cifra.</p>
-<ul class="strumenti"><li><b>Densità</b>ROI con la media in HU</li><li><b>Finestra e zoom</b>su una radiografia</li><li><b>Serie sincronizzate</b>FLAIR e T1 a confronto</li><li><b>Coronale ricostruita</b>e righello</li></ul>
-<div class="riga"><button class="si" id="entra" disabled>Cerca il referto</button><a class="btn" href="/referto-perduto-poster.pdf">Poster con QR da appendere in reparto (PDF)</a></div><p>Circa 10 minuti, da soli o in reparto. Senza account. Meglio al computer; funziona anche dal telefono.</p></section>
+<section id="inizio"><p class="gioco">Un gioco di radiologia</p><h1>Il referto perduto</h1><p class="guida">Il referto di stanotte raccoglie quattro pazienti ed è bloccato da un codice che nessuno ricorda. Restano le immagini: esami veri, da rileggere in un visualizzatore DICOM vero. Ogni enigma si risolve con uno dei suoi strumenti e restituisce una cifra.</p>
+<ol class="come"><li>Leggi l’enigma</li><li>Cerca la risposta nell’esame</li><li>Vinci una cifra: con quattro cifre in ordine apri il referto</li></ol>
+<div class="riga"><button class="si" id="entra" disabled>Gioca</button><a class="btn" href="/referto-perduto-poster.pdf">Poster con QR da appendere in reparto (PDF)</a></div><p>Circa 10 minuti, da soli o in reparto. Senza account. Meglio al computer; funziona anche dal telefono.</p>
+<ul class="strumenti"><li><b>Densità</b>ROI con la media in HU</li><li><b>Finestra e zoom</b>su una radiografia</li><li><b>Serie sincronizzate</b>FLAIR e T1 a confronto</li><li><b>Coronale ricostruita</b>e righello</li></ul></section>
 <section id="gioco" hidden><iframe id="visore" title="Visualizzatore DICOM con l’esame dell’enigma" allow="fullscreen"></iframe>
 <div class="lato"><div id="cifre" role="group" aria-label="Cifre trovate"></div><div id="enigma"></div><a class="btn" id="esci" href="/referto-perduto.html">← Torna alla presentazione</a></div></section>
 <section id="fine" hidden><h1>Referto ritrovato</h1><p class="guida" id="fine-testo"></p><dl id="referto"></dl><div class="riga"><a class="btn si" id="wa" target="_blank" rel="noopener">Sfida un collega su WhatsApp</a><a class="btn" href="/#/prova">Leggi altri casi</a><a class="btn" href="/client/index.html">Apri i tuoi esami nel visualizzatore</a><button id="ancora">Ricomincia</button></div></section>
