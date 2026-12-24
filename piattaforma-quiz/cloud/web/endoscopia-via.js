@@ -43,7 +43,7 @@ function azioni(e) {
   if (az === 'chiudi') chiudi(); else if (az === 'tipo') { S.tipo = b.dataset.k; S.punti = []; domanda(); } else if (az === 'mirino') { const c = A.MPR.modulo.centroMirino(); if (c) punto(c); }
   else if (az === 'gia') { S.punti = S.gia; prepara(); } else if (az === 'parti') prepara();
   else if (az === 'ricomincia') { spegni(S); Object.assign(S, { punti: [], via: null, i: 0, yaw: 0, pit: 0 }); domanda(); }
-  else if (az === 'prima') { ferma(); vai(S.i - passo()); } else if (az === 'dopo') { ferma(); vai(S.i + passo()); } else if (az === 'vola') vola(); else if (az === 'grande') { S.p.classList.toggle('grande'); chiedi(); }
+  else if (az === 'prima') { ferma(); vai(S.i - S.verso * passo()); } else if (az === 'dopo') { ferma(); vai(S.i + S.verso * passo()); } else if (az === 'vola') vola(); else if (az === 'verso') { ferma(); S.verso = -S.verso; S.yaw = S.pit = 0; const b2 = S.p.querySelector('[data-az="verso"]'); b2.setAttribute('aria-pressed', S.verso < 0); b2.classList.toggle('on', S.verso < 0); vai(S.i); } else if (az === 'grande') { S.p.classList.toggle('grande'); chiedi(); }
 }
 const passo = () => (S.tipo === 'naso' ? 6 : 20);   // 3 mm nel naso, 1 cm altrove (il percorso ha un punto ogni 0,5 mm)
 // aria vera entro 5 mm dal punto?
@@ -70,8 +70,8 @@ async function prepara() {
     : io.tipo === 'naso' ? L("Non trovo un passaggio d'aria tra i due punti: la fossa nasale può essere chiusa (mucosa gonfia, polipi, secrezioni) o gli strati troppo spessi. Prova dall'altro lato, o parti più avanti.", 'No air passage between the two points: the nasal cavity may be blocked (swollen mucosa, polyps, secretions) or the slices too thick. Try the other side, or start further in.')
     : io.tipo === 'aereo' ? L("Non trovo un passaggio d'aria continuo: il bronco può essere troppo piccolo, chiuso da secrezioni o fuori strada. Prova con un punto più vicino.", 'No continuous air passage: the bronchus may be too small or blocked by secretions. Try a closer point.')
     : L("Non trovo un passaggio d'aria continuo: il lume è collassato, c'è liquido, oppure servono punti intermedi nelle curve.", 'No continuous air passage: the lumen is collapsed, there is fluid, or intermediate points are needed along the bends.')); return; }
-  io.attesa = false; Object.assign(io, { via: r.via.map((p) => piu(g.lo, p, 1)), soglia: r.soglia, minimo: r.minimo });   // percorso in coordinate del paziente
-  io.fini = g.s > 0.8 ? blocchi(r.via) : null; io.tex = new Map(); io.primo = { dati: r.g, dim: g.dim, s: g.s, lo: g.lo }; mostra();
+  io.attesa = false; Object.assign(io, { verso: 1, via: r.via.map((p) => piu(g.lo, p, 1)), soglia: r.soglia, minimo: r.minimo });   // percorso in coordinate del paziente
+  io.rov = [...io.via].reverse(); io.fini = g.s > 0.8 ? blocchi(r.via) : null; io.tex = new Map(); io.primo = { dati: r.g, dim: g.dim, s: g.s, lo: g.lo }; mostra();
 }
 // tutto quello che la vista mostra ma la TC non dice: colore, luce, parete, percorso (richiesta del 24/12: «tutto chiaro e trasparente»)
 const spiega = (sp) => `<details class="small naso-spiega"><summary>ⓘ ${L('Perché è verde? Come leggere questa vista', 'Why is it green? How to read this view')}</summary><ul>${[
@@ -91,7 +91,7 @@ function mostra() {
   else if (S.minimo < 0.6) av.push(L('In un punto il passaggio è quasi chiuso: lì la vista è a contatto con la parete.', 'At one point the passage is almost closed: there the view touches the wall.'));
   // nosemgrep: react-unsanitized-property -- solo testi fissi e numeri calcolati qui
   S.p.innerHTML = `${testa()}<div class="naso-vista"><canvas tabindex="0" aria-label="${L("Vista dell'endoscopio: trascina o usa le frecce per guardarti intorno", 'Endoscope view: drag or use the arrow keys to look around')}"></canvas></div>
-    <div class="naso-com"><button type="button" class="ghost piccolo" data-az="prima" aria-label="${L('Indietro', 'Back')}">− ${S.tipo === 'naso' ? '3 mm' : '1 cm'}</button><button type="button" class="ghost piccolo" data-az="vola">▶ ${L('Vola', 'Fly')}</button><button type="button" class="ghost piccolo" data-az="dopo" aria-label="${L('Avanti', 'Forward')}">+ ${S.tipo === 'naso' ? '3 mm' : '1 cm'}</button><button type="button" class="ghost piccolo" data-az="grande" title="${L('Ingrandisci o riduci', 'Enlarge or reduce')}" aria-label="${L('Ingrandisci o riduci', 'Enlarge or reduce')}">⛶</button></div>
+    <div class="naso-com"><button type="button" class="ghost piccolo" data-az="prima" aria-label="${L('Indietro', 'Back')}">− ${S.tipo === 'naso' ? '3 mm' : '1 cm'}</button><button type="button" class="ghost piccolo" data-az="vola">▶ ${L('Vola', 'Fly')}</button><button type="button" class="ghost piccolo" data-az="dopo" aria-label="${L('Avanti', 'Forward')}">+ ${S.tipo === 'naso' ? '3 mm' : '1 cm'}</button><button type="button" class="ghost piccolo" data-az="verso" aria-pressed="false" title="${L('Girati e torna indietro: si vede il lato nascosto delle pieghe', 'Turn round and go back: you see the hidden side of the folds')}">⇄ ${L('Al contrario', 'Backwards')}</button><button type="button" class="ghost piccolo" data-az="grande" title="${L('Ingrandisci o riduci', 'Enlarge or reduce')}" aria-label="${L('Ingrandisci o riduci', 'Enlarge or reduce')}">⛶</button></div>
     <input type="range" min="0" max="${S.via.length - 1}" value="0" aria-label="${L('Posizione lungo il percorso', 'Position along the path')}"><p class="naso-mm small"></p>
     ${av.map((t) => `<p class="rami-avviso">⚠ ${t}</p>`).join('')}
     <p class="small">${S.tipo === 'cavo' ? L("Vista calcolata, colori non reali. Residui, liquido e pieghe possono sembrare lesioni: ogni reperto si verifica sulle immagini 2D. Non sostituisce l'endoscopia. Uso didattico.", 'Computed view, colours are not real. Residue, fluid and folds may look like lesions: check every finding on the 2D images. It does not replace endoscopy. For learning only.') : L("Vista calcolata, colori non reali. Non distingue il muco dalla mucosa e non sostituisce l'endoscopia. Uso didattico.", 'Computed view, colours are not real. It cannot tell mucus from mucosa and does not replace endoscopy. For learning only.')}${S.tipo === 'naso' ? ` <a href="/endoscopia-naso${EN ? '.en' : ''}.html" target="_blank" rel="noopener">${L('Esempio con i nomi', 'Example with names')}</a>` : ''}</p>${spiega(sp)}
@@ -127,7 +127,7 @@ async function carica() {
   chiedi(); carica();
 }
 function camera() {
-  const c = S.via, i = S.i, p = c[i], a = c[Math.max(0, i - 6)], b = c[Math.min(c.length - 1, i + 2 * TIPI[S.tipo].avanti)], f = nor(sub(b, i > c.length - 12 ? a : p)), z = Math.abs(f[2]) < 0.95 ? [0, 0, 1] : [0, -1, 0];
+  const c = S.verso < 0 ? S.rov : S.via, i = S.verso < 0 ? c.length - 1 - S.i : S.i, p = c[i], a = c[Math.max(0, i - 6)], b = c[Math.min(c.length - 1, i + 2 * TIPI[S.tipo].avanti)], f = nor(sub(b, i > c.length - 12 ? a : p)), z = Math.abs(f[2]) < 0.95 ? [0, 0, 1] : [0, -1, 0];
   const su = nor(piu(z, f, -(z[0] * f[0] + z[1] * f[1] + z[2] * f[2]))), r = cro(f, su), g = piu(f.map((x) => x * Math.cos(S.yaw)), r, Math.sin(S.yaw)), r2 = nor(cro(g, su)), h = nor(piu(g.map((x) => x * Math.cos(S.pit)), su, Math.sin(S.pit)));
   return { p, f: h, r: r2, u: cro(r2, h) };
 }
@@ -136,12 +136,12 @@ const chiedi = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; di
 function disegna() {
   if (!S?.gl) return; const { gl, U } = S, c = gl.canvas, C = camera(), px = Math.max(64, Math.min(720, Math.round(c.clientWidth * Math.min(1.5, devicePixelRatio || 1)))); if (c.width !== px) c.width = c.height = px;
   gl.viewport(0, 0, px, px); const X = S.tex.get(tratto(S.i)) || S.tex.get(-1); gl.bindTexture(gl.TEXTURE_3D, X.t); gl.uniform3fv(U.P, sub(C.p, X.lo)); gl.uniform3fv(U.F, C.f); gl.uniform3fv(U.R, C.r); gl.uniform3fv(U.U, C.u); gl.uniform3fv(U.B, X.B); gl.uniform1f(U.iso, codificaHU(S.soglia)); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  S.p.querySelector('input').value = S.i; S.p.querySelector('.naso-mm').textContent = `${Math.round(S.i * 0.5)} mm ${L('di', 'of')} ${Math.round((S.via.length - 1) * 0.5)}`;
+  S.p.querySelector('input').value = S.i; S.p.querySelector('.naso-mm').textContent = `${Math.round(S.i * 0.5)} mm ${L('di', 'of')} ${Math.round((S.via.length - 1) * 0.5)}${S.tipo !== 'cavo' ? '' : S.verso > 0 && S.i >= S.via.length - 1 ? ` · ${L('Ora premi «⇄ Al contrario» e torna indietro: dietro le pieghe può esserci altro', 'Now press “⇄ Backwards” and return: there may be more behind the folds')}` : S.verso < 0 ? ` · ${L('verso opposto', 'opposite direction')}` : ''}`;
 }
 function vai(i) {
   S.i = Math.max(0, Math.min(S.via.length - 1, Math.round(i))); chiedi(); carica();
   if (!piani) piani = setTimeout(() => { piani = 0; if (S?.via) A.MPR.modulo.vaiAlPunto([...S.via[S.i]]); }, 90);   // i piani dell'MPR seguono la punta
 }
 function ferma() { clearInterval(S.volo); S.volo = 0; const b = S.p.querySelector('[data-az="vola"]'); if (b) b.textContent = `▶ ${L('Vola', 'Fly')}`; }
-function vola() { if (S.volo) { ferma(); return; } if (S.i >= S.via.length - 1) S.i = 0; S.yaw = S.pit = 0; S.p.querySelector('[data-az="vola"]').textContent = `■ ${L('Ferma', 'Stop')}`; S.volo = setInterval(() => { if (!S?.via || S.i >= S.via.length - 1) { if (S) ferma(); return; } vai(S.i + (S.tipo === 'naso' ? 1 : 2)); }, 70); }
-export const _stato = () => S && { via: S.via, i: S.i, soglia: S.soglia, minimo: S.minimo, tipo: S.tipo, fini: S.fini?.length || 0, blocchi: S.tex && [...S.tex.keys()], tratto: S.via && tratto(S.i), vai: (i, y = 0, p = 0) => { S.yaw = y; S.pit = p; vai(i); disegna(); } };   // prove automatiche
+function vola() { if (S.volo) { ferma(); return; } const fine = () => (S.verso < 0 ? S.i <= 0 : S.i >= S.via.length - 1); if (fine()) S.i = S.verso < 0 ? S.via.length - 1 : 0; S.yaw = S.pit = 0; S.p.querySelector('[data-az="vola"]').textContent = `■ ${L('Ferma', 'Stop')}`; S.volo = setInterval(() => { if (!S?.via || fine()) { if (S) ferma(); return; } vai(S.i + S.verso * (S.tipo === 'naso' ? 1 : 2)); }, 70); }
+export const _stato = () => S && { via: S.via, i: S.i, soglia: S.soglia, minimo: S.minimo, tipo: S.tipo, verso: S.verso, fini: S.fini?.length || 0, blocchi: S.tex && [...S.tex.keys()], tratto: S.via && tratto(S.i), vai: (i, y = 0, p = 0) => { S.yaw = y; S.pit = p; vai(i); disegna(); } };   // prove automatiche
