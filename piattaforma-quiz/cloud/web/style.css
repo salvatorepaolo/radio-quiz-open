@@ -3773,3 +3773,15 @@ header.top .chi.con-emoji::before{background:var(--ava-col);font-size:.95rem}
 @media (max-width:700px){.naso-vista canvas{width:min(100%,210px)}}
 .naso-pannello.grande{width:min(640px,calc(100% - 16px))}.naso-pannello.grande .naso-vista canvas{width:min(100%,44vh)}.naso-com{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.naso-pannello input[type=range]{width:100%}.naso-mm{text-align:center}
 @media (max-width:700px){.rami-pannello{left:8px;width:auto;max-height:55%}.rami-corpo canvas{width:150px;height:150px}}
+
+/* 24/12/2026 barra in alto: gradini aggiunti da barra-alta.js finché le voci stanno nello schermo. Si toglie prima ciò che
+   c'è anche altrove: «← Inizio» (doppio della voce Inizio), nome del sito, foto (menu 👤), 💬 (in fondo alla pagina), etichette */
+header.top.s1:has(#nav-principale:not([hidden])) #btn-indietro,header.top.s1 .badge-poc{display:none!important}
+header.top.s2 .logo{font-size:0;gap:0}
+header.top.s3{gap:6px}header.top.s3 .chi,header.top.s3 #nav-principale{margin-left:0}header.top.s3 .chi{display:none!important}
+header.top.s4 #btn-segnala{display:none}
+header.top.s5 .nav-principale .et{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important}header.top.s5 .nav-principale a{padding:6px 7px}
+header.top.s6 .gioco-chip{display:none}header.top.s6 .nav-principale{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+@media (max-width:560px){.home-v .hv-client-riga .hv-client-cta{flex:0 1 calc(100% - 42px);white-space:normal}}
+@media (max-width:700px){#filtro-diff{max-width:100%;min-width:0}}
+@media (max-width:1650px){html[lang="en"] header.top #btn-indietro::before{content:"← Start"!important}}
