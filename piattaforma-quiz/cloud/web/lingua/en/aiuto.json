@@ -399,7 +399,7 @@
    "titolo": "Who made it",
    "per": "tutti",
    "blocchi": [
-    "Quiz Radiologia is conceived and built by Salvatore Paolo Buemi, software engineer (not a physician), with open-source tools and with the help of artificial intelligence. The cases are reviewed by physicians. Cases are organised following the ESR (European Society of Radiology) European Training Curriculum for Radiology, 2025 update; the mapping between cases and chapters is radio-quiz's own proposal, to be reviewed with the teachers, and is not approved or endorsed by the ESR: for self-preparation only.",
+    "Quiz Radiologia is conceived and built by Salvatore Paolo Buemi, software engineer (not a physician), with open-source tools and with the help of artificial intelligence. The cases have not yet been verified by a physician, unless stated otherwise. Cases are organised following the ESR (European Society of Radiology) European Training Curriculum for Radiology, 2025 update; the mapping between cases and chapters is radio-quiz's own proposal, to be reviewed with the teachers, and is not approved or endorsed by the ESR: for self-preparation only.",
     "The cartoon avatar you see in this Guide, on the home page and in the videos is his; in the videos the voice is synthetic.",
     "To write to him: info@radio-quiz.it, or on his LinkedIn profile below. Reports and suggestions about the platform: “💬 Write to us” at the top of this page.",
     {
@@ -458,7 +458,7 @@
     "Radiology Quiz is a proof of concept (POC): a demonstration and experimental training service, free and open to all adults. The platform is open source: healthcare institutions and residency programs can install it free of charge; only optional support is paid. It is provided as is, with no guarantee of availability or continuity.",
     [
      "Cases are for training only: they are not diagnostic or therapeutic indications and do not replace clinical judgment. Questions and answers are prepared with care but may contain inaccuracies: report them to privacy@radio-quiz.it or to your teacher.",
-     "Teaching content (questions, options, explanations and learning paths) is prepared and checked with the support of artificial intelligence tools; physician reviewers confirm or correct it, and for some cases the review is still in progress. During use, AI intervenes only where indicated (report correction, nodule detection) and never contributes to the score.",
+     "Teaching content (questions, options, explanations and learning paths) is prepared and checked with the support of artificial intelligence tools; it has not yet been verified by physicians, unless stated otherwise. During use, AI intervenes only where indicated (report correction, nodule detection) and never contributes to the score.",
      "Content may be incomplete, inaccurate or out of date and is provided without warranties. For clinical decisions, the guidelines of scientific societies (for example SIRM, ESR, ACR) and the primary literature prevail.",
      "The downloadable viewer is a training and education tool: it is not a medical device under Regulation (EU) 2017/745 and must not be used for diagnosis, clinical reporting or treatment decisions. It does not connect to hospital systems (PACS). The data of the exams opened stay on the user's computer, and the user is responsible for them.",
      "Images are anonymous. It is forbidden to attempt to trace the identity of patients, to mass-download the images or to distribute them outside the platform.",
