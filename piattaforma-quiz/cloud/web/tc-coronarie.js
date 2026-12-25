@@ -23,6 +23,7 @@ export function apri(corpo, A) {
   corpo.innerHTML = `<div class="tcc"><h1>${L('TC delle coronarie', 'Coronary CT')}</h1>
     <p>${L('Impara a leggere un’angio-TC coronarica su esami veri: scorri le immagini, distendi i vasi e scrivi il referto.', 'Learn to read a coronary CT angiogram on real exams: scroll the images, straighten the vessels and write the report.')}</p>
     ${bozze ? `<p class="tcc-limiti">${L(`${bozze} casi sono bozze: li vedono solo gli autori. Prima di pubblicarli li deve leggere un radiologo.`, `${bozze} cases are drafts: only authors see them. A radiologist must read them before publication.`)}</p>` : ''}
+    ${tc.length > 1 ? `<p class="tcc-limiti">${L('I reperti dei casi «TC delle coronarie» sono stati letti con l’intelligenza artificiale e non ancora verificati da un radiologo. L’archivio non riporta la diagnosi: per questo non trovi una percentuale di stenosi. Se vedi un errore, segnalalo.', 'The findings of the "Coronary CT" cases were read with artificial intelligence and have not yet been verified by a radiologist. The archive does not report the diagnosis: that is why no stenosis percentage is given. If you see an error, please report it.')}</p>` : ''}
     <h2>${L('Casi', 'Cases')}</h2>${tc.length ? lista(tc) : `<p class="muted">${L('Nessun caso disponibile.', 'No cases available.')}</p>`}
     <h2>${L('Come si legge, in sei passi', 'How to read it, in six steps')}</h2>
     <ol class="tcc-passi">${PASSI().map(([t, x, s]) => `<li><b>${t}</b><span>${x}</span><small>${s}</small></li>`).join('')}</ol>
