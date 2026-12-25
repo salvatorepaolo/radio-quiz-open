@@ -8810,16 +8810,25 @@ function htmlRassegna(l) {
 // Ogni parte della scheda è un elemento a sé, così la traduzione inglese la trova uguale.
 let filtroVtOrgano = leggiSessione('quiz-vt-organo', ''), filtroVtStato = leggiSessione('quiz-vt-stato', '');
 const organoVetrino = (c) => c.schedaVetrino?.organo || c.distretto || 'Altro';
-function schedaVetrinoHtml(c) {
-  const s = c.schedaVetrino || {}, parti = [organoVetrino(c), s.colorazione, s.campione, s.ingrandimento, s.formato].filter(Boolean);
-  return `<div class="vt-scheda">🧫 ${parti.map((p) => `<span>${esc(p)}</span>`).join(' · ')}${c.localizza ? ' · <span class="vt-dom" title="Puoi rispondere indicando il reperto sul vetrino">🎯 Indica sul vetrino</span>' : ''}</div>`;
+// 25/12/2026: scheda con la panoramica vera del vetrino (img/vetrini, archivi CC BY: miniature_vetrini.py). Un vetrino caricato
+// da un docente non ha la panoramica: resta il disegno. Per i casi radiologici si vede la metodica, mai il vetrino (è la soluzione).
+const PANORAMICHE = new Set(['003', '088', 136, 137, 138, 139, 140, 141, 165, 186, 187].map((n) => `caso-tcia-${n}`));   // 003 e 088: TC, lontano dal reperto
+const FOTO_METODICA = { TC: 'tc', RM: 'rm', RX: 'rx', Ecografia: 'eco', Mammografia: 'mammo', 'Medicina nucleare': 'pet', Angiografia: 'angio' };
+function cartaVetrino(c) {
+  const v = eVetrini(c), met = metodicaDi(c), foto = PANORAMICHE.has(c.id) ? `img/vetrini/${c.id}.webp` : !v && FOTO_METODICA[met] ? `img/galleria/${FOTO_METODICA[met]}.webp` : '';
+  const p = GIOCO?.casi?.[c.id], s = c.schedaVetrino || {}, dati = v ? [s.colorazione, s.campione, s.ingrandimento, s.formato].filter(Boolean) : [];
+  return `<div class="card vetr-carta${v ? '' : ' vetr-rx'}" data-id="${esc(c.id)}"><div class="vetr-foto">${foto ? `<img src="${foto}" alt="" width="512" height="320" loading="lazy" decoding="async">` : '<span aria-hidden="true">🔬</span>'}
+      <span class="vetr-organo">${esc(v ? organoVetrino(c) : met)}</span>${p != null ? `<span class="vetr-voto">${p === 100 ? '✓ ' : ''}${p}%</span>` : ''}</div>
+    <div class="vetr-corpo"><h3><a href="#/caso/${esc(c.id)}">${esc(titoloPrima(c, p != null))}</a>${c.visibile === false ? ' <span class="badge">bozza</span>' : ''}</h3>
+      ${dati.length ? `<p class="vetr-dati">${dati.map((x) => `<span>${esc(x)}</span>`).join(' · ')}</p>` : ''}${v ? '' : '<p class="vetr-dati">🔬 <span>Il vetrino si apre dopo la risposta</span></p>'}
+      <p class="vetr-piede">${c.difficolta ? `<span class="diff diff-${esc(c.difficolta.toLowerCase())}">${esc(nomeDiff(c.difficolta))}</span>` : ''}${c.localizza ? `<span class="vt-dom">🎯 ${v ? 'Indica sul vetrino' : 'Trova il reperto'}</span>` : ''}${AUTORE ? `<a href="#/editor/${esc(c.id)}" class="no-apri">Modifica</a>` : ''}</p></div></div>`;
 }
 async function apriVetriniPagina() {
   if (!ELENCO.length) ELENCO = await getJSON('/api/casi');
   const tutti = ELENCO.filter(eVetrini), conRx = ELENCO.filter((c) => !eVetrini(c) && c.schedaVetrino), box = $('#lista-vetrini');
   const svolto = (c) => GIOCO?.casi?.[c.id] != null;
   const svolti = GIOCO ? tutti.filter(svolto).length : 0;
-  $('#vetrini-numeri').textContent = tutti.length ? `${tutti.length} ${tutti.length === 1 ? 'caso' : 'casi'}${GIOCO ? ` · ${svolti} svolti` : ''}` : '';
+  $('#vetrini-numeri').innerHTML = tutti.length ? `<li><b>${tutti.length}</b> <span>${tutti.length === 1 ? 'caso' : 'casi'}</span></li><li><b>${new Set(tutti.map(organoVetrino)).size}</b> <span>organi</span></li>${GIOCO ? `<li><b>${svolti}</b> <span>${svolti === 1 ? 'svolto' : 'svolti'}</span></li>` : ''}` : '';
   const organi = [...new Set([...tutti, ...conRx].map(organoVetrino))].sort((a, b) => a.localeCompare(b, 'it'));
   if (filtroVtOrgano && !organi.includes(filtroVtOrgano)) filtroVtOrgano = '';
   const passa = (c) => (!filtroVtOrgano || organoVetrino(c) === filtroVtOrgano) && (!filtroVtStato || (filtroVtStato === 'svolti') === svolto(c));
@@ -8827,11 +8836,11 @@ async function apriVetriniPagina() {
   const bott = (val, cur, testo, dato) => `<button type="button" class="ghost piccolo${val === cur ? ' on' : ''}" data-${dato}="${esc(val)}" aria-pressed="${val === cur}">${testo}</button>`;
   const filtri = tutti.length + conRx.length > 3 ? `<div class="vt-filtri" role="group" aria-label="Filtri dei vetrini">
       <span class="muted small">Organo</span>${bott('', filtroVtOrgano, 'Tutti', 'org')}${organi.map((o) => bott(o, filtroVtOrgano, `<span>${esc(o)}</span>`, 'org')).join('')}
-      ${GIOCO ? `<span class="muted small vt-sep">Stato</span>${bott('', filtroVtStato, 'Tutti', 'st')}${bott('da-fare', filtroVtStato, 'Da fare', 'st')}${bott('svolti', filtroVtStato, 'Svolti', 'st')}` : ''}</div>` : '';
-  const carte = (lista) => lista.map((c) => cardCaso(c).replace(/<\/div>\s*$/, `${schedaVetrinoHtml(c)}</div>`)).join('');
-  box.innerHTML = filtri + (tutti.length ? (l.length ? `<div class="lista">${carte(l)}</div>` : '<p class="muted">Nessun vetrino con questi filtri.</p>') : '<p class="muted">Nessun caso con i vetrini disponibile.</p>')
-    + (lr.length ? `<h2 class="vt-titolo">Radiologia con il vetrino dopo la risposta</h2><p class="muted small">Casi di TC, RM o ecografia: rispondi sulle immagini radiologiche, poi vedi il vetrino dello stesso paziente.</p><div class="lista">${carte(lr)}</div>` : '');
-  box.querySelectorAll('[data-org]').forEach((b) => b.onclick = () => { filtroVtOrgano = b.dataset.org; scriviSessione('quiz-vt-organo', filtroVtOrgano); apriVetriniPagina(); });
+      ${GIOCO ? `<span class="vetr-capo"></span><span class="muted small">Stato</span>${bott('', filtroVtStato, 'Tutti', 'st')}${bott('da-fare', filtroVtStato, 'Da fare', 'st')}${bott('svolti', filtroVtStato, 'Svolti', 'st')}` : ''}</div>` : '';
+  const carte = (lista) => lista.map(cartaVetrino).join('');
+  box.innerHTML = filtri + (tutti.length ? (l.length ? `<div class="vetr-griglia">${carte(l)}</div>` : '<p class="muted">Nessun vetrino con questi filtri.</p>') : '<p class="muted">Nessun caso con i vetrini disponibile.</p>')
+    + (lr.length ? `<h2 class="vt-titolo">Radiologia con il vetrino dopo la risposta</h2><p class="muted small">Casi di TC, RM o ecografia: rispondi sulle immagini radiologiche, poi vedi il vetrino dello stesso paziente.</p><div class="vetr-griglia">${carte(lr)}</div>` : '');
+  box.querySelectorAll('[data-org]').forEach((b) => b.onclick = () => { filtroVtOrgano = b.dataset.org; scriviSessione('quiz-vetr-organo', filtroVtOrgano); apriVetriniPagina(); });
   box.querySelectorAll('[data-st]').forEach((b) => b.onclick = () => { filtroVtStato = b.dataset.st; scriviSessione('quiz-vt-stato', filtroVtStato); apriVetriniPagina(); });
   box.querySelectorAll('.card').forEach((c) => c.onclick = (e) => { if (e.target.closest('a.no-apri')) return; scriviSessione('quiz-casuale', null); scriviSessione('quiz-giro', null); location.hash = `#/caso/${c.dataset.id}`; });
 }
@@ -9177,20 +9186,16 @@ function disegnaGioco() {
   const pcLiv = l.a ? Math.min(100, Math.round((g.punti - l.da) / (l.a - l.da) * 100)) : 100;
   card.innerHTML = `<div class="gioco-liv"><div class="gioco-n" style="--p:${pcLiv}%"><span>${l.n}</span></div><div><b>${esc(l.nome)}</b>
       <small class="muted">${l.a ? `ancora ${l.a - g.punti} punti per «${esc(l.prossimo)}»` : 'livello massimo raggiunto'}</small>${barraLivello(l, g.punti)}</div></div>
-    ${g.giornata ? `<div class="gioco-dato">${anelloOggi(g.giornata, true)}<small>casi oggi</small></div><div class="gioco-dato"><b>🔥 ${g.giornata.giorni}</b><small>giorni di fila</small></div>` : ''}
-    <div class="gioco-dato"><b>${g.punti}</b><small>punti</small></div>
-    <div class="gioco-dato"><b>${g.serie}</b><small>serie attuale</small></div>
-    <div class="gioco-dato"><b>${g.migliore}</b><small>serie migliore</small></div>
-    <div class="gioco-dato"><b>${g.casiRisolti}</b><small>casi svolti</small></div>
-    <div class="gioco-dato"><b>${g.perfetti}</b><small>risposte esatte</small></div>
+    <div class="pg-numeri">${[['⭐', g.punti, 'punti'], ['🩻', g.casiRisolti, 'casi svolti'], ['🎯', g.perfetti, 'risposte esatte'], ['🔗', g.serie, 'serie attuale'], ['🚀', g.migliore, 'serie migliore']]
+      .map(([ic, n, t]) => `<div class="gioco-dato"><span aria-hidden="true">${ic}</span><b>${n}</b><small>${t}</small></div>`).join('')}</div>
     ${(() => { const rv = (g.storico || []).filter((r) => r.revisione); if (!rv.length) return '';
       const casi = [...new Set(rv.map((r) => r.caso))]; const tit = Object.fromEntries(ELENCO.map((c) => [c.id, c.titolo || c.id]));
       return `<div class="gioco-rev"><b>Referti rivisti dal docente: ${rv.length}</b> · ${casi.slice(0, 6).map((id) => `<a href="#/caso/${encodeURIComponent(id)}">${esc(tit[id] || id)}</a>`).join(' · ')}${casi.length > 6 ? ' …' : ''} <span class="muted small">(il commento è nel caso)</span></div>`; })()}
-    <button id="btn-logbook" class="ghost" title="Elenco dei casi svolti con punteggi e date, da stampare o salvare in PDF">Logbook (PDF)</button>
+    <div class="pg-azioni"><button id="btn-logbook" class="ghost" title="Elenco dei casi svolti con punteggi e date, da stampare o salvare in PDF">🖨 <span>Logbook (PDF)</span></button>
     ${CLOUD ? '<a class="btn ghost" href="#/programma" title="Gli argomenti della specializzazione come problemi clinici, collegati al curriculum europeo ESR: cosa hai coperto e cosa manca">📋 Programma</a>' : ''}
     ${CLOUD && !ADMIN ? '<a class="btn ghost" href="#/mie-statistiche" title="Errori ricorrenti per esame e per tipo di reperto, andamento e ripasso mirato sui punti deboli">📊 Le mie statistiche</a>' : ''}
-    ${CLOUD && !ADMIN ? '<a class="btn ghost" href="#/confronto" title="Percentile, sensibilità e specificità per metodica, confrontati in forma anonima con gli altri iscritti">Confronto con i colleghi</a>' : ''}
-    ${CLOUD && !ADMIN && !AUTORE ? '<a class="btn ghost" href="#/proponi" title="Carica un esame anonimizzato: un docente lo controlla prima di pubblicarlo">＋ Proponi un caso</a>' : ''}
+    ${CLOUD && !ADMIN ? '<a class="btn ghost" href="#/confronto" title="Percentile, sensibilità e specificità per metodica, confrontati in forma anonima con gli altri iscritti">👥 <span>Confronto con i colleghi</span></a>' : ''}
+    ${CLOUD && !ADMIN && !AUTORE ? '<a class="btn ghost" href="#/proponi" title="Carica un esame anonimizzato: un docente lo controlla prima di pubblicarlo">＋ Proponi un caso</a>' : ''}</div>
     <details class="gioco-regole"><summary>Come si guadagnano i punti</summary>
       <p>Al primo tentativo di ogni caso in ciascuna modalità: fino a 10 punti in base al punteggio, +5 se la risposta è esatta,
       e un bonus da +1 a +5 se è esatta e allunga la serie di risposte esatte di fila. Poi il peso della modalità: trova il reperto ×0,5,
@@ -9222,9 +9227,17 @@ function datiAllenamento(g) {
   const oggiK = giornoLocale(Date.now()), ieriK = giornoLocale(Date.now() - 864e5);
   const fila = (da) => { let n = 0, t = new Date(da + 'T12:00:00').getTime(); while (perGiorno.has(giornoLocale(t))) { n++; t -= 864e5; } return n; };
   const attuale = perGiorno.has(oggiK) ? fila(oggiK) : perGiorno.has(ieriK) ? fila(ieriK) : 0;
-  let record = 0; for (const k of perGiorno.keys()) { const prima = giornoLocale(new Date(k + 'T12:00:00').getTime() - 864e5); if (!perGiorno.has(prima)) record = Math.max(record, fila(k)); }
+  let record = 0; for (const k of perGiorno.keys()) { const dopo = giornoLocale(new Date(k + 'T12:00:00').getTime() + 864e5); if (!perGiorno.has(dopo)) record = Math.max(record, fila(k)); }   // dall'ultimo giorno di ogni serie, all'indietro (prima partiva dal primo: sempre 1)
   const metodiche = new Set((g.storico || []).map((r) => ELENCO.find((c) => c.id === r.caso)).filter(Boolean).map(metodicaDi));
   return { perGiorno, oggi: perGiorno.get(oggiK)?.size || 0, attuale, record, metodiche };
+}
+// 25/12/2026: casi fatti per ogni metodica, con le immagini della galleria; il pulsante apre i casi di quella metodica
+function htmlMetodiche(g) {
+  const fatti = new Set([...(g.storico || []).map((r) => r.caso), ...Object.keys(g.casi || {})]);
+  const visti = elencoProfilo().filter((c) => c.visibile !== false && !eScreening(c) && !eVetrini(c));
+  const l = Object.keys(FOTO_METODICA).map((m) => { const v = visti.filter((c) => metodicaDi(c) === m); return [m, v.filter((c) => fatti.has(c.id)).length, v.length]; }).filter(([, , n]) => n);
+  if (!l.length) return '';
+  return `<div class="all-blocco pg-metodiche"><h3>Casi per metodica</h3><div class="pg-met-griglia">${l.map(([m, f, n]) => `<button type="button" class="pg-met" data-m="${esc(m)}"><img src="img/galleria/${FOTO_METODICA[m]}.webp" alt="" width="480" height="480" loading="lazy" decoding="async"><span><b>${esc(m)}</b><small>${f}/${n}</small><em style="--q:${Math.round(f / n * 100)}%"></em></span></button>`).join('')}</div></div>`;
 }
 function obiettivoGiorno() { try { return Math.max(1, Math.min(20, +localStorage.getItem('rq-obiettivo') || 3)); } catch { return 3; } }
 function disegnaAllenamento() {
@@ -9252,7 +9265,8 @@ function disegnaAllenamento() {
       <p class="muted small">${a.attuale ? (a.oggi ? 'Anche oggi ci sei.' : 'Fai un caso oggi per non interrompere la serie.') : 'Fai un caso oggi per iniziare una serie.'} Record: ${a.record}.</p></div></div>
     <div class="all-blocco all-cal"><h3>Ultime 12 settimane <span class="muted small">· ${tot} ${tot === 1 ? 'caso' : 'casi'}</span></h3><div class="all-griglia" role="img" aria-label="Casi svolti ogni giorno nelle ultime 12 settimane">${celle.join('')}</div>
       <p class="all-legenda muted small">meno <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> più</p></div>
-    <div class="all-blocco all-traguardi"><h3>Traguardi <span class="muted small">· ${presi} di ${traguardi.length}</span></h3><ul>${traguardi.map(([n, v, s]) => `<li class="${v >= s ? 'preso' : ''}" title="${esc(trLingua(n) || n)}: ${Math.min(v, s)} / ${s}">${ICO_MEDAGLIA}<span>${esc(n)}</span>${v >= s ? '' : `<small>${Math.min(v, s)}/${s}</small>`}</li>`).join('')}</ul></div>`;
+    <div class="all-blocco all-traguardi"><h3>Traguardi <span class="muted small">· ${presi} di ${traguardi.length}</span></h3><ul>${traguardi.map(([n, v, s]) => `<li class="${v >= s ? 'preso' : ''}" title="${esc(trLingua(n) || n)}: ${Math.min(v, s)} / ${s}">${ICO_MEDAGLIA}<span>${esc(n)}</span>${v >= s ? '' : `<small>${Math.min(v, s)}/${s}</small><em style="--q:${Math.round(Math.min(v, s) / s * 100)}%"></em>`}</li>`).join('')}</ul></div>${htmlMetodiche(g)}`;
+  box.querySelectorAll('.pg-met').forEach((b) => { b.onclick = () => { filtroMetodica = b.dataset.m; scriviSessione('quiz-filtro', filtroMetodica); location.hash = '#/casi'; if (ELENCO.length) disegnaElenco(); }; });
   $('#all-ob').onchange = (e) => { try { localStorage.setItem('rq-obiettivo', e.target.value); } catch {} disegnaAllenamento(); };
 }
 const ICO_FIAMMA = '<svg class="all-ico" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 2-5 5-5 8 0 4 3 7 7 7z"/></svg>', ICO_MEDAGLIA = '<svg class="all-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="6"/><path d="M8.5 9.5 6 3h4l2 4 2-4h4l-2.5 6.5"/><path d="m10 14 1.5 1.5L14.5 12"/></svg>';
