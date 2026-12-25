@@ -8,7 +8,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const QUI = path.dirname(fileURLToPath(import.meta.url)), memo = new Map();
-const CON_CASI = /^\/api\/(?:casi|esame|errori|percorsi|ripasso|consigli)(?:\/|$)/;
+// 25/12: anche /api/prova e /api/stagione (titoli dei casi aperti a tutti e della sfida)
+const CON_CASI = /^\/api\/(?:casi|esame|errori|percorsi|ripasso|consigli|prova|stagione)(?:\/|$)/;
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 function leggi(id) {
   if (!memo.has(id)) {

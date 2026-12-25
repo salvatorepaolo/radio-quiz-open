@@ -88,6 +88,18 @@ jobs:
             cmr.test.mjs t2star.test.mjs \
             passkey.test.mjs formazione.test.mjs rami.test.mjs endoscopia-naso.test.mjs endoscopia-via.test.mjs serie-rx.test.mjs
 
+      # 25/12/2026: tutti gli altri file di test, senza elencarli: un test nuovo gira qui da solo, prima della pubblicazione.
+      # Solo nel repository privato: nella copia pubblica mancano i casi. Restano sul Mac, perché aprono il browser con le
+      # immagini: e .
+      - name: Altri test node (senza browser)
+        if: github.repository == 'salvatorepaolo/radio-quiz'
+        working-directory: piattaforma-quiz/cloud/test
+        run: |
+          grep -oE '[a-z0-9_-]+\.test\.mjs' "$GITHUB_WORKSPACE/.github/workflows/test.yml" | sort -u > /tmp/elencati
+          mapfile -t altri < <(ls ./*.test.mjs | sed 's|^\./||' | grep -vxFf /tmp/elencati)
+          echo "${#altri[@]} file: ${altri[*]}"
+          node --test "${altri[@]}"
+
       - name: Test on premise (server, Active Directory finto, PACS finto; uno alla volta)
         working-directory: piattaforma-quiz/onprem
         run: |

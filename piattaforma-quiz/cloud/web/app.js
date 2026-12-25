@@ -201,6 +201,7 @@ function mostraAccesso(msg = '', pannello = ISTANZA?.ad ? 'dominio' : 'entra') {
   if ($('#menu-utente')) { $('#menu-utente').open = false; $('#menu-utente').hidden = true; }
   aggiornaMenuVetrini();
   pannelloAccesso(pannello);
+  { const pa = $('#perche-accesso'); if (pa) pa.hidden = true; }
   $('#msg-accesso').textContent = msg;
 }
 function avvisoAccesso(testo, reinvia = '') {
@@ -9795,7 +9796,9 @@ async function router() {
       if (idc && p.casi.some((c) => c.id === idc)) { try { await apriOspite(idc); } catch (e) { if (!(e instanceof NonAutorizzato)) alertInline('Errore: ' + e.message); } return; }
       lasciaOspite();
       if (tipo === 'caso' && /^caso-[a-z0-9-]{1,40}$/i.test(idc)) try { localStorage.setItem('rq-caso-dopo', JSON.stringify({ c: idc, t: Date.now() })); } catch {}
-      mostraAccesso(); return;
+      // 25/12: chi arriva da ospite su un caso non aperto a tutti (per esempio dalla sfida) legge perché gli si chiede l'accesso
+      if (tipo === 'caso' && !AZIENDA()) { mostraAccesso(); const pa = $('#perche-accesso'); pa.textContent = 'Questo caso si apre con un account gratuito: iscriviti o entra e lo ritrovi subito.'; pa.hidden = false; versoScheda(); } else mostraAccesso();
+      return;
     }
     if (!ok) return;
   }

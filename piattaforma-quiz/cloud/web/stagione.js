@@ -41,7 +41,8 @@ export async function apri() {
       <p class="muted small">Da 3 a 20 caratteri: lettere, numeri, punto, trattino o trattino basso, senza spazi. Lo cambi quando vuoi, anche dal profilo.</p></div>`;
   }
   const link = `${location.origin}/?da=sfida#/stagione`;
-  const testoCond = () => (mia?.posizione ? `Sono ${mia.posizione}° in «${titolo}» su Quiz Radiologia: un caso reale di diagnostica per immagini a settimana, gratis. Mi superi?`
+  const testoCond = () => (lingua() === 'en' ? (mia?.posizione ? `I am number ${mia.posizione} in “${titolo}” on Radiology Quiz: real imaging cases every week, free. Can you beat me?`
+    : `Join me in “${titolo}” on Radiology Quiz: real imaging cases every week, free, with a leaderboard.`) : mia?.posizione ? `Sono ${mia.posizione}° in «${titolo}» su Quiz Radiologia: un caso reale di diagnostica per immagini a settimana, gratis. Mi superi?`
     : `Partecipa con me a «${titolo}» su Quiz Radiologia: un caso reale di diagnostica per immagini a settimana, gratis, con classifica.`);
   box.innerHTML = `<section class="sf-scheda st-testa"><h2>❄️ ${A.esc(titolo)}</h2>
       <p class="st-periodo">${A.esc(giorno(s.dal))} – ${A.esc(giorno(s.al))}${s.inCorso ? '' : ' · <b>conclusa</b>'}</p>

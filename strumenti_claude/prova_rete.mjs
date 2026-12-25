@@ -15,7 +15,7 @@ try {
   // WebKit segnala come errori della pagina gli scaricamenti interrotti da un ricaricamento (passo 5): non sono del sito
   p.on('pageerror', (e) => { if (!/due to access control checks/.test(e.message)) errori.push(e.message); });
   await p.addInitScript(() => setInterval(() => { const d = document.querySelector('#dlg-ann'); if (d?.open) d.close('no'); }, 50));
-  const entra = async (codice) => { await p.goto(B + '#/'); await p.reload(); await p.click('[data-vai="codice"]'); await p.fill('#codice', codice); await p.press('#codice', 'Enter'); await p.waitForSelector('#vista-elenco:not([hidden])', { timeout: 15000 }); };
+  const entra = async (codice) => { await p.goto(B + '#/'); await p.reload(); await p.click('[data-vai="codice"]'); await p.fill('#codice', codice); await p.press('#codice', 'Enter'); await p.waitForSelector('#vista-elenco:not([hidden]), #vista-benvenuto:not([hidden])', { timeout: 15000 }); };
   await entra('admin-test-0000');
   const casi = (await p.evaluate(async () => (await (await fetch('/api/casi')).json()))).filter((c) => c.visibile !== false && ['RX', 'Mammografia', 'TC'].includes(c.modalita));
   const { codice } = await p.evaluate(async () => (await (await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nome: 'Studente Rete', ruolo: 'specializzando' }) })).json()));
@@ -79,6 +79,8 @@ try {
     let n = 0;
     await p.route('**/api/casi/*/risposta', async (r) => { if (!n++) { await r.fetch(); return r.abort('connectionreset'); } return r.continue().catch(() => {}); });
     await conferma();
+    // 25/12: si aspetta che il testo del caso precedente («83%») lasci il posto a quello nuovo, altrimenti si legge l'esito vecchio
+    await p.waitForFunction(() => /Connessione assente/.test(document.querySelector('#q-esito')?.textContent || '') || window.__dbg?.V?.caso?.id && document.querySelector('#btn-conferma')?.hidden, null, { timeout: 8000 }).catch(() => {});
     // WebKit a volte consegna comunque la risposta già scaricata: allora l'esito c'è subito e non serve riprovare
     const persa = await attendiEsito(/Connessione assente|\d+\s*%/) && /Connessione assente/.test(await testoEsito());
     if (persa) { await p.waitForFunction(() => !document.querySelector('#btn-conferma')?.disabled, null, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(300); await conferma(); }

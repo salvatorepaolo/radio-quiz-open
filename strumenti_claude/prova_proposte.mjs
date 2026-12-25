@@ -25,7 +25,7 @@ try {
   const p = await (await b.newContext({ locale: 'it-IT', viewport: { width: 1400, height: 900 } })).newPage(), errori = [];
   p.on('pageerror', (e) => errori.push(e.message));
   await p.goto(B + '#/'); await p.click('[data-vai="codice"]'); await p.fill('#codice', 'admin-test-0000'); await p.press('#codice', 'Enter');
-  await p.waitForSelector('#vista-elenco:not([hidden])', { timeout: 15000 });
+  await p.waitForSelector('#vista-elenco:not([hidden]), #vista-benvenuto:not([hidden])', { timeout: 15000 });
   await p.goto(B + '#/revisione'); await p.waitForSelector('.rv-caso[data-id="prop-pulita01"]', { timeout: 20000 });
   const controlla = async (id) => {
     const sec = p.locator(`.rv-caso[data-id="${id}"]`);

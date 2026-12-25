@@ -733,7 +733,7 @@ details.sezione-home[open]>summary{border-bottom:1px solid var(--bord);margin-bo
 .sp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
 .sp-tile{border:1px solid var(--bord);border-radius:10px;padding:10px;text-align:center}.sp-tile .grande{font-size:1.6rem;font-weight:700}
 /* revisione delle bozze */
-.rv-nota{white-space:pre-wrap;background:var(--pan2);border-radius:8px;padding:8px 10px;font:inherit;font-size:.9rem;margin:8px 0}
+.rv-nota{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--pan2);border-radius:8px;padding:8px 10px;font:inherit;font-size:.9rem;margin:8px 0}
 .rv-caso.rv-fatto{opacity:.55}
 
 /* ---- profili, percorsi con livello e obiettivi, test d'ingresso/finale (10/2026) */
@@ -3291,8 +3291,8 @@ button{background:var(--pan);border-color:var(--bord)}
 button:hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--bord));background:color-mix(in srgb,var(--acc) 6%,var(--pan))}
 button.ghost{background:transparent}
 button.ghost:hover{background:color-mix(in srgb,var(--acc) 8%,transparent)}
-button.primary,a.btn.primario{background:var(--acc);border-color:color-mix(in srgb,var(--acc) 80%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.15)}
-:root[data-tema="chiaro"] button.primary,:root[data-tema="chiaro"] a.btn.primario,:root[data-tema="chiaro"] button.on{color:#fff}
+button.primary,a.btn.primario,a.btn.primary{background:var(--acc);border-color:color-mix(in srgb,var(--acc) 80%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.15)}
+:root[data-tema="chiaro"] button.primary,:root[data-tema="chiaro"] a.btn.primario,:root[data-tema="chiaro"] a.btn.primary,:root[data-tema="chiaro"] button.on{color:#fff}
 /* 11/12: sull'azzurro elettrico della fascia scura il testo resta scuro (bianco: contrasto 2,1) */
 :root[data-tema="chiaro"] .home-hero .home-cta button.primary{color:#04111f}
 button.primary:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 88%,#000)}
@@ -3584,6 +3584,7 @@ body:not(.azienda) .solo-azienda{display:none!important}
   --ok-bg:#ddf4e8;--ko-bg:#fbe7e7;--warn-bg:#fdf1d6;--pan-trasp:rgba(255,255,255,.96);
   --ombra-1:0 1px 2px rgba(11,31,51,.05),0 6px 20px rgba(11,31,51,.08);--ombra-2:0 20px 46px rgba(11,31,51,.14)}
 /* pulsanti principali: pillola, più marcati; sul verde chiaro del tema scuro il testo è scuro */
+a:is(.btn.primario,.btn.primary):not([hidden]){display:inline-flex;align-items:center;justify-content:center}
 button.primary,a.btn.primario,a.btn.primary{border-radius:999px;font-weight:800;min-height:44px;padding-inline:18px;letter-spacing:.005em}
 :root:not([data-tema="chiaro"]) :is(button.primary,a.btn.primario,a.btn.primary,button.on,.q-modo button.on,.q-modo button.on small,.q-modo button.on .qm-fatto){color:#04241a}
 button.ghost,a.btn.ghost,button{border-radius:var(--raggio-piccolo)}
@@ -3728,8 +3729,12 @@ header.top .chi.con-emoji::before{background:var(--ava-col);font-size:.95rem}
 .st-mia{font-size:1.05rem}
 .st-nick{display:grid;gap:6px;max-width:520px}
 .st-nota{margin-top:14px}
-.hv-stagione{display:inline-block;margin:0 0 14px;padding:8px 14px;border-radius:999px;background:rgba(47,125,225,.10);font-weight:600;text-decoration:none}
-.bv-stagione{border:2px solid rgba(47,125,225,.35)}
+.hv-stagione{display:inline-block;margin:0 0 14px;padding:8px 14px;border-radius:999px;background:rgba(127,180,255,.16);color:#d6e6ff;font-weight:600;text-decoration:none}
+.hv-eroe a.hv-stagione,.hv-eroe a.hv-mon-nuovo{color:#d6e6ff}.hv-eroe a.hv-stagione:hover,.hv-eroe a.hv-mon-nuovo:hover{color:#fff}
+.bv-stagione{border:2px solid rgba(47,125,225,.35);border-radius:14px;padding:14px 16px}
+.bv-stagione>p:last-child{margin-bottom:0}
+#bv-congressi p.small a{display:inline-block;padding:4px 0}
+.perche-accesso{margin:0;padding:10px 14px;border-radius:12px;font-weight:600;background:color-mix(in srgb,var(--acc) 12%,var(--pan));border:1px solid color-mix(in srgb,var(--acc) 35%,var(--bord))}
 .cl-stagione{margin:0 0 10px;font-weight:600}
 .ec-stagione{margin:0 0 8px;font-weight:600}
 @media (max-width:600px){.st-caso{grid-template-columns:1fr auto}.st-data{grid-column:1/-1}}
