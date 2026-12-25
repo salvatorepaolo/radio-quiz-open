@@ -681,14 +681,7 @@ const SCR_RIF = [
 // 7/12/2026 secondo livello (richiesta dell'utente: «il secondo livello sono i casi positivi o incerti: tomosintesi, RM
 // mammella con mdc, ecografia e biopsia»). Stesse donne del primo livello (EA1141: mammografia, tomosintesi e RM abbreviata
 // con l'esito); l'ecografia non ha immagini nei dati aperti: si decide se farla, con quello che è stato fatto nello studio.
-function htmlSecondoLivello() {
-  const l = casiSecondo(); if (!l.length) return '';
-  const svolto = (c) => A.GIOCO?.casi?.[c.id] != null;
-  return `<details class="sezione-home" open><summary><h2>Secondo livello <small class="muted">gli esami richiamati</small></h2></summary>
-    <p>Le donne con esito positivo o incerto al primo livello sono richiamate per gli approfondimenti nell'unità di senologia: tomosintesi (e proiezioni aggiuntive), RM della mammella con mezzo di contrasto quando serve, ecografia mirata e, se il reperto resta sospetto, biopsia percutanea. Qui trovi le stesse donne della lettura di primo livello, con i loro esami reali e l'esito (istologia o controllo a 12 mesi).</p>
-    <p class="muted small">Ci arrivi dall'esito della sessione (pulsante «2° livello» accanto agli esami che hai richiamato) o da qui. L'ecografia di queste donne non è nei dati pubblici: decidi se farla e confronti la tua scelta con quella dello studio. Categorie e lessico: BI-RADS v2025.</p>
-    <div class="lista">${l.map((c, i) => `<div class="card caso-c" data-id="${A.esc(c.id)}"><h3>Secondo livello ${i + 1}${svolto(c) ? ` <span class="badge fatto">${A.GIOCO.casi[c.id]}%</span>` : ''}</h3><p class="small">${A.esc(c.titolo || '')}</p></div>`).join('')}</div></details>`;
-}
+const htmlSecondoLivello = (D) => { const l = casiSecondo(); return l.length ? D.secondo(l, A.GIOCO?.casi || {}, A.esc) : ''; };   // 25/12: tappe e schede con immagini (screening-disegni.js)
 function datiScreening(r, opz) {
   const scelte = (r.esito || []).filter((e) => e.stato === 'corretta' || e.stato === 'errata').map((e) => ({ t: opz[e.indice]?.testo || '', z: opz[e.indice]?.sezione, ok: e.stato === 'corretta' }));
   // positivo e incerto mandano entrambi al richiamo (l'incerto, in un programma, va a consenso o terzo lettore)
@@ -721,8 +714,10 @@ async function apriScreening(id = '') {
   const opzN = [10, 20, N].filter((x, i, a) => x <= N && a.indexOf(x) === i);
   // 25/12: testata, avvio e «Come si legge» con immagini e disegni (screening-disegni.js, italiano e inglese)
   const opzioni = opzN.map((x) => `<option value="${x}"${x === Math.min(20, N) ? ' selected' : ''}>${x === N ? `tutti (${N})` : x}</option>`).join('');
-  box.innerHTML = `${(await import('./screening-disegni.js')).testata({ N, svolti: A.GIOCO ? tutti.filter(svolto).length : null, opzioni })}
+  const D = await import('./screening-disegni.js');
+  box.innerHTML = `${D.testata({ N, svolti: A.GIOCO ? tutti.filter(svolto).length : null, opzioni })}
   ${N && A.CLOUD && !A.ADMIN ? htmlDoppiaAvvio(N) : ''}
+  ${htmlSecondoLivello(D)}
   ${st.length ? `<h2>Le tue sessioni</h2><table class="tab-esame"><thead><tr><th>Data</th><th>Esami</th><th>Sensibilità</th><th>Specificità</th><th>Tasso di richiamo</th><th>VPP</th></tr></thead><tbody>
     ${st.slice(-10).reverse().map((x) => `<tr><td>${A.esc(x.data)}</td><td>${x.n}</td><td>${A.esc(x.sens)}</td><td>${A.esc(x.spec)}</td><td>${A.esc(x.rr)}</td><td>${A.esc(x.vpp)}</td></tr>`).join('')}</tbody></table>
     <p class="muted small">Salvate solo in questo browser.</p>` : ''}
@@ -744,7 +739,6 @@ async function apriScreening(id = '') {
     <ul><li><b>esami negativi</b>: studio ECOG-ACRIN <b>EA1141</b> (Stati Uniti), screening di donne con mammelle dense; la tomosintesi di screening è stata classificata BI-RADS 1 o 2 e nei 12 mesi successivi non è stato diagnosticato alcun tumore. Si usa la mammografia 2D dello stesso esame;</li>
     <li><b>tumori</b>: <b>Chinese Mammography Database (CMMD)</b>, donne con mammografia bilaterale e carcinoma confermato con la biopsia in una mammella (lato e tipo di lesione dalla tabella clinica, non la sede precisa).</li></ul>
     <p>Le due fonti hanno apparecchi e popolazioni diversi: per non far riconoscere l'esito dall'aspetto delle immagini sono stati uniformati pixel (0,094 mm), contrasto (8 bit, stesso stiramento) ed è stato annerito tutto ciò che sta fuori dalla mammella (marcatori, etichette). Qualche differenza resta: gli esami EA1141 sono tutti di mammelle dense. Sono scelte donne tra 45 e 74 anni dove l'età è nota.</p></details>
-  ${htmlSecondoLivello()}
   ${N ? `<details class="sezione-home"><summary><h2>Studia esame per esame <small class="muted">correzione subito</small></h2></summary><div class="lista">${tutti.map((c, i) => `<div class="card caso-c" data-id="${A.esc(c.id)}"><h3>Esame ${i + 1}${svolto(c) ? ` <span class="badge fatto">${A.GIOCO.casi[c.id]}%</span>` : ''}</h3><div class="tag">${A.esc(c.titolo || '')}</div></div>`).join('')}</div></details>` : ''}
   <details class="sezione-home"><summary><h2>Riferimenti bibliografici</h2></summary><ol class="small">${SCR_RIF.map((r) => `<li>${A.esc(r)}</li>`).join('')}</ol></details>`;
   A.$('#scr-inizia')?.addEventListener('click', () => avviaScreening(+A.$('#scr-n').value, +A.$('#scr-min').value));
