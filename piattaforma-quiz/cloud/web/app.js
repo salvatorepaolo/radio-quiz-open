@@ -7116,6 +7116,10 @@ function togliModello(testo) {
 }
 // ---- modelli di referto strutturato per distretto
 let MODELLI = null;
+async function leggiModelli() {
+  const l = (await fetch('modelli-referto.json', { cache: 'no-cache' }).then((r) => r.json())).modelli;
+  return l;
+}
 const modelloAdatto = (m, met, dis) => m.metodiche.includes(met) && (!m.distretti.length || m.distretti.includes(dis));
 // 16/12/2026 — assegnazione automatica del modello di referto strutturato: tra i modelli della metodica vince quello con più
 // parole chiave nel titolo, nel quesito e nella descrizione dell'esame (le parole lunghe pesano di più: «cisti pancrea» batte
@@ -7159,7 +7163,7 @@ function fontiModello(id, lista) {
 $('#q-modello-fonti')?.addEventListener('click', (e) => { e.currentTarget.href = fontiModello(T.modello, MODELLI); });
 async function preparaModelli() {
   const sel = $('#q-modello'); if (!sel) return;
-  try { MODELLI ||= (await fetch('modelli-referto.json', { cache: 'no-cache' }).then((r) => r.json())).modelli; } catch { sel.hidden = true; return; }
+  try { MODELLI ||= await leggiModelli(); } catch { sel.hidden = true; return; }
   const md = modelloDelCaso(V.caso, MODELLI);
   sel.innerHTML = opzioniEsami(MODELLI, '', '<option value="">📋 Modello di referto…</option>' + (md ? `<optgroup label="${V.caso?.modello_referto ? (inEN() ? 'Proposed by the author' : 'Proposto dall\'autore') : (inEN() ? 'Proposed for this exam' : 'Proposto per questo esame')}"><option value="${esc(md.id)}">★ ${esc(md.nome)}</option></optgroup>` : ''));
 }
@@ -7186,7 +7190,7 @@ $('#q-referto')?.addEventListener('keydown', (e) => {
 // mostra quello che la piattaforma assegnerebbe da metodica, titolo, quesito e distretto, e si aggiorna mentre li cambia
 async function preparaModelloEditor(c) {
   const sel = $('#ed-modello-referto'); if (!sel) return;
-  try { MODELLI ||= (await fetch('modelli-referto.json', { cache: 'no-cache' }).then((r) => r.json())).modelli; } catch { return; }
+  try { MODELLI ||= await leggiModelli(); } catch { return; }
   const auto = () => modelloAuto(MODELLI, $('#ed-modalita').value || metodicaDi({ titolo: $('#ed-titolo').value, distretto: $('#ed-distretto').value }),
     [$('#ed-titolo').value, $('#ed-quesito').value, $('#ed-distretto').value].join(' '), $('#ed-distretto').value);
   const scritta = () => `${inEN() ? 'Automatic' : 'Automatico'}${auto() ? ' · ' + auto().nome : ''}`;
@@ -8083,6 +8087,12 @@ window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || e.data?.tipo !== 'vista-salvata' || !edCaso || e.data.caso !== edCaso.id) return;
   edCaso.vista = e.data.vista; statoVistaEditor();   // così «Salva» dell'editor non riscrive la vista vecchia
 });
+// 25/12/2026: la pagina che contiene il visualizzatore (stessa origine) può chiedere le misure fatte o portare a un'immagine
+if (VISTA_INCORPORATA) window.addEventListener('message', async (e) => {
+  if (e.origin !== location.origin || e.source !== window.parent) return;
+  if (e.data?.tipo === 'misure?') e.source.postMessage({ tipo: 'misure', righe: await misureReferto().catch(() => []) }, location.origin);
+  if (e.data?.tipo === 'vai') { if (e.data.senzaIA) NOD.nascosti = true; await vaiIC({ sIdx: V.serie.findIndex((x) => x._i === e.data.serie), idx: e.data.idx, wc: e.data.wc, ww: e.data.ww }); }
+});
 $('#btn-salva-vista').addEventListener('click', async () => {
   const p = P(); if (!p.frames.length) return;
   const ms = (V.misure[chiaveMis(p)] || []).filter((m) => m.tipo === 'roi');
@@ -8964,6 +8974,8 @@ function aggiornaMenuVetrini() {
   const nav = $('#nav-principale'); if (!nav) return;
   const dentro = !CLOUD || !ELENCO.length || location.hash.startsWith('#/caso/') || $('#vista-accesso') && !$('#vista-accesso').hidden;
   nav.hidden = dentro; $('#btn-vetrini-pagina').hidden = !ELENCO.some(eVetrini); $('#btn-screening-pagina').hidden = !ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE));
+  // 25/12: TC delle coronarie: per tutti con almeno due casi visibili, prima solo per gli autori
+  $('#btn-coro-pagina').hidden = ELENCO.filter((c) => c.distretto === 'Cuore' && c.modalita === 'TC' && (c.visibile !== false || AUTORE)).length < 2;
   { const sf = qs1('a[data-nav="sfide"]'); if (sf) sf.hidden = ADMIN; }
   const att = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'elenco';
   nav.querySelectorAll('a[data-nav]').forEach((a) => { a.classList.toggle('on', a.dataset.nav === att); if (a.dataset.nav === att) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -9856,6 +9868,7 @@ async function router() {
     else if (tipo === 'cruscotto' && DOCENTE && CLOUD) { vista('cruscotto'); await apriCruscotto(); }
     else if (tipo === 'vetrini' && CLOUD) { vista('vetrini'); await apriVetriniPagina(); }
     else if (tipo === 'screening' && CLOUD) { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('screening'); aggiornaMenuVetrini(); await apriScreening(id || ''); }
+    else if (tipo === 'tc-coronarie' && CLOUD) { if (!ELENCO.length) await caricaElencoDati().catch(() => {}); vista('concorsi'); aggiornaMenuVetrini(); (await import('./tc-coronarie.js')).apri($('#concorsi-corpo'), { ELENCO, AUTORE, cardCaso, scriviSessione }); }   // 25/12
     else if (tipo === 'badge' && CLOUD && !CLIENT) { vista('badge'); await (await caricaBadge()).apri(); }   // 16/12: badge da condividere
     else if ((tipo === 'allenamento' || tipo === 'progressi') && CLOUD) await apriSezioneStudente(tipo);
     else if (tipo === 'esame') { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('esame'); if (id === 'esito') apriEsitoEsame(); else if (id === 'lista') apriListaLavoro(); else if (id === 'protocollo') apriProtocollo(); else if (id === 'reazione') apriReazione(); else apriImpostaEsame(); }
@@ -9894,7 +9907,7 @@ $('#btn-editor').addEventListener('click', () => { location.hash = `#/editor/${V
 
 
 // ---------------------------------------------------------------- traffico: pagine viste (solo totali giornalieri, nessun identificativo)
-const PAGINE_VISITA = new Set(['benvenuto', 'programma', 'sfida', 'sfide', 'congresso', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
+const PAGINE_VISITA = new Set(['benvenuto', 'programma', 'tc-coronarie', 'sfida', 'sfide', 'congresso', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
   'gestione-casi', 'classi', 'percorsi', 'revisione', 'account']);
 // 17/12/2026 fascia dell'anteprima: si vede il caso come uno studente online (domande, correzione completa), nulla si salva
 function mostraFasciaAnteprima(on) {
@@ -12962,7 +12975,7 @@ const conRiserva = (d) => ({ ...d, modalita: d?.modalita || V.img?.modalita || '
 const soloVetriniClient = () => CLIENT && !(V.serie || []).length && !!CL.vetrini?.length;
 async function apriReferto() {
   const dlg = $('#dlg-referto');
-  try { MODELLI_CL ||= (await fetch('modelli-referto.json').then((r) => r.json())).modelli; } catch { MODELLI_CL = []; }
+  try { MODELLI_CL ||= await leggiModelli(); } catch { MODELLI_CL = []; }
   const sel = $('#ref-modello');
   { const d0 = CLIENT ? conRiserva(await datiDalleImmagini().catch(() => ({}))) : null;
     const met = CLIENT ? ({ CT: 'TC', MR: 'RM', CR: 'RX', DX: 'RX', MG: 'Mammografia', US: 'Ecografia', PT: 'Medicina nucleare', NM: 'Medicina nucleare', XA: 'Angiografia', SM: 'Vetrini' }[d0.modalita] || (soloVetriniClient() ? 'Vetrini' : '')) : metodicaDi(V.caso || {});
