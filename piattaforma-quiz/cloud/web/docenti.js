@@ -977,8 +977,9 @@ function htmlPersone(a) {
 // statistiche, traffico, account e piattaforme): nessuna rotta nuova, nessun dato nuovo salvato.
 const crNum = (v) => (v == null ? '—' : Number(v).toLocaleString('it-IT'));
 const crGiorno = (s) => { const d = new Date(String(s).replace(' ', 'T') + (String(s).length <= 10 ? 'T12:00' : '')); return isNaN(d) ? '' : d.toLocaleDateString((document.documentElement.lang === 'en' ? 'en-GB' : 'it-IT'), { day: 'numeric', month: 'short' }); };
+const CR_ICO = { iscritti: '👥', 'studenti seguiti': '👥', 'attivi negli ultimi 30 giorni': '⚡', 'risposte negli ultimi 30 giorni': '✍️', 'punteggio medio nel mese': '🎯', 'referti da rivedere': '📝', 'compiti in scadenza (7 giorni)': '📅' };
 function crTile(v, t, c, href) {
-  const dentro = `<div class="v">${v}</div><small>${A.esc(t)}</small>`;
+  const dentro = `<span class="kr-ico" aria-hidden="true">${CR_ICO[t] || '•'}</span><div class="v">${v}</div><small>${A.esc(t)}</small>`;
   return href ? `<a class="tr-tile cr-tile" style="--c:${c}" href="${href}">${dentro}</a>` : `<div class="tr-tile" style="--c:${c}">${dentro}</div>`;
 }
 // andamento giornaliero (30 giorni): una linea, senza assi
@@ -1016,7 +1017,9 @@ async function apriCruscotto() {
   // casi: bozze e proposte in attesa (autori)
   const bozze = (an?.casi || []).filter((c) => !c.visibile), proposte = (prop || []).filter((p) => p.stato === 'in attesa');
   const daFare = [];
-  const voce = (n, testo, href, tipo = '') => { if (n) daFare.push(`<li class="${tipo}"><a href="${href}"><b>${crNum(n)}</b> ${A.esc(testo)}</a></li>`); };
+  const AZIONI = { '#/analisi/referti': ['📝', 'Rivedi i referti'], '#/classi': ['📅', 'Apri le classi'], '#/analisi/persone': ['💤', 'Guarda chi sono'], '#/revisione': ['🗂️', 'Apri la revisione'], '#/analisi/mensile': ['📊', 'Guarda i casi'], '#/account': ['✉️', 'Apri gli account'], '#/statistiche': ['☁️', 'Guarda i consumi'] };
+  const scheda = (n, testo, href, tipo) => `<li class="${tipo}"><a href="${href}"><span class="kr-ico" aria-hidden="true">${(AZIONI[href] || ['•'])[0]}</span><b>${n}</b><span class="kr-testo">${A.esc(testo)}</span><span class="kr-va">${(AZIONI[href] || [0, 'Apri'])[1]} →</span></a></li>`;
+  const voce = (n, testo, href, tipo = '') => { if (n) daFare.push(scheda(crNum(n), testo, href, tipo)); };
   voce(referti.length, referti.length === 1 ? 'referto da rivedere' : 'referti da rivedere', '#/analisi/referti');
   voce(compiti.filter((c) => c.scaduto && c.fatti < c.membri).length, 'compiti scaduti non completati da tutti', '#/classi', 'ko');
   voce(compiti.filter((c) => !c.scaduto).length, 'compiti in scadenza nei prossimi 7 giorni', '#/classi');
@@ -1029,7 +1032,7 @@ async function apriCruscotto() {
     attesa = (acc || []).filter((a) => !a.confermato || a.invitoInAttesa);
     voce(attesa.length, 'iscrizioni o inviti non ancora confermati', '#/account');
     aws = crConsumi(tr?.aws);
-    if (aws && aws.max >= 0.85) daFare.push(`<li class="ko"><a href="#/statistiche"><b>${Math.round(aws.max * 100)}%</b> della soglia gratuita AWS più vicina a fine mese (${A.esc(aws.nome)})</a></li>`);
+    if (aws && aws.max >= 0.85) daFare.push(scheda(Math.round(aws.max * 100) + '%', `della soglia gratuita AWS più vicina a fine mese (${aws.nome})`, '#/statistiche', 'ko'));
   }
   let h = '<div class="tr-tiles">';
   if (A.ADMIN && st) h += crTile(crNum(st.iscritti?.totale), 'iscritti', 'var(--acc)', '#/account') + crTile(crNum(st.iscritti?.attivi30), 'attivi negli ultimi 30 giorni', 'var(--ok)', '#/statistiche')
@@ -1043,9 +1046,9 @@ async function apriCruscotto() {
     ${daFare.length ? `<ul class="cr-lista">${daFare.join('')}</ul>` : '<p class="muted">Niente che richieda attenzione adesso. 🎉</p>'}</section>`;
   const riq = [];
   if (compiti.length) riq.push(`<div class="tr-box"><h3>Compiti vicini alla scadenza</h3><ul class="cr-righe">${compiti.slice(0, 8).map((c) => `<li><span>${A.esc(c.nome)} <small class="muted">${A.esc(c.classe)}</small></span><span class="${c.scaduto ? 'ko' : ''}">${c.scaduto ? 'scaduto il' : 'entro il'} ${A.esc(crGiorno(c.scadenza))} · ${c.fatti}/${c.membri} completati</span></li>`).join('')}</ul></div>`);
-  if (rm?.fermi?.length) riq.push(`<div class="tr-box"><h3>Studenti fermi da 30 giorni</h3><ul class="cr-righe">${rm.fermi.slice(0, 8).map((p) => `<li><span>${A.esc(p.nome)}</span><span class="muted">${p.ultima ? 'ultima risposta il ' + A.esc(crGiorno(p.ultima)) : 'mai risposto'}</span></li>`).join('')}</ul>${rm.fermi.length > 8 ? `<p class="muted small">e altri ${rm.fermi.length - 8}</p>` : ''}</div>`);
-  if (rm?.temi?.length) riq.push(`<div class="tr-box"><h3>Temi più sbagliati nel mese</h3><ul class="cr-righe">${rm.temi.slice(0, 6).map((t) => `<li><span>${A.esc(t.nome)}${t.zona ? ` <small class="muted">${A.esc(t.zona)}</small>` : ''}</span><span>${t.errori} errori su ${t.prove} (${t.perc}%)</span></li>`).join('')}</ul></div>`);
-  if (referti.length) riq.push(`<div class="tr-box"><h3>Ultimi referti da rivedere</h3><ul class="cr-righe">${referti.slice(-6).reverse().map((r) => `<li><span>${A.esc(r.nome || '')} <small class="muted">${A.esc((an.casi.find((c) => c.id === r.caso) || {}).titolo || r.caso)}</small></span><span class="muted">${A.esc(crGiorno(r.data))}</span></li>`).join('')}</ul><p><a href="#/analisi/referti">Rivedi i referti →</a></p></div>`);
+  if (rm?.fermi?.length) riq.push(`<div class="tr-box"><h3>Studenti fermi da 30 giorni</h3><ul class="cr-righe">${rm.fermi.slice(0, 8).map((p) => `<li><i class="kr-ini" aria-hidden="true">${A.esc(String(p.nome || '?').trim().split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase())}</i><span>${A.esc(p.nome)}</span><span class="muted">${p.ultima ? 'ultima risposta il ' + A.esc(crGiorno(p.ultima)) : 'mai risposto'}</span></li>`).join('')}</ul>${rm.fermi.length > 8 ? `<p class="muted small">e altri ${rm.fermi.length - 8}</p>` : ''}</div>`);
+  if (rm?.temi?.length) riq.push(`<div class="tr-box"><h3>Temi più sbagliati nel mese</h3><ul class="cr-righe">${rm.temi.slice(0, 6).map((t) => `<li class="kr-tema"><span>${A.esc(t.nome)}${t.zona ? ` <small class="muted">${A.esc(t.zona)}</small>` : ''}</span><b>${t.perc}%</b><em style="--q:${Math.min(100, t.perc)}%"></em><small class="muted">${t.errori} errori su ${t.prove}</small></li>`).join('')}</ul></div>`);
+  if (referti.length) riq.push(`<div class="tr-box"><h3>Ultimi referti da rivedere</h3><ul class="cr-righe">${referti.slice(-6).reverse().map((r) => `<li class="kr-ref"><span>${A.esc(r.nome || '')} <small class="muted">${A.esc((an.casi.find((c) => c.id === r.caso) || {}).titolo || r.caso)}</small></span><span class="muted">${A.esc(crGiorno(r.data))}</span></li>`).join('')}</ul><p><a href="#/analisi/referti">Rivedi i referti →</a></p></div>`);
   if (A.ADMIN && tr?.giorni?.length) riq.push(`<div class="tr-box"><h3>Persone attive al giorno (30 giorni)</h3>${crLinea(tr.giorni.map((g) => g.utenti || 0), 'var(--ok)')}<p class="muted small">Pagine viste: ${crNum(tr.giorni.reduce((t, g) => t + (g.pagine || 0), 0))} · nuovi iscritti: ${crNum(tr.giorni.reduce((t, g) => t + (g.iscrizioni || 0), 0))}</p></div>`);
   if (A.ADMIN && aws) riq.push(`<div class="tr-box"><h3>Consumi dei server a fine mese (stima)</h3><p>${Math.round(aws.max * 100)}% della soglia gratuita più vicina (${A.esc(aws.nome)})</p><div class="cr-barra"><i style="width:${Math.min(100, Math.round(aws.max * 100))}%;background:${aws.max >= 0.85 ? 'var(--ko)' : aws.max >= 0.6 ? 'var(--warn)' : 'var(--ok)'}"></i></div><p><a href="#/statistiche">Dettagli →</a></p></div>`);
   if (riq.length) h += `<div class="cr-griglia">${riq.join('')}</div>`;
