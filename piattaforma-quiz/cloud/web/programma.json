@@ -300,16 +300,6 @@
      ]
     },
     {
-     "id": "fossa-iliaca",
-     "nome": "Dolore in fossa iliaca destra",
-     "anno": 1,
-     "casi": [],
-     "esr": [
-      "B-I-4",
-      "B-I-5"
-     ]
-    },
-    {
      "id": "colica",
      "nome": "Dolore al fianco: colica renale",
      "anno": 1,
@@ -955,27 +945,6 @@
      ],
      "esr": [
       "B-I-11"
-     ]
-    },
-    {
-     "id": "bambino-crescita",
-     "nome": "Bambino di bassa statura o con crescita anomala: l'età ossea",
-     "anno": 2,
-     "casi": [],
-     "esr": [
-      "B-I-11",
-      "B-II-12"
-     ]
-    },
-    {
-     "id": "bambino-addome",
-     "nome": "Bambino con dolore addominale o vomito",
-     "anno": 2,
-     "casi": [],
-     "esr": [
-      "B-I-4",
-      "B-I-11",
-      "B-II-12"
      ]
     }
    ]
