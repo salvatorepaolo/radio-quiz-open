@@ -719,23 +719,9 @@ async function apriScreening(id = '') {
   if (/^[A-HJ-NP-Z2-9]{8}$/.test(cod)) { await apriDoppia(cod, /[?&]arbitro=1/.test(String(id)) || /[?&]arbitro=1/.test(location.hash)); return; }
   const tutti = casiScreening(), N = tutti.length, svolto = (c) => A.GIOCO?.casi?.[c.id] != null, st = storicoScreening();
   const opzN = [10, 20, N].filter((x, i, a) => x <= N && a.indexOf(x) === i);
-  box.innerHTML = `<section class="acc-hero"><span class="acc-hero-ico" aria-hidden="true">${ICONA_MAMMELLA}</span><div class="acc-hero-testo"><h1>Screening mammografico di primo livello</h1>
-    <p>Leggi una serie di mammografie come al primo livello di un programma di screening: per ognuna rispondi <b>positivo</b> (richiamo per gli approfondimenti di secondo livello), <b>negativo</b> (nuovo invito al prossimo round) o <b>incerto</b> (da discutere con un altro lettore) e, se non è negativa, indica la mammella e il tipo di reperto. Le correzioni arrivano alla fine, con sensibilità, specificità, tasso di richiamo e valore predittivo positivo. ${N ? `<span class="muted">${N} esami disponibili${A.GIOCO ? ` · ${tutti.filter(svolto).length} svolti` : ''}</span>` : ''}</p></div></section>
-  ${N ? `<div class="scr-avvio esame-sintesi" style="text-align:left">
-    <div><h2 style="margin-top:0">Inizia una sessione</h2>
-      <p><label>Esami <select id="scr-n" class="compatto">${opzN.map((x) => `<option value="${x}"${x === Math.min(20, N) ? ' selected' : ''}>${x === N ? `tutti (${N})` : x}</option>`).join('')}</select></label>
-      <label style="margin-left:10px">Minuti per esame <select id="scr-min" class="compatto"><option>2</option><option selected>3</option><option>5</option></select></label></p>
-      <p><button id="scr-inizia" class="primary">Inizia la sessione</button></p>
-      <p class="muted small">Gli esami sono scelti a caso. Durante la sessione scale, calcolatori e IA sono spenti, come in un esame.</p>
-      <p class="small"><a href="#/aiuto/screening">📖 Guida allo screening e alla doppia lettura</a></p></div>
-    <div><h2 style="margin-top:0">Come si legge</h2><ul class="small" style="padding-left:18px;margin:0">
-      <li>Ogni esame è una mammografia bilaterale in 4 proiezioni, appese a specchio: RCC e LCC, poi RMLO e LMLO, con la parete toracica delle due mammelle al centro e i capezzoli alla stessa altezza (su uno schermo stretto: CC in alto, MLO in basso).</li>
-      <li>Segui la checklist di lettura: qualità delle proiezioni, densità, confronto destra-sinistra, masse, calcificazioni, distorsioni e zone cieche (retroareolare, quadranti interni, spazio retroghiandolare, prolungamento ascellare).</li>
-      <li>Confronta le due mammelle nella stessa proiezione: una massa o un'asimmetria senza corrispondente nell'altra mammella è il segno da cercare.</li>
-      <li>Confronta le due proiezioni: un reperto vero si ritrova in entrambe, a una distanza simile dal capezzolo; un'«immagine» vista in una sola proiezione è spesso sovrapposizione di tessuto.</li>
-      <li>Cerca masse, asimmetrie, distorsioni e gruppi di microcalcificazioni: usa lo zoom e la lente per le calcificazioni.</li>
-      <li>Rispondi «positivo» solo per ciò che merita un approfondimento: ogni richiamo inutile è un falso positivo per una donna sana. «Incerto» conta come richiamo: usalo poco.</li></ul></div>
-  </div>` : '<p class="muted">Nessun esame di screening disponibile.</p>'}
+  // 25/12: testata, avvio e «Come si legge» con immagini e disegni (screening-disegni.js, italiano e inglese)
+  const opzioni = opzN.map((x) => `<option value="${x}"${x === Math.min(20, N) ? ' selected' : ''}>${x === N ? `tutti (${N})` : x}</option>`).join('');
+  box.innerHTML = `${(await import('./screening-disegni.js')).testata({ N, svolti: A.GIOCO ? tutti.filter(svolto).length : null, opzioni })}
   ${N && A.CLOUD && !A.ADMIN ? htmlDoppiaAvvio(N) : ''}
   ${st.length ? `<h2>Le tue sessioni</h2><table class="tab-esame"><thead><tr><th>Data</th><th>Esami</th><th>Sensibilità</th><th>Specificità</th><th>Tasso di richiamo</th><th>VPP</th></tr></thead><tbody>
     ${st.slice(-10).reverse().map((x) => `<tr><td>${A.esc(x.data)}</td><td>${x.n}</td><td>${A.esc(x.sens)}</td><td>${A.esc(x.spec)}</td><td>${A.esc(x.rr)}</td><td>${A.esc(x.vpp)}</td></tr>`).join('')}</tbody></table>
