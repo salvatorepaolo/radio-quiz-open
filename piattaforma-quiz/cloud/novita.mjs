@@ -26,7 +26,9 @@ export const RISERVATA = (v) => /\briservato\b|\bNovit[àa]:\s*no\b/i.test(`${v?
 const INGLESE = (() => { try { return JSON.parse(fs.readFileSync(path.join(QUI, 'novita-en.json'), 'utf8')); } catch { return {}; } })();
 // voce già in elenco: quelle sui casi diventano generiche (una diceva le diagnosi di cinque casi), alle altre si aggiunge l'inglese
 // voci con un nome cambiato dopo la pubblicazione (24/12/2026)
-const RINOMINATE = [[/^Stanza chiusa:/, { it: 'Il referto perduto: quattro esami veri e cinque enigmi da risolvere nel visualizzatore, senza account; poster con QR per i reparti', en: 'The lost report: four real exams and five puzzles to solve in the viewer, no account; poster with QR code for departments' }]];
+const RINOMINATE = [
+  [/^TC delle coronarie: nuova sezione/, { it: "TC delle coronarie: nuova sezione per leggere l'angio-TC un passo alla volta, con gli strumenti del visualizzatore", en: 'Coronary CT: new section to read CT angiography one step at a time, with the viewer tools' }],
+  [/^Stanza chiusa:/, { it: 'Il referto perduto: quattro esami veri e cinque enigmi da risolvere nel visualizzatore, senza account; poster con QR per i reparti', en: 'The lost report: four real exams and five puzzles to solve in the viewer, no account; poster with QR code for departments' }]];
 export const ripulisci = (v) => RINOMINATE.find(([r]) => r.test(v.it))?.[1] || (v.it !== VOCE_CASI.it && CASI.test(v.it) ? { ...VOCE_CASI } : !v.en && INGLESE[v.it] ? { ...v, en: INGLESE[v.it] } : v);
 // messaggio di commit → { it, en } oppure null (da non mostrare)
 export function voceDaCommit(oggetto, corpo = '') {
