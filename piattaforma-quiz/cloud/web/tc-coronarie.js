@@ -24,9 +24,11 @@ const PASSI = () => [
 ];
 export function apri(corpo, A) {
   if (!document.getElementById('stile-tcc')) document.head.append(Object.assign(document.createElement('style'), { id: 'stile-tcc', textContent: STILE }));
-  const vede = (c) => c.visibile !== false || A.AUTORE, tc = A.ELENCO.filter((c) => eTcCoronarie(c) && vede(c)), co = A.ELENCO.filter((c) => eCoronarografia(c) && vede(c));
-  const ordine = ['Base', 'Intermedio', 'Avanzato']; tc.sort((a, b) => ordine.indexOf(a.difficolta) - ordine.indexOf(b.difficolta) || a.id.localeCompare(b.id));
-  const bozze = tc.filter((c) => c.visibile === false).length, lista = (l) => `<div class="lista">${l.map(A.cardCaso).join('')}</div>`;
+  const vede = (c) => c.visibile !== false || A.AUTORE, tutti = A.ELENCO.filter((c) => eTcCoronarie(c) && vede(c)), co = A.ELENCO.filter((c) => eCoronarografia(c) && vede(c));
+  const ordine = ['Base', 'Intermedio', 'Avanzato']; tutti.sort((a, b) => ordine.indexOf(a.difficolta) - ordine.indexOf(b.difficolta) || a.id.localeCompare(b.id));
+  // 25/12: i casi di coronarie lo dicono nel titolo (italiano e inglese); gli altri sono cardiopatie congenite, con la diagnosi dell'archivio
+  const tc = tutti.filter((c) => /coronar/i.test(c.titolo)), cong = tutti.filter((c) => !tc.includes(c));
+  const bozze = tutti.filter((c) => c.visibile === false).length, lista = (l) => `<div class="lista">${l.map(A.cardCaso).join('')}</div>`;
   const primo = tc.find((c) => c.visibile !== false) || tc[0], dis = passi(L);
   corpo.innerHTML = `<div class="tcc"><section class="tcc-testa"><div><h1>${L('TC delle coronarie', 'Coronary CT')}</h1>
     <p>${L('Impara a leggere un’angio-TC coronarica su esami veri: scorri le immagini, distendi i vasi e scrivi il referto.', 'Learn to read a coronary CT angiogram on real exams: scroll the images, straighten the vessels and write the report.')}</p>
@@ -35,6 +37,7 @@ export function apri(corpo, A) {
     ${bozze ? `<p class="tcc-limiti">${L(`${bozze} casi sono bozze: li vedono solo gli autori. Prima di pubblicarli li deve leggere un radiologo.`, `${bozze} cases are drafts: only authors see them. A radiologist must read them before publication.`)}</p>` : ''}
     ${tc.length > 1 ? `<p class="tcc-limiti">${L('I reperti dei casi «TC delle coronarie» sono stati letti con l’intelligenza artificiale e non ancora verificati da un radiologo. L’archivio non riporta la diagnosi: per questo non trovi una percentuale di stenosi. Se vedi un errore, segnalalo.', 'The findings of the "Coronary CT" cases were read with artificial intelligence and have not yet been verified by a radiologist. The archive does not report the diagnosis: that is why no stenosis percentage is given. If you see an error, please report it.')}</p>` : ''}
     <h2>${L('Casi', 'Cases')}</h2>${tc.length ? lista(tc) + `<p class="muted small">${L('Nelle miniature: immagini vere degli esami, dall’archivio ImageCAS e da altri archivi pubblici con licenza non commerciale. La fonte completa è nella correzione del caso.', 'Thumbnails: real images of the exams, from ImageCAS and other public archives under a non-commercial licence. The full source is in the case correction.')}</p>` : `<p class="muted">${L('Nessun caso disponibile.', 'No cases available.')}</p>`}
+    ${cong.length ? `<h2>${L('Cuore e grossi vasi: cardiopatie congenite', 'Heart and great vessels: congenital heart disease')}</h2>${lista(cong)}<p class="muted small">${L('La diagnosi viene dall’archivio ImageCHD (licenza non commerciale). I reperti sono stati letti con l’intelligenza artificiale e non ancora verificati da un radiologo.', 'The diagnosis comes from the ImageCHD archive (non-commercial licence). The findings were read with artificial intelligence and have not yet been verified by a radiologist.')}</p>` : ''}
     <h2>${L('Come si legge, in sei passi', 'How to read it, in six steps')}</h2>
     <ol class="tcc-passi">${PASSI().map(([t, x, s], n) => `<li>${dis[n]}<b>${t}</b><span>${x}</span><small>${s}</small></li>`).join('')}</ol>
     <div class="tcc-limiti"><b>${L('Che cosa sapere degli strumenti', 'What to know about the tools')}</b><ul>
