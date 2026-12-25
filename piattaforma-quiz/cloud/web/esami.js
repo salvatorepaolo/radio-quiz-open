@@ -7,7 +7,9 @@ export const collega = (p) => { A = p; };
 export const NOMI_APP = ["$","ADMIN","AUTORE","DOCENTE","CLOUD","ELENCO","ESAME_MIN","ESAME_N","ESAMI_MIEI","GIOCO","LIVELLI_ESAME","PERCORSI","PERCORSI_FISSI","SOGLIA_SUPERATO","UTENTE","V","apriAttestatoEsame","areaDi","avvisoBreve","caricaPercorsi","caricaSfide","cercaTesto","corrisponde","corrispondeCorpo","corrispondeDiff","cronoEsame","eScreening","eVetrini","elencoProfilo","esameDelCaso","esc","filtroArea","filtroCorpo","filtroDiff","filtroDistretto","filtroMetodica","filtroOrigine","getJSON","leggiProtocollo","leggiSessione","metodicaDi","mioProfilo","mmss","nomeParte","origineBase","origineDi","postJSON","qs1","qsAll","scriviSessione","statProtocollo","storicoEsami"];
 
 function casiFiltrati() {
-  return A.ELENCO.filter((c) => c.visibile !== false && !A.eVetrini(c) && !A.eScreening(c) && A.origineDi(c) === A.filtroOrigine && A.corrisponde(c) && A.corrispondeDiff(c)
+  // aprendo l'esame senza passare dalla pagina Casi, l'origine salvata può non esistere: si usa quella dei casi presenti
+  const origine = A.ELENCO.some((c) => A.origineDi(c) === A.filtroOrigine) ? A.filtroOrigine : A.origineBase();
+  return A.ELENCO.filter((c) => c.visibile !== false && !A.eVetrini(c) && !A.eScreening(c) && A.origineDi(c) === origine && A.corrisponde(c) && A.corrispondeDiff(c)
     && (A.filtroArea === 'Tutte' || A.areaDi(c) === A.filtroArea) && (A.filtroMetodica === 'Tutte' || A.metodicaDi(c) === A.filtroMetodica) && A.corrispondeCorpo(c));
 }
 // turno di guardia simulato: casi urgenti misti dai percorsi delle urgenze, tempo complessivo, solo referto
@@ -372,6 +374,11 @@ function htmlStoricoEsami(lista, spec = false) {
       <td><svg width="${w}" height="${h}" class="spark" aria-label="andamento"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="${pts.map((p, i) => `${x(i)},${y(p)}`).join(' ')}"/>${pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p)}" r="2"/>`).join('')}</svg>
       ${v.length > 1 ? `<small>${d > 0 ? '+' : ''}${d} punti</small>` : ''}</td></tr>`; }).join('')}</tbody></table>`;
 }
+// disegno della testata: un esame sul visore, il cronometro e le risposte
+const figEsame = () => `<svg class="hs-fig es-fig" viewBox="0 0 260 190" aria-hidden="true"><rect x="14" y="20" width="150" height="112" rx="12" fill="#0b0e14" stroke="#ffffff40" stroke-width="2"/><rect x="74" y="132" width="30" height="16" fill="#ffffff30"/><rect x="50" y="147" width="78" height="8" rx="4" fill="#ffffff45"/>
+  <g fill="none" stroke="#cfe6ea" stroke-linecap="round"><path d="M89 36v78" stroke-width="7" stroke-opacity=".5"/><g stroke-width="4" stroke-opacity=".75"><path d="M82 48c-20-4-34 4-38 18M82 62c-22-4-38 6-42 22M82 77c-20-3-36 6-39 21M96 48c20-4 34 4 38 18M96 62c22-4 38 6 42 22M96 77c20-3 36 6 39 21"/></g></g><circle cx="121" cy="72" r="13" fill="none" stroke="#ffc66b" stroke-width="3" stroke-dasharray="5 4"/>
+  <rect x="136" y="92" width="110" height="88" rx="12" fill="#f4faf8"/><g fill="none" stroke="#9fb8b4" stroke-width="2.5"><circle cx="154" cy="112" r="6.5"/><circle cx="154" cy="158" r="6.5"/></g><circle cx="154" cy="135" r="8" fill="#0b7f58"/><path d="m150 135 3 3 5.5-6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#9fb8b4" stroke-width="6" stroke-linecap="round"><path d="M172 112h56M172 158h42"/><path d="M172 135h60" stroke="#0b7f58"/></g>
+  <circle cx="206" cy="48" r="36" fill="#ffc66b"/><path d="M200 4h12M206 4v9M234 17l6 6" stroke="#ffc66b" stroke-width="6" stroke-linecap="round"/><circle cx="206" cy="48" r="28" fill="#fff"/><path d="M206 48V20A28 28 0 0 1 230.2 62Z" fill="#ffc66b" fill-opacity=".55"/><path d="M206 48V29M206 48l13 8" stroke="#12343a" stroke-width="4" stroke-linecap="round"/><circle cx="206" cy="48" r="3.5" fill="#12343a"/></svg>`;
 async function apriImpostaEsame() {
   if (!A.PERCORSI_FISSI.length) await A.caricaPercorsi();
   if (!A.ELENCO.length) A.ELENCO = await A.getJSON('/api/casi');
@@ -380,10 +387,11 @@ async function apriImpostaEsame() {
   const ambito = [A.filtroArea !== 'Tutte' ? A.filtroArea : '', A.filtroMetodica !== 'Tutte' ? A.filtroMetodica : '', A.filtroDistretto || A.nomeParte(A.filtroCorpo), A.filtroDiff, A.cercaTesto.trim() ? `«${A.cercaTesto.trim()}»` : ''].filter(Boolean).join(' · ') || 'tutti i casi';
   const ultimo = A.leggiSessione('quiz-esame-ultimo', null);
   const livelli = Object.keys(A.LIVELLI_ESAME).map((l) => ({ l, n: nLiv(l) }));
-  A.$('#esame-corpo').innerHTML = `<header class="es-hero"><span class="es-hero-ico">⏱</span><div><h1>Esame simulato</h1>
-    <p>Mettiti alla prova come al lavoro: a tempo, senza correzione fino alla fine. Scegli il formato.</p></div></header>
-    <nav class="es-indice"><button type="button" data-sez="es-sez-spec">🎓 Specializzazione</button><button type="button" data-sez="es-sez-docente">👩‍🏫 Esame del docente</button><button type="button" data-sez="es-sez-livello">🎯 Esame di livello</button><button type="button" data-sez="es-sez-guardia">🚑 Turno di guardia</button><button type="button" data-sez="es-sez-lista">📋 Lista di lavoro</button><button type="button" data-sez="es-sez-libero">🎲 Esame libero</button></nav>
-    <section class="esame-livello es-card es-c5" id="es-sez-spec"><div class="es-testa"><span class="es-ico">🎓</span><div><h2>Esami di specializzazione</h2>
+  A.$('#esame-corpo').innerHTML = `<header class="es-hero hero-scura"><div><h1>Esame simulato</h1>
+    <p>Mettiti alla prova come al lavoro: a tempo, senza correzione fino alla fine. Scegli il formato.</p>
+    <ul class="es-regole"><li><span aria-hidden="true">🩻</span><span>Casi veri e anonimi</span></li><li><span aria-hidden="true">🔒</span><span>Senza aiuti durante la prova</span></li><li><span aria-hidden="true">✅</span><span>Correzione completa alla fine</span></li></ul></div>${figEsame()}</header>
+    <nav class="es-indice" aria-label="Formati di esame"><button type="button" data-sez="es-sez-spec" style="--h:262"><span class="es-ind-ico" aria-hidden="true">🎓</span><span><b>Specializzazione</b><small>Per anno o finale</small></span></button><button type="button" data-sez="es-sez-docente" style="--h:188"><span class="es-ind-ico" aria-hidden="true">👩‍🏫</span><span><b>Esame del docente</b><small>Con i casi del docente</small></span></button><button type="button" data-sez="es-sez-livello" style="--h:212"><span class="es-ind-ico" aria-hidden="true">🎯</span><span><b>Esame di livello</b><small>Confronti i risultati</small></span></button><button type="button" data-sez="es-sez-guardia" style="--h:4"><span class="es-ind-ico" aria-hidden="true">🚑</span><span><b>Turno di guardia</b><small>Solo casi urgenti</small></span></button><button type="button" data-sez="es-sez-lista" style="--h:152"><span class="es-ind-ico" aria-hidden="true">📋</span><span><b>Lista di lavoro</b><small>Priorità e tempi</small></span></button><button type="button" data-sez="es-sez-libero" style="--h:38"><span class="es-ind-ico" aria-hidden="true">🎲</span><span><b>Esame libero</b><small>Decidi tutto tu</small></span></button></nav>
+    <div class="es-griglia"><section class="esame-livello es-card es-c5" id="es-sez-spec"><div class="es-testa"><img class="es-foto" src="img/galleria/rm.webp" alt="" width="480" height="480" loading="lazy" decoding="async"><span class="es-ico">🎓</span><div><h2>Esami di specializzazione</h2>
     <div class="es-chip"><i>argomenti del programma</i><i>a tempo</i><i>esito per argomento</i><i>attestato</i></div></div></div>
     <p><b>Esame per anno</b>: ${ANNO_N} casi in <b>${ANNO_MIN} minuti</b>, scelti tra gli argomenti del programma di quell'anno (uno per argomento, a rotazione).
     <b>Esame finale</b>: ${FINALE_N} casi in <b>${FINALE_MIN} minuti</b> su tutto il programma dei quattro anni; in ${FINALE_REFERTI} casi scrivi il <b>referto</b> invece di scegliere le risposte.
@@ -391,17 +399,17 @@ async function apriImpostaEsame() {
     <div class="esame-form es-livelli" id="es-spec-bottoni"><span class="muted small">Carico il programma…</span></div>
     <p class="muted small">La divisione degli argomenti per anno è una proposta da rivedere con i docenti della propria scuola; gli obiettivi formativi della specializzazione in radiodiagnostica sono quelli del D.I. 68/2015 (riordino delle scuole di specializzazione di area sanitaria).</p>
     <div id="es-storico-spec"></div></section>
-    <section class="esame-livello es-card es-c6" id="es-sez-docente"><div class="es-testa"><span class="es-ico">👩‍🏫</span><div><h2>Esame preparato dal docente</h2>
+    <section class="esame-livello es-card es-c6" id="es-sez-docente"><div class="es-testa"><img class="es-foto" src="img/galleria/eco.webp" alt="" width="480" height="480" loading="lazy" decoding="async"><span class="es-ico">👩‍🏫</span><div><h2>Esame preparato dal docente</h2>
     <div class="es-chip"><i>casi scelti dal docente</i><i>date di apertura e chiusura</i><i>tempo per la prova</i><i>risultati al docente</i></div></div></div>
     <p>Il docente sceglie i casi, il giorno di apertura e di chiusura e il tempo della prova; gli specializzandi lo trovano qui (se lo hanno come docente di riferimento) o aprono il link.
     Il tempo parte quando si inizia; correzioni alla fine. Il docente vede nome, casi svolti, punteggio e tempo di ognuno.</p>
     <div id="es-docente"><p class="muted small">Carico gli esami…</p></div></section>
-    <section class="esame-livello es-card es-c1" id="es-sez-livello"><div class="es-testa"><span class="es-ico">🎯</span><div><h2>Esame di livello</h2>
+    <section class="esame-livello es-card es-c1" id="es-sez-livello"><div class="es-testa"><img class="es-foto" src="img/galleria/rx.webp" alt="" width="480" height="480" loading="lazy" decoding="async"><span class="es-ico">🎯</span><div><h2>Esame di livello</h2>
     <div class="es-chip"><i>${A.ESAME_N} casi</i><i>${A.ESAME_MIN} min a caso</i><i>correzione alla fine</i><i>storico dei risultati</i></div></div></div>
     <p>Regole sempre uguali, così puoi confrontare i risultati nel tempo: <b>${A.ESAME_N} casi</b> di tutte le metodiche, <b>${A.ESAME_MIN} minuti</b> a caso, correzione alla fine. Il risultato resta nel tuo storico${A.CLOUD && !A.ADMIN ? ' e lo vede il tuo docente di riferimento' : ''}.</p>
     <div class="esame-form es-livelli">${livelli.map(({ l, n }) => `<button class="${l === 'Misto' ? 'primary' : 'ghost'} es-liv es-liv-${l.toLowerCase()}" data-l="${l}" ${n >= 5 ? '' : 'disabled title="Servono almeno 5 casi di questo livello"'}><span class="es-liv-nome">${l === 'Misto' ? 'Misto' : l}</span><span class="es-liv-sotto">${l === 'Misto' ? 'come all\'esame · ' : ''}${n} casi</span></button>`).join('')}</div>
     <div id="es-storico"><p class="muted small">Carico lo storico…</p></div></section>
-    <section class="esame-livello es-card es-c2" id="es-sez-guardia"><div class="es-testa"><span class="es-ico">🚑</span><div><h2>Turno di guardia simulato</h2>
+    <section class="esame-livello es-card es-c2" id="es-sez-guardia"><div class="es-testa"><img class="es-foto" src="img/galleria/tc.webp" alt="" width="480" height="480" loading="lazy" decoding="async"><span class="es-ico">🚑</span><div><h2>Turno di guardia simulato</h2>
     <div class="es-chip"><i>casi urgenti</i><i>tempo unico</i><i>solo referto</i><i>discrepanze riviste dal docente</i></div></div></div>
     <p>Come una notte di guardia: <b>casi urgenti misti</b> (urgenze, pronto soccorso, trauma) in ordine casuale, <b>un tempo unico</b> per tutto il turno e
     <b>solo referto scritto</b>. Il docente rilegge i referti e segna per ogni caso la <b>discrepanza</b>: nessuna, minore o maggiore (cambia la gestione del paziente).</p>
@@ -410,14 +418,14 @@ async function apriImpostaEsame() {
       <label>Tempo del turno <select id="gu-min"><option value="45">45 minuti</option><option value="60" selected>60 minuti</option><option value="90">90 minuti</option></select></label>
       <button id="gu-via" class="primary">Inizia il turno</button> <span class="muted small" id="gu-disp"></span></div>
     <div id="gu-storico"></div></section>
-    <section class="esame-livello es-card es-c3" id="es-sez-lista"><div class="es-testa"><span class="es-ico">📋</span><div><h2>Lista di lavoro simulata</h2>
+    <section class="esame-livello es-card es-c3" id="es-sez-lista"><div class="es-testa"><img class="es-foto" src="img/galleria/pet.webp" alt="" width="480" height="480" loading="lazy" decoding="async"><span class="es-ico">📋</span><div><h2>Lista di lavoro simulata</h2>
     <div class="es-chip"><i>richieste con priorità</i><i>urgenze in arrivo</i><i>tempi di lettura</i><i>modelli e dettatura</i></div></div></div>
     <p>Scegli lo scenario: <b>pronto soccorso</b> (RX, TC, ecografia), <b>reparto</b> (anche RM) o <b>medicina nucleare</b>, che ha una lista sua. Come una sessione di refertazione vera: i casi arrivano con <b>richiesta, provenienza e priorità</b> (urgente, prioritaria, ordinaria) e un <b>tempo di lettura atteso</b> per metodica.
     Scegli tu l'ordine dalla lista; qualche urgenza arriva mentre lavori. Solo referto scritto, con le misure, i modelli e la dettatura; il docente rilegge i referti e segna le discrepanze.</p>
     <div class="esame-form"><label>Sessione <select id="li-tipo">${Object.entries(TIPI_LISTA).map(([k, t]) => `<option value="${k}" ${k === 'ps' ? 'selected' : ''}>${t.nome}</option>`).join('')}</select></label>
       <label>Richieste <select id="li-n"><option>6</option><option selected>8</option><option>10</option><option>12</option></select></label>
       <button id="li-via" class="primary">Apri la lista di lavoro</button> <span class="muted small" id="li-disp"></span></div></section>
-    <section class="esame-livello es-card es-c4" id="es-sez-libero"><div class="es-testa"><span class="es-ico">🎲</span><div><h2>Esame libero</h2>
+    <section class="esame-livello es-card es-c4" id="es-sez-libero"><div class="es-testa"><img class="es-foto" src="img/galleria/angio.webp" alt="" width="480" height="480" loading="lazy" decoding="async"><span class="es-ico">🎲</span><div><h2>Esame libero</h2>
     <div class="es-chip"><i>${casi.length} ${casi.length === 1 ? 'caso' : 'casi'} nel filtro</i><i>numero e tempo a scelta</i><i>confronto con la media</i></div></div></div>
     <p>I casi vengono scelti a caso tra quelli del filtro attuale (<b>${A.esc(ambito)}</b>: ${casi.length} ${casi.length === 1 ? 'caso' : 'casi'}).
     Durante la prova non vedi la correzione: la trovi alla fine, con il tuo punteggio e il confronto con la media degli iscritti.
@@ -428,7 +436,7 @@ async function apriImpostaEsame() {
       <button id="es-via" class="primary" ${casi.length ? '' : 'disabled'}>Inizia l'esame</button> <a href="#/">Annulla</a>
     </div>
     <p class="muted small">Per cambiare l'ambito torna all'elenco e scegli area, metodica, difficoltà o una ricerca.</p>
-    ${ultimo ? `<p><a href="#/esame/esito">Rivedi l'ultimo esame (${A.esc(ultimo.data || '')})</a></p>` : ''}</section>`;
+    ${ultimo ? `<p><a href="#/esame/esito">Rivedi l'ultimo esame (${A.esc(ultimo.data || '')})</a></p>` : ''}</section></div>`;
   A.qsAll('.es-indice [data-sez]').forEach((b) => { b.onclick = () => document.getElementById(b.dataset.sez)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   A.$('#es-via')?.addEventListener('click', () => {
     const n = Math.min(+A.$('#es-n').value || 5, casi.length), min = +A.$('#es-min').value || 3;
@@ -468,8 +476,8 @@ async function apriImpostaEsame() {
   programma().then((prog) => {
     const box = A.$('#es-spec-bottoni'); if (!box) return;
     const anni = [1, 2, 3, 4].map((a) => ({ a, n: new Set(temiDisponibili(prog, a).flatMap((t) => t.casi)).size })), tot = new Set(temiDisponibili(prog, 0).flatMap((t) => t.casi)).size;
-    box.innerHTML = anni.map(({ a, n }) => `<button class="ghost es-liv es-anno" data-a="${a}" ${n >= 10 ? '' : 'disabled title="Servono almeno 10 casi negli argomenti di questo anno"'}><span class="es-liv-nome">${a}° anno</span><span class="es-liv-sotto"><span>${Math.min(ANNO_N, n)} casi · ${ANNO_MIN} min</span><br><span>${n} nel programma</span></span></button>`).join('')
-      + `<button class="primary es-liv es-finale" ${tot >= FINALE_N ? '' : 'disabled'}><span class="es-liv-nome">Esame finale</span><span class="es-liv-sotto"><span>${FINALE_N} casi · ${FINALE_MIN} min</span><br><span>${FINALE_REFERTI} referti scritti</span></span></button>`;
+    box.innerHTML = anni.map(({ a, n }) => `<button class="ghost es-liv es-anno" data-a="${a}" ${n >= 10 ? '' : 'disabled title="Servono almeno 10 casi negli argomenti di questo anno"'}><span class="es-num" aria-hidden="true">${a}</span><span class="es-liv-nome">${a}° anno</span><span class="es-liv-sotto"><span>${Math.min(ANNO_N, n)} casi · ${ANNO_MIN} min</span><br><span>${n} nel programma</span></span></button>`).join('')
+      + `<button class="primary es-liv es-finale" ${tot >= FINALE_N ? '' : 'disabled'}><span class="es-num" aria-hidden="true">🎓</span><span class="es-liv-nome">Esame finale</span><span class="es-liv-sotto"><span>${FINALE_N} casi · ${FINALE_MIN} min</span><br><span>${FINALE_REFERTI} referti scritti</span></span></button>`;
     A.qsAll('.es-anno').forEach((b) => b.onclick = () => { const a = +b.dataset.a, sc = scegliPerTemi(temiDisponibili(prog, a), ANNO_N); if (sc.length >= 10) avviaSpec('anno', a, sc, Math.round(ANNO_MIN * sc.length / ANNO_N)); });
     A.$('.es-finale').onclick = () => { const sc = casiFinale(prog); if (sc.length >= 10) avviaSpec('finale', 0, sc, Math.round(FINALE_MIN * sc.length / FINALE_N), casiReferto(sc)); };
   }).catch(() => { const box = A.$('#es-spec-bottoni'); if (box) box.innerHTML = '<p class="stato errore">Programma non disponibile: riprova.</p>'; });
