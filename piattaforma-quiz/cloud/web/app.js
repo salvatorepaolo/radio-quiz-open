@@ -8681,8 +8681,10 @@ function disegnaManichino(l) {
     e.classList.toggle('on', on); e.classList.toggle('vuota', !n[k]); e.setAttribute('aria-pressed', on ? 'true' : 'false');
     e.setAttribute('tabindex', n[k] ? '0' : '-1'); e.setAttribute('aria-disabled', n[k] ? 'false' : 'true');
     const tt = e.querySelector('title'); if (tt) tt.textContent = `${nomeParte(k)}: ${n[k] || 0} ${n[k] === 1 ? 'caso' : 'casi'}`; });
+  qsAll('#manichino [data-et]').forEach((e) => { const k = e.dataset.et; e.classList.toggle('on', k === filtroCorpo); e.classList.toggle('vuota', !n[k]); e.querySelector('.cb-n').textContent = n[k] || 0; });
+  const piu = Math.max(1, ...PARTI_CORPO.map(([k]) => n[k] || 0));
   $('#corpo-parti').innerHTML = `<button type="button" data-p="" class="${filtroCorpo ? '' : 'on'}">Tutto il corpo <small>${l.length}</small></button>`
-    + PARTI_CORPO.filter(([k]) => n[k]).map(([k, nome]) => `<button type="button" data-p="${k}" class="${k === filtroCorpo ? 'on' : ''}" aria-pressed="${k === filtroCorpo}">${esc(nome)} <small>${n[k]}</small></button>`).join('');
+    + PARTI_CORPO.filter(([k]) => n[k]).map(([k, nome]) => `<button type="button" data-p="${k}" class="${k === filtroCorpo ? 'on' : ''}" aria-pressed="${k === filtroCorpo}" style="--q:${Math.round(n[k] / piu * 100)}%">${esc(nome)} <small>${n[k]}</small></button>`).join('');
   const dis = {};
   if (filtroCorpo) l.filter((c) => parteDi(c) === filtroCorpo).forEach((c) => { if (c.distretto) dis[c.distretto] = (dis[c.distretto] || 0) + 1; });
   if (filtroDistretto && !dis[filtroDistretto]) filtroDistretto = '';
@@ -9321,7 +9323,7 @@ async function casoCasuale() {
 }
 $('#btn-casuale').addEventListener('click', () => { scriviSessione('quiz-giro', null); scriviSessione('quiz-casuale', { metodica: filtroMetodica, area: filtroArea, corpo: filtroCorpo, distretto: filtroDistretto, origine: filtroOrigine, visti: [] }); casoCasuale(); });
 // manichino: clic su una parte (di nuovo sulla stessa = tutto il corpo), tastiera, pulsanti con i nomi e i distretti
-$('#manichino')?.addEventListener('click', (e) => { const t = e.target.closest('[data-p]'); if (t && !t.classList.contains('vuota')) sceltaCorpo(t.dataset.p === filtroCorpo ? '' : t.dataset.p); });
+$('#manichino')?.addEventListener('click', (e) => { const t = e.target.closest('[data-p],[data-et]'), k = t?.dataset.p || t?.dataset.et; if (t && !t.classList.contains('vuota')) sceltaCorpo(k === filtroCorpo ? '' : k); });
 $('#manichino')?.addEventListener('keydown', (e) => { const t = e.target.closest('[data-p]'); if (t && (e.key === 'Enter' || e.key === ' ') && !t.classList.contains('vuota')) { e.preventDefault(); sceltaCorpo(t.dataset.p === filtroCorpo ? '' : t.dataset.p); } });
 $('#corpo-parti')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-p]'); if (b) sceltaCorpo(b.dataset.p); });
 $('#corpo-distretti')?.addEventListener('click', (e) => { const b = e.target.closest('button[data-d]'); if (b) sceltaCorpo(filtroCorpo, b.dataset.d); });

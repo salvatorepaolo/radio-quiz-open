@@ -2674,26 +2674,13 @@ details.sf-scheda summary{cursor:pointer;font-weight:600}
 .cb-scelta{color:var(--acc);font-weight:600}
 .cb-scelta:empty{display:none}
 .cb-dentro{display:flex;gap:18px;align-items:center;margin-top:8px}
-#manichino{width:130px;height:216px;flex:none;overflow:visible}
-#manichino [data-p],#manichino g[data-p]>*{fill:var(--pan2);stroke:var(--mut);stroke-width:1.1;cursor:pointer;transition:fill .15s,opacity .15s;outline:none}
-#manichino g[data-p]{stroke:none}
-#manichino [data-p]:hover,#manichino [data-p]:focus-visible,#manichino g[data-p]:hover>:not(.cb-spina-fondo),#manichino g[data-p]:focus-visible>:not(.cb-spina-fondo){fill:color-mix(in srgb,var(--acc) 35%,var(--pan2))}
-#manichino [data-p].on,#manichino [data-p].on:hover,#manichino [data-p].on:focus-visible,#manichino g[data-p].on>:not(.cb-spina-fondo),#manichino g[data-p].on:hover>:not(.cb-spina-fondo){fill:var(--acc)}
-#manichino g.cb-spina>rect{stroke-width:.9}
-#manichino g.cb-spina>.cb-spina-fondo{fill:transparent;stroke:none}
-#manichino g.cb-spina:hover>.cb-spina-fondo{fill:color-mix(in srgb,var(--acc) 10%,transparent)}
-#manichino g.cb-spina.on>rect:not(.cb-spina-fondo){fill:var(--acc)}
-#manichino .cb-intero{fill:transparent;stroke:var(--bord);stroke-dasharray:3 4}
-#manichino .cb-intero:hover{fill:color-mix(in srgb,var(--acc) 8%,transparent)}
-#manichino .cb-intero.on{fill:color-mix(in srgb,var(--acc) 14%,transparent);stroke:var(--acc)}
-#manichino .vuota,#manichino g.vuota>*{opacity:.3;cursor:default;pointer-events:none}
 .cb-lato{flex:1;min-width:0}
 .cb-aiuto{margin:0 0 8px}
 .cb-parti,.cb-distretti{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .cb-distretti{margin-top:10px;padding-top:8px;border-top:1px dashed var(--bord)}
 .cb-parti button small,.cb-distretti button small{opacity:.7;margin-left:3px}
 .cb-parti button,.cb-distretti button{border-radius:999px;padding:4px 11px}
-@media (max-width:600px){.cb-dentro{gap:10px;align-items:flex-start}#manichino{width:92px;height:154px}.cb-aiuto{display:none}}
+@media (max-width:600px){.cb-dentro{gap:10px;align-items:flex-start}.cb-aiuto{display:none}}
 /* 1.321 vetrino sul telefono: una sola riga di comandi che scorre di lato, strumenti a richiesta, il resto al vetrino */
 @media (max-width:700px){
 .vista-vetrino .vt-barra{flex-wrap:nowrap;overflow-x:auto;gap:5px;padding:5px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -3838,3 +3825,14 @@ html.incorpora-vista .stage{height:auto!important;max-height:none!important;flex
 @media(max-width:600px){.es-hero.hero-scura{padding:20px 18px}.es-indice button{padding:10px;gap:9px}.es-ind-ico{width:36px;height:36px}.es-griglia .es-card{padding:0 16px 16px!important}.es-griglia .es-testa{margin:0 -16px 12px;padding:14px 16px}}
 .es-griglia a:not(.btn){color:var(--acc)}.es-griglia .esame-form>a:not(.btn){display:inline-flex;align-items:center;min-height:46px;padding:0 8px}
 @media(max-width:480px){.es-indice button{flex-direction:column;align-items:flex-start;gap:6px}.es-hero.hero-scura .es-fig{width:150px}}
+/* 25/12/2026: manichino nuovo: figura anatomica schematica su fondo scuro, colonna di profilo, nomi e numeri accanto */
+#manichino{flex:none;width:350px;height:auto;aspect-ratio:400/512;box-sizing:border-box;padding:10px;border-radius:20px;background:radial-gradient(circle at 46% 38%,#1c4a4c,#0f2830 58%,#0a1a22);-webkit-user-select:none;user-select:none}
+#manichino [data-p]{cursor:pointer;outline:none}#manichino .cb-z{fill:#9fd8d229;stroke:#9fd8d2;stroke-width:1.4;transition:fill .15s}#manichino .cb-o{fill:#d9f1ee5c;stroke:#d9f1ee8c;stroke-width:1}#manichino .cb-l{fill:none;stroke:#d9f1ee7a;stroke-linecap:round;stroke-linejoin:round}#manichino .cb-s{fill:none;stroke:#0f28309c;stroke-width:1.3;stroke-linecap:round}#manichino .cb-c{fill:#ff8f8f;fill-opacity:.8;stroke:#ffd0d0;stroke-width:1}#manichino .cb-v{fill:#d9f1ee66;stroke:#9fd8d2;stroke-width:1}#manichino .cb-spina-fondo{fill:#ffffff0a}
+#manichino .cb-o,#manichino .cb-l,#manichino .cb-s,#manichino .cb-c{pointer-events:none}
+#manichino [data-p]:hover .cb-z,#manichino [data-p]:focus-visible .cb-z{fill:#9fd8d273}#manichino [data-p]:hover .cb-v,#manichino [data-p]:focus-visible .cb-v{fill:#d9f1eeb8}#manichino [data-p]:focus-visible .cb-z,#manichino [data-p]:focus-visible .cb-spina-fondo{stroke:#fff;stroke-width:3}
+#manichino [data-p].on .cb-z,#manichino:has(.cb-intero.on) .cb-z{fill:#ffc66b;fill-opacity:.62;stroke:#ffdfa8}#manichino [data-p].on .cb-v{fill:#ffc66b;stroke:#ffdfa8}#manichino [data-p].on .cb-spina-fondo{fill:#ffc66b26}
+#manichino .cb-et{cursor:pointer}#manichino .cb-et path{fill:none;stroke:#d9f1ee80;stroke-width:1.2;stroke-dasharray:2 4;pointer-events:none}#manichino text{fill:#f2f7fa;font-size:17px;font-weight:650}#manichino .cb-n{fill:#ffc66b;font-weight:700}#manichino .cb-et.on text{fill:#ffc66b}#manichino:has(.cb-intero.on) .cb-et-intero tspan{fill:#1d1402}#manichino .cb-et-intero{pointer-events:none}
+#manichino .vuota{opacity:.38;cursor:default;pointer-events:none}
+#vista-elenco .cb-aiuto{font-size:.98rem;margin-bottom:12px}#vista-elenco .cb-parti{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px}#vista-elenco .cb-parti button{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:50px;padding:6px 14px 10px;border-radius:14px;text-align:left;font-weight:600;overflow:hidden}#vista-elenco .cb-parti button::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--q,100%);background:var(--acc);opacity:.55;border-radius:0 4px 0 0}#vista-elenco .cb-parti button.on::after{background:currentColor}#vista-elenco .cb-parti button small{font-size:.95rem;opacity:.85;font-weight:700}
+@media(max-width:760px){#vista-elenco .cb-dentro{flex-direction:column;align-items:stretch}#manichino{width:min(100%,300px);align-self:center}#manichino text{font-size:21px}#manichino .cb-et:not(.cb-et-intero) .cb-n{display:none}#vista-elenco .cb-parti{grid-template-columns:1fr 1fr}#vista-elenco .cb-parti button{padding:6px 10px 10px}}
+:root[lang=en] #manichino text{font-size:14.5px}@media(max-width:760px){:root[lang=en] #manichino text{font-size:17px}:root[lang=en] #manichino .cb-et-intero text{font-size:15px}}
