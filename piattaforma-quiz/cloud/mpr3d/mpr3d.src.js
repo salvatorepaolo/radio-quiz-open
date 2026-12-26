@@ -21,6 +21,7 @@ import vtkVolume from '@kitware/vtk.js/Rendering/Core/Volume';
 import vtkVolumeMapper from '@kitware/vtk.js/Rendering/Core/VolumeMapper';
 import vtkColorTransferFunction from '@kitware/vtk.js/Rendering/Core/ColorTransferFunction';
 import vtkPiecewiseFunction from '@kitware/vtk.js/Common/DataModel/PiecewiseFunction';
+import vtkPlane from '@kitware/vtk.js/Common/DataModel/Plane';
 
 import { ritaglia, frangi, aggancia as agganciaVaso, percorsoMinimo, bordoFWHM } from '../web/vaso.js';
 import { sezionePlacca, analisiPlacca } from '../web/coronarie.js';   // 17/12: placca coronarica e CAD-RADS 2.0   // 7/12: linea centrale e bordo FWHM
@@ -46,9 +47,9 @@ const MISURE = () => [EllipticalROITool.toolName, LengthTool.toolName, AngleTool
 // [id, nome, gruppo, solo neuro]. Gli id QR-… sono elaborazioni del volume (vista3d), gli altri preset di vtk.js.
 export const PRESET_3D = [
   ['QR-vascular', 'Vascular: solo le arterie', 'TC'], ['QR-angiography', 'Angiography: MIP 3D dei vasi', 'TC'], ['QR-willis', 'Willis: arterie della testa', 'TC', true],
-  ['QR-angio-ossa', 'Angio e ossa (vasi rossi, ossa avorio)', 'TC'], ['CT-Bone', 'Ossa', 'TC'], ['CT-Soft-Tissue', 'Cute e tessuti molli', 'TC'],
+  ['QR-angio-ossa', 'Angio e ossa (vasi rossi, ossa avorio)', 'TC'], ['CT-Bone', 'Ossa', 'TC'], ['QR-colonna', 'Solo colonna', 'TC'], ['CT-Soft-Tissue', 'Cute e tessuti molli', 'TC'],
   ['CT-Cardiac', 'Cuore e coronarie', 'TC'], ['CT-Chest-Vessels', 'Vasi del torace', 'TC'], ['CT-Pulmonary-Arteries', 'Arterie polmonari', 'TC'],
-  ['CT-Lung', 'Polmone', 'TC'], ['CT-Air', 'Vie aeree e colon (aria)', 'TC'], ['CT-Liver-Vasculature', 'Vasi epatici', 'TC'],
+  ['CT-Lung', 'Polmone', 'TC'], ['QR-polmoni-vetro', 'Polmoni trasparenti con trachea', 'TC'], ['CT-Air', 'Vie aeree e colon (aria)', 'TC'], ['CT-Liver-Vasculature', 'Vasi epatici', 'TC'],
   ['MR-Default', 'RM standard', 'RM'], ['QR-vascular', 'Vascular: angio-RM', 'RM'], ['QR-willis', 'Willis: arterie della testa', 'RM', true],
   ['QR-angiography', 'Angiography: MIP 3D', 'RM'], ['MR-T2-Brain', 'Encefalo T2', 'RM'],
 ];
@@ -634,7 +635,7 @@ export function chiudi() {
   try { if (idVR) cache.removeVolumeLoadObject(idVR); } catch {}
   try { if (idSeg) cache.removeVolumeLoadObject(idSeg); } catch {}
   luceCinema = null; segueCamera = null; luciStandard = null;
-  idVR = null; idSeg = null; segInfo = null; cacheCorpo = null; vasiR = null; cacheCorpo3d = null; baseVR = null; tagli = []; mipVR = false; tfBase = null; vistaCorrente = null;
+  idVR = null; idSeg = null; segInfo = null; cacheCorpo = null; vasiR = null; cacheCorpo3d = null; baseVR = null; tagli = []; mipVR = false; tfBase = null; vistaCorrente = null; togliRiquadro();
   for (const c of CENTRI.splice(0)) { try { c.el.removeEventListener(Enums.Events.IMAGE_RENDERED, aggiornaCentri); c.dot.remove(); } catch {} }
   try { if (cpr) { for (const [el, tipo, f] of cpr.ascoltatori) el.removeEventListener(tipo, f); for (const c of cpr.tele) c.remove(); } } catch {}
   cpr = null; iaVaso = null; cacheR = null; cacheL = null;
@@ -795,6 +796,11 @@ const PRESET_QR = [
   // arterie polmonari: il sangue opacizzato (≥ 150 HU) rosso pieno, il resto del mediastino tenue
   { name: 'QR-AP', gradientOpacity: '4 0 1 255 1', specularPower: '10', specular: '0.25', shade: '1', ambient: '0.15', diffuse: '0.85', interpolation: '1',
     scalarOpacity: '12 -3024 0 -300 0 -100 0.06 100 0.08 200 0.75 3071 0.85', colorTransfer: '20 -3024 0 0 0 -300 0.4 0.3 0.3 100 0.6 0.45 0.45 200 0.9 0.15 0.12 3071 1 0.4 0.3' },
+  // 26/12: polmoni e vie aeree «di vetro»: si vede solo il passaggio aria → tessuto (pleura, parete della trachea e dei
+  // bronchi, vasi), quasi trasparente; l'interno e il resto del corpo non si vedono
+  { name: 'QR-Vetro', gradientOpacity: '4 0 0 160 1', specularPower: '25', specular: '0.45', shade: '1', ambient: '0.3', diffuse: '0.8', interpolation: '1',
+    scalarOpacity: '14 -3024 0 -900 0 -780 0.05 -560 0.16 -380 0.1 -200 0 3071 0',
+    colorTransfer: '20 -3024 0.1 0.35 0.85 -800 0.15 0.5 0.95 -550 0.35 0.72 1 -300 0.75 0.93 1 3071 1 1 1' },
   { name: 'QR-MIP-RM', gradientOpacity: '4 0 1 255 1', specularPower: '1', specular: '0', shade: '0', ambient: '1', diffuse: '0', interpolation: '1',
     scalarOpacity: '6 0 0 300 0 3000 1', colorTransfer: '12 0 0 0 0 300 0 0 0 3000 1 1 1' },
 ];
@@ -890,6 +896,75 @@ function toraceVasiR() {
   try { const v = vasi(R, C); if (v.tot) for (let p = 0; p < m.length; p++) if (v.m[p]) m[p] = 1; } catch (e) { console.warn('vasi', e); }
   return { m, W: R.W, H: R.H, N: R.N };
 }
+// polmoni con trachea e bronchi, anche nel collo: la componente d'aria dei polmoni comprende le vie aeree collegate.
+// Due voxel di margine nel piano per la parete. est = ingombro in mm lungo gli assi del volume, per inquadrare e per il riquadro
+function polmoniVieAereeR() {
+  const R = ridottaC(), C = corpo3dR().m, { r, W, H, N } = R, n = W * H * N, m = polmoni(R, C);
+  let tot = 0; for (let p = 0; p < n; p++) tot += m[p]; if (!tot) return null;
+  const est = [0, 1, 2].map(() => [Infinity, -Infinity]);
+  for (let p = 0; p < n; p++) if (m[p]) [(p % W) * R.sp[0], (((p / W) | 0) % H) * R.sp[1], ((p / (W * H)) | 0) * R.sp[2]].forEach((v, a) => { if (v < est[a][0]) est[a][0] = v; if (v > est[a][1]) est[a][1] = v; });
+  return { m: dilataIn(m, new Uint8Array(n).fill(1), W, H, N, 2), W, H, N, est: est.map(([x, y]) => [x - 5, y + 5]) };
+}
+// solo colonna (26/12): il centro della vertebra si segue strato per strato, da metà volume verso la testa e verso il bacino
+// (scoliosi e curve comprese); attorno resta l'osso entro 36 mm ai lati, 34 davanti e 62 dietro (processi spinosi). Coste, spalle,
+// sterno e ali iliache restano fuori. Ci si ferma al cranio (anello osseo chiuso e grande) e dove l'osso finisce (coccige)
+const media3z = (d, W, H, N) => { const WH = W * H, o = new Int16Array(d.length); for (let k = 0; k < N; k++) { const a = Math.max(0, k - 1) * WH, b = k * WH, c = Math.min(N - 1, k + 1) * WH; for (let q = 0; q < WH; q++) o[b + q] = (d[a + q] + 2 * d[b + q] + d[c + q]) >> 2; } return o; };
+function colonnaPiena() {
+  if (Math.abs(VOL.assi[2][2]) < 0.8) return { motivo: 'serve una serie assiale' };
+  const [W, H, N] = VOL.dim, WH = W * H, [sx, sy, sz] = VOL.sp, osso = mascheraOssoFine(), R = ridottaC(), C = corpo3dR().m;
+  const ic = Math.round((lineaMediana(R, C) - VOL.origine[0]) / (VOL.assi[0][0] * sx)), dorso = VOL.assi[1][1] >= 0 ? 1 : -1;
+  const baricentro = (k, ci, cj, lat, av, di) => { let a = 0, b = 0, n = 0; const J = Math.ceil(Math.max(av, di) / sy), I = Math.ceil(lat / sx);
+    for (let j = Math.max(0, Math.round(cj) - J); j <= Math.min(H - 1, Math.round(cj) + J); j++) { const y = (j - cj) * sy * dorso; if (y < -av || y > di) continue;
+      for (let i = Math.max(0, Math.round(ci) - I); i <= Math.min(W - 1, Math.round(ci) + I); i++) if (osso[k * WH + j * W + i]) { a += i; b += j; n++; } }
+    return n ? { i: a / n, j: b / n, mm2: n * sx * sy } : null; };
+  const parti = (k) => { let y0 = H, y1 = -1; for (let j = 0; j < R.H; j++) for (let i = 0; i < R.W; i += 2) if (C[(k * R.H + j) * R.W + i]) { if (j * 2 < y0) y0 = j * 2; if (j * 2 > y1) y1 = j * 2; }
+    if (y1 < 0) return null; const m = (y0 + y1) / 2, mezza = (y1 - y0) * sy / 2; return baricentro(k, ic, m + dorso * mezza / 2 / sy, 25, mezza / 2, mezza / 2); };
+  let k0 = -1, c0 = null; for (let t = 0; t < N && !c0; t++) { const k = (N >> 1) + (t & 1 ? (t + 1) >> 1 : -(t >> 1)); if (k < 0 || k >= N) continue; const b = parti(k); if (b?.mm2 > 400) { k0 = k; c0 = b; } }
+  if (!c0) return { motivo: 'colonna non trovata in questa serie' };
+  // cavità chiusa dall'osso più grande di 40 cm² nello strato: cranio
+  const cranio = (k) => { const m = new Uint8Array(R.W * R.H); let n = 0; for (let j = 0; j < R.H; j++) for (let i = 0; i < R.W; i++) if (R.rmax[(k * R.H + j) * R.W + i] > 250) { m[j * R.W + i] = 1; n++; }
+    const q = riempiBuchi(m, R.W, R.H, 1); let t = 0; for (let p = 0; p < q.length; p++) t += q[p]; return (t - n) * R.sp[0] * R.sp[1] > 4000; };
+  const out = new Uint8Array(WH * N), zona = new Uint8Array(WH * N), passo = (sz + 0.4) * 1.2;
+  for (const v of [1, -1]) { let c = { ...c0 }, vuoti = 0;
+    for (let k = v > 0 ? k0 : k0 - 1; k >= 0 && k < N; k += v) {
+      const b = baricentro(k, c.i, c.j, 24, 24, 34);
+      if (!b || b.mm2 < 60) { if (++vuoti * sz > 15) break; } else { vuoti = 0; const dx = (b.i - c.i) * sx, dy = (b.j - c.j) * sy, L = Math.hypot(dx, dy), f = L > passo ? passo / L : 1; c = { i: c.i + dx * f / sx, j: c.j + dy * f / sy }; }
+      if (cranio(k)) break;
+      for (let j = 0; j < H; j++) { const y = (j - c.j) * sy * dorso; if (y < -34 || y > 62) continue; const ry = y < 0 ? y / 34 : y / 62;
+        for (let i = 0; i < W; i++) { const p = k * WH + j * W + i, x = Math.abs(i - c.i) * sx; if (x <= 36 && (x / 40) ** 2 + ry * ry <= 1.15) { zona[p] = 1; if (osso[p]) out[p] = 1; } } }
+    } }
+  // resta il pezzo più grande (e quelli almeno al 3%): via frammenti di coste, calcificazioni e cateteri
+  const { lab, comp } = componenti3d(out, W, H, N), max = comp.reduce((a, c) => Math.max(a, c.n), 0), ok = new Uint8Array(comp.length + 1); for (const c of comp) if (c.n >= max * 0.03) ok[c.L] = 1;
+  const est = [0, 1, 2].map(() => [Infinity, -Infinity]);
+  for (let p = 0; p < out.length; p++) { if (!out[p]) continue; if (!ok[lab[p]]) { out[p] = 0; continue; }
+    [(p % W) * sx, (((p / W) | 0) % H) * sy, ((p / WH) | 0) * sz].forEach((x, a) => { if (x < est[a][0]) est[a][0] = x; if (x > est[a][1]) est[a][1] = x; }); }
+  if (max * sx * sy * sz < 5000) return { motivo: 'colonna non trovata in questa serie' };
+  // superficie piena anche con osso poco denso: nel riquadro della colonna la maschera si chiude (2 voxel e buchi per strato) e la
+  // spongiosa sotto la soglia del preset si porta appena sopra; il canale (liquor e midollo, sotto 90 HU in media) resta vuoto
+  const lo = est.map(([x], a) => Math.max(0, Math.round(x / VOL.sp[a]) - 4)), hi = est.map(([, y], a) => Math.min(VOL.dim[a] - 1, Math.round(y / VOL.sp[a]) + 4));
+  const w = hi[0] - lo[0] + 1, h = hi[1] - lo[1] + 1, n = hi[2] - lo[2] + 1; let m = new Uint8Array(w * h * n); const v = new Int16Array(w * h * n), uno = new Uint8Array(w * h * n).fill(1);
+  for (let k = 0; k < n; k++) for (let j = 0; j < h; j++) { const o = ((k + lo[2]) * H + j + lo[1]) * W + lo[0], q = (k * h + j) * w; for (let i = 0; i < w; i++) { m[q + i] = out[o + i]; v[q + i] = VOL.dati[o + i]; } }
+  const media = media3z(liscia(v, w, h, n), w, h, n);
+  // corpi vertebrali con corticale sottile (osteoporosi, mdc): dalla maschera si cresce nella spongiosa (oltre 105 HU in media) fino
+  // a 14 mm, mai nei vasi con mdc, che toccano la colonna davanti
+  let vs = null; try { const x = vasi(R, C); if (x.tot) vs = dilataIn(x.m, new Uint8Array(x.m.length).fill(1), R.W, R.H, R.N, 1); } catch (e) { console.warn('vasi', e); }
+  const cand = new Uint8Array(m.length);
+  for (let k = 0; k < n; k++) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = (k * h + j) * w + i; if (media[p] <= 105 || !zona[((k + lo[2]) * H + j + lo[1]) * W + i + lo[0]]) continue;
+    if (vs && vs[((k + lo[2]) * R.H + Math.min(R.H - 1, (j + lo[1]) >> 1)) * R.W + Math.min(R.W - 1, (i + lo[0]) >> 1)]) continue; cand[p] = 1; }
+  m = dilataIn(m, cand, w, h, n, Math.round(14 / sx));
+  m = riempiBuchi(erodi(dilataIn(m, uno, w, h, n, 2), w, h, n, 2).map((x, p) => x | m[p]), w, h, n);
+  const pieno = new Uint8Array(m.length); for (let p = 0; p < m.length; p++) if (m[p] && media[p] > 90) pieno[p] = 1;
+  const cp = componenti3d(pieno, w, h, n), mx = cp.comp.reduce((a, c) => Math.max(a, c.n), 0), si = new Uint8Array(cp.comp.length + 1); for (const c of cp.comp) if (c.n >= mx * 0.02) si[c.L] = 1;
+  const valori = new Int16Array(m.length).fill(-1024);
+  for (let p = 0; p < m.length; p++) if (pieno[p] && si[cp.lab[p]]) valori[p] = Math.max(300, Math.round((v[p] + media[p]) / 2)); else if (m[p]) valori[p] = 0;
+  return { valori, lo, w, h, n, est: est.map(([x, y]) => [x - 5, y + 5]) };
+}
+// inquadra una zona (mm lungo gli assi del volume) senza cambiare l'orientamento della vista
+function inquadra(est) {
+  const vp = motore.getViewport(VP.vr), c = vp.getCamera(), f = mondoBox(est.map(([x, y]) => (x + y) / 2)), L = Math.hypot(...[0, 1, 2].map((q) => c.position[q] - c.focalPoint[q]));
+  const lato = (v) => est.reduce((t, [x, y], a) => t + Math.abs(punto(VOL.assi[a], v)) * (y - x), 0), dx = croce(c.viewUp, c.viewPlaneNormal), k = vp.canvas.width / Math.max(1, vp.canvas.height);
+  vp.setCamera({ focalPoint: f, position: f.map((v, q) => v + c.viewPlaneNormal[q] * L), parallelScale: Math.max(lato(c.viewUp), lato(dx) / k) * 0.54 });
+}
 const daRidotta = (m, i, j, k) => m.m[(k * m.H + Math.min(m.H - 1, j >> 1)) * m.W + Math.min(m.W - 1, i >> 1)];
 
 // ---- volume del 3D: base (elaborazioni) + ritagli
@@ -901,6 +976,7 @@ export async function vista3d({ tipo, lettino = false, osso = false, gabbia = fa
   if (!motore || !VOL) return { ok: false };
   registraPresetQR();
   const ct = VOL.unita === 'HU', [W0, H0, N] = VOL.dim, info = {};
+  const prima = vistaCorrente?.tipo; let zona = null;
   vistaCorrente = { tipo, lettino, osso, gabbia };
   let dati = null, preset = tipo, mip = false;
   try {
@@ -931,6 +1007,17 @@ export async function vista3d({ tipo, lettino = false, osso = false, gabbia = fa
           preset = 'QR-AngioOssa';
         } else if (osso || tipo === 'CT-Pulmonary-Arteries') { const o = mascheraOssoFine(); for (let p = 0; p < dati.length; p++) if (o[p]) dati[p] = 30; }
         else if (gabbia) { const o = mascheraGabbia(); for (let p = 0; p < dati.length; p++) if (o[p]) dati[p] = 30; }
+        if (tipo === 'QR-polmoni-vetro') {
+          const t = polmoniVieAereeR(); if (!t) return { ok: false, motivo: 'polmoni non trovati: serve una TC del torace' };
+          for (let k = 0; k < N; k++) for (let j = 0; j < H0; j++) for (let i = 0; i < W0; i++) if (!daRidotta(t, i, j, k)) dati[(k * H0 + j) * W0 + i] = 0;
+          preset = 'QR-Vetro'; vistaCorrente.est = zona = t.est;
+        }
+        if (tipo === 'QR-colonna') {
+          const t = colonnaPiena(); if (!t.valori) return { ok: false, motivo: t.motivo };
+          dati.fill(-1024);
+          for (let k = 0; k < t.n; k++) for (let j = 0; j < t.h; j++) { const q = (k * t.h + j) * t.w; dati.set(t.valori.subarray(q, q + t.w), ((k + t.lo[2]) * H0 + j + t.lo[1]) * W0 + t.lo[0]); }
+          preset = 'QR-Ossa'; vistaCorrente.est = zona = t.est;
+        }
         if (TORACE.includes(tipo)) {
           const t = tipo === 'CT-Lung' ? toraceInternoR() : toraceVasiR();
           if (t) { const fuori = tipo === 'CT-Lung' ? 0 : -1024;
@@ -944,6 +1031,8 @@ export async function vista3d({ tipo, lettino = false, osso = false, gabbia = fa
   baseVR = VOL.dim[0] * VOL.dim[1] * VOL.dim[2] > 30e6 ? dimezzaVR(dati) : { dati, dim: VOL.dim, sp: VOL.sp, origine: VOL.origine };
   mipVR = mip; presetVR = preset;
   await carica3d();
+  // polmoni e colonna si inquadrano da soli (in una TC total body sarebbero piccoli); uscendo si torna a tutto il corpo
+  if (zona && prima !== tipo) inquadra(zona); else if (!zona && ['QR-polmoni-vetro', 'QR-colonna'].includes(prima)) { const vr = motore.getViewport(VP.vr); vr.resetCamera(); vr.render(); }
   return { ok: true, ...info, tagli: tagli.length };
 }
 async function carica3d() {
@@ -960,7 +1049,7 @@ async function carica3d() {
 function blend3d() {
   try { const a = motore.getViewport(VP.vr).getActors()[0]?.actor, m = a?.getMapper?.(); if (!m) return;
     if (mipVR) m.setBlendModeToMaximumIntensity(); else m.setBlendModeToComposite(); } catch (e) { console.warn('blend', e); }
-  applicaCinema(true);
+  applicaCinema(true); applicaRiquadro();
 }
 // ---- 3D «cinematic» (28/11): la luce si diffonde nel volume (ombre morbide, profondità) e l'occlusione ambientale
 // locale scurisce pieghe e cavità. Sono le funzioni di vtk.js (Kitware; Xu et al., «Interactive, in-browser cinematic
@@ -1066,6 +1155,95 @@ export const numeroTagli = () => tagli.length;
 export function _diagnosiVR() {
   const vp = motore?.getViewport(VP.vr); return { preset: presetVR, mip: mipVR, tagli: tagli.length, attori: (vp?.getActors() || []).map((x) => { const m = x.actor.getMapper(); return { uid: x.uid, blend: m.getBlendMode?.(), classe: m.getClassName?.() }; }) };
 }
+// ---- Riquadro di taglio (26/12): una scatola sui tre assi del volume; ogni faccia si trascina e il 3D si taglia mentre si
+// muove (piani di taglio di vtk.js sulla scheda grafica: i dati non cambiano). Vale per ogni preset, si somma al Ritaglio ✂.
+// lim = limiti in mm lungo gli assi del volume: [min, max] per asse; tutto = i limiti di partenza (il corpo)
+let riquadro = null;
+const FIRME = new WeakMap();   // piani già messi su ogni mapper (gli oggetti di vtk.js sono bloccati)
+const FACCE = [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]];
+const NOMI_FACCE = { L: 'Taglia da sinistra', R: 'Taglia da destra', P: 'Taglia da dietro', A: 'Taglia da davanti', S: "Taglia dall'alto", I: 'Taglia dal basso' };
+const mondoBox = (q) => [0, 1, 2].map((c) => VOL.origine[c] + q[0] * VOL.assi[0][c] + q[1] * VOL.assi[1][c] + q[2] * VOL.assi[2][c]);
+function limitiCorpo() {
+  if (vistaCorrente?.est) return vistaCorrente.est.map(([x, y], a) => [Math.max(0, x), Math.min((VOL.dim[a] - 1) * VOL.sp[a], y)]);
+  const dim = VOL.dim, est = [0, 1, 2].map((a) => [Infinity, -Infinity]), ct = VOL.unita === 'HU';
+  if (ct) { const c = corpo3dR(); for (let k = 0; k < c.N; k++) for (let j = 0; j < c.H; j++) for (let i = 0; i < c.W; i++) if (c.m[(k * c.H + j) * c.W + i])
+    [i * c.f, j * c.f, k].forEach((v, a) => { if (v < est[a][0]) est[a][0] = v; if (v > est[a][1]) est[a][1] = v; }); }
+  else { const d = VOL.dati; let mx = 0; for (let p = 0; p < d.length; p += 7) if (d[p] > mx) mx = d[p];
+    for (let k = 0; k < dim[2]; k++) for (let j = 0; j < dim[1]; j += 2) for (let i = 0; i < dim[0]; i += 2) if (d[(k * dim[1] + j) * dim[0] + i] > mx * 0.1)
+      [i, j, k].forEach((v, a) => { if (v < est[a][0]) est[a][0] = v; if (v > est[a][1]) est[a][1] = v; }); }
+  return est.map(([x, y], a) => { const max = (dim[a] - 1) * VOL.sp[a]; return x < y ? [Math.max(0, x * VOL.sp[a] - 3), Math.min(max, y * VOL.sp[a] + 3)] : [0, max]; });
+}
+const facciaMossa = (a, f) => Math.abs(riquadro.lim[a][f] - riquadro.tutto[a][f]) > 0.01;
+function applicaRiquadro() {
+  const vp = motore?.getViewport(VP.vr); if (!vp) return false;
+  // Cornerstone riorienta i primi due piani di taglio secondo la camera (li crede quelli dello strato): nel 3D non serve
+  if (riquadro) vp.setOrientationOfClippingPlanes = () => {};
+  let nuovi = false;
+  for (const { actor } of vp.getActors()) { const m = actor?.getMapper?.(); if (!m?.addClippingPlane || !actor.isA?.('vtkVolume')) continue;
+    const piani = !riquadro ? [] : FACCE.filter(([a, f]) => facciaMossa(a, f));
+    if (!piani.length && !FIRME.has(m)) continue;
+    const firma = piani.map(([a, f]) => `${a}${f}${riquadro.lim[a][f].toFixed(2)}`).join(' '); if (FIRME.get(m) === firma) continue;
+    FIRME.set(m, firma); nuovi = true; m.removeAllClippingPlanes();
+    for (const [a, f] of piani) { const q = [0, 0, 0]; q[a] = riquadro.lim[a][f];
+      m.addClippingPlane(vtkPlane.newInstance({ origin: mondoBox(q), normal: VOL.assi[a].map((x) => (f ? -x : x)) })); }
+  }
+  return nuovi;
+}
+function togliRiquadro() {
+  if (!riquadro) return; const { svg, el } = riquadro; riquadro = null;
+  try { el.removeEventListener(Enums.Events.IMAGE_RENDERED, disegnaRiquadro); el.removeEventListener(Enums.Events.CAMERA_MODIFIED, disegnaRiquadro); svg.remove(); applicaRiquadro(); } catch {}
+}
+function disegnaRiquadro() {
+  if (!riquadro || !motore) return; const vp = motore.getViewport(VP.vr), { svg, lim } = riquadro;
+  if (applicaRiquadro()) vp.render();   // un 3D ricostruito (altro preset, organi dell'IA) riprende lo stesso taglio
+  if (svg.style.display === 'none') return;
+  const s = (q) => vp.worldToCanvas(mondoBox(q)), vn = vp.getCamera().viewPlaneNormal, davanti = (a, f) => punto(VOL.assi[a], vn) * (f ? 1 : -1) > 0;
+  riquadro.spigoli.forEach(({ a, fb, fc, l }) => { const b = (a + 1) % 3, c = (a + 2) % 3, p = [0, 0, 0], q = [0, 0, 0];
+    p[b] = q[b] = lim[b][fb]; p[c] = q[c] = lim[c][fc]; p[a] = lim[a][0]; q[a] = lim[a][1];
+    const u = s(p), v = s(q); l.setAttribute('x1', u[0]); l.setAttribute('y1', u[1]); l.setAttribute('x2', v[0]); l.setAttribute('y2', v[1]);
+    l.setAttribute('class', davanti(b, fb) || davanti(c, fc) ? '' : 'dietro'); });
+  riquadro.maniglie.forEach(({ a, f, g }) => { const q = lim.map(([x, y]) => (x + y) / 2); q[a] = lim[a][f]; const u = s(q);
+    g.setAttribute('transform', `translate(${u[0].toFixed(1)} ${u[1].toFixed(1)})`); g.classList.toggle('dietro', !davanti(a, f));
+    g.setAttribute('aria-valuenow', Math.round(lim[a][f] - riquadro.tutto[a][0])); });
+}
+function muoviFaccia(a, f, mm) {
+  const L = riquadro.lim[a], T = [0, (VOL.dim[a] - 1) * VOL.sp[a]];
+  L[f] = f ? Math.max(L[0] + 5, Math.min(T[1], mm)) : Math.min(L[1] - 5, Math.max(T[0], mm));
+  if (!riquadro.raf) riquadro.raf = requestAnimationFrame(() => { if (!riquadro) return; riquadro.raf = 0; applicaRiquadro(); motore.getViewport(VP.vr).render(); disegnaRiquadro(); riquadro.cambia?.(); });
+}
+function creaRiquadro(cambia) {
+  const NS = 'http://www.w3.org/2000/svg', el = motore.getViewport(VP.vr).element, svg = document.createElementNS(NS, 'svg'), tutto = limitiCorpo();
+  svg.setAttribute('class', 'mpr-riquadro'); el.appendChild(svg);
+  riquadro = { svg, el, tutto, lim: tutto.map((x) => x.slice()), raf: 0, cambia, spigoli: [], maniglie: [] };
+  for (const a of [0, 1, 2]) for (const fb of [0, 1]) for (const fc of [0, 1]) { const l = document.createElementNS(NS, 'line'); svg.appendChild(l); riquadro.spigoli.push({ a, fb, fc, l }); }
+  for (const [a, f] of FACCE) {
+    const n = VOL.assi[a].map((x) => (f ? x : -x)), d = [0, 1, 2].reduce((m, c) => (Math.abs(n[c]) > Math.abs(n[m]) ? c : m), 0), lato = [['R', 'L'], ['A', 'P'], ['I', 'S']][d][n[d] > 0 ? 1 : 0];
+    const g = document.createElementNS(NS, 'g'); g.innerHTML = `<title>${NOMI_FACCE[lato]}</title><circle class="presa" r="20"/><circle class="punto" r="7"/>`;
+    for (const [k, v] of Object.entries({ tabindex: 0, role: 'slider', 'aria-label': NOMI_FACCE[lato], 'aria-valuemin': 0, 'aria-valuemax': Math.round(tutto[a][1] - tutto[a][0]), 'data-lato': lato })) g.setAttribute(k, v);
+    svg.appendChild(g); riquadro.maniglie.push({ a, f, g });
+    let da = null;
+    g.addEventListener('pointerdown', (e) => { if (e.button !== 0) return; e.preventDefault(); e.stopPropagation(); g.setPointerCapture(e.pointerId); g.focus({ preventScroll: true });
+      // quanti pixel vale un millimetro lungo l'asse della faccia; se la faccia guarda chi osserva l'asse è un punto: si usa il verticale
+      const vp = motore.getViewport(VP.vr), q = [0, 0, 0], o = vp.worldToCanvas(mondoBox(q)); q[a] = 100; const p = vp.worldToCanvas(mondoBox(q)); let v = [(p[0] - o[0]) / 100, (p[1] - o[1]) / 100];
+      const giu = vp.getCamera(), alto = giu.viewUp, z = vp.worldToCanvas([0, 1, 2].map((c) => VOL.origine[c] + alto[c] * 100)), z0 = vp.worldToCanvas(VOL.origine), scala = Math.hypot(z[0] - z0[0], z[1] - z0[1]) / 100;
+      if (Math.hypot(...v) < scala * 0.2) v = [0, f ? -scala : scala];
+      da = { x: e.clientX, y: e.clientY, mm: riquadro.lim[a][f], v }; g.classList.add('presa-ora'); });
+    g.addEventListener('pointermove', (e) => { if (!da) return; e.stopPropagation(); const [vx, vy] = da.v; muoviFaccia(a, f, da.mm + ((e.clientX - da.x) * vx + (e.clientY - da.y) * vy) / (vx * vx + vy * vy)); });
+    const fine = (e) => { if (!da) return; da = null; e.stopPropagation(); g.classList.remove('presa-ora'); try { g.releasePointerCapture(e.pointerId); } catch {} };
+    g.addEventListener('pointerup', fine); g.addEventListener('pointercancel', fine);
+    g.addEventListener('keydown', (e) => { const v = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (!v) return; e.preventDefault(); e.stopPropagation(); muoviFaccia(a, f, riquadro.lim[a][f] + (f ? v : -v) * (e.shiftKey ? 10 : 2)); });
+    for (const ev of ['mousedown', 'mouseup', 'click', 'dblclick', 'touchstart']) g.addEventListener(ev, (e) => e.stopPropagation());
+  }
+  el.addEventListener(Enums.Events.IMAGE_RENDERED, disegnaRiquadro); el.addEventListener(Enums.Events.CAMERA_MODIFIED, disegnaRiquadro);
+}
+/** mostra (true) o nasconde (false) le linee; il taglio resta finché non si azzera. cambia(): richiamata a ogni spostamento */
+export async function riquadro3d(mostra, cambia) {
+  await attendiPieno(); if (!motore || !VOL || endo) return { ok: false };
+  if (mostra && !riquadro) creaRiquadro(cambia); if (riquadro) { riquadro.svg.style.display = mostra ? '' : 'none'; disegnaRiquadro(); }
+  return { ok: true, ...statoRiquadro() };
+}
+export function azzeraRiquadro() { if (!riquadro) return; riquadro.lim = riquadro.tutto.map((x) => x.slice()); applicaRiquadro(); motore.getViewport(VP.vr).render(); disegnaRiquadro(); }
+export const statoRiquadro = () => ({ visibile: !!riquadro && riquadro.svg.style.display !== 'none', tagliato: !!riquadro && FACCE.some(([a, f]) => facciaMossa(a, f)), lim: riquadro?.lim.map((x) => x.map(Math.round)) });
 // ---- finestra (contrasto) sul volume rendering: sposta e stringe/allarga le curve del preset (opacità e colori).
 // Verso il basso si vedono strutture meno dense, fino ai tessuti molli e alla cute.
 let tfBase = null, tfStato = { sposta: 0, scala: 1 };
@@ -2767,7 +2945,7 @@ export async function endoscopia({ soglia = -500 } = {}) {
   registraPresetQR(); try { if (!CONSTANTS.VIEWPORT_PRESETS.some((x) => x.name === 'QR-Endo')) CONSTANTS.VIEWPORT_PRESETS.push(PRESET_ENDO); } catch {}
   const dati = new Int16Array(VOL.dati.length); dati.set(VOL.dati);
   baseVR = VOL.dim[0] * VOL.dim[1] * VOL.dim[2] > 30e6 ? dimezzaVR(dati) : { dati, dim: VOL.dim, sp: VOL.sp, origine: VOL.origine };
-  mipVR = false; presetVR = 'QR-Endo'; tagli = []; vistaCorrente = { tipo: 'QR-Endo' };
+  togliRiquadro(); mipVR = false; presetVR = 'QR-Endo'; tagli = []; vistaCorrente = { tipo: 'QR-Endo' };
   await carica3d();
   endo = { curva: c, i: 0, timer: null, su: null, dir: null };
   vaiEndo(0);

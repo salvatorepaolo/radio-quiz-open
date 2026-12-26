@@ -11692,7 +11692,8 @@ const RIT = { attivo: false, tela: null, punti: null };
 function aggiornaTagli() {
   const n = MPR.modulo?.numeroTagli?.() || 0;
   if ($('#mpr-taglio-annulla')) $('#mpr-taglio-annulla').disabled = !n;
-  if ($('#mpr-taglio-reset')) $('#mpr-taglio-reset').disabled = !n;
+  const q = MPR.modulo?.statoRiquadro?.() || {}; if ($('#mpr-taglio-reset')) $('#mpr-taglio-reset').disabled = !n && !q.tagliato;
+  $('#mpr-riquadro')?.classList.toggle('on', !!q.visibile);
   $('#mpr-taglio')?.classList.toggle('on', RIT.attivo);
 }
 function ritaglio(on) {
@@ -11718,12 +11719,19 @@ function ritaglio(on) {
   if (RIT.tela) RIT.tela.hidden = !on;
   aggiornaTagli();
 }
+const primo3D = () => { const sel = $('#mpr-preset'); if (sel.value === 'mpr') { sel.value = sel.querySelector('optgroup option')?.value || 'mpr'; sel.dispatchEvent(new Event('change')); } };
+// 26/12: riquadro di taglio (scatola sui tre assi, nel modulo MPR + 3D): il pulsante mostra o nasconde le linee, il taglio resta
+$('#mpr-riquadro')?.addEventListener('click', async () => {
+  const on = !MPR.modulo?.statoRiquadro?.().visibile; if (on) { ritaglio(false); primo3D(); }
+  const r = await MPR.modulo?.riquadro3d?.(on, aggiornaTagli); aggiornaTagli();
+  if (on) avvisoBreve(r?.ok ? 'Riquadro di taglio: trascina i pallini arancioni, il 3D si taglia mentre li muovi. ⟲ torna al volume intero' : 'Riquadro non disponibile: scegli prima un 3D dal menu');
+});
 $('#mpr-taglio')?.addEventListener('click', () => {
-  if (!RIT.attivo && $('#mpr-preset').value === 'mpr') { const sel = $('#mpr-preset'); sel.value = sel.querySelector('optgroup option')?.value || 'mpr'; sel.dispatchEvent(new Event('change')); }
+  if (!RIT.attivo) primo3D();
   ritaglio(!RIT.attivo); if (RIT.attivo) avvisoBreve('✂ Ritaglio: disegna sul 3D attorno a ciò che vuoi togliere. ↶ annulla l\'ultimo, ⟲ torna al volume intero');
 });
 $('#mpr-taglio-annulla')?.addEventListener('click', async () => { statoMPR('Ritaglio…'); await pausa(20); await MPR.modulo?.annullaTaglio?.(); statoMPR(''); aggiornaTagli(); });
-$('#mpr-taglio-reset')?.addEventListener('click', async () => { statoMPR('Ritaglio…'); await pausa(20); await MPR.modulo?.azzeraTagli?.(); statoMPR(''); aggiornaTagli(); });
+$('#mpr-taglio-reset')?.addEventListener('click', async () => { statoMPR('Ritaglio…'); await pausa(20); MPR.modulo?.azzeraRiquadro?.(); if (MPR.modulo?.numeroTagli?.()) await MPR.modulo.azzeraTagli(); statoMPR(''); aggiornaTagli(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && RIT.attivo) ritaglio(false); });
 // ---- contrasto del 3D: tasto destro trascinato sulla vista 3D (come la finestra nei piani): su/giù sposta la soglia
 // (giù = strutture meno dense, fino ai tessuti molli e alla cute), destra/sinistra stringe o allarga la rampa

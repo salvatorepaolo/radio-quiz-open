@@ -2102,6 +2102,11 @@ body.con-aiuto-sopra{overflow:hidden}
 #mpr-preset .opt-mpr{font-weight:700}
 .mpr-centro{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;background:rgba(255,196,0,.9);box-shadow:0 0 0 1px rgba(0,0,0,.6);cursor:move;z-index:6;touch-action:none}
 .mpr-centro:hover{transform:scale(1.25)}
+.mpr-riquadro{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;overflow:hidden}
+.mpr-riquadro line{stroke:#ff9f2e;stroke-width:1.6}.mpr-riquadro line.dietro{stroke-opacity:.35;stroke-dasharray:4 4}
+.mpr-riquadro g{pointer-events:all;cursor:grab;touch-action:none;outline:none}.mpr-riquadro g.presa-ora{cursor:grabbing}
+.mpr-riquadro .presa{fill:transparent}.mpr-riquadro .punto{fill:#ff9f2e;stroke:#2b1500;stroke-width:1.5}
+.mpr-riquadro g.dietro .punto{fill-opacity:.45}.mpr-riquadro g:hover .punto,.mpr-riquadro g:focus-visible .punto,.mpr-riquadro g.presa-ora .punto{fill:#fff;stroke:#ff9f2e;stroke-width:3}
 .mpr-ritaglio{position:absolute;inset:0;width:100%;height:100%;z-index:7;cursor:crosshair;touch-action:none}
 #mpr-omp{font-weight:700;font-size:12px}
 

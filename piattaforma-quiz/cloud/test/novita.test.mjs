@@ -36,6 +36,11 @@ test('novità: i commit sui casi non svelano diagnosi (riga generica)', () => {
   for (const t of ['Caso 250 in bozza: appendicite complicata', 'Casi 251, 254 visibili', "Revisione «da radiologo» dei casi in bozza 216-221", 'Vetrini: 138 (adenocarcinoma del colon pT1)', 'Tre casi in bozza per le lacune'])
     assert.deepEqual(N.voceDaCommit(t), N.VOCE_CASI, t);
   assert.equal(N.voceDaCommit('Accesso con Microsoft').it, 'Accesso con Microsoft');
+  assert.equal(N.voceDaCommit('Pagina «Nuovo caso» a passi').it, 'Pagina «Nuovo caso» a passi', 'il nome della pagina non è un caso');
+  // la voce persa della 1.632 si rimette una volta sola
+  let e = { pubblicazioni: [{ versione: '1.632', commit: 'aaa', voci: [{ ...N.VOCE_CASI }] }] };
+  for (let i = 0; i < 2; i++) e = N.aggiorna(e, { versione: '1.700', commit: 'bbb' }, []);
+  assert.deepEqual(e.pubblicazioni[0].voci, [N.RIMESSE['1.632'], N.VOCE_CASI]);
 });
 
 test('novità: le voci riservate non entrano e si tolgono da quelle già in elenco', () => {

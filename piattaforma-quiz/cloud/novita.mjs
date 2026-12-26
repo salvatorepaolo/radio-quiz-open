@@ -24,18 +24,23 @@ export const VOCE_CASI = { it: 'Casi clinici nuovi o aggiornati', en: 'New or up
 export const RISERVATA = (v) => /\briservato\b|\bNovit[àa]:\s*no\b/i.test(`${v?.it || ''} ${v?.en || ''}`);
 // inglese delle voci uscite senza la riga «EN:» (23/12/2026): novita-en.json, { italiano: inglese }
 const INGLESE = (() => { try { return JSON.parse(fs.readFileSync(path.join(QUI, 'novita-en.json'), 'utf8')); } catch { return {}; } })();
+// i nomi delle pagine «Nuovo caso» e «Casi commentati» non sono casi (26/12: la voce della 1.632 era diventata generica)
+const suiCasi = (t) => CASI.test(t.replace(/«(Nuovo caso|Casi commentati)»/g, ''));
+// voci perse in una pubblicazione già uscita, da rimettere: { versione: voce }
+export const RIMESSE = { '1.632': { it: 'Condividi un esame con la tua spiegazione, senza domande, come una lezione: si apre dal link nel visualizzatore, anche senza account; pagina «Nuovo caso» rifatta a passi',
+  en: 'Share an exam with your own explanation, no questions, like a lesson: it opens from the link in the viewer, even without an account; “New case” page redesigned in steps' } };
 // voce già in elenco: quelle sui casi diventano generiche (una diceva le diagnosi di cinque casi), alle altre si aggiunge l'inglese
 // voci con un nome cambiato dopo la pubblicazione (24/12/2026)
 const RINOMINATE = [
   [/^TC delle coronarie: nuova sezione/, { it: "TC delle coronarie: nuova sezione per leggere l'angio-TC un passo alla volta, con gli strumenti del visualizzatore", en: 'Coronary CT: new section to read CT angiography one step at a time, with the viewer tools' }],
   [/^Stanza chiusa:/, { it: 'Il referto perduto: quattro esami veri e cinque enigmi da risolvere nel visualizzatore, senza account; poster con QR per i reparti', en: 'The lost report: four real exams and five puzzles to solve in the viewer, no account; poster with QR code for departments' }]];
-export const ripulisci = (v) => RINOMINATE.find(([r]) => r.test(v.it))?.[1] || (v.it !== VOCE_CASI.it && CASI.test(v.it) ? { ...VOCE_CASI } : !v.en && INGLESE[v.it] ? { ...v, en: INGLESE[v.it] } : v);
+export const ripulisci = (v) => RINOMINATE.find(([r]) => r.test(v.it))?.[1] || (v.it !== VOCE_CASI.it && suiCasi(v.it) ? { ...VOCE_CASI } : !v.en && INGLESE[v.it] ? { ...v, en: INGLESE[v.it] } : v);
 // messaggio di commit → { it, en } oppure null (da non mostrare)
 export function voceDaCommit(oggetto, corpo = '') {
   const it = String(oggetto || '').trim().slice(0, 240);
   if (!it || /^Merge\b/.test(it) || /^(Novità|Novita):\s*no\b/im.test(corpo) || RISERVATA({ it })) return null;
   // i commit sui casi possono svelare la diagnosi (titolo interno, revisione): nell'elenco solo una riga generica
-  if (CASI.test(it)) return { ...VOCE_CASI };
+  if (suiCasi(it)) return { ...VOCE_CASI };
   const en = (String(corpo).match(/^EN:\s*(.+)$/m) || [])[1]?.trim() || '';
   return ripulisci(en ? { it, en } : { it });
 }
@@ -43,7 +48,7 @@ export function voceDaCommit(oggetto, corpo = '') {
 export function aggiorna(elenco, nuova, commit) {
   const visti = new Set(), voci = commit.map((c) => voceDaCommit(c.oggetto, c.corpo)).filter((v) => v && !RISERVATA(v) && !visti.has(v.it) && visti.add(v.it));
   const pubb = Array.isArray(elenco?.pubblicazioni) ? elenco.pubblicazioni
-    .map((p) => ({ ...p, voci: (p.voci || []).filter((v) => !RISERVATA(v)).map(ripulisci).filter((v, i, l) => l.findIndex((x) => x.it === v.it) === i) })).filter((p) => p.voci.length) : [];
+    .map((p) => ({ ...p, voci: [...(RIMESSE[p.versione] ? [RIMESSE[p.versione]] : []), ...(p.voci || [])].filter((v) => !RISERVATA(v)).map(ripulisci).filter((v, i, l) => l.findIndex((x) => x.it === v.it) === i) })).filter((p) => p.voci.length) : [];
   if (voci.length) pubb.unshift({ ...nuova, voci });
   return { nota: 'Novità di ogni pubblicazione di radio-quiz.it (generato da cloud/novita.mjs)', pubblicazioni: pubb.slice(0, MAX_VOCI) };
 }
