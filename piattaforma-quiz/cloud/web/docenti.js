@@ -769,18 +769,27 @@ function disegnaGestioneCasi() {
   statoIAgc();
   A.qsAll('.gc-tab th[data-ord]').forEach((th) => { th.classList.toggle('ord', th.dataset.ord === GC.ord.campo); th.dataset.verso = GC.ord.verso > 0 ? '▲' : '▼'; });
   const pct = (x) => (x == null ? '' : ` · ${Math.round(x <= 1 ? x * 100 : x)}%`);
-  A.$('#gc-lista').innerHTML = l.map((c) => `<tr class="${c.visibile === false ? 'off' : ''}"><td><input type="checkbox" data-id="${A.esc(c.id)}" aria-label="Seleziona ${A.esc(c.titolo_interno || c.titolo || c.id)}" ${GC.sel.has(c.id) ? 'checked' : ''}></td>
+  // 26/12: 30 casi per volta; cambiando filtro o ordine si riparte da 30, tornando dalla modifica di un caso no
+  const chiave = JSON.stringify([GC.ord, ...['filtro', 'stato', 'metodica', 'distretto'].map((x) => A.$('#gc-' + x).value)]);
+  if (GC.chiave !== chiave) { GC.chiave = chiave; GC.quanti = 30; }
+  const righe = (da, a) => l.slice(da, a).map((c) => `<tr class="${c.visibile === false ? 'off' : ''}"><td><input type="checkbox" data-id="${A.esc(c.id)}" aria-label="Seleziona ${A.esc(c.titolo_interno || c.titolo || c.id)}" ${GC.sel.has(c.id) ? 'checked' : ''}></td>
     <td class="small gc-cod">${A.esc(c.id)}</td><td><b class="gc-tit">${A.esc(c.titolo)}</b>${c.quesito ? `<div class="muted small">${A.esc(c.quesito)}</div>` : ''}</td><td><span class="met-pill gc-met met-${A.esc(A.normal(A.metodicaDi(c)).replace(/[^a-z]+/g, '-'))}">${A.esc(A.metodicaDi(c))}</span></td><td>${A.esc(c.distretto || '')}</td>
     <td class="small">${c.difficolta ? `<span class="diff diff-${A.esc(c.difficolta.toLowerCase())}">${A.esc(c.difficolta)}</span>` : ''}${c.difficoltaAuto ? ' <span class="muted" title="Calcolata dalle risposte">(auto)</span>' : ''}</td>
     <td class="small">${c.risposte ? `${c.risposte}${pct(c.media)}` : '—'}</td>
     <td class="small">${c.controlli?.length ? `<span class="badge gc-prob" title="${A.esc(c.controlli.join('\n'))}">${c.controlli.length} da fare</span><div class="muted small">${A.esc(c.controlli[0])}${c.controlli.length > 1 ? '…' : ''}</div>` : '<span class="gc-ok">✓</span>'}</td>
     <td class="small">${A.esc((c.aggiornato || '').slice(0, 10))}</td>
     <td>${c.visibile === false ? '<span class="acc-stato attesa">bozza</span>' : '<span class="acc-stato ok">visibile</span>'}${c.commentato ? '<br><small class="muted">commentato</small>' : ''}</td>
-    <td class="small gc-azioni"><a class="gc-az" href="#/caso/${encodeURIComponent(c.id)}" title="Apri il caso">👁 Apri</a><a class="gc-az" href="#/anteprima/${encodeURIComponent(c.id)}" title="Anteprima: il caso come lo vede uno studente online">▶ Anteprima</a><a class="gc-az" href="#/editor/${encodeURIComponent(c.id)}" title="Modifica domande e risposte">✎ Modifica</a><a class="gc-az" href="#/aggiungi/${encodeURIComponent(c.id)}" title="Aggiungi immagini">＋ Immagini</a></td></tr>`).join('') || '<tr><td colspan="11" class="muted">Nessun caso.</td></tr>';
-  A.$('#gc-lista').querySelectorAll('input').forEach((x) => { x.onchange = () => { x.checked ? GC.sel.add(x.dataset.id) : GC.sel.delete(x.dataset.id); A.$('#gc-sel').textContent = GC.sel.size ? `${GC.sel.size} selezionati` : ''; }; });
+    <td class="small gc-azioni"><a class="gc-az" href="#/caso/${encodeURIComponent(c.id)}" title="Apri il caso">👁 Apri</a><a class="gc-az" href="#/anteprima/${encodeURIComponent(c.id)}" title="Anteprima: il caso come lo vede uno studente online">▶ Anteprima</a><a class="gc-az" href="#/editor/${encodeURIComponent(c.id)}" title="Modifica domande e risposte">✎ Modifica</a><a class="gc-az" href="#/aggiungi/${encodeURIComponent(c.id)}" title="Aggiungi immagini">＋ Immagini</a></td></tr>`).join('');
+  A.$('#gc-lista').innerHTML = righe(0, GC.quanti) || '<tr><td colspan="11" class="muted">Nessun caso.</td></tr>';
+  const altri = () => { const n = l.length - GC.quanti; A.$('#gc-altri').hidden = n <= 0; if (n > 0) A.$('#gc-altri-n').textContent = `${GC.quanti} casi mostrati su ${l.length}`; };
+  const conta = () => { const fuori = l.slice(GC.quanti).filter((c) => GC.sel.has(c.id)).length;
+    A.$('#gc-sel').textContent = !GC.sel.size ? `${l.length} casi nell'elenco` : fuori ? `${GC.sel.size} selezionati, di cui ${fuori} non ancora mostrati` : `${GC.sel.size} selezionati`; };
+  const mostra = (n) => { const da = GC.quanti; GC.quanti = Math.min(n, l.length); A.$('#gc-lista').insertAdjacentHTML('beforeend', righe(da, GC.quanti)); altri(); conta(); };
+  A.$('#gc-altri-30').onclick = () => mostra(GC.quanti + 30); A.$('#gc-altri-tutti').onclick = () => mostra(l.length); altri();
+  A.$('#gc-lista').onchange = ({ target: x }) => { if (!x.dataset.id) return; if (x.checked) GC.sel.add(x.dataset.id); else GC.sel.delete(x.dataset.id); conta(); };
   A.$('#gc-tutti').checked = l.length > 0 && l.every((c) => GC.sel.has(c.id));
   A.$('#gc-tutti').onchange = (e) => { l.forEach((c) => (e.target.checked ? GC.sel.add(c.id) : GC.sel.delete(c.id))); disegnaGestioneCasi(); };
-  A.$('#gc-sel').textContent = GC.sel.size ? `${GC.sel.size} selezionati` : `${l.length} casi nell'elenco`;
+  conta();
 }
 async function visibilitaCasi(visibile) {
   const ids = [...GC.sel]; if (!ids.length) { A.$('#gc-msg').textContent = 'Seleziona almeno un caso.'; return; }

@@ -111,17 +111,17 @@ function disegna(box, P) {
         ${svolti.length ? `<details class="prg-svolti"><summary>Casi svolti</summary>${svolti.join(' · ')}</details>` : ''}</li>`;
     }).join('');
     const att = x.completa && !altro && giochi ? ` <button class="ghost piccolo" data-attestato="${esc(x.a.id)}">🎓 Attestato dell'area</button>` : '';
-    return `<section class="prg-area"><h2>${esc(x.a.nome)} <small class="muted">${x.coperti}/${x.conCasi} argomenti coperti</small>${att}</h2><ul class="prg-temi">${righe}</ul></section>`;
+    // 26/12: un'area per volta; con un capitolo ESR scelto le aree sono già aperte
+    return `<details class="prg-area" data-area="${esc(x.a.id)}"${VISTA.esr || VISTA.aperte?.has(x.a.id) ? ' open' : ''}><summary><h2>${esc(x.a.nome)} <small class="muted">${x.coperti}/${x.conCasi} argomenti coperti</small></h2>${giochi && x.conCasi ? `<span class="gioco-barra"><span style="width:${Math.round(x.coperti / x.conCasi * 100)}%"></span></span>` : ''}</summary>${att ? `<p class="riga">${att}</p>` : ''}<ul class="prg-temi">${righe}</ul></details>`;
   }).join('');
   const lac = (A.AUTORE || A.ADMIN) && !altro && lacune.length
     ? `<details class="prg-lacune"><summary><b>Lacune dell'archivio: ${lacune.length} argomenti senza casi</b></summary><ul>${lacune.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
        <p class="muted small">La mappa è in web/programma.json: quando aggiungi un caso, mettilo nel suo argomento.</p></details>` : '';
   // riquadro del curriculum ESR: un capitolo per riga, con argomenti, casi e (per chi è collegato) argomenti coperti
   const E = P.esr, capitoli = E ? perCapitolo(P, A.ELENCO, giochi, soglia) : [];
-  const esrBox = E ? `<details class="prg-esr" open><summary><b>🇪🇺 Curriculum europeo ESR</b> <span class="muted small">${esc(E.titolo)} · <span>${esc(E.edizione)}</span></span></summary>
+  const esrBox = E ? `<details class="prg-esr"${VISTA.esr || (VISTA.esrAperto ?? innerWidth > 700) ? ' open' : ''}><summary><b>🇪🇺 Curriculum europeo ESR</b> <span class="muted small">${esc(E.titolo)} · <span>${esc(E.edizione)}</span></span></summary>
       <p class="muted small">Ogni argomento è collegato ai capitoli del curriculum di formazione della ${esc(E.ente)}. Clicca un capitolo per vedere solo i suoi argomenti.
         <a href="${esc(E.url)}" target="_blank" rel="noopener">Il curriculum (PDF) ↗</a></p>
-      <p class="small prg-esr-nota"><b>Programma mappato sull'European Training Curriculum, non approvato né riconosciuto dall'ESR: serve solo a prepararsi. La corrispondenza tra argomenti e capitoli è di Quiz Radiologia e il certificato non è un titolo.</b></p>
       ${[1, 2].map((L) => { const cl = capitoli.filter(({ c }) => livelloCap(c) === L); if (!cl.length) return '';
         const LL = L === 1 ? 'I' : 'II', s = statoEsr(capitoli, L);
         return `<h3 class="prg-esr-livello">Livello ${LL} <small class="muted">${L === 1 ? 'anni 1-3' : 'anni 4-5'}</small></h3>
@@ -134,7 +134,8 @@ function disegna(box, P) {
       ${giochi && !altro ? (s.completo ? `<p class="riga prg-esr-cert"><b>🎓 Hai completato il livello ${LL}: tutti i ${s.capitoli} capitoli con casi.</b> <button type="button" class="primary piccolo" data-cert-esr="${L}">Scarica il certificato «Livello ${LL}» (PDF)</button></p>`
           : `<p class="muted small prg-esr-cert">🎓 Livello ${LL}, capitoli completati: ${s.completi}/${s.capitoli}. Quando tutti i capitoli con casi hanno tutti gli argomenti coperti, qui scarichi il certificato «Livello ${LL}» in PDF.</p>`) : ''}`; }).join('')}
       ${VISTA.esr ? `<p class="riga"><button type="button" class="ghost piccolo" data-esr="">Mostra tutti i capitoli</button></p>` : ''}
-      <p class="muted small">${esc(E.nota)}</p></details>` : '';
+      <p class="muted small">${esc(E.nota)}</p></details>
+      <p class="small prg-esr-nota"><b>Programma mappato sull'European Training Curriculum, non approvato né riconosciuto dall'ESR: serve solo a prepararsi. La corrispondenza tra argomenti e capitoli è di Quiz Radiologia e il certificato non è un titolo.</b></p>` : '';
   const scelte = [...ANNI.map((n) => [n, `fino al ${n}° anno`]), [0, 'tutti gli anni']]
     .map(([n, et]) => `<button type="button" class="prg-pill${n === fino ? ' attiva' : ''}" data-fino="${n}">${et}${n && n === mioAnno ? (altro ? ' (il suo)' : ' (il tuo)') : ''}</button>`).join('');
   const anni = giochi ? `<div class="prg-anni">${ANNI.map((n) => { const s = R.perAnno[n], pc = s.conCasi ? Math.round(s.coperti / s.conCasi * 100) : 0;
@@ -155,6 +156,8 @@ function disegna(box, P) {
   box.querySelectorAll('[data-esr]').forEach((b) => { b.onclick = () => { const k = b.dataset.esr || null; VISTA.esr = k === VISTA.esr ? null : k; disegna(box, P);
     if (VISTA.esr) box.querySelector('.prg-area')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   box.querySelectorAll('[data-fino]').forEach((b) => { b.onclick = () => { VISTA.fino = Number(b.dataset.fino); disegna(box, P); }; });
+  box.querySelectorAll('.prg-area').forEach((d) => d.addEventListener('toggle', () => { if (VISTA.esr) return; const s = VISTA.aperte ||= new Set(); if (d.open) s.add(d.dataset.area); else s.delete(d.dataset.area); }));
+  box.querySelector('.prg-esr')?.addEventListener('toggle', (e) => { VISTA.esrAperto = e.target.open; });
   box.querySelector('[data-torna]')?.addEventListener('click', () => { VISTA = { fino: null, altro: null }; disegna(box, P); });
   box.querySelector('[data-riepilogo]')?.addEventListener('click', () => stampaRiepilogo(P));
   box.querySelectorAll('button[data-tema]').forEach((b) => { b.onclick = () => { const g = avvii[b.dataset.tema];
