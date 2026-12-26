@@ -8894,7 +8894,7 @@ function aggiornaMenuVetrini() {
   // obiettivo del giorno, giorni di fila, settimane e traguardi sono progressi: con punti e livello
   for (const id of ['gioco-card', 'allenamento-card']) { const e = $('#' + id); if (e) vp.append(e); }
   // 1.299: il riquadro del visualizzatore DICOM resta anche nella pagina dei casi (richiesta dell'utente); una copia nell'Aiuto
-  const promo = qs1('#vista-elenco .cl-promo'), aiuto = $('#vista-aiuto'); if (promo && aiuto) aiuto.prepend(promo.cloneNode(true));
+  const promo = qs1('#vista-elenco .cl-promo'), aiuto = $('#vista-aiuto'); if (promo && aiuto) aiuto.append(promo.cloneNode(true));
 })();
 async function apriSezioneStudente(nome) {
   vista(nome); $('#titolo-caso').textContent = '';
@@ -11789,29 +11789,7 @@ $('#mpr-obliqua').addEventListener('click', async () => {
 // ---------------------------------------------------------------- analisi (docenti)
 const AN = { dati: null, scheda: 'casi' };
 // ---------------------------------------------------------------- aiuto (lo stesso testo del manuale PDF)
-let AIUTO = null;
-async function mostraAiuto(ancora = '') {
-  AIUTO ||= await fetch('aiuto.json', { cache: 'no-cache' }).then((r) => r.json());
-  const mio = !UTENTE && CLOUD ? ['tutti', 'specializzando'] : ADMIN ? null : DOCENTE ? ['tutti', 'docente', 'specializzando'] : ['tutti', 'specializzando'];
-  setTimeout(() => { if (ancora) document.getElementById('aiuto-' + ancora)?.scrollIntoView(); }, 50);
-  const sez = AIUTO.sezioni.filter((z) => !mio || mio.includes(z.per));
-  // video tutorial: su YouTube, solo come link (la copertina è nostra, la pagina non si collega a YouTube finché non si apre il video)
-  const blocco = (b) => (b && b.solo === 'vetrina' && !SOSTIENI() ? ''   // 19/12/2026: es. il sostegno al progetto, solo su radio-quiz.it
-    : b && b.youtube
-    ? `<figure class="aiuto-video"><a class="aiuto-yt" href="${esc(b.youtube)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(b.titolo)} (YouTube)"><img src="${esc(b.poster || '')}" alt="" loading="lazy"><span class="aiuto-play" aria-hidden="true">▶</span></a><figcaption><b>${esc(b.titolo)}</b><br>${esc(b.testo || '')}<br><a href="${esc(b.youtube)}" target="_blank" rel="noopener noreferrer">Guarda su YouTube ↗</a></figcaption></figure>`
-    : b && b.video   // video ospitato nel sito (non più usato dal 22/11/2026: i tutorial sono su YouTube)
-    ? `<figure class="aiuto-video"><video controls playsinline preload="none" src="${esc(b.video)}" poster="${esc(b.poster || '')}"></video><figcaption><b>${esc(b.titolo)}</b><br>${esc(b.testo || '')}</figcaption></figure>`
-    : b && typeof b === 'object' && !Array.isArray(b) && typeof b.link === 'string'   // 6/12/2026 (attenzione: le stringhe hanno il metodo .link): collegamento esterno (es. il profilo LinkedIn dell'autore in «Chi l'ha realizzato»)
-    ? `<p class="aiuto-link"><a href="${esc(b.link)}" target="_blank" rel="noopener noreferrer">${esc(b.testo || b.link)}</a></p>`
-    : Array.isArray(b) ? `<ul>${b.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(b)}</p>`);
-  $('#aiuto-indice').innerHTML = sez.map((z) => `<a href="#/aiuto" data-v="${z.id}">${esc(z.titolo)}</a>`).join('');
-  // piattaforma di un'azienda: titolare del trattamento è l'azienda (l'informativa qui sotto descrive il servizio)
-  const avvisoAz = (z) => (AZIENDA() && (z.id === 'dati' || z.id === 'condizioni' || z.id === 'privacy') ? `<p class="avviso">In questa piattaforma il titolare del trattamento dei dati è <b>${esc(ISTANZA.nome || 'l\'azienda')}</b>${ISTANZA.contatto ? ` (contatto: ${esc(ISTANZA.contatto)})` : ''}: valgono l'informativa e le regole dell'azienda. Il testo che segue descrive il servizio Quiz Radiologia nella versione pubblica e va letto alla luce di queste.</p>` : '');
-  // 6/12/2026: «Chi l'ha realizzato» con l'avatar a cartone
-  const avatarChi = (z) => (z.id === 'chi' ? '<img class="aiuto-chi-avatar" src="img/avatar.svg" alt="" width="96" height="141">' : '');
-  $('#aiuto-corpo').innerHTML = sez.map((z) => `<section id="aiuto-${z.id}"><h2>${esc(z.titolo)}</h2>${avatarChi(z)}${avvisoAz(z)}${z.blocchi.map(blocco).join('')}</section>`).join('');
-  $('#aiuto-indice').querySelectorAll('a').forEach((a) => a.onclick = (e) => { e.preventDefault(); $('#aiuto-' + a.dataset.v).scrollIntoView({ behavior: 'smooth' }); });
-}
+const mostraAiuto = async (ancora = '') => (await import('./aiuto.js')).mostra({ $, esc, normal, CLOUD, UTENTE, ADMIN, DOCENTE, ISTANZA, azienda: AZIENDA(), sostieni: SOSTIENI() }, ancora);
 // ---- uscire dall'Aiuto. Nel visualizzatore scaricabile l'Aiuto si apre SOPRA l'esame (l'esame resta aperto, niente
 // da ricaricare) e si chiude con «← Indietro», ✕ o Esc; nella piattaforma è una pagina e si torna a quella di prima.
 const AIUTO_NAV = { sopra: false, prima: '#/' };
