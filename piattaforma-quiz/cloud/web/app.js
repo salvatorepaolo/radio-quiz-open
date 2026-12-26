@@ -2565,23 +2565,27 @@ $('#gc-coronarie-nc')?.addEventListener('change', async (e) => {
 // Tre clic (centro della cavità, apice, centro della mitrale) in una fase; poi in ogni fase della stessa acquisizione
 // (serie dello stesso studio con stessa geometria e percentuale del ciclo nella descrizione) la cavità con la crescita
 // di regione a soglia sotto il piano mitralico (funzione-tc.js). VTD, VTS, gittata, frazione di eiezione.
-const FTC = { punti: [], ris: null, lavoro: '', errore: '', altezza: null, peso: null, spostato: false };
+// 26/12: poi apice e mitrale anche in telesistole (ts): il piano segue la base che scende, altrimenti la FE esce troppo bassa
+const FTC = { punti: [], ts: [], segnaTs: false, base: null, ris: null, lavoro: '', errore: '', altezza: null, peso: null, spostato: false };
 const NOMI_FTC = ['centro del ventricolo sinistro', 'apice', 'centro della valvola mitrale'];
 function puntoFtc(k, pt) {
   const p = P(k), img = p.img;
   if (!img?.iop || !img.ipp || img.modalita !== 'CT') { avvisoBreve('Funzione del VS: serve una TC cardiaca con mezzo di contrasto (immagini con posizione nota)'); return; }
-  if (FTC.punti.length >= 3) FTC.punti = [];
-  FTC.punti.push({ w: aPaziente(img, pt), sIdx: p.sIdx, idx: p.idx, x: pt.x, y: pt.y });
-  FTC.ris = null; FTC.errore = '';
+  const q = { w: aPaziente(img, pt), sIdx: p.sIdx, idx: p.idx, x: pt.x, y: pt.y };
+  if (FTC.segnaTs) {
+    if (p.sIdx !== FTC.base?.ts) { avvisoBreve('Apri la fase di telesistole con il pulsante del riquadro'); return; }
+    if (FTC.ts.length >= 2) FTC.ts = []; FTC.ts.push(q);
+  } else { if (FTC.punti.length >= 3) FTC.punti = []; FTC.punti.push(q); FTC.ts = []; FTC.base = null; FTC.ris = null; }
+  FTC.errore = '';
   pannelloFtc(); disegna();
 }
 function disegnaPuntiFtc(k, g) {
   if (V.tool !== 'ftc' || !FTC.punti.length) return;
   const p = P(k); if (!p.img?.ipp) return;
-  FTC.punti.forEach((q, i) => {
+  [...FTC.punti, ...FTC.ts].forEach((q, i) => {
     if (q.sIdx !== p.sIdx || q.idx !== p.idx) return;
-    const s = aSchermo(g, { x: q.x, y: q.y }); ctx.save(); ctx.fillStyle = ['#ff6b5b', '#ffd23c', '#3ad1ff'][i]; ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.font = '12px system-ui'; ctx.fillText(['VS', 'apice', 'mitrale'][i], s.x + 8, s.y - 6); ctx.restore();
+    const s = aSchermo(g, { x: q.x, y: q.y }); ctx.save(); ctx.fillStyle = ['#ff6b5b', '#ffd23c', '#3ad1ff', '#ffd23c', '#3ad1ff'][i]; ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '12px system-ui'; ctx.fillText(['VS', 'apice', 'mitrale', 'apice', 'mitrale'][i], s.x + 8, s.y - 6); ctx.restore();
   });
 }
 // fasi: serie dello stesso studio, TC, stessa matrice e stesso numero di immagini della serie dei clic
@@ -2615,22 +2619,24 @@ async function calcolaFtc() {
   if (FTC.punti.length < 3) return;
   const [seme, apice, mitrale] = FTC.punti.map((q) => q.w), L = Math.hypot(...[0, 1, 2].map((q) => mitrale[q] - apice[q]));
   const centro = [0, 1, 2].map((q) => (apice[q] + mitrale[q]) / 2), raggio = L / 2 * 1.3 + 15;
-  const fasi = fasiFtc(FTC.punti[0].sIdx), out = [];
-  FTC.errore = ''; FTC.ris = null;
+  const fasi = fasiFtc(FTC.punti[0].sIdx), out = [], B = FTC.ts.length === 2 ? FTC.base : null, td = { apice, mitrale }, ts = B && { apice: FTC.ts[0].w, mitrale: FTC.ts[1].w };
+  FTC.errore = ''; FTC.ris = null; FTC.segnaTs = false;
   try {
     for (const { i, fase } of fasi) {
       FTC.lavoro = `Fase ${fase ?? '—'}%: lettura delle immagini…`; pannelloFtc(); await pausa(0);
       const { vol, voxelMm3 } = await volumeFtc(i, centro, raggio);
       FTC.lavoro = `Fase ${fase ?? '—'}%: cavità…`; pannelloFtc(); await pausa(0);
       // il punto nella cavità può finire nel miocardio in sistole: si provano anche punti sull'asse lungo
+      const f = ts ? FTC_M.pianoFase(td, ts, B.vol.get(i), B.vol.get(FTC.punti[0].sIdx), B.vol.get(B.ts)) : td;
       let r = null;
-      for (const sm of [seme, centro, ...[0.35, 0.65].map((t) => [0, 1, 2].map((q) => apice[q] + (mitrale[q] - apice[q]) * t))]) {
-        r = FTC_M.cavitaVS(vol, { seme: sm, apice, mitrale, voxelMm3, aVoxel: vol.aVoxel }); if (!r.errore) break;
+      for (const sm of [seme, centro, ...[0.35, 0.65].map((t) => [0, 1, 2].map((q) => f.apice[q] + (f.mitrale[q] - f.apice[q]) * t))]) {
+        r = FTC_M.cavitaVS(vol, { seme: sm, apice: f.apice, mitrale: f.mitrale, voxelMm3, aVoxel: vol.aVoxel }); if (!r.errore) break;
       }
       out.push({ fase: fase != null ? `${fase}%` : V.serie[i].descrizione, sIdx: i, volume: r.errore ? NaN : r.volume, errore: r.errore || '', sangue: r.sangue, soglia: r.soglia, perdita: r.perdita });
     }
     const bsa = FTC_M.mosteller(FTC.altezza, FTC.peso);
-    FTC.ris = { fasi: out, funzione: FTC_M.funzione(out, { bsa }), bsa };
+    FTC.ris = { fasi: out, funzione: FTC_M.funzione(out, { bsa }), bsa, mobile: !!ts };
+    if (!ts && FTC.ris.funzione) FTC.base = { vol: new Map(out.map((x) => [x.sIdx, x.volume])), ts: out.find((x) => x.fase === FTC.ris.funzione.faseTS).sIdx, fase: FTC.ris.funzione.faseTS };
     if (!FTC.ris.funzione) FTC.errore = out.length < 2 ? 'Una sola fase: il volume è quello della serie aperta. Per la frazione di eiezione servono le ricostruzioni in più fasi (descrizioni con la percentuale del ciclo, es. «40%»).' : out.find((x) => x.errore)?.errore || 'Volumi non calcolati';
   } catch (e) { FTC.errore = e.message; }
   FTC.lavoro = ''; T.misure++; pannelloFtc();
@@ -2639,16 +2645,19 @@ function pannelloFtc() {
   const box = $('#ftc-pannello'); if (!box || box.hidden) return;
   const n = FTC.punti.length, r = FTC.ris, f = r?.funzione, ml = (x) => (Number.isFinite(x) ? virgola(x, 0) : '—');
   box.innerHTML = `<div class="riga eco-testa"><b>Funzione del VS (TC multifase)</b> <a class="small" href="/riferimenti.html#funzione-tc" target="_blank" rel="noopener" title="Metodi e articoli di riferimento">📚</a><span style="flex:1"></span><button id="ftc-chiudi" class="small" title="Chiudi">✕</button></div>
-    <p class="small">${n < 3 ? `Clicca il <b>${NOMI_FTC[n]}</b>${n ? ` (${n} di 3)` : ''}. Apice e mitrale si possono cliccare in immagini diverse.` : 'Punti messi. <button type="button" id="ftc-calcola">Calcola in tutte le fasi</button> <button type="button" class="ghost" id="ftc-rifai">Rimetti i punti</button>'}</p>
+    <p class="small">${n < 3 ? `In telediastole (cuore più grande) clicca il <b>${NOMI_FTC[n]}</b>${n ? ` (${n} di 3)` : ''}. Apice e mitrale si possono cliccare in immagini diverse.` : 'Punti messi. <button type="button" id="ftc-calcola">Calcola in tutte le fasi</button> <button type="button" class="ghost" id="ftc-rifai">Rimetti i punti</button>'}</p>
     <div class="riga small"><span>Altezza</span><input id="ftc-alt" type="number" min="100" max="230" style="width:64px" value="${FTC.altezza ?? ''}"> cm <span>Peso</span><input id="ftc-peso" type="number" min="20" max="300" style="width:64px" value="${FTC.peso ?? ''}"> kg</div>
     ${FTC.lavoro ? `<p class="small">${esc(FTC.lavoro)}</p>` : ''}${FTC.errore ? `<p class="small avviso">${esc(FTC.errore)}</p>` : ''}
     ${r ? `<table class="small coro-comp"><tr><th>Fase</th><th>Volume</th></tr>${r.fasi.map((x) => `<tr><td>${esc(x.fase)}</td><td>${x.errore ? `<span class="avviso">${esc(x.errore)}</span>` : ml(x.volume) + ' ml'}</td></tr>`).join('')}</table>` : ''}
-    ${f ? `<p><b>FE ${Math.round(f.fe * 100)}%</b> (${esc(f.giudizio)}) · VTD ${ml(f.vtd)} ml (fase ${esc(f.faseTD)}) · VTS ${ml(f.vts)} ml (fase ${esc(f.faseTS)}) · gittata ${ml(f.gs)} ml${f.vtdi ? ` · VTDi ${ml(f.vtdi)} ml/m² · VTSi ${ml(f.vtsi)} ml/m²` : ''}</p>
+    ${f && !r.mobile ? `<p class="small avviso">Manca un passo: in telesistole la mitrale scende e, senza segnarla, la frazione di eiezione esce troppo bassa. ${FTC.segnaTs ? (FTC.ts.length < 2 ? `Nella fase ${esc(FTC.base.fase)} clicca <b>${['apice', 'centro della valvola mitrale'][FTC.ts.length]}</b>.` : '<button type="button" id="ftc-ricalcola">Ricalcola con i due piani</button>') : `<button type="button" id="ftc-ts">Apri la telesistole (${esc(FTC.base.fase)})</button>`}</p>` : ''}
+    ${f && r.mobile ? `<p><b>FE ${Math.round(f.fe * 100)}%</b> (${esc(f.giudizio)}) · VTD ${ml(f.vtd)} ml (fase ${esc(f.faseTD)}) · VTS ${ml(f.vts)} ml (fase ${esc(f.faseTS)}) · gittata ${ml(f.gs)} ml${f.vtdi ? ` · VTDi ${ml(f.vtdi)} ml/m² · VTSi ${ml(f.vtsi)} ml/m²` : ''}</p>
       <button type="button" class="ghost piccolo" id="ftc-referto">Copia nel referto</button>` : ''}
-    <p class="small muted">Cavità con la soglia a metà tra sangue e miocardio, sotto il piano mitralico; muscoli papillari inclusi. Il piano resta lo stesso in tutte le fasi: in sistole la base scende e la frazione di eiezione può risultare un po' più bassa. Valori normali in TC: frazione di eiezione dal 55%.</p>`;
+    <p class="small muted">Cavità con la soglia a metà tra sangue e miocardio, sotto il piano mitralico; muscoli papillari inclusi. Il piano segue la base dal punto di telediastole a quello di telesistole. Uso didattico: prova su un solo paziente, senza confronto con la RM. Valori normali in TC: frazione di eiezione dal 55%.</p>`;
   $('#ftc-chiudi').onclick = () => { const sc = qs1('#barra-2d [data-tool="scroll"]') || qs1('[data-tool="scroll"]'); if (sc) sc.click(); else box.hidden = true; };
   if ($('#ftc-calcola')) $('#ftc-calcola').onclick = () => calcolaFtc();
-  if ($('#ftc-rifai')) $('#ftc-rifai').onclick = () => { FTC.punti = []; FTC.ris = null; pannelloFtc(); disegna(); };
+  if ($('#ftc-ricalcola')) $('#ftc-ricalcola').onclick = () => calcolaFtc();
+  if ($('#ftc-ts')) $('#ftc-ts').onclick = async () => { FTC.segnaTs = true; FTC.ts = []; await selezionaSerie(FTC.base.ts, V.attivo, { idx: FTC.punti[2].idx }); pannelloFtc(); };
+  if ($('#ftc-rifai')) $('#ftc-rifai').onclick = () => { FTC.punti = []; FTC.ts = []; FTC.segnaTs = false; FTC.ris = null; pannelloFtc(); disegna(); };
   $('#ftc-alt').onchange = (e) => { FTC.altezza = +e.target.value || null; if (FTC.ris) { FTC.ris.bsa = FTC_M.mosteller(FTC.altezza, FTC.peso); FTC.ris.funzione = FTC_M.funzione(FTC.ris.fasi, { bsa: FTC.ris.bsa }); pannelloFtc(); } };
   $('#ftc-peso').onchange = (e) => { FTC.peso = +e.target.value || null; if (FTC.ris) { FTC.ris.bsa = FTC_M.mosteller(FTC.altezza, FTC.peso); FTC.ris.funzione = FTC_M.funzione(FTC.ris.fasi, { bsa: FTC.ris.bsa }); pannelloFtc(); } };
   if ($('#ftc-referto')) $('#ftc-referto').onclick = () => { const t = $('#q-referto'); if (!t || !f) return;
@@ -11508,7 +11517,9 @@ $('#endo-esci').addEventListener('click', () => { esciEndo(); mostra3D(false); }
 function disegnaCPR() {
   const r = MPR.modulo?.calcolaCPR?.({ angolo: +$('#cpr-angolo').value, larghezza: +$('#cpr-larg').value });
   if (!r) return;
+  // 26/12: il pannello sta nel riquadro 3D, che con la vista «MPR» è chiuso: senza aprirlo i risultati non si vedevano
   CPRS.ris = r; $('#cpr-pannello').hidden = false; T.mpr = true;
+  if ($('#mpr').classList.contains('senza-3d')) { mostra3D(true); $('#mpr-resa').hidden = $('#mpr-preset').value === 'mpr'; }
   const tela = $('#cpr-tela'), box = tela.getBoundingClientRect();
   tela.width = Math.max(50, Math.round(box.width)); tela.height = Math.max(50, Math.round(box.height));
   const c = document.createElement('canvas'); c.width = r.larghezza; c.height = r.altezza;
@@ -11534,7 +11545,7 @@ $('#cpr-vaso').addEventListener('click', async () => {
   try {
     const r = await MPR.modulo.analisiVaso();
     if (!r.ok) { $('#mpr-info').textContent = 'Analisi del vaso: ' + r.motivo; return; }
-    CPRS.vaso = r; CPRS.diam = null; $('#cpr-sezione').hidden = $('#cpr-pos').hidden = true; $('#cpr-analisi').hidden = false; disegnaCPR(); disegnaProfilo(); T.misure++;
+    CPRS.vaso = r; CPRS.diam = null; $('#cpr-sezione').hidden = $('#cpr-pos').hidden = true; $('#cpr-analisi').hidden = false; if ($('#mpr').classList.contains('senza-3d')) disegnaCPR(); disegnaProfilo(); T.misure++;
   } catch (e) { console.error(e); $('#mpr-info').textContent = 'Analisi del vaso non riuscita: ' + e.message; }
   finally { statoMPR(''); }
 });
@@ -11551,18 +11562,20 @@ function disegnaProfilo() {
   if (r.minimo) { k.strokeStyle = '#ff6b5b'; k.beginPath(); k.moveTo(X(r.minimo.s), 4); k.lineTo(X(r.minimo.s), h - 12); k.stroke(); }
   const mm = (x) => virgola(x, 1);
   $('#cpr-esito').innerHTML = `<span style="color:#ffd23c">— diametro equivalente</span> · <span style="color:#78b4ff">diametro min/max</span> · <span style="color:#7ee787">- - riferimento interpolato (${mm(r.rifP)} → ${mm(r.rifD)} mm)</span><br>`
-    + (r.minimo ? `Punto più stretto a ${mm(r.minimo.s / 10)} cm dall'inizio: diametro ${mm(r.minimo.deq)} mm (min ${mm(r.minimo.dmin)}, max ${mm(r.minimo.dmax)}) contro ${mm(r.minimo.rif)} mm attesi, area ${mm(r.minimo.area)} mm². <b>Stenosi ${r.stenosi}% in diametro: ${r.gradoStenosi}</b>; in area ${Math.max(0, Math.round((1 - (r.minimo.deq / r.minimo.rif) ** 2) * 100))}%.` : '')
+    + (r.minimo ? `Punto più stretto a ${mm(r.minimo.s / 10)} cm dall'inizio: diametro ${mm(r.minimo.deq)} mm (min ${mm(r.minimo.dmin)}, max ${mm(r.minimo.dmax)}) contro ${mm(r.minimo.rif)} mm attesi, area ${mm(r.minimo.area)} mm². <b>Stenosi ${r.stenosi}% in diametro: ${r.gradoStenosi}</b>; in area ${Math.max(0, Math.round((1 - (r.minimo.deq / r.minimo.rif) ** 2) * 100))}%.${CORO.notaStenosi(r)}` : '')
     + ` Lunghezza ${mm(r.lunghezza / 10)} cm. <button type="button" class="ghost piccolo" id="cpr-referto">Copia nel referto</button>`;
   $('#cpr-referto').onclick = () => { const t = $('#q-referto'); if (!t || !r.minimo) return;
-    t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + `Analisi del vaso (linea centrale automatica, ${mm(r.lunghezza / 10)} cm): restringimento massimo a ${mm(r.minimo.s / 10)} cm dall'inizio del tratto, diametro ${mm(r.minimo.deq)} mm contro ${mm(r.minimo.rif)} mm attesi: stenosi del ${r.stenosi}% in diametro (${r.gradoStenosi}).` + (r.placca ? ' ' + CORO.testoPlacca(r.placca) : '');
+    t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + `Analisi del vaso (linea centrale automatica, ${mm(r.lunghezza / 10)} cm): restringimento massimo a ${mm(r.minimo.s / 10)} cm dall'inizio del tratto, diametro ${mm(r.minimo.deq)} mm contro ${mm(r.minimo.rif)} mm attesi: stenosi del ${r.stenosi}% in diametro (${r.gradoStenosi})${r.incerta && !$('#coro-ok')?.checked ? ', da verificare a vista' : ''}.` + (r.placca ? ' ' + CORO.testoPlacca(r.placca, { nonCalcifica: $('#coro-nc')?.checked, hrp: $('#coro-hrp')?.checked }) : '');
     t.closest('details')?.setAttribute('open', ''); };
   // 17/12: placca e CAD-RADS 2.0 (coronarie.js), solo in TC con il lume opacizzato
   if (r.placca) {
     // nosemgrep: react-unsanitized-method -- solo numeri calcolati dal visualizzatore e testi fissi
     $('#cpr-esito').insertAdjacentHTML('beforeend', CORO.htmlPlacca(r.placca));
     $('#coro-vaso').value = CORO_STATO.ultimo || 'IVA';
-    $('#coro-salva').onclick = () => { const v = $('#coro-vaso').value; CORO_STATO.ultimo = v;
-      CORO_STATO.vasi[v] = { vaso: v, stenosi: r.stenosi ?? 0, placca: r.placca.presente ?? (r.placca.volumi.placca || 0) >= 1, hrp: r.placca.hrp, caratteristiche: r.placca.caratteristiche, caso: V.caso?.id };
+    $('#coro-salva').onclick = () => { const v = $('#coro-vaso').value, hrp = $('#coro-hrp').checked, pl = r.placca.calcifica.presente || $('#coro-nc').checked || hrp;
+      if (r.incerta && !$('#coro-ok')?.checked) { avvisoBreve('Prima controlla la stenosi nella CPR e spunta «Ho controllato»'); return; }
+      CORO_STATO.ultimo = v;
+      CORO_STATO.vasi[v] = { vaso: v, stenosi: CORO.stenosiCadrads(r.stenosi, pl), placca: pl, hrp, caso: V.caso?.id };
       pannelloCadrads(); };
   }
   pannelloCadrads();
@@ -11589,7 +11602,9 @@ function pannelloCadrads() {
 }
 $('#cpr-angolo').addEventListener('input', disegnaCPR);
 $('#cpr-larg').addEventListener('change', disegnaCPR);
-$('#cpr-chiudi').addEventListener('click', () => { $('#cpr-pannello').hidden = true; });
+// il testo sotto la CPR cambia altezza (CAD-RADS, avvisi): si ridisegna, altrimenti l'immagine resta schiacciata
+new ResizeObserver(() => { if (CPRS.ris && !$('#cpr-pannello').hidden && !$('#mpr').classList.contains('senza-3d')) disegnaCPR(); }).observe($('#cpr-tela'));
+$('#cpr-chiudi').addEventListener('click', () => { $('#cpr-pannello').hidden = true; if ($('#mpr-preset').value === 'mpr') mostra3D(false); });
 $('#mpr').addEventListener('pointerdown', (e) => { if (e.target.closest('#vp-3d')) T.vr = true; });
 $('#mpr-reset').addEventListener('click', () => { $('#mpr-spessore').value = '0'; MPR.modulo?.ripristina(); });
 $('#mpr-cancella').addEventListener('click', () => { MPR.modulo?.cancellaMisure(); aggiornaStoriaMPR(); });

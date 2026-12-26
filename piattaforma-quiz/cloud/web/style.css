@@ -3911,3 +3911,7 @@ html[lang=en] #vista-account td[data-t="Docenti"]::before{content:"Teachers"!imp
   #vista-account .tab-account tbody td:first-child{padding-right:44px}#vista-account .tab-account tbody td[data-t]{display:grid!important;grid-template-columns:118px minmax(0,1fr);gap:0 10px}#vista-account .tab-account tbody td[data-t]::before{content:attr(data-t);color:var(--mut);grid-row:1/9}#vista-account .tab-account tbody td[data-t]>*{grid-column:2}#vista-account .tab-account tbody td[data-t]>br{display:none}
   #vista-account .tab-account tbody td:last-child{position:absolute;top:10px;right:10px;width:auto}#vista-account .tab-account td .pe-doc{justify-self:start}.acc-nome .small{overflow-wrap:anywhere}
 }
+/* 26/12: avvisi leggibili sul fondo scuro; con la CPR nel riquadro grande la guida sta su una riga e non copre i comandi */
+.cpr-analisi .avviso{color:#ffd98a;background:rgba(255,190,60,.12);border-color:#b98a2c;padding:6px 8px;margin:6px 0}
+@media (min-width:1100px){.mpr:has(.grande .cpr-pannello:not([hidden])) .cpr-guida{flex-wrap:nowrap;max-width:none;width:max-content;gap:6px;padding:4px 8px}.mpr:has(.grande .cpr-pannello:not([hidden])) #cpr-testo{white-space:nowrap}
+.mpr:has(.grande .cpr-pannello:not([hidden])):has(#cpr-guida:not([hidden])) .grande .cpr-pannello{padding-top:62px}}

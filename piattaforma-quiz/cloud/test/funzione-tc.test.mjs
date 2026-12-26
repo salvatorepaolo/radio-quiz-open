@@ -50,3 +50,20 @@ test('errori e fasi dalla descrizione', () => {
   assert.equal(F.percentualeFase('Cardiac 0.75mm 40% BestSyst'), 40); assert.equal(F.percentualeFase('75 %'), 75); assert.equal(F.percentualeFase('Torace'), null);
   assert.ok(Math.abs(F.mosteller(170, 70) - 1.8181) < 1e-3);
 });
+
+// 26/12: nelle TC rumorose la crescita attraversava il setto ed entrava nel ventricolo destro opacizzato
+test('ventricolo destro opacizzato con varchi nel setto: resta fuori', () => {
+  const f = fantoccio(22, 40, { papillare: false }), { W, H, D, dati } = f.vol;
+  for (let z = 25; z < 98; z++) for (let y = 30; y < 80; y++) for (let x = 84; x < 106; x++) dati[(z * H + y) * W + x] = 420;   // ventricolo destro accanto al setto (da x = 77 a 84)
+  for (const z of [50, 60, 70]) for (let y = 53; y < 57; y++) for (let x = 70; x < 86; x++) for (let k = 0; k < 4; k++) dati[((z + k) * H + y) * W + x] = 410;   // varchi di 4 mm
+  const o = { seme: f.seme, apice: f.apice, mitrale: f.mitrale, voxelMm3: 1, aVoxel: f.vol.aVoxel };
+  const senza = F.cavitaVS(f.vol, { ...o, liscia: 0, apertura: 0 }), con = F.cavitaVS(f.vol, o);
+  assert.ok(senza.volume > 1.2 * f.atteso, 'il fantoccio deve riprodurre lo sconfinamento');
+  assert.ok(Math.abs(con.volume - f.atteso) / f.atteso < 0.08, `volume ${con.volume.toFixed(1)} contro ${f.atteso.toFixed(1)} ml`);
+});
+
+test('piano mitralico che segue la base', () => {
+  const td = { apice: [0, 0, 0], mitrale: [0, 0, 90] }, ts = { apice: [0, 0, 4], mitrale: [0, 0, 76] };
+  assert.deepEqual(F.pianoFase(td, ts, 200, 200, 80).mitrale, [0, 0, 90]); assert.deepEqual(F.pianoFase(td, ts, 80, 200, 80).mitrale, [0, 0, 76]);
+  assert.equal(F.pianoFase(td, ts, 140, 200, 80).mitrale[2], 83); assert.equal(F.pianoFase(td, ts, 230, 200, 80).k, 0); assert.equal(F.pianoFase(td, ts, NaN, 200, 80).k, 0);
+});

@@ -131,7 +131,7 @@ export function discesa(box, T, a, b) {
     return g;
   };
   const via = [b.slice()], hmm = 0.4 * Math.min(...sp), mxPassi = 20 * (W + H + N);
-  let p = b.slice(), ultimoT = Infinity, fermo = 0;
+  let p = b.slice(), minT = Infinity, fermo = 0, discreti = 0;
   for (let s = 0; s < mxPassi; s++) {
     if (Math.hypot((p[0] - a[0]) * sp[0], (p[1] - a[1]) * sp[1], (p[2] - a[2]) * sp[2]) < 1.2 * Math.max(...sp)) break;
     // gradiente interpolato (trilineare) dagli 8 voxel attorno
@@ -143,13 +143,17 @@ export function discesa(box, T, a, b) {
       const gg = gradVox(ii, jj, kk); g[0] += w * gg[0]; g[1] += w * gg[1]; g[2] += w * gg[2]; tq += w * t;
     }
     const ng = Math.hypot(...g);
-    if (!ok || !(ng > 0) || fermo > 15) {   // passo discreto verso il vicino (26) con T minimo
+    // 26/12: se per 15 passi il tempo non scende sotto il minimo già visto la discesa è inceppata (il gradiente rimbalza
+    // tra i due bordi di un vaso piccolo): si prosegue per 6 passi discreti, dove T cala sempre. Prima un solo passo
+    // discreto la rimetteva nello stesso punto, finivano i passi e la linea saltava dritta alla sorgente
+    if (fermo > 15) { discreti = 6; fermo = 0; }
+    if (!ok || !(ng > 0) || discreti > 0) {   // passo discreto verso il vicino (26) con T minimo
       const i = Math.round(p[0]), j = Math.round(p[1]), k = Math.round(p[2]); let best = Tv(i, j, k), bq = null;
       for (let z = -1; z <= 1; z++) for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const t = Tv(i + x, j + y, k + z); if (t < best) { best = t; bq = [i + x, j + y, k + z]; } }
-      if (!bq) break; p = bq; via.push(p.slice()); fermo = 0; ultimoT = best; continue;
+      if (!bq) break; if (discreti > 0) discreti--; p = bq; via.push(p.slice()); if (best < minT) minT = best; continue;
     }
     p = [0, 1, 2].map((q) => p[q] - hmm * g[q] / ng / sp[q]);
-    if (tq >= ultimoT - 1e-12) fermo++; else fermo = 0; ultimoT = tq;
+    if (tq >= minT - 1e-9) fermo++; else { fermo = 0; minT = tq; }
     via.push(p.slice());
   }
   via.push(a.slice());

@@ -56,3 +56,19 @@ test('bordo FWHM: raggio giusto anche con il tessuto attorno a 40 HU, non con la
   assert.ok(Math.abs(V.bordoFWHM(prof, 0.1, prof[0], 0) - r) > 0.05);   // fondo sbagliato → raggio sbagliato
   assert.equal(V.bordoFWHM([100, 100, 100], 1, 100, 0), null);
 });
+
+// 26/12: nei vasi piccoli e rumorosi la discesa si inceppava e la linea saltava dritta alla sorgente, fuori dal vaso
+test('vaso sottile e tortuoso: la linea non salta e resta nel lume', () => {
+  let q0 = 1; const casuale = () => { q0 = (q0 * 1103515245 + 12345) % 2147483648; return q0 / 2147483648; };
+  const w = 90, h = 60, n = 60, s = [0.7, 0.7, 0.5], cen = (x) => [x, 21 + 5 * Math.sin(x / 5), 15 + 4 * Math.cos(x / 6)], R = 0.7, d = new Float32Array(w * h * n);
+  for (let k = 0; k < n; k++) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const p = [i * s[0], j * s[1], k * s[2]]; let m = Infinity; for (let x = p[0] - 4; x <= p[0] + 4; x += 0.4) { const c = cen(x); m = Math.min(m, Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2])); }
+    d[(k * h + j) * w + i] = 400 / (1 + Math.exp((m - R) / 0.3)) + (casuale() - 0.5) * 300;
+  }
+  const b = { W: w, H: h, N: n, dati: d, sp: s }, F = V.frangi(b, { scale: [0.8, 1.2, 1.8] }), v = (x) => cen(x).map((c, q) => Math.round(c / s[q]));
+  const via = V.percorsoMinimo(b, F, v(6), v(55)); assert.ok(via);
+  const mm = via.map((p) => p.map((c, q) => c * s[q]));
+  let salto = 0, fuori = 0; mm.forEach((p, i) => { if (i) salto = Math.max(salto, Math.hypot(...p.map((c, q) => c - mm[i - 1][q]))); let m = Infinity; for (let x = p[0] - 4; x <= p[0] + 4; x += 0.2) { const c = cen(x); m = Math.min(m, Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2])); } if (m > 1.5) fuori++; });
+  assert.ok(salto < 2, `salto di ${salto.toFixed(1)} mm`); assert.ok(fuori / mm.length < 0.05, `${fuori} punti su ${mm.length} fuori dal lume`);
+  assert.ok(mm.length < 1500, `${mm.length} punti: discesa inceppata`);
+});

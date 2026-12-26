@@ -2199,7 +2199,7 @@ function raggioGrezzo(R, p) {
 }
 // 7/12: linea centrale come percorso minimo sulla vesselness di Frangi (fast marching + discesa del gradiente, vaso.js),
 // nel riquadro attorno ai due punti (+2 cm). null se il vaso non si vede (TC senza contrasto): si usa il metodo di prima.
-function percorsoFrangi(R, a, b) {
+function percorsoFrangi(R, a, b, piccolo = false) {
   // 10/12: margine attorno ai punti almeno 1,5 volte il raggio del vaso (stimato dai voxel opacizzati attorno ai punti),
   // e scale fino a r/√3: con 2 cm fissi l'aorta toracica (34 mm) riempiva il riquadro e la vesselness al centro era 0,01
   const rv = Math.max(raggioGrezzo(R, a), raggioGrezzo(R, b));
@@ -2211,8 +2211,12 @@ function percorsoFrangi(R, a, b) {
   // costante «c» di Frangi né dare bordi più forti di quelli del vaso
   const ic = Math.max(R.r[(a[2] * H + a[1]) * W + a[0]], R.r[(b[2] * H + b[1]) * W + b[0]]), fondo = VOL.unita === 'HU' ? 0 : -Infinity;
   if (Number.isFinite(ic)) for (let q = 0; q < box.dati.length; q++) box.dati[q] = Math.min(ic, Math.max(fondo, box.dati[q]));
-  const V = frangi(box, { scale: [1.5, 3, 6, 10, 14].filter((s) => s >= mn * 0.8 && s <= Math.max(6, rv / Math.SQRT2)) });
-  const pa = agganciaVaso(box, V, a.map((x, q) => x - lo[q]), 6), pb = agganciaVaso(box, V, b.map((x, q) => x - lo[q]), 6);
+  // 26/12: nei vasi piccoli (coronarie) solo scale vicine al raggio del vaso e aggancio del clic entro il raggio: con le
+  // scale di 3 e 6 mm e l'aggancio a 6 mm la linea passava sul bordo dell'atrio o su un vaso vicino, 1-2 mm fuori dal
+  // lume, e lì misurava stenosi inesistenti (12 su 12 delle stenosi ≥ 50% nella prova su 26 pazienti ImageCAS-X)
+  const agg = piccolo ? 1.5 : 6;
+  const V = frangi(box, { scale: piccolo ? [0.8, 1.2, 1.8] : [1.5, 3, 6, 10, 14].filter((s) => s >= mn * 0.8 && s <= Math.max(6, rv / Math.SQRT2)) });
+  const pa = agganciaVaso(box, V, a.map((x, q) => x - lo[q]), agg), pb = agganciaVaso(box, V, b.map((x, q) => x - lo[q]), agg);
   if (!pa || !pb) return null;
   const vv = (p) => V[(p[2] * box.H + p[1]) * box.W + p[0]];
   if (vv(pa) < 0.05 || vv(pb) < 0.05) return null;
@@ -2230,7 +2234,9 @@ export async function analisiVaso() {
   if (!cpr || cpr.punti.length < 2 || !VOL) return { ok: false, motivo: 'servono almeno due punti sul vaso' };
   const R = ridottaC(), clic = cpr.punti.slice();
   const maschera = () => { if (!vasiR || vasiR.R !== R) { const C = VOL.unita === 'HU' ? mascheraCorpo(2).dentro : new Uint8Array(R.r.length).fill(1); vasiR = { m: vasi(R, C).m, R }; } return vasiR.m; };
-  let via = [];
+  // vaso piccolo (coronaria) se lo è la maggior parte dei punti: accanto a una camera il raggio stimato può essere falso
+  const raggi = clic.map((w) => raggioGrezzo(R, daMondo(R, w))).sort((a, b) => a - b);
+  let via = [], piccolo = raggi[raggi.length >> 1] <= 3.5;
   metodoLinea = 'frangi';
   for (let s = 0; s < clic.length - 1; s++) {
     const a = daMondo(R, clic[s]), b = daMondo(R, clic[s + 1]);
@@ -2238,17 +2244,18 @@ export async function analisiVaso() {
     // normalizzata tra le scale preferisce i rami piccoli vicini (un caso: aorta toracica → un ramo di 6 mm a 23 mm):
     // lì il percorso sulla soglia, poi la ricentratura, è più affidabile
     let p = null;
-    if (Math.max(raggioGrezzo(R, a), raggioGrezzo(R, b)) <= 8) { try { p = percorsoFrangi(R, a, b); } catch (e) { console.warn('linea centrale con Frangi non riuscita', e); } }
+    if (Math.max(raggioGrezzo(R, a), raggioGrezzo(R, b)) <= 8 || piccolo) { try { p = percorsoFrangi(R, a, b, piccolo); } catch (e) { console.warn('linea centrale con Frangi non riuscita', e); } }
     if (!p) { metodoLinea = 'soglia'; p = percorsoNelVaso(R, maschera(), a, b); }
     if (!p) return { ok: false, motivo: `non trovo un vaso continuo tra il punto ${s + 1} e il punto ${s + 2}: avvicina i punti o mettili al centro del vaso` };
     via = via.concat(s ? p.slice(1) : p);
   }
-  // linea centrale liscia: media mobile su ±3 voxel, poi un punto ogni 3 mm
+  // linea centrale liscia: media mobile su ±3 voxel, poi un punto ogni 3 mm (1,5 nelle coronarie, che curvano di più)
   const lisc = via.map((_, i) => { const a = Math.max(0, i - 3), b = Math.min(via.length - 1, i + 3); return [0, 1, 2].map((q) => { let t = 0; for (let k = a; k <= b; k++) t += via[k][q]; return t / (b - a + 1); }); });
-  const punti = [lisc[0]]; let acc = 0;
-  for (let i = 1; i < lisc.length; i++) { acc += lung(sotto(lisc[i], lisc[i - 1])); if (acc >= 3) { punti.push(lisc[i]); acc = 0; } }
+  // (distanza dall'ultimo punto tenuto, non la strada fatta: niente punti doppi se il percorso oscilla)
+  const punti = [lisc[0]];
+  for (let i = 1; i < lisc.length; i++) if (lung(sotto(lisc[i], punti[punti.length - 1])) >= (piccolo ? 1.5 : 3)) punti.push(lisc[i]);
   if (lung(sotto(punti[punti.length - 1], lisc[lisc.length - 1])) > 0.5) punti.push(lisc[lisc.length - 1]);
-  const centrata = ricentraLinea(punti);
+  const centrata = ricentraLinea(punti, piccolo);
   cpr.punti = centrata.punti; cpr.clic = clic; disegnaPuntiCPR();
   return { ok: true, metodo: metodoLinea, spostamento: centrata.spostamento, ...profiloVaso() };
 }
@@ -2257,7 +2264,7 @@ export async function analisiVaso() {
 // 118 (aorta 20-34 mm) la linea era a 2-3 mm dal centro del lume, 5 mm al 90° percentile. Per un lume spostato di o,
 // r(θ) ≈ R + o·u(θ), quindi o = (2/n)·Σ r·u. Ogni giro sposta i punti di o (al massimo metà del raggio e 5 mm), poi una
 // media su 3 punti; 4 giri. Un raggio che non trova il bordo entro 40 mm (lume non distinto) lascia il punto dov'è.
-function ricentraLinea(punti0) {
+function ricentraLinea(punti0, piccolo = false) {
   const n = punti0.length, RAGGI = 24, ct = VOL.unita === 'HU', norm = (v) => { const l = lung(v) || 1; return v.map((x) => x / l); };
   if (n < 2) return { punti: punti0, spostamento: 0 };
   let punti = punti0.map((p) => [...p]);
@@ -2274,9 +2281,14 @@ function ricentraLinea(punti0) {
       const dirs = dirsU.map(([x, y]) => [0, 1, 2].map((q) => A[q] * x + B[q] * y));
       const r = raggiLume(c, dirs, ic, soglia, 40).r;
       if (r.some((x) => !(x < 39))) return c;
-      let ox = 0, oy = 0; r.forEach((x, t) => { ox += x * dirsU[t][0]; oy += x * dirsU[t][1]; }); ox *= 2 / RAGGI; oy *= 2 / RAGGI;
-      const med = [...r].sort((x, y) => x - y)[RAGGI >> 1], lim = Math.min(5, med / 2), o = Math.hypot(ox, oy), k = o > lim ? lim / o : 1;
-      return [0, 1, 2].map((q) => c[q] + (A[q] * ox + B[q] * oy) * k);
+      // 26/12: dove un ramo o una camera toccano il vaso i raggi da quel lato sono lunghissimi e tiravano la linea fuori:
+      // nei vasi piccoli si tagliano a 1,5 volte la mediana e il punto resta entro 0,4 mm da dov'era: la cresta di Frangi è già al centro
+      const med = [...r].sort((x, y) => x - y)[RAGGI >> 1];
+      let ox = 0, oy = 0; r.forEach((x0, t) => { const x = piccolo ? Math.min(x0, 1.5 * med) : x0; ox += x * dirsU[t][0]; oy += x * dirsU[t][1]; }); ox *= 2 / RAGGI; oy *= 2 / RAGGI;
+      const lim = Math.min(5, med / 2), o = Math.hypot(ox, oy), k = o > lim ? lim / o : 1;
+      const nuovo = [0, 1, 2].map((q) => c[q] + (A[q] * ox + B[q] * oy) * k);
+      if (piccolo) { const v = sotto(nuovo, punti0[i]), l = lung(v), mx = 0.4; if (l > mx) return punti0[i].map((x, q) => x + v[q] * mx / l); }
+      return nuovo;
     });
     punti = mossi.map((c, i) => (i === 0 || i === n - 1 ? c : [0, 1, 2].map((q) => (mossi[i - 1][q] + 2 * c[q] + mossi[i + 1][q]) / 4)));
   }
@@ -2328,8 +2340,19 @@ function profiloVaso() {
     let ox = 0, oy = 0; for (let t = 0; t < RAGGI; t++) { const a = t * 2 * Math.PI / RAGGI; ox += r[t] * Math.cos(a); oy += r[t] * Math.sin(a); }
     const fuoriCentro = Math.hypot(ox, oy) * 2 / RAGGI;
     let dmin = Infinity, dmax = 0; for (let t = 0; t < RAGGI / 2; t++) { const d = r[t] + r[t + RAGGI / 2]; if (d < dmin) dmin = d; if (d > dmax) dmax = d; }
-    out.push({ s: i, area, deq: 2 * Math.sqrt(area / Math.PI), dmin, dmax, fuoriCentro, placca });
+    out.push({ s: i, ic, raggi: r, c, dirs, area, deq: 2 * Math.sqrt(area / Math.PI), dmin, dmax, fuoriCentro, placca });
   }
+  const icV = (i) => { const l = out.slice(Math.max(0, i - 10), i + 11).filter(Boolean).map((x) => x.ic).sort((x, y) => x - y); return l.length ? l[Math.floor(l.length * 0.75)] : 0; };
+  // 26/12: lume più stretto della risoluzione della TC. Sotto circa 1,5 mm il vaso non appare più sottile ma più scuro, e
+  // il bordo a metà della densità LOCALE lo misurava largo: una stenosi del 70% simulata veniva letta 20%. Se il centro ha
+  // meno del 90% della densità dei tratti vicini (±10 mm) l'area si pesa con la densità: ogni punto conta (v − tessuto) /
+  // (lume vicino − tessuto), tra 0 e 1, con il tessuto a 50 HU (volume parziale). Solo TC opacizzate, vasi fino a 6 mm
+  if (ct) out.forEach((x, i) => {
+    if (!x || x.deq > 6) return; const rf = icV(i); if (rf < 200 || x.ic >= 0.9 * rf) return;
+    const ds = 0.2, dth = 2 * Math.PI / RAGGI; let a = 0;
+    x.dirs.forEach((D, t) => { for (let d = ds / 2; d < x.raggi[t] + 0.4; d += ds) { const v = campiona([0, 1, 2].map((q) => x.c[q] + D[q] * d)); if (v != null) a += Math.max(0, Math.min(1, (v - 50) / (rf - 50))) * d * ds * dth; } });
+    if (a >= x.area) return; const k = Math.sqrt(a / x.area); x.area = a; x.deq *= k; x.dmin *= k; x.dmax *= k; x.pesata = true;
+  });
   // riferimento interpolato (come nell'angiografia quantitativa): mediana del tratto iniziale e di quello
   // finale (20% ciascuno), raccordate in linea retta; la stenosi è il massimo restringimento rispetto
   // al riferimento atteso in quel punto, cercato lontano dagli estremi (10% per parte)
@@ -2346,10 +2369,15 @@ function profiloVaso() {
   const minimo = piu ? { s: piu.i, deq: piu.d, dmin: out[piu.i].dmin, dmax: out[piu.i].dmax, area: out[piu.i].area, rif: rifIn(piu.i) } : null;
   const stenosi = minimo ? Math.max(0, Math.round(piu.st * 100)) : null;
   const gradoStenosi = stenosi == null ? '' : stenosi < 1 ? 'nessuna stenosi' : stenosi < 25 ? 'minima (1-24%)' : stenosi < 50 ? 'lieve (25-49%)' : stenosi < 70 ? 'moderata (50-69%)' : stenosi < 100 ? 'severa (70-99%)' : 'occlusione';
+  // 26/12: linea fuori dal lume. Se nel punto più stretto il centro della sezione ha perso oltre il 40% della densità dei
+  // tratti vicini (±10 mm), o in TC non è opacizzato, o il tratto spento è lungo più di 3 mm, può essere la linea uscita
+  // dal vaso e non una stenosi: la percentuale va controllata a vista e non entra da sola nel CAD-RADS
+  const spenta = out.map((x, i) => !x || x.ic < 0.6 * icV(i) || (ct && x.ic < 150)), nSpente = spenta.filter(Boolean).length;
+  const incerta = !!minimo && (spenta[piu.i] || spenta[piu.i - 1] || spenta[piu.i + 1] || nSpente > 0.1 * n);
   // 17/12: placca nel tratto (volumi, composizione, rimodellamento, caratteristiche ad alto rischio): coronarie.js;
   // solo nei vasi del calibro delle coronarie (riferimento fino a 6 mm), non nell'aorta o nelle iliache
   let placca = null; try { placca = ct && rif > 0 && rif <= 6 && out.some((x) => x?.placca) ? analisiPlacca(out.map((x) => x?.placca || null), { passo: 1, lesione: minimo ? minimo.s : null }) : null; } catch (e) { console.warn('analisi della placca non riuscita', e); }
-  return { profilo: out.map((x) => (x ? { ...x, placca: x.placca ? { aree: x.placca.aree } : null } : x)), lunghezza: n - 1, riferimento: rif, rifP, rifD, minimo, stenosi, gradoStenosi, placca };
+  return { profilo: out.map((x) => (x ? { ...x, raggi: undefined, c: undefined, dirs: undefined, placca: x.placca ? { aree: x.placca.aree } : null } : x)), lunghezza: n - 1, riferimento: rif, rifP, rifD, minimo, stenosi, gradoStenosi, incerta, placca };
 }
 
 // ---- diametri del vaso nelle sezioni perpendicolari alla linea centrale (aneurismi, ectasie)

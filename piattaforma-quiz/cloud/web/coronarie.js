@@ -37,6 +37,11 @@
 //     prende il riferimento. Componente sotto 45 HU mostrata accanto (Matsumoto H et al., Eur Radiol 2019:
 //     identifica la componente lipidica dell'IVUS meglio di 30 HU). Restano di Claude, da rivedere con un radiologo:
 //     calcio puntiforme di almeno 0,5 mm² in sezione e bassa attenuazione di almeno 1 mm³ nella lesione.
+//     Prova del 26/12 su 26 angio-TC di ImageCAS con la malattia nota (ImageCAS-X, Zenodo 21887809; 15 malati, 11 sani):
+//     il volume non calcifico, la composizione e l'HRP automatici NON distinguono i malati dai sani (area sotto la curva
+//     0,55-0,69; placca «presente» in 11 sani su 11). Quindi non si mostrano e non entrano nel CAD-RADS: le indica chi
+//     legge. La placca calcifica si conta solo se il picco supera di 200 HU il lume del tratto iniziale (placcaCalcifica).
+//     Verifica con le stesse soglie su altri 35 pazienti: placca calcifica in 15 malati su 24 e in 1 sano su 11.
 //  5. CAD-RADS 2.0: categoria dalla stenosi più grave per paziente (0, 1-24, 25-49, 50-69, 70-99, 100%); 4B se tronco
 //     comune ≥ 50% o tre vasi ≥ 70%; carico di placca P1-P4 dal calcio coronarico (1-100, 101-300, 301-999, > 1000).
 
@@ -54,7 +59,7 @@ export const PARETE_NORMALE = 1.0, MARGINE_VP = 0.5, AREA_MIN = 1, CALCIO_MIN = 
 export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5, pareteNormale = PARETE_NORMALE, margine = MARGINE_VP } = {}) {
   const n = profili.length, dth = 2 * Math.PI / n, sogliaCalcioLume = Math.max(SOGLIE.calcio, ic + 3 * sd);
   const rL = [], rV = [], aree = { lume: 0, vaso: 0, placca: 0, lap: 0, fibroadiposa: 0, fibrosa: 0, calcio: 0, lap45: 0 };
-  const calcioRaggi = [];
+  const calcioRaggi = []; let piccoCalcio = 0;
   for (let t = 0; t < n; t++) {
     const v = profili[t];
     // lume: fino al bordo FWHM, ma non dentro una calcificazione più densa del contrasto
@@ -79,7 +84,7 @@ export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5
     for (let k = Math.ceil(r / ds); k * ds < rv; k++) {
       const x = v[k]; if (x == null) break;
       const a = k * ds * dth * ds, bordo = k * ds < r + margine || k * ds > rv - margine;
-      if (x > sogliaCalcioLume) { aree.calcio += a; calc = true; }
+      if (x > sogliaCalcioLume) { aree.calcio += a; calc = true; if (x > piccoCalcio) piccoCalcio = x; }
       else if (bordo) continue;
       else if (x > SOGLIE.fibroadiposa[1]) aree.fibrosa += a;
       else if (x > SOGLIE.lap[1]) aree.fibroadiposa += a;
@@ -95,7 +100,7 @@ export function sezionePlacca(profili, ds, rLume, { ic, sd = 20, spessoreMax = 5
   if (somma > 0) { const k = aree.placca / somma; for (const c of ['lap', 'fibroadiposa', 'fibrosa', 'calcio', 'lap45']) aree[c] *= k; }
   // arco della calcificazione (gradi) nella sezione
   const arcoCalcio = calcioRaggi.filter(Boolean).length * 360 / n;
-  return { rL, rV, aree, arcoCalcio, ic, sogliaCalcio: sogliaCalcioLume, deqVaso: 2 * Math.sqrt(aree.vaso / Math.PI), deqLume: 2 * Math.sqrt(aree.lume / Math.PI) };
+  return { rL, rV, aree, arcoCalcio, piccoCalcio, ic, sogliaCalcio: sogliaCalcioLume, deqVaso: 2 * Math.sqrt(aree.vaso / Math.PI), deqLume: 2 * Math.sqrt(aree.lume / Math.PI) };
 }
 
 /** spessore della parete raggio per raggio lungo il vaso: toglie le punte isolate (mediana 3×3: raggi vicini × sezioni
@@ -122,6 +127,18 @@ export function correggiTessutoAdiacente(sezioni, { passo = 1, finestra = 7, par
     if (s.aree.calcio > aree.calcio) { aree.calcio = s.aree.calcio; aree.placca = Math.max(placca, aree.lap + aree.fibroadiposa + aree.fibrosa + aree.calcio); aree.vaso = aree.lume + aree.placca; }
     return { ...s, rV, aree, deqVaso: 2 * Math.sqrt(aree.vaso / Math.PI) };
   });
+}
+
+/** placca calcifica del tratto: focolai (sezioni di seguito, al più una vuota in mezzo) di almeno 1 mm³ con il picco
+ * almeno 200 HU sopra il lume del tratto iniziale (20 mm). Il lume si schiarisce verso valle e accanto ci sono camere e
+ * vene opacizzate: senza il confronto con il lume iniziale sembravano calcio anche nei pazienti sani */
+export const PICCO_CALCIO = 200;
+export function placcaCalcifica(sezioni, { passo = 1 } = {}) {
+  const inizio = mediana(sezioni.slice(0, Math.round(20 / passo) + 1).filter(Boolean).map((x) => x.ic)), tutto = mediana(sezioni.filter(Boolean).map((x) => x.ic));
+  const lume = Math.max(inizio || 0, tutto || 0), focolai = []; let f = null, vuote = 0;
+  sezioni.forEach((x, i) => { if (x && x.aree.calcio > 0) { if (!f) { f = { da: i, a: i, volume: 0, picco: 0 }; focolai.push(f); } f.a = i; f.volume += x.aree.calcio * passo; f.picco = Math.max(f.picco, x.piccoCalcio || 0); vuote = 0; } else if (f && ++vuote > 1) { f = null; vuote = 0; } });
+  const veri = focolai.filter((x) => x.volume >= 1 && x.picco >= lume + PICCO_CALCIO);
+  return { presente: veri.length > 0, volume: veri.reduce((a, x) => a + x.volume, 0), picco: Math.max(0, ...veri.map((x) => x.picco)), focolai: veri, lume };
 }
 
 /**
@@ -193,6 +210,7 @@ export function analisiPlacca(sezioni, { passo = 1, lesione = null, rif = null, 
   if (!rifVicino && !rif) avvertenze.push('Nessuna sezione di riferimento entro 10 mm dalla lesione: riferimento dal tratto iniziale e finale.');
   if (!presente) avvertenze.push('Nessuna placca secondo la definizione SCCT (almeno 1 mm² in due sezioni di seguito): i pochi mm³ misurati sono al limite della risoluzione della TC.');
   return {
+    calcifica: placcaCalcifica(sezioni, { passo }),
     presente, avvertenze, luminale: icM,
     volumi: vol, caricoTotale: vol.placca / Math.max(1e-6, vol.vaso), caricoLesione, lesione: iL, indiceRimodellamento: ir,
     riferimentoEsterno: { prossimale: dP, distale: dD, vicino: rifVicino }, rimodellamento, lap, lapLesione: lapLes, puntiforme, placcaVera, tratticalcio: tratti.length,
@@ -238,19 +256,31 @@ export function cadrads(vasi, { cac = null, nonDiagnostico = false, stent = fals
 
 // ---- scheda della placca e testo per il referto (spostati da app.js il 23/12 per il peso della pagina)
 const virgola = (x, d) => x.toFixed(d).replace('.', ',');
-const pct = (x) => `${Math.round((x || 0) * 100)}%`;
+// 26/12: solo ciò che la prova sui pazienti ha confermato (placca calcifica); placca non calcifica e segni di alto
+// rischio li spunta chi legge, dopo averli cercati nella CPR
 export function htmlPlacca(p) {
-  const v = p.volumi, mm3 = (x) => virgola(x, x < 10 ? 1 : 0);
-  const comp = p.composizione ? Object.entries(NOMI_COMPONENTI).map(([k, n]) => `<tr><td>${n}</td><td>${mm3(v[k])} mm³</td><td>${pct(p.composizione[k])}</td></tr>`).join('') : '';
+  const c = p.calcifica, mm3 = (x) => virgola(x, x < 10 ? 1 : 0);
   const vasi = Object.entries(VASI).map(([k, n]) => `<option value="${k}">${n}</option>`).join('');
-  return `<div class="coro-placca"><b>Placca</b> <a class="small" href="/riferimenti.html#coronarie" target="_blank" rel="noopener" title="Metodi e articoli di riferimento">📚</a>
-    <span class="small muted">volume ${mm3(v.placca)} mm³ · carico di placca nel tratto ${pct(p.caricoTotale)}${p.caricoLesione != null ? `, nella lesione ${pct(p.caricoLesione)}` : ''}${p.indiceRimodellamento ? ` · indice di rimodellamento ${virgola(p.indiceRimodellamento, 2)}` : ''}</span>
-    ${comp ? `<table class="small coro-comp">${comp}</table><p class="small muted">Sotto 45 HU ${mm3(v.lap45 || 0)} mm³ (${pct((v.lap45 || 0) / Math.max(1e-6, v.placca))}): soglia che nell'IVUS riconosce meglio la componente lipidica (Matsumoto 2019).</p>` : '<p class="small muted">Nessuna placca misurabile nel tratto.</p>'}
-    <p class="small">${p.caratteristiche.length ? `Caratteristiche ad alto rischio: <b>${p.caratteristiche.join(', ')}</b>${p.hrp ? ' → <b>HRP</b> (almeno due)' : ' (ne serve almeno un\'altra per HRP)'}.` : 'Nessuna caratteristica ad alto rischio misurata.'} Il segno dell'anello (napkin ring) va valutato a vista.</p>${(p.avvertenze || []).map((x) => `<p class="small muted">⚠ ${x}</p>`).join('')}
+  const avv = [p.luminale < 250 && `Lume poco opacizzato (${Math.round(p.luminale)} HU): misure meno affidabili.`, c.presente && 'Il calcio sembra più grande di quello che è e può far sembrare la stenosi più grave: guarda con una finestra larga (L 400, W 1500).'].filter(Boolean);
+  return `<div class="coro-placca"><b>Placca calcifica</b> <a class="small" href="/riferimenti.html#coronarie" target="_blank" rel="noopener" title="Metodi e articoli di riferimento">📚</a>
+    <span class="small">${c.presente ? `${c.focolai.length === 1 ? 'un focolaio' : `${c.focolai.length} focolai`}, ${mm3(c.volume)} mm³, picco ${Math.round(c.picco)} HU` : 'non riconosciuta nel tratto'}</span>
+    <p class="small muted">Le calcificazioni piccole possono sfuggire. Il computer non sa riconoscere la placca non calcifica: cercala tu nella CPR e nelle sezioni, poi spunta ciò che vedi.</p>${avv.map((x) => `<p class="small muted">⚠ ${x}</p>`).join('')}
+    <label class="small"><input type="checkbox" id="coro-nc"> Vedo placca non calcifica</label><br>
+    <label class="small"><input type="checkbox" id="coro-hrp"> Vedo almeno due segni di alto rischio (rimodellamento positivo, bassa attenuazione, calcio puntiforme, segno dell'anello)</label>
     <div class="riga"><select id="coro-vaso" class="compatto" title="Vaso analizzato">${vasi}</select><button type="button" class="ghost piccolo" id="coro-salva" title="Aggiunge la stenosi e la placca di questo vaso al CAD-RADS dell'esame">Aggiungi al CAD-RADS</button></div></div>
     <div id="coro-cadrads" class="coro-cadrads"></div>`;
 }
-export function testoPlacca(p) {
-  const v = p.volumi;
-  return `Placca nel tratto: ${virgola(v.placca, 0)} mm³ (carico ${pct(p.caricoTotale)}${p.caricoLesione != null ? `, ${pct(p.caricoLesione)} nella lesione` : ''}), ${p.composizione ? Object.entries(NOMI_COMPONENTI).map(([k, n]) => `${n} ${pct(p.composizione[k])}`).join(', ') : 'nessuna componente misurabile'}${p.indiceRimodellamento ? `; indice di rimodellamento ${virgola(p.indiceRimodellamento, 2)}` : ''}${p.caratteristiche.length ? `; caratteristiche ad alto rischio: ${p.caratteristiche.join(', ')}${p.hrp ? ' (HRP)' : ''}` : ''}.`;
+// 26/12: nei vasi sani della prova lo strumento ha letto fino al 33% (rumore, assottigliamento naturale): sotto il 35%, senza
+// placca vista, non è una stenosi
+export const LIMITE_STENOSI = 35;
+export const stenosiCadrads = (st, conPlacca) => (st == null ? 0 : st < LIMITE_STENOSI && !conPlacca ? 0 : st);
+export function notaStenosi(r) {
+  const n = [];
+  if (r.incerta) n.push('Da controllare a vista: nel punto segnato il vaso perde contrasto. Può essere una stenosi vera oppure la linea uscita dal vaso. Guarda la CPR e la sezione.');
+  if (r.placca && r.stenosi > 0 && r.stenosi < LIMITE_STENOSI) n.push(`Sotto il ${LIMITE_STENOSI}% può essere solo l'errore dello strumento: conta se lì vedi una placca.`);
+  return n.map((x) => `<p class="small avviso">⚠ ${x}</p>`).join('') + (r.incerta && r.placca ? '<label class="small"><input type="checkbox" id="coro-ok"> Ho controllato: la stenosi è vera</label>' : '');
+}
+export function testoPlacca(p, { nonCalcifica = false, hrp = false } = {}) {
+  const c = p.calcifica;
+  return `Placca calcifica: ${c.presente ? `${virgola(c.volume, 0)} mm³, picco ${Math.round(c.picco)} HU` : 'non riconosciuta dal programma'}.${nonCalcifica ? ' Placca non calcifica presente (lettura visiva).' : ''}${hrp ? ' Segni di placca ad alto rischio (lettura visiva).' : ''}`;
 }

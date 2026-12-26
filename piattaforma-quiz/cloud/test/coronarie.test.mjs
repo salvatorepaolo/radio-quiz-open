@@ -148,3 +148,18 @@ test('letteratura: placca presente da 1 mm² in due sezioni (SCCT), rimodellamen
   // la componente sotto 45 HU comprende quella sotto 30 HU
   const c = sezione(1.25, 2.6, 40); assert.ok(c.aree.lap45 > 0.9 * c.aree.placca && c.aree.lap === 0);
 });
+
+// 26/12: prova sui pazienti ImageCAS-X: il computer dichiara solo la placca calcifica, con il picco ben sopra il lume
+test('placca calcifica: picco almeno 200 HU sopra il lume iniziale', () => {
+  const s = (ic, calcio = 0, piccoCalcio = 0) => ({ ic, piccoCalcio, aree: { calcio } }), sani = Array.from({ length: 60 }, (_, i) => s(420 - 2 * i));
+  assert.equal(C.placcaCalcifica(sani).presente, false);
+  const camera = sani.slice(); camera[50] = s(320, 4, 480); camera[51] = s(318, 4, 500);   // camera opacizzata accanto, più chiara del lume a valle
+  assert.equal(C.placcaCalcifica(camera).presente, false);
+  const vera = sani.slice(); vera[12] = s(400, 2, 900); vera[13] = s(400, 3, 1000);
+  const p = C.placcaCalcifica(vera); assert.equal(p.presente, true); assert.equal(p.volume, 5); assert.equal(p.picco, 1000); assert.equal(p.focolai.length, 1);
+});
+
+test('stenosi sotto il limite dello strumento: nel CAD-RADS solo se si vede placca', () => {
+  assert.equal(C.stenosiCadrads(30, false), 0); assert.equal(C.stenosiCadrads(30, true), 30); assert.equal(C.stenosiCadrads(60, false), 60); assert.equal(C.stenosiCadrads(null, true), 0);
+  assert.match(C.notaStenosi({ incerta: true, stenosi: 80, placca: {} }), /coro-ok/); assert.equal(C.notaStenosi({ incerta: false, stenosi: 60, placca: {} }), '');
+});
