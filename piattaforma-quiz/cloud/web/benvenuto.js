@@ -73,6 +73,11 @@ export async function apri() {
         return scheda({ ic: f ? '✓' : String(i + 1), fatto: f, foto: FOTO.has(id) ? `img/primi/${id}.webp` : `img/galleria/${METODICA[c.modalita] || 'tc'}.webp`, tit: A.titoloBreve(c) || `Caso ${i + 1}`, testo: [c.modalita, c.distretto].filter(Boolean).join(' · ') || 'caso di prova', href: `#/caso/${id}` }); }).join('')
       + '<p class="muted small bv-fonti">Immagini da archivi pubblici con licenza aperta: la fonte è nella correzione di ogni caso.</p>');
   }
+  // 26/12: casi commentati, a disposizione di tutti: gli ultimi condivisi e la sezione
+  const comm = await fetch('/api/commentati').then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  h += sezione('commentati', '📖 Casi commentati', 'Esami condivisi dai colleghi con la spiegazione, senza domande: aperti a tutti, anche senza account.',
+    comm.slice(0, 3).map((c) => scheda({ ic: '📖', h: 195, tit: c.titolo, testo: [c.modalita, c.distretto, c.da].filter(Boolean).join(' · '), href: `#/caso/${encodeURIComponent(c.id)}` })).join('')
+    + scheda({ ic: '🤝', h: 160, tit: comm.length ? 'Tutti i casi commentati' : 'Casi commentati', testo: 'leggi quelli dei colleghi o condividi il tuo', href: '#/commentati' }));
   // percorsi del profilo
   const lp = mieiPercorsi.slice(0, 8);
   if (lp.length) h += sezione('percorsi', '🧭 Percorsi', 'Casi in ordine, dal più semplice, su un tema: alla fine un attestato.',

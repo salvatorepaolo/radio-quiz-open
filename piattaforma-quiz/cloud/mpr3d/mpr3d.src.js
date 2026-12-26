@@ -801,6 +801,12 @@ const PRESET_QR = [
   { name: 'QR-Vetro', gradientOpacity: '4 0 0 160 1', specularPower: '25', specular: '0.45', shade: '1', ambient: '0.3', diffuse: '0.8', interpolation: '1',
     scalarOpacity: '14 -3024 0 -900 0 -780 0.05 -560 0.16 -380 0.1 -200 0 3071 0',
     colorTransfer: '20 -3024 0.1 0.35 0.85 -800 0.15 0.5 0.95 -550 0.35 0.72 1 -300 0.75 0.93 1 3071 1 1 1' },
+  // cute e tessuti molli (26/12): prima «CT-Soft-Tissue» di vtk.js, senza luce e con un gradino netto di opacità: la pelle usciva
+  // grigia a venature concentriche. Ora luce, rampa dolce e un solo colore dove il raggio incontra la pelle (argilla neutra, non color carne); nei tagli (riquadro,
+  // ritaglio) si distinguono grasso, muscolo e osso
+  { name: 'QR-Cute', gradientOpacity: '4 0 1 255 1', specularPower: '12', specular: '0.12', shade: '1', ambient: '0.2', diffuse: '0.85', interpolation: '1',
+    scalarOpacity: '12 -3024 0 -420 0 -250 0.12 -100 0.5 20 0.9 3071 0.95',
+    colorTransfer: '24 -3024 0.8 0.76 0.7 30 0.8 0.76 0.7 75 0.72 0.42 0.38 180 0.78 0.42 0.37 320 0.95 0.9 0.8 3071 1 0.98 0.92' },
   { name: 'QR-MIP-RM', gradientOpacity: '4 0 1 255 1', specularPower: '1', specular: '0', shade: '0', ambient: '1', diffuse: '0', interpolation: '1',
     scalarOpacity: '6 0 0 300 0 3000 1', colorTransfer: '12 0 0 0 0 300 0 0 0 3000 1 1 1' },
 ];
@@ -993,7 +999,10 @@ export async function vista3d({ tipo, lettino = false, osso = false, gabbia = fa
     } else {
       dati = new Int16Array(VOL.dati.length); dati.set(VOL.dati);
       if (ct) {
-        if (!lettino) { const m = corpoPieno(); for (let p = 0; p < dati.length; p++) if (!m[p]) dati[p] = -1024; }
+        if (!lettino) { const m = corpoPieno();
+          // cute: si tengono anche due voxel fuori dal corpo, cioè il passaggio graduale pelle → aria: senza, la superficie va a gradini
+          if (tipo === 'CT-Soft-Tissue') { for (let p = 0; p < dati.length; p++) if (!m[p] && !m[p - 1] && !m[p + 1] && !m[p - 2] && !m[p + 2] && !m[p - W0] && !m[p + W0] && !m[p - 2 * W0] && !m[p + 2 * W0]) dati[p] = -1024; }
+          else for (let p = 0; p < dati.length; p++) if (!m[p]) dati[p] = -1024; }
         if (tipo === 'QR-angio-ossa') {
           // vasi dalla segmentazione dei vasi (rossi, valori reali); tutto il resto denso (≥ 150 HU: ossa, ma anche
           // calcificazioni e organi molto impregnati) avorio, codificato sotto l'aria
@@ -1017,6 +1026,7 @@ export async function vista3d({ tipo, lettino = false, osso = false, gabbia = fa
           dati.fill(-1024);
           for (let k = 0; k < t.n; k++) for (let j = 0; j < t.h; j++) { const q = (k * t.h + j) * t.w; dati.set(t.valori.subarray(q, q + t.w), ((k + t.lo[2]) * H0 + j + t.lo[1]) * W0 + t.lo[0]); }
           preset = 'QR-Ossa'; vistaCorrente.est = zona = t.est;
+          info.avviso = 'superficie in parte ricostruita: per fratture e corticale usa i piani MPR in finestra osso';
         }
         if (TORACE.includes(tipo)) {
           const t = tipo === 'CT-Lung' ? toraceInternoR() : toraceVasiR();
@@ -1025,15 +1035,31 @@ export async function vista3d({ tipo, lettino = false, osso = false, gabbia = fa
           else info.avviso = 'polmoni non trovati: niente ritaglio del torace';
         }
       } else if (tipo === 'QR-angiography') { mip = true; preset = 'QR-MIP-RM'; }
-      if (ct) preset = { 'CT-Bone': 'QR-Ossa', 'CT-Chest-Vessels': 'QR-Torace', 'CT-Pulmonary-Arteries': 'QR-AP' }[tipo] || preset;
+      if (ct) preset = { 'CT-Bone': 'QR-Ossa', 'CT-Soft-Tissue': 'QR-Cute', 'CT-Chest-Vessels': 'QR-Torace', 'CT-Pulmonary-Arteries': 'QR-AP' }[tipo] || preset;
     }
   } catch (e) { console.error(e); return { ok: false, motivo: 'memoria insufficiente su questo dispositivo (' + e.message + ')' }; }
   baseVR = VOL.dim[0] * VOL.dim[1] * VOL.dim[2] > 30e6 ? dimezzaVR(dati) : { dati, dim: VOL.dim, sp: VOL.sp, origine: VOL.origine };
+  // cute: superficie opaca, la luce mette in rilievo i gradini dei voxel come curve di livello: volume levigato, solo per questa vista
+  if (preset === 'QR-Cute') baseVR = { ...baseVR, dati: levigato(baseVR.dati, baseVR.dim) };
   mipVR = mip; presetVR = preset;
   await carica3d();
   // polmoni e colonna si inquadrano da soli (in una TC total body sarebbero piccoli); uscendo si torna a tutto il corpo
   if (zona && prima !== tipo) inquadra(zona); else if (!zona && ['QR-polmoni-vetro', 'QR-colonna'].includes(prima)) { const vr = motore.getViewport(VP.vr); vr.resetCamera(); vr.render(); }
   return { ok: true, ...info, tagli: tagli.length };
+}
+// media pesata 1-2-1 lungo un asse alla volta: tre passaggi nel piano, uno tra gli strati
+function levigato(d, [W, H, N]) {
+  const WH = W * H, out = new Int16Array(d.length), a = new Int16Array(WH), b = new Int16Array(WH);
+  for (let k = 0; k < N; k++) {
+    const o = k * WH, su = Math.max(0, k - 1) * WH, giu = Math.min(N - 1, k + 1) * WH;
+    for (let q = 0; q < WH; q++) a[q] = (d[su + q] + 2 * d[o + q] + d[giu + q]) >> 2;
+    for (let t = 0; t < 3; t++) {
+      for (let j = 0; j < H; j++) { const r = j * W; b[r] = a[r]; b[r + W - 1] = a[r + W - 1]; for (let i = 1; i < W - 1; i++) b[r + i] = (a[r + i - 1] + 2 * a[r + i] + a[r + i + 1]) >> 2; }
+      for (let j = 0; j < H; j++) { const r = j * W, x = j ? r - W : r, y = j < H - 1 ? r + W : r; for (let i = 0; i < W; i++) a[r + i] = (b[x + i] + 2 * b[r + i] + b[y + i]) >> 2; }
+    }
+    out.set(a, o);
+  }
+  return out;
 }
 async function carica3d() {
   const vr = motore.getViewport(VP.vr), cam = vr.getCamera(), vecchio = idVR;

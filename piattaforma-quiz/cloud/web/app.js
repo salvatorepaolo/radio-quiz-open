@@ -7613,7 +7613,7 @@ function barraGuida(tipo = '') {
 function lasciaOspite() { if (!OSPITE) return; OSPITE = false; barraGuida(''); }
 // 26/12/2026: casi commentati (commentati.js)
 const caricaCommentati = () => import('./commentati.js');
-const PONTE_COMM = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get AUTORE() { return AUTORE; }, get UTENTE() { return UTENTE; }, get CLIENT() { return CLIENT; }, leggiSessione: (...a) => leggiSessione(...a), scriviSessione: (...a) => scriviSessione(...a), htmlRiferimenti: (l) => htmlRiferimenti(l),
+const PONTE_COMM = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get AUTORE() { return AUTORE; }, get UTENTE() { return UTENTE; }, get CLIENT() { return CLIENT; }, get AZIENDA() { return AZIENDA(); }, htmlRiferimenti: (l) => htmlRiferimenti(l),
   svelato: () => { $('#btn-conferma').dataset.stato = 'fatto'; aggiornaBottoneVetrini(); aggiornaChiuse(); if (telefono()) foglio(2); }, vaiReperto: (v) => { if (telefono()) foglio(0); apriVistaReperto(v); } };
 const eCommentato = (id) => caricaCommentati().then((m) => m.carica(PONTE_COMM)).then((l) => l.some((c) => c.id === id)).catch(() => false);
 // i casi commentati non hanno domande: il pannello mostra solo titolo, anamnesi e «Mostra la spiegazione» (il resto lo nasconde style.css)
@@ -7737,7 +7737,7 @@ function condividiTesta() {
   let p = $('#wa-pannello');
   if (!p) { const q = $('#q-titolo'); if (!q) return; p = document.createElement('p'); p.id = 'wa-pannello'; p.className = 'wa-pannello';
     p.innerHTML = '<a class="btn wa" target="_blank" rel="noopener">💬 Condividi su WhatsApp</a>'; q.after(p); }
-  p.hidden = !si; if (si) p.firstChild.href = a.href;
+  p.hidden = !si || !!V.caso.commentato; if (si) p.firstChild.href = a.href;   // 26/12: i casi commentati hanno i tasti di tutti i social
 }
 function linkWhatsApp(testo, id, extra = '') { return 'https://wa.me/?text=' + encodeURIComponent(`${testo} ${location.origin}/c/${id}?da=whatsapp${extra}`); }
 // 27/11: casi di prova (si aprono senza iscrizione): «Manda il caso a un collega» con il link per i social /c/<caso>

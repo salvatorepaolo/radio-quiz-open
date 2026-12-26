@@ -1633,10 +1633,10 @@ export function paginaCaso(c, id, da, indirizzo, reperto = false) {
   const base = radice(indirizzo), url = `${base}/?da=${encodeURIComponent(da)}${reperto ? '&modo=reperto' : ''}#/caso/${encodeURIComponent(id)}`;
   const titolo = reperto ? '📍 Sfida: trova il reperto in un tocco' : c ? c.titolo || 'Caso clinico' : 'Quiz Radiologia: casi reali di diagnostica per immagini';
   const descr = reperto ? `${c?.titolo ? c.titolo + '. ' : ''}Tocca l'immagine dove vedi il reperto: la correzione è immediata. Ci riesci?`
-    : c?.commentato ? 'Un caso commentato: guarda le immagini nel visualizzatore DICOM, poi leggi la spiegazione. Si apre subito, senza iscriversi.'
+    : c?.commentato ? `Un caso commentato${c.da ? ' condiviso da ' + c.da : ''}: guarda le immagini nel visualizzatore DICOM, poi leggi la spiegazione. Si apre subito, senza iscriversi.`
     : c ? `${c.domanda ? c.domanda + ' ' : ''}Prova il caso senza iscriverti: immagini vere nel visualizzatore e correzione immediata.` : 'Casi reali e anonimi da leggere nel visualizzatore DICOM, con la correzione subito. Gratuito, a scopo formativo.';
-  const foto = c && !c.commentato;   // i casi commentati non hanno l'immagine preparata per i social
-  const img = foto ? `${base}/img/condividi/${id}.jpg` : `${base}/img/condivisione.jpg`, wh = foto ? [480, 480] : [1200, 630];
+  const foto = c && !c.commentato;   // i casi commentati non hanno l'immagine preparata per i social: una fissa, senza immagini del paziente
+  const img = foto ? `${base}/img/condividi/${id}.jpg` : `${base}/img/${c?.commentato ? 'caso-commentato' : 'condivisione'}.jpg`, wh = foto ? [480, 480] : [1200, 630];
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${escH(titolo)} · Quiz Radiologia</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="description" content="${escH(descr)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Quiz Radiologia"><meta property="og:locale" content="it_IT">
@@ -1835,7 +1835,7 @@ async function gestisciRichiesta(req, cfg) {
     let da = pulisciOrigine(req.query?.da);
     if (!da) { let h = ''; try { h = new URL(String(req.headers?.referer || '')).hostname; } catch {} da = origineDaHost(h) || 'link-caso'; }
     const sfidaReperto = req.query?.modo === 'reperto' && !!c && localizzabile(c);   // 17/12: «trova il reperto in un tocco»
-    return { stato: c && (visibile(c) || aperto || c.riservato) ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, corpo: paginaCaso(prova || aperto ? c : null, id, da, cfg.indirizzo, sfidaReperto) };
+    return { stato: c && (visibile(c) || aperto || c.riservato) ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, corpo: paginaCaso(aperto ? { ...c, da: await nomeCondiviso(M0, c) } : prova ? c : null, id, da, cfg.indirizzo, sfidaReperto) };
   }
   // 11/12: attestato condiviso (radio-quiz.it/a/<codice>): verifica a ogni apertura, anteprima per i social
   if (parti[0] === 'a' && (metodo === 'GET' || metodo === 'HEAD') && parti.length === 2) {

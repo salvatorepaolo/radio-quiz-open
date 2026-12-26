@@ -6,11 +6,37 @@ import { EN } from './i18n.js';
 const L = (it, en) => (EN ? en : it);
 const STILE = `.cc{display:flex;flex-direction:column;gap:18px}.cc h1,.cc p{margin:0}.cc-testa{border-radius:22px;padding:22px 26px;color:#f2f7fa;background:linear-gradient(120deg,#0b2b3c,#14506a);display:flex;flex-direction:column;gap:12px}
 .cc-testa h1{color:#fff;font-size:clamp(1.6rem,3.2vw,2.3rem);line-height:1.15}.cc-testa p{max-width:70ch;font-size:1.06rem;line-height:1.5}.cc-testa a{align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:#ffc66b;color:#2a1a00;font-weight:700;text-decoration:none}
-.cc-cerca{width:100%;max-width:460px;min-height:48px;font-size:1rem}.cc-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.cc-cerca{width:100%;max-width:460px;min-height:48px;font-size:1rem}.cc-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;align-items:start}
+.cc-scheda{display:flex;flex-direction:column;gap:6px}.cc-scheda>.cc-carta{flex:1}.cc-cond>summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--bord,#d7dde6);border-radius:999px;cursor:pointer;font-weight:600;list-style:none}.cc-cond>summary::-webkit-details-marker{display:none}.cc-cond[open]>summary{border-color:var(--acc,#0b7f58)}
+.cc-tasti{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.cc-tasti .btn,.cc-tasti button{min-height:44px;display:inline-flex;align-items:center;margin:0}
 .cc-carta{display:flex;flex-direction:column;gap:8px;border:1px solid var(--bord,#d7dde6);border-radius:16px;padding:16px;background:var(--pan,#fff);color:inherit;text-decoration:none;min-height:120px}.cc-carta:hover,.cc-carta:focus-visible{border-color:var(--acc,#0b7f58)}
 .cc-carta h2{margin:0;font-size:1.1rem;line-height:1.3}.cc-carta small{margin-top:auto}.cc-vuoto{border:1px dashed var(--bord,#d7dde6);border-radius:16px;padding:22px}
 .sp-barra{height:10px;border-radius:99px;background:var(--bord,#d7dde6);overflow:hidden;margin:6px 0}.sp-barra i{display:block;height:100%;background:var(--ok,#18794e)}.sp-barra.quasi i{background:#d97706}.sp-barra.pieno i{background:var(--ko,#c62828)}`;
 function stile() { if (!document.getElementById('stile-cc')) document.head.append(Object.assign(document.createElement('style'), { id: 'stile-cc', textContent: STILE })); }
+
+// ---- condivisione sui social (26/12): il link /c/<caso> si apre senza account e porta l'anteprima (titolo, chi condivide, immagine).
+// Il sito non pubblica nulla da solo: ogni tasto apre il social con il testo o, dove non si può, lo copia da incollare
+export const condivisibile = (A, c) => !A.CLIENT && !A.AZIENDA && c?.visibile !== false && /^(caso|prop)-[a-z0-9-]{1,40}$/i.test(c?.id || '');
+const TASTI = [['whatsapp', 'WhatsApp'], ['linkedin', 'LinkedIn'], ['facebook', 'Facebook'], ['telegram', 'Telegram'], ['x', 'X'], ['email', 'Email']];
+export function tastiCondividi(A, c, aperto = false) {
+  if (!condivisibile(A, c)) return '';
+  return `<details class="cc-cond" data-cond="${A.esc(c.id)}" ${aperto ? 'open' : ''}><summary>📤 ${L('Condividi', 'Share')}</summary>
+    <div class="cc-tasti">${navigator.share ? `<button type="button" class="primary" data-c="altro">${L('Scegli l’app…', 'Choose an app…')}</button>` : ''}${TASTI.map(([k, n]) => `<a class="btn ghost" data-c="${k}" ${k === 'email' ? '' : 'target="_blank" rel="noopener"'}>${n}</a>`).join('')}<button type="button" class="ghost" data-c="copia">🔗 ${L('Copia il link', 'Copy link')}</button></div>
+    <p class="muted small">${L('Chi riceve il link apre il caso subito, anche senza account.', 'Anyone with the link opens the case right away, even without an account.')} <span class="cc-msg" role="status"></span></p></details>`;
+}
+export function attivaCondividi(radice, A, casi) {
+  for (const d of radice.querySelectorAll('.cc-cond')) {
+    const c = casi.find((x) => x.id === d.dataset.cond); if (!c) continue;
+    const link = (da) => `${location.origin}/c/${encodeURIComponent(c.id)}?da=${da}`, testo = `${c.titolo}. ${L('Un caso commentato, con immagini vere e spiegazione. Si apre subito, senza iscriversi.', 'An annotated case, with real images and an explanation. It opens right away, no sign-up.')}`;
+    const u = (da) => encodeURIComponent(link(da)), t = encodeURIComponent(testo), msg = d.querySelector('.cc-msg');
+    const copia = async (x, m) => { try { await navigator.clipboard.writeText(x); msg.textContent = m; } catch { msg.textContent = x; } };
+    const vie = { whatsapp: `https://wa.me/?text=${encodeURIComponent(testo + ' ' + link('whatsapp'))}`, linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u('linkedin')}`, facebook: `https://www.facebook.com/sharer/sharer.php?u=${u('facebook')}`,
+      telegram: `https://t.me/share/url?url=${u('telegram')}&text=${t}`, x: `https://x.com/intent/post?text=${t}&url=${u('x')}`, email: `mailto:?subject=${encodeURIComponent(c.titolo + ' · Quiz Radiologia')}&body=${encodeURIComponent(testo + '\n\n' + link('email'))}` };
+    d.querySelectorAll('a[data-c]').forEach((a) => { const k = a.dataset.c; a.href = vie[k]; if (k === 'linkedin' || k === 'facebook') a.addEventListener('click', () => copia(testo, L('Testo copiato: incollalo nel post.', 'Text copied: paste it into the post.'))); });
+    d.querySelector('[data-c="copia"]').onclick = () => copia(link('copia'), L('Link copiato ✓', 'Link copied ✓'));
+    const al = d.querySelector('[data-c="altro"]'); if (al) al.onclick = () => navigator.share({ title: c.titolo, text: testo, url: link('app') }).catch(() => {});
+  }
+}
 
 let elenco = null;
 export async function carica(A, nuovo = false) { if (!elenco || nuovo) elenco = await A.getJSON('/api/commentati'); return elenco; }
@@ -18,14 +44,14 @@ export async function apri(corpo, A) {
   stile(); corpo.innerHTML = `<p class="muted">${L('Carico…', 'Loading…')}</p>`;
   const { esc } = A, l = await carica(A, true), normal = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const invito = A.AUTORE ? ['#/nuovo/spiegazione', L('Condividi un tuo caso', 'Share your case')] : A.UTENTE ? ['#/proponi/spiegazione', L('Proponi un tuo caso', 'Submit your case')] : ['#/iscriviti', L('Iscriviti gratis per condividere un caso', 'Sign up free to share a case')];
-  const carta = (c) => `<a class="cc-carta" href="#/caso/${encodeURIComponent(c.id)}"><span class="muted small">${esc([...new Set([c.modalita, c.distretto])].filter(Boolean).join(' · '))}</span><h2>${esc(c.titolo)}</h2>
-    <small class="muted">${c.da ? L('Condiviso da ', 'Shared by ') + `<b>${esc(c.da)}</b>` : L('Caso condiviso', 'Shared case')}</small></a>`;
+  const carta = (c) => `<div class="cc-scheda"><a class="cc-carta" href="#/caso/${encodeURIComponent(c.id)}"><span class="muted small">${esc([...new Set([c.modalita, c.distretto])].filter(Boolean).join(' · '))}</span><h2>${esc(c.titolo)}</h2>
+    <small class="muted">${c.da ? L('Condiviso da ', 'Shared by ') + `<b>${esc(c.da)}</b>` : L('Caso condiviso', 'Shared case')}</small></a>${tastiCondividi(A, c)}</div>`;
   corpo.innerHTML = `<div class="cc"><section class="cc-testa"><h1>${L('Casi commentati', 'Annotated cases')}</h1>
     <p>${L('Casi condivisi dai colleghi, senza domande: guarda le immagini nel visualizzatore DICOM, poi leggi la spiegazione. Come una lezione, su un esame vero.', 'Cases shared by colleagues, with no questions: look at the images in the DICOM viewer, then read the explanation. Like a lesson, on a real exam.')}</p>
     ${A.CLIENT ? '' : `<a href="${invito[0]}">${invito[1]}</a>`}</section>
     ${l.length > 6 ? `<input type="search" class="cc-cerca" placeholder="${L('Cerca per titolo, distretto o autore', 'Search by title, region or author')}" aria-label="${L('Cerca un caso commentato', 'Search annotated cases')}">` : ''}
     <div class="cc-lista"></div></div>`;
-  const box = corpo.querySelector('.cc-lista'), mostra = (x) => { box.innerHTML = x.length ? x.map(carta).join('') : `<p class="cc-vuoto">${l.length ? L('Nessun caso con queste parole.', 'No case matches these words.') : L('Non c’è ancora nessun caso commentato.', 'There are no annotated cases yet.')}</p>`; };
+  const box = corpo.querySelector('.cc-lista'), mostra = (x) => { box.innerHTML = x.length ? x.map(carta).join('') : `<p class="cc-vuoto">${l.length ? L('Nessun caso con queste parole.', 'No case matches these words.') : L('Non c’è ancora nessun caso commentato.', 'There are no annotated cases yet.')}</p>`; attivaCondividi(box, A, x); };
   mostra(l);
   corpo.querySelector('.cc-cerca')?.addEventListener('input', (e) => { const p = normal(e.target.value).split(/\s+/).filter(Boolean); mostra(l.filter((c) => p.every((w) => normal([c.titolo, c.quesito, c.modalita, c.distretto, c.da].join(' ')).includes(w)))); });
 }
@@ -36,6 +62,7 @@ export function pannello(A, c) {
   box.hidden = false; $('#q-prom-domanda').textContent = L('guarda le immagini, poi leggi la spiegazione', 'look at the images, then read the explanation');
   box.innerHTML = `<p class="cm-chi">${c.condivisoDa ? `👤 ${L('Condiviso da', 'Shared by')} <b>${esc(c.condivisoDa)}</b>` : L('📖 Caso commentato', '📖 Annotated case')}</p>
     ${m ? `<label class="spunta cm-nome"><input type="checkbox" id="cm-nome" ${m.mostraNome ? 'checked' : ''}> <span>${L('Mostra il mio nome a chi apre il caso', 'Show my name to anyone who opens the case')} <span id="cm-nome-st" class="muted small" role="status"></span></span></label>` : ''}
+    ${tastiCondividi(A, c)}
     <p class="cm-invito">${L('Guarda prima le immagini: che cosa vedi?', 'Look at the images first: what do you see?')}</p>
     <button type="button" id="cm-mostra" class="primary">${L('Mostra la spiegazione', 'Show the explanation')}</button>
     <div id="cm-testo" hidden tabindex="-1">
@@ -49,6 +76,7 @@ export function pannello(A, c) {
       <p class="muted small">${L('La spiegazione è di chi ha condiviso il caso. Uso didattico, non per la diagnosi.', 'The explanation is by the person who shared the case. For teaching, not for diagnosis.')} <button type="button" class="link" id="cm-segnala">${L('Segnala un errore', 'Report an error')}</button></p>
       <p><a class="btn" href="#/commentati">${L('Altri casi commentati', 'More annotated cases')} →</a></p>
     </div>`;
+  attivaCondividi(box, A, [c]);
   $('#cm-mostra').onclick = () => { $('#cm-mostra').hidden = true; box.querySelector('.cm-invito').hidden = true; $('#cm-testo').hidden = false; A.svelato(); $('#cm-testo').focus({ preventScroll: true }); $('#cm-testo').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
   if (k.vista) $('#cm-reperto').onclick = () => A.vaiReperto(k.vista);
   $('#cm-segnala').onclick = () => document.getElementById('btn-segnala')?.click();
@@ -59,15 +87,8 @@ export function pannello(A, c) {
   };
 }
 
-// ---- menu in alto: la voce compare agli autori e, appena c'è un caso, a tutti (una sola richiesta per visita)
-let chiesto = false;
-export async function voceMenu(A) {
-  const a = A.$('#btn-comm-pagina'); if (!a) return;
-  if (A.AUTORE) { a.hidden = false; return; }
-  const n = A.leggiSessione('quiz-commentati', null); if (n != null) { a.hidden = !n; return; }
-  if (chiesto) return; chiesto = true;
-  try { const l = await carica(A); A.scriviSessione('quiz-commentati', l.length); a.hidden = !l.length; } catch { /* resta nascosta */ }
-}
+// ---- menu in alto: la voce c'è per tutti (26/12, richiesta dell'utente), anche prima del primo caso: la pagina spiega come condividerne uno
+export function voceMenu(A) { const a = A.$('#btn-comm-pagina'); if (a) a.hidden = !!A.CLIENT; }
 // ---- editor: «Caso commentato, senza domande» nasconde domande e opzioni (style.css) e cambia i testi
 export function modoEditor(A) {
   const { $ } = A, si = $('#ed-commentato').checked; $('#vista-editor').classList.toggle('ed-solo-spiegazione', si);
