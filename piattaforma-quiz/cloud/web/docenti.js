@@ -77,7 +77,8 @@ async function analizzaFile(files) {
   if (NC.occupato) return;
   files = files.filter((f) => !/(^|\/)\.|DICOMDIR$/i.test(f.webkitRelativePath || f.name) && f.size < 200e6);
   if (!files.length) { stato('Nessun file utilizzabile nella selezione.', 'errore'); return; }
-  NC.occupato = true; A.$('#nc-serie').hidden = true;
+  // 26/12: spento finché dura il controllo del testo nelle immagini (prima il clic si perdeva senza dire nulla)
+  NC.occupato = true; A.$('#nc-serie').hidden = true; A.$('#nc-carica').disabled = true;
   const perSerie = new Map(); const esclusi = {}; NC.esclusi = esclusi; NC.vietate = new Set(); let fatti = 0;
   try {
     await A.aGruppi(files, 4, async (f) => {
@@ -188,7 +189,7 @@ async function analizzaFile(files) {
     A.$('#nc-testo-avviso').innerHTML = sospette ? `In <b>${sospette} ${sospette === 1 ? 'serie' : 'serie'}</b> c'è del testo dentro l'immagine. Di serie viene coperto (pixel anneriti prima dell'invio); se sono solo marcatori di lato o misure puoi lasciarlo.` : '';
     stato(riepilogo, 'ok');
     if (NC.ocrOk === false) A.$('#nc-testo-avviso').insertAdjacentHTML('beforeend', '<p class="small">OCR non disponibile in questo browser: resta la ricerca automatica delle scritte; guarda con attenzione tutte le anteprime.</p>'), A.$('#nc-testo-avviso').hidden = false;
-  } finally { NC.occupato = false; }
+  } finally { NC.occupato = false; A.$('#nc-carica').disabled = false; }
 }
 // Fase 2: riassunto del caricamento per il registro (solo conteggi e voci della checklist, mai valori delle intestazioni)
 function registroCaricamento(serie) {
