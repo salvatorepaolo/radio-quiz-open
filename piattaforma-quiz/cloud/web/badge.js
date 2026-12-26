@@ -16,7 +16,7 @@ export async function apri() {
   const box = A.$('#badge-corpo'); if (!box) return;
   box.innerHTML = '<p class="muted">Carico i badge…</p>';
   try { DATI = await A.getJSON('/api/io/badge'); } catch (e) { box.innerHTML = e instanceof A.NonAutorizzato ? '' : `<p class="ko">${A.esc(e.message)}</p>`; return; }
-  if (!DATI.personale) { box.innerHTML = '<h2>🏅 I miei badge</h2><p class="muted">I badge si ottengono con un account personale.</p>'; return; }
+  if (!DATI.personale) { box.innerHTML = '<h2>I miei badge</h2><p class="muted">I badge si ottengono con un account personale.</p>'; return; }
   ricorda(DATI.badge);
   const ott = DATI.badge.filter((b) => b.ottenuto);
   const card = (b) => {
@@ -28,7 +28,7 @@ export async function apri() {
         : `<span class="gioco-barra" title="${b.val}/${b.soglia}"><span style="width:${pc}%"></span></span><small>${b.val}/${b.soglia}${b.media != null ? ` · media ${b.media}%` : ''}</small>`}</div>
       ${b.ottenuto ? '<button type="button" class="primary piccolo" data-cond>📤 Condividi</button>' : ''}</div>`;
   };
-  box.innerHTML = `<h2>🏅 I miei badge</h2>
+  box.innerHTML = `<h2>I miei badge</h2>
     <p class="muted">Si ottengono leggendo i casi e si calcolano dai risultati registrati. Ogni badge ottenuto si condivide con un link verificato (LinkedIn, Facebook, WhatsApp, Telegram) o come immagine per le storie di Instagram e TikTok.</p>
     <p class="bd-conto"><b>${ott.length}</b> ottenuti su ${DATI.badge.length}</p>
     ${FAM_ORDINE.map((f) => { const l = DATI.badge.filter((b) => b.famiglia === f); if (!l.length) return '';

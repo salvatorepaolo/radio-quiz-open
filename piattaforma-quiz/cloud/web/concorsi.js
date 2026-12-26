@@ -104,7 +104,7 @@ export async function apriCandidato(parti) {
   catch (x) { if (x.stato !== 401 && x.stato !== 409) throw x; if (x.stato === 409 && x.dati?.concorso) { PROVA = x.dati; return homeProva(); } }
   A.applicaConcorso({ candidato: true, strumenti: [] });
   const c = /^[A-Za-z0-9]{6}$/.test(parti[0] || '') ? parti[0].toUpperCase() : '';
-  corpo().innerHTML = `<div class="cc" style="max-width:520px"><h2>🏛 ${L('Prova di concorso', 'Competitive exam')}</h2>
+  corpo().innerHTML = `<div class="cc" style="max-width:520px"><h2>${L('Prova di concorso', 'Competitive exam')}</h2>
     <p class="muted">${L('Inserisci il codice del concorso e il codice di accesso scritto sul tuo biglietto. La correzione è anonima: la commissione vede solo l\'id del compito, non il tuo nome.', 'Enter the exam code and the access code on your slip. Marking is anonymous: the board only sees the paper id, not your name.')}</p>
     <form class="cc-card" id="cc-entra"><label class="cc-blocco">${L('Codice del concorso', 'Exam code')}<br><input id="cc-c" required maxlength="6" autocomplete="off" spellcheck="false" value="${e(c)}" style="text-transform:uppercase;font-size:1.3rem;letter-spacing:.15em"></label>
     <label class="cc-blocco">${L('Codice di accesso', 'Access code')}<br><input id="cc-a" required maxlength="9" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX" style="text-transform:uppercase;font-size:1.3rem;letter-spacing:.15em"></label>
@@ -119,7 +119,7 @@ export async function apriCandidato(parti) {
 function homeProva() {
   A.vista('concorsi'); const P = PROVA;
   const fatti = P.casi.filter((c) => c.risposto).length;
-  corpo().innerHTML = `<div class="cc"><div class="cc-riga"><h2>🏛 ${e(P.titolo)}</h2><span class="cc-spazio"></span><span class="cc-timer" data-fine="1"></span></div>
+  corpo().innerHTML = `<div class="cc"><div class="cc-riga"><h2>${e(P.titolo)}</h2><span class="cc-spazio"></span><span class="cc-timer" data-fine="1"></span></div>
     ${P.ente ? `<p class="muted">${e(P.ente)}</p>` : ''}
     ${P.consegnato ? `<p class="avviso">✓ ${L('Compito consegnato. Puoi chiudere questa pagina.', 'Paper handed in. You can close this page.')}</p>` : !P.aperta ? `<p class="avviso">${L('La prova è terminata.', 'The exam is over.')}</p>` : ''}
     <p class="muted">${L(`Hai risposto a ${fatti} casi su ${P.casi.length}. Puoi tornare su un caso e cambiare la risposta fino alla consegna.`, `You answered ${fatti} of ${P.casi.length} cases. You can go back to a case and change the answer until you hand in.`)}</p>
@@ -204,7 +204,7 @@ export async function apriCommissione(parti) {
 }
 async function elenco() {
   const r = await A.getJSON('/api/concorsi');
-  corpo().innerHTML = `<div class="cc"><div class="cc-riga"><h2>🏛 ${L('Concorsi', 'Competitive exams')}</h2><span class="cc-spazio"></span>${r.puoCreare ? `<a class="btn primary" href="#/concorsi/nuovo">＋ ${L('Nuovo concorso', 'New exam')}</a>` : ''}</div>
+  corpo().innerHTML = `<div class="cc"><div class="cc-riga"><h2>${L('Concorsi', 'Competitive exams')}</h2><span class="cc-spazio"></span>${r.puoCreare ? `<a class="btn primary" href="#/concorsi/nuovo">＋ ${L('Nuovo concorso', 'New exam')}</a>` : ''}</div>
     <p class="muted">${L('Prova con correzione anonima per radiologia e anatomia patologica: casi sorteggiati caricati dal disco, candidati identificati da un codice, voto della commissione, graduatoria. I dati anagrafici si abbinano agli id dei compiti solo dopo la chiusura della correzione.', 'Anonymous-marking exam for radiology and pathology: drawn cases loaded from disk, candidates identified by a code, marks from the board, ranking. Personal data is matched to paper ids only after marking is closed.')}</p>
     ${r.concorsi.length ? r.concorsi.map((x) => `<a class="cc-card cc-riga" href="#/concorsi/${x.codice}" style="text-decoration:none;color:inherit"><b>${e(x.titolo)}</b><span class="muted small">${e(x.ente)} ${e(x.data)}</span><span class="cc-spazio"></span><span class="cc-stato">${e(STATI[x.stato] || x.stato)}</span><span class="muted small">${x.casi} ${L('casi', 'cases')} · ${L('presidente', 'chair')} ${e(x.presidente)}</span></a>`).join('')
       : `<p class="muted">${L('Nessun concorso.', 'No exams yet.')}</p>`}</div>`;
@@ -234,7 +234,7 @@ async function scheda(C, tab) {
   const x = await A.getJSON(`/api/concorsi/${C}`);
   if (!tab) tab = { preparazione: 'impostazioni', 'in corso': 'prova', terminata: 'correzione' }[x.stato] || 'graduatoria';
   corpo().innerHTML = `<div class="cc"><p class="small"><a href="#/concorsi">← ${L('Concorsi', 'Exams')}</a></p>
-    <div class="cc-riga"><h2>🏛 ${e(x.titolo)}</h2><span class="cc-spazio"></span><span class="cc-stato">${e(STATI[x.stato] || x.stato)}</span></div>
+    <div class="cc-riga"><h2>${e(x.titolo)}</h2><span class="cc-spazio"></span><span class="cc-stato">${e(STATI[x.stato] || x.stato)}</span></div>
     <p class="muted">${e(x.ente)} ${e(x.data)} · ${L('codice del concorso', 'exam code')} <b class="cc-codice" style="font-size:1.1rem">${e(x.codice)}</b> · ${L('presidente', 'chair')} ${e(x.nomePresidente)}${x.nomiCommissione.length ? ` · ${e(x.nomiCommissione.join(', '))}` : ''}</p>
     <nav class="cc-tab">${SCHEDE().map(([k, t]) => `<a href="#/concorsi/${C}/${k}" class="${k === tab ? 'on' : ''}">${t}</a>`).join('')}</nav><div id="cc-sch"></div></div>`;
   const sch = A.$('#cc-sch');

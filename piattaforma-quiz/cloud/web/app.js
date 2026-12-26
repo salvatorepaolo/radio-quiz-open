@@ -9023,11 +9023,11 @@ function salvaErrore(caso, p) { try { const l = JSON.parse(localStorage.getItem(
 async function apriCercaErrore() {
   const box = $('#errore-corpo');
   const pool = elencoProfilo().filter((c) => c.visibile !== false && (AUTORE || GIOCO?.casi?.[c.id] != null) && !/fantoccio/i.test(c.distretto || '')).sort(() => Math.random() - 0.5);
-  if (!pool.length) { box.innerHTML = `<h1>🔍 Cerca l'errore</h1><p>L'esercizio usa i casi a cui hai già risposto: svolgine qualcuno e torna qui.</p><p><a href="#/">Torna all'elenco</a></p>`; return; }
-  box.innerHTML = `<h1>🔍 Cerca l'errore</h1><p class="muted">Preparo l'esercizio…</p>`;
+  if (!pool.length) { box.innerHTML = `<h1>Cerca l'errore</h1><p>L'esercizio usa i casi a cui hai già risposto: svolgine qualcuno e torna qui.</p><p><a href="#/">Torna all'elenco</a></p>`; return; }
+  box.innerHTML = `<h1>Cerca l'errore</h1><p class="muted">Preparo l'esercizio…</p>`;
   let ex = null;
   for (const c of pool.slice(0, 10)) { try { ex = await getJSON(`/api/casi/${encodeURIComponent(c.id)}/errore`); break; } catch (e) { if (e instanceof NonAutorizzato) throw e; } }
-  if (!ex) { box.innerHTML = `<h1>🔍 Cerca l'errore</h1><p>Nessun caso adatto tra quelli svolti (servono reperti attesi e distrattori). Prova dopo altri casi.</p><p><a href="#/">Torna all'elenco</a></p>`; return; }
+  if (!ex) { box.innerHTML = `<h1>Cerca l'errore</h1><p>Nessun caso adatto tra quelli svolti (servono reperti attesi e distrattori). Prova dopo altri casi.</p><p><a href="#/">Torna all'elenco</a></p>`; return; }
   let punti = 0, trovata = false;
   const fine = (msg) => {
     salvaErrore(ex.id, punti);
@@ -9044,7 +9044,7 @@ async function apriCercaErrore() {
       poi(giusto);
     });
   };
-  box.innerHTML = `<h1>🔍 Cerca l'errore</h1><p class="muted">${esc(ex.titolo)}${ex.modalita ? ' · ' + esc(ex.modalita) : ''}</p>${ex.anamnesi ? `<p class="small">${esc(ex.anamnesi)}</p>` : ''}
+  box.innerHTML = `<h1>Cerca l'errore</h1><p class="muted">${esc(ex.titolo)}${ex.modalita ? ' · ' + esc(ex.modalita) : ''}</p>${ex.anamnesi ? `<p class="small">${esc(ex.anamnesi)}</p>` : ''}
     <p>${ex.tipo === 'sbagliata' ? 'In questo referto <b>una frase è sbagliata</b>: cliccala.' : 'In questo referto <b>manca un reperto importante</b>.'}</p>
     <ol class="err-frasi">${ex.frasi.map((f, i) => `<li data-i="${i}">${f.sezione ? `<span class="muted small">${esc(f.sezione)} · </span>` : ''}${esc(f.testo)}</li>`).join('')}</ol>
     <div id="err-passo"></div><div id="err-esito"></div>`;
@@ -9816,6 +9816,8 @@ async function router() {
     if (e instanceof NonAutorizzato) { pronto = null; return; }
     console.error(e); alertInline('Errore: ' + e.message);
   }
+  // 26/12: il menu in alto c'è in tutte le pagine, anche quelle che non usano l'elenco dei casi (gestione, classi, importa…)
+  if (CLOUD && !ELENCO.length && tipo !== 'caso' && (ADMIN || UTENTE)) getJSON('/api/casi').then((l) => { if (!ELENCO.length) ELENCO = l; aggiornaMenuVetrini(); }).catch(() => {});
 }
 $('#home-link').addEventListener('click', (e) => { e.preventDefault(); location.hash = CLOUD && !AZIENDA() ? '#/benvenuto' : '#/'; });   // 18/12: il logo torna alla pagina di benvenuto
 $('#gioco-chip').addEventListener('click', (e) => { e.preventDefault(); location.hash = '#/progressi'; });

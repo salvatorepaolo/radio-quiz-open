@@ -61,7 +61,7 @@ CSS = r"""
 /* ============================================================ aspetto «sala refertazione» (27/11/2026)
    apertura scura con un'immagine vera, accento azzurro elettrico; zona delle immagini del caso scura come una
    workstation in entrambi i temi; il resto resta chiaro (o scuro col tema scuro). */
-:root{--sala:#060a12;--sala2:#0c1320;--sala-bord:#1d2a3d;--sala-txt:#e8eef6;--sala-mut:#9fb0c4;--elettrico:#38bdf8;--elettrico2:#7dd3fc}
+:root{--sala:#060a12;--sala2:#0c1320;--sala-bord:#1f4a48;--sala-txt:#e8eef6;--sala-mut:#b5cbcb;--elettrico:#2fa37c;--elettrico2:#8fe3c0}
 /* pagina iniziale: l'apertura occupa tutta la larghezza, sopra presentazione e accesso */
 .accesso:has(> .hv-eroe:not([hidden])){padding-top:0}
 .hv-eroe{flex:1 1 100%;order:-1;position:relative;margin:0 -16px 8px;padding:64px 24px 56px;color:var(--sala-txt);overflow:hidden;
@@ -78,7 +78,7 @@ CSS = r"""
 .hv-eroe .hv-cta{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 14px}
 .hv-eroe .hv-cta .btn{border-radius:12px;padding:14px 22px;font-size:1.05rem;font-weight:700;text-decoration:none;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#fff;box-shadow:none}
 .hv-eroe .hv-cta .btn:hover{border-color:var(--elettrico);background:rgba(56,189,248,.10);transform:translateY(-1px)}
-.hv-eroe .hv-cta .hv-prova{background:var(--elettrico);border-color:var(--elettrico);color:#04111f;box-shadow:0 10px 30px rgba(56,189,248,.35)}
+.hv-eroe .hv-cta .hv-prova{background:var(--elettrico);border-color:var(--elettrico);color:#04111f;box-shadow:0 10px 30px rgba(47,163,124,.35)}
 .hv-eroe .hv-cta .hv-prova:hover{background:var(--elettrico2);border-color:var(--elettrico2);color:#04111f}
 .hv-eroe .hv-cta .primario{background:#fff;border-color:#fff;color:#0a1426}
 .hv-eroe .hv-cta .primario:hover{background:#e6f6ff;color:#0a1426}
@@ -94,7 +94,7 @@ CSS = r"""
 .hv-eroe .hv-fiducia a{color:var(--sala-mut)}
 .hv-monitor{margin:0;position:relative}
 .hv-mon-nuovo{display:inline-flex;gap:8px;align-items:center;margin:0 0 12px;padding:6px 12px 6px 6px;border-radius:999px;font-size:.85rem;text-decoration:none;
-  color:var(--sala-txt);background:rgba(56,189,248,.10);border:1px solid rgba(56,189,248,.35)}
+  color:var(--sala-txt);background:rgba(56,189,248,.10);border:1px solid rgba(47,163,124,.35)}
 .hv-mon-nuovo b{background:var(--elettrico);color:#04111f;border-radius:999px;padding:2px 9px;font-size:.75rem;letter-spacing:.04em;text-transform:uppercase}
 .hv-mon-nuovo:hover{border-color:var(--elettrico2);color:#fff}
 .hv-mon-schermo{position:relative;border-radius:18px;overflow:hidden;background:#000;
@@ -131,8 +131,8 @@ CSS = r"""
 .home-v .hv-tit::before{content:"";display:block;width:36px;height:3px;border-radius:3px;background:var(--elettrico);margin-bottom:12px}
 
 /* elenco dei casi: intestazione scura con un'immagine vera */
-.home-hero{background:radial-gradient(700px 380px at 90% 20%,rgba(56,189,248,.22),transparent 60%),linear-gradient(135deg,#05080f,#0c1628)!important;
-  border:1px solid #1d2a3d!important;color:var(--sala-txt);box-shadow:0 18px 40px rgba(6,10,18,.25)!important;min-height:220px}
+.home-hero{background:radial-gradient(700px 380px at 90% 20%,rgba(47,163,124,.38),transparent 60%),linear-gradient(135deg,#0b1f2a,#12343a)!important;
+  border:1px solid #1f4a48!important;color:var(--sala-txt);box-shadow:0 18px 40px rgba(6,10,18,.25)!important;min-height:220px}
 .home-hero .home-kicker{color:var(--elettrico2)}
 .home-hero h1{color:#fff}
 .home-hero p{color:var(--sala-mut)!important}
@@ -140,7 +140,7 @@ CSS = r"""
 .home-hero .home-numeri b{color:#fff}
 .home-hero .home-cta button{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff}
 .home-hero .home-cta button:hover{border-color:var(--elettrico);background:rgba(56,189,248,.12)}
-.home-hero .home-cta button.primary{background:var(--elettrico);border-color:var(--elettrico);color:#04111f;box-shadow:0 8px 24px rgba(56,189,248,.35)}
+.home-hero .home-cta button.primary{background:var(--elettrico);border-color:var(--elettrico);color:#04111f;box-shadow:0 8px 24px rgba(47,163,124,.35)}
 .home-hero .home-arte{display:none}
 .home-foto{position:absolute;right:0;top:0;bottom:0;width:42%;pointer-events:none;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%);opacity:.9}

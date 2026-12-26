@@ -90,7 +90,7 @@ export async function apriElenco() {
   const casi = A.ELENCO.filter((c) => !c.schedaVetrino);
   const scelti = [];
   el.innerHTML = `<div class="cg">
-    <h2>🎤 Congressi e lezioni in aula</h2>
+    <h2>Congressi e lezioni in aula</h2>
     <p class="muted">Proietti i casi con il visualizzatore; la platea risponde dal telefono inquadrando il QR, senza iscriversi. Tu guidi dalla regia, anche dal telefono: mostri la risposta con la distribuzione delle scelte e passi al caso successivo.</p>
     <div class="cg-card"><h3 style="margin-top:0">Nuova sessione</h3>
       <label>Titolo <input id="cg-titolo" maxlength="120" placeholder="es. Congresso regionale di radiologia · Urgenze addominali" style="width:100%"></label>
