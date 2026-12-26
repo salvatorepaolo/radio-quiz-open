@@ -1103,27 +1103,14 @@
 
 <!-- ACCOUNT (solo amministratore) -->
 <main id="vista-account" class="account" hidden>
-  <section class="acc-hero pagina-eroe">
-    <span class="acc-hero-ico" aria-hidden="true">👥</span>
-    <div class="acc-hero-testo"><h1>Iscritti e docenti</h1>
+  <section class="hero-scura pe-testa"><div><h1>Iscritti e docenti</h1>
       <p class="solo-vetrina">Chi si iscrive attiva l'account confermando l'email. Da qui scegli il ruolo di ognuno, assegni i docenti di riferimento, disattivi o elimini.</p>
       <p class="solo-azienda">Gli account li crei tu con un invito per email: ognuno sceglie la propria password dal link (valido 7 giorni).</p>
-      <p class="acc-stat small" id="acc-stat"></p>
       <details class="acc-come solo-vetrina"><summary>Come funziona</summary><p>L'iscrizione è automatica: chiunque si registra e attiva l'account confermando l'email; chi vuole si dichiara docente da sé.
         Un docente vede i risultati solo di chi lo ha scelto come riferimento o di chi gli assegni da qui (l'iscritto riceve un'email e può toglierlo dal profilo).
-        L'autore può caricare e modificare i casi; i casi nuovi restano in bozza finché un revisore non li controlla.</p></details></div>
-    <div class="eroe-azioni"><button type="button" class="primary" id="acc-invita-apri" aria-expanded="false" aria-controls="form-invito">＋ Invita una persona</button></div>
+        L'autore può caricare e modificare i casi; i casi nuovi restano in bozza finché un revisore non li controlla.</p></details>
+      <p><button type="button" class="pe-invita" id="acc-invita-apri" aria-expanded="false" aria-controls="form-invito">＋ Invita una persona</button></p></div><svg class="hs-fig" viewBox="0 0 260 170" aria-hidden="true"><g stroke="#ffffff45" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round"><path d="M130 86L44 44"/><path d="M130 86L216 40"/><path d="M130 86L38 132"/><path d="M130 86L222 130"/><path d="M130 86L130 20"/></g><circle cx="130" cy="86" r="34" fill="#2fa37c"/><circle cx="130" cy="78.5" r="10.2" fill="#fff" opacity=".92"/><path d="M112.3 107.1a17.7 17.7 0 0 1 35.4 0z" fill="#fff" opacity=".92"/><circle cx="44" cy="44" r="20" fill="#6d8bff"/><circle cx="44" cy="39.6" r="6.0" fill="#fff" opacity=".92"/><path d="M33.6 56.4a10.4 10.4 0 0 1 20.8 0z" fill="#fff" opacity=".92"/><circle cx="216" cy="40" r="22" fill="#ffb84d"/><circle cx="216" cy="35.2" r="6.6" fill="#fff" opacity=".92"/><path d="M204.6 53.6a11.4 11.4 0 0 1 22.9 0z" fill="#fff" opacity=".92"/><circle cx="38" cy="132" r="19" fill="#e2703a"/><circle cx="38" cy="127.8" r="5.7" fill="#fff" opacity=".92"/><path d="M28.1 143.8a9.9 9.9 0 0 1 19.8 0z" fill="#fff" opacity=".92"/><circle cx="222" cy="130" r="20" fill="#9b7bff"/><circle cx="222" cy="125.6" r="6.0" fill="#fff" opacity=".92"/><path d="M211.6 142.4a10.4 10.4 0 0 1 20.8 0z" fill="#fff" opacity=".92"/><circle cx="130" cy="20" r="14" fill="#35b6c9"/><circle cx="130" cy="16.9" r="4.2" fill="#fff" opacity=".92"/><path d="M122.7 28.7a7.3 7.3 0 0 1 14.6 0z" fill="#fff" opacity=".92"/></svg>
   </section>
-  <details class="acc-freno solo-vetrina" id="acc-freno">
-    <summary>🛡 Freno ai robot sulle iscrizioni</summary>
-    <p class="muted small">Contano le iscrizioni dallo stesso indirizzo IP in un'ora. Un'aula o un'università spesso esce su internet con un solo IP: tieni la prima soglia sopra il numero di studenti di una classe. Chi entra con Google o con una passkey non conta.</p>
-    <form id="form-freno" class="fr-campi">
-      <label><span>Senza freno fino a</span> <input id="fr-pow" type="number" min="1" max="10000" step="1" required> <span>iscrizioni all'ora; oltre, verifica anti-robot invisibile</span></label>
-      <label><span>Blocco oltre</span> <input id="fr-blocco" type="number" min="2" max="100000" step="1" required> <span>iscrizioni all'ora, con un'email per te</span></label>
-      <label><span>Email per te oltre</span> <input id="fr-giorno" type="number" min="1" max="100000" step="1" required> <span>iscrizioni nuove al giorno</span></label>
-      <p class="riga"><button type="submit" class="primary">Salva le soglie</button> <span id="fr-msg" class="muted small" role="status"></span></p>
-    </form>
-  </details>
   <form id="form-invito" class="acc-invito" hidden>
     <div class="inv-testa"><b>✉ Invita una persona</b><span class="muted small">riceve un'email con il link per scegliere la password (valido 7 giorni)</span>
       <button type="button" class="ghost inv-chiudi" id="inv-chiudi" aria-label="Chiudi">✕</button></div>
@@ -1139,6 +1126,7 @@
     <select id="inv-ruolo" aria-label="Ruolo" hidden><option value="specializzando">Specializzando</option><option value="docente">Docente</option><option value="admin">Amministratore</option></select>
     <div class="inv-fondo"><button class="primary" type="submit">Invia invito</button><span id="inv-msg" class="muted small" role="status"></span></div>
   </form>
+  <div class="pe-quadro" id="acc-stat"></div>
   <div class="acc-barra">
     <div class="acc-cerca"><span aria-hidden="true">🔍</span><input id="acc-filtro" type="search" placeholder="Cerca per nome, email, sede…" aria-label="Cerca"></div>
     <div id="acc-riepilogo" class="acc-chip" role="tablist" aria-label="Filtra per ruolo e stato"></div>
@@ -1148,6 +1136,8 @@
         <option value="attesa">Email da confermare</option><option value="off">Disattivati</option></select>
       <select id="acc-cat" title="Chi è" aria-label="Categoria"><option value="">Ogni categoria</option></select>
       <select id="acc-doc" title="Studenti di un docente" aria-label="Studenti di un docente"><option value="">Ogni docente</option></select>
+      <select id="acc-ordine" aria-label="Ordina" title="Ordina"><option value="">In ordine di ruolo</option><option value="creato:0">Ultimi iscritti</option>
+        <option value="accesso:0">Ultimo accesso</option><option value="casi:0">Più casi svolti</option><option value="nome:1">Per nome</option></select>
       <span class="spacer"></span><span id="acc-conta" class="muted small"></span>
       <button type="button" class="ghost" id="acc-csv" title="Scarica l'elenco filtrato (per uso interno: contiene dati personali)">⤓ CSV</button>
     </div>
@@ -1159,6 +1149,16 @@
   </table>
   <div id="acc-vuoto" class="acc-vuoto" hidden><span aria-hidden="true">🔎</span><b>Nessuna persona trovata</b><span class="muted small">Cambia la ricerca o i filtri, oppure invita qualcuno.</span></div></div>
   <p id="acc-msg" class="muted" role="status"></p>
+  <details class="acc-freno solo-vetrina" id="acc-freno">
+    <summary>🛡 Freno ai robot sulle iscrizioni</summary>
+    <p class="muted small">Contano le iscrizioni dallo stesso indirizzo IP in un'ora. Un'aula o un'università spesso esce su internet con un solo IP: tieni la prima soglia sopra il numero di studenti di una classe. Chi entra con Google o con una passkey non conta.</p>
+    <form id="form-freno" class="fr-campi">
+      <label><span>Senza freno fino a</span> <input id="fr-pow" type="number" min="1" max="10000" step="1" required> <span>iscrizioni all'ora; oltre, verifica anti-robot invisibile</span></label>
+      <label><span>Blocco oltre</span> <input id="fr-blocco" type="number" min="2" max="100000" step="1" required> <span>iscrizioni all'ora, con un'email per te</span></label>
+      <label><span>Email per te oltre</span> <input id="fr-giorno" type="number" min="1" max="100000" step="1" required> <span>iscrizioni nuove al giorno</span></label>
+      <p class="riga"><button type="submit" class="primary">Salva le soglie</button> <span id="fr-msg" class="muted small" role="status"></span></p>
+    </form>
+  </details>
   <details class="acc-codici">
     <summary>Account con codice personale (amministratori, prove)</summary>
     <p class="muted small">Il codice si vede <b>una volta sola</b>, quando lo crei o lo rigeneri.</p>

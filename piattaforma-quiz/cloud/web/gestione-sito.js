@@ -333,6 +333,18 @@ function accFiltrati() {
   if (k) l.sort((a, b) => { const x = val(a), y = val(b); const r = typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'it'); return ACC_ORD.su ? r : -r; });
   return l;
 }
+// 26/12: numeri in testa e «Chi sono» (un tocco su una categoria filtra l'elenco)
+function disegnaQuadro(mese) {
+  const el = A.$('#acc-stat'), tot = ACCOUNT.length; el.hidden = tot < 2; if (el.hidden) return;
+  const sett = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), attivi = ACCOUNT.filter((a) => (a.attivita?.ultima || '') >= mese).length;
+  const nuovi = ACCOUNT.filter((a) => (a.creato || '') >= sett).length, risposte = ACCOUNT.reduce((s, a) => s + (a.ruolo === 'admin' ? 0 : a.attivita?.risposte || 0), 0);
+  const n = (ic, c, v, t) => `<div style="--c:${c}"><i aria-hidden="true">${ic}</i><b>${v.toLocaleString('it-IT')}</b><small>${t}</small></div>`;
+  const cat = A.$('#acc-cat').value, gruppi = [...Object.entries(A.CATEGORIE).map(([k, t]) => [k, t, ACCOUNT.filter((a) => a.categoria === k).length]), ['', 'Non indicata', ACCOUNT.filter((a) => !A.CATEGORIE[a.categoria]).length]].filter((x) => x[2]).sort((x, y) => y[2] - x[2]);
+  const max = Math.max(1, ...gruppi.map((x) => x[2]));
+  el.innerHTML = `<div class="pe-numeri">${n('👥', '#2f9e6e', tot, 'persone')}${n('🩻', '#3b82d6', attivi, 'con un caso svolto negli ultimi 30 giorni')}${n('✨', '#d9a21b', nuovi, 'nuove negli ultimi 7 giorni')}${n('✍️', '#8b6df0', risposte, 'risposte date in tutto')}</div>
+    <section class="pe-chi"><h2>Chi sono</h2>${gruppi.map(([k, t, q]) => `<button type="button" data-cat="${A.esc(k)}" aria-pressed="${!!k && cat === k}"${k ? ' title="Mostra solo loro"' : ' disabled'}><span>${A.esc(t)}</span><b>${q}</b><em style="--w:${Math.round(q / max * 100)}%"></em></button>`).join('')}</section>`;
+  el.querySelectorAll('[data-cat]').forEach((b) => (b.onclick = () => { const s = A.$('#acc-cat'), k = b.dataset.cat; s.value = s.value === k ? '' : k; disegnaAccount(); A.$(`#acc-stat [data-cat="${k}"]`)?.focus(); }));
+}
 function disegnaAccount() {
   const nomi = Object.fromEntries(ACCOUNT.map((a) => [a.id, a.nome]));
   const docenti = ACCOUNT.filter((a) => a.ruolo === 'docente' && a.attivo && a.confermato).sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
@@ -348,10 +360,10 @@ function disegnaAccount() {
     .filter(([f, , n]) => !f || n || f === v);
   A.$('#acc-riepilogo').innerHTML = pillole.map(([f, t, n, ic]) => `<button type="button" role="tab" aria-selected="${v === f}" class="acc-pill${v === f ? ' on' : ''}${f === 'senza' || f === 'attesa' ? ' avviso' : ''}" data-f="${f}"><span aria-hidden="true">${ic}</span>${t}<b>${n}</b></button>`).join('');
   A.$('#acc-riepilogo').querySelectorAll('.acc-pill').forEach((b) => b.onclick = () => { A.$('#acc-vista').value = b.dataset.f; disegnaAccount(); });
-  const attivi = ACCOUNT.filter((a) => (a.attivita?.ultima || '') >= mese).length;
-  A.$('#acc-stat').textContent = ACCOUNT.length ? `${ACCOUNT.length} ${ACCOUNT.length === 1 ? 'persona' : 'persone'} · ${attivi} ${attivi === 1 ? 'attiva' : 'attive'} negli ultimi 30 giorni` : '';
+  disegnaQuadro(mese);
   A.$('#acc-conta').textContent = l.length === ACCOUNT.length ? `${l.length} ${l.length === 1 ? 'persona' : 'persone'}` : `${l.length} di ${ACCOUNT.length}`;
   A.$('#acc-msg').textContent = ''; A.$('#acc-vuoto').hidden = !!l.length; A.$('.tab-account').hidden = !l.length;
+  A.$('#acc-ordine').value = ACC_ORD.k ? `${ACC_ORD.k}:${ACC_ORD.su ? 1 : 0}` : '';
   // prima volta (nessuno da gestire): il modulo dell'invito è già aperto
   if (ACCOUNT.filter((a) => a.id !== A.UTENTE?.id).length === 0 && !ACC_INVITO_VISTO) { ACC_INVITO_VISTO = true; apriInvito(true); }
   A.qsAll('.tab-account th[data-ord]').forEach((th) => { th.className = th.dataset.ord === ACC_ORD.k ? (ACC_ORD.su ? 'ord-su' : 'ord-giu') : ''; });
@@ -381,14 +393,16 @@ function disegnaAccount() {
       return `${st.length ? `<details><summary>${st.length} ${st.length === 1 ? 'studente' : 'studenti'}</summary>${st.map((x) => A.esc(x.nome)).join('<br>')}</details>` : 'nessuno studente'}
         <span class="muted">${a.classi ? ` · ${a.classi} ${a.classi === 1 ? 'classe' : 'classi'}` : ''}</span>`;
     }
-    const scelti = (a.docenti || []).map((d) => A.esc(nomi[d] || '?')).join(', ') || '<span class="muted">nessuno</span>';
+    const scelti = (a.docenti || []).map((d) => A.esc(nomi[d] || '?')).join(', ');
     const ed = ACC_APERTO === a.id ? `<div class="acc-docenti-ed">${docenti.length ? docenti.filter((d) => d.id !== a.id).map((d) => `<label><input type="checkbox" value="${A.esc(d.id)}"${(a.docenti || []).includes(d.id) ? ' checked' : ''}> ${A.esc(d.nome)}${d.sede ? ` <span class="muted">· ${A.esc(d.sede)}</span>` : ''}</label>`).join('')
       : '<span class="muted">Nessun docente attivo.</span>'}
       <span class="muted small">L'iscritto riceve un'email per i docenti aggiunti e può toglierli dal suo profilo.</span>
       <div class="riga"><button type="button" class="primary" data-az="salvadoc">Salva</button><button type="button" class="ghost" data-az="chiudidoc">Annulla</button></div></div>` : '';
-    return `${scelti} <button type="button" class="ghost" data-az="apridoc" title="Scegli i docenti di riferimento">✎</button>${ed}`;
+    return `${(a.docenti || []).length ? `${scelti} ` : ''}<button type="button" class="ghost pe-doc" data-az="apridoc" title="Scegli i docenti di riferimento">${(a.docenti || []).length ? '✎ Cambia' : '＋ Assegna un docente'}</button>${ed}`;
   };
-  const att = (a) => (a.ruolo === 'admin' ? '—' : a.attivita?.risposte ? `${a.attivita.casi} ${a.attivita.casi === 1 ? 'caso' : 'casi'}${a.attivita.media != null ? ` · ${a.attivita.media}%` : ''}<br><span class="muted">${a.attivita.risposte} risposte</span>` : '<span class="muted">nessun caso</span>');
+  const ultimo = (a) => (a.attivita?.ultima ? `<span class="muted" title="Ultimo caso: ${A.esc(dataLunga(a.attivita.ultima))}">ultimo ${quandoFa(a.attivita.ultima)}</span>` : '');
+  const att = (a) => (a.ruolo === 'admin' ? ultimo(a) || '—' : a.attivita?.risposte ? `<span class="pe-att"><b>${a.attivita.casi} ${a.attivita.casi === 1 ? 'caso' : 'casi'}</b>${a.attivita.media != null ? `<span title="Punteggio medio al primo tentativo">${a.attivita.media}%</span><em style="--w:${Math.max(2, Math.min(100, a.attivita.media))}%"></em>` : ''}</span>${ultimo(a)}` : '<span class="muted">nessun caso</span>');
+  const settimana = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10), fresco = (t) => (!t ? '' : t.slice(0, 10) >= settimana ? 'v' : t.slice(0, 10) >= mese ? 'g' : '');
   const voce = (az, ic, t, tit = '', cl = '') => `<button type="button" role="menuitem" data-az="${az}"${tit ? ` title="${tit}"` : ''}${cl ? ` class="${cl}"` : ''}><span class="mi" aria-hidden="true">${ic}</span><span class="mt">${t}</span></button>`;
   const azioni = (a) => {
     const ruoloV = a.ruolo === 'admin' ? (a.id === A.UTENTE?.id ? '' : voce('noadmin', '🛡', 'Togli amministratore', 'Toglie i permessi di amministratore: l\'account resta docente'))
@@ -412,13 +426,13 @@ function disegnaAccount() {
       ${gr('Ruolo', ruoloV + revAdm + adm)}${gr('Accesso', acc)}${gr('Account', voce('attivo', a.attivo ? '⏸' : '▶', a.attivo ? 'Disattiva' : 'Riattiva', a.attivo ? 'Non può più entrare finché non lo riattivi' : '') + voce('elimina', '🗑', 'Elimina', 'Elimina l\'account e i suoi dati (premi due volte)', 'pericolo'))}</div></details>`;
   };
   A.$('#acc-lista').innerHTML = l.map((a) => `<tr class="${a.attivo ? '' : 'off'}" data-id="${A.esc(a.id)}">
-    <td><div class="acc-chi"><span class="acc-avatar" style="--h:${tinta(a.id)}">${iniziali(a.nome)}</span><div class="acc-nome"><b>${A.esc(a.nome)}</b>
+    <td><div class="acc-chi"><span class="acc-avatar" style="--h:${tinta(a.id)}">${iniziali(a.nome)}</span><div class="acc-nome"><b>${A.esc(a.nome)}${(a.creato || '') >= settimana ? ' <span class="pe-nuovo">nuovo</span>' : ''}</b>
       <span class="small muted">${a.email ? A.esc(a.email) : 'nessuna email'}</span>
       <span class="small muted">${[A.CATEGORIE[a.categoria], a.anno ? `${A.esc(a.anno)}° anno` : '', a.sede].filter(Boolean).map(A.esc).join(' · ')}</span></div></div></td>
     <td><div class="acc-ruoli">${ruolo(a)}</div>${stato(a)}${ambiti(a)}</td>
-    <td class="small">${colDocenti(a)}</td>
-    <td class="small">${att(a)}${a.attivita?.ultima ? `<br><span class="muted" title="Ultimo caso: ${A.esc(dataLunga(a.attivita.ultima))}">ultimo ${quandoFa(a.attivita.ultima)}</span>` : ''}</td>
-    <td class="small"><span title="${A.esc(dataLunga(a.ultimoAccesso))}${a.ultimoAccesso ? '' : 'mai'}">${a.ultimoAccesso ? quandoFa(a.ultimoAccesso) : '<span class="muted">mai</span>'}</span><br><span class="muted" title="Iscritto il ${A.esc(dataLunga(a.creato))} · accesso con ${accesso(a)}">iscritto ${quandoFa(a.creato)}</span></td>
+    <td class="small" data-t="${a.ruolo === 'docente' ? 'Studenti' : 'Docenti'}">${colDocenti(a)}</td>
+    <td class="small" data-t="Attività">${att(a)}</td>
+    <td class="small" data-t="Ultimo accesso"><span class="pe-acc ${fresco(a.ultimoAccesso)}" title="${A.esc(dataLunga(a.ultimoAccesso))}${a.ultimoAccesso ? '' : 'mai'}">${a.ultimoAccesso ? quandoFa(a.ultimoAccesso) : '<span class="muted">mai</span>'}</span><br><span class="muted" title="Iscritto il ${A.esc(dataLunga(a.creato))} · accesso con ${accesso(a)}">iscritto ${quandoFa(a.creato)}</span></td>
     <td class="acc-azioni">${azioni(a)}</td></tr>`).join('');
   A.qsAll('#acc-lista details.acc-menu').forEach((d) => d.addEventListener('toggle', () => {
     if (!d.open) return; for (const x of A.qsAll('#acc-lista details.acc-menu[open]')) if (x !== d) x.open = false; posizionaMenuAcc(d);
@@ -551,6 +565,7 @@ export function avvio() {
   A.qsAll('.tab-account th[data-ord]').forEach((th) => th.addEventListener('click', () => {
     ACC_ORD = { k: th.dataset.ord, su: ACC_ORD.k === th.dataset.ord ? !ACC_ORD.su : !['casi', 'ultima', 'creato', 'accesso'].includes(th.dataset.ord) }; disegnaAccount();
   }));
+  A.$('#acc-ordine').addEventListener('change', (e) => { const [k, su] = e.target.value.split(':'); ACC_ORD = { k: k || '', su: su !== '0' }; disegnaAccount(); });
   A.$('#acc-csv').addEventListener('click', () => {
     const nomi = Object.fromEntries(ACCOUNT.map((a) => [a.id, a.nome]));
     const c = (v) => { const t = String(v ?? ''); return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
