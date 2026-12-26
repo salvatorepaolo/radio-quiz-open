@@ -8269,7 +8269,7 @@ function vista(nome) {
   if (nome === 'caso' && !CLIENT && matchMedia('(max-width:1100px)').matches) { const pr = $('#q-promemoria'); if (pr && pr.hidden && !$('#q-prom-domanda').textContent) { $('#q-prom-domanda').textContent = '…'; pr.hidden = false; } }
   $('#btn-indietro').hidden = nome === 'elenco' || nome === 'accesso' || nome === 'benvenuto';
   if (nome !== 'caso') document.body.classList.remove('caso-screening');
-  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'benvenuto', 'client', 'tenant', 'sfida', 'congresso', 'segnalazioni', 'entra-classe', 'screening', 'classifiche', 'concorsi', 'badge', 'stagione']) $(`#vista-${v}`).hidden = v !== nome;
+  for (const v of ['elenco', 'caso', 'editor', 'accesso', 'account', 'nuovo', 'analisi', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'classi', 'percorsi', 'revisione', 'gestione-casi', 'aiuto', 'profilo', 'statistiche', 'esame', 'errore', 'confronto', 'benvenuto', 'client', 'tenant', 'sfida', 'giochi', 'congresso', 'segnalazioni', 'entra-classe', 'screening', 'classifiche', 'concorsi', 'badge', 'stagione']) $(`#vista-${v}`).hidden = v !== nome;
   if (!['caso', 'editor'].includes(nome)) $('#titolo-caso').textContent = '';
   if (nome !== 'caso') for (const w of [$('#btn-wa-testa'), $('#wa-pannello')]) if (w) w.hidden = true;
   if (nome !== 'caso' && !CLIENT) chiudiVetrinoPieno();
@@ -8861,8 +8861,7 @@ function aggiornaMenuVetrini() {
   nav.hidden = dentro; $('#btn-vetrini-pagina').hidden = !ELENCO.some(eVetrini); $('#btn-screening-pagina').hidden = !ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE));
   // 25/12: TC delle coronarie: per tutti con almeno due casi visibili, prima solo per gli autori
   $('#btn-coro-pagina').hidden = ELENCO.filter((c) => c.distretto === 'Cuore' && c.modalita === 'TC' && (c.visibile !== false || AUTORE)).length < 2;
-  { const sf = qs1('a[data-nav="sfide"]'); if (sf) sf.hidden = ADMIN; }
-  const att = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'elenco';
+  const att0 = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'elenco', att = ['sfide', 'sfida', 'stagione', 'errore'].includes(att0) ? 'giochi' : att0;   // 26/12: menu «Giochi»
   nav.querySelectorAll('a[data-nav]').forEach((a) => { a.classList.toggle('on', a.dataset.nav === att); if (a.dataset.nav === att) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const mu = $('#menu-utente'); if (mu) mu.hidden = $('#btn-profilo').hidden && $('#btn-esci').hidden;
   if (!nav.hidden) $('#btn-indietro').hidden = true;   // con il menu in alto «← Elenco dei casi» è di troppo
@@ -9650,6 +9649,12 @@ async function router() {
     vista('stagione'); $('#vista-accesso').hidden = true;
     await (await caricaStagione()).apri(); return;
   }
+  // 26/12: giochi e sfide in una pagina sola, pubblica
+  if (tipo === 'giochi' && !CLIENT) {
+    await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null; else if (!ELENCO.length) await caricaElencoDati().catch(() => {});
+    vista('giochi'); $('#vista-accesso').hidden = true;
+    await (await caricaGiochi()).apri(); return;
+  }
   // 6/12: congressi e lezioni in aula: la platea (#/congresso/<codice>) e lo schermo del proiettore non chiedono l'accesso
   if (tipo === 'congresso') {
     await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null;
@@ -10173,6 +10178,7 @@ function casoInStagione(id) { const s = STAGIONE?.stagione; return !!(s?.inCorso
 function mostraInvitoStagione() { const h = $('#hv-stagione'); if (h) h.hidden = !STAGIONE?.stagione?.inCorso || AZIENDA(); }
 const PONTE_ST = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
   get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, mostraAccesso: () => mostraAccesso() };
+function caricaGiochi() { return import('./giochi.js').then((m) => { m.collega({ get $() { return $; }, get esc() { return esc; }, get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, AZIENDA: () => AZIENDA(), stagione: () => attendiStagione() }); return m; }); }
 function caricaStagione() { return (caricaStagione_P ||= import('./stagione.js').then((m) => { m.collega(PONTE_ST); return m; }).catch((e) => { caricaStagione_P = null; throw e; })); }
 const PONTE_CLS = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
   get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; } };
