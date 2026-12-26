@@ -58,6 +58,7 @@
     <a id="btn-vetrini-pagina" class="btn-vetrini-pagina" href="#/vetrini" data-nav="vetrini" title="Casi di anatomia patologica: vetrini digitali" hidden><span aria-hidden="true">🔬</span><span class="et">Vetrini</span></a>
     <a id="btn-screening-pagina" href="#/screening" data-nav="screening" title="Screening mammografico di primo livello: leggi una serie di mammografie e rispondi positivo, negativo o incerto; alla fine sensibilità, specificità e tasso di richiamo" hidden><span aria-hidden="true"><svg class="ico-mammella" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5c0 5 2.2 8.5 5 8.5s4.5-2.6 4.5-5.5c0 2.9 1.7 5.5 4.5 5.5s5-3.5 5-8.5"/><circle cx="7.5" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.5" cy="14" r="1" fill="currentColor" stroke="none"/></svg></span><span class="et">Screening</span></a>
     <a id="btn-coro-pagina" href="#/tc-coronarie" data-nav="tc-coronarie" title="TC delle coronarie: casi di angio-TC, come si legge e quali strumenti usare" hidden><span aria-hidden="true">🫀</span><span class="et">Coronarie</span></a>
+    <a id="btn-comm-pagina" href="#/commentati" data-nav="commentati" title="Casi commentati: esami condivisi dai colleghi con la spiegazione, senza domande" hidden><span aria-hidden="true">📖</span><span class="et">Commentati</span></a>
     <a href="#/esame" data-nav="esame" title="Esame simulato: per anno di specializzazione, esame finale, esami preparati dal docente, esame di livello, turno di guardia"><span aria-hidden="true">⏱</span><span class="et">Esame</span></a>
     <a href="#/allenamento" data-nav="allenamento" title="Esame simulato, percorsi tematici, «Cerca l'errore», obiettivo del giorno"><span aria-hidden="true">🎯</span><span class="et">Allenamento</span></a>
     <a href="#/giochi" data-nav="giochi" title="Giochi e sfide: Il referto perduto, la sfida di stagione, le gare con i colleghi, Prima tu poi l'IA"><span aria-hidden="true">🎮</span><span class="et">Giochi</span></a>
@@ -1092,6 +1093,7 @@
     <button id="btn-conferma" class="primary">Conferma risposta</button>
     <p id="q-casuale" class="casuale-info" hidden></p>
     <div id="q-esito" hidden></div>
+    <section id="q-commento" class="q-commento" hidden></section>
     <button id="btn-reperto" hidden title="Porta il visualizzatore alla serie, all'immagine e alla finestra in cui il reperto si vede meglio">📍 Mostra il reperto</button>
     <button id="btn-prossimo" class="primary" hidden>Prossimo caso casuale →</button>
     <div id="q-docente-vista" class="docente-vista" hidden>
@@ -1427,22 +1429,44 @@
 
 <!-- NUOVO CASO (docenti) -->
 <main id="vista-nuovo" class="nuovo" hidden>
-  <h1 id="nc-testa">Nuovo caso</h1>
-  <p class="muted">Scegli la cartella dell'esame (DICOM). Le immagini vengono <b>anonimizzate qui, nel tuo browser</b>:
-    nome, ID, date, ospedale e medici non lasciano mai il tuo computer. Le schermate di riepilogo (secondary capture)
-    vengono escluse.</p>
-  <div class="riga">
-    <label id="nc-id-riga">Codice del caso <input id="nc-id" pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64"></label>
-    <label class="largo" id="nc-titolo-riga">Titolo <input id="nc-titolo" placeholder="Esame e sospetto clinico, senza la diagnosi (es. TC addome: dolore in fossa iliaca destra)"></label>
-  </div>
+  <section class="hero-scura nc-hero"><div><h1 id="nc-testa">Nuovo caso</h1>
+    <p>Scegli un esame DICOM e condividilo. Nome, codici, date, ospedale e medici si tolgono <b>qui, nel tuo browser</b>: non lasciano mai il tuo computer.</p>
+    <div id="nc-spazio" class="nc-spazio" hidden></div></div><svg class="hs-fig" viewBox="0 0 280 170" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 62h34l9 11h47v66a7 7 0 0 1-7 7H25a7 7 0 0 1-7-7z" fill="#ffc66b" stroke="none"/><path d="M28 48h62v34H28z" fill="#0b1f2a" stroke="#7fd1b9" stroke-width="2"/><circle cx="59" cy="65" r="11" stroke="#e8f3f4" stroke-width="2"/><path d="M59 54v22M52 60c4 3 4 7 0 10M66 60c-4 3-4 7 0 10" stroke="#e8f3f4" stroke-width="1.6"/><path d="M12 88h102l-9 51a8 8 0 0 1-8 7H25a7 7 0 0 1-7-7z" fill="#ffd48e" stroke="none"/>
+      <path d="M124 104h26m-8-8 8 8-8 8" stroke="#7fd1b9" stroke-width="3"/>
+      <rect x="164" y="30" width="104" height="82" rx="9" fill="#0b1f2a" stroke="#7fd1b9" stroke-width="2.5"/><path d="M216 112v18m-24 0h48" stroke="#7fd1b9" stroke-width="3"/><ellipse cx="216" cy="71" rx="25" ry="30" stroke="#e8f3f4" stroke-width="2.4"/><path d="M216 43v56M205 52c7 5 7 12 0 17s-7 12 0 18M227 52c-7 5-7 12 0 17s7 12 0 18" stroke="#e8f3f4" stroke-width="1.8"/><circle cx="230" cy="80" r="7" stroke="#ffc66b" stroke-width="2.4"/>
+      <path d="M137 34l17 6v13c0 11-7 18-17 22-10-4-17-11-17-22V40z" fill="#0b7f58" stroke="#d9f5ea" stroke-width="2"/><path d="m129 53 6 6 10-11" stroke="#fff" stroke-width="3"/></g></svg></section>
   <div id="nc-intro-proposta" class="avviso" hidden>Proponi un esame utile alla formazione: un docente lo controlla, scrive reperti e domande e lo pubblica.
     Carica solo esami che hai titolo a condividere (con l'autorizzazione della tua struttura), senza dati che permettano di riconoscere il paziente o l'evento.</div>
-  <fieldset id="nc-proposta" class="ed-funzioni" hidden><legend>Per il docente</legend>
+  <fieldset id="nc-tipo" class="nc-passo nc-tipo"><legend>Come vuoi condividerlo?</legend>
+    <div class="nc-scelte">
+      <label class="nc-scelta"><input type="radio" name="nc-tipo" value="domande" checked><span class="nc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 1.5 1.5L8 5M4 12.500l1.500 1.500L8 11.500M4 19l1.500 1.500L8 18M12 6h8M12 13h8M12 19.500h8"/></svg></span><span><b>Con domande</b><small>Un quiz: chi lo apre risponde e riceve la correzione.</small></span></label>
+      <label class="nc-scelta"><input type="radio" name="nc-tipo" value="spiegazione"><span class="nc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.500 6.500 0 8.500 1.500M12 6.500C14 5 17 4.500 20.500 5v13c-3.500-.500-6.500 0-8.500 1.500M12 6.500v13"/></svg></span><span><b>Solo spiegazione</b><small>Come una lezione: le immagini e il tuo commento, senza domande.</small></span></label>
+    </div>
+  </fieldset>
+  <section id="nc-dati" class="nc-passo"><h2>Presenta il caso</h2>
+    <div class="nc-campi">
+      <label class="largo" id="nc-titolo-riga">Titolo <input id="nc-titolo" placeholder="Es. TC addome: dolore in fossa iliaca destra"><small class="muted">Esame e sospetto clinico, senza la diagnosi.</small></label>
+      <label id="nc-id-riga">Codice del caso <input id="nc-id" pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64"></label>
+    </div>
+  <fieldset id="nc-proposta" class="nc-gruppo" hidden><legend>Per il docente</legend>
     <label class="campo">Sospetto clinico <input id="nc-p-quesito" maxlength="200" placeholder="Es. dolore toracico acuto"></label>
     <label class="campo">Anamnesi <span class="muted small">(età, sesso, sintomi; niente nomi né date)</span><textarea id="nc-p-anamnesi" rows="2" maxlength="2000"></textarea></label>
-    <label class="campo">Cosa mostra l'esame <span class="muted small">(reperti, diagnosi, esito se noto; lo legge solo il docente)</span><textarea id="nc-p-descrizione" rows="4" maxlength="4000"></textarea></label>
+    <label class="campo"><span id="nc-p-descr-et">Cosa mostra l'esame <span class="muted small">(reperti, diagnosi, esito se noto; lo legge solo il docente)</span></span><textarea id="nc-p-descrizione" rows="4" maxlength="4000"></textarea></label>
     <label class="spunta"><input type="checkbox" id="nc-p-dich"> <span>Dichiaro di avere titolo a condividere questo esame per la formazione, con l'autorizzazione della struttura, e che immagini e testi <b>non contengono</b> dati che permettano di riconoscere il paziente, la struttura o i medici.</span></label>
   </fieldset>
+    <label class="spunta" id="nc-nome-riga"><input type="checkbox" id="nc-nome"> <span><b>Mostra il mio nome</b> a chi apre il caso. Il nome può far capire in quale struttura lavori: lo togli quando vuoi.</span></label>
+  </section>
+  <section class="nc-passo"><h2>Scegli le immagini</h2>
+  <div id="nc-zona" class="zona nc-zona">
+    <span class="nc-ico grande"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 7a2 2 0 0 1 2-2H9l2 2.500h7.500a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2zM12 16.500v-6M9.500 12.500 12 10l2.500 2.500"/></svg></span>
+    <p><b>Trascina qui la cartella dell'esame</b></p>
+    <div class="riga centro">
+      <label class="btn primario">Scegli cartella<input id="nc-cartella" type="file" webkitdirectory multiple hidden></label>
+      <label class="btn">Scegli file<input id="nc-file" type="file" multiple hidden></label>
+    </div>
+    <p class="muted small">Le schermate di riepilogo (secondary capture) vengono escluse.</p>
+  </div>
   <details id="nc-pacs" class="nc-pacs" hidden>
     <summary><b>📡 Importa dal <span class="pacs-etichetta">PACS</span></b> <small class="muted">gli esami arrivano originali solo su questo computer e si anonimizzano come i file</small></summary>
     <div class="riga pacs-cerca">
@@ -1456,13 +1480,7 @@
     <div id="pacs-serie"></div>
     <p id="pacs-stato" class="small muted"></p>
   </details>
-  <div id="nc-zona" class="zona">
-    <p><b>Trascina qui la cartella dell'esame</b> oppure</p>
-    <div class="riga centro">
-      <label class="btn">Scegli cartella<input id="nc-cartella" type="file" webkitdirectory multiple hidden></label>
-      <label class="btn">Scegli file<input id="nc-file" type="file" multiple hidden></label>
-    </div>
-  </div>
+  </section>
   <section id="nc-vetrino" class="nc-vetrino" hidden>
     <h3>🔬 Oppure un vetrino di anatomia patologica</h3>
     <p class="muted small">Aperio SVS, TIFF piramidale, Hamamatsu NDPI, Leica SCN, Ventana BIF, ARGOS AVS, Zeiss CZI, Philips iSyntax, 3DHISTECH MRXS od Olympus VSI, fino a 4 GB. Etichetta, panoramica e dati della scansione (data, operatore, nome del file, codici) vengono tolti <b>qui, nel tuo browser</b>: il file originale non lascia il tuo computer. Dopo il caricamento il server ricontrolla la copia.</p>
@@ -1483,7 +1501,8 @@
     </div>
   </section>
   <div id="nc-stato" class="stato" hidden></div>
-  <div id="nc-serie" hidden>
+  <div id="nc-serie" class="nc-passo" hidden>
+    <h2>Controlla e carica</h2>
     <h3>Serie trovate <span class="muted small">— la piattaforma cerca anche il testo impresso nelle immagini e lo evidenzia in rosso: scegli se coprirlo o escludere la serie. Guarda comunque tutte le anteprime.</span></h3>
     <div id="nc-lista" class="serie-griglia"></div>
     <p id="nc-esclusi" class="muted small"></p>
@@ -1630,6 +1649,7 @@
     <p class="muted small">Per ogni studio (anche di metodiche diverse: aggiungili con «＋ Aggiungi immagini»): quando è stato fatto, il testo o l'anamnesi che lo studente legge quando lo apre, se è un esame precedente con il suo referto, e se si apre solo dopo la risposta (caso a tappe).</p>
     <div id="ed-studi"></div>
   </fieldset>
+  <label class="spunta ed-comm-riga"><input type="checkbox" id="ed-commentato"> <span><b>Caso commentato, senza domande</b> — lo condividi come una lezione: chi lo apre guarda le immagini e poi legge la spiegazione. Sta con gli altri casi commentati, fuori da esami, sfide e punteggi.</span></label>
   <label>Domanda <input id="ed-domanda"></label>
   <fieldset class="ed-sezioni-box">
     <legend>Referto guidato per distretti <span class="muted small">— facoltativo: lo studente risponde un distretto alla volta, nell'ordine indicato (es. TC total body: encefalo → torace → addome). In ogni distretto conviene un'opzione «nessun reperto significativo».</span></legend>
@@ -1637,9 +1657,10 @@
     <div class="riga"><button id="ed-sez-aggiungi" class="ghost" type="button">+ Aggiungi distretto</button>
       <select id="ed-sez-modello"><option value="">Usa un modello…</option></select></div>
   </fieldset>
-  <h3>Opzioni <span class="muted small">(per ognuna indica se è il reperto principale, un reperto secondario — entrambi corretti — o un distrattore; la nota appare dopo la risposta)</span></h3>
+  <h3 id="ed-opz-tit">Opzioni <span class="muted small">(per ognuna indica se è il reperto principale, un reperto secondario — entrambi corretti — o un distrattore; la nota appare dopo la risposta)</span></h3>
   <div id="ed-opzioni"></div>
-  <button id="ed-aggiungi" class="ghost">+ Aggiungi opzione</button>
+  <button id="ed-opz-aggiungi" class="ghost" type="button">+ Aggiungi opzione</button>
+  <label class="ed-dg-comm">Diagnosi <span class="muted small">(si vede con la spiegazione; facoltativa)</span><input id="ed-diagnosi" maxlength="200"></label>
   <label>Spiegazione (mostrata dopo la risposta) <textarea id="ed-spiegazione" rows="6"></textarea></label>
   <label>Nota per i docenti (fonte dei reperti, verifiche: non la vedono gli studenti) <textarea id="ed-nota-docente" rows="3"></textarea></label>
   <label class="spunta"><input type="checkbox" id="ed-ia" checked> <span><b>Segmentazione IA</b> — nell'MPR delle TC compaiono le strutture segmentate con TotalSegmentator (se calcolate sul Mac con <code>strumenti/segmenta_ia.py</code>). Togli la spunta per nasconderle in questo caso.</span></label>
@@ -1665,7 +1686,7 @@
     <button type="button" id="ed-vista-imposta" class="ghost">📍 Imposta sul visualizzatore</button></div>
   <div id="ed-vista-vis" class="ed-vista-vis" hidden></div>
   <label class="small">Come risponde lo studente: <select id="ed-localizza-modo"><option value="">con un clic sul reperto</option><option value="contorno">contornando il reperto (sovrapposizione con il contorno o il segno del docente)</option><option value="misura">misurando il reperto (confronto con la misura salvata nella vista del reperto)</option></select></label>
-  <label class="spunta"><input type="checkbox" id="ed-visibile"> <span><b>Visibile agli studenti</b> — se non spunti, il caso resta in bozza e lo vedono solo i docenti</span></label>
+  <label class="spunta"><input type="checkbox" id="ed-visibile"> <span id="ed-visibile-testo"><b>Visibile agli studenti</b> — se non spunti, il caso resta in bozza e lo vedono solo i docenti</span></label>
   <div class="riga">
     <button id="ed-salva" class="primary">Salva</button>
     <button id="ed-annulla" class="ghost">Torna al caso</button>

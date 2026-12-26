@@ -152,7 +152,7 @@ main a,.breve li{overflow-wrap:anywhere}
       <tr><td>Dates and time zones</td><td>Assignment deadlines end at 23:59 Rome time with the correct daylight saving time; reminders and reviews are counted on the calendar across the clock change, at month end, at year end and on 29 February, whatever the server time zone.</td><td>at every code change</td></tr>
       <tr><td>Security scan</td><td>OWASP ZAP visits the pages and server functions in test, also with teacher access, and tries the most common attacks: code injection, cross-site scripting, exposed folders and files, insecure cookies and headers.</td><td>before every major release</td></tr>
       <tr><td>Cloud configuration</td><td>Read-only check of storage (not public, encrypted), continuous database backup, two-factor authentication, access keys and HTTPS-only distribution.</td><td>before every major release</td></tr>
-      <tr><td>Links and libraries</td><td>Every week we check that the external links cited in the cases (DOI, image archives, licences) still work. The libraries used are watched automatically: if a known vulnerability appears, an alert arrives with the fix.</td><td>every week and automatically</td></tr>
+      <tr><td>Links and libraries</td><td>A program checks that the external links cited in the cases (DOI, image archives, licences) still work; it is started by hand. The libraries used are watched automatically: if a known vulnerability appears, an alert arrives with the fix.</td><td>links by hand, libraries automatically</td></tr>
       <tr><td>Screenshot comparison</td><td>Eleven pages (home, case list, viewer, phone, client, information pages, English, dark theme) captured and compared pixel by pixel with the last good version: this catches visual breakage that functional tests miss.</td><td>for every group of changes</td></tr>
       <tr><td>Testing the tests</td><td>Thousands of small errors are deliberately introduced into anonymization and answer scoring, and we count how many the tests catch. Errors that go unnoticed point to the checks to add.</td><td>periodically</td></tr>
       <tr><td>Translations</td><td>Every interface text has its English translation, with the same structure and placeholders.</td><td>before every release</td></tr>
@@ -171,7 +171,7 @@ main a,.breve li{overflow-wrap:anywhere}
         <li>script errors (ShellCheck).</li>
       </ul>
       The fast tests run too.</li>
-    <li><b>Tests repeated on an independent server.</b> At every change the same checks, and all the tests that do not need the case images, run again on a GitHub server, starting from a clean copy.</li>
+    <li><b>All the tests at every release.</b> Before a new version goes online, all the tests, including the browser tests with the case images, run on the developer's computer, starting from a separate copy of the last version saved in the repository.</li>
     <li><b>Test coverage.</b> We measure which lines of code are executed by the tests: today <span class="num">86%</span> of the modules tested without a browser (scoring, anonymization, reports, analyses, scales, server) and about <span class="num">half</span> of the viewer, measured in the browser during the tests. The least covered parts are the first candidates for new tests.</li>
     <li><b>No secrets in the code.</b> The whole history of the repository has been checked: no key or password appears in it.</li>
     <li><b>Two copies of the repository</b>, on two different services, as a backup.</li>
@@ -198,7 +198,7 @@ main a,.breve li{overflow-wrap:anywhere}
 
   <h2 id="pubblicazione">6. How a new version is released</h2>
   <ol>
-    <li>Changes pass the automatic checks before entering the code repository; then the tests run again on GitHub.</li>
+    <li>Changes pass the automatic checks and the fast tests before entering the code repository.</li>
     <li>The release runs all the tests again: if a single one fails, it stops and the site stays as it was.</li>
     <li>The site's files are minified, checked again and uploaded; every version has a sequential number.</li>
     <li>Right afterwards, a check on the real site verifies access, permissions and images.</li>

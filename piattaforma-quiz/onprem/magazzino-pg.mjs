@@ -68,6 +68,11 @@ export function creaMagazzino({ pool, casi }) {
       fs.writeFileSync(t, JSON.stringify(serie, null, 1)); fs.renameSync(t, p); },
     segnaModificaImmagini: async () => {},   // nel cloud avvisa il Mac; on premise l'archivio è già questo
     async dimensioneFile(id, f) { try { return fs.statSync(file(id, f)).size; } catch { return 0; } },
+    async dimensioni(id) {   // 26/12: byte di ogni immagine del caso
+      const out = {}, giro = (rel) => { let l = []; try { l = fs.readdirSync(file(id, rel), { withFileTypes: true }); } catch { return; }
+        for (const e of l) { const r = `${rel}/${e.name}`; if (e.isDirectory()) giro(r); else out[r] = fs.statSync(file(id, r)).size; } };
+      giro('serie'); return out;
+    },
     async leggiIntervallo(id, f, o, n) {
       if (n <= 0) return new Uint8Array(0);
       const fd = fs.openSync(file(id, f), 'r');

@@ -335,6 +335,16 @@ const magazzino = {
     Body: JSON.stringify({ id, quando }), ContentType: 'application/json' })),
   // 1.326: controllo dei vetrini caricati dal pannello (pezzi del file con Range: mai il file intero)
   async dimensioneFile(id, f) { try { return (await s3.send(new HeadObjectCommand({ Bucket: BUCKET_SITO, Key: `casi/${id}/${f}` }))).ContentLength || 0; } catch { return 0; } },
+  // 26/12: byte salvati (compressi) di ogni immagine del caso, per lo spazio degli autori
+  async dimensioni(id) {
+    const out = {}; let token;
+    do {
+      const r = await s3.send(new ListObjectsV2Command({ Bucket: BUCKET_SITO, Prefix: `casi/${id}/serie/`, ContinuationToken: token }));
+      for (const o of r.Contents || []) out[o.Key.slice(`casi/${id}/`.length)] = o.Size || 0;
+      token = r.IsTruncated ? r.NextContinuationToken : undefined;
+    } while (token);
+    return out;
+  },
   async leggiIntervallo(id, f, o, n) {
     if (n <= 0) return new Uint8Array(0);
     const r = await s3.send(new GetObjectCommand({ Bucket: BUCKET_SITO, Key: `casi/${id}/${f}`, Range: `bytes=${o}-${o + n - 1}` }));
@@ -419,7 +429,7 @@ export async function handler(event) {
       query: event.queryStringParameters || {},
       headers: { cookie: cookieHeader, 'x-lingua': event.headers?.['x-lingua'] || '', 'user-agent': event.headers?.['user-agent'] || '', referer: event.headers?.referer || '', 'cloudfront-viewer-address': event.headers?.['cloudfront-viewer-address'] || '' },
       corpo,
-    }, { hashAdmin: HASH_ADMIN, segreto: SEGRETO, magazzino, firmaCaricamento, inviaEmail, indirizzo: INDIRIZZO, istanza: ISTANZA, traffico, creazione, avvisiA: RISPONDI_A || '',
+    }, { hashAdmin: HASH_ADMIN, segreto: SEGRETO, magazzino, firmaCaricamento, comprimiCaricamento: true, inviaEmail, indirizzo: INDIRIZZO, istanza: ISTANZA, traffico, creazione, avvisiA: RISPONDI_A || '',
       google: GOOGLE_ID && GOOGLE_SEGRETO ? { id: GOOGLE_ID, segreto: GOOGLE_SEGRETO } : null,
       push: VAPID_PUBBLICA && VAPID_PRIVATA ? { pubblica: VAPID_PUBBLICA, privata: VAPID_PRIVATA, contatto: 'mailto:' + (RISPONDI_A || 'info@radio-quiz.it') } : null,
       linkedin: LINKEDIN_ID && LINKEDIN_SEGRETO ? { id: LINKEDIN_ID, segreto: LINKEDIN_SEGRETO } : null,

@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: EUPL-1.2
+// Casi commentati (26/12/2026), #/commentati: un autore condivide un esame con la spiegazione, senza domande, come una lezione. Pubblica:
+// si apre anche senza accesso. Qui l'elenco, il riquadro accanto alle immagini e la barra dello spazio degli autori. Il server
+// (api/commentati.mjs) li tiene fuori da elenco dei casi, esami, sfide e statistiche. Niente import './app.js'.
+import { EN } from './i18n.js';
+const L = (it, en) => (EN ? en : it);
+const STILE = `.cc{display:flex;flex-direction:column;gap:18px}.cc h1,.cc p{margin:0}.cc-testa{border-radius:22px;padding:22px 26px;color:#f2f7fa;background:linear-gradient(120deg,#0b2b3c,#14506a);display:flex;flex-direction:column;gap:12px}
+.cc-testa h1{color:#fff;font-size:clamp(1.6rem,3.2vw,2.3rem);line-height:1.15}.cc-testa p{max-width:70ch;font-size:1.06rem;line-height:1.5}.cc-testa a{align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;background:#ffc66b;color:#2a1a00;font-weight:700;text-decoration:none}
+.cc-cerca{width:100%;max-width:460px;min-height:48px;font-size:1rem}.cc-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.cc-carta{display:flex;flex-direction:column;gap:8px;border:1px solid var(--bord,#d7dde6);border-radius:16px;padding:16px;background:var(--pan,#fff);color:inherit;text-decoration:none;min-height:120px}.cc-carta:hover,.cc-carta:focus-visible{border-color:var(--acc,#0b7f58)}
+.cc-carta h2{margin:0;font-size:1.1rem;line-height:1.3}.cc-carta small{margin-top:auto}.cc-vuoto{border:1px dashed var(--bord,#d7dde6);border-radius:16px;padding:22px}
+.sp-barra{height:10px;border-radius:99px;background:var(--bord,#d7dde6);overflow:hidden;margin:6px 0}.sp-barra i{display:block;height:100%;background:var(--ok,#18794e)}.sp-barra.quasi i{background:#d97706}.sp-barra.pieno i{background:var(--ko,#c62828)}`;
+function stile() { if (!document.getElementById('stile-cc')) document.head.append(Object.assign(document.createElement('style'), { id: 'stile-cc', textContent: STILE })); }
+
+let elenco = null;
+export async function carica(A, nuovo = false) { if (!elenco || nuovo) elenco = await A.getJSON('/api/commentati'); return elenco; }
+export async function apri(corpo, A) {
+  stile(); corpo.innerHTML = `<p class="muted">${L('Carico…', 'Loading…')}</p>`;
+  const { esc } = A, l = await carica(A, true), normal = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const invito = A.AUTORE ? ['#/nuovo/spiegazione', L('Condividi un tuo caso', 'Share your case')] : A.UTENTE ? ['#/proponi/spiegazione', L('Proponi un tuo caso', 'Submit your case')] : ['#/iscriviti', L('Iscriviti gratis per condividere un caso', 'Sign up free to share a case')];
+  const carta = (c) => `<a class="cc-carta" href="#/caso/${encodeURIComponent(c.id)}"><span class="muted small">${esc([...new Set([c.modalita, c.distretto])].filter(Boolean).join(' · '))}</span><h2>${esc(c.titolo)}</h2>
+    <small class="muted">${c.da ? L('Condiviso da ', 'Shared by ') + `<b>${esc(c.da)}</b>` : L('Caso condiviso', 'Shared case')}</small></a>`;
+  corpo.innerHTML = `<div class="cc"><section class="cc-testa"><h1>${L('Casi commentati', 'Annotated cases')}</h1>
+    <p>${L('Casi condivisi dai colleghi, senza domande: guarda le immagini nel visualizzatore DICOM, poi leggi la spiegazione. Come una lezione, su un esame vero.', 'Cases shared by colleagues, with no questions: look at the images in the DICOM viewer, then read the explanation. Like a lesson, on a real exam.')}</p>
+    ${A.CLIENT ? '' : `<a href="${invito[0]}">${invito[1]}</a>`}</section>
+    ${l.length > 6 ? `<input type="search" class="cc-cerca" placeholder="${L('Cerca per titolo, distretto o autore', 'Search by title, region or author')}" aria-label="${L('Cerca un caso commentato', 'Search annotated cases')}">` : ''}
+    <div class="cc-lista"></div></div>`;
+  const box = corpo.querySelector('.cc-lista'), mostra = (x) => { box.innerHTML = x.length ? x.map(carta).join('') : `<p class="cc-vuoto">${l.length ? L('Nessun caso con queste parole.', 'No case matches these words.') : L('Non c’è ancora nessun caso commentato.', 'There are no annotated cases yet.')}</p>`; };
+  mostra(l);
+  corpo.querySelector('.cc-cerca')?.addEventListener('input', (e) => { const p = normal(e.target.value).split(/\s+/).filter(Boolean); mostra(l.filter((c) => p.every((w) => normal([c.titolo, c.quesito, c.modalita, c.distretto, c.da].join(' ')).includes(w)))); });
+}
+
+// ---- accanto alle immagini: prima il pulsante, poi la spiegazione
+export function pannello(A, c) {
+  const { $, esc } = A, k = c.commento || {}, box = $('#q-commento'), m = c.mioCaso;
+  box.hidden = false; $('#q-prom-domanda').textContent = L('guarda le immagini, poi leggi la spiegazione', 'look at the images, then read the explanation');
+  box.innerHTML = `<p class="cm-chi">${c.condivisoDa ? `👤 ${L('Condiviso da', 'Shared by')} <b>${esc(c.condivisoDa)}</b>` : L('📖 Caso commentato', '📖 Annotated case')}</p>
+    ${m ? `<label class="spunta cm-nome"><input type="checkbox" id="cm-nome" ${m.mostraNome ? 'checked' : ''}> <span>${L('Mostra il mio nome a chi apre il caso', 'Show my name to anyone who opens the case')} <span id="cm-nome-st" class="muted small" role="status"></span></span></label>` : ''}
+    <p class="cm-invito">${L('Guarda prima le immagini: che cosa vedi?', 'Look at the images first: what do you see?')}</p>
+    <button type="button" id="cm-mostra" class="primary">${L('Mostra la spiegazione', 'Show the explanation')}</button>
+    <div id="cm-testo" hidden tabindex="-1">
+      ${k.vista ? `<button type="button" id="cm-reperto" class="ghost">📍 ${L('Mostra il reperto', 'Show the finding')}</button>` : ''}
+      ${k.diagnosi ? `<h3>${L('Diagnosi', 'Diagnosis')}</h3><p><b>${esc(k.diagnosi)}</b></p>` : ''}
+      <h3>${L('Spiegazione', 'Explanation')}</h3><div class="spiegazione">${esc(k.spiegazione || L('Manca ancora la spiegazione.', 'The explanation is still missing.'))}</div>
+      ${k.esitoClinico ? `<h3>${L('Com’è andata', 'Outcome')}</h3><p class="spiegazione">${esc(k.esitoClinico.testo)}</p>` : ''}
+      ${k.regola ? `<div class="regola"><h3>${L('Regola da ricordare', 'Rule to remember')}</h3><p>${esc(k.regola)}</p></div>` : ''}
+      ${k.lezione ? `<div class="lezione"><h3>${L('Lezione da un errore reale', 'Lesson from a real mistake')}</h3><p>${esc(k.lezione)}</p></div>` : ''}
+      ${A.htmlRiferimenti(k.riferimenti)}
+      <p class="muted small">${L('La spiegazione è di chi ha condiviso il caso. Uso didattico, non per la diagnosi.', 'The explanation is by the person who shared the case. For teaching, not for diagnosis.')} <button type="button" class="link" id="cm-segnala">${L('Segnala un errore', 'Report an error')}</button></p>
+      <p><a class="btn" href="#/commentati">${L('Altri casi commentati', 'More annotated cases')} →</a></p>
+    </div>`;
+  $('#cm-mostra').onclick = () => { $('#cm-mostra').hidden = true; box.querySelector('.cm-invito').hidden = true; $('#cm-testo').hidden = false; A.svelato(); $('#cm-testo').focus({ preventScroll: true }); $('#cm-testo').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  if (k.vista) $('#cm-reperto').onclick = () => A.vaiReperto(k.vista);
+  $('#cm-segnala').onclick = () => document.getElementById('btn-segnala')?.click();
+  if (m) $('#cm-nome').onchange = async (e) => {
+    const x = e.target, st = $('#cm-nome-st'); x.disabled = true; st.textContent = '';
+    try { await A.postJSON(`/api/casi/${encodeURIComponent(c.id)}/nome`, { mostra: x.checked }); st.textContent = L('✓ Salvato', '✓ Saved'); } catch (er) { x.checked = !x.checked; st.textContent = er.message; }
+    x.disabled = false;
+  };
+}
+
+// ---- menu in alto: la voce compare agli autori e, appena c'è un caso, a tutti (una sola richiesta per visita)
+let chiesto = false;
+export async function voceMenu(A) {
+  const a = A.$('#btn-comm-pagina'); if (!a) return;
+  if (A.AUTORE) { a.hidden = false; return; }
+  const n = A.leggiSessione('quiz-commentati', null); if (n != null) { a.hidden = !n; return; }
+  if (chiesto) return; chiesto = true;
+  try { const l = await carica(A); A.scriviSessione('quiz-commentati', l.length); a.hidden = !l.length; } catch { /* resta nascosta */ }
+}
+// ---- editor: «Caso commentato, senza domande» nasconde domande e opzioni (style.css) e cambia i testi
+export function modoEditor(A) {
+  const { $ } = A, si = $('#ed-commentato').checked; $('#vista-editor').classList.toggle('ed-solo-spiegazione', si);
+  $('#ed-visibile-testo').innerHTML = si ? `<b>${L('Pubblicato nei casi commentati', 'Published in the annotated cases')}</b> — ${L('lo apre chiunque abbia il link, anche senza account; se non spunti, resta in bozza', 'anyone with the link can open it, even without an account; if unticked, it stays a draft')}` : '<b>Visibile agli studenti</b> — se non spunti, il caso resta in bozza e lo vedono solo i docenti';
+  if (si) $('#ed-avviso').textContent = L('Bozza: nessuno vede ancora questo caso. Scrivi la spiegazione, controlla l’anonimato in «Revisione delle bozze», poi pubblica.', 'Draft: nobody can see this case yet. Write the explanation, check anonymity in “Draft review”, then publish.');
+}
+
+// ---- spazio dell'autore
+export const gb = (b) => { const v = b / 1e9; return (v >= 0.1 || !b ? v.toLocaleString(EN ? 'en-GB' : 'it-IT', { maximumFractionDigits: 1 }) + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB'); };
+export const classeSpazio = (perc, soglia) => (perc >= 100 ? 'pieno' : perc >= soglia ? 'quasi' : '');
+export function barraSpazio(s) {
+  stile(); if (!s?.limite) return '';
+  const p = Math.min(100, 100 * s.byte / s.limite), k = classeSpazio(100 * s.byte / s.limite, s.soglia);
+  return `<p class="small">${L('Il tuo spazio', 'Your space')}: <b>${gb(s.byte)}</b> ${L('su', 'of')} ${gb(s.limite)} <span class="muted">${L('(immagini compresse)', '(compressed images)')}</span></p>
+    <div class="sp-barra ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" aria-label="${L('Spazio usato', 'Space used')}"><i style="width:${p.toFixed(1)}%"></i></div>
+    ${k ? `<p class="small avviso">${k === 'pieno' ? L('Spazio esaurito: per caricare altro elimina un caso o delle immagini.', 'No space left: delete a case or some images to upload more.') : L('Sei vicino al limite.', 'You are close to the limit.')}</p>` : ''}`;
+}
+// dashboard dell'amministratore: chi usa più spazio, in evidenza chi è vicino al limite
+export function riquadroAutori(d, esc) {
+  stile(); if (!d?.autori?.length) return '';
+  const vicini = d.autori.filter((a) => a.perc >= d.soglia);
+  return `<div class="tr-box" id="tr-spazio" style="margin-bottom:14px"><h3>${L('Spazio degli autori', 'Author storage')}</h3>
+    <p class="small ${vicini.length ? 'avviso' : 'muted'}">${vicini.length ? `⚠ ${L(`Vicini al limite di ${gb(d.limite)} (dall’${d.soglia}%): ${vicini.length}`, `Close to the ${gb(d.limite)} limit (${d.soglia}% or more): ${vicini.length}`)}` : d.limite ? L(`Nessuno è vicino al limite di ${gb(d.limite)}.`, `Nobody is close to the ${gb(d.limite)} limit.`) : L('Nessun limite in questa piattaforma.', 'No limit on this platform.')}</p>
+    ${d.autori.slice(0, 15).map((a) => `<div class="sp-riga"><div class="small"><b>${esc(a.nome)}</b> · ${gb(a.byte)}${a.perc != null ? ` · ${Math.round(a.perc)}%` : ''} · ${a.casi} ${a.casi === 1 ? L('caso', 'case') : L('casi', 'cases')}</div>${d.limite ? `<div class="sp-barra ${classeSpazio(a.perc, d.soglia)}"><i style="width:${Math.min(100, a.perc)}%"></i></div>` : ''}</div>`).join('')}</div>`;
+}

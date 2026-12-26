@@ -5,7 +5,7 @@ Installazione una volta: `brew install gitleaks shellcheck` e `cd piattaforma-qu
 | Controllo | Comando | Che cosa trova |
 |---|---|---|
 | Hook prima di ogni commit | automatico (`git config core.hooksPath .githooks`) | segreti, file DICOM, errori ESLint, shellcheck, test veloci |
-| Test su GitHub | automatici a ogni push (`.github/workflows/test.yml`) | segreti nei commit nuovi, DICOM, ESLint, shellcheck, tutti i test node e Python; non i test nel browser, che servono le immagini dei casi |
+| Test su GitHub | **spenti dal 26/12/2026**: i test si fanno solo in locale (`.github/workflows/test.yml` disattivato) | segreti nei commit nuovi, DICOM, ESLint, shellcheck, tutti i test node e Python; non i test nel browser, che servono le immagini dei casi |
 | ESLint | `bash piattaforma-quiz/qualita/lint.sh` | nomi non definiti, chiavi doppie, codice irraggiungibile; avvisi per il codice inutilizzato |
 | Copertura dei test | `bash piattaforma-quiz/qualita/copertura.sh` | righe mai eseguite dai test; pagina in `qualita/copertura/index.html` |
 | Segreti in tutta la storia | `gitleaks git -c .gitleaks.toml .` (dalla radice) | chiavi, token, password nei commit passati |
@@ -32,6 +32,7 @@ In emergenza un commit si fa senza controlli con `git commit --no-verify`.
 Le prime quattro girano nella suite completa (`tutti_i_test.sh`); ZAP e AWS a parte.
 
 ## Su GitHub
-- `sito.yml` (ogni giorno): sito, protezioni, certificato, dominio, record della posta (SPF, DKIM, DMARC).
-- `link.yml` (ogni lunedì): link esterni dei casi e delle pagine (`cloud/test/controlla-link.mjs`).
+Dal 26/12/2026 `test.yml`, `sito.yml` e `link.yml` sono disattivati nei due repository: test e pubblicazione solo dal Mac. Per riaccenderli: `gh workflow enable <file> -R salvatorepaolo/<repo>`.
+- `sito.yml` (ogni giorno, spento): sito, protezioni, certificato, dominio, record della posta (SPF, DKIM, DMARC).
+- `link.yml` (ogni lunedì, spento): link esterni dei casi e delle pagine (`cloud/test/controlla-link.mjs`).
 - `dependabot.yml`: avvisi sulle librerie vulnerabili, aggiornamenti raccolti una volta al mese.

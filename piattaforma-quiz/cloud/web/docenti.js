@@ -15,10 +15,21 @@ const pacs = () => (modPacs ||= import('./pacs.js'));
 let modOcr = null;   // Fase 2: OCR nel browser (ocr.js + lib/ocr), scaricato solo quando serve
 const leggiOcr = async (img) => (await (modOcr ||= import('./ocr.js'))).leggi(img);
 function stato(html, tipo = '') { const el = A.$('#nc-stato'); el.hidden = false; el.className = 'stato ' + tipo; el.innerHTML = html; }
-async function apriNuovo({ aggiungi = null, proposta = false, pacs: dalPacs = false } = {}) {
+const modCommentati = () => import('./commentati.js');
+const soloSpiegazione = () => !NC.aggiungiA && !!A.qs1('input[name="nc-tipo"][value="spiegazione"]')?.checked;
+function testiTipo() {   // 26/12: la descrizione della proposta diventa la spiegazione pubblicata
+  A.$('#nc-p-descr-et').innerHTML = soloSpiegazione() ? 'Spiegazione <span class="muted small">(reperti, diagnosi, che cosa insegna il caso; la legge chi apre il caso)</span>' : 'Cosa mostra l\'esame <span class="muted small">(reperti, diagnosi, esito se noto; lo legge solo il docente)</span>';
+}
+async function mostraSpazio() {
+  const box = A.$('#nc-spazio'); box.hidden = true; NC.libero = null;
+  try { const s = await A.getJSON('/api/spazio'); if (s.limite) { NC.libero = s.limite - s.byte; box.innerHTML = (await modCommentati()).barraSpazio(s); box.hidden = false; } } catch (e) { if (e instanceof A.NonAutorizzato) throw e; }
+}
+async function apriNuovo({ aggiungi = null, proposta = false, pacs: dalPacs = false, commentato = false } = {}) {
   if (NC.occupato) return;
+  A.$('#nc-tipo').hidden = A.$('#nc-dati').hidden = !!aggiungi; A.$('#nc-nome').checked = false; A.$('#nc-nome-riga').hidden = !!A.ADMIN;
+  A.qs1(`input[name="nc-tipo"][value="${commentato ? 'spiegazione' : 'domande'}"]`).checked = true;
   NC.file = []; NC.serie = []; NC.vietate = new Set(); NC.aggiungiA = aggiungi; NC.proposta = proposta; NC.origine = '';
-  preparaPacs(proposta, dalPacs);
+  preparaPacs(proposta, dalPacs); testiTipo(); mostraSpazio();
   A.$('#nc-proposta').hidden = !proposta; A.$('#nc-id-riga').hidden = proposta; A.$('#nc-intro-proposta').hidden = !proposta;
   A.$('#nc-vetrino').hidden = !aggiungi || proposta; A.$('#nc-vt-esame').hidden = true; A.$('#nc-vt-file').value = ''; A.$('#nc-vt-cartella').value = ''; NC.vt = null;
   if (proposta) {
@@ -38,7 +49,7 @@ async function apriNuovo({ aggiungi = null, proposta = false, pacs: dalPacs = fa
     A.$('#nc-stato').hidden = true; A.$('#nc-serie').hidden = true; return; }
   NC.sale = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
   A.$('#nc-stato').hidden = true; A.$('#nc-serie').hidden = true; A.$('#nc-titolo').value = '';
-  const numeri = (A.ELENCO.length ? A.ELENCO : await A.getJSON('/api/casi')).map((c) => parseInt((c.id.match(/(\d+)$/) || [])[1]) || 0);
+  const numeri = (await A.getJSON('/api/casi?indice=1&commentati=1')).map((c) => parseInt((c.id.match(/(\d+)$/) || [])[1]) || 0);
   A.$('#nc-id').value = 'caso-' + String(Math.max(0, ...numeri) + 1).padStart(3, '0');
 }
 async function disegnaMieProposte() {
@@ -46,7 +57,8 @@ async function disegnaMieProposte() {
   let l = []; try { l = await A.getJSON('/api/proposte'); } catch { box.innerHTML = ''; return; }
   const st = { 'in attesa': 'in attesa del docente', approvata: 'pubblicata ✓', rifiutata: 'non pubblicata' };
   box.innerHTML = l.length ? `<h3>Le tue proposte</h3><table class="tab"><thead><tr><th>Data</th><th>Titolo</th><th>Stato</th></tr></thead><tbody>${l.map((p) => `<tr><td>${A.esc(String(p.data).slice(0, 10).split('-').reverse().join('/'))}</td>
-    <td>${p.stato === 'approvata' ? `<a href="#/caso/${A.esc(p.id)}">${A.esc(p.titolo)}</a>` : A.esc(p.titolo)}</td><td>${A.esc(st[p.stato] || p.stato)}${p.motivo ? `<br><small class="muted">${A.esc(p.motivo)}</small>` : ''}</td></tr>`).join('')}</tbody></table>` : '';
+    <td>${p.stato === 'approvata' ? `<a href="#/caso/${A.esc(p.id)}">${A.esc(p.titolo)}</a>` : A.esc(p.titolo)}${p.commentato ? ' <small class="muted">solo spiegazione</small>' : ''}${p.stato === 'rifiutata' ? '' : `<br><label class="spunta small"><input type="checkbox" class="nc-mio-nome" data-id="${A.esc(p.id)}" ${p.mostraNome ? 'checked' : ''}> <span>Mostra il mio nome</span></label>`}</td><td>${A.esc(st[p.stato] || p.stato)}${p.motivo ? `<br><small class="muted">${A.esc(p.motivo)}</small>` : ''}</td></tr>`).join('')}</tbody></table>` : '';
+  box.querySelectorAll('.nc-mio-nome').forEach((x) => { x.onchange = async () => { x.disabled = true; try { await A.postJSON(`/api/casi/${encodeURIComponent(x.dataset.id)}/nome`, { mostra: x.checked }); } catch { x.checked = !x.checked; } x.disabled = false; }; });
 }
 async function leggiVoce(voce, out) {   // trascinamento: cartelle annidate
   if (voce.isFile) { const f = await new Promise((r, x) => voce.file(r, x)); f.rel = voce.fullPath.replace(/^\//, ''); out.push(f); return; }
@@ -243,17 +255,22 @@ async function caricaCaso({ id, titolo, serie }, conto) {
   const voci = serie.flatMap((s) => s.voci.map((v) => Object.assign(v, { _s: s })));
   // 1. URL firmati (a blocchi)
   const urls = {};
+  let comprimi = false, libero = null, inviati = 0;
   const aggiunta = !!NC.aggiungiA;
   const percorsi = [...voci.map((v) => v.percorso), ...(aggiunta ? [] : ['serie.json'])];
   for (let i = 0; i < percorsi.length; i += 250) {
     const r = await A.getJSON(`/api/casi/${encodeURIComponent(id)}/caricamento`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ condizioni: true, files: percorsi.slice(i, i + 250), ...(aggiunta ? { aggiunta: true } : {}), ...(NC.proposta ? { proposta: true } : {}) }) });
-    Object.assign(urls, r.urls);
+    Object.assign(urls, r.urls); comprimi = !!r.comprimi && 'CompressionStream' in window; if (r.libero != null) libero = r.libero;
   }
-  const invia = async (url, corpo, tipo) => {
+  // 26/12: i DICOM non compressi viaggiano e si conservano in gzip (circa la metà): chi li apre riceve il file identico
+  const invia = async (url, corpo, tipo, zip = false) => {
+    const testa = { 'Content-Type': tipo };
+    if (zip && comprimi) { const z = await new Response(new Blob([corpo]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); if (z.size < corpo.length * 0.97) { corpo = z; testa['Content-Encoding'] = 'gzip'; } }
+    if (zip) { inviati += corpo.size ?? corpo.length; if (libero != null && inviati > libero) throw new Error('questo esame supera lo spazio che ti resta (10 GB per autore). Scegli meno serie, oppure elimina un caso che non serve più'); }
     for (let t = 1; ; t++) {
       try {
-        const r = await fetch(url, { method: 'PUT', body: corpo, headers: { 'Content-Type': tipo } });
+        const r = await fetch(url, { method: 'PUT', body: corpo, headers: testa });
         if (r.ok) return; throw new Error(`HTTP ${r.status}`);
       } catch (e) { if (t >= 3) throw e; await A.pausa(1000 * t); }
     }
@@ -264,7 +281,7 @@ async function caricaCaso({ id, titolo, serie }, conto) {
       oscura: v._s?.sceltaTesto === 'oscura' ? v._s.zone : null, decodifica: (b) => A.decodificaDicom(b, { grezzo: true }) });
     const problema = verifica(out, NC.vietate);
     if (problema) throw new Error(`controllo di anonimizzazione non superato (${v.file.name}): ${problema}. Caricamento interrotto.`);
-    await invia(urls[v.percorso], out, 'application/dicom');
+    await invia(urls[v.percorso], out, 'application/dicom', true);
     conto.fatti++; conto.byte += out.length;
     if (conto.fatti % 5 === 0 || conto.fatti === conto.totale) {
       const sec = (Date.now() - conto.t0) / 1000, resto = sec / conto.fatti * (conto.totale - conto.fatti);
@@ -295,13 +312,14 @@ async function caricaCaso({ id, titolo, serie }, conto) {
   await invia(urls['serie.json'], JSON.stringify(elenco, null, 1), 'application/json');
   if (NC.proposta) {
     const mod = { CT: 'TC', MR: 'RM', US: 'Ecografia', MG: 'Mammografia', CR: 'RX', DX: 'RX', PX: 'RX', PT: 'Medicina nucleare', NM: 'Medicina nucleare', XA: 'Angiografia' }[serie[0]?.modalita] || '';
-    await A.postJSON(`/api/casi/${encodeURIComponent(id)}`, { proposta: true, titolo, quesito: A.$('#nc-p-quesito').value, anamnesi: A.$('#nc-p-anamnesi').value,
+    await A.postJSON(`/api/casi/${encodeURIComponent(id)}`, { proposta: true, commentato: soloSpiegazione(), mostraNome: A.$('#nc-nome').checked, titolo, quesito: A.$('#nc-p-quesito').value, anamnesi: A.$('#nc-p-anamnesi').value,
       descrizione: A.$('#nc-p-descrizione').value, dichiarazione: A.$('#nc-p-dich').checked, modalita: mod, distretto: serie[0]?.regione || '' });
     return;
   }
   await A.getJSON(`/api/casi/${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ titolo, visibile: false, opzioni: [], registro: registroCaricamento(serie),
-      domanda: 'Quali dei seguenti reperti sono presenti in questo esame? (seleziona tutte le risposte corrette)' }) });
+    body: JSON.stringify({ titolo, visibile: false, opzioni: [], registro: registroCaricamento(serie), mostraNome: A.$('#nc-nome').checked,
+      ...(soloSpiegazione() ? { commentato: true, modalita: { CT: 'TC', MR: 'RM', US: 'Ecografia', MG: 'Mammografia', CR: 'RX', DX: 'RX', PX: 'RX', PT: 'Medicina nucleare', NM: 'Medicina nucleare', XA: 'Angiografia' }[serie[0]?.modalita] || '', distretto: /^(TC|RM|RX|MR|CT)$/.test(serie[0]?.regione || '') ? '' : serie[0]?.regione || '' } : {}),
+      domanda: soloSpiegazione() ? '' : 'Quali dei seguenti reperti sono presenti in questo esame? (seleziona tutte le risposte corrette)' }) });
 }
 const fp = (x) => (x == null ? '—' : Math.round(x * 100) + '%');
 const fn = (x) => (x == null ? '—' : Math.round(x));
@@ -461,8 +479,8 @@ function editorClasse(c) {
 let RE_CONTROLLO;   // valore in avvio()
 async function apriRevisione() {
   A.$('#rv-lista').innerHTML = '<p class="muted">Carico…</p>';
-  A.ELENCO = await A.getJSON('/api/casi');
-  const da = A.ELENCO.filter((c) => c.visibile === false || (c.controlli || []).some((x) => /nota|anonimato/.test(x)));
+  const tuttiRv = await A.getJSON('/api/casi?commentati=1'); A.ELENCO = tuttiRv.filter((c) => !c.commentato);
+  const da = tuttiRv.filter((c) => c.visibile === false || (c.controlli || []).some((x) => /nota|anonimato/.test(x)));
   const dett = await Promise.all(da.map((c) => A.getJSON(`/api/casi/${encodeURIComponent(c.id)}/completo`).catch(() => null)));
   const righe = da.map((c, i) => ({ c, d: dett[i] })).filter((x) => x.d && !/non pubblicarlo|unito nel caso/i.test(x.d.nota_docente || '') && x.d.proposta?.stato !== 'rifiutata');
   const anonDa = (d) => !d.proposta && d.anonimato && d.anonimato.stato !== 'ok';
@@ -470,12 +488,12 @@ async function apriRevisione() {
   const gruppi = {}; for (const x of righe) (gruppi[gruppo(x)] ||= []).push(x);
   const testoControllo = (n) => { const m = (n || '').match(RE_CONTROLLO); if (m) return m.join('\n'); const r = (n || '').split('\n').filter((l) => /verific|controll|dubbi|bozza/i.test(l)); return r.join('\n') || (n || '').slice(-400); };
   A.$('#rv-lista').innerHTML = righe.length ? Object.entries(gruppi).map(([g, l]) => `<h2 class="pd-gruppo">${A.esc(g)} <small class="muted">${l.length}</small></h2>` + l.map(({ c, d }) => {
-    const pronta = (d.opzioni || []).length >= 2 && (d.opzioni || []).some((o) => o.corretta) && !/da compilare/i.test(d.anamnesi + (d.opzioni || []).map((o) => o.testo).join(' '));
+    const pronta = d.commentato ? String(d.spiegazione || '').trim().length >= 20 : (d.opzioni || []).length >= 2 && (d.opzioni || []).some((o) => o.corretta) && !/da compilare/i.test(d.anamnesi + (d.opzioni || []).map((o) => o.testo).join(' '));
     return `<section class="classe rv-caso" data-id="${A.esc(c.id)}"><div class="riga"><h2>${A.esc(c.id.replace('caso-', ''))} · ${A.esc(d.titolo_interno || d.titolo)}</h2>
-      <small class="muted">${A.esc(A.metodicaDi(d))} · ${c.visibile === false ? 'bozza' : 'visibile'}${(c.controlli || []).length ? ' · ' + A.esc(c.controlli.join(', ')) : ''}</small><span class="spacer"></span>
+      <small class="muted">${A.esc(A.metodicaDi(d))} · ${d.commentato ? 'caso commentato · ' : ''}${c.visibile === false ? 'bozza' : 'visibile'}${(c.controlli || []).length ? ' · ' + A.esc(c.controlli.join(', ')) : ''}</small><span class="spacer"></span>
       <a class="btn" href="#/caso/${A.esc(c.id)}">Apri con le immagini</a><a class="btn" href="#/editor/${A.esc(c.id)}">Correggo</a>
       <button class="primary rv-ok" ${!pronta ? 'disabled title="Prima completa il caso (risposte, testi segnaposto)"' : (d.proposta?.stato === 'in attesa' && d.proposta.controllo?.esito !== 'ok') || anonDa(d) ? 'disabled title="Prima controlla l\'anonimato delle immagini"' : ''}>${c.visibile === false ? 'Confermo e pubblico' : 'Confermo'}</button></div>
-      ${d.proposta?.stato === 'in attesa' ? `<p class="small">Proposto da <b>${A.esc(d.proposta.nome)}</b> il ${A.esc(d.proposta.data)}. Prima di pubblicare controlla <b>tutte le immagini</b> (anonimato, testo impresso) e scrivi reperti e domande con «Correggo».</p>
+      ${d.proposta?.stato === 'in attesa' ? `<p class="small">Proposto da <b>${A.esc(d.proposta.nome)}</b> il ${A.esc(d.proposta.data)}. Prima di pubblicare controlla <b>tutte le immagini</b> (anonimato, testo impresso) e ${d.commentato ? 'rileggi la spiegazione: chi lo ha proposto lo condivide senza domande' : 'scrivi reperti e domande con «Correggo»'}.</p>
         <div class="rv-anon-box">${d.proposta.controllo?.esito === 'ok'
           ? `<p class="small ok">✓ Anonimato controllato da ${A.esc(d.proposta.controllo.docente || '')} il ${A.esc(d.proposta.controllo.data || '')}: ${d.proposta.controllo.file} file, ${d.proposta.controllo.immagini} immagini guardate.</p>`
           : '<p class="small">Prima della pubblicazione serve il <b>controllo dell\'anonimato</b>: intestazioni di tutti i file e testo impresso nelle immagini.</p>'}
@@ -484,7 +502,8 @@ async function apriRevisione() {
       ${anonDa(d) ? `<p class="small">Caricato da <b>${A.esc((d.anonimato.registro || []).filter((v) => v.azione !== 'controllo').pop()?.nome || '')}</b> il ${A.esc((d.anonimato.registro || []).filter((v) => v.azione !== 'controllo').pop()?.data || '')}${d.anonimato.stato === 'problemi' ? ' · <b class="ko">l\'ultimo controllo ha trovato problemi</b>' : ''}. Prima di pubblicare serve il <b>controllo dell'anonimato</b>.</p>
         <div class="rv-anon-box"><button class="ghost rv-anon">🔍 Controlla l'anonimato</button><div class="rv-anon-esito"></div></div>` : ''}
       <pre class="rv-nota">${A.esc(d.proposta?.stato === 'in attesa' ? d.proposta.descrizione || '' : testoControllo(d.nota_docente))}</pre>
-      <details><summary class="small">Reperti attesi e conclusione</summary><ul class="small">${(d.opzioni || []).filter((o) => o.corretta).map((o) => `<li>${o.tipo === 'principale' ? '<b>' : ''}${A.esc(o.testo)}${o.tipo === 'principale' ? '</b>' : ''}</li>`).join('')}</ul></details>
+      ${d.commentato ? `<details open><summary class="small">Spiegazione che verrà pubblicata</summary><p class="small rv-spiega">${A.esc(d.spiegazione || 'Manca: scrivila con «Correggo».')}</p></details>` : ''}
+      <details${d.commentato ? ' hidden' : ''}><summary class="small">Reperti attesi e conclusione</summary><ul class="small">${(d.opzioni || []).filter((o) => o.corretta).map((o) => `<li>${o.tipo === 'principale' ? '<b>' : ''}${A.esc(o.testo)}${o.tipo === 'principale' ? '</b>' : ''}</li>`).join('')}</ul></details>
       <p class="rv-msg small muted"></p></section>`; }).join('')).join('')
     : '<div class="vuoto">Nessuna bozza da rivedere. 🎉</div>';
   // in inglese la nota per il docente tradotta, se il caso ha la traduzione (l'originale italiano resta nell'editor)
@@ -727,7 +746,7 @@ const statoIAgc = () => { const el = A.$('#gc-ia-stato'); if (el) el.textContent
 async function apriGestioneCasi() {
   A.impostazioniIA(true).then((on) => { A.$('#gc-ia').checked = on; statoIAgc(); }).catch(() => {});
   A.getJSON('/api/impostazioni', { cache: 'no-store' }).then((x) => { A.$('#gc-referto-locale').checked = !!x.refertoLocale; if (A.$('#gc-coronarie-nc')) A.$('#gc-coronarie-nc').checked = !!x.coronarieNC; statoIAgc(); }).catch(() => {});
-  GC.casi = await A.getJSON('/api/casi'); GC.sel.clear(); GC.ord ||= { campo: 'id', verso: 1 };
+  GC.casi = await A.getJSON('/api/casi?commentati=1'); GC.sel.clear(); GC.ord ||= { campo: 'id', verso: 1 };
   const opz = (el, val) => { const v = el.value; el.innerHTML = el.options[0].outerHTML + [...new Set(val)].filter(Boolean).sort((a, b) => a.localeCompare(b)).map((x) => `<option>${A.esc(x)}</option>`).join(''); el.value = v; };
   opz(A.$('#gc-metodica'), GC.casi.map(A.metodicaDi)); opz(A.$('#gc-distretto'), GC.casi.map((c) => c.distretto));
   disegnaGestioneCasi();
@@ -756,7 +775,7 @@ function disegnaGestioneCasi() {
     <td class="small">${c.risposte ? `${c.risposte}${pct(c.media)}` : '—'}</td>
     <td class="small">${c.controlli?.length ? `<span class="badge gc-prob" title="${A.esc(c.controlli.join('\n'))}">${c.controlli.length} da fare</span><div class="muted small">${A.esc(c.controlli[0])}${c.controlli.length > 1 ? '…' : ''}</div>` : '<span class="gc-ok">✓</span>'}</td>
     <td class="small">${A.esc((c.aggiornato || '').slice(0, 10))}</td>
-    <td>${c.visibile === false ? '<span class="acc-stato attesa">bozza</span>' : '<span class="acc-stato ok">visibile</span>'}</td>
+    <td>${c.visibile === false ? '<span class="acc-stato attesa">bozza</span>' : '<span class="acc-stato ok">visibile</span>'}${c.commentato ? '<br><small class="muted">commentato</small>' : ''}</td>
     <td class="small gc-azioni"><a class="gc-az" href="#/caso/${encodeURIComponent(c.id)}" title="Apri il caso">👁 Apri</a><a class="gc-az" href="#/anteprima/${encodeURIComponent(c.id)}" title="Anteprima: il caso come lo vede uno studente online">▶ Anteprima</a><a class="gc-az" href="#/editor/${encodeURIComponent(c.id)}" title="Modifica domande e risposte">✎ Modifica</a><a class="gc-az" href="#/aggiungi/${encodeURIComponent(c.id)}" title="Aggiungi immagini">＋ Immagini</a></td></tr>`).join('') || '<tr><td colspan="11" class="muted">Nessun caso.</td></tr>';
   A.$('#gc-lista').querySelectorAll('input').forEach((x) => { x.onchange = () => { x.checked ? GC.sel.add(x.dataset.id) : GC.sel.delete(x.dataset.id); A.$('#gc-sel').textContent = GC.sel.size ? `${GC.sel.size} selezionati` : ''; }; });
   A.$('#gc-tutti').checked = l.length > 0 && l.every((c) => GC.sel.has(c.id));
@@ -994,9 +1013,9 @@ async function apriCruscotto() {
   A.$('#cr-sotto').textContent = A.ADMIN ? 'Cosa richiede attenzione sulla piattaforma: studenti, compiti, referti, casi, iscritti e consumi dei server.'
     : 'I tuoi studenti, i compiti e i referti da rivedere in un colpo d\'occhio.';
   const prendi = (u) => A.getJSON(u).catch((e) => { if (e instanceof A.NonAutorizzato) throw e; return null; });
-  const [rm, classi, an, prop, st, tr, acc] = await Promise.all([prendi('/api/riepilogo-mensile'), prendi('/api/classi'), prendi('/api/analisi'),
+  const [rm, classi, an, prop, st, tr, acc, spz] = await Promise.all([prendi('/api/riepilogo-mensile'), prendi('/api/classi'), prendi('/api/analisi'),
     A.AUTORE ? prendi('/api/proposte') : null, A.ADMIN ? prendi('/api/statistiche') : null, A.ADMIN ? prendi('/api/statistiche/traffico/30') : null,
-    A.ADMIN ? prendi('/api/account') : null]);
+    A.ADMIN ? prendi('/api/account') : null, A.ADMIN ? prendi('/api/spazio/autori') : null]);
   const oggi = new Date().toISOString().slice(0, 10), fra7 = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
   // studenti (riepilogo degli ultimi 30 giorni)
   const persone = rm?.persone || [], attivi = persone.filter((p) => !p.fermo), conMedia = attivi.filter((p) => p.media != null);
@@ -1030,6 +1049,7 @@ async function apriCruscotto() {
   let attesa = [], aws = null;
   if (A.ADMIN) {
     attesa = (acc || []).filter((a) => !a.confermato || a.invitoInAttesa);
+    { const v = (spz?.autori || []).filter((a) => a.perc >= spz.soglia); voce(v.length, v.length === 1 ? 'autore vicino al limite di spazio' : 'autori vicini al limite di spazio', '#/statistiche', v.some((a) => a.perc >= 95) ? 'ko' : ''); }
     voce(attesa.length, 'iscrizioni o inviti non ancora confermati', '#/account');
     aws = crConsumi(tr?.aws);
     if (aws && aws.max >= 0.85) daFare.push(scheda(Math.round(aws.max * 100) + '%', `della soglia gratuita AWS più vicina a fine mese (${aws.nome})`, '#/statistiche', 'ko'));
@@ -1182,6 +1202,7 @@ export function avvio() {
   A.$('#pacs-cerca')?.addEventListener('click', () => cercaPacs());
   ['#pacs-paziente', '#pacs-acc'].forEach((x) => A.$(x)?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); cercaPacs(); } }));
   A.$('#nc-file').addEventListener('change', (e) => { NC.origine = ''; analizzaFile([...e.target.files]); });
+  A.qsAll('input[name="nc-tipo"]').forEach((x) => x.addEventListener('change', testiTipo));
   A.$('#nc-carica').addEventListener('click', async () => {
     if (NC.occupato) return;
     const id = A.$('#nc-id').value.trim();
@@ -1195,7 +1216,7 @@ export function avvio() {
     const titolo = A.$('#nc-titolo').value.trim();
     if (NC.proposta) {
       if (titolo.length < 5) { stato('Scrivi il titolo: esame e sospetto clinico, senza la diagnosi.', 'errore'); A.$('#nc-titolo').focus(); return; }
-      if (A.$('#nc-p-descrizione').value.trim().length < 20) { stato('Descrivi cosa mostra l\'esame (reperti e diagnosi): serve al docente.', 'errore'); A.$('#nc-p-descrizione').focus(); return; }
+      if (A.$('#nc-p-descrizione').value.trim().length < 20) { stato(soloSpiegazione() ? 'Scrivi la spiegazione (almeno una riga): è quello che legge chi apre il caso.' : 'Descrivi cosa mostra l\'esame (reperti e diagnosi): serve al docente.', 'errore'); A.$('#nc-p-descrizione').focus(); return; }
       if (!A.$('#nc-p-dich').checked) { stato('Serve la dichiarazione su anonimato e autorizzazione.', 'errore'); A.$('#nc-p-dich').focus(); return; }
     }
     let gruppi = [{ id, titolo: titolo || id, serie }];
@@ -1210,7 +1231,7 @@ export function avvio() {
     try {
       for (const g of gruppi) await caricaCaso(g, conto);
       if (NC.proposta) { stato(`Proposta inviata: ${totale} immagini anonimizzate. Un docente la controlla prima di pubblicarla; lo stato è qui sotto.`, 'ok'); A.$('#nc-serie').hidden = true; await disegnaMieProposte(); return; }
-      stato(NC.aggiungiA ? `Aggiunte ${totale} immagini anonimizzate al caso ${A.esc(id)}.` : `Caricate ${totale} immagini anonimizzate` + (gruppi.length > 1 ? ` in ${gruppi.length} casi (${gruppi.map((g) => A.esc(g.id)).join(', ')})` : '') + '. Ora scrivi anamnesi e domande…', 'ok');
+      stato(NC.aggiungiA ? `Aggiunte ${totale} immagini anonimizzate al caso ${A.esc(id)}.` : `Caricate ${totale} immagini anonimizzate` + (gruppi.length > 1 ? ` in ${gruppi.length} casi (${gruppi.map((g) => A.esc(g.id)).join(', ')})` : '') + (soloSpiegazione() ? '. Ora scrivi anamnesi e spiegazione…' : '. Ora scrivi anamnesi e domande…'), 'ok');
       A.ELENCO = [];
       await A.pausa(900);
       location.hash = `#/editor/${encodeURIComponent(gruppi[0].id)}`;

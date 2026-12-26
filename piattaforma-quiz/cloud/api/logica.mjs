@@ -32,6 +32,7 @@ import { conTraduzioni } from './traduzioni.mjs';   // 23/12/2026: testi inglesi
 import { gestisciFormazione } from './formazione.mjs';
 import { VOCI as RIF_VOCI, REGOLE as RIF_REGOLE, DISTRETTI as RIF_DISTRETTI, PREDEFINITI as RIF_PREDEFINITI } from './riferimenti-base.mjs';   // 8/12: linee guida dei casi nuovi
 import { CASO_SPOT } from './spot.mjs';
+import { LIMITE_AUTORE, SOGLIA_AVVISO, commentatoPubblico, chiHaCaricato, motivoNonPubblicabile, nomeCondiviso, commentoDi, elencoCommentati, byteDi, spazioPerAutore, togliSpazio, testoLimite } from './commentati.mjs';   // 26/12: casi commentati, nome di chi condivide, spazio degli autori
 import { gestisciSerie } from './serie-rx.mjs';   // 24/12/2026: radiografie in serie, risultati nell'account
 import { stagioneDi, inCorso, casiUsciti, prossimi, righeStagione, punteggiStagione, classificaPubblica, nickValido, nickVietato, chiaveNick } from './stagione.mjs';   // 20/12/2026: sfida a stagioni con classifica pubblica (nickname)
 import { calcolaBadge, paginaBadge, fraseBadge, ID_BADGE, FAMIGLIE_BADGE } from './badge.mjs';   // 16/12: badge da condividere sui social   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
@@ -511,6 +512,7 @@ const pulisciCaso = (id, d) => ({
   disposizione: (Array.isArray(d.disposizione) ? d.disposizione : []).filter(Number.isInteger).slice(0, 4),
   serie_nascoste: (Array.isArray(d.serie_nascoste) ? d.serie_nascoste : []).filter(Number.isInteger).slice(0, 500),
   visibile: d.visibile === true,            // in bozza finché il docente non lo pubblica
+  ...(d.commentato === true ? { commentato: true } : {}),   // 26/12: condiviso con la spiegazione, senza domande
   ...(d.riservato === true ? { riservato: true } : {}),
   // 18/12: serie che si aprono solo dopo la risposta (indici di serie.json), es. la PET della PET-TC
   ...((Array.isArray(d.serie_dopo) ? d.serie_dopo : []).filter(Number.isInteger).length ? { serie_dopo: d.serie_dopo.filter(Number.isInteger).slice(0, 50) } : {}),
@@ -847,7 +849,7 @@ function pulisciScale(x) {
 }
 function pulisciVista(v) {
   if (!v || typeof v !== 'object' || !Number.isInteger(v.serie)) return null;
-  const n = (x, lo, hi) => (Number.isFinite(+x) ? Math.max(lo, Math.min(hi, +x)) : null);
+  const n = (x, lo, hi) => (x != null && x !== '' && Number.isFinite(+x) ? Math.max(lo, Math.min(hi, +x)) : null);   // 26/12: +null è 0: la finestra non salvata diventava L 0 W 1
   const punto = (p) => (p && Number.isFinite(+p.x) && Number.isFinite(+p.y) ? { x: +(+p.x).toFixed(1), y: +(+p.y).toFixed(1) } : null);
   const segno = v.segno && punto(v.segno.a) && punto(v.segno.b) ? { a: punto(v.segno.a), b: punto(v.segno.b) } : null;
   // misura di riferimento del docente (distanza o RECIST) con la spaziatura dei pixel, per il confronto con lo studente
@@ -858,7 +860,7 @@ function pulisciVista(v) {
     zoom: n(v.zoom, 0.2, 20) ?? 1, panX: n(v.panX, -5000, 5000) ?? 0, panY: n(v.panY, -5000, 5000) ?? 0, segno, ...(misura ? { misura } : {}), ...(contorno.length >= 3 ? { contorno } : {}),
     nota: String(v.nota || '').slice(0, 300) };
 }
-const visibile = (c) => c.visibile !== false && !c.riservato;
+const visibile = (c) => c.visibile !== false && !c.riservato && !c.commentato;   // 26/12: i casi commentati hanno la loro sezione (commentati.mjs)
 // controlli di completezza per la gestione dei casi (solo autori): cosa manca prima di pubblicarlo
 // 27/11: perché un caso va rivisto da un medico (vuoto = non serve): scritto da Claude e non ancora rivisto, o dubbi nella nota
 // 7/12: ambiti del revisore. L'amministratore può escludere dei distretti (per es. «Mammella» per chi non legge
@@ -906,7 +908,7 @@ export function cruscottoRevisione(casi, stat = {}) {
 }
 export function controlliCaso(c) {
   const o = c.opzioni || [], z = c.sezioni || [], out = [];
-  if (o.length < 2) out.push('meno di 2 risposte');
+  if (o.length < 2 && !c.commentato) out.push('meno di 2 risposte');
   const pr = o.filter((_, i) => tipoOpzione(o, i) === 'principale').length;
   if (o.length && pr !== 1) out.push(pr ? `${pr} reperti principali` : 'nessun reperto principale');
   z.forEach((x, k) => { const ops = o.filter((y) => y.sezione === k); if (ops.length && !ops.some((y) => y.corretta)) out.push(`«${x.nome}» senza risposta corretta`); });
@@ -1631,15 +1633,17 @@ export function paginaCaso(c, id, da, indirizzo, reperto = false) {
   const base = radice(indirizzo), url = `${base}/?da=${encodeURIComponent(da)}${reperto ? '&modo=reperto' : ''}#/caso/${encodeURIComponent(id)}`;
   const titolo = reperto ? '📍 Sfida: trova il reperto in un tocco' : c ? c.titolo || 'Caso clinico' : 'Quiz Radiologia: casi reali di diagnostica per immagini';
   const descr = reperto ? `${c?.titolo ? c.titolo + '. ' : ''}Tocca l'immagine dove vedi il reperto: la correzione è immediata. Ci riesci?`
+    : c?.commentato ? 'Un caso commentato: guarda le immagini nel visualizzatore DICOM, poi leggi la spiegazione. Si apre subito, senza iscriversi.'
     : c ? `${c.domanda ? c.domanda + ' ' : ''}Prova il caso senza iscriverti: immagini vere nel visualizzatore e correzione immediata.` : 'Casi reali e anonimi da leggere nel visualizzatore DICOM, con la correzione subito. Gratuito, a scopo formativo.';
-  const img = c ? `${base}/img/condividi/${id}.jpg` : `${base}/img/condivisione.jpg`, wh = c ? [480, 480] : [1200, 630];
+  const foto = c && !c.commentato;   // i casi commentati non hanno l'immagine preparata per i social
+  const img = foto ? `${base}/img/condividi/${id}.jpg` : `${base}/img/condivisione.jpg`, wh = foto ? [480, 480] : [1200, 630];
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${escH(titolo)} · Quiz Radiologia</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="description" content="${escH(descr)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Quiz Radiologia"><meta property="og:locale" content="it_IT">
 <meta property="og:title" content="${escH(titolo)}"><meta property="og:description" content="${escH(descr)}">
 <meta property="og:url" content="${escH(`${base}/c/${id}`)}"><meta property="og:image" content="${escH(img)}">
-<meta property="og:image:width" content="${wh[0]}"><meta property="og:image:height" content="${wh[1]}"><meta property="og:image:alt" content="${escH(c ? 'Immagine del caso: ' + titolo : 'Quiz Radiologia')}">
-<meta name="twitter:card" content="${c ? 'summary' : 'summary_large_image'}"><meta name="twitter:title" content="${escH(titolo)}"><meta name="twitter:description" content="${escH(descr)}"><meta name="twitter:image" content="${escH(img)}">
+<meta property="og:image:width" content="${wh[0]}"><meta property="og:image:height" content="${wh[1]}"><meta property="og:image:alt" content="${escH(foto ? 'Immagine del caso: ' + titolo : 'Quiz Radiologia')}">
+<meta name="twitter:card" content="${foto ? 'summary' : 'summary_large_image'}"><meta name="twitter:title" content="${escH(titolo)}"><meta name="twitter:description" content="${escH(descr)}"><meta name="twitter:image" content="${escH(img)}">
 <meta http-equiv="refresh" content="0; url=${escH(url)}"></head>
 <body style="font-family:system-ui,sans-serif;padding:2em"><p><a href="${escH(url)}">${escH(titolo)}: apri il caso su Quiz Radiologia</a></p></body></html>`;
 }
@@ -1825,12 +1829,13 @@ async function gestisciRichiesta(req, cfg) {
   if (parti[0] === 'c' && (metodo === 'GET' || metodo === 'HEAD') && parti.length === 2) {
     // 7/12: «caso» = il caso dell'ultimo spot (link fisso per le bio di Instagram, TikTok, YouTube)
     const id = String(parti[1]) === 'caso' ? CASO_SPOT : String(parti[1]), M0 = cfg.magazzino;
-    const c = /^caso-[a-z0-9-]{1,40}$/i.test(id) ? await M0.leggiCaso(id).catch(() => null) : null;
+    const c = /^(caso|prop)-[a-z0-9-]{1,40}$/i.test(id) ? await M0.leggiCaso(id).catch(() => null) : null;
+    const aperto = commentatoPubblico(c) && istanzaDi(cfg).modo !== 'azienda';
     const prova = !!(c && c.prova === true && visibile(c) && istanzaDi(cfg).modo !== 'azienda');
     let da = pulisciOrigine(req.query?.da);
     if (!da) { let h = ''; try { h = new URL(String(req.headers?.referer || '')).hostname; } catch {} da = origineDaHost(h) || 'link-caso'; }
     const sfidaReperto = req.query?.modo === 'reperto' && !!c && localizzabile(c);   // 17/12: «trova il reperto in un tocco»
-    return { stato: c && (visibile(c) || c.riservato) ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, corpo: paginaCaso(prova ? c : null, id, da, cfg.indirizzo, sfidaReperto) };
+    return { stato: c && (visibile(c) || aperto || c.riservato) ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, corpo: paginaCaso(prova || aperto ? c : null, id, da, cfg.indirizzo, sfidaReperto) };
   }
   // 11/12: attestato condiviso (radio-quiz.it/a/<codice>): verifica a ogni apertura, anteprima per i social
   if (parti[0] === 'a' && (metodo === 'GET' || metodo === 'HEAD') && parti.length === 2) {
@@ -1862,7 +1867,12 @@ async function gestisciRichiesta(req, cfg) {
   const casoConcorso = (id) => /^conc-/i.test(String(id || ''));
   const M = { ...MR, elencoCasi: async () => (await MR.elencoCasi()).filter((c) => !casoConcorso(c.id)),
     leggiCaso: async (id) => (casoConcorso(id) ? null : MR.leggiCaso(id)) };
-  const H_CONC = { valuta, cookieCaso, cartelleNascoste, percorsoOk, VETRINO_OK, pulisciCaso, senzaDatiPersonali, voceRegistro, conRegistro };
+  // 26/12: al più 10 GB per autore, contati sui file salvati (compressi). Non vale per l'amministratore né per le piattaforme delle aziende
+  const LIMITE = Number(cfg.limiteAutore) > 0 ? Number(cfg.limiteAutore) : LIMITE_AUTORE;
+  const limiteDi = (io) => (AZIENDA || !io || io.id === 'admin' || io.ruolo === 'admin' ? null : LIMITE);
+  const spazioLibero = async (io) => { const l = limiteDi(io); return l == null ? null : l - ((await spazioPerAutore(M, io.id))[io.id]?.byte || 0); };
+  const oltreLimite = async (io, byte) => { const x = await spazioLibero(io); return x != null && byte > x ? testoLimite(LIMITE) : ''; };
+  const H_CONC = { oltreLimite, valuta, cookieCaso, cartelleNascoste, percorsoOk, VETRINO_OK, pulisciCaso, senzaDatiPersonali, voceRegistro, conRegistro };
   const opzCookie = `Path=/; HttpOnly; SameSite=Lax${cfg.sicuro === false ? '' : '; Secure'}`;
   const IST = istanzaDi(cfg), AZIENDA = IST.modo === 'azienda';
   // tipo di istanza, pubblico: la pagina si adatta prima dell'accesso (iscrizione, nome dell'azienda)
@@ -2336,7 +2346,9 @@ async function gestisciRichiesta(req, cfg) {
   }
   // ---------------- prova senza registrazione (27/11): i casi con «prova: true» si aprono e si correggono anche senza
   // accesso (solo nel sito pubblico); la risposta dell'ospite non viene salvata. /api/prova dice quali sono e il caso del giorno.
-  const casoDiProva = async (id) => { if (AZIENDA || !ID_OK.test(id || '')) return false; const c = await M.leggiCaso(id).catch(() => null); return !!(c && c.prova === true && visibile(c)); };
+  const casoDiProva = async (id) => { if (AZIENDA || !ID_OK.test(id || '')) return false; const c = await M.leggiCaso(id).catch(() => null); return !!(c && ((c.prova === true && visibile(c)) || commentatoPubblico(c))); };
+  // 26/12: elenco dei casi commentati, pubblico sul sito; nelle piattaforme delle aziende solo dopo l'accesso (più sotto)
+  if (parti[1] === 'commentati' && parti.length === 2 && metodo === 'GET' && !AZIENDA) return json(200, await elencoCommentati(M));
   if (parti[1] === 'prova' && parti.length === 2 && metodo === 'GET') {
     if (AZIENDA) return json(200, { giorno: '', casi: [] });
     const l = (await M.elencoCasi()).filter((c) => c.prova === true && visibile(c)).sort((x, y) => (x.id < y.id ? -1 : 1));
@@ -2753,8 +2765,9 @@ async function gestisciRichiesta(req, cfg) {
     if (metodo === 'GET') {
       const l = tutti.filter((c) => autore || c.proposta.da === io.id).sort((x, y) => String(y.proposta.data).localeCompare(String(x.proposta.data)));
       return json(200, l.map((c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', stato: c.proposta.stato, data: c.proposta.data,
+        ...(c.commentato ? { commentato: true } : {}), ...(c.proposta.da === io.id ? { mostraNome: c.condiviso === io.id } : {}),
         ...(c.proposta.motivo ? { motivo: c.proposta.motivo } : {}), ...(c.proposta.esito ? { esito: c.proposta.esito } : {}),
-        ...(autore ? { nome: c.proposta.nome, descrizione: c.proposta.descrizione, visibile: visibile(c) } : {}) })));
+        ...(autore ? { nome: c.proposta.nome, descrizione: c.proposta.descrizione, visibile: visibile(c) || commentatoPubblico(c) } : {}) })));
     }
     if (metodo === 'POST' && ID_PROPOSTA.test(parti[2] || '')) {
       if (!autore) return json(403, { errore: 'solo autori dei casi' });
@@ -3764,12 +3777,26 @@ async function gestisciRichiesta(req, cfg) {
     return json(200, await avvisoRevisori(cfg, new Date(), { forza: true, nota: String(dati?.nota || '') }));
   }
 
+  // ---------------- 26/12/2026: casi commentati e spazio degli autori (commentati.mjs)
+  if (parti[1] === 'commentati' && parti.length === 2 && metodo === 'GET') return json(200, await elencoCommentati(M));
+  if (parti[1] === 'spazio' && parti.length === 2 && metodo === 'GET') {   // il proprio
+    const x = (await spazioPerAutore(M, io.id))[io.id] || { byte: 0, casi: 0 };
+    return json(200, { ...x, limite: limiteDi(io), soglia: SOGLIA_AVVISO });
+  }
+  if (parti[1] === 'spazio' && parti[2] === 'autori' && parti.length === 3 && metodo === 'GET') {   // dashboard dell'amministratore
+    if (!admin) return json(403, { errore: 'solo amministratori' });
+    const [per, acc] = await Promise.all([spazioPerAutore(M), M.elencoAccount()]), nomi = new Map(acc.map((a) => [a.id, a])), limite = AZIENDA ? null : LIMITE;
+    return json(200, { limite, soglia: SOGLIA_AVVISO, autori: Object.entries(per).map(([id, x]) => ({ id, nome: nomi.get(id)?.nome || 'Account cancellato', ...x,
+      ...(limite ? { perc: Math.round(1000 * x.byte / limite) / 10 } : {}) })).sort((x, y) => y.byte - x.byte) });
+  }
   // ---------------- casi
   if (parti[1] !== 'casi') return json(404, { errore: 'non trovato' });
   if (parti.length === 2 && metodo === 'GET') {
     // ?indice=1: elenco leggero per la pagina iniziale (niente controlli, conteggi di opzioni e sezioni, proposte)
     const indice = req.query?.indice === '1';
-    const casi = (await M.elencoCasi()).filter((c) => autore || visibile(c));
+    // 26/12: i casi commentati solo dove si gestiscono (?commentati=1: gestione, revisione, numero del caso nuovo), mai negli elenchi per scegliere
+    const conComm = autore && req.query?.commentati === '1';
+    const casi = (await M.elencoCasi()).filter((c) => (autore || visibile(c)) && (conComm || !c.commentato));
     const st = M.risultati ? await statistiche(M) : {};
     return json(200, casi.map((c) => {
       const s = st[c.id];
@@ -3783,7 +3810,7 @@ async function gestisciRichiesta(req, cfg) {
         ...(c.scheda_vetrino ? { schedaVetrino: c.scheda_vetrino } : {}),   // 1.323 pagina «Vetrini»
         ...(c.screening ? { screening: c.screening.livello === 2 ? 2 : true } : {}),   // 6/12/2026 pagina «Screening»: solo il segno, mai l'esito (2 = secondo livello)
         ...(c.livelli && Object.keys(c.livelli).length ? { livelli: Object.keys(c.livelli) } : {}),   // 6/12 domande per profilo
-        ...(autore ? { visibile: visibile(c), difficoltaDocente: c.difficolta || '', ...(s ? { media: s.media, risposte: s.n } : {}),
+        ...(autore ? { visibile: visibile(c) || commentatoPubblico(c), ...(c.commentato ? { commentato: true } : {}), difficoltaDocente: c.difficolta || '', ...(s ? { media: s.media, risposte: s.n } : {}),
           ...(indice ? {} : { aggiornato: c.aggiornato || '', controlli: controlliCaso(c), nOpzioni: (c.opzioni || []).length, nSezioni: (c.sezioni || []).length,
             ...(c.proposta ? { proposta: { stato: c.proposta.stato, nome: c.proposta.nome, data: c.proposta.data } } : {}),
             // 7/12: «I miei casi»: caricati dall'autore (registro dei caricamenti) o proposti da lui
@@ -3810,7 +3837,7 @@ async function gestisciRichiesta(req, cfg) {
     const aggiunta = dati.aggiunta === true;
     if (caso && !aggiunta) return json(409, { errore: `Il caso ${id} esiste già: scegli un altro codice.` });
     if (!caso && aggiunta) return json(404, { errore: 'caso non trovato' });
-    const files = Array.isArray(dati.files) ? dati.files : [];
+    const files = Array.isArray(dati.files) ? dati.files : [], extraCaricamento = {};
     if (aggiunta && files.some((f) => f === 'serie.json')) return json(400, { errore: 'serie.json non si carica in aggiunta' });
     if (aggiunta) {                                                // mai sovrascrivere immagini già nel caso
       const esistenti = new Set(((M.leggiSerie ? await M.leggiSerie(id) : null) || []).flatMap((x) => x.files || []));
@@ -3825,19 +3852,29 @@ async function gestisciRichiesta(req, cfg) {
     }
     // 14/12/2026: chi carica (autore, scuola, iscritto che propone) accetta le condizioni e dichiara la titolarità dei dati:
     // le immagini sono messe a disposizione della comunità, gratis e solo per la didattica. Senza la spunta niente URL.
+    { const l = await spazioLibero(io); if (l != null && l <= 0) return json(413, { errore: testoLimite(LIMITE) }); if (l != null) extraCaricamento.libero = l; }
     if (dati.condizioni !== true) return json(400, { errore: 'Per caricare accetta le condizioni e dichiara di avere la titolarità dei dati (casella sopra il pulsante).' });
-    return json(200, { urls });
+    // «comprimi»: il browser manda i DICOM già compressi (gzip, Content-Encoding): S3 li conserva così e chi li apre riceve il file identico
+    return json(200, { urls, ...extraCaricamento, ...(cfg.comprimiCaricamento ? { comprimi: true } : {}) });
   }
+  // spazio del caso appena caricato: file delle serie (e quelli già nella cartella); oltre il limite si cancellano e il caso non nasce
+  const controllaSpazioNuovo = async (serie) => {
+    const byte = await byteDi(M, id), errore = await oltreLimite(io, byte);
+    if (errore && M.cancellaFile) await M.cancellaFile(id, (serie || []).flatMap((x) => x.files || []).filter((f) => typeof f === 'string' && percorsoOk(f)));
+    return { byte, errore };
+  };
   if (metodo === 'POST' && azione === '' && !caso && proposta) {  // proposta: bozza con i dati scritti dall'iscritto
     const serie = M.leggiSerie ? await M.leggiSerie(id).catch(() => null) : null;
     if (!Array.isArray(serie) || !serie.length) return json(400, { errore: 'carica prima le immagini' });
+    const troppo = await controllaSpazioNuovo(serie); if (troppo.errore) return json(413, { errore: troppo.errore });
+    const solo = dati.commentato === true;   // «Solo spiegazione»: la descrizione è già la spiegazione da condividere
     const descr = pulisciDatiPersonali(String(dati.descrizione || '').trim()).testo;
     if (descr.length < 20) return json(400, { errore: 'Descrivi cosa mostra l\'esame (almeno una riga).' });
     if (dati.dichiarazione !== true) return json(400, { errore: 'Serve la dichiarazione su anonimato e autorizzazione.' });
-    const [base] = senzaDatiPersonali(pulisciCaso(id, { titolo: dati.titolo, quesito: dati.quesito, anamnesi: dati.anamnesi, modalita: dati.modalita, distretto: dati.distretto, opzioni: [],
-      domanda: 'Quali dei seguenti reperti sono presenti in questo esame? (seleziona tutte le risposte corrette)',
-      nota_docente: `PROPOSTA DA CONTROLLARE (${io.nome || 'iscritto'}, ${ora16()}): anonimato delle immagini, reperti e domande da scrivere.\n\nDescrizione dell'iscritto:\n${descr.slice(0, 4000)}` }));
-    await M.scriviCaso(id, { ...base, visibile: false, proposta: { da: io.id, nome: io.nome || '', data: ora16(), stato: 'in attesa', descrizione: descr.slice(0, 4000) } });
+    const [base] = senzaDatiPersonali(pulisciCaso(id, { titolo: dati.titolo, quesito: dati.quesito, anamnesi: dati.anamnesi, modalita: dati.modalita, distretto: dati.distretto, opzioni: [], ...(solo ? { commentato: true, spiegazione: descr } : {}),
+      domanda: solo ? '' : 'Quali dei seguenti reperti sono presenti in questo esame? (seleziona tutte le risposte corrette)',
+      nota_docente: `PROPOSTA DA CONTROLLARE (${io.nome || 'iscritto'}, ${ora16()}): anonimato delle immagini, ${solo ? 'spiegazione da rileggere (caso senza domande)' : 'reperti e domande da scrivere'}.\n\nDescrizione dell'iscritto:\n${descr.slice(0, 4000)}` }));
+    await M.scriviCaso(id, { ...base, visibile: false, spazio: { [io.id]: troppo.byte }, ...(dati.mostraNome === true ? { condiviso: io.id } : {}), proposta: { da: io.id, nome: io.nome || '', data: ora16(), stato: 'in attesa', descrizione: descr.slice(0, 4000) } });
     return json(200, { ok: true, creato: true, proposta: true });
   }
   if (metodo === 'POST' && azione === '' && !caso) {              // creazione (dopo il caricamento)
@@ -3846,12 +3883,21 @@ async function gestisciRichiesta(req, cfg) {
     const reg = dati.registro && typeof dati.registro === 'object' ? dati.registro : {};
     if (AZIENDA && !CHECKLIST_ANON.every((x) => Array.isArray(reg.checklist) && reg.checklist.includes(x)))
       return json(400, { errore: 'Completa la checklist di anonimato prima di caricare il caso.' });
+    const troppo = await controllaSpazioNuovo(M.leggiSerie ? await M.leggiSerie(id).catch(() => null) : null); if (troppo.errore) return json(413, { errore: troppo.errore });
     const [nuovoCaso, datiPers] = senzaDatiPersonali(pulisciCaso(id, dati));
-    await M.scriviCaso(id, { ...nuovoCaso, visibile: false, anonimato: conRegistro(null, voceRegistro(io, 'caricamento', reg), 'da controllare') });
+    await M.scriviCaso(id, { ...nuovoCaso, visibile: false, spazio: { [io.id]: troppo.byte }, ...(dati.mostraNome === true && io.id !== 'admin' ? { condiviso: io.id } : {}), anonimato: conRegistro(null, voceRegistro(io, 'caricamento', reg), 'da controllare') });
     if (M.ripristinaCodice) await M.ripristinaCodice(id);         // un codice già eliminato torna utilizzabile
     return json(200, { ok: true, creato: true, ...(datiPers ? { datiPersonali: datiPers } : {}) });
   }
-  if (!caso || (!autore && !visibile(caso) && !(io?.riservato && caso.riservato))) return json(404, { errore: 'caso non trovato' });
+  // 26/12: mostrare o togliere il proprio nome: decide solo chi ha caricato il caso, in qualsiasi momento (anche se non è autore)
+  if (metodo === 'POST' && azione === 'nome') {
+    if (!caso || ospite || io.id === 'admin' || chiHaCaricato(caso) !== io.id) return json(403, { errore: 'solo chi ha caricato il caso' });
+    const { condiviso: _c, ...senza } = caso;
+    await M.scriviCaso(id, dati.mostra === true ? { ...senza, condiviso: io.id } : senza);
+    return json(200, { ok: true, mostra: dati.mostra === true });
+  }
+  if (!caso || (!autore && !visibile(caso) && !commentatoPubblico(caso) && !(io?.riservato && caso.riservato))) return json(404, { errore: 'caso non trovato' });
+  if (caso.commentato && ['risposta', 'errore', 'atteso', 'scala'].includes(azione)) return json(400, { errore: 'Questo caso è commentato: non ha domande.' });
   const autoreC = autore || !!(io?.riservato && caso.riservato);
   // eliminazione (docenti): immagini cancellate, domande archiviate, risultati conservati
   if (metodo === 'POST' && azione === 'elimina') {
@@ -3944,6 +3990,15 @@ async function gestisciRichiesta(req, cfg) {
       const reg = dati.registro && typeof dati.registro === 'object' ? dati.registro : {};
       c.anonimato = conRegistro(c.anonimato, voceRegistro(io, 'aggiunta', { ...reg, file: nuoveImm.reduce((n, x) => n + (x.files || []).length, 0), serie: nuoveImm.length }), 'da controllare');
     }
+    // 26/12: spazio di chi aggiunge o toglie (oltre il limite i file nuovi si cancellano e il caso resta com'era)
+    const nuoviFile = nuove.flatMap((x) => x.files || []);
+    if (nuoviFile.length || togli.size) {
+      const agg = nuoviFile.length ? await byteDi(M, id, nuoviFile) : 0, via = togli.size ? await byteDi(M, id, [...togli]) : 0;
+      const errore = agg ? await oltreLimite(io, agg - (chiHaCaricato(caso) === io.id ? via : 0)) : '';
+      if (errore) { if (M.cancellaFile) await M.cancellaFile(id, nuoviFile); return json(413, { errore }); }
+      const base = caso.spazio || (chiHaCaricato(caso) ? { [chiHaCaricato(caso)]: Math.max(0, await byteDi(M, id) - agg) } : {});
+      const sp = togliSpazio(base, caso, via); sp[io.id] = (sp[io.id] || 0) + agg; c.spazio = sp;
+    }
     await M.scriviSerie(id, risultato);
     await M.scriviCaso(id, c);
     if (togli.size && M.cancellaFile) await M.cancellaFile(id, [...togli]);
@@ -3964,9 +4019,12 @@ async function gestisciRichiesta(req, cfg) {
   if (metodo === 'GET' && azione === '') {
     // 17/12/2026 anteprima dalla gestione: il caso come lo vede uno studente online (?anteprima=1)
     const prev = req.query?.anteprima === '1', vAut = autore && !prev, vDoc = docente && !prev, vRev = revisore && !prev;
-    if (ospite) await conta('_provaApri');
+    if (ospite && !caso.commentato) await conta('_provaApri');
     const casoL = casoAlLivello(caso, String(req.query?.livello || ''));   // 6/12 domande per profilo
-    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, riferimenti: _rif, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, anonimato, screening, livelli: _livelli, livelloDomande, ...resto } = casoL;
+    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, riferimenti: _rif, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, anonimato, screening, livelli: _livelli, livelloDomande, spazio: _spazio, condiviso: _condiviso, ...resto } = casoL;
+    { const n = await nomeCondiviso(M, caso); if (n) resto.condivisoDa = n; }
+    if (chiHaCaricato(caso) === io.id && !ospite) resto.mioCaso = { mostraNome: caso.condiviso === io.id };
+    if (caso.commentato) return json(200, { ...resto, id, opzioni: [], commento: commentoDi(caso, caso.riferimenti || []), ...(fonte ? { fonte } : {}) }, await cookieImmagini());
     if (caso.livelli && Object.keys(caso.livelli).length) resto.livelli = Object.keys(caso.livelli);
     if (!vAut && !vDoc && !vRev) { delete resto.revisione; if (caso.revisione?.esito === 'confermato' && caso.revisione.ente) resto.rivistoDa = caso.revisione.ente; }
     if (livelloDomande) resto.livello = livelloDomande;
@@ -4169,6 +4227,7 @@ async function gestisciRichiesta(req, cfg) {
       else if (dati.revisione_riservato_ok !== false && caso.revisione_riservato) nuovo.revisione_riservato = caso.revisione_riservato;
       if (!admin) nuovo.riservato = true;
     }
+    if (caso.spazio) nuovo.spazio = caso.spazio; if (caso.condiviso) nuovo.condiviso = caso.condiviso;   // 26/12: li scrivono solo il caricamento e POST /api/casi/<id>/nome
     if (caso.anonimato) nuovo.anonimato = caso.anonimato;   // lo scrivono solo il caricamento e POST /api/casi/<id>/anonimato
     if (caso?.livelli) nuovo.livelli = caso.livelli;   // 6/12 domande per profilo: dal Mac, l'editor non le tocca
     if (caso.anonimato && !caso.proposta && caso.anonimato.stato !== 'ok' && nuovo.visibile && caso.visibile === false)
@@ -4177,7 +4236,8 @@ async function gestisciRichiesta(req, cfg) {
       return json(400, { errore: 'Caso proposto da un iscritto: prima di pubblicarlo controlla l\'anonimato in Gestione → Revisione delle bozze.' });
     if (caso.proposta) nuovo.proposta = nuovo.visibile && caso.proposta.stato !== 'approvata'
       ? { ...caso.proposta, stato: 'approvata', esito: ora16(), docente: io.nome || '' } : caso.proposta;
-    if (nuovo.visibile && (nuovo.opzioni.length < 2 || !nuovo.opzioni.some((o) => o.corretta))) {
+    if (nuovo.commentato) { const m = nuovo.visibile ? motivoNonPubblicabile(nuovo) : ''; if (m) return json(400, { errore: m }); }   // 26/12: senza domande basta la spiegazione
+    else if (nuovo.visibile && (nuovo.opzioni.length < 2 || !nuovo.opzioni.some((o) => o.corretta))) {
       return json(400, { errore: 'Per renderlo visibile servono almeno 2 opzioni, di cui almeno una corretta. Puoi salvarlo come bozza.' });
     }
     await M.scriviCaso(id, nuovo);

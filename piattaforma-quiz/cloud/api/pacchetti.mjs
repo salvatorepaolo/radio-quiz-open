@@ -85,6 +85,7 @@ export async function gestisciPacchetti({ parti, metodo, dati, io, admin, autore
   const concC = c.importazione.concorso || '';
   if (parti[3] === 'url' && metodo === 'POST') {
     const files = Array.isArray(dati.files) ? dati.files : [];
+    { const e = !concC && H.oltreLimite ? await H.oltreLimite(io, 1) : ''; if (e) return json(413, { errore: e }); }   // 26/12: spazio dell'autore
     if (!files.length || files.length > 300) return json(400, { errore: 'da 1 a 300 file per richiesta' });
     const urls = {};
     for (const f of files) {
@@ -107,6 +108,8 @@ export async function gestisciPacchetti({ parti, metodo, dati, io, admin, autore
     const attesi = new Map((Array.isArray(dati.file) ? dati.file : []).map((f) => [f?.percorso, Number(f?.byte) || 0]));
     const tutti = [...new Set(serie.flatMap((s) => s.files))];
     const dim = await aGruppi(tutti, 16, (f) => (M.dimensioneFile ? M.dimensioneFile(id, f) : 1));
+    { const byte = dim.reduce((a, b) => a + b, 0), e = !concC && H.oltreLimite ? await H.oltreLimite(io, byte) : '';
+      if (e) { if (M.cancellaFile) await M.cancellaFile(id, tutti).catch(() => {}); return json(413, { errore: e }); } }
     const mancano = tutti.filter((f, i) => !dim[i] || (attesi.get(f) && attesi.get(f) !== dim[i]));
     if (mancano.length) return json(400, { errore: `${mancano.length} file non arrivati o incompleti (per es. ${mancano[0]}): riprova l'importazione.` });
     // vetrini (formati dei produttori): stesso secondo controllo del caricamento dal pannello (etichetta, panoramica, dati)
@@ -124,7 +127,7 @@ export async function gestisciPacchetti({ parti, metodo, dati, io, admin, autore
     const [pulito, datiPers] = H.senzaDatiPersonali(H.pulisciCaso(id, { ...(dati.caso || {}), visibile: false }));
     const impronta = /^[a-f0-9]{64}$/.test(String(dati.impronta || '')) ? dati.impronta : '';
     const reg = H.voceRegistro(io, 'importazione', { file: tutti.length, serie: serie.length });
-    const caso = { ...pulito, visibile: false, anonimato: H.conRegistro(null, reg, 'da controllare'),
+    const caso = { ...pulito, visibile: false, ...(M.dimensioneFile ? { spazio: { [io.id]: dim.reduce((a, b) => a + b, 0) } } : {}), anonimato: H.conRegistro(null, reg, 'da controllare'),
       origine_pacchetto: { id: String(dati.caso?.id || '').slice(0, 64), quando: ora16(), ...(impronta ? { impronta } : {}) }, ...(concC ? { concorso: concC } : {}) };
     await M.scriviSerie(id, serie);
     await M.scriviCaso(id, caso);

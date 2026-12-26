@@ -6980,6 +6980,7 @@ function renderQuiz() {
   setTimeout(() => foglio(1), 0);
   if (sez.length) vaiPasso(0, { senzaSerie: true }); else aggiornaChiuse();
   aggiornaBloccoCom();
+  if (c.commentato) renderCommentato(c);
 }
 // referto libero: quanti reperti attesi compaiono nel testo dello studente (parole chiave, senza pretese di comprensione)
 const PAROLE_VUOTE = new Set('della delle dello degli dalla dalle nella nelle negli sulla sulle senza circa verso sotto sopra anche quindi oppure ancora tipico tipica segni segno reperto reperti presenza assenza aspetto parte lato destro destra sinistro sinistra'.split(' '));
@@ -7610,6 +7611,15 @@ function barraGuida(tipo = '') {
   }));
 }
 function lasciaOspite() { if (!OSPITE) return; OSPITE = false; barraGuida(''); }
+// 26/12/2026: casi commentati (commentati.js)
+const caricaCommentati = () => import('./commentati.js');
+const PONTE_COMM = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get AUTORE() { return AUTORE; }, get UTENTE() { return UTENTE; }, get CLIENT() { return CLIENT; }, leggiSessione: (...a) => leggiSessione(...a), scriviSessione: (...a) => scriviSessione(...a), htmlRiferimenti: (l) => htmlRiferimenti(l),
+  svelato: () => { $('#btn-conferma').dataset.stato = 'fatto'; aggiornaBottoneVetrini(); aggiornaChiuse(); if (telefono()) foglio(2); }, vaiReperto: (v) => { if (telefono()) foglio(0); apriVistaReperto(v); } };
+const eCommentato = (id) => caricaCommentati().then((m) => m.carica(PONTE_COMM)).then((l) => l.some((c) => c.id === id)).catch(() => false);
+// i casi commentati non hanno domande: il pannello mostra solo titolo, anamnesi e «Mostra la spiegazione» (il resto lo nasconde style.css)
+function renderCommentato(c) {
+  caricaCommentati().then((m) => { if (V.caso === c) m.pannello(PONTE_COMM, c); }).catch((e) => alertInline(e.message));
+}
 async function apriOspite(id) {
   OSPITE = true;
   $('#btn-profilo').hidden = $('#btn-esci').hidden = $('#btn-editor').hidden = $('#menu-gestione').hidden = true;
@@ -7631,7 +7641,7 @@ const TRAGUARDO_PRIMO = 3;
 // 18/12/2026: primi casi gratis (anche senza account, «prova: true»): i primi 5 dei percorsi di partenza dei profili
 const PRIMI_CASI = new Set(['caso-tcia-166', 'caso-tcia-167', 'caso-tcia-168', 'caso-tcia-169', 'caso-tcia-170', 'caso-tcia-171', 'caso-tcia-176', 'caso-tcia-103', 'caso-tcia-175', 'caso-tcia-002', 'caso-tcia-090', 'caso-tcia-091']);
 function casoSemplice(c) {
-  if (!c || CLIENT || esameDelCaso() || eScreening(c) || document.body.classList.contains('anteprima')) return false;
+  if (!c || c.commentato || CLIENT || esameDelCaso() || eScreening(c) || document.body.classList.contains('anteprima')) return false;
   if (OSPITE) return true;
   if (!UTENTE || ADMIN || DOCENTE || AUTORE || AZIENDA()) return false;
   return PRIMI_CASI.has(c.id) && Object.keys(GIOCO?.casi || {}).length < 5;
@@ -7721,8 +7731,8 @@ function condividiTesta() {
   if (!a) { const t = $('#titolo-caso'); if (!t) return; a = document.createElement('a'); a.id = 'btn-wa-testa'; a.className = 'btn wa wa-testa'; a.target = '_blank'; a.rel = 'noopener';
     a.title = 'Manda questo caso su WhatsApp (senza la risposta): chi lo riceve lo apre dal link'; a.innerHTML = '<span aria-hidden="true">💬</span><span class="et"> Condividi</span>'; t.after(a); }
   const g = leggiSessione('quiz-giro', null), inEsame = g?.tipo === 'esame' && g.casi?.includes(V.caso?.id);
-  const si = !!V.caso && !CLIENT && !FINESTRA_N && !AZIENDA() && !inEsame && /^caso-[a-z0-9-]{1,40}$/i.test(V.caso.id || '') && !$('#vista-caso').hidden;   // 18/12: i casi riservati non sono pubblici, il link non si apre agli altri
-  a.hidden = !si; if (si) a.href = linkWhatsApp(`${titoloPrima(V.caso, false, true) || 'Un caso di radiologia'}: che cosa vedi? Prova a rispondere su Quiz Radiologia.`, V.caso.id);
+  const si = !!V.caso && !CLIENT && !FINESTRA_N && !AZIENDA() && !inEsame && (V.caso.commentato ? /^(caso|prop)-[a-z0-9-]{1,40}$/i : /^caso-[a-z0-9-]{1,40}$/i).test(V.caso.id || '') && !$('#vista-caso').hidden;   // 18/12: i casi riservati non sono pubblici, il link non si apre agli altri
+  a.hidden = !si; if (si) a.href = linkWhatsApp(V.caso.commentato ? `${V.caso.titolo}: un caso commentato, con immagini vere e spiegazione. Si apre subito, senza iscriversi.` : `${titoloPrima(V.caso, false, true) || 'Un caso di radiologia'}: che cosa vedi? Prova a rispondere su Quiz Radiologia.`, V.caso.id);
   // sul telefono la barra in alto non ha posto: lo stesso pulsante sotto il titolo del pannello del caso (lo mostra il CSS)
   let p = $('#wa-pannello');
   if (!p) { const q = $('#q-titolo'); if (!q) return; p = document.createElement('p'); p.id = 'wa-pannello'; p.className = 'wa-pannello';
@@ -8013,7 +8023,7 @@ function htmlGiornata(gi, raggiunto) {
     ${gi.giorni >= 1 ? `<small class="fuoco">🔥 ${gi.giorni} ${gi.giorni === 1 ? 'giorno' : 'giorni di fila'}</small>` : ''}</div>
     ${!AZIENDA() && gi.oggi >= 1 ? '<button type="button" class="ghost piccolo" id="btn-storia-giorno">📸 La tua giornata in una storia</button>' : ''}</div><div id="storia-box" hidden></div>`;
 }
-$('#q-prom-vai')?.addEventListener('click', () => $('#q-domanda').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+$('#q-prom-vai')?.addEventListener('click', () => $(V.caso?.commentato ? '#q-commento' : '#q-domanda').scrollIntoView({ behavior: 'smooth', block: 'start' }));
 // uscire da un caso a metà (✕ Chiudi, «← Elenco dei casi»): le risposte non confermate si perderebbero, si chiede prima
 function casoInCorso() {
   if (CLIENT || $('#vista-caso').hidden || $('#btn-conferma').dataset.stato === 'fatto') return false;
@@ -8091,6 +8101,7 @@ async function apriEditor(id) {
   $('#ed-id').textContent = id;
   const visibileOra = edCaso.visibile !== false;
   $('#ed-visibile').checked = visibileOra;
+  $('#ed-commentato').checked = !!edCaso.commentato; $('#ed-diagnosi').value = edCaso.titolo_interno || '';
   statoVistaEditor(); chiudiVistaEditor();
   $('#ed-localizza').checked = !!edCaso.localizza; $('#ed-localizza-modo').value = edCaso.localizza_modo || ''; $('#ed-ia').checked = edCaso.ia !== false;
   for (const f of ['anatomia', 'scelte', 'score']) { const x = $('#ed-f-' + f); x.checked = edCaso[f] !== false; x.disabled = !ADMIN; }
@@ -8098,7 +8109,7 @@ async function apriEditor(id) {
   $('#ed-mancato').checked = !!edCaso.mancato; if ($('#ed-ia-prima')) $('#ed-ia-prima').checked = !!edCaso.ia_prima; $('#ed-lezione').value = edCaso.lezione || ''; $('#ed-regola').value = edCaso.regola || ''; $('#ed-rassegna').value = (edCaso.rassegna || []).map((x) => `${x.caso} | ${x.testo || ''}`).join('\n'); $('#ed-esito-tipo').value = edCaso.esito_clinico?.tipo || 'istologia'; $('#ed-esito').value = edCaso.esito_clinico?.testo || ''; $('#ed-acquisizione').checked = !!edCaso.acquisizione;
   $('#ed-schede').innerHTML = (await caricaSchede()).map((x) => `<option value="${esc(x.id)}"${(edCaso.schede || []).includes(x.id) ? ' selected' : ''}>${esc(x.titolo)}</option>`).join('');
   $('#ed-avviso').hidden = visibileOra;
-  $('#ed-avviso').textContent = 'Bozza: gli studenti non vedono ancora questo caso. Compila le domande, poi spunta «Visibile agli studenti» e salva.';
+  $('#ed-avviso').textContent = 'Bozza: gli studenti non vedono ancora questo caso. Compila le domande, poi spunta «Visibile agli studenti» e salva.'; modoEditor();
   let serie = [];
   try { serie = await getJSON(`/casi/${id}/serie.json`, { cache: 'no-store' }); } catch (e) { if (e instanceof NonAutorizzato) throw e; }
   $('#ed-serie').innerHTML = '<option value="">automatica (la prima serie con più di 20 immagini)</option>' +
@@ -8157,7 +8168,7 @@ $('#ed-elimina-ok').addEventListener('click', async () => {
     avvisoElenco = `Caso ${id} eliminato (${r.immagini} immagini cancellate). I risultati già registrati restano nell'analisi.`;
   } catch (e) { if (e instanceof NonAutorizzato) return; $('#ed-elimina-msg').textContent = 'Errore: ' + e.message; $('#ed-elimina-ok').disabled = false; }
 });
-$('#ed-aggiungi').addEventListener('click', () => rigaOpzione({}, qs1('.ed-opz') ? 'distrattore' : 'principale'));
+$('#ed-opz-aggiungi').addEventListener('click', () => rigaOpzione({}, qs1('.ed-opz') ? 'distrattore' : 'principale'));
 $('#ed-annulla').addEventListener('click', () => { location.hash = `#/caso/${edCaso.id}`; });
 // 7/12/2026: «Studi del caso» nell'editor: uno per studio (stesso raggruppamento del visualizzatore, «Studio N · …» e distretto)
 function disegnaStudiEditor(serie) {
@@ -8181,6 +8192,8 @@ const datiStudiEditor = () => [...qsAll('#ed-studi .ed-studio')].map((d) => { co
 // «Lo stesso segno in altri casi»: una riga per caso, «caso-120 | lesione escavata con livello idroaereo»
 const leggiRassegna = (t) => String(t || '').split('\n').map((r) => r.trim()).filter(Boolean).map((r) => { const [c, ...x] = r.split('|');
   return { caso: c.trim(), testo: x.join('|').trim() }; }).filter((x) => /^[a-z0-9_-]{1,40}$/i.test(x.caso)).slice(0, 8);
+const modoEditor = () => caricaCommentati().then((m) => m.modoEditor(PONTE_COMM));   // 26/12: caso commentato, senza domande
+$('#ed-commentato').addEventListener('change', modoEditor);
 $('#ed-salva').addEventListener('click', async () => {
   const righeSez = [...qsAll('.ed-sez')].filter((r) => r.querySelector('.ed-sez-nome').value.trim());
   const sezioni = righeSez.map((r) => { const v = r.querySelector('.ed-sez-serie').value;
@@ -8193,11 +8206,12 @@ $('#ed-salva').addEventListener('click', async () => {
     return { tipo, corretta: tipo !== 'distrattore', testo: t.value.trim(), nota: n.value.trim(), ...(z >= 0 ? { sezione: z } : {}) };
   }).filter((o) => o.testo);
   const visibile = $('#ed-visibile').checked;
-  if (visibile && (opzioni.length < 2 || !opzioni.some((o) => o.corretta))) {
+  const commentato = $('#ed-commentato').checked;
+  if (!commentato && visibile && (opzioni.length < 2 || !opzioni.some((o) => o.corretta))) {
     $('#ed-msg').textContent = 'Per renderlo visibile servono almeno 2 opzioni e almeno una corretta (principale o secondaria). Altrimenti togli la spunta e salva come bozza.'; return;
   }
   const sv = $('#ed-serie').value;
-  const dati = { ...edCaso, titolo: $('#ed-titolo').value, distretto: $('#ed-distretto').value, quesito: $('#ed-quesito').value,
+  const dati = { ...edCaso, commentato, ...(commentato ? { titolo_interno: $('#ed-diagnosi').value.trim() } : {}), titolo: $('#ed-titolo').value, distretto: $('#ed-distretto').value, quesito: $('#ed-quesito').value,
     difficolta: $('#ed-difficolta').value, anamnesi: $('#ed-anamnesi').value, domanda: $('#ed-domanda').value, ...datiRichiestaEditor(),
     spiegazione: $('#ed-spiegazione').value, nota_docente: $('#ed-nota-docente').value, localizza: $('#ed-localizza').checked, localizza_modo: $('#ed-localizza-modo').value, ia: $('#ed-ia').checked, anatomia: $('#ed-f-anatomia').checked, scelte: $('#ed-f-scelte').checked, score: $('#ed-f-score').checked, checklist: $('#ed-checklist')?.value || undefined, modello_referto: $('#ed-modello-referto')?.value || undefined, mancato: $('#ed-mancato').checked, ia_prima: $('#ed-ia-prima')?.checked || undefined, lezione: $('#ed-lezione').value, regola: $('#ed-regola').value, rassegna: leggiRassegna($('#ed-rassegna').value), esito_clinico: { tipo: $('#ed-esito-tipo').value, testo: $('#ed-esito').value }, acquisizione: $('#ed-acquisizione').checked, schede: [...$('#ed-schede').selectedOptions].map((o) => o.value), opzioni, sezioni, visibile, modalita: $('#ed-modalita').value, serie_iniziale: sv === '' ? null : Number(sv), riquadri: Number($('#ed-riquadri').value) || 0,
     serie_nascoste: [...qsAll('#ed-serie-lista input')].filter((c) => !c.checked).map((c) => +c.dataset.i), studi_info: datiStudiEditor(),
@@ -8207,8 +8221,8 @@ $('#ed-salva').addEventListener('click', async () => {
     edCaso = dati; $('#ed-avviso').hidden = visibile;
     // 7/12: il server ha tolto dati personali dai testi → l'editor si ricarica con il testo pulito
     if (r?.datiPersonali) { await apriEditor(edCaso.id); $('#ed-msg').textContent = `Salvato ✓ — tolti dati personali: ${r.datiPersonali.riassunto}. Controlla il testo.`; return; }
-    $('#ed-msg').textContent = (visibile ? 'Salvato ✓ — visibile agli studenti' : 'Salvato come bozza ✓')
-      + (dati.localizza && !dati.vista?.segno && !dati.zona_vetrino?.domanda ? ' · Attenzione: per la domanda sulla figura manca il segno del reperto (apri il caso, disegna una ROI sul reperto: «Modifica» → «Imposta sul visualizzatore»).' : '');
+    $('#ed-msg').textContent = (commentato && visibile ? 'Salvato ✓ — pubblicato nei casi commentati' : visibile ? 'Salvato ✓ — visibile agli studenti' : 'Salvato come bozza ✓')
+      + (!commentato && dati.localizza && !dati.vista?.segno && !dati.zona_vetrino?.domanda ? ' · Attenzione: per la domanda sulla figura manca il segno del reperto (apri il caso, disegna una ROI sul reperto: «Modifica» → «Imposta sul visualizzatore»).' : '');
   } catch (e) { if (!(e instanceof NonAutorizzato)) $('#ed-msg').textContent = 'Errore: ' + e.message; }
 });
 
@@ -8243,7 +8257,7 @@ function htmlRiferimenti(l) {
 // ---------------------------------------------------------------- navigazione
 // intestazione «a riquadro» delle pagine (titolo, descrizione e pulsanti): costruita una volta sola dalla struttura esistente
 const ICONE_PAGINE = { tenant: null, analisi: ['📊', 'Risultati dei tuoi studenti: casi, persone, errori più frequenti, referti ed esami.'], classi: ['🗂', ''], percorsi: ['🧭', ''], revisione: ['✅', ''],
-  editor: ['✎', 'Domande, risposte, spiegazione e serie mostrate agli studenti.'], nuovo: ['＋', ''], aiuto: ['📘', 'Guida all\'uso, ruoli, privacy e condizioni.'], profilo: ['👤', 'I tuoi dati, i docenti di riferimento e la password.'] };
+  editor: ['✎', 'Domande, risposte, spiegazione e serie mostrate agli studenti.'], aiuto: ['📘', 'Guida all\'uso, ruoli, privacy e condizioni.'], profilo: ['👤', 'I tuoi dati, i docenti di riferimento e la password.'] };
 function eroePagina(nome) {
   const m = $(`#vista-${nome}`), info = ICONE_PAGINE[nome]; if (!m || !info || m.dataset.eroe) return; m.dataset.eroe = '1';
   const testa = m.querySelector(':scope > .testa-elenco'), h1 = testa ? testa.querySelector('h1') : m.querySelector(':scope > h1'); if (!h1) return;
@@ -8417,10 +8431,10 @@ async function apriCaso(id, locale = null) {
   if (MPR.attivo) { MPR.token++; MPR.attivo = false; try { MPR.modulo?.chiudi(); } catch {} mostraMPR(false); statoMPR(''); }
   const liv = locale ? '' : await livelloDomande(id); if (vecchia()) return;
   const ante = !locale && leggiSessione('quiz-anteprima', null) === id;   // 17/12: anteprima come studente
-  document.body.classList.toggle('anteprima', ante); mostraFasciaAnteprima(ante);
+  document.body.classList.toggle('anteprima', ante); mostraFasciaAnteprima(ante); $('#q-commento').hidden = true;
   if (!locale && CLOUD && !STAGIONE) { await attendiStagione(); if (vecchia()) return; }   // 20/12: caso della sfida a stagioni?
   const caso = locale ? locale.caso : await getJSON(`/api/casi/${id}${liv || ante ? `?${[liv ? `livello=${liv}` : '', ante ? 'anteprima=1' : ''].filter(Boolean).join('&')}` : ''}`); if (vecchia()) return;
-  V.caso = caso; V.scaleMie = {}; V.scalaManuale = {};
+  V.caso = caso; document.body.classList.toggle('caso-commentato', !!caso.commentato); V.scaleMie = {}; V.scalaManuale = {};
   $('#titolo-caso').textContent = titoloPrima(V.caso, GIOCO && GIOCO.casi?.[V.caso.id] != null) || id;
   condividiTesta();
   aggiornaAvvisoScale();
@@ -8635,7 +8649,7 @@ let filtroOrigine = leggiSessione('quiz-origine', 'Polime');
 // per autori e docenti e nell'editor si vede il titolo intero.
 function titoloPrima(c, fatto = false, perAltri = false) {   // perAltri (7/12): testo da mandare ad altri, mai la diagnosi, chiunque lo mandi
   const t = String(c?.titolo || c?.id || '');
-  if (fatto || (!perAltri && (AUTORE || DOCENTE))) return t;
+  if (c?.commentato || fatto || (!perAltri && (AUTORE || DOCENTE))) return t;
   const k = t.indexOf(': '); if (k < 4) return t;
   // vetrini: dopo «Vetrino:» c'è il problema clinico (nodulo tiroideo, massa renale), non la diagnosi; prima l'elenco mostrava
   // per tutti solo «Vetrino»
@@ -8861,6 +8875,7 @@ function aggiornaMenuVetrini() {
   nav.hidden = dentro; $('#btn-vetrini-pagina').hidden = !ELENCO.some(eVetrini); $('#btn-screening-pagina').hidden = !ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE));
   // 25/12: TC delle coronarie: per tutti con almeno due casi visibili, prima solo per gli autori
   $('#btn-coro-pagina').hidden = ELENCO.filter((c) => c.distretto === 'Cuore' && c.modalita === 'TC' && (c.visibile !== false || AUTORE)).length < 2;
+  if (CLOUD && UTENTE) caricaCommentati().then((m) => m.voceMenu(PONTE_COMM));
   const att0 = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'elenco', att = ['sfide', 'sfida', 'stagione', 'errore'].includes(att0) ? 'giochi' : att0;   // 26/12: menu «Giochi»
   nav.querySelectorAll('a[data-nav]').forEach((a) => { a.classList.toggle('on', a.dataset.nav === att); if (a.dataset.nav === att) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const mu = $('#menu-utente'); if (mu) mu.hidden = $('#btn-profilo').hidden && $('#btn-esci').hidden;
@@ -9650,6 +9665,11 @@ async function router() {
     await (await caricaStagione()).apri(); return;
   }
   // 26/12: giochi e sfide in una pagina sola, pubblica
+  // 26/12: casi commentati (condivisi con la spiegazione, senza domande), pubblici sul sito
+  if (tipo === 'commentati' && !CLIENT) {
+    await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null;
+    if (UTENTE || !AZIENDA()) { vista('concorsi'); $('#vista-accesso').hidden = true; aggiornaMenuVetrini(); segnaVisita('commentati'); await (await caricaCommentati()).apri($('#concorsi-corpo'), PONTE_COMM); return; }
+  }
   if (tipo === 'giochi' && !CLIENT) {
     await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null; else if (!ELENCO.length) await caricaElencoDati().catch(() => {});
     vista('giochi'); $('#vista-accesso').hidden = true;
@@ -9701,7 +9721,7 @@ async function router() {
     if (!UTENTE && CLOUD) {
       pronto = null;
       const p = await elencoProva(), idc = tipo === 'prova' ? (decodeURIComponent(id || '') || p.giorno) : decodeURIComponent(id);
-      if (idc && p.casi.some((c) => c.id === idc)) { try { await apriOspite(idc); } catch (e) { if (!(e instanceof NonAutorizzato)) alertInline('Errore: ' + e.message); } return; }
+      if (idc && (p.casi.some((c) => c.id === idc) || (tipo === 'caso' && !AZIENDA() && await eCommentato(idc)))) { try { await apriOspite(idc); } catch (e) { if (!(e instanceof NonAutorizzato)) alertInline('Errore: ' + e.message); } return; }
       lasciaOspite();
       if (tipo === 'caso' && /^caso-[a-z0-9-]{1,40}$/i.test(idc)) try { localStorage.setItem('rq-caso-dopo', JSON.stringify({ c: idc, t: Date.now() })); } catch {}
       // 25/12: chi arriva da ospite su un caso non aperto a tutti (per esempio dalla sfida) legge perché gli si chiede l'accesso
@@ -9757,7 +9777,7 @@ async function router() {
       if (pv?.caso === V.caso?.id) { scriviSessione('quiz-vista', null); await vaiChiaveDoc(pv.k); }
     }
     else if (tipo === 'editor' && id) { vista('editor'); await apriEditor(decodeURIComponent(id)); }
-    else if (tipo === 'nuovo' && AUTORE && CLOUD) { vista('nuovo'); await apriNuovo(); }
+    else if (tipo === 'nuovo' && AUTORE && CLOUD) { vista('nuovo'); await apriNuovo({ commentato: id === 'spiegazione' }); }
     else if (tipo === 'pacs' && AUTORE && CLOUD) { vista('nuovo'); await apriNuovo({ pacs: true }); }   // menù «Importa dal PACS» (on premise)
     else if (tipo === 'aggiungi' && id && AUTORE && CLOUD) { vista('nuovo'); await apriNuovo({ aggiungi: decodeURIComponent(id) }); }
     else if (tipo === 'analisi' && DOCENTE && CLOUD) { vista('analisi'); if (['persone', 'mensile', 'referti'].includes(id)) AN.scheda = id; await apriAnalisi(); }
@@ -9777,7 +9797,7 @@ async function router() {
     else if (tipo === 'confronto' && CLOUD) { vista('confronto'); await apriConfronto(); }
     else if (tipo === 'programma' && CLOUD) { if (!ELENCO.length || !GIOCO) await caricaElencoDati().catch(() => {}); vista('confronto'); await (await caricaProgramma()).apriProgramma(); }
     else if (tipo === 'mie-statistiche' && CLOUD) { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('confronto'); await apriStatistiche(); import('./serie-rx/mie.js').then((m) => m.mostra($('#confronto-corpo'))).catch(() => {}); }
-    else if (tipo === 'proponi' && CLOUD && !ADMIN && !AUTORE) { vista('nuovo'); await apriNuovo({ proposta: true }); }
+    else if (tipo === 'proponi' && CLOUD && !ADMIN && !AUTORE) { vista('nuovo'); await apriNuovo({ proposta: true, commentato: id === 'spiegazione' }); }
     else if (tipo === 'errore') { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('errore'); await apriCercaErrore(); }
     else if (tipo === 'aiuto') { vista('aiuto'); await mostraAiuto(id); }
     else if (tipo === 'profilo' && CLOUD) { vista('profilo'); await apriProfilo(id === 'benvenuto'); }   // 17/12: l'amministratore vede le sue passkey
@@ -9803,7 +9823,7 @@ $('#btn-editor').addEventListener('click', () => { location.hash = `#/editor/${V
 
 
 // ---------------------------------------------------------------- traffico: pagine viste (solo totali giornalieri, nessun identificativo)
-const PAGINE_VISITA = new Set(['benvenuto', 'programma', 'tc-coronarie', 'sfida', 'sfide', 'congresso', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
+const PAGINE_VISITA = new Set(['benvenuto', 'commentati', 'programma', 'tc-coronarie', 'sfida', 'sfide', 'congresso', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
   'gestione-casi', 'classi', 'percorsi', 'revisione', 'account']);
 // 17/12/2026 fascia dell'anteprima: si vede il caso come uno studente online (domande, correzione completa), nulla si salva
 function mostraFasciaAnteprima(on) {
@@ -13721,8 +13741,8 @@ function foglio(i) {
 function titoloFoglio() {
   const q = qs1('.caso>.quiz .q-maniglia'); if (!q) return;
   const fatto = $('#btn-conferma').dataset.stato === 'fatto', su = q.querySelector('.qm-su');
-  q.querySelector('.qm-tit').textContent = fatto ? 'Esito e correzione' : ($('#q-domanda')?.textContent.trim() || $('#q-titolo')?.textContent || 'Domande');
-  su.textContent = FOGLIO.i !== 0 ? '▴' : fatto ? 'Apri' : 'Rispondi';
+  q.querySelector('.qm-tit').textContent = V.caso?.commentato ? V.caso.titolo : fatto ? 'Esito e correzione' : ($('#q-domanda')?.textContent.trim() || $('#q-titolo')?.textContent || 'Domande');
+  su.textContent = FOGLIO.i !== 0 ? '▴' : fatto || V.caso?.commentato ? 'Apri' : 'Rispondi';
   su.classList.toggle('primary', FOGLIO.i === 0);
 }
 if ($('#q-domanda')) new MutationObserver(titoloFoglio).observe($('#q-domanda'), { childList: true, characterData: true, subtree: true });

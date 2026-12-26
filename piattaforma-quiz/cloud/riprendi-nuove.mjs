@@ -17,6 +17,7 @@ do {
     const testa = JSON.parse(aws('s3api', 'get-object', '--bucket', BUCKET, '--key', o.Key, tmp, '--output', 'json'));
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     if (testa.ContentEncoding === 'br') { fs.writeFileSync(dest, zlib.brotliDecompressSync(fs.readFileSync(tmp))); fs.unlinkSync(tmp); }
+    else if (testa.ContentEncoding === 'gzip') { fs.writeFileSync(dest, zlib.gunzipSync(fs.readFileSync(tmp))); fs.unlinkSync(tmp); }   // 26/12: compressi dal browser di chi carica
     else fs.copyFileSync(tmp, dest), fs.unlinkSync(tmp);   // 1.326: vetrini fino a 4 GB, senza leggerli in memoria
     // data del file = data online: la sincronizzazione successiva non ricarica un vetrino di gigabyte già presente
     if (o.LastModified) { const t = new Date(o.LastModified); fs.utimesSync(dest, t, t); }

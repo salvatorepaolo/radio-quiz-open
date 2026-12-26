@@ -209,7 +209,11 @@
      "nome": "Vasi del collo e intracranici nell'ictus",
      "anno": 2,
      "casi": [
-      "caso-tcia-255"
+      "caso-tcia-255",
+      "caso-tcia-309",
+      "caso-tcia-314",
+      "caso-tcia-315",
+      "caso-tcia-316"
      ],
      "esr": [
       "B-I-2",
@@ -704,7 +708,11 @@
       "caso-tcia-245",
       "caso-tcia-246",
       "caso-tcia-247",
-      "caso-tcia-262"
+      "caso-tcia-262",
+      "caso-tcia-309",
+      "caso-tcia-310",
+      "caso-tcia-311",
+      "caso-tcia-312"
      ],
      "esr": [
       "B-I-4",
@@ -717,7 +725,10 @@
      "anno": 1,
      "casi": [
       "caso-tcia-182",
-      "caso-tcia-183"
+      "caso-tcia-183",
+      "caso-tcia-314",
+      "caso-tcia-315",
+      "caso-tcia-316"
      ],
      "esr": [
       "B-I-4",
@@ -1124,7 +1135,9 @@
       "caso-tcia-269",
       "caso-tcia-270",
       "caso-tcia-273",
-      "caso-tcia-289"
+      "caso-tcia-289",
+      "caso-tcia-312",
+      "caso-tcia-315"
      ],
      "esr": [
       "B-I-17"

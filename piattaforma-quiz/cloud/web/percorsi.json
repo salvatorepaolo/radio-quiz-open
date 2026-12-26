@@ -128,7 +128,11 @@
    "caso-tcia-270",
    "caso-tcia-271",
    "caso-tcia-272",
-   "caso-tcia-273"
+   "caso-tcia-273",
+   "caso-tcia-312",
+   "caso-tcia-314",
+   "caso-tcia-315",
+   "caso-tcia-316"
   ]
  },
  {
@@ -408,7 +412,14 @@
    "caso-tcia-183",
    "caso-tcia-184",
    "caso-tcia-185",
-   "caso-tcia-262"
+   "caso-tcia-262",
+   "caso-tcia-309",
+   "caso-tcia-310",
+   "caso-tcia-311",
+   "caso-tcia-312",
+   "caso-tcia-314",
+   "caso-tcia-315",
+   "caso-tcia-316"
   ]
  },
  {
@@ -655,7 +666,9 @@
    "caso-tcia-048",
    "caso-tcia-262",
    "caso-tcia-272",
-   "caso-tcia-273"
+   "caso-tcia-273",
+   "caso-tcia-312",
+   "caso-tcia-315"
   ],
   "obiettivi": [
    "Riconoscere sangue, ischemia e aria dove non dovrebbero esserci",

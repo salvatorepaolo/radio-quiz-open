@@ -152,7 +152,7 @@ main a,.breve li{overflow-wrap:anywhere}
       <tr><td>Date e fusi orari</td><td>Le scadenze dei compiti finiscono alle 23:59 di Roma con l'ora legale giusta; promemoria e ripassi si contano sul calendario anche a cavallo del cambio d'ora, a fine mese, a fine anno e il 29 febbraio, qualunque sia il fuso orario del server.</td><td>a ogni modifica del codice</td></tr>
       <tr><td>Scansione di sicurezza</td><td>OWASP ZAP visita le pagine e le funzioni del server in prova, anche con l'accesso del docente, e prova gli attacchi più comuni: iniezione di codice, cross-site scripting, cartelle e file esposti, cookie e intestazioni insicure.</td><td>prima di ogni pubblicazione importante</td></tr>
       <tr><td>Configurazione del cloud</td><td>Controllo in sola lettura degli archivi (non pubblici e cifrati), del backup continuo del database, dell'autenticazione a due fattori, delle chiavi di accesso e della distribuzione solo in HTTPS.</td><td>prima di ogni pubblicazione importante</td></tr>
-      <tr><td>Link e librerie</td><td>Ogni settimana si controlla che i link esterni citati nei casi (DOI, archivi delle immagini, licenze) funzionino ancora. Le librerie usate sono sorvegliate in automatico: se ne esce una vulnerabilità nota, arriva un avviso con la correzione.</td><td>ogni settimana e in automatico</td></tr>
+      <tr><td>Link e librerie</td><td>Un programma controlla che i link esterni citati nei casi (DOI, archivi delle immagini, licenze) funzionino ancora; si avvia a mano. Le librerie usate sono sorvegliate in automatico: se ne esce una vulnerabilità nota, arriva un avviso con la correzione.</td><td>link a mano, librerie in automatico</td></tr>
       <tr><td>Confronto delle schermate</td><td>Undici pagine (home, elenco dei casi, visualizzatore, telefono, client, pagine informative, inglese, tema scuro) fotografate e confrontate pixel per pixel con l'ultima versione buona: si vedono le rotture grafiche che le prove di funzionamento non notano.</td><td>a ogni gruppo di modifiche</td></tr>
       <tr><td>Test dei test</td><td>Si introducono apposta migliaia di piccoli errori nell'anonimizzazione e nella correzione delle risposte e si conta quanti vengono scoperti dai test. Gli errori che passano inosservati indicano i controlli da aggiungere.</td><td>periodicamente</td></tr>
       <tr><td>Traduzioni</td><td>Ogni testo dell'interfaccia ha la traduzione inglese, con la stessa struttura e gli stessi segnaposto.</td><td>prima di ogni pubblicazione</td></tr>
@@ -171,7 +171,7 @@ main a,.breve li{overflow-wrap:anywhere}
         <li>errori negli script (ShellCheck).</li>
       </ul>
       Si eseguono anche i test veloci.</li>
-    <li><b>Prove ripetute su un server indipendente.</b> A ogni modifica gli stessi controlli e tutti i test che non richiedono le immagini dei casi ripartono su un server di GitHub, partendo da una copia pulita.</li>
+    <li><b>Tutti i test a ogni pubblicazione.</b> Prima di mettere online una nuova versione, tutti i test, compresi quelli nel browser con le immagini dei casi, girano sul computer di chi sviluppa, partendo da una copia separata dell'ultima versione salvata nell'archivio.</li>
     <li><b>Copertura dei test.</b> Si misura quali righe del codice vengono eseguite dai test: oggi l'<span class="num">86%</span> nei moduli provati senza browser (correzione, anonimizzazione, referto, analisi, scale, server) e circa la <span class="num">metà</span> del visualizzatore, misurata nel browser durante le prove. Le parti meno coperte sono le prime candidate per nuovi test.</li>
     <li><b>Nessun segreto nel codice.</b> L'intera storia dell'archivio è stata controllata: nessuna chiave o password vi compare.</li>
     <li><b>Due copie dell'archivio</b>, su due servizi diversi, come copia di sicurezza.</li>
@@ -198,7 +198,7 @@ main a,.breve li{overflow-wrap:anywhere}
 
   <h2 id="pubblicazione">6. Come si pubblica una nuova versione</h2>
   <ol>
-    <li>Le modifiche passano i controlli automatici prima di entrare nell'archivio del codice; poi i test ripartono su GitHub.</li>
+    <li>Le modifiche passano i controlli automatici e i test veloci prima di entrare nell'archivio del codice.</li>
     <li>La pubblicazione riesegue tutti i test: se uno solo fallisce, si ferma e il sito resta com'era.</li>
     <li>I file del sito vengono ridotti di peso, ricontrollati e caricati; ogni versione ha un numero progressivo.</li>
     <li>Subito dopo, una verifica sul sito vero controlla accesso, permessi e immagini.</li>

@@ -2,7 +2,7 @@
 // Lambda (api/logica.mjs) e S3 (pagina e casi) su un solo server http. Database solo in memoria:
 // i casi si leggono dalla cartella casi/ del Mac e non vengono mai modificati (le scritture restano in memoria).
 //   CASI=../../casi WEB=../web PORTA=8097 node simulatore.mjs
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
+import zlib from 'node:zlib'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const QUI = path.dirname(fileURLToPath(import.meta.url));
 const { gestisci, impronta } = await import(pathToFileURL(path.join(QUI, '../api/logica.mjs')).href);
@@ -18,6 +18,7 @@ export const CODICE_ADMIN = 'admin-test-0000';
 // 1.326: file caricati con gli URL firmati (vetrini dal pannello) in una cartella temporanea, mai nella cartella dei casi
 const CARICATI = fs.mkdtempSync(path.join(os.tmpdir(), 'sim-caricati-'));
 process.on('exit', () => { try { fs.rmSync(CARICATI, { recursive: true, force: true }); } catch {} });
+const pesi = new Map();   // 26/12: byte arrivati (compressi) per ogni file caricato, come la dimensione su S3
 const caricato = (id, f) => path.join(CARICATI, id, f);
 const casi = {}, serie = {};
 for (const d of fs.readdirSync(CASI)) {
@@ -40,6 +41,7 @@ const magazzino = {
   elencoCasi: async () => Object.entries(casi).map(([id, c]) => ({ ...c, id })), leggiCaso: async (id) => (Object.hasOwn(casi, id) ? JSON.parse(JSON.stringify(casi[id])) : null),
   scriviCaso: async (id, c) => { casi[id] = c; }, eliminaCaso: async (id) => { delete casi[id]; return 0; },
   leggiSerie: async (id) => (Object.hasOwn(serie, id) ? serie[id] : null), scriviSerie: async (id, x) => { serie[id] = x; }, cancellaFile: async (id, files) => { for (const f of files || []) try { fs.rmSync(caricato(id, f)); } catch {} },
+  dimensioni: async (id) => Object.fromEntries([...pesi].filter(([k]) => k.startsWith(id + '/')).map(([k, n]) => [k.slice(id.length + 1), n]).filter(([f]) => fs.existsSync(caricato(id, f)))),
   dimensioneFile: async (id, f) => { try { return fs.statSync(caricato(id, f)).size; } catch { return 0; } },
   leggiIntervallo: async (id, f, o, n) => { const fd = fs.openSync(caricato(id, f), 'r'); try { const b = Buffer.alloc(Math.max(0, n)); const k = fs.readSync(fd, b, 0, b.length, o); return new Uint8Array(b.buffer, b.byteOffset, k); } finally { fs.closeSync(fd); } }, segnaModificaImmagini: async () => {},
   salvaRisultato: async (r) => ris.push({ ...r, id: new Date().toISOString() + '#' + Math.random().toString(16).slice(2, 10) }), risultati: async () => [...ris],
@@ -79,7 +81,7 @@ const magazzino = {
   usaUnaVolta: async (sk) => (limiti.has(sk) ? false : (limiti.set(sk, 1), true)), elencoLimiti: async () => [...limiti.keys()], eliminaLimite: async (sk) => { limiti.delete(sk); },
   statVisite: async (da) => [...visite].map(([k, n]) => { const i = k.indexOf('#'); return { giorno: k.slice(0, i), voce: k.slice(i + 1), n }; }).filter((r) => r.giorno >= da),
 };
-const cfg = { hashAdmin: impronta(CODICE_ADMIN), segreto: SEG, magazzino, sicuro: false, indirizzo: `http://localhost:${PORTA}`,
+const cfg = { ...(process.env.LIMITE_AUTORE ? { limiteAutore: Number(process.env.LIMITE_AUTORE) } : {}), comprimiCaricamento: true, hashAdmin: impronta(CODICE_ADMIN), segreto: SEG, magazzino, sicuro: false, indirizzo: `http://localhost:${PORTA}`,
   percorsiFissi: () => { try { return JSON.parse(fs.readFileSync(path.join(WEB, 'percorsi.json'), 'utf8')); } catch { return []; } },
   programmaFisso: () => { try { return JSON.parse(fs.readFileSync(path.join(WEB, 'programma.json'), 'utf8')); } catch { return null; } },   // 16/12: badge ESR
   inviaEmail: async (a, o, c) => { posta.push({ a, o, testo: c?.testo, ...(c?.rispondiA ? { rispondiA: c.rispondiA } : {}) }); }, firmaCaricamento: (k) => `http://localhost:${PORTA}/s3put/${k}`,
@@ -174,7 +176,7 @@ const server = http.createServer(async (q, s) => {
       if (v && q.method === 'PUT') { fs.mkdirSync(path.dirname(caricato(v[1], v[2])), { recursive: true }); fs.writeFileSync(caricato(v[1], v[2]), corpoB); }
       // 28/11 Fase 2: anche i DICOM caricati dal pannello (cartella temporanea), così il controllo dell'anonimato li rilegge
       const dc = !v && u.pathname.match(/^\/s3put\/casi\/([^/]+)\/(serie\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\.dcm)$/);
-      if (dc && q.method === 'PUT') { fs.mkdirSync(path.dirname(caricato(dc[1], dc[2])), { recursive: true }); fs.writeFileSync(caricato(dc[1], dc[2]), corpoB); }
+      if (dc && q.method === 'PUT') { fs.mkdirSync(path.dirname(caricato(dc[1], dc[2])), { recursive: true }); pesi.set(`${dc[1]}/${dc[2]}`, corpoB.length); fs.writeFileSync(caricato(dc[1], dc[2]), q.headers['content-encoding'] === 'gzip' ? zlib.gunzipSync(corpoB) : corpoB); }
       s.writeHead(200); return s.end(); }
     let file;
     if (u.pathname.startsWith('/casi/')) {

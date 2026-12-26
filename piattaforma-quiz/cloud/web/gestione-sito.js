@@ -130,6 +130,7 @@ async function apriTraffico(n = TR_GIORNI) {
       <div class="tr-box"><h3>Andamento giornaliero</h3>${graficoGiorni(G, [{ k: 'pagine', nome: 'Pagine viste', c: 'var(--acc)' }, { k: 'utenti', nome: 'Persone attive', c: 'var(--warn)', asse2: true }, { k: 'login', nome: 'Accessi', c: 'var(--ok)', asse2: true }])}</div>
       <div class="tr-box"><h3>Pagine più usate</h3>${d.pagine.length ? trRighe(d.pagine.slice(0, 10).map((x) => ({ nome: NOMI_PAGINE[x.p] || x.p, n: x.n }))) : '<p class="muted small">Ancora nessun dato: i conteggi partono da questa versione.</p>'}</div>
     </div>`;
+    h += await A.getJSON('/api/spazio/autori').then(async (x) => (await import('./commentati.js')).riquadroAutori(x, A.esc)).catch(() => '');   // 26/12: chi è vicino ai 10 GB
     h += trLettura(d, n) + trImbuto(d.imbuto) + trProvenienze(d.provenienze) + await trCondividi();
     if (d.casi.length) h += `<div class="tr-box" style="margin-bottom:14px"><h3>Casi più aperti</h3>${trRighe(d.casi.map((x) => ({ nome: x.titolo, n: x.n })))}</div>`;
     h += trAws(d.aws);
@@ -479,7 +480,7 @@ function disegnaAccount() {
 // istruzioni che app.js eseguiva al caricamento (pulsanti e moduli di queste pagine): ora una volta, al primo uso
 export function avvio() {
   NOMI_PAGINE = { cruscotto: 'Cruscotto', vetrini: 'Vetrini digitali', allenamento: 'Allenamento', progressi: 'I miei progressi', elenco: 'Elenco dei casi', caso: 'Caso (quiz e visualizzatore)', editor: 'Editor del caso', nuovo: 'Nuovo caso', aggiungi: 'Aggiungi immagini', analisi: 'Analisi dei risultati',
-    esame: 'Esame simulato', confronto: 'Confronto tra esami', proponi: 'Proponi un caso', errore: 'Cerca l\'errore', aiuto: 'Aiuto e guida', profilo: 'Profilo', 'gestione-casi': 'Gestione dei casi',
+    esame: 'Esame simulato', confronto: 'Confronto tra esami', proponi: 'Proponi un caso', commentati: 'Casi commentati', errore: 'Cerca l\'errore', aiuto: 'Aiuto e guida', profilo: 'Profilo', 'gestione-casi': 'Gestione dei casi',
     classi: 'Classi', percorsi: 'Percorsi didattici', revisione: 'Revisione dei casi', account: 'Iscritti e docenti', accesso: 'Pagina di accesso', iscriviti: 'Iscrizione',
     conferma: 'Conferma email', 'nuova-password': 'Nuova password' };
   SOGLIE_AWS = { richieste: 10e6, byte: 1e12, invocazioni: 1e6, gbs: 4e5, tabella: 25e9 };
