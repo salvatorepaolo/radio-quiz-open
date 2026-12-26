@@ -8551,6 +8551,9 @@ async function apriCaso(id, locale = null) {
       V.n = disp.length; $('#riquadri').value = valoreRiquadri(); $('#sincro-wrap').hidden = false;
       for (let k = 1; k < disp.length; k++) { await selezionaSerie(disp[k], k); if (vecchia()) return; }
       V.attivo = 0; evidenziaSerie(); disegna();
+      // 26/12: serie dello stesso esame allo stesso livello già all'apertura, come nella disposizione automatica (esami diversi no: servirebbe l'allineamento)
+      const rif = P(0).img?.for;
+      if (V.sincro !== false && rif && visibili().every(([p]) => p.img?.for === rif)) { try { await sincronizzaDa(0); } catch {} if (vecchia()) return; }
     }
     aggiornaFusioneUI(); aggiornaSottrazioneUI();
     return;

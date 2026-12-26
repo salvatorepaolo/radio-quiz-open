@@ -4227,6 +4227,7 @@ async function gestisciRichiesta(req, cfg) {
       else if (dati.revisione_riservato_ok !== false && caso.revisione_riservato) nuovo.revisione_riservato = caso.revisione_riservato;
       if (!admin) nuovo.riservato = true;
     }
+    if (caso.redazione) nuovo.redazione = true;   // esempio preparato dal progetto: l'editor non lo trasforma nel caso di un collega
     if (caso.spazio) nuovo.spazio = caso.spazio; if (caso.condiviso) nuovo.condiviso = caso.condiviso;   // 26/12: li scrivono solo il caricamento e POST /api/casi/<id>/nome
     if (caso.anonimato) nuovo.anonimato = caso.anonimato;   // lo scrivono solo il caricamento e POST /api/casi/<id>/anonimato
     if (caso?.livelli) nuovo.livelli = caso.livelli;   // 6/12 domande per profilo: dal Mac, l'editor non le tocca

@@ -45,7 +45,7 @@ export async function apri(corpo, A) {
   const { esc } = A, l = await carica(A, true), normal = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const invito = A.AUTORE ? ['#/nuovo/spiegazione', L('Condividi un tuo caso', 'Share your case')] : A.UTENTE ? ['#/proponi/spiegazione', L('Proponi un tuo caso', 'Submit your case')] : ['#/iscriviti', L('Iscriviti gratis per condividere un caso', 'Sign up free to share a case')];
   const carta = (c) => `<div class="cc-scheda"><a class="cc-carta" href="#/caso/${encodeURIComponent(c.id)}"><span class="muted small">${esc([...new Set([c.modalita, c.distretto])].filter(Boolean).join(' · '))}</span><h2>${esc(c.titolo)}</h2>
-    <small class="muted">${c.da ? L('Condiviso da ', 'Shared by ') + `<b>${esc(c.da)}</b>` : L('Caso condiviso', 'Shared case')}</small></a>${tastiCondividi(A, c)}</div>`;
+    <small class="muted">${c.esempio ? L('Esempio preparato da ', 'Example prepared by ') + `<b>${esc(c.da)}</b>` : c.da ? L('Condiviso da ', 'Shared by ') + `<b>${esc(c.da)}</b>` : L('Caso condiviso', 'Shared case')}</small></a>${tastiCondividi(A, c)}</div>`;
   corpo.innerHTML = `<div class="cc"><section class="cc-testa"><h1>${L('Casi commentati', 'Annotated cases')}</h1>
     <p>${L('Casi condivisi dai colleghi, senza domande: guarda le immagini nel visualizzatore DICOM, poi leggi la spiegazione. Come una lezione, su un esame vero.', 'Cases shared by colleagues, with no questions: look at the images in the DICOM viewer, then read the explanation. Like a lesson, on a real exam.')}</p>
     ${A.CLIENT ? '' : `<a href="${invito[0]}">${invito[1]}</a>`}</section>
@@ -60,7 +60,7 @@ export async function apri(corpo, A) {
 export function pannello(A, c) {
   const { $, esc } = A, k = c.commento || {}, box = $('#q-commento'), m = c.mioCaso;
   box.hidden = false; $('#q-prom-domanda').textContent = L('guarda le immagini, poi leggi la spiegazione', 'look at the images, then read the explanation');
-  box.innerHTML = `<p class="cm-chi">${c.condivisoDa ? `👤 ${L('Condiviso da', 'Shared by')} <b>${esc(c.condivisoDa)}</b>` : L('📖 Caso commentato', '📖 Annotated case')}</p>
+  box.innerHTML = `<p class="cm-chi">${c.redazione ? `📖 ${L('Esempio preparato da', 'Example prepared by')} <b>Quiz Radiologia</b>` : c.condivisoDa ? `👤 ${L('Condiviso da', 'Shared by')} <b>${esc(c.condivisoDa)}</b>` : L('📖 Caso commentato', '📖 Annotated case')}</p>
     ${m ? `<label class="spunta cm-nome"><input type="checkbox" id="cm-nome" ${m.mostraNome ? 'checked' : ''}> <span>${L('Mostra il mio nome a chi apre il caso', 'Show my name to anyone who opens the case')} <span id="cm-nome-st" class="muted small" role="status"></span></span></label>` : ''}
     ${tastiCondividi(A, c)}
     <p class="cm-invito">${L('Guarda prima le immagini: che cosa vedi?', 'Look at the images first: what do you see?')}</p>
@@ -73,7 +73,7 @@ export function pannello(A, c) {
       ${k.regola ? `<div class="regola"><h3>${L('Regola da ricordare', 'Rule to remember')}</h3><p>${esc(k.regola)}</p></div>` : ''}
       ${k.lezione ? `<div class="lezione"><h3>${L('Lezione da un errore reale', 'Lesson from a real mistake')}</h3><p>${esc(k.lezione)}</p></div>` : ''}
       ${A.htmlRiferimenti(k.riferimenti)}
-      <p class="muted small">${L('La spiegazione è di chi ha condiviso il caso. Uso didattico, non per la diagnosi.', 'The explanation is by the person who shared the case. For teaching, not for diagnosis.')} <button type="button" class="link" id="cm-segnala">${L('Segnala un errore', 'Report an error')}</button></p>
+      <p class="muted small">${c.redazione ? L('Spiegazione preparata con il supporto dell’IA e non ancora rivista da un medico: può contenere errori. Uso didattico, non per la diagnosi.', 'Explanation prepared with AI support and not yet reviewed by a physician: it may contain errors. For teaching, not for diagnosis.') : L('La spiegazione è di chi ha condiviso il caso. Uso didattico, non per la diagnosi.', 'The explanation is by the person who shared the case. For teaching, not for diagnosis.')} <button type="button" class="link" id="cm-segnala">${L('Segnala un errore', 'Report an error')}</button></p>
       <p><a class="btn" href="#/commentati">${L('Altri casi commentati', 'More annotated cases')} →</a></p>
     </div>`;
   attivaCondividi(box, A, [c]);

@@ -400,7 +400,7 @@ H_MPR=$(echo "${BR_MPR}" | awk '{print $2}')
 NUMERI=$(node -e '
 const fs = require("fs"), p = require("path"), d = process.argv[1]; let casi = 0; const met = new Set(), dis = new Set();
 for (const c of fs.readdirSync(d)) { const f = p.join(d, c, "caso.json"); if (!fs.existsSync(f)) continue; let j; try { j = JSON.parse(fs.readFileSync(f, "utf8")); } catch { continue; }
-  if (j.visibile === false) continue; casi++; met.add(j.modalita || "Altro"); if (j.distretto) dis.add(j.distretto); }
+  if (j.visibile === false || j.commentato) continue; casi++; met.add(j.modalita || "Altro"); if (j.distretto) dis.add(j.distretto); }
 process.stdout.write(`,"casi":${casi},"metodiche":${met.size},"distretti":${dis.size}`);' "${CASI}" 2>/dev/null || true)
 # 2/12: «commit» = il commit pubblicato (GitHub confronta con questo per decidere se ripubblicare); dal Mac con «+» se c'erano
 # modifiche non salvate in git

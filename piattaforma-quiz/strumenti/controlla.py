@@ -34,7 +34,9 @@ for cdir in sorted(glob.glob(os.path.join(base, 'caso-*'))):
     op = j.get('opzioni', [])
     if any('da compilare' in o.get('testo', '').lower() for o in op) or 'DA COMPILARE' in j.get('anamnesi', ''):
         (errori if j.get('visibile') else avvisi)[c].append('testi segnaposto «da compilare»' + (' in un caso VISIBILE' if j.get('visibile') else ''))
-    if len(op) < 2 or not any(o.get('corretta') for o in op):
+    if j.get('commentato'):   # 26/12: caso commentato, senza domande: serve la spiegazione
+        if len(j.get('spiegazione', '').strip()) < 20: (errori if j.get('visibile') else avvisi)[c].append('caso commentato senza spiegazione')
+    elif len(op) < 2 or not any(o.get('corretta') for o in op):
         (errori if j.get('visibile') else avvisi)[c].append('servono almeno 2 opzioni e una corretta')
     distr = lambda r: r.split(' ', 1)[-1]   # «TC torace» e «RX torace» sono lo stesso distretto
     if len({distr(x['regione']) for x in s if x.get('regione')}) > 1:

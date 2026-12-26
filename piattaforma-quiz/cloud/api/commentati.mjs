@@ -12,7 +12,10 @@ export const chiHaCaricato = (c) => (c?.anonimato?.registro || []).find((v) => v
 export const testoLibero = (t) => String(t || '').trim();
 export const motivoNonPubblicabile = (c) => (testoLibero(c.spiegazione).length >= 20 ? '' : 'Per condividerlo senza domande scrivi la spiegazione (almeno una riga). Puoi salvarlo come bozza.');
 
+// campo «redazione»: esempi preparati dal progetto (dal Mac, con il supporto dell'IA): mai presentati come il caso di un collega
+export const REDAZIONE = 'Quiz Radiologia';
 export async function nomeCondiviso(M, c) {
+  if (c?.redazione === true) return REDAZIONE;
   if (!c?.condiviso || !M.leggiAccount) return '';
   const a = await M.leggiAccount(c.condiviso).catch(() => null);
   return a && a.attivo !== false && a.stato !== 'attesa' ? String(a.nome || '').slice(0, 120) : '';
@@ -25,7 +28,7 @@ export async function elencoCommentati(M) {
   const l = (await M.elencoCasi()).filter(commentatoPubblico);
   const nomi = new Map(l.some((c) => c.condiviso) ? (await M.elencoAccount()).filter((a) => a.attivo !== false && a.stato !== 'attesa').map((a) => [a.id, a.nome || '']) : []);
   return l.map((c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', quesito: c.quesito || '',
-    ...(nomi.get(c.condiviso) ? { da: String(nomi.get(c.condiviso)).slice(0, 120) } : {}), data: String((c.anonimato?.registro || [])[0]?.data || c.proposta?.data || '').slice(0, 10) }))
+    ...(c.redazione === true ? { da: REDAZIONE, esempio: true } : nomi.get(c.condiviso) ? { da: String(nomi.get(c.condiviso)).slice(0, 120) } : {}), data: String((c.anonimato?.registro || [])[0]?.data || c.proposta?.data || '').slice(0, 10) }))
     .sort((x, y) => y.data.localeCompare(x.data) || (x.id < y.id ? -1 : 1));
 }
 
