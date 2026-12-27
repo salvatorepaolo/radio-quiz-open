@@ -237,3 +237,12 @@ export async function avviaAlbero({ $, AZIENDA, getJSON, avvisoBreve, P, V, SEG,
   } catch (e) { console.error(e); avvisoBreve('Albero coronarico con IA non riuscito: ' + (e?.message || e)); }
   finally { box.hidden = true; }
 }
+// interruttore dell'amministratore nella versione per le aziende (Gestione casi → Funzioni con IA); prima in app.js
+export async function attivaNC(e, $) {
+  const on = e.target.checked;
+  try {
+    const r = await fetch('/api/impostazioni', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ coronarieNC: on }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).errore || r.status);
+    const x = await r.json(); $('#gc-msg').textContent = x.coronarieNC ? 'Albero coronarico con IA attivo.' : 'Albero coronarico con IA spento.'; if ($('#btn-coronarie-ia')) $('#btn-coronarie-ia').hidden = !x.coronarieNC;
+  } catch (err) { e.target.checked = !on; $('#gc-msg').textContent = 'Impostazione non salvata: ' + err.message; }
+}

@@ -2537,14 +2537,7 @@ async function alberoCoronaricoIA() { return (await import('./coronarie-ia.js'))
 $('#btn-coronarie-ia')?.addEventListener('click', () => alberoCoronaricoIA());
 // versione per le aziende: il pulsante c'è solo se l'amministratore ha attivato la rete (dati di addestramento non commerciali)
 istanzaPronta.then(() => { if (AZIENDA() && $('#btn-coronarie-ia')) getJSON('/api/impostazioni', { cache: 'no-store' }).then((x) => { $('#btn-coronarie-ia').hidden = !x.coronarieNC; }).catch(() => { $('#btn-coronarie-ia').hidden = true; }); }).catch(() => {});
-$('#gc-coronarie-nc')?.addEventListener('change', async (e) => {
-  const on = e.target.checked;
-  try {
-    const r = await fetch('/api/impostazioni', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ coronarieNC: on }) });
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).errore || r.status);
-    const x = await r.json(); $('#gc-msg').textContent = x.coronarieNC ? 'Albero coronarico con IA attivo.' : 'Albero coronarico con IA spento.'; if ($('#btn-coronarie-ia')) $('#btn-coronarie-ia').hidden = !x.coronarieNC;
-  } catch (err) { e.target.checked = !on; $('#gc-msg').textContent = 'Impostazione non salvata: ' + err.message; }
-});
+$('#gc-coronarie-nc')?.addEventListener('change', async (e) => (await import('./coronarie-ia.js')).attivaNC(e, $));
 
 // ---------------------------------------------------------------- funzione del VS dalla TC multifase (17/12/2026)
 // Tre clic (centro della cavità, apice, centro della mitrale) in una fase; poi in ogni fase della stessa acquisizione
@@ -8454,6 +8447,7 @@ async function apriCaso(id, locale = null) {
   const divise = await dividiPerPiano(V.serie, id).catch((e) => { console.warn('divisione per piano non riuscita', e); return V.serie; });
   if (vecchia()) return;
   V.serie = divise;
+  if (!CONC.attivo && (CLIENT || caso.distretto === 'Cuore')) import('./guida-cardio.js').then((m) => vecchia() || m.mostra(V, metodicaDi(caso) === 'TC', CLIENT));   // 27/12
   if ($('[data-tool="t2s"]')) $('[data-tool="t2s"]').hidden = !(metodicaDi(V.caso || {}) === 'RM' && V.serie.some((x) => SERIE_MULTIECO.test(x.descrizione || '')));
   if ($('#btn-adc')) { $('#btn-adc').hidden = !((metodicaDi(V.caso || {}) === 'RM' || CLIENT) && V.serie.some((x) => RE_DWI.test(x.descrizione || '') && !RE_NON_DWI.test(x.descrizione || ''))); ADC.mappe.clear(); }
   const studi = new Map();

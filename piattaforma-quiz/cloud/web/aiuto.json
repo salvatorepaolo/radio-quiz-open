@@ -233,7 +233,8 @@
      "Allineamento automatico (icona del mirino con la stellina): con due studi diversi in due riquadri, allinea il secondo al riquadro attivo con una traslazione; si può affinare con «Allinea».",
      "Sottrazione: immagine meno la fase basale alla stessa posizione; resta solo l'impregnazione di contrasto.",
      "Fusione PET: la PET sovrapposta alla TC, con opacità e scala in SUV, anche in MPR.",
-     "MPR + 3D: ricostruzioni multiplanari, MIP/MinIP a spessore regolabile e volume rendering."
+     "MPR + 3D: ricostruzioni multiplanari, MIP/MinIP a spessore regolabile e volume rendering.",
+     "Guida per le TC del cuore: aprendo una TC del cuore, sopra le immagini compare una guida di pochi passi (scorrere, finestra, tre piani, 3D, vaso disteso, misure). «Mostrami» apre la vista giusta e segna con un bordo giallo il comando da usare. Dopo averla chiusa si riapre con «❔ Guida cuore», accanto a «MPR + 3D». Non dice nulla sul reperto."
     ],
     [
      "Linguette degli studi: con esami precedenti, ogni studio ha la sua linguetta; con molti controlli compare il numero d'ordine (1 = il più vecchio) e, se noto, l'intervallo dal primo esame (T0, +6 h, +2 g 4 h). Il pulsante «Confronta con il precedente» (accanto ai riquadri) affianca in due riquadri l'esame attivo e il precedente, anche se riguarda un altro distretto, con la serie dello stesso tipo e piano (per esempio T2 assiale con T2 assiale); i riquadri si sincronizzano solo se le serie sono sullo stesso piano e coprono la stessa zona. Clic ripetuti: esami sempre più vecchi.",
