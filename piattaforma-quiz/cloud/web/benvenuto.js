@@ -77,7 +77,7 @@ export async function apri() {
   const comm = await fetch('/api/commentati').then((r) => (r.ok ? r.json() : [])).catch(() => []);
   h += sezione('commentati', '📖 Casi commentati', 'Esami condivisi dai colleghi con la spiegazione, senza domande: aperti a tutti, anche senza account.',
     comm.slice(0, 3).map((c) => scheda({ ic: '📖', h: 195, tit: c.titolo, testo: [c.modalita, c.distretto, c.da].filter(Boolean).join(' · '), href: `#/caso/${encodeURIComponent(c.id)}` })).join('')
-    + scheda({ ic: '🤝', h: 160, tit: comm.length ? 'Tutti i casi commentati' : 'Casi commentati', testo: 'leggi quelli dei colleghi o condividi il tuo', href: '#/commentati' }));
+    + scheda({ ic: '🤝', h: 160, tit: comm.length ? 'Tutti i casi commentati' : 'Casi commentati', testo: 'leggi quelli dei colleghi o condividi il tuo', href: '#/community' }));
   // percorsi del profilo
   const lp = mieiPercorsi.slice(0, 8);
   if (lp.length) h += sezione('percorsi', '🧭 Percorsi', 'Casi in ordine, dal più semplice, su un tema: alla fine un attestato.',

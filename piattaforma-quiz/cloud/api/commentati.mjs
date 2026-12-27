@@ -27,11 +27,13 @@ export async function nomeCondiviso(M, c) {
 export const commentoDi = (c, riferimenti) => ({ spiegazione: c.spiegazione || '', ...(c.titolo_interno ? { diagnosi: c.titolo_interno } : {}), ...(c.vista ? { vista: c.vista } : {}),
   ...(c.regola ? { regola: c.regola } : {}), ...(c.lezione ? { lezione: c.lezione } : {}), ...(c.esito_clinico ? { esitoClinico: c.esito_clinico } : {}), ...(c.fonte ? { fonte: c.fonte } : {}), riferimenti });
 
+// 27/12: chi ha la pagina pubblica nella community (accesa da lui) si raggiunge dal suo caso
+const paginaPubblica = (a) => (a.esperto?.stato === 'approvato' && a.esperto.pagina === true && a.esperto.slug ? { pagina: a.esperto.slug } : {});
 export async function elencoCommentati(M) {
   const l = (await M.elencoCasi()).filter(commentatoPubblico);
-  const nomi = new Map(l.some((c) => c.condiviso) ? (await M.elencoAccount()).filter((a) => a.attivo !== false && a.stato !== 'attesa').map((a) => [a.id, a.nome || '']) : []);
+  const nomi = new Map(l.some((c) => c.condiviso) ? (await M.elencoAccount()).filter((a) => a.attivo !== false && a.stato !== 'attesa').map((a) => [a.id, a]) : []);
   return l.map((c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', quesito: c.quesito || '',
-    ...(c.redazione === true ? { da: REDAZIONE, esempio: true } : nomi.get(c.condiviso) ? { da: String(nomi.get(c.condiviso)).slice(0, 120) } : {}), data: String((c.anonimato?.registro || [])[0]?.data || c.proposta?.data || '').slice(0, 10) }))
+    ...(c.redazione === true ? { da: REDAZIONE, esempio: true } : nomi.get(c.condiviso)?.nome ? { da: String(nomi.get(c.condiviso).nome).slice(0, 120), ...paginaPubblica(nomi.get(c.condiviso)) } : {}), data: String((c.anonimato?.registro || [])[0]?.data || c.proposta?.data || '').slice(0, 10) }))
     .sort((x, y) => y.data.localeCompare(x.data) || (x.id < y.id ? -1 : 1));
 }
 

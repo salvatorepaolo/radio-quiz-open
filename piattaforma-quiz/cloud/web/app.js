@@ -7388,6 +7388,7 @@ $('#btn-conferma').addEventListener('click', async () => {
       ${r.screening?.secondo ? `<div class="secondo-livello"><h3>Secondo livello</h3><p>Questa donna è stata richiamata: al secondo livello ci sono la sua tomosintesi e la RM con mezzo di contrasto, poi le decisioni su ecografia mirata e biopsia, con l'esito reale.</p><p><a class="btn primary" href="#/caso/${esc(r.screening.secondo)}">Vai al secondo livello →</a></p></div>` : ''}
       ${r.screening?.livello === 2 && r.screening.primo ? `<p><a href="#/caso/${esc(r.screening.primo)}">← Rivedi la mammografia di primo livello</a> · <a href="#/screening">Screening</a></p>` : ''}
       ${await htmlEsrCaso(V.caso.id)}
+      ${r.epidemiologia ? (await import('./epidemiologia.js')).riga(r.epidemiologia, esc) : ''}
       ${htmlRiferimenti([...(Array.isArray(r.riferimenti) ? r.riferimenti : []), ...await rifEsr(V.caso.id)])}
       ${r.lezione ? `<div class="lezione"><h3>Lezione da un errore reale</h3><p>${esc(r.lezione)}</p></div>` : ''}
       ${r.regola ? `<div class="regola"><h3>Regola da ricordare</h3><p>${esc(r.regola)}</p></div>` : ''}
@@ -9678,7 +9679,8 @@ async function router() {
   // 26/12: casi commentati (condivisi con la spiegazione, senza domande), pubblici sul sito
   if (tipo === 'commentati' && !CLIENT) {
     await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null;
-    if (UTENTE || !AZIENDA()) { vista('concorsi'); $('#vista-accesso').hidden = true; aggiornaMenuVetrini(); segnaVisita('commentati'); await (await caricaCommentati()).apri($('#concorsi-corpo'), PONTE_COMM); return; }
+    if (!AZIENDA()) { location.replace('#/community'); return; }   // 27/12: i casi commentati stanno nella community
+    if (UTENTE) { vista('concorsi'); $('#vista-accesso').hidden = true; aggiornaMenuVetrini(); segnaVisita('commentati'); await (await caricaCommentati()).apri($('#concorsi-corpo'), PONTE_COMM); return; }
   }
   if (tipo === 'community' && !CLIENT && !AZIENDA()) {
     await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null;

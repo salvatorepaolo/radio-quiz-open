@@ -34,6 +34,7 @@ import { VOCI as RIF_VOCI, REGOLE as RIF_REGOLE, DISTRETTI as RIF_DISTRETTI, PRE
 import { CASO_SPOT } from './spot.mjs';
 import { LIMITE_AUTORE, SOGLIA_AVVISO, SPAZIO_TOTALE, commentatoPubblico, chiHaCaricato, motivoNonPubblicabile, nomeCondiviso, commentoDi, elencoCommentati, byteDi, spazioPerAutore, togliSpazio, testoLimite } from './commentati.mjs';   // 26/12: casi commentati, nome di chi condivide, spazio degli autori
 import { gestisciEsperti, eEsperto, eSlug, casoDiEsperto, vedeCaso, parereAperto, rispostaCaso, paginaCondivisa, paginaAnnuale, contoAnnuale, dimentica, dimenticaCaso, datiPersonaliEsperto } from './esperti.mjs';   // 27/12/2026: community degli esperti
+import { epidemiologiaDi } from './epidemiologia.mjs';   // 27/12/2026: riga con i dati dei registri tumori
 import { gestisciSerie } from './serie-rx.mjs';   // 24/12/2026: radiografie in serie, risultati nell'account
 import { stagioneDi, inCorso, casiUsciti, prossimi, righeStagione, punteggiStagione, classificaPubblica, nickValido, nickVietato, chiaveNick } from './stagione.mjs';   // 20/12/2026: sfida a stagioni con classifica pubblica (nickname)
 import { calcolaBadge, paginaBadge, fraseBadge, ID_BADGE, FAMIGLIE_BADGE } from './badge.mjs';   // 16/12: badge da condividere sui social   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
@@ -4191,6 +4192,7 @@ async function gestisciRichiesta(req, cfg) {
     }
     if (cl.esito_clinico) pubblico.esitoClinico = cl.esito_clinico;
     pubblico.riferimenti = cl.riferimenti?.length ? cl.riferimenti : riferimentiPredefiniti(cl);   // 7/12: linee guida e letteratura; 8/12: predefinite per i casi nuovi
+    { const e = epidemiologiaDi(cl); if (e) pubblico.epidemiologia = e; }   // 27/12: registri tumori, solo dopo la risposta
     if (cl.screening) pubblico.screening = cl.screening;
     if (cl.fonte) pubblico.fonte = cl.fonte;
     if (Array.isArray(cl.scale) && cl.scale.length) pubblico.scale = cl.scale;

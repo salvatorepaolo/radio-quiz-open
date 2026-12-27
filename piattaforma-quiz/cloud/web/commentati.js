@@ -41,18 +41,22 @@ export function attivaCondividi(radice, A, casi) {
 
 let elenco = null;
 export async function carica(A, nuovo = false) { if (!elenco || nuovo) elenco = await A.getJSON('/api/commentati'); return elenco; }
+// nelle piattaforme delle aziende la sezione ha una pagina sua; sul sito pubblico l'elenco sta nella community (esperti.js, 27/12)
 export async function apri(corpo, A) {
-  stile(); corpo.innerHTML = `<p class="muted">${L('Carico…', 'Loading…')}</p>`;
-  const { esc } = A, l = await carica(A, true), normal = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  const invito = A.AUTORE ? ['#/nuovo/spiegazione', L('Condividi un tuo caso', 'Share your case')] : A.UTENTE ? ['#/proponi/spiegazione', L('Proponi un tuo caso', 'Submit your case')] : ['#/iscriviti', L('Iscriviti gratis per condividere un caso', 'Sign up free to share a case')];
-  const carta = (c) => `<div class="cc-scheda"><a class="cc-carta" href="#/caso/${encodeURIComponent(c.id)}"><span class="muted small">${esc([...new Set([c.modalita, c.distretto])].filter(Boolean).join(' · '))}</span><h2>${esc(c.titolo)}</h2>
-    <small class="muted">${c.esempio ? L('Esempio preparato da ', 'Example prepared by ') + `<b>${esc(c.da)}</b>` : c.da ? L('Condiviso da ', 'Shared by ') + `<b>${esc(c.da)}</b>` : L('Caso condiviso', 'Shared case')}</small></a>${tastiCondividi(A, c)}</div>`;
+  stile(); const { esc } = A, invito = A.AUTORE ? ['#/nuovo/spiegazione', L('Condividi un tuo caso', 'Share your case')] : ['#/proponi/spiegazione', L('Proponi un tuo caso', 'Submit your case')];
   corpo.innerHTML = `<div class="cc"><section class="cc-testa"><h1>${L('Casi commentati', 'Annotated cases')}</h1>
     <p>${L('Casi condivisi dai colleghi, senza domande: guarda le immagini nel visualizzatore DICOM, poi leggi la spiegazione. Come una lezione, su un esame vero.', 'Cases shared by colleagues, with no questions: look at the images in the DICOM viewer, then read the explanation. Like a lesson, on a real exam.')}</p>
-    ${A.CLIENT ? '' : `<a href="${invito[0]}">${invito[1]}</a>`}</section>
-    ${l.length > 6 ? `<input type="search" class="cc-cerca" placeholder="${L('Cerca per titolo, distretto o autore', 'Search by title, region or author')}" aria-label="${L('Cerca un caso commentato', 'Search annotated cases')}">` : ''}
-    <div class="cc-lista"></div></div>`;
-  const box = corpo.querySelector('.cc-lista'), mostra = (x) => { box.innerHTML = x.length ? x.map(carta).join('') : `<p class="cc-vuoto">${l.length ? L('Nessun caso con queste parole.', 'No case matches these words.') : L('Non c’è ancora nessun caso commentato.', 'There are no annotated cases yet.')}</p>`; attivaCondividi(box, A, x); };
+    ${A.CLIENT ? '' : `<a href="${invito[0]}">${esc(invito[1])}</a>`}</section><div class="cc-corpo cc"></div></div>`;
+  await elencoCasi(corpo.querySelector('.cc-corpo'), A);
+}
+export async function elencoCasi(corpo, A) {
+  stile(); corpo.innerHTML = `<p class="muted">${L('Carico…', 'Loading…')}</p>`;
+  const { esc } = A, l = await carica(A, true), normal = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const chi = (c) => (c.pagina ? `<a href="#/community/${encodeURIComponent(c.pagina)}"><b>${esc(c.da)}</b></a>` : `<b>${esc(c.da)}</b>`);
+  const carta = (c) => `<div class="cc-scheda"><a class="cc-carta" href="#/caso/${encodeURIComponent(c.id)}"><span class="muted small">${esc([...new Set([c.modalita, c.distretto])].filter(Boolean).join(' · '))}</span><h2>${esc(c.titolo)}</h2></a>
+    <small class="muted">${c.esempio ? L('Esempio preparato da ', 'Example prepared by ') + chi(c) : c.da ? L('Condiviso da ', 'Shared by ') + chi(c) : L('Caso condiviso', 'Shared case')}</small>${tastiCondividi(A, c)}</div>`;
+  corpo.innerHTML = `${l.length > 6 ? `<input type="search" class="cc-cerca" placeholder="${L('Cerca per titolo, distretto o autore', 'Search by title, region or author')}" aria-label="${L('Cerca un caso', 'Search cases')}">` : ''}<div class="cc-lista"></div>`;
+  const box = corpo.querySelector('.cc-lista'), mostra = (x) => { box.innerHTML = x.length ? x.map(carta).join('') : `<p class="cc-vuoto">${l.length ? L('Nessun caso con queste parole.', 'No case matches these words.') : L('Non c’è ancora nessun caso condiviso.', 'There are no shared cases yet.')}</p>`; attivaCondividi(box, A, x); };
   mostra(l);
   corpo.querySelector('.cc-cerca')?.addEventListener('input', (e) => { const p = normal(e.target.value).split(/\s+/).filter(Boolean); mostra(l.filter((c) => p.every((w) => normal([c.titolo, c.quesito, c.modalita, c.distretto, c.da].join(' ')).includes(w)))); });
 }
@@ -76,7 +80,7 @@ export function pannello(A, c) {
       ${k.lezione ? `<div class="lezione"><h3>${L('Lezione da un errore reale', 'Lesson from a real mistake')}</h3><p>${esc(k.lezione)}</p></div>` : ''}
       ${A.htmlRiferimenti(k.riferimenti)}
       <p class="muted small">${c.redazione ? L('Spiegazione preparata con il supporto dell’IA e non ancora rivista da un medico: può contenere errori. Uso didattico, non per la diagnosi.', 'Explanation prepared with AI support and not yet reviewed by a physician: it may contain errors. For teaching, not for diagnosis.') : L('La spiegazione è di chi ha condiviso il caso. Uso didattico, non per la diagnosi.', 'The explanation is by the person who shared the case. For teaching, not for diagnosis.')} <button type="button" class="link" id="cm-segnala">${L('Segnala un errore', 'Report an error')}</button></p>
-      <p><a class="btn" href="#/commentati">${L('Altri casi commentati', 'More annotated cases')} →</a></p>
+      <p><a class="btn" href="${A.AZIENDA ? '#/commentati' : '#/community'}">${L('Altri casi commentati', 'More annotated cases')} →</a></p>
     </div>`;
   attivaCondividi(box, A, [c]);
   $('#cm-mostra').onclick = () => { $('#cm-mostra').hidden = true; box.querySelector('.cm-invito').hidden = true; $('#cm-testo').hidden = false; A.svelato(); $('#cm-testo').focus({ preventScroll: true }); $('#cm-testo').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
@@ -90,7 +94,7 @@ export function pannello(A, c) {
 }
 
 // ---- menu in alto: la voce c'è per tutti (26/12, richiesta dell'utente), anche prima del primo caso: la pagina spiega come condividerne uno
-export function voceMenu(A) { const a = A.$('#btn-comm-pagina'); if (a) a.hidden = !!A.CLIENT; }
+export function voceMenu(A) { const a = A.$('#btn-comm-pagina'); if (a) a.hidden = !!A.CLIENT || !A.AZIENDA; }   // 27/12: sul sito pubblico c'è «Community»
 // ---- editor: «Caso commentato, senza domande» nasconde domande e opzioni (style.css) e cambia i testi
 export function modoEditor(A) {
   const { $ } = A, si = $('#ed-commentato').checked; $('#vista-editor').classList.toggle('ed-solo-spiegazione', si);
