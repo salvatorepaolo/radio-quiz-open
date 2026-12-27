@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dove sei? Un gioco di radiologia in un visualizzatore vero — Quiz Radiologia</title>
+<meta name="description" content="Un gioco di radiologia: guarda il ritaglio e ritrova il punto scorrendo un esame vero, in 60 secondi. Ogni giorno una prova nuova, uguale per tutti. Senza account.">
+<link rel="canonical" href="https://radio-quiz.it/dove-sei.html">
+<link rel="alternate" hreflang="it" href="https://radio-quiz.it/dove-sei.html">
+<link rel="alternate" hreflang="en" href="https://radio-quiz.it/dove-sei.en.html">
+<link rel="icon" href="/logo.svg">
+<link rel="stylesheet" href="/stanza/stanza.css">
+<link rel="stylesheet" href="/dovesei/dovesei.css">
+</head>
+<body><main>
+<nav class="briciole"><a href="/">Quiz Radiologia</a></nav>
+<section id="inizio"><p class="gioco">Un gioco di radiologia</p><h1>Dove sei?</h1><p class="guida">Ti diamo un ritaglio di TC o di RM, senza dirti da dove viene. Apri l’esame vero e ritrova quel punto scorrendo le immagini, prima che scadano i 60 secondi.</p>
+<ol class="come"><li>Guarda il ritaglio</li><li>Scorri l’esame</li><li>Premi «È qui»: più sei vicino, più punti fai</li></ol>
+<div class="riga"><button class="si" id="entra" disabled>Gioca la prova di oggi</button><button id="allena" disabled>Allenati</button><span id="record"></span></div><p><b>Prova del giorno:</b> cinque ritagli, uguali per tutti, una volta al giorno. <b>Allenamento:</b> cinque ritagli a caso, quante volte vuoi. Circa 5 minuti, senza account, al computer e dal telefono.</p></section>
+<section id="gioco" hidden><iframe id="visore" title="Visualizzatore DICOM con l’esame della prova" allow="fullscreen"></iframe>
+<div class="lato"><div class="testa-g"><span id="conto"></span><span id="totale"></span></div><div class="crono"><div class="binario"><div id="barra"></div></div><b id="tempo" role="timer"></b></div>
+<div class="scheda" id="scheda"><img id="ritaglio" alt="Il ritaglio da ritrovare" width="400" height="400"><div class="zona" id="zona"></div><p class="chiede">In quale immagine si trova?</p><div id="risposta"></div></div><a class="btn" id="esci" href="/dove-sei.html">←</a></div></section>
+<section id="fine" hidden><h1 id="fine-tit">Risultato</h1><p class="grande" id="fine-punti"></p><p id="fine-griglia"></p><p id="fine-nota"></p><ul id="dettagli"></ul><div class="riga"><a class="btn si" id="wa" target="_blank" rel="noopener">Sfida un collega su WhatsApp</a><button id="ancora">Allenati ancora</button><a class="btn" href="/referto-perduto.html">Prova «Il referto perduto»</a><a class="btn" href="/#/prova">Leggi altri casi</a></div></section>
+<div class="note"><p><b>Che cosa sapere.</b> È un gioco per imparare a scorrere un esame e a orientarsi, non un test di bravura. Il punteggio è la distanza in millimetri, lungo il corpo, tra la tua immagine e quella del ritaglio. I nomi delle strutture sono scritti con l’intelligenza artificiale e <b>non ancora verificati da un medico</b>. Se trovi un errore scrivi a <a href="mailto:info@radio-quiz.it">info@radio-quiz.it</a>.<br><b>Privacy.</b> I risultati restano in questo browser e non vengono inviati. I casi si aprono come gli altri casi di prova: il sito conta solo quante volte.<br><b>Immagini</b> (i ritagli sono modificati: tagliati e con contrasto regolato). <a href="https://doi.org/10.6084/m9.figshare.c.4107803">FUMPE</a> (Masoudi et al., 2018), <a href="https://doi.org/10.7937/9NPB-2637">LDCT-and-Projection-data</a> (McCollough et al., 2020), <a href="https://doi.org/10.7937/3RAG-D070">ReMIND</a> (Juvekar et al., 2023), <a href="https://doi.org/10.6084/m9.figshare.22269091">TBAD</a> (Mayer et al.), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; <a href="https://doi.org/10.7937/TCIA.2019.IX49E8NX">C4KC-KiTS</a> (Heller et al., 2019; in un caso con aria aggiunta al computer), <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p><p>Strumento didattico, non è un dispositivo medico. <a href="/dove-sei.en.html">English</a> · <a href="/licenze.html">Licenze e crediti</a></p></div>
+</main>
+<script type="module" src="/dovesei/dovesei.js"></script>
+</body>
+</html>

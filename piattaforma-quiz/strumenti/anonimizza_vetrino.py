@@ -12,7 +12,8 @@ import json, os, sys
 import pydicom
 from pydicom.dataset import Dataset
 
-TOGLI = ['PatientBirthDate', 'PatientSex', 'PatientAge', 'OtherPatientIDs', 'OtherPatientIDsSequence', 'IssuerOfPatientID', 'PatientAddress',
+TOGLI = ['PatientBirthDate', 'PatientSex', 'PatientAge', 'ImageComments', 'PatientWeight', 'PatientSize', 'PatientBodyMassIndex', 'EthnicGroup', 'AdditionalPatientHistory',
+         'PatientComments', 'PregnancyStatus', 'SmokingStatus', 'Occupation', 'MedicalAlerts', 'Allergies', 'OtherPatientIDs', 'OtherPatientIDsSequence', 'IssuerOfPatientID', 'PatientAddress',
          'InstitutionName', 'InstitutionAddress', 'InstitutionalDepartmentName', 'StationName', 'DeviceSerialNumber', 'AccessionNumber',
          'StudyID', 'RequestingService', 'ReferringPhysicianName', 'OperatorsName', 'PerformingPhysicianName', 'PhysiciansOfRecord',
          'IssuerOfTheContainerIdentifierSequence', 'ClinicalTrialSubjectID', 'ClinicalTrialSiteName', 'ClinicalTrialSponsorName']

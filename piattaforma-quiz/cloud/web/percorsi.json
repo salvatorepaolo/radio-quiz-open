@@ -389,39 +389,144 @@
  },
  {
   "id": "neuro",
-  "titolo": "Encefalo e basicranio",
-  "descrizione": "RM dell'angolo ponto-cerebellare.",
+  "titolo": "Neuro: l'encefalo in TC e RM",
+  "descrizione": "Dalla TC in urgenza alla RM delle lesioni cerebrali, a tappe divise per problema clinico. Ogni tappa va dal più semplice al più complesso e si può fare da sola. Attenzione: alcuni esami sono normali.",
   "casi": [
-   "caso-tcia-020",
-   "caso-tcia-060",
-   "caso-tcia-059",
-   "caso-tcia-057",
-   "caso-tcia-063",
-   "caso-tcia-062",
-   "caso-tcia-058",
-   "caso-tcia-061",
-   "caso-tcia-064",
-   "caso-tcia-065",
-   "caso-tcia-066",
-   "caso-tcia-177",
-   "caso-tcia-178",
-   "caso-tcia-179",
-   "caso-tcia-180",
-   "caso-tcia-181",
    "caso-tcia-182",
+   "caso-tcia-316",
    "caso-tcia-183",
-   "caso-tcia-184",
-   "caso-tcia-185",
-   "caso-tcia-262",
-   "caso-tcia-309",
+   "caso-tcia-315",
+   "caso-tcia-314",
+   "caso-tcia-177",
+   "caso-tcia-181",
+   "caso-tcia-193",
    "caso-tcia-310",
    "caso-tcia-311",
+   "caso-tcia-309",
+   "caso-tcia-020",
+   "caso-tcia-262",
+   "caso-tcia-194",
    "caso-tcia-312",
-   "caso-tcia-314",
-   "caso-tcia-315",
-   "caso-tcia-316",
    "caso-tcia-319",
-   "caso-tcia-329"
+   "caso-tcia-064",
+   "caso-tcia-245",
+   "caso-tcia-211",
+   "caso-tcia-246",
+   "caso-tcia-247",
+   "caso-tcia-243",
+   "caso-tcia-060",
+   "caso-tcia-062",
+   "caso-tcia-180",
+   "caso-tcia-057",
+   "caso-tcia-061",
+   "caso-tcia-178",
+   "caso-tcia-059",
+   "caso-tcia-066",
+   "caso-tcia-058",
+   "caso-tcia-329",
+   "caso-tcia-184",
+   "caso-tcia-063",
+   "caso-tcia-065",
+   "caso-tcia-216",
+   "caso-tcia-210",
+   "caso-tcia-179",
+   "caso-tcia-185"
+  ],
+  "livello": "Intermedio",
+  "obiettivi": [
+   "Leggere una TC dell'encefalo con un ordine fisso e riconoscere il sangue",
+   "Riconoscere l'ischemia in TC, in RM e in perfusione, e sapere che una TC normale non la esclude",
+   "Descrivere una lesione cerebrale e proporre una diagnosi differenziale",
+   "Sapere quando avvisare subito e quale esame viene dopo"
+  ],
+  "tappe": [
+   {
+    "titolo": "Trauma cranico e sonnolenza",
+    "scopo": "Dov'è il sangue, quanto spinge, chi chiamare. Con esami normali.",
+    "casi": [
+     "caso-tcia-182"
+    ]
+   },
+   {
+    "titolo": "Cefalea improvvisa e violenta",
+    "scopo": "Cisterne, solchi e ventricoli; quando serve l'angio-TC e che cosa resta da fare se la TC è normale.",
+    "casi": [
+     "caso-tcia-316",
+     "caso-tcia-183",
+     "caso-tcia-315",
+     "caso-tcia-314"
+    ]
+   },
+   {
+    "titolo": "Deficit improvviso di forza o di parola",
+    "scopo": "Prima il sangue, poi i segni precoci; in RM diffusione, ADC e FLAIR.",
+    "casi": [
+     "caso-tcia-177",
+     "caso-tcia-181",
+     "caso-tcia-193",
+     "caso-tcia-310",
+     "caso-tcia-311",
+     "caso-tcia-309"
+    ]
+   },
+   {
+    "titolo": "Vertigine, vista doppia e udito",
+    "scopo": "Fossa posteriore, tronco e basicranio: le sedi che la TC mostra peggio.",
+    "casi": [
+     "caso-tcia-020",
+     "caso-tcia-262",
+     "caso-tcia-194",
+     "caso-tcia-312",
+     "caso-tcia-319",
+     "caso-tcia-064"
+    ]
+   },
+   {
+    "titolo": "Vasi e perfusione: chi trattare",
+    "scopo": "Occlusione, nucleo e tessuto a rischio; i limiti delle mappe e dei calcoli automatici.",
+    "casi": [
+     "caso-tcia-245",
+     "caso-tcia-211",
+     "caso-tcia-246",
+     "caso-tcia-247",
+     "caso-tcia-243"
+    ]
+   },
+   {
+    "titolo": "Lesione cerebrale in RM: le basi",
+    "scopo": "Sede, segnale, impregnazione, edema ed effetto massa.",
+    "casi": [
+     "caso-tcia-060",
+     "caso-tcia-062",
+     "caso-tcia-180",
+     "caso-tcia-057",
+     "caso-tcia-061",
+     "caso-tcia-178"
+    ]
+   },
+   {
+    "titolo": "Lesione cerebrale: i casi difficili",
+    "scopo": "Diagnosi differenziale, imitatori e quando l'esame non basta.",
+    "casi": [
+     "caso-tcia-059",
+     "caso-tcia-066",
+     "caso-tcia-058",
+     "caso-tcia-329",
+     "caso-tcia-184",
+     "caso-tcia-063",
+     "caso-tcia-065"
+    ]
+   },
+   {
+    "titolo": "Controlli nel tempo",
+    "scopo": "Confronto con l'esame precedente ed esiti di intervento.",
+    "casi": [
+     "caso-tcia-216",
+     "caso-tcia-210",
+     "caso-tcia-179",
+     "caso-tcia-185"
+    ]
+   }
   ]
  },
  {

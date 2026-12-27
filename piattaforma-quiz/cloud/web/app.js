@@ -39,6 +39,8 @@ const FINESTRA_N = +new URLSearchParams(location.search).get('finestra') || 0;
 // 18/12/2026: visualizzatore incorporato nella pagina di modifica del caso, per impostare la vista del reperto lì
 const VISTA_INCORPORATA = new URLSearchParams(location.search).get('incorpora') === 'vista';
 if (VISTA_INCORPORATA) document.documentElement.classList.add('incorpora-vista');
+// 26/12: «&originali=1» (gioco «Dove sei?»): niente raddrizzamento automatico dell'encefalo, contano le immagini originali
+const SOLO_ORIGINALI = VISTA_INCORPORATA && new URLSearchParams(location.search).get('originali') === '1';
 if (CLIENT) document.documentElement.classList.add('client');
 // PRIVACY del client: nessun dato lascia il computer. Oltre a non chiamare il server, qui si BLOCCA in modo tecnico ogni
 // richiesta verso le API, verso altri siti o di invio (POST, PUT…): passano solo le letture dei file del programma
@@ -1075,7 +1077,9 @@ async function selezionaSerie(si, k = V.attivo, { idx } = {}) {
   evidenziaSerie();
   if (k === V.attivo) { const sl = $('#slider'); sl.max = p.frames.length - 1; sl.value = p.idx; }
   // prima l'immagine scelta, poi l'anteprima ridotta della serie, poi le immagini vicine: sulla rete lenta non si fanno concorrenza
-  const tok = p.token, primo = mostraDi(k, p.idx);
+  // 26/12: se un altro riquadro fa da guida è la serie nuova a spostarsi (sotto); se intanto spostasse lei la guida, i due si scambierebbero il livello
+  const guidata = V.confronto && V.sincro && visibili().some(([q, j]) => j !== k && q.img && (k === V.attivo || j === V.attivo));
+  const tok = p.token, primo = mostraDi(k, p.idx, { sincro: !guidata });
   // con il risparmio dei dati (telefono, rete lenta) prima le immagini vicine e poi l'anteprima (2–3 MB per una TC): la
   // fa partire prefetchFinestra dopo le prime immagini vicine
   primo.finally(() => { if (tok !== p.token) return; if (risparmioDati()) { prefetchDi(p, tok); return; } (s.anteprima && !CLIENT ? caricaAnteprima(s) : Promise.resolve()).finally(() => { if (tok === p.token) prefetchDi(p, tok); }); });
@@ -1084,6 +1088,7 @@ async function selezionaSerie(si, k = V.attivo, { idx } = {}) {
   if (V.confronto && V.sincro) {   // la serie appena aperta si mette alla posizione degli altri riquadri
     const guida = k !== V.attivo ? V.attivo : visibili().find(([q, j]) => j !== k && q.img)?.[1];
     if (guida !== undefined) await sincronizzaDa(guida);
+    if (guidata && k === V.attivo && p.img) clientInvia(p);
   }
   aggiornaTabellaMisure();
   if (!selezionaSerie.fondi) fusioneApprofondimento(si, k).catch(() => {});
@@ -4405,6 +4410,7 @@ async function calcolaOMP(si, stato = () => {}) {
 // raddrizzamento dell'encefalo (prima A raddrizzato, poi B ricostruito sul piano di A, come con «Confronta»)
 function autoNeuro() { return (autoNeuro.corso = autoNeuroEsegui()); }
 async function autoNeuroEsegui() {
+  if (SOLO_ORIGINALI) return;
   try {
     for (let i = 0; i < 30 && !P(0).img; i++) await pausa(100);
     aggiornaPulsantiNeuro();
@@ -8551,9 +8557,6 @@ async function apriCaso(id, locale = null) {
       V.n = disp.length; $('#riquadri').value = valoreRiquadri(); $('#sincro-wrap').hidden = false;
       for (let k = 1; k < disp.length; k++) { await selezionaSerie(disp[k], k); if (vecchia()) return; }
       V.attivo = 0; evidenziaSerie(); disegna();
-      // 26/12: serie dello stesso esame allo stesso livello già all'apertura, come nella disposizione automatica (esami diversi no: servirebbe l'allineamento)
-      const rif = P(0).img?.for;
-      if (V.sincro !== false && rif && visibili().every(([p]) => p.img?.for === rif)) { try { await sincronizzaDa(0); } catch {} if (vecchia()) return; }
     }
     aggiornaFusioneUI(); aggiornaSottrazioneUI();
     return;
@@ -9446,6 +9449,14 @@ function statoPercorso(p) {
   const fatti = casi.filter((id) => GIOCO?.casi?.[id] != null), superati = casi.filter((id) => (GIOCO?.casi?.[id] ?? -1) >= SOGLIA_SUPERATO);
   return { casi, fatti, superati, prossimo: casi.find((id) => GIOCO?.casi?.[id] == null) || casi.find((id) => !superati.includes(id)) || casi[0] };
 }
+// 26/12: tappe di un percorso (facoltative, percorsi.json): solo i casi ancora nel percorso e visibili
+const tappeDi = (p) => (p.tappe || []).map((t) => ({ ...t, st: statoPercorso({ casi: (t.casi || []).filter((id) => p.casi.includes(id)) }) })).filter((t) => t.st.casi.length);
+function htmlTappe(p) {
+  const l = tappeDi(p); if (l.length < 2) return '';
+  const ora = l.find((t) => t.st.superati.length < t.st.casi.length);
+  return `<details class="p-tappe"><summary>Tappe <small>${l.filter((t) => t.st.superati.length === t.st.casi.length).length}/${l.length}</small></summary><ol>${l.map((t) => { const ok = t.st.superati.length === t.st.casi.length;
+    return `<li><button type="button" class="tappa${ok ? ' fatta' : ''}${t === ora ? ' ora' : ''}" data-tappa="${esc(t.titolo)}"><span><b>${esc(t.titolo)}</b><small>${esc(t.scopo || '')}</small></span><span class="t-n">${ok ? '✓ ' : ''}${t.st.superati.length}/${t.st.casi.length}</span></button></li>`; }).join('')}</ol></details>`;
+}
 // sezioni della pagina iniziale aperte o chiuse: ricordate in questo browser
 function sezioneAperta(k, base) { try { const v = JSON.parse(localStorage.getItem('quiz-sezioni') || '{}'); return k in v ? v[k] : base; } catch { return base; } }
 document.addEventListener('toggle', (e) => {
@@ -9491,6 +9502,7 @@ function disegnaPercorsi() {
     const pc = Math.round(st.superati.length / st.casi.length * 100);
     return `<div class="percorso${p.autore_nome ? ' del-docente' : ''}" data-id="${esc(p.id)}"><div class="p-tit">${esc(p.titolo)}</div><div class="p-desc">${p.autore_nome ? `<span class="badge">di ${esc(p.autore_nome)}</span> ` : ''}${p.livello ? `<span class="badge liv">${esc(p.livello)}</span> ` : ''}${vedeTutti() && profiliDi(p).some((x) => x !== 'medico') ? `<span class="badge prof">${profiliDi(p).map((x) => esc(PROFILI[x] || x)).join(' · ')}</span> ` : ''}${esc(p.descrizione || '')}</div>
       ${p.obiettivi?.length ? `<details class="p-obiettivi"><summary>Obiettivi</summary><ul>${p.obiettivi.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></details>` : ''}
+      ${htmlTappe(p)}
       ${htmlTest(p, st)}
       <div class="gioco-barra"><span style="width:${pc}%"></span></div>
       <div class="p-piede"><small>${st.fatti.length}/${st.casi.length} svolti · ${st.superati.length} superati (≥${SOGLIA_SUPERATO}%)</small>
@@ -9551,6 +9563,10 @@ function disegnaPercorsi() {
     const p = PERCORSI.find((x) => x.id === b.closest('.percorso').dataset.id), st = statoPercorso(p);
     iniziaGiro({ tipo: 'percorso', id: p.id, titolo: p.titolo, casi: st.casi, ...(p.domande ? { livello: p.domande } : {}) }, st.prossimo);
   });
+  box.querySelectorAll('.percorso[data-id] .tappa').forEach((b) => b.onclick = () => {
+    const p = PERCORSI.find((x) => x.id === b.closest('.percorso').dataset.id), t = tappeDi(p).find((x) => x.titolo === b.dataset.tappa); if (!t) return;
+    iniziaGiro({ tipo: 'percorso', id: p.id, titolo: t.titolo, tappa: true, casi: t.st.casi, ...(p.domande ? { livello: p.domande } : {}) }, t.st.prossimo);
+  });
   const sb = box.querySelector('.su-misura button');
   if (sb && sm?.casi?.length) sb.onclick = () => iniziaGiro({ tipo: 'percorso', id: 'su-misura', titolo: 'Percorso su misura', casi: sm.casi }, sm.casi[0]);
   const rb = box.querySelector('.ripasso button');
@@ -9573,10 +9589,10 @@ function mostraGiro() {
   const pos = g.casi.indexOf(V.caso.id) + 1;
   $('#q-casuale').hidden = false;
   if (g.tipo === 'esame') { mostraEsame(g, pos); return true; }
-  const nomeGiro = { ripasso: 'Ripasso', compito: 'Compito', percorso: 'Percorso' }[g.tipo] || 'Percorso';
+  const nomeGiro = g.tappa ? 'Tappa' : { ripasso: 'Ripasso', compito: 'Compito', percorso: 'Percorso' }[g.tipo] || 'Percorso';
   $('#q-casuale').innerHTML = `${nomeGiro} «${esc(g.titolo)}»: caso ${pos} di ${g.casi.length} · <a href="#/" id="esci-giro">esci</a>`;
   $('#esci-giro').onclick = () => scriviSessione('quiz-giro', null);
-  $('#btn-prossimo').textContent = pos < g.casi.length ? `Prossimo caso del ${nomeGiro.toLowerCase()} →` : 'Fine: torna all\'elenco';
+  $('#btn-prossimo').textContent = pos < g.casi.length ? (g.tappa ? 'Prossimo caso della tappa →' : `Prossimo caso del ${nomeGiro.toLowerCase()} →`) : 'Fine: torna all\'elenco';
   return true;
 }
 function prossimoGiro() {
@@ -9586,6 +9602,12 @@ function prossimoGiro() {
   const dopo = g.tipo === 'percorso'
     ? g.casi.slice(i + 1).find((id) => (GIOCO?.casi?.[id] ?? -1) < SOGLIA_SUPERATO) ?? g.casi[i + 1]
     : g.tipo === 'compito' ? g.casi.slice(i + 1).find((id) => GIOCO?.casi?.[id] == null) ?? g.casi[i + 1] : g.casi[i + 1];
+  if (!dopo && g.tappa) {   // finita una tappa: l'attestato si propone solo se è finito tutto il percorso
+    const p = PERCORSI.find((x) => x.id === g.id), st = p && statoPercorso(p);
+    scriviSessione('quiz-giro', null); avvisoElenco = `Tappa «${g.titolo}» completata.`;
+    if (st && st.superati.length === st.casi.length) scriviSessione('quiz-attestato', g.id);
+    location.hash = '#/'; return true;
+  }
   if (!dopo) { scriviSessione('quiz-giro', null); avvisoElenco = `${{ ripasso: 'Ripasso', compito: 'Compito', percorso: 'Percorso' }[g.tipo]} «${g.titolo}» completato.`; if (g.tipo === 'percorso') scriviSessione('quiz-attestato', g.id); location.hash = '#/'; return true; }
   location.hash = `#/caso/${dopo}`; return true;
 }
@@ -13414,6 +13436,7 @@ async function mostraCorrispondenza(c) {
     await mostraDi(k, Math.min(c.rx.idx, P(k).frames.length - 1));
     Object.assign(P(k), { ...(c.rx.ww ? { wc: c.rx.wc, ww: c.rx.ww, wl0: true } : {}), zoom: c.rx.zoom || 1, panX: c.rx.panX || 0, panY: c.rx.panY || 0 }); disegna();
   }
+  if (document.body.classList.contains('foglio-attivo')) foglio(0);   // 27/12: sul telefono il foglio copriva il vetrino appena aperto
   VT_ACCANTO = !V.soloVetrino; await vaiVistaVetrino(c.vt);
 }
 function aggiornaCorrelazioni() {
