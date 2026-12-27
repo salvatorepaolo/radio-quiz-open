@@ -8113,7 +8113,7 @@ async function apriEditor(id) {
   $('#ed-tempi').hidden = !CLOUD || new Set(serie.map((x) => studioDi(x).n)).size < 2;
   const opz = '<option value="">—</option>' + serie.map((x, i) => `<option value="${i}">${esc(x.descrizione)}</option>`).join('');
   qsAll('.ed-disp').forEach((s, k) => { s.innerHTML = opz; s.value = Number.isInteger(disp[k]) ? String(disp[k]) : ''; });
-  chiudiElimina(); $('#ed-elimina-msg').textContent = ''; $('#ed-zona-elimina').hidden = !CLOUD;
+  chiudiElimina(); $('#ed-elimina-msg').textContent = ''; $('#ed-zona-elimina').hidden = !CLOUD || edCaso.eliminabile === false;
   $('#ed-titolo').value = edCaso.titolo || ''; $('#ed-distretto').value = edCaso.distretto || ''; $('#ed-quesito').value = edCaso.quesito || '';
   $('#ed-difficolta').value = edCaso.difficolta || ''; $('#ed-anamnesi').value = edCaso.anamnesi || '';
   { const r = edCaso.richiesta || {}; $('#ed-ric-reparto').value = r.reparto || ''; $('#ed-ric-priorita').value = r.priorita || '';

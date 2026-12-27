@@ -3830,7 +3830,7 @@ async function gestisciRichiesta(req, cfg) {
         ...(c.screening ? { screening: c.screening.livello === 2 ? 2 : true } : {}),   // 6/12/2026 pagina «Screening»: solo il segno, mai l'esito (2 = secondo livello)
         ...(c.livelli && Object.keys(c.livelli).length ? { livelli: Object.keys(c.livelli) } : {}),   // 6/12 domande per profilo
         ...(autore ? { visibile: visibile(c) || commentatoPubblico(c), ...(c.commentato ? { commentato: true } : {}), difficoltaDocente: c.difficolta || '', ...(s ? { media: s.media, risposte: s.n } : {}),
-          ...(indice ? {} : { aggiornato: c.aggiornato || '', controlli: controlliCaso(c), nOpzioni: (c.opzioni || []).length, nSezioni: (c.sezioni || []).length,
+          ...(indice ? {} : { aggiornato: c.aggiornato || '', eliminabile: admin || chiHaCaricato(c) === io.id, controlli: controlliCaso(c), nOpzioni: (c.opzioni || []).length, nSezioni: (c.sezioni || []).length,
             ...(c.proposta ? { proposta: { stato: c.proposta.stato, nome: c.proposta.nome, data: c.proposta.data } } : {}),
             // 7/12: «I miei casi»: caricati dall'autore (registro dei caricamenti) o proposti da lui
             ...((c.anonimato?.registro || []).some((v) => v.da === io.id && (v.azione === 'caricamento' || v.azione === 'aggiunta')) || c.proposta?.da === io.id ? { mio: true } : {}) }) } : {}) };
@@ -3920,9 +3920,10 @@ async function gestisciRichiesta(req, cfg) {
   if (!caso || (!autore && !visibile(caso) && !commentatoPubblico(caso) && !vedeEsperto && !(io?.riservato && caso.riservato))) return json(404, { errore: 'caso non trovato' });
   if (caso.commentato && ['risposta', 'errore', 'atteso', 'scala'].includes(azione)) return json(400, { errore: 'Questo caso è commentato: non ha domande.' });
   const autoreC = autore || !!(io?.riservato && caso.riservato);
-  // eliminazione (docenti): immagini cancellate, domande archiviate, risultati conservati
+  // eliminazione: immagini cancellate, domande archiviate, risultati conservati. 27/12: un autore elimina solo i casi caricati da lui, l'amministratore tutti
   if (metodo === 'POST' && azione === 'elimina') {
     if (!autore && !casoDiEsperto(io, caso)) return json(403, { errore: 'solo autori dei casi' });
+    if (!admin && chiHaCaricato(caso) !== io.id) return json(403, { errore: 'Puoi eliminare solo i casi che hai caricato tu. Per gli altri chiedi all\'amministratore.' });
     if (dati.conferma !== id) return json(400, { errore: 'conferma mancante' });
     const n = await M.eliminaCaso(id, { caso, da: io.nome || io.id, quando: ora16() });
     if (caso.parere) await dimenticaCaso(M, id);
@@ -4096,7 +4097,7 @@ async function gestisciRichiesta(req, cfg) {
   }
   if (metodo === 'GET' && azione === 'completo') {
     if (!autoreC) return json(403, { errore: 'solo autori dei casi' });
-    return json(200, { ...caso, id }, await cookieImmagini());
+    return json(200, { ...caso, id, eliminabile: admin || chiHaCaricato(caso) === io.id }, await cookieImmagini());
   }
   // «Cerca l'errore» (6): referto fatto con i reperti attesi, con una frase sostituita da un distrattore della stessa
   // sezione o un reperto tolto. Solo sui casi a cui si è già risposto (la soluzione viaggia con l'esercizio).

@@ -1282,6 +1282,8 @@ export function avvio() {
   });
   A.$('#gc-elimina').addEventListener('click', async () => {
     const ids = [...GC.sel]; if (!ids.length) { A.$('#gc-msg').textContent = 'Seleziona almeno un caso.'; return; }
+    const altrui = GC.casi.filter((c) => GC.sel.has(c.id) && c.eliminabile === false).map((c) => c.id);   // 27/12: solo i propri
+    if (altrui.length) { A.$('#gc-msg').textContent = `Puoi eliminare solo i casi che hai caricato tu. Togli dalla selezione: ${altrui.join(', ')}.`; return; }
     const ris = GC.casi.filter((c) => GC.sel.has(c.id)).reduce((n, c) => n + (c.risposte || 0), 0);
     const ok = prompt(`Eliminare ${ids.length} ${ids.length === 1 ? 'caso' : 'casi'} (${ids.join(', ')})?\nLe immagini vengono cancellate dal sito, le domande archiviate; i risultati degli studenti (${ris}) restano.\nPer confermare scrivi ELIMINA`);
     if (ok !== 'ELIMINA') { A.$('#gc-msg').textContent = 'Eliminazione annullata.'; return; }
