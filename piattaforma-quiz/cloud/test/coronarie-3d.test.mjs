@@ -27,3 +27,17 @@ test('senza coronarie o senza contrasto: motivo, nessun errore', () => {
   const { vol, m } = fantoccio(); assert.match(componi(vol, new Uint8Array(m.length)).motivo, /non segmentate/);
   assert.match(componi({ ...vol, dati: new Int16Array(vol.dati.length).fill(40) }, m).motivo, /poco contrasto/);
 });
+test('cuore pieno: superficie rossa e piena, grasso e pericardio tolti, coronaria dorata in vista', () => {
+  const w = 110, sp1 = [0.8, 0.8, 0.8], dati = new Int16Array(w ** 3).fill(-90), m = new Uint8Array(w ** 3), P = (i, j, k) => (k * w + j) * w + i, c = 55;   // tutto grasso
+  for (let k = 0; k < w; k++) for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const r = Math.hypot(i - c, j - c, k - c), p = P(i, j, k);
+    if (r < 30) dati[p] = 100;                                                // muscolo, raggio 24 mm
+    if (r >= 38 && r < 39.2) dati[p] = 30;                                    // pericardio: velo di 1 mm staccato, fuori dal grasso
+    if (k > 35 && k < 75 && Math.hypot(i - c - 33, j - c) < 2.4) { dati[p] = 420; m[p] = 1; } }   // coronaria nel grasso
+  const g = 3, n = 30, cuore = { dim: [n, n, n], sp: [g, g, g], origine: [87, 87, 0], assi: [[-1, 0, 0], [0, -1, 0], [0, 0, 1]], dati: new Uint8Array(n ** 3) };   // assi della rete diversi da quelli della TC
+  for (let k = 0; k < n; k++) for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (Math.hypot(87 - i * g - c * 0.8, 87 - j * g - c * 0.8, k * g - c * 0.8) < 34) cuore.dati[(k * n + j) * n + i] = 1;   // la rete prende anche il grasso
+  const r = componi({ W: w, H: w, N: w, dati, sp: sp1, assi: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], origine: [0, 0, 0] }, m, { cuore }); assert.equal(r.motivo, undefined);
+  const [W1, H1] = r.dim, col = (i, j, k) => { const q = [i, j, k].map((v, a) => Math.round((v * 0.8 - r.origine[a]) / r.sp[a])); const p = ((q[2] * H1 + q[1]) * W1 + q[0]) * 4; return [...r.rgba.subarray(p, p + 4)]; };
+  const mus = col(c - 20, c, c); assert.ok(mus[3] > 230 && mus[0] > 120 && mus[1] < 60, 'muscolo ' + mus);
+  assert.ok(col(c - 34, c, c)[3] < 40, 'grasso ' + col(c - 34, c, c)); assert.ok(col(c, c - 38, c)[3] < 90, 'pericardio ' + col(c, c - 38, c));
+  const v = col(c + 33, c, c); assert.ok(v[3] > 200 && v[0] > 200 && v[1] > 130 && v[2] < 90, 'coronaria ' + v);
+});

@@ -3753,7 +3753,7 @@ header.top .chi.con-emoji::before{background:var(--ava-col);font-size:.95rem}
   body.foglio-attivo .caso>.viewer{padding:4px 6px 0;gap:4px}
   body.foglio-attivo .viewer>.barra-unica{padding:3px 5px;gap:5px;margin:0;scrollbar-width:none}
   body.foglio-attivo .viewer>.barra-unica::-webkit-scrollbar{display:none}
-  body.foglio-attivo .stage{height:calc(100dvh - var(--foglio,44dvh) - 134px - var(--serie-tel,0px) - var(--guida-tel,0px))}
+  body.foglio-attivo .stage{height:calc(100dvh - var(--foglio,44dvh) - 134px - var(--serie-tel,0px) - var(--guida-tel,0px) - var(--gcar-tel,0px))}
   body.foglio-attivo #slider{margin:0}
   html:not(.client) body.foglio-attivo .barra-unica>.toolbar:not([hidden]){display:contents}
   html:not(.client) body.foglio-attivo .barra-unica>*,html:not(.client) body.foglio-attivo .barra-unica .grp{flex:none}

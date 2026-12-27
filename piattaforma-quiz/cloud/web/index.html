@@ -1025,7 +1025,7 @@
           <div class="cpr-barra"><b>CPR</b> <span id="cpr-lung" class="muted small"></span>
             <label class="check" title="Rotazione attorno alla linea centrale">↻ <input type="range" id="cpr-angolo" min="0" max="180" value="0"></label>
             <select id="cpr-larg" class="compatto" title="Larghezza della ricostruzione"><option value="40">4 cm</option><option value="80" selected>8 cm</option><option value="140">14 cm</option></select>
-            <button id="cpr-chiudi" class="ghost" title="Chiudi la CPR">✕</button></div>
+            <button id="cpr-lente" class="ghost" type="button" title="Riquadro ingrandito: 12 mm di vaso a pieno schermo, da spostare lungo la CPR" data-m="./cpr-lente.js">🔍 Ingrandisci</button><button id="cpr-chiudi" class="ghost" title="Chiudi la CPR">✕</button></div>
           <canvas id="cpr-tela"></canvas>
           <div id="cpr-analisi" class="cpr-analisi" hidden><div class="cpr-an-riga"><div class="cpr-an-graf"><canvas id="cpr-profilo" height="90"></canvas><input type="range" id="cpr-pos" min="0" max="100" value="0" hidden title="Sezione perpendicolare: posizione lungo la linea centrale"></div><canvas id="cpr-sezione" width="170" height="170" hidden title="Sezione perpendicolare alla linea centrale"></canvas></div><div id="cpr-esito"></div></div>
         </div></div>

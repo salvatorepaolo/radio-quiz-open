@@ -48,7 +48,7 @@ const MISURE = () => [EllipticalROITool.toolName, LengthTool.toolName, AngleTool
 export const PRESET_3D = [
   ['QR-vascular', 'Vascular: solo le arterie', 'TC'], ['QR-angiography', 'Angiography: MIP 3D dei vasi', 'TC'], ['QR-willis', 'Willis: arterie della testa', 'TC', true],
   ['QR-angio-ossa', 'Angio e ossa (vasi rossi, ossa avorio)', 'TC'], ['CT-Bone', 'Ossa', 'TC'], ['QR-colonna', 'Solo colonna', 'TC'], ['CT-Soft-Tissue', 'Cute e tessuti molli', 'TC'],
-  ['QR-coronarie', 'Coronarie in evidenza (IA)', 'TC'], ['CT-Cardiac', 'Cuore e coronarie', 'TC'], ['CT-Chest-Vessels', 'Vasi del torace', 'TC'], ['CT-Pulmonary-Arteries', 'Arterie polmonari', 'TC'],
+  ['QR-coronarie', 'Coronarie in evidenza (IA)', 'TC'], ['QR-cuore', 'Cuore pieno, coronarie dorate (IA)', 'TC'], ['CT-Cardiac', 'Cuore e coronarie', 'TC'], ['CT-Chest-Vessels', 'Vasi del torace', 'TC'], ['CT-Pulmonary-Arteries', 'Arterie polmonari', 'TC'],
   ['CT-Lung', 'Polmone', 'TC'], ['QR-polmoni-vetro', 'Polmoni trasparenti con trachea', 'TC'], ['CT-Air', 'Vie aeree e colon (aria)', 'TC'], ['CT-Liver-Vasculature', 'Vasi epatici', 'TC'],
   ['MR-Default', 'RM standard', 'RM'], ['QR-vascular', 'Vascular: angio-RM', 'RM'], ['QR-willis', 'Willis: arterie della testa', 'RM', true],
   ['QR-angiography', 'Angiography: MIP 3D', 'RM'], ['MR-T2-Brain', 'Encefalo T2', 'RM'],
@@ -2272,7 +2272,7 @@ async function vr3dVasi(mR, R, preset = null) {
 let attoreRGBA = null;
 // 27/12: volume a colori già composto (coronarie-3d.js): rgba con l'opacità nella quarta componente. Sotto 128 il tessuto è un velo
 // trasparente, sopra le superfici diventano piene
-export async function volumeColori({ dim, sp, origine, rgba, est }) {
+export async function volumeColori({ dim, sp, origine, rgba, est, tipo = 'QR-coronarie' }) {
   await attendiPieno(); if (!motore || !VOL) return { ok: false };
   const img = vtkImageData.newInstance(); const [riga, colo, normale] = VOL.assi;
   img.setDimensions(...dim); img.setSpacing(...sp); img.setOrigin(...origine); img.setDirection([...riga, ...colo, ...normale]);
@@ -2286,7 +2286,7 @@ export async function volumeColori({ dim, sp, origine, rgba, est }) {
   pr.setAmbient(0.28); pr.setDiffuse(0.85); pr.setSpecular(0.18); pr.setSpecularPower(18); pr.setScalarOpacityUnitDistance(0, passo);
   const vr = motore.getViewport(VP.vr); vr.setActors([{ uid: 'quiz-organi-rgba', actor }]); attoreRGBA = actor; presetVR = 'CT-Muscle'; mipVR = false; togliRiquadro();
   baseVR = null; tagli = [];   // il ritaglio a mano libera lavora sui valori TC: qui non c'è
-  vistaCorrente = { tipo: 'QR-coronarie', est }; applicaCinema(true);
+  vistaCorrente = { tipo, est }; applicaCinema(true);
   // si apre in obliqua anteriore sinistra (35°, 15° dall'alto): discendente anteriore, circonflessa e calcio in primo piano
   { const c = vr.getCamera(), L = Math.hypot(...[0, 1, 2].map((q) => c.position[q] - c.focalPoint[q])), g = Math.PI / 180, n = [Math.sin(35 * g) * Math.cos(15 * g), -Math.cos(35 * g) * Math.cos(15 * g), Math.sin(15 * g)], d = croce([0, 0, 1], n), ld = Math.hypot(...d);
     vr.setCamera({ position: c.focalPoint.map((v, q) => v + n[q] * L), viewUp: croce(n, d.map((x) => x / ld)), viewPlaneNormal: n }); }

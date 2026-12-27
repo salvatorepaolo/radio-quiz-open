@@ -4039,7 +4039,7 @@ qsAll('#ws-mg [data-ws]').forEach((b) => b.addEventListener('click', () => apriW
 function gruppiFasi() {
   const g = new Map();
   V.serie.forEach((s, i) => {
-    const m = /^(.*?) — (?:.*?, )?(?:fase|gruppo) (\d+)\/(\d+)$/.exec(s.descrizione);
+    const m = /^(.*?) — (?:.*?, )?(?:fase|gruppo) (\d+)\/(\d+)(?: — fase \d+)?$/.exec(s.descrizione);
     if (!m) return;
     const k = m[1] + '/' + m[3];
     if (!g.has(k)) g.set(k, { nome: studioDi({ descrizione: m[1] }).nome, n: +m[3], fasi: [] });
@@ -8447,7 +8447,7 @@ async function apriCaso(id, locale = null) {
   const divise = await dividiPerPiano(V.serie, id).catch((e) => { console.warn('divisione per piano non riuscita', e); return V.serie; });
   if (vecchia()) return;
   V.serie = divise;
-  if (!CONC.attivo && (CLIENT || caso.distretto === 'Cuore')) import('./guida-cardio.js').then((m) => vecchia() || m.mostra(V, metodicaDi(caso) === 'TC', CLIENT));   // 27/12
+  if (!aiutiSpenti()) import('./guida-cardio.js').then((m) => vecchia() || m.mostra(V, metodicaDi(caso), CLIENT));   // 27/12
   if ($('[data-tool="t2s"]')) $('[data-tool="t2s"]').hidden = !(metodicaDi(V.caso || {}) === 'RM' && V.serie.some((x) => SERIE_MULTIECO.test(x.descrizione || '')));
   if ($('#btn-adc')) { $('#btn-adc').hidden = !((metodicaDi(V.caso || {}) === 'RM' || CLIENT) && V.serie.some((x) => RE_DWI.test(x.descrizione || '') && !RE_NON_DWI.test(x.descrizione || ''))); ADC.mappe.clear(); }
   const studi = new Map();
@@ -10534,7 +10534,7 @@ async function aggiorna3d() {
   if (!MPR.modulo?.vista3d) { $('#mpr-info').textContent = 'Funzione non disponibile: ricarica la pagina (versione vecchia in memoria)'; return; }
   const sel = $('#mpr-preset'); if (sel.value === 'mpr') return;
   // 27/12: coronarie in evidenza, codice caricato solo qui (coronarie-3d.js)
-  if (sel.value === 'QR-coronarie') return (await import('./coronarie-3d.js')).apri({ $, qs1, qsAll, MPR, V, P, pausa, telefono, foglio, statoMPR, aggiornaTagli, resa3d, volumeDi, alberoCoronaricoIA, usato: () => { T.vr = true; } });
+  if (/^QR-(coronarie|cuore)$/.test(sel.value)) return (await import('./coronarie-3d.js')).apri({ $, qs1, qsAll, MPR, V, P, pausa, telefono, foglio, statoMPR, aggiornaTagli, resa3d, volumeDi, alberoCoronaricoIA, usato: () => { T.vr = true; } });
   statoMPR(/^QR-(vascular|willis|angiography)/.test(sel.value) ? 'Estraggo i vasi (tolgo osso e lettino)…' : 'Elaboro il 3D…'); await pausa(30);
   try {
     const r = await MPR.modulo.vista3d({ tipo: sel.value, lettino: $('#vr-lettino').checked, osso: $('#vr-osso').checked, gabbia: $('#vr-gabbia').checked });
@@ -11525,7 +11525,7 @@ function disegnaDiametri() {
 $('#cpr-pos').addEventListener('input', () => { CPRS.pos = +$('#cpr-pos').value; disegnaDiametri(); disegnaCPR(); });
 $('#cpr-annulla').addEventListener('click', () => MPR.modulo?.annullaPuntoCPR?.());
 $('#cpr-esci').addEventListener('click', esciCPR);
-$('#cpr-rami').onclick = $('#cpr-naso').onclick = async (e) => (await import(e.currentTarget.dataset.m)).apri({ $, MPR });   // 23/12: rami dell'aneurisma (rami.js) ed endoscopia del naso (endoscopia-via.js)
+$('#cpr-rami').onclick = $('#cpr-naso').onclick = $('#cpr-lente').onclick = async (e) => (await import(e.currentTarget.dataset.m)).apri({ $, MPR });   // 23/12: rami dell'aneurisma (rami.js) ed endoscopia del naso (endoscopia-via.js)
 // 5/12: endoscopia virtuale lungo i punti della CPR (vie aeree, colon): il riquadro grande passa al 3D con la camera dentro il lume
 const ENDO = { attivo: false };
 function testoEndo(s) { if (!s) return; $('#endo-pos').value = s.i; $('#endo-testo').textContent = `${virgola(s.mm ?? s.i * 2, 0)} mm di ${virgola((+$('#endo-pos').max) * 2, 0)}`; }

@@ -5,6 +5,8 @@
 // - Calcio: oltre 350 HU e oltre il lume di 3 deviazioni standard, come nell'analisi del vaso (coronarie.js). Dice dov'è, non quanto stringe:
 //   il calcio in TC appare più grande del vero (blooming), per la stenosi si usa la CPR.
 // - Aorta: seguita strato per strato dall'alto fino al piano degli osti; niente rete.
+// «Cuore pieno, coronarie dorate» (27/12 sera): stessa base, ma il cuore è una superficie rossa e piena. Dove sta il cuore lo dice la rete degli organi
+// (corpo-client.js, TotalSegmentator); la superficie viene dai valori HU: si toglie il grasso, così le coronarie si vedono nei loro solchi.
 // componi() è un calcolo puro, senza pagina: provato in test/coronarie-3d.test.mjs. Resa illustrativa per la didattica, non per la diagnosi.
 export const PASSO = 0.5;
 const rampa = (x, a, b) => { const t = x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a); return t * t * (3 - 2 * t); };
@@ -66,14 +68,46 @@ export function seguiAorta(h, m, W, H, N, passo, soglia, su) {
   }
   return migliore;
 }
+const punto3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const inMondo = (g, i, j, k) => [0, 1, 2].map((q) => g.origine[q] + i * g.sp[0] * g.assi[0][q] + j * g.sp[1] * g.assi[1][q] + k * g.sp[2] * g.assi[2][q]);
+/** Cuore pieno sulla griglia del 3D: dentro la maschera della rete e fuori dal grasso; un'apertura di 1,5 mm toglie pericardio e fili sottili, che
+ *  coprirebbero le coronarie. cuore: { dim, sp, origine, assi, dati 0…1 }. Restituisce l'opacità 0…1. */
+export function superficieCuore(cuore, hu, { W, H, N, passo, a0, assi, origine }) {
+  const WH = W * H, n = WH * N, [cw, ch, cn] = cuore.dim, M = sfuma(Float32Array.from(cuore.dati), cw, ch, cn, 1), t = new Uint8Array(n);
+  // passo della griglia del 3D espresso nella griglia della rete
+  const inC = (w) => [0, 1, 2].map((a) => (punto3(w, cuore.assi[a]) - punto3(cuore.origine, cuore.assi[a])) / cuore.sp[a]);
+  const g0 = { origine, sp: [1, 1, 1], assi }, o = inC(inMondo(g0, ...a0)), d = [0, 1, 2].map((a) => inC(inMondo(g0, ...a0.map((v, q) => v + (q === a ? passo : 0)))).map((v, q) => v - o[q]));
+  for (let k = 0; k < N; k++) for (let j = 0; j < H; j++) { let x = o[0] + k * d[2][0] + j * d[1][0], y = o[1] + k * d[2][1] + j * d[1][1], z = o[2] + k * d[2][2] + j * d[1][2];
+    for (let i = 0; i < W; i++, x += d[0][0], y += d[0][1], z += d[0][2]) {
+      if (x < 0 || y < 0 || z < 0 || x >= cw - 1 || y >= ch - 1 || z >= cn - 1) continue; const q = (k * H + j) * W + i; if (hu[q] < -15) continue;
+      const i0 = x | 0, j0 = y | 0, k0 = z | 0, fx = x - i0, fy = y - j0, fz = z - k0, s = (k0 * ch + j0) * cw + i0, S = s + cw * ch;
+      const a = (M[s] * (1 - fx) + M[s + 1] * fx) * (1 - fy) + (M[s + cw] * (1 - fx) + M[s + cw + 1] * fx) * fy, b = (M[S] * (1 - fx) + M[S + 1] * fx) * (1 - fy) + (M[S + cw] * (1 - fx) + M[S + cw + 1] * fx) * fy;
+      if (a * (1 - fz) + b * fz > 0.45) t[q] = 1; } }
+  const giri = Math.max(1, Math.round(1.5 / passo)), vuoto = allarga(Uint8Array.from(t, (x) => 1 - x), W, H, N, giri);
+  // il pezzo più grande dopo l'erosione, poi si ricresce dentro il tessuto
+  const lab = new Uint8Array(n), coda = new Int32Array(n); let meglio = null, quanti = 0;
+  for (let s = 0; s < n; s++) { if (vuoto[s] || lab[s]) continue; let a = 0, b = 0; coda[b++] = s; lab[s] = 1;
+    while (a < b) { const p = coda[a++], i = p % W, j = ((p / W) | 0) % H, k = (p / WH) | 0;
+      for (const [ok, r] of [[i > 0, p - 1], [i < W - 1, p + 1], [j > 0, p - W], [j < H - 1, p + W], [k > 0, p - WH], [k < N - 1, p + WH]]) if (ok && !vuoto[r] && !lab[r]) { lab[r] = 1; coda[b++] = r; } }
+    if (b > quanti) { quanti = b; meglio = coda.slice(0, b); } }
+  let m = new Uint8Array(n); if (meglio) for (const p of meglio) m[p] = 1;
+  for (let g = 0; g < giri + 1; g++) { m = allarga(m, W, H, N, 1); for (let q = 0; q < n; q++) if (!t[q]) m[q] = 0; }
+  return sfuma(Float32Array.from(m), W, H, N, 3);
+}
 /** vol: { W, H, N, dati (HU), sp, assi, origine }; maschera: Uint8Array delle coronarie sulla stessa griglia.
  *  Restituisce { dim, sp, origine, rgba, est, info } sulla griglia isotropa del riquadro del cuore, oppure { motivo }. */
-export function componi(vol, maschera, { passo = PASSO, margine = 22 } = {}) {
+export function componi(vol, maschera, { passo = PASSO, margine = 22, cuore = null } = {}) {
   const { W: W0, H: H0, N: N0, dati, sp, assi, origine } = vol, WH0 = W0 * H0, lo = [1e9, 1e9, 1e9], hi = [-1, -1, -1];
   for (let p = 0; p < maschera.length; p++) if (maschera[p]) { const c = [p % W0, ((p / W0) | 0) % H0, (p / WH0) | 0]; for (let a = 0; a < 3; a++) { if (c[a] < lo[a]) lo[a] = c[a]; if (c[a] > hi[a]) hi[a] = c[a]; } }
   if (hi[0] < 0) return { motivo: 'coronarie non segmentate' };
   // riquadro in mm lungo gli assi del volume: coronarie più un margine, più tutto quello che c'è sopra per l'aorta
   const su = assi[2][2] >= 0 ? 1 : -1, D0 = [W0, H0, N0], a0 = lo.map((v, a) => Math.max(0, v * sp[a] - margine)), a1 = hi.map((v, a) => Math.min((D0[a] - 1) * sp[a], v * sp[a] + margine));
+  if (cuore) {   // anche tutto il cuore, con 8 mm attorno
+    const [cw, ch, cn] = cuore.dim;
+    for (let k = 0; k < cn; k++) for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) if (cuore.dati[(k * ch + j) * cw + i] > 0.5) { const w = inMondo(cuore, i, j, k);
+      for (let a = 0; a < 3; a++) { const v = punto3(w, assi[a]) - punto3(origine, assi[a]); a0[a] = Math.max(0, Math.min(a0[a], v - 8)); a1[a] = Math.min((D0[a] - 1) * sp[a], Math.max(a1[a], v + 8)); } }
+    passo = Math.max(passo, Math.cbrt((a1[0] - a0[0]) * (a1[1] - a0[1]) * (a1[2] - a0[2]) / 16e6));   // al massimo 16 milioni di punti
+  }
   const [W, H, N] = a0.map((v, a) => Math.max(2, Math.floor((a1[a] - v) / passo) + 1)), WH = W * H, n = WH * N;
   const h = new Float32Array(n), mm = new Float32Array(n);
   for (let k = 0; k < N; k++) { const z = (a0[2] + k * passo) / sp[2], k0 = Math.min(N0 - 1, z | 0), k1 = Math.min(N0 - 1, k0 + 1), fz = z - k0;
@@ -116,6 +150,7 @@ export function componi(vol, maschera, { passo = PASSO, margine = 22 } = {}) {
   const [a, b, c, d, e, f] = S, det = a * (b * c - f * f) - d * (d * c - f * e) + e * (d * f - b * e), I = [(b * c - f * f) / det, (a * c - e * e) / det, (a * b - d * d) / det, (e * f - d * c) / det, (d * f - e * b) / det, (d * e - a * f) / det];
   const r2 = (x, y, z) => I[0] * x * x + I[1] * y * y + I[2] * z * z + 2 * (I[3] * x * y + I[4] * x * z + I[5] * y * z);
   const dist = pti.map(([x, y, z]) => r2(x - med[0], y - med[1], z - med[2])).sort((x, y) => x - y), R = dist[Math.floor(dist.length * 0.97)];
+  const pieno = cuore ? superficieCuore(cuore, liscio, { W, H, N, passo, a0, assi, origine }) : null;
   const rgba = new Uint8Array(n * 4), vCol = allarga(Uint8Array.from(v, (x) => (x > 0.35 ? 1 : 0)), W, H, N, 2), nucleo = ao ? sfuma(Float32Array.from(ao.m), W, H, N, 2) : null;
   for (let k = 0; k < N; k++) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const q = (k * H + j) * W + i, t = q * 4, x = liscio[q]; let R0, G0, B0, al = 0;
@@ -125,7 +160,8 @@ export function componi(vol, maschera, { passo = PASSO, margine = 22 } = {}) {
     const g = rampa(x, -160, -60) * (1 - rampa(x, -20, 40)), mio = rampa(x, 0, 80), sg = rampa(x, lume * 0.45, lume * 0.8);
     R0 = 205 * (1 - mio) + (150 + 75 * sg) * mio; G0 = 175 * (1 - mio) + (62 + 38 * sg) * mio; B0 = 120 * (1 - mio) + (34 + 16 * sg) * mio;
     al = w * (10 * g + 30 * mio + 6 * sg);
-    if (vCol[q]) { R0 = 200; G0 = 48; B0 = 44; }
+    if (pieno) { R0 = 136 + 44 * sg; G0 = 24 + 16 * sg; B0 = 20 + 10 * sg; al = 255 * pieno[q]; }   // muscolo rosso scuro, più chiaro dove sotto c'è il sangue
+    if (vCol[q]) { R0 = cuore ? 226 : 200; G0 = cuore ? 158 : 48; B0 = cuore ? 58 : 44; }
     if (nucleo && nucleo[q] > 0.97 && ao.m[q]) { R0 = 246; G0 = 214; B0 = 205; }   // interno dell'aorta: si vede solo sul taglio in alto
     al = Math.max(al, 255 * v[q]);
     if (calCol[q] > 0.3) { const u = rampa(calCol[q], 0.3, 0.7); R0 += (255 - R0) * u; G0 += (255 - G0) * u; B0 += (248 - B0) * u; al = Math.max(al, 255 * rampa(cal[q], 0.1, 0.45)); }
@@ -136,12 +172,28 @@ export function componi(vol, maschera, { passo = PASSO, margine = 22 } = {}) {
     info: { lume: Math.round(aoLume), ds: Math.round(rum), sogliaCalcio: Math.round(sCalcio), calcio: nCalcio * passo ** 3, aorta: !!ao } };
 }
 
+// cuore dalla rete degli organi: a 3 mm quando il campo è piccolo (basta un blocco) e c'è memoria, altrimenti a 6 mm. Un risultato per serie.
+const CUORI = new WeakMap();
+async function trovaCuore(vol, serie, { statoMPR, telefono }) {
+  if (CUORI.has(serie)) return CUORI.get(serie);
+  const C = await import('./corpo-client.js'), lato = Math.max(vol.W * vol.sp[0], vol.H * vol.sp[1]);
+  let q = lato < 300 && !telefono() && (navigator.deviceMemory || 8) >= 8 ? 'preciso' : 'veloce';
+  if (!(await C.giaScaricato(q)) && q === 'preciso' && (await C.giaScaricato('veloce'))) q = 'veloce';
+  if (!(await C.giaScaricato(q))) {
+    if (!confirm(`Per il cuore pieno serve scaricare la rete degli organi (circa ${C.MODELLI[q].mb} MB, una volta sola). Le immagini restano su questo dispositivo. Continuo?`)) return null;
+    await C.scarica(q, (f, t) => statoMPR(t));
+  }
+  const s = await C.segmenta(vol, { qualita: q, avanza: (f, t) => statoMPR(`Cerco il cuore: ${t}`) }); C.chiudi();
+  const vuoi = new Set(Object.entries(s.geo.etichette).filter(([, n]) => n === 'heart' || n === 'atrial_appendage_left').map(([k]) => +k)); if (!vuoi.size) return null;
+  const r = { dim: s.geo.dim, sp: s.geo.sp, origine: s.geo.origine, assi: s.geo.assi, dati: Uint8Array.from(s.lab, (x) => (vuoi.has(x) ? 1 : 0)) };
+  CUORI.set(serie, r); return r;
+}
 // ---- dal menu del 3D (app.js, aggiorna3d)
 // 27/12: «Coronarie in evidenza»: aorta e coronarie rosse, calcio bianco, cuore semitrasparente (A = funzioni della pagina). Usa l'albero coronarico
 // già presente sulle immagini, anche corretto a mano; se non c'è, lo calcola con la rete, dopo un sì alla prima volta (circa 20 MB)
 export async function apri(A) {
   const { $, qs1, qsAll, MPR, V, P, pausa, telefono, foglio, statoMPR, aggiornaTagli, resa3d, volumeDi, alberoCoronaricoIA } = A;
-  const sel = $('#mpr-preset'), mio = MPR.token, info = (t) => { $('#mpr-info').textContent = t; }, qui = () => mio === MPR.token && sel.value === 'QR-coronarie';
+  const sel = $('#mpr-preset'), mio = MPR.token, info = (t) => { $('#mpr-info').textContent = t; }, tipo = sel.value, pieno = tipo === 'QR-cuore', qui = () => mio === MPR.token && sel.value === tipo;
   const p = P(), si = p.sIdx; let v = V.volumi.filter((x) => x.albero && x.sIdx === si && x.maschere?.size).pop();
   try {
     if (!v) {
@@ -154,17 +206,20 @@ export async function apri(A) {
       if (!v) { info('3D: ' + (qs1('.avviso-breve')?.textContent || 'coronarie non trovate: serve un\'angio-TC coronarica con buon contrasto')); return; }
     }
     if (!qui()) return;
+    const vol = await volumeDi(si), cuore = pieno ? await trovaCuore(vol, V.serie[si], { statoMPR, telefono }) : null; if (pieno && !cuore) { info('3D: cuore non trovato in questa serie'); return; }
+    if (!qui()) return;
     statoMPR('Coloro aorta, coronarie e calcio…'); await pausa(30);
-    const vol = await volumeDi(si), m = new Uint8Array(vol.W * vol.H * vol.N), WH = vol.W * vol.H;
+    const m = new Uint8Array(vol.W * vol.H * vol.N), WH = vol.W * vol.H;
     // le maschere sono per immagine della serie; vol.kSerie dice a quale immagine corrisponde ogni strato del volume
     for (let k = 0; k < vol.N; k++) for (const q of v.maschere.get(vol.kSerie ? vol.kSerie[k] : k) || []) m[k * WH + q] = 1;
-    const r = componi(vol, m, { passo: innerWidth < 760 || matchMedia('(pointer:coarse)').matches ? 0.7 : 0.5 });
+    const r = componi(vol, m, { passo: innerWidth < 760 || matchMedia('(pointer:coarse)').matches ? 0.7 : 0.5, cuore });
     if (r.motivo) { info('3D: ' + r.motivo); return; }
     if (!qui()) return;
     // smartphone: domanda ridotta e 3D a tutto spazio (doppio tocco sul 3D per tornare ai quattro riquadri)
     if (telefono()) { foglio(0); qsAll('.mpr-cella').forEach((c) => c.classList.toggle('scelta', !!c.querySelector('#vp-3d'))); $('#mpr').classList.add('solo'); MPR.modulo.ridimensiona(); await pausa(350); }
-    const e = await MPR.modulo.volumeColori(r); if (!e?.ok) { info('3D: disegno non riuscito'); return; }
+    const e = await MPR.modulo.volumeColori({ ...r, tipo }); if (!e?.ok) { info('3D: disegno non riuscito'); return; }
     resa3d(); A.usato();
+    if (pieno) info(telefono() ? 'Bianco = calcio. Vista per orientarsi: per la stenosi usa la CPR.' : `Bianco = calcio o metallo (oltre ${r.info.sogliaCalcio} HU). Vista per orientarsi: cuore e coronarie trovati con IA, superficie dai valori della TC; vene e arteria polmonare si vedono solo in parte. Per la stenosi usa la CPR.`); else
     if (telefono()) info(`Bianco = calcio: dov'è, non quanto stringe. Vasi trovati con IA.`); else
     info(`Bianco = calcio (oltre ${r.info.sogliaCalcio} HU): mostra dov'è, non quanto stringe il vaso; in TC appare più grande del vero. Vasi trovati con IA (rete 3D U-Net, ImageCAS, Zeng 2023) e disegnati dai valori della TC: i rami sottili possono mancare. Per la stenosi usa la CPR.${r.info.aorta ? '' : ' Aorta non riconosciuta.'}`);
   } catch (e) { console.error(e); info('3D: coronarie non riuscite: ' + (e?.message || e)); }
