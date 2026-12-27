@@ -7419,7 +7419,8 @@ $('#btn-conferma').addEventListener('click', async () => {
     mostraSponsor($('#sponsor-caso'), 'caso');
     b.textContent = 'Risposta registrata'; b.dataset.stato = 'fatto'; b.hidden = true;   // 18/12: niente «Riprova» (falsava i risultati)
     aggiornaBottoneVetrini(); aggiornaChiuse();   // 7/12: si aprono gli studi a tappe
-    if (r.correlazioni?.length) { V.caso.correlazioni = r.correlazioni; aggiornaCorrelazioni(); }
+    if (r.correlazioni?.length) { V.caso.correlazioni = r.correlazioni; V.ponteAperto = !!r.ponte; aggiornaCorrelazioni(); }
+    if (r.ponte) import('./ponte.js').then((m) => m.mostraPonte(r.ponte, { box: $('#q-esito'), esc, coppie: r.correlazioni || [], mostra: (c) => mostraCorrispondenza(c).catch((e) => avvisoBreve('Corrispondenza non mostrata: ' + e.message)), finita: () => { V.ponteAperto = false; aggiornaCorrelazioni(); } })).catch(() => { V.ponteAperto = false; aggiornaCorrelazioni(); });
     if (r.zonaVetrino) mostraZonaVetrino(r.zonaVetrino, r.localizzazione); setTimeout(() => { try { aggiornaBottoneNoduli(); disegna(); } catch {} }, 50);
     correggiRefertoIA($('#q-referto').value);
     if (r.sezioni) vaiPasso(QZ.passo);   // tutti i distretti visibili, con l'esito
@@ -13442,8 +13443,8 @@ async function mostraCorrispondenza(c) {
 function aggiornaCorrelazioni() {
   let el = $('#q-correlazioni'); const l = V.caso?.correlazioni || [], mod = !CLIENT && AUTORE;
   if (!el) { el = document.createElement('div'); el.id = 'q-correlazioni'; el.className = 'correlazioni'; ($('#q-fonte') || $('#q-anamnesi'))?.after(el); }
-  el.hidden = CLIENT || !l.length;
-  el.innerHTML = `<h3>🔗 Correlazione radio-patologica</h3><p class="muted small">Immagine radiologica e zona del vetrino affiancate${mod ? ' · per aggiungerne una: apri il vetrino accanto alle immagini e usa «🔗 Salva corrispondenza»' : ''}</p>
+  el.hidden = CLIENT || !l.length || (V.ponteAperto && !AUTORE);   // 27/12: prima la domanda ponte, poi le corrispondenze
+  el.innerHTML = `<h3>🔗 Correlazione radio-patologica</h3><p class="muted small"><span>Immagine radiologica e zona del vetrino affiancate</span>${mod ? ' · per aggiungerne una: apri il vetrino accanto alle immagini e usa «🔗 Salva corrispondenza»' : ''}</p>
     <ol>${l.map((c, k) => `<li><span>${esc(c.nota || 'Corrispondenza ' + (k + 1))}</span> <button type="button" class="ghost piccolo" data-corr="${k}">◧ Mostra</button>${mod ? `<button type="button" class="ghost piccolo" data-corr-via="${k}" title="Togli questa corrispondenza">✕</button>` : ''}</li>`).join('')}</ol>`;
   el.querySelectorAll('[data-corr]').forEach((b) => { b.onclick = () => mostraCorrispondenza(l[+b.dataset.corr]).catch((e) => avvisoBreve('Corrispondenza non mostrata: ' + e.message)); });
   el.querySelectorAll('[data-corr-via]').forEach((b) => { b.onclick = () => togliCorrispondenza(+b.dataset.corrVia); });

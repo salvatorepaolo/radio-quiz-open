@@ -162,3 +162,10 @@ test('valutaMisura: scarto dalla misura del docente in mm, posizione sul reperto
   assert.equal(L.valutaMisura(vista, { serie: 1, idx: 20 }).esito, 'assente');
   assert.equal(L.valutaMisura({ serie: 1 }, {}), null);
 });
+
+test('domanda ponte: dati puliti, nomi di immagine sicuri, una sola giusta', async () => {
+  const { pulisciPonte } = await import('../api/logica.mjs');
+  const p = { domanda: ' Quale  tessuto? ', opzioni: [{ img: 't1', testo: 'a' }, { img: 't2', testo: 'b', x: 1 }], giusta: 1, perche: 'c', altro: 1 };
+  assert.deepEqual(pulisciPonte(p), { domanda: 'Quale tessuto?', opzioni: [{ img: 't1', testo: 'a' }, { img: 't2', testo: 'b' }], giusta: 1, perche: 'c' });
+  for (const x of [null, {}, { ...p, giusta: 2 }, { ...p, giusta: '1' }, { ...p, domanda: '' }, { ...p, opzioni: p.opzioni.slice(1) }, { ...p, opzioni: [{ img: '../x', testo: 'a' }, p.opzioni[1]] }]) assert.equal(pulisciPonte(x), null);
+});

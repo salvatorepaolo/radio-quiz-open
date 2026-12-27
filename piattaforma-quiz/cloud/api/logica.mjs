@@ -520,6 +520,8 @@ const pulisciCaso = (id, d) => ({
   vista: pulisciVista(d.vista),
   // 1.297 correlazione radio-patologica: immagine radiologica ↔ zona del vetrino, con una nota (mostrata dopo la risposta)
   ...(pulisciCorrelazioni(d.correlazioni).length ? { correlazioni: pulisciCorrelazioni(d.correlazioni) } : {}),
+  // 27/12 domanda ponte: dopo la risposta, quale campo di vetrino corrisponde alla lesione (non cambia il punteggio)
+  ...(pulisciPonte(d.ponte) ? { ponte: pulisciPonte(d.ponte) } : {}),
   // scale internazionali compilate dal docente (risposta attesa), solo quelle adatte al caso
   ...(pulisciScale(d.scale).length ? { scale: pulisciScale(d.scale) } : {}),
   // domanda sulla figura: lo studente indica il reperto, confrontato con il segno della vista
@@ -634,6 +636,13 @@ function pulisciCorrelazioni(l) {
       ...(['assiale', 'coronale', 'sagittale'].includes(r.piano) ? { piano: r.piano } : {}) };
     return { nota: String(c.nota || '').trim().slice(0, 300), rx, vt: vistaVetrino(c.vt) };
   }).filter(Boolean);
+}
+// domanda ponte: 2-4 campi di vetrino (web/img/ponte/<nome>.webp) e uno solo giusto
+export function pulisciPonte(p) {
+  if (!p || typeof p !== 'object' || !Array.isArray(p.opzioni)) return null;
+  const t = (x, n) => String(x || '').replace(/\s+/g, ' ').trim().slice(0, n), l = p.opzioni.map((o) => ({ img: String(o?.img || ''), testo: t(o?.testo, 200) }));
+  if (l.length < 2 || l.length > 4 || !l.every((o) => /^[a-z0-9-]{1,30}$/.test(o.img) && o.testo) || !Number.isInteger(p.giusta) || !l[p.giusta] || !t(p.domanda, 200)) return null;
+  return { domanda: t(p.domanda, 200), opzioni: l, giusta: p.giusta, perche: t(p.perche, 300) };
 }
 function vistaVetrino(v) {
   const int = (x, max) => Math.round(Math.max(0, Math.min(max, Number(x) || 0)));
@@ -4021,7 +4030,7 @@ async function gestisciRichiesta(req, cfg) {
     const prev = req.query?.anteprima === '1', vAut = autore && !prev, vDoc = docente && !prev, vRev = revisore && !prev;
     if (ospite && !caso.commentato) await conta('_provaApri');
     const casoL = casoAlLivello(caso, String(req.query?.livello || ''));   // 6/12 domande per profilo
-    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, riferimenti: _rif, proposta, regola, rassegna, fonte, comunicazione, correlazioni, zona_vetrino, anonimato, screening, livelli: _livelli, livelloDomande, spazio: _spazio, condiviso: _condiviso, ...resto } = casoL;
+    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, riferimenti: _rif, proposta, regola, rassegna, fonte, comunicazione, correlazioni, ponte: _ponte, zona_vetrino, anonimato, screening, livelli: _livelli, livelloDomande, spazio: _spazio, condiviso: _condiviso, ...resto } = casoL;
     { const n = await nomeCondiviso(M, caso); if (n) resto.condivisoDa = n; }
     if (chiHaCaricato(caso) === io.id && !ospite) resto.mioCaso = { mostraNome: caso.condiviso === io.id };
     if (caso.commentato) return json(200, { ...resto, id, opzioni: [], commento: commentoDi(caso, caso.riferimenti || []), ...(fonte ? { fonte } : {}) }, await cookieImmagini());
@@ -4159,6 +4168,7 @@ async function gestisciRichiesta(req, cfg) {
     if (cl.vista) pubblico.vista = cl.vista;
     if (cl.lezione) pubblico.lezione = cl.lezione;
     if (cl.correlazioni?.length) pubblico.correlazioni = cl.correlazioni;
+    if (cl.ponte) pubblico.ponte = cl.ponte;
     if (cl.zona_vetrino) pubblico.zonaVetrino = cl.zona_vetrino;
     if (cl.regola) pubblico.regola = cl.regola;
     // altri casi con lo stesso segno: solo quelli pubblicati, con il titolo che vedono gli studenti
