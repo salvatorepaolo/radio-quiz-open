@@ -120,6 +120,7 @@ export function creaMagazzino({ pool, casi }) {
     elencoEsami: () => lista('ESAME'), scriviEsame: (e) => scrivi('ESAME', `${e.account}#${e.data}#${casuale(3)}`, e),
     elencoErrori: () => lista('ERRORE'), scriviErrore: (e) => scrivi('ERRORE', `${e.account}#${e.data}#${casuale(3)}`, e),
     serieRxDi: (id) => lista('SERIERX#' + id), scriviSerieRx: (e) => scrivi('SERIERX#' + e.account, `${e.data}#${casuale(3)}`, e), eliminaSerieRx: (id) => q('DELETE FROM voci WHERE pk = $1', ['SERIERX#' + id]),   // 24/12
+    pareriDi: (c) => lista('PARERE#' + c), scriviParere: (c, x) => scrivi('PARERE#' + c, x.account, x), eliminaParere: (c, a) => togli('PARERE#' + c, a),   // 27/12
     elencoPercorsi: () => lista('PERCORSO'), scriviPercorso: (p) => scrivi('PERCORSO', p.id, p), eliminaPercorso: (id) => togli('PERCORSO', id),
     elencoClassi: () => lista('CLASSE'), scriviClasse: (c) => scrivi('CLASSE', c.id, c), eliminaClasse: (id) => togli('CLASSE', id),
     elencoSfide: () => lista('SFIDA'), leggiSfida: (c) => leggi('SFIDA', c), scriviSfida: (x) => scrivi('SFIDA', x.codice, x),

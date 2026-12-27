@@ -270,6 +270,10 @@ const magazzino = {
   serieRxDi: async (id) => (await interroga('SERIERX#' + id)).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   scriviSerieRx: (e) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'SERIERX#' + e.account }, sk: { S: `${e.data}#${Math.random().toString(36).slice(2, 8)}` }, dati: { S: JSON.stringify(e) } } })),
   eliminaSerieRx: async (id) => { for (const i of await interroga('SERIERX#' + id)) await db.send(new DeleteItemCommand({ TableName: TABELLA, Key: { pk: i.pk, sk: i.sk } })); },
+  // secondo parere tra esperti (27/12/2026): pk "PARERE#<caso>", sk = account, dati JSON
+  pareriDi: async (c) => (await interroga('PARERE#' + c)).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
+  scriviParere: (c, x) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'PARERE#' + c }, sk: { S: x.account }, dati: { S: JSON.stringify(x) } } })),
+  eliminaParere: (c, a) => db.send(new DeleteItemCommand({ TableName: TABELLA, Key: { pk: { S: 'PARERE#' + c }, sk: { S: a } } })),
   // percorsi didattici dei docenti: pk "PERCORSO", sk = id, dati JSON
   elencoPercorsi: async () => (await interroga('PERCORSO')).map((i) => { try { return JSON.parse(i.dati.S); } catch { return null; } }).filter(Boolean),
   scriviPercorso: (p) => db.send(new PutItemCommand({ TableName: TABELLA, Item: { pk: { S: 'PERCORSO' }, sk: { S: p.id }, dati: { S: JSON.stringify(p) } } })),

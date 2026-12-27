@@ -5,7 +5,7 @@
 import { EN, testoCaso } from './i18n.js';   // 6/12/2026: nota per il docente in inglese
 let A = null;
 export const collega = (p) => { A = p; };
-export const NOMI_APP = ["$", "ADMIN", "AN", "AUTORE", "AZIENDA", "ELENCO", "ESAME_MIN", "ESAME_N", "LIVELLI_ESAME", "NonAutorizzato", "PERCORSI", "PERCORSI_DOC", "PERCORSI_FISSI", "PERCORSI_FISSI_TUTTI", "RE_STUDIO", "aGruppi", "barra", "caricaPercorsi", "caricaScale", "decodificaDicom", "disegnaAnteprima", "disegnaMensile", "esc", "getJSON", "htmlChecklistDoc", "htmlChiaviDoc", "impostazioniIA", "istanteDicom", "metodicaDi", "modAnalisi", "modAnon", "normal", "pausa", "postJSON", "qs1", "qsAll", "scriviSessione", "slug", "testoEta", "testoImpresso"];
+export const NOMI_APP = ["$", "UTENTE", "ADMIN", "AN", "AUTORE", "AZIENDA", "ELENCO", "ESAME_MIN", "ESAME_N", "LIVELLI_ESAME", "NonAutorizzato", "PERCORSI", "PERCORSI_DOC", "PERCORSI_FISSI", "PERCORSI_FISSI_TUTTI", "RE_STUDIO", "aGruppi", "barra", "caricaPercorsi", "caricaScale", "decodificaDicom", "disegnaAnteprima", "disegnaMensile", "esc", "getJSON", "htmlChecklistDoc", "htmlChiaviDoc", "impostazioniIA", "istanteDicom", "metodicaDi", "modAnalisi", "modAnon", "normal", "pausa", "postJSON", "qs1", "qsAll", "scriviSessione", "slug", "testoEta", "testoImpresso"];
 
 // ---------------------------------------------------------------- nuovo caso (docenti)
 // Il file originale viene letto e anonimizzato nel browser; si invia solo la copia anonima.
@@ -639,8 +639,8 @@ async function controllaAnonimatoProposta(sec, riga) {
     box.querySelectorAll('.rv-anteprime .serie-card').forEach((c) => { c.style.cursor = 'pointer'; c.onclick = () => { location.hash = `#/caso/${encodeURIComponent(id)}`; }; });
     const esito = { file: file.length, immagini: guardate, zone: zoneTot.n, ocr: ocrRighe.length };
     const proposta = !!riga?.d?.proposta;
-    const registra = (corpo) => (proposta ? A.postJSON(`/api/proposte/${encodeURIComponent(id)}`, { azione: 'controllo', ...corpo })
-      : A.postJSON(`/api/casi/${encodeURIComponent(id)}/anonimato`, { ...corpo, conferma: corpo.esito === 'ok' }));
+    const registra = riga?.registra || ((corpo) => (proposta ? A.postJSON(`/api/proposte/${encodeURIComponent(id)}`, { azione: 'controllo', ...corpo })
+      : A.postJSON(`/api/casi/${encodeURIComponent(id)}/anonimato`, { ...corpo, conferma: corpo.esito === 'ok' })));
     if (!ok) { await registra({ esito: 'problemi', ...esito, problemi: [...problemi.keys()] }).catch(() => {}); return; }
     const cb = box.querySelector('.rv-anon-ok'), sv = box.querySelector('.rv-anon-salva');
     cb.onchange = () => { sv.disabled = !cb.checked; };
@@ -648,6 +648,7 @@ async function controllaAnonimatoProposta(sec, riga) {
       sv.disabled = true;
       try {
         await registra({ esito: 'ok', ...esito });
+        if (riga?.fatto) { await riga.fatto(); return; }   // 27/12: «Il mio spazio» degli esperti
         box.insertAdjacentHTML('beforeend', '<p class="small ok">Controllo registrato: ora puoi pubblicare.</p>');
         const pub = sec.querySelector('.rv-ok'); const d = riga?.d;
         if (pub && d && (d.opzioni || []).length >= 2 && (d.opzioni || []).some((o) => o.corretta)) { pub.disabled = false; pub.title = ''; }
@@ -1245,6 +1246,7 @@ export function avvio() {
     const conto = { fatti: 0, byte: 0, t0: Date.now(), totale };
     try {
       for (const g of gruppi) await caricaCaso(g, conto);
+      if (NC.proposta && soloSpiegazione() && A.UTENTE?.esperto) { location.hash = '#/community/io'; return; }   // 27/12: l'esperto controlla e pubblica da solo
       if (NC.proposta) { stato(`Proposta inviata: ${totale} immagini anonimizzate. Un docente la controlla prima di pubblicarla; lo stato è qui sotto.`, 'ok'); A.$('#nc-serie').hidden = true; await disegnaMieProposte(); return; }
       stato(NC.aggiungiA ? `Aggiunte ${totale} immagini anonimizzate al caso ${A.esc(id)}.` : `Caricate ${totale} immagini anonimizzate` + (gruppi.length > 1 ? ` in ${gruppi.length} casi (${gruppi.map((g) => A.esc(g.id)).join(', ')})` : '') + (soloSpiegazione() ? '. Ora scrivi anamnesi e spiegazione…' : '. Ora scrivi anamnesi e domande…'), 'ok');
       A.ELENCO = [];
@@ -1296,4 +1298,4 @@ export function avvio() {
   A.$('#an-classe').addEventListener('change', () => disegnaAnalisi());
   A.$('#an-primo').addEventListener('change', () => { if (A.AN.dati) disegnaAnalisi(); });
 }
-export { apriNuovo, apriClassi, apriRevisione, apriPercorsiDoc, apriGestioneCasi, apriAnalisi, apriCruscotto };
+export { controllaAnonimatoProposta, apriNuovo, apriClassi, apriRevisione, apriPercorsiDoc, apriGestioneCasi, apriAnalisi, apriCruscotto };

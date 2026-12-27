@@ -7622,6 +7622,10 @@ function lasciaOspite() { if (!OSPITE) return; OSPITE = false; barraGuida(''); }
 const caricaCommentati = () => import('./commentati.js');
 const PONTE_COMM = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get AUTORE() { return AUTORE; }, get UTENTE() { return UTENTE; }, get CLIENT() { return CLIENT; }, get AZIENDA() { return AZIENDA(); }, htmlRiferimenti: (l) => htmlRiferimenti(l),
   svelato: () => { $('#btn-conferma').dataset.stato = 'fatto'; aggiornaBottoneVetrini(); aggiornaChiuse(); if (telefono()) foglio(2); }, vaiReperto: (v) => { if (telefono()) foglio(0); apriVistaReperto(v); } };
+// 27/12/2026: community degli esperti (esperti.js)
+const caricaEsperti = () => import('./esperti.js');
+const PONTE_ESP = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get AUTORE() { return AUTORE; }, get ADMIN() { return ADMIN; }, get UTENTE() { return UTENTE; }, get CLIENT() { return CLIENT; }, get AZIENDA() { return AZIENDA(); },
+  htmlAvatar: (a, n) => htmlAvatar(a, n), controllaAnonimato: (s, r) => caricaDocenti().then((m) => m.controllaAnonimatoProposta(s, r)) };
 const eCommentato = (id) => caricaCommentati().then((m) => m.carica(PONTE_COMM)).then((l) => l.some((c) => c.id === id)).catch(() => false);
 // i casi commentati non hanno domande: il pannello mostra solo titolo, anamnesi e «Mostra la spiegazione» (il resto lo nasconde style.css)
 function renderCommentato(c) {
@@ -7738,7 +7742,7 @@ function condividiTesta() {
   if (!a) { const t = $('#titolo-caso'); if (!t) return; a = document.createElement('a'); a.id = 'btn-wa-testa'; a.className = 'btn wa wa-testa'; a.target = '_blank'; a.rel = 'noopener';
     a.title = 'Manda questo caso su WhatsApp (senza la risposta): chi lo riceve lo apre dal link'; a.innerHTML = '<span aria-hidden="true">💬</span><span class="et"> Condividi</span>'; t.after(a); }
   const g = leggiSessione('quiz-giro', null), inEsame = g?.tipo === 'esame' && g.casi?.includes(V.caso?.id);
-  const si = !!V.caso && !CLIENT && !FINESTRA_N && !AZIENDA() && !inEsame && (V.caso.commentato ? /^(caso|prop)-[a-z0-9-]{1,40}$/i : /^caso-[a-z0-9-]{1,40}$/i).test(V.caso.id || '') && !$('#vista-caso').hidden;   // 18/12: i casi riservati non sono pubblici, il link non si apre agli altri
+  const si = !!V.caso && !V.caso.parere && !CLIENT && !FINESTRA_N && !AZIENDA() && !inEsame && (V.caso.commentato ? /^(caso|prop)-[a-z0-9-]{1,40}$/i : /^caso-[a-z0-9-]{1,40}$/i).test(V.caso.id || '') && !$('#vista-caso').hidden;   // 18/12: i casi riservati non sono pubblici, il link non si apre agli altri
   a.hidden = !si; if (si) a.href = linkWhatsApp(V.caso.commentato ? `${V.caso.titolo}: un caso commentato, con immagini vere e spiegazione. Si apre subito, senza iscriversi.` : `${titoloPrima(V.caso, false, true) || 'Un caso di radiologia'}: che cosa vedi? Prova a rispondere su Quiz Radiologia.`, V.caso.id);
   // sul telefono la barra in alto non ha posto: lo stesso pulsante sotto il titolo del pannello del caso (lo mostra il CSS)
   let p = $('#wa-pannello');
@@ -8882,7 +8886,7 @@ function aggiornaMenuVetrini() {
   nav.hidden = dentro; $('#btn-vetrini-pagina').hidden = !ELENCO.some(eVetrini); $('#btn-screening-pagina').hidden = !ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE));
   // 25/12: TC delle coronarie: per tutti con almeno due casi visibili, prima solo per gli autori
   $('#btn-coro-pagina').hidden = ELENCO.filter((c) => c.distretto === 'Cuore' && c.modalita === 'TC' && (c.visibile !== false || AUTORE)).length < 2;
-  if (CLOUD && UTENTE) caricaCommentati().then((m) => m.voceMenu(PONTE_COMM));
+  if (CLOUD && UTENTE) { caricaCommentati().then((m) => m.voceMenu(PONTE_COMM)); const cm = $('#btn-community-pagina'); if (cm) cm.hidden = CLIENT || AZIENDA(); }
   const att0 = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'elenco', att = ['sfide', 'sfida', 'stagione', 'errore'].includes(att0) ? 'giochi' : att0;   // 26/12: menu «Giochi»
   nav.querySelectorAll('a[data-nav]').forEach((a) => { a.classList.toggle('on', a.dataset.nav === att); if (a.dataset.nav === att) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   const mu = $('#menu-utente'); if (mu) mu.hidden = $('#btn-profilo').hidden && $('#btn-esci').hidden;
@@ -9696,6 +9700,10 @@ async function router() {
     await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null;
     if (UTENTE || !AZIENDA()) { vista('concorsi'); $('#vista-accesso').hidden = true; aggiornaMenuVetrini(); segnaVisita('commentati'); await (await caricaCommentati()).apri($('#concorsi-corpo'), PONTE_COMM); return; }
   }
+  if (tipo === 'community' && !CLIENT && !AZIENDA()) {
+    await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null;
+    vista('concorsi'); $('#vista-accesso').hidden = true; aggiornaMenuVetrini(); segnaVisita('community'); await (await caricaEsperti()).apri($('#concorsi-corpo'), PONTE_ESP, id || ''); return;
+  }
   if (tipo === 'giochi' && !CLIENT) {
     await (pronto ||= chiSono(true)); if (!UTENTE) pronto = null; else if (!ELENCO.length) await caricaElencoDati().catch(() => {});
     vista('giochi'); $('#vista-accesso').hidden = true;
@@ -9826,7 +9834,8 @@ async function router() {
     else if (tipo === 'proponi' && CLOUD && !ADMIN && !AUTORE) { vista('nuovo'); await apriNuovo({ proposta: true, commentato: id === 'spiegazione' }); }
     else if (tipo === 'errore') { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('errore'); await apriCercaErrore(); }
     else if (tipo === 'aiuto') { vista('aiuto'); await mostraAiuto(id); }
-    else if (tipo === 'profilo' && CLOUD) { vista('profilo'); await apriProfilo(id === 'benvenuto'); }   // 17/12: l'amministratore vede le sue passkey
+    else if (tipo === 'profilo' && CLOUD) { vista('profilo'); await apriProfilo(id === 'benvenuto');
+      const be = $('#pr-esperto'); be.hidden = true; if (!ADMIN && !CLIENT && !AZIENDA()) { const m = await caricaEsperti(); await m.sezioneProfilo(be, PONTE_ESP).catch(() => {}); if (id === 'esperto') m.vaiProfilo(be); } }   // 17/12: l'amministratore vede le sue passkey
     else if (tipo === 'gestione-casi' && AUTORE && CLOUD) { vista('gestione-casi'); await apriGestioneCasi(); }
     else if (tipo === 'classi' && DOCENTE && CLOUD) { vista('classi'); await apriClassi(); }
     else if (tipo === 'percorsi' && DOCENTE && CLOUD) { vista('percorsi'); await apriPercorsiDoc(); }
@@ -9851,7 +9860,7 @@ $('#btn-editor').addEventListener('click', () => { location.hash = `#/editor/${V
 
 
 // ---------------------------------------------------------------- traffico: pagine viste (solo totali giornalieri, nessun identificativo)
-const PAGINE_VISITA = new Set(['benvenuto', 'commentati', 'programma', 'tc-coronarie', 'sfida', 'sfide', 'congresso', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
+const PAGINE_VISITA = new Set(['community', 'benvenuto', 'commentati', 'programma', 'tc-coronarie', 'sfida', 'sfide', 'congresso', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
   'gestione-casi', 'classi', 'percorsi', 'revisione', 'account']);
 // 17/12/2026 fascia dell'anteprima: si vede il caso come uno studente online (domande, correzione completa), nulla si salva
 function mostraFasciaAnteprima(on) {
@@ -10194,7 +10203,7 @@ $('#pr-elimina').addEventListener('click', async () => {
 window.addEventListener('hashchange', router);
 router();
 // Docenti e autori: nuovo caso, analisi, classi e compiti, revisione delle bozze, percorsi didattici, gestione dei casi: in docenti.js, scaricato la prima volta che serve (1.272). Qui il ponte e le funzioni di ingresso.
-const PONTE_DOC = { get $() { return $; }, get ADMIN() { return ADMIN; }, get CATEGORIE() { return CATEGORIE; }, get AN() { return AN; }, get AZIENDA() { return AZIENDA; }, get ELENCO() { return ELENCO; }, set ELENCO(v) { ELENCO = v; }, get ESAME_MIN() { return ESAME_MIN; }, get ESAME_N() { return ESAME_N; }, get LIVELLI_ESAME() { return LIVELLI_ESAME; }, get NonAutorizzato() { return NonAutorizzato; }, get PERCORSI() { return PERCORSI; }, get PERCORSI_DOC() { return PERCORSI_DOC; }, get PERCORSI_FISSI() { return PERCORSI_FISSI; }, get PERCORSI_FISSI_TUTTI() { return PERCORSI_FISSI_TUTTI; }, get RE_STUDIO() { return RE_STUDIO; }, get aGruppi() { return aGruppi; }, get barra() { return barra; }, get caricaPercorsi() { return caricaPercorsi; }, get caricaScale() { return caricaScale; }, get decodificaDicom() { return decodificaDicom; }, get disegnaAnteprima() { return disegnaAnteprima; }, get disegnaMensile() { return disegnaMensile; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get htmlChecklistDoc() { return htmlChecklistDoc; }, get htmlChiaviDoc() { return htmlChiaviDoc; }, get impostazioniIA() { return impostazioniIA; }, get istanteDicom() { return istanteDicom; }, get metodicaDi() { return metodicaDi; }, get modAnalisi() { return modAnalisi; }, get modAnon() { return modAnon; }, get normal() { return normal; }, get pausa() { return pausa; }, get postJSON() { return postJSON; }, get qs1() { return qs1; }, get qsAll() { return qsAll; }, get scriviSessione() { return scriviSessione; }, get slug() { return slug; }, get testoEta() { return testoEta; }, get testoImpresso() { return testoImpresso; }, get AUTORE() { return AUTORE; } };
+const PONTE_DOC = { get $() { return $; }, get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, get CATEGORIE() { return CATEGORIE; }, get AN() { return AN; }, get AZIENDA() { return AZIENDA; }, get ELENCO() { return ELENCO; }, set ELENCO(v) { ELENCO = v; }, get ESAME_MIN() { return ESAME_MIN; }, get ESAME_N() { return ESAME_N; }, get LIVELLI_ESAME() { return LIVELLI_ESAME; }, get NonAutorizzato() { return NonAutorizzato; }, get PERCORSI() { return PERCORSI; }, get PERCORSI_DOC() { return PERCORSI_DOC; }, get PERCORSI_FISSI() { return PERCORSI_FISSI; }, get PERCORSI_FISSI_TUTTI() { return PERCORSI_FISSI_TUTTI; }, get RE_STUDIO() { return RE_STUDIO; }, get aGruppi() { return aGruppi; }, get barra() { return barra; }, get caricaPercorsi() { return caricaPercorsi; }, get caricaScale() { return caricaScale; }, get decodificaDicom() { return decodificaDicom; }, get disegnaAnteprima() { return disegnaAnteprima; }, get disegnaMensile() { return disegnaMensile; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get htmlChecklistDoc() { return htmlChecklistDoc; }, get htmlChiaviDoc() { return htmlChiaviDoc; }, get impostazioniIA() { return impostazioniIA; }, get istanteDicom() { return istanteDicom; }, get metodicaDi() { return metodicaDi; }, get modAnalisi() { return modAnalisi; }, get modAnon() { return modAnon; }, get normal() { return normal; }, get pausa() { return pausa; }, get postJSON() { return postJSON; }, get qs1() { return qs1; }, get qsAll() { return qsAll; }, get scriviSessione() { return scriviSessione; }, get slug() { return slug; }, get testoEta() { return testoEta; }, get testoImpresso() { return testoImpresso; }, get AUTORE() { return AUTORE; } };
 // Sfide tra amici: in sfide.js, scaricato la prima volta che serve (22/11/2026)
 const PONTE_SF = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
   get UTENTE() { return UTENTE; }, get ELENCO() { return ELENCO; }, get caricaElencoDati() { return caricaElencoDati; }, get normal() { return normal; }, get avvisoBreve() { return avvisoBreve; },

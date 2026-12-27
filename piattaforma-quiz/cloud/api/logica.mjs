@@ -33,6 +33,7 @@ import { gestisciFormazione } from './formazione.mjs';
 import { VOCI as RIF_VOCI, REGOLE as RIF_REGOLE, DISTRETTI as RIF_DISTRETTI, PREDEFINITI as RIF_PREDEFINITI } from './riferimenti-base.mjs';   // 8/12: linee guida dei casi nuovi
 import { CASO_SPOT } from './spot.mjs';
 import { LIMITE_AUTORE, SOGLIA_AVVISO, commentatoPubblico, chiHaCaricato, motivoNonPubblicabile, nomeCondiviso, commentoDi, elencoCommentati, byteDi, spazioPerAutore, togliSpazio, testoLimite } from './commentati.mjs';   // 26/12: casi commentati, nome di chi condivide, spazio degli autori
+import { gestisciEsperti, eEsperto, eSlug, casoDiEsperto, vedeCaso, parereAperto, rispostaCaso, paginaCondivisa, paginaAnnuale, contoAnnuale, dimentica, dimenticaCaso, datiPersonaliEsperto } from './esperti.mjs';   // 27/12/2026: community degli esperti
 import { gestisciSerie } from './serie-rx.mjs';   // 24/12/2026: radiografie in serie, risultati nell'account
 import { stagioneDi, inCorso, casiUsciti, prossimi, righeStagione, punteggiStagione, classificaPubblica, nickValido, nickVietato, chiaveNick } from './stagione.mjs';   // 20/12/2026: sfida a stagioni con classifica pubblica (nickname)
 import { calcolaBadge, paginaBadge, fraseBadge, ID_BADGE, FAMIGLIE_BADGE } from './badge.mjs';   // 16/12: badge da condividere sui social   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
@@ -1035,7 +1036,7 @@ function pulisciSponsor(d, prima = {}) {
     creato: prima.creato || new Date().toISOString().slice(0, 10) };
 }
 const sponsorAttivo = (x, oggi = giornoItalia()) => x.attivo !== false && (!x.dal || x.dal <= oggi) && (!x.al || x.al >= oggi);
-const PAGINE_TRAFFICO = new Set(['sfida', 'sfide', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'proponi', 'errore', 'aiuto', 'profilo',
+const PAGINE_TRAFFICO = new Set(['community', 'sfida', 'sfide', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'proponi', 'errore', 'aiuto', 'profilo',
   'gestione-casi', 'classi', 'percorsi', 'revisione', 'account', 'accesso', 'iscriviti', 'conferma', 'nuova-password']);
 const ora16 = () => new Date().toISOString().slice(0, 16).replace('T', ' ');
 
@@ -1455,7 +1456,7 @@ async function profiloDi(a, M) {
     email: a.email || '', categoria: a.categoria || '', sede: a.sede || '', anno: a.anno || '', docenti, docentiInAttesa, avvisi: a.avvisi !== false,
     settimana: a.settimana === true, richiamo: a.richiamo === true, paese: a.paese || '', ateneo: a.ateneo || '', classificaSedi: a.classificaSedi === true, modoRisposta: MODI_RISPOSTA.includes(a.modoRisposta) ? a.modoRisposta : '', conChecklist: a.conChecklist === true, classificaSettimana: a.classificaSettimana === true, nickname: a.nickname || '', classificaSfida: a.classificaSfida === true, revisore: a.ruolo === 'admin' || !!a.revisore, commissione: a.ruolo === 'admin' || !!a.commissione, riservato: a.ruolo === 'admin' || !!a.riservato, creato: a.creato || '',
     revisoreEscludi: Array.isArray(a.revisoreEscludi) ? a.revisoreEscludi : [],
-    noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, conMicrosoft: !!a.microsoft, passkey: (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' })), profilo: profiloDidattico(a.categoria),
+    esperto: eEsperto(a), noDocente: !!a.noDocente, conPassword: !!a.pw, conGoogle: !!a.google, conLinkedin: !!a.linkedin, conMicrosoft: !!a.microsoft, passkey: (a.passkey || []).map(({ id, nome, creata, usata }) => ({ id, nome, creata, usata: usata || '' })), profilo: profiloDidattico(a.categoria),
     seguaci: a.ruolo === 'docente' ? tutti.filter((x) => (x.docenti || []).includes(a.id) && x.attivo !== false).length : 0,
     avatar: a.id === 'admin' ? a.avatar || '' : a.avatarFoto && M.leggiAvatar ? await M.leggiAvatar(a.id).catch(() => '') : (a.avatar || '') };   // 18/12: foto o avatar del profilo
 }
@@ -1848,8 +1849,11 @@ async function gestisciRichiesta(req, cfg) {
   }
   // 11/12: attestato condiviso (radio-quiz.it/a/<codice>): verifica a ogni apertura, anteprima per i social
   if (parti[0] === 'a' && (metodo === 'GET' || metodo === 'HEAD') && parti.length === 2) {
+    const htmlA = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' };
+    if (eSlug(parti[1])) { const p = istanzaDi(cfg).modo === 'azienda' ? null : await paginaCondivisa(cfg.magazzino, parti[1], radice(cfg.indirizzo)); return p ? { stato: p.stato, headers: { ...htmlA, 'cache-control': 'no-store' }, corpo: p.corpo } : json(404, { errore: 'non trovato' }); }   // 27/12: pagina di un esperto
     const codice = String(parti[1]), d = cfg.segreto ? leggiAttestatoFirmato(cfg.segreto, codice) : null, M0 = cfg.magazzino;
     const acc = d ? await M0.leggiAccount(d.a).catch(() => null) : null;
+    if (d?.t === 'x') { const n = acc && acc.attivo !== false ? contoAnnuale(await M0.elencoCasi(), d.a, d.i) : 0; return { stato: n ? 200 : 404, headers: htmlA, corpo: paginaAnnuale(pulisciTesto(d.n, 80) || 'Un medico', d.i, n, codice, radice(cfg.indirizzo)) }; }   // 27/12: attestato annuale
     const v = acc && acc.attivo !== false ? await verificaAttestato(M0, cfg, d).catch(() => null) : null;
     return { stato: v ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' },
       corpo: paginaAttestato(pulisciTesto(d?.n, 80) || 'Un medico', v, codice, cfg.indirizzo) };
@@ -2021,7 +2025,7 @@ async function gestisciRichiesta(req, cfg) {
     if (ROBOT.test(String(req.headers?.['user-agent'] || ''))) return json(200, { ok: true, robot: true });
     const p = String(dati.p || ''), c = String(dati.c || '');
     const voci = PAGINE_TRAFFICO.has(p) ? [p] : [];
-    if (p === 'caso' && /^caso-[a-z0-9-]{1,40}$/i.test(c)) voci.push('caso:' + c);
+    if (p === 'caso' && /^(caso|prop)-[a-z0-9-]{1,40}$/i.test(c)) voci.push('caso:' + c);
     if (dati.s) voci.push('_sessioni', dati.m ? '_mobile' : '_desktop');
     if (dati.s && ORIGINE_OK.test(String(dati.o || ''))) voci.push('da:' + dati.o);   // 27/11: da dove arriva la visita
     await Promise.all(voci.map(conta));
@@ -2358,6 +2362,9 @@ async function gestisciRichiesta(req, cfg) {
   const casoDiProva = async (id) => { if (AZIENDA || !ID_OK.test(id || '')) return false; const c = await M.leggiCaso(id).catch(() => null); return !!(c && ((c.prova === true && visibile(c)) || commentatoPubblico(c))); };
   // 26/12: elenco dei casi commentati, pubblico sul sito; nelle piattaforme delle aziende solo dopo l'accesso (più sotto)
   if (parti[1] === 'commentati' && parti.length === 2 && metodo === 'GET' && !AZIENDA) return json(200, await elencoCommentati(M));
+  // 27/12: community degli esperti: elenco e pagine aperte a tutti
+  const H_ESP = { pulisci: (t) => pulisciDatiPersonali(String(t || '')).testo, corpoEmail, radice, firma: (d) => codiceAttestatoFirmato(cfg.segreto, d) };
+  if (parti[1] === 'esperti') { if (AZIENDA) return json(404, { errore: 'non disponibile' }); const r = await gestisciEsperti({ parti, metodo, dati, io: null, M, json, cfg, H: { ...H_ESP, pubblico: true } }); if (r) return r; }
   if (parti[1] === 'prova' && parti.length === 2 && metodo === 'GET') {
     if (AZIENDA) return json(200, { giorno: '', casi: [] });
     const l = (await M.elencoCasi()).filter((c) => c.prova === true && visibile(c)).sort((x, y) => (x.id < y.id ? -1 : 1));
@@ -2520,6 +2527,7 @@ async function gestisciRichiesta(req, cfg) {
     const [righe, casi] = await Promise.all([M.risultati(), M.elencoCasi()]);
     return json(200, { aree: confrontoColleghi(letturaPerArea(righe, Object.fromEntries(casi.map((c) => [c.id, c]))), io.id) });
   }
+  if (parti[1] === 'esperti') return gestisciEsperti({ parti, metodo, dati, io, M, json, cfg, H: H_ESP });   // 27/12
   if (parti[1] === 'io' && parti[2] === 'serie' && parti.length === 3) return gestisciSerie({ metodo, dati, io, M, json });
   // storico personale di «cerca l'errore»
   if (parti[1] === 'io' && parti[2] === 'errori' && metodo === 'GET') {
@@ -2613,6 +2621,7 @@ async function gestisciRichiesta(req, cfg) {
     if (io.pw && !verificaPassword(dati.password, io.pw)) { await ritardo(400); return json(400, { errore: 'Password non corretta.' }); }
     if (M.anonimizzaRisultati) await M.anonimizzaRisultati(io.id);
     if (M.eliminaPartecipante) for (const c of Array.isArray(io.sfide) ? io.sfide : []) await M.eliminaPartecipante(c, io.id).catch(() => {});   // via dalle classifiche
+    await dimentica(M, io.id).catch((e) => console.error('pareri', e?.message || e));   // 27/12: letture date agli altri esperti
     await M.eliminaAccount(io.id);
     return json(200, { ok: true }, { 'set-cookie': `quiz=; Max-Age=0; ${opzCookie}` });
   }
@@ -2624,7 +2633,7 @@ async function gestisciRichiesta(req, cfg) {
     const sfide = M.partecipantiSfida ? (await Promise.all((Array.isArray(io.sfide) ? io.sfide : []).map(async (c) => {
       const s = await M.leggiSfida(c).catch(() => null), p = s && (await M.partecipantiSfida(c)).find((x) => x.account === io.id);
       return p ? { sfida: s.titolo, codice: c, nome: p.nome, classifica: p.classifica, dal: p.dal } : null; }))).filter(Boolean) : [];
-    const doc = { esportato: new Date().toISOString(), titolare: 'Quiz Radiologia — privacy@radio-quiz.it', profilo, classi, sfide, risposte: righe, radiografie_in_serie: M.serieRxDi ? (await M.serieRxDi(io.id)).map(({ account, ...x }) => x) : [] };
+    const doc = { esportato: new Date().toISOString(), titolare: 'Quiz Radiologia — privacy@radio-quiz.it', profilo, classi, sfide, risposte: righe, secondi_pareri: await datiPersonaliEsperto(M, io), radiografie_in_serie: M.serieRxDi ? (await M.serieRxDi(io.id)).map(({ account, ...x }) => x) : [] };
     return { stato: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'content-disposition': 'attachment; filename="i-miei-dati-quiz-radiologia.json"', 'cache-control': 'no-store' },
       corpo: JSON.stringify(doc, null, 2) };
   }
@@ -3837,7 +3846,7 @@ async function gestisciRichiesta(req, cfg) {
   if (proposta && metodo === 'POST' && (azione === 'caricamento' || azione === '')) {
     if (caso) return json(409, { errore: 'codice già usato' });
     const mie = (await M.elencoCasi()).filter((c) => c.proposta?.da === io.id && c.proposta.stato === 'in attesa');
-    if (mie.length >= 5) return json(429, { errore: 'Hai già 5 proposte in attesa: aspetta che un docente le controlli.' });
+    if (mie.length >= (eEsperto(io) ? 50 : 5)) return json(429, { errore: 'Hai già 5 proposte in attesa: aspetta che un docente le controlli.' });
   }
   if (metodo === 'POST' && azione === 'caricamento') {
     if (!autore && !proposta) return json(403, { errore: 'solo autori dei casi' });
@@ -3883,7 +3892,7 @@ async function gestisciRichiesta(req, cfg) {
     const [base] = senzaDatiPersonali(pulisciCaso(id, { titolo: dati.titolo, quesito: dati.quesito, anamnesi: dati.anamnesi, modalita: dati.modalita, distretto: dati.distretto, opzioni: [], ...(solo ? { commentato: true, spiegazione: descr } : {}),
       domanda: solo ? '' : 'Quali dei seguenti reperti sono presenti in questo esame? (seleziona tutte le risposte corrette)',
       nota_docente: `PROPOSTA DA CONTROLLARE (${io.nome || 'iscritto'}, ${ora16()}): anonimato delle immagini, ${solo ? 'spiegazione da rileggere (caso senza domande)' : 'reperti e domande da scrivere'}.\n\nDescrizione dell'iscritto:\n${descr.slice(0, 4000)}` }));
-    await M.scriviCaso(id, { ...base, visibile: false, spazio: { [io.id]: troppo.byte }, ...(dati.mostraNome === true ? { condiviso: io.id } : {}), proposta: { da: io.id, nome: io.nome || '', data: ora16(), stato: 'in attesa', descrizione: descr.slice(0, 4000) } });
+    await M.scriviCaso(id, { ...base, visibile: false, spazio: { [io.id]: troppo.byte }, ...(dati.mostraNome === true || eEsperto(io) ? { condiviso: io.id } : {}), proposta: { da: io.id, nome: io.nome || '', data: ora16(), stato: 'in attesa', descrizione: descr.slice(0, 4000) } });
     return json(200, { ok: true, creato: true, proposta: true });
   }
   if (metodo === 'POST' && azione === '' && !caso) {              // creazione (dopo il caricamento)
@@ -3905,14 +3914,17 @@ async function gestisciRichiesta(req, cfg) {
     await M.scriviCaso(id, dati.mostra === true ? { ...senza, condiviso: io.id } : senza);
     return json(200, { ok: true, mostra: dati.mostra === true });
   }
-  if (!caso || (!autore && !visibile(caso) && !commentatoPubblico(caso) && !(io?.riservato && caso.riservato))) return json(404, { errore: 'caso non trovato' });
+  const vedeEsperto = !!caso && !AZIENDA && !ospite && vedeCaso(io, caso);   // 27/12: il proprio caso o un secondo parere aperto, solo in lettura
+  if (vedeEsperto && !autore && !visibile(caso) && !commentatoPubblico(caso) && !(metodo === 'GET' && azione === '') && !(metodo === 'POST' && azione === 'elimina')) return json(403, { errore: 'solo autori dei casi' });
+  if (!caso || (!autore && !visibile(caso) && !commentatoPubblico(caso) && !vedeEsperto && !(io?.riservato && caso.riservato))) return json(404, { errore: 'caso non trovato' });
   if (caso.commentato && ['risposta', 'errore', 'atteso', 'scala'].includes(azione)) return json(400, { errore: 'Questo caso è commentato: non ha domande.' });
   const autoreC = autore || !!(io?.riservato && caso.riservato);
   // eliminazione (docenti): immagini cancellate, domande archiviate, risultati conservati
   if (metodo === 'POST' && azione === 'elimina') {
-    if (!autore) return json(403, { errore: 'solo autori dei casi' });
+    if (!autore && !casoDiEsperto(io, caso)) return json(403, { errore: 'solo autori dei casi' });
     if (dati.conferma !== id) return json(400, { errore: 'conferma mancante' });
     const n = await M.eliminaCaso(id, { caso, da: io.nome || io.id, quando: ora16() });
+    if (caso.parere) await dimenticaCaso(M, id);
     return json(200, { ok: true, immagini: n });
   }
 
@@ -4030,9 +4042,10 @@ async function gestisciRichiesta(req, cfg) {
     const prev = req.query?.anteprima === '1', vAut = autore && !prev, vDoc = docente && !prev, vRev = revisore && !prev;
     if (ospite && !caso.commentato) await conta('_provaApri');
     const casoL = casoAlLivello(caso, String(req.query?.livello || ''));   // 6/12 domande per profilo
-    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, riferimenti: _rif, proposta, regola, rassegna, fonte, comunicazione, correlazioni, ponte: _ponte, zona_vetrino, anonimato, screening, livelli: _livelli, livelloDomande, spazio: _spazio, condiviso: _condiviso, ...resto } = casoL;
+    const { spiegazione, opzioni, vista, titolo_interno, nota_docente, localizza, scale, lezione, esito_clinico, riferimenti: _rif, proposta, regola, rassegna, fonte, comunicazione, correlazioni, ponte: _ponte, zona_vetrino, anonimato, screening, livelli: _livelli, livelloDomande, spazio: _spazio, condiviso: _condiviso, parere: _parere, ...resto } = casoL;
     { const n = await nomeCondiviso(M, caso); if (n) resto.condivisoDa = n; }
     if (chiHaCaricato(caso) === io.id && !ospite) resto.mioCaso = { mostraNome: caso.condiviso === io.id };
+    if (parereAperto(caso) && eEsperto(io)) return json(200, { ...resto, id, opzioni: [], ...(await rispostaCaso(M, io, { ...caso, id })) }, await cookieImmagini());   // 27/12: secondo parere
     if (caso.commentato) return json(200, { ...resto, id, opzioni: [], commento: commentoDi(caso, caso.riferimenti || []), ...(fonte ? { fonte } : {}) }, await cookieImmagini());
     if (caso.livelli && Object.keys(caso.livelli).length) resto.livelli = Object.keys(caso.livelli);
     if (!vAut && !vDoc && !vRev) { delete resto.revisione; if (caso.revisione?.esito === 'confermato' && caso.revisione.ente) resto.rivistoDa = caso.revisione.ente; }
@@ -4238,6 +4251,7 @@ async function gestisciRichiesta(req, cfg) {
       if (!admin) nuovo.riservato = true;
     }
     if (caso.redazione) nuovo.redazione = true;   // esempio preparato dal progetto: l'editor non lo trasforma nel caso di un collega
+    if (caso.parere) nuovo.parere = caso.parere;   // 27/12: lo scrive solo /api/esperti
     if (caso.spazio) nuovo.spazio = caso.spazio; if (caso.condiviso) nuovo.condiviso = caso.condiviso;   // 26/12: li scrivono solo il caricamento e POST /api/casi/<id>/nome
     if (caso.anonimato) nuovo.anonimato = caso.anonimato;   // lo scrivono solo il caricamento e POST /api/casi/<id>/anonimato
     if (caso?.livelli) nuovo.livelli = caso.livelli;   // 6/12 domande per profilo: dal Mac, l'editor non le tocca

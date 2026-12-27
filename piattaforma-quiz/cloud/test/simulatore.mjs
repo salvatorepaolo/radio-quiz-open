@@ -75,6 +75,7 @@ const magazzino = {
   elencoPercorsi: async () => [...perc.values()], scriviPercorso: async (p) => { perc.set(p.id, p); }, eliminaPercorso: async (id) => { perc.delete(id); },
   elencoEsami: async () => [...esami], scriviEsame: async (e) => { esami.push(e); },
   serieRxDi: async (id) => listaV('SERIERX#' + id), scriviSerieRx: async (e) => scriviV('SERIERX#' + e.account, `${e.data}#${Math.random()}`, e), eliminaSerieRx: async (id) => { voci.delete('SERIERX#' + id); },   // 24/12
+  pareriDi: async (c) => listaV('PARERE#' + c), scriviParere: async (c, x) => scriviV('PARERE#' + c, x.account, x), eliminaParere: async (c, a) => { voci.get('PARERE#' + c)?.delete(a); },   // 27/12
   elencoErrori: async () => [...errori], scriviErrore: async (e) => { errori.push(e); },
   contaVisita: async (g, v) => { const k = g + '#' + v; visite.set(k, (visite.get(k) || 0) + 1); },
   leggiLimite: async (sk) => limiti.get(sk) || 0, contaLimite: async (sk) => { limiti.set(sk, (limiti.get(sk) || 0) + 1); return limiti.get(sk); },

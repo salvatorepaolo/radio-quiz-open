@@ -59,6 +59,7 @@ export async function apri(corpo, A) {
 // ---- accanto alle immagini: prima il pulsante, poi la spiegazione
 export function pannello(A, c) {
   const { $, esc } = A, k = c.commento || {}, box = $('#q-commento'), m = c.mioCaso;
+  if (c.parere) { box.hidden = false; $('#q-prom-domanda').textContent = L('guarda le immagini, poi scrivi la tua lettura', 'look at the images, then write your reading'); import('./esperti.js').then((m2) => m2.pannelloParere(box, A, c)); return; }   // 27/12: secondo parere tra esperti
   box.hidden = false; $('#q-prom-domanda').textContent = L('guarda le immagini, poi leggi la spiegazione', 'look at the images, then read the explanation');
   box.innerHTML = `<p class="cm-chi">${c.redazione ? `📖 ${L('Esempio preparato da', 'Example prepared by')} <b>Quiz Radiologia</b>` : c.condivisoDa ? `👤 ${L('Condiviso da', 'Shared by')} <b>${esc(c.condivisoDa)}</b>` : L('📖 Caso commentato', '📖 Annotated case')}</p>
     ${m ? `<label class="spunta cm-nome"><input type="checkbox" id="cm-nome" ${m.mostraNome ? 'checked' : ''}> <span>${L('Mostra il mio nome a chi apre il caso', 'Show my name to anyone who opens the case')} <span id="cm-nome-st" class="muted small" role="status"></span></span></label>` : ''}
