@@ -104,7 +104,7 @@ const cfg = { ...(process.env.LIMITE_AUTORE ? { limiteAutore: Number(process.env
   // consumi AWS finti (solo nel simulatore, per vedere la dashboard): serie giornaliere plausibili
   traffico: process.env.TRAFFICO_FINTO ? async (n) => { const g = (k) => new Date(Date.now() - k * 864e5).toISOString().slice(0, 10), s = (f) => Array.from({ length: n }, (_, i) => [g(n - 1 - i), f(i)]);
     return { distribuzione: true, memoriaMB: 256, richieste: s((i) => 8000 + 400 * i + 3000 * Math.sin(i)), byte: s((i) => 2.5e9 + 1e8 * i), err5: s(() => 0.02), err4: s(() => 1.1),
-      invocazioni: s((i) => 900 + 30 * i), durata: s((i) => 120000 + 4000 * i), erroriApi: s(() => 0), sito: [[g(1), 7.1e9]], dati: [[g(1), 3.2e8]], tabellaByte: 4.1e6 }; } : null,
+      invocazioni: s((i) => 900 + 30 * i), durata: s((i) => 120000 + 4000 * i), erroriApi: s(() => 0), sito: s((i) => Number(process.env.SPAZIO_FINTO || 7.1e9) - (n - 1 - i) * 2e8), dati: s(() => 3.2e8), tabellaByte: 4.1e6 }; } : null,
   istanza: { modo: process.env.MODO || 'vetrina', nome: process.env.NOME_ISTANZA || '', contatto: process.env.CONTATTO || '', utentiMax: process.env.UTENTI_MAX || '', scadenza: process.env.SCADENZA || '', sospesa: process.env.SOSPESA === '1' } };
 // la guardia di CloudFront è scritta nello stack (lib/stack.mjs): la stessa funzione, con il segreto dei test
 const src = fs.readFileSync(path.join(QUI, '../lib/stack.mjs'), 'utf8').match(/fromInline\(`([\s\S]*?)`\)/)[1].replace('${JSON.stringify(segreto)}', JSON.stringify(SEG))

@@ -264,7 +264,8 @@ async function caricaCaso({ id, titolo, serie }, conto) {
       body: JSON.stringify({ condizioni: true, files: percorsi.slice(i, i + 250), ...(aggiunta ? { aggiunta: true } : {}), ...(NC.proposta ? { proposta: true } : {}) }) });
     Object.assign(urls, r.urls); comprimi = !!r.comprimi && 'CompressionStream' in window; if (r.libero != null) libero = r.libero;
   }
-  // 26/12: i DICOM non compressi viaggiano e si conservano in gzip (circa la metà): chi li apre riceve il file identico
+  const { comprimiDicom } = await import('./jpegll.js');
+  // 26/12: quello che non passa in JPEG lossless viaggia e si conserva in gzip: chi lo apre riceve il file identico
   const invia = async (url, corpo, tipo, zip = false) => {
     const testa = { 'Content-Type': tipo };
     if (zip && comprimi) { const z = await new Response(new Blob([corpo]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); if (z.size < corpo.length * 0.97) { corpo = z; testa['Content-Encoding'] = 'gzip'; } }
@@ -282,8 +283,10 @@ async function caricaCaso({ id, titolo, serie }, conto) {
       oscura: v._s?.sceltaTesto === 'oscura' ? v._s.zone : null, decodifica: (b) => A.decodificaDicom(b, { grezzo: true }) });
     const problema = verifica(out, NC.vietate);
     if (problema) throw new Error(`controllo di anonimizzazione non superato (${v.file.name}): ${problema}. Caricamento interrotto.`);
-    await invia(urls[v.percorso], out, 'application/dicom', true);
-    conto.fatti++; conto.byte += out.length;
+    // 27/12: JPEG lossless (come un PACS), riletto e confrontato byte per byte; se non si può, parte il file com'è (in gzip)
+    let pronto = comprimiDicom(out); if (pronto !== out && verifica(pronto, NC.vietate)) pronto = out;
+    await invia(urls[v.percorso], pronto, 'application/dicom', true);
+    conto.fatti++; conto.byte += pronto.length;
     if (conto.fatti % 5 === 0 || conto.fatti === conto.totale) {
       const sec = (Date.now() - conto.t0) / 1000, resto = sec / conto.fatti * (conto.totale - conto.fatti);
       stato(`Anonimizzazione e caricamento${id !== A.$('#nc-id').value.trim() ? ` (caso ${A.esc(id)})` : ''}: <b>${conto.fatti} / ${conto.totale}</b> immagini · ${(conto.byte / 1e6).toFixed(0)} MB` +
@@ -1060,6 +1063,7 @@ async function apriCruscotto() {
   let attesa = [], aws = null;
   if (A.ADMIN) {
     attesa = (acc || []).filter((a) => !a.confermato || a.invitoInAttesa);
+    { const t = (await modCommentati()).spazioTotale(tr?.aws, spz); if (t?.oltre) voce(Math.round(t.byte / 1e9), 'GB occupati su AWS: superata la soglia di avviso', '#/statistiche', t.byte >= t.limite ? 'ko' : ''); }   // 27/12
     { const v = (spz?.autori || []).filter((a) => a.perc >= spz.soglia); voce(v.length, v.length === 1 ? 'autore vicino al limite di spazio' : 'autori vicini al limite di spazio', '#/statistiche', v.some((a) => a.perc >= 95) ? 'ko' : ''); }
     voce(attesa.length, 'iscrizioni o inviti non ancora confermati', '#/account');
     aws = crConsumi(tr?.aws);

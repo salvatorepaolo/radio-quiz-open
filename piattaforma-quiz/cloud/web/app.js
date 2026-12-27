@@ -2533,27 +2533,7 @@ function disegnaVolumiLista() {
 // Rete 3D U-Net (MIT) addestrata su ImageCAS (dati CC BY-NC): nel sito gratuito e nel visualizzatore scaricabile; nella
 // versione per le aziende è spenta finché l'amministratore non la attiva (Gestione casi → Funzioni con IA). Tutto nel browser (coronarie-ia.js); il risultato è una segmentazione come le
 // altre: si corregge con pennello e gomma e si esporta (STL, DICOM SEG) dal visualizzatore scaricabile.
-async function alberoCoronaricoIA() {
-  if (AZIENDA() && !(await getJSON('/api/impostazioni', { cache: 'no-store' }).catch(() => ({}))).coronarieNC) { avvisoBreve('Albero coronarico con IA spento: l\'amministratore lo può attivare in Gestione casi → Funzioni con IA'); return; }
-  const p = P(), img = p.img;
-  if (!img || img.modalita !== 'CT' || img.rgb || !img.iop || p.frames.length < 40) { avvisoBreve('Albero coronarico con IA: apri un\'angio-TC coronarica (TC con mezzo di contrasto, almeno 40 immagini)'); return; }
-  const si = p.sIdx, M = await import('./coronarie-ia.js'), box = $('#caricamento');
-  const mostra = (t) => { box.hidden = false; box.textContent = t; };
-  try {
-    if (!(await M.giaScaricato())) mostra(`Scarico la rete delle coronarie (${M.DIMENSIONE}, una volta sola)…`);
-    const vol = await volumeDi(si, (a, b) => mostra(`Albero coronarico con IA: carico le immagini ${a} / ${b}…`));
-    // campo di vista grande (torace, aorta): cubo di 20 cm attorno al centro dell'immagine aperta, che va messa al livello del cuore
-    const r = await M.alberoCoronarico(vol, (f, t) => mostra(`Albero coronarico con IA: ${t} (${Math.round(f * 100)}%)`), aPaziente(img, { x: img.cols / 2, y: img.rows / 2 }));
-    if (!r.maschere.size) { avvisoBreve('La rete non ha trovato coronarie in questa serie (serve un\'angio-TC coronarica con buon contrasto)'); return; }
-    const st = studioDi(V.serie[si]), idxs = [...r.maschere.keys()].sort((a, b) => a - b), mezzo = idxs[idxs.length >> 1], l = r.maschere.get(mezzo);
-    const v = { sIdx: si, k: V.attivo, maschere: r.maschere, vol: 0, media: 0, sconfina: false, estensione: 0, unita: unita(img), pet: null, diametro: 0, studio: st.id, data: st.data,
-      idx: mezzo, x: l[0] % img.cols, y: (l[0] / img.cols) | 0, _cv: new Map(), manuale: true, ia: 'Coronarie, segmentazione con IA (rete 3D U-Net addestrata su ImageCAS): da controllare', iaBreve: 'coronarie', albero: true };
-    V.volumi.push(v); SEG.sel = V.volumi.length - 1;
-    await ricalcolaSeg(v);
-    avvisoBreve(`Albero coronarico con IA: ${Math.round(r.voxel)} mm³ in ${r.finestre} finestre, ${virgola(r.secondi, 0)} s. Contorno arancione sulle immagini: controllalo e correggilo con pennello e gomma; per la stenosi usa la CPR.`);
-  } catch (e) { console.error(e); avvisoBreve('Albero coronarico con IA non riuscito: ' + (e?.message || e)); }
-  finally { box.hidden = true; }
-}
+async function alberoCoronaricoIA() { return (await import('./coronarie-ia.js')).avviaAlbero({ $, AZIENDA, getJSON, avvisoBreve, P, V, SEG, volumeDi, aPaziente, studioDi, unita, ricalcolaSeg, virgola }); }
 $('#btn-coronarie-ia')?.addEventListener('click', () => alberoCoronaricoIA());
 // versione per le aziende: il pulsante c'è solo se l'amministratore ha attivato la rete (dati di addestramento non commerciali)
 istanzaPronta.then(() => { if (AZIENDA() && $('#btn-coronarie-ia')) getJSON('/api/impostazioni', { cache: 'no-store' }).then((x) => { $('#btn-coronarie-ia').hidden = !x.coronarieNC; }).catch(() => { $('#btn-coronarie-ia').hidden = true; }); }).catch(() => {});
@@ -10557,6 +10537,8 @@ function mostra3D(on) {
 async function aggiorna3d() {
   if (!MPR.modulo?.vista3d) { $('#mpr-info').textContent = 'Funzione non disponibile: ricarica la pagina (versione vecchia in memoria)'; return; }
   const sel = $('#mpr-preset'); if (sel.value === 'mpr') return;
+  // 27/12: coronarie in evidenza, codice caricato solo qui (coronarie-3d.js)
+  if (sel.value === 'QR-coronarie') return (await import('./coronarie-3d.js')).apri({ $, qs1, qsAll, MPR, V, P, pausa, telefono, foglio, statoMPR, aggiornaTagli, resa3d, volumeDi, alberoCoronaricoIA, usato: () => { T.vr = true; } });
   statoMPR(/^QR-(vascular|willis|angiography)/.test(sel.value) ? 'Estraggo i vasi (tolgo osso e lettino)…' : 'Elaboro il 3D…'); await pausa(30);
   try {
     const r = await MPR.modulo.vista3d({ tipo: sel.value, lettino: $('#vr-lettino').checked, osso: $('#vr-osso').checked, gabbia: $('#vr-gabbia').checked });

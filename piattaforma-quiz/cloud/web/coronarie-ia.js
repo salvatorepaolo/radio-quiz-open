@@ -33,14 +33,17 @@ async function motore() {
   if (MOTORE) return MOTORE;
   return (MOTORE = (async () => {
     const modello = await prendiModello(), liberi = [], attesa = [];
-    const avvia = () => new Promise((ok, ko) => {
-      const w = new Worker(new URL('./coronarie-worker.js', import.meta.url), { type: 'module' });
+    const avvia = (indirizzo) => new Promise((ok, ko) => {
+      const w = new Worker(new URL(indirizzo, import.meta.url), { type: 'module' });
       w.onmessage = (e) => { if (e.data.pronto) ok(w); else if (e.data.errore && !w.lavoro) ko(new Error(e.data.errore)); else { const l = w.lavoro; w.lavoro = null; e.data.errore ? l.ko(new Error(e.data.errore)) : l.ok(e.data.uscita); libera(w); } };
       w.onerror = (e) => { const l = w.lavoro; w.lavoro = null; (l?.ko || ko)(new Error(e.message || 'errore del processo')); };
       w.postMessage({ modello: modello.slice(0) });
     });
     const libera = (w) => { const p = attesa.shift(); if (p) { w.lavoro = p; w.postMessage({ dati: p.dati }, [p.dati.buffer]); } else liberi.push(w); };
-    const workers = await Promise.all(Array.from({ length: quantiWorker() }, avvia));
+    // nel visualizzatore scaricabile il processo sta sotto /client/: così la copia salvata (service worker) copre lui e onnxruntime anche senza
+    // rete. Se la copia non c'è ancora si usa l'indirizzo normale
+    const uno = () => (location.pathname.startsWith('/client/') ? avvia('/client/coronarie-worker.js').catch(() => avvia('./coronarie-worker.js')) : avvia('./coronarie-worker.js'));
+    const workers = await Promise.all(Array.from({ length: quantiWorker() }, uno));
     workers.forEach(libera);
     const esegui = (dati) => new Promise((ok, ko) => { const p = { dati, ok, ko }; const w = liberi.shift(); if (w) { w.lavoro = p; w.postMessage({ dati }, [dati.buffer]); } else attesa.push(p); });
     return { esegui, chiudi: () => { workers.forEach((w) => w.terminate()); MOTORE = null; } };
@@ -210,4 +213,27 @@ export async function alberoCoronarico(vol, avanza = () => {}, centro = null) {
   // serie, che può essere salvata anche dalla testa ai piedi (prima il contorno finiva nell'immagine speculare)
   if (vol.kSerie) { const s = new Map(); for (const [k, l] of maschere) { const i = vol.kSerie[k]; s.set(i, s.has(i) ? [...new Set([...s.get(i), ...l])] : l); } maschere = s; }
   return { maschere, voxel, finestre, secondi: (performance.now() - t0) / 1000, prep, m };
+}
+
+// ---- dal pulsante della pagina (app.js): funzioni e stato della pagina arrivano come argomenti
+export async function avviaAlbero({ $, AZIENDA, getJSON, avvisoBreve, P, V, SEG, volumeDi, aPaziente, studioDi, unita, ricalcolaSeg, virgola }) {
+  if (AZIENDA() && !(await getJSON('/api/impostazioni', { cache: 'no-store' }).catch(() => ({}))).coronarieNC) { avvisoBreve('Albero coronarico con IA spento: l\'amministratore lo può attivare in Gestione casi → Funzioni con IA'); return; }
+  const p = P(), img = p.img;
+  if (!img || img.modalita !== 'CT' || img.rgb || !img.iop || p.frames.length < 40) { avvisoBreve('Albero coronarico con IA: apri un\'angio-TC coronarica (TC con mezzo di contrasto, almeno 40 immagini)'); return; }
+  const si = p.sIdx, box = $('#caricamento');
+  const mostra = (t) => { box.hidden = false; box.textContent = t; };
+  try {
+    if (!(await giaScaricato())) mostra(`Scarico la rete delle coronarie (${DIMENSIONE}, una volta sola)…`);
+    const vol = await volumeDi(si, (a, b) => mostra(`Albero coronarico con IA: carico le immagini ${a} / ${b}…`));
+    // campo di vista grande (torace, aorta): cubo di 20 cm attorno al centro dell'immagine aperta, che va messa al livello del cuore
+    const r = await alberoCoronarico(vol, (f, t) => mostra(`Albero coronarico con IA: ${t} (${Math.round(f * 100)}%)`), aPaziente(img, { x: img.cols / 2, y: img.rows / 2 }));
+    if (!r.maschere.size) { avvisoBreve('La rete non ha trovato coronarie in questa serie (serve un\'angio-TC coronarica con buon contrasto)'); return; }
+    const st = studioDi(V.serie[si]), idxs = [...r.maschere.keys()].sort((a, b) => a - b), mezzo = idxs[idxs.length >> 1], l = r.maschere.get(mezzo);
+    const v = { sIdx: si, k: V.attivo, maschere: r.maschere, vol: 0, media: 0, sconfina: false, estensione: 0, unita: unita(img), pet: null, diametro: 0, studio: st.id, data: st.data,
+      idx: mezzo, x: l[0] % img.cols, y: (l[0] / img.cols) | 0, _cv: new Map(), manuale: true, ia: 'Coronarie, segmentazione con IA (rete 3D U-Net addestrata su ImageCAS): da controllare', iaBreve: 'coronarie', albero: true };
+    V.volumi.push(v); SEG.sel = V.volumi.length - 1;
+    await ricalcolaSeg(v);
+    avvisoBreve(`Albero coronarico con IA: ${Math.round(r.voxel)} mm³ in ${r.finestre} finestre, ${virgola(r.secondi, 0)} s. Contorno arancione sulle immagini: controllalo e correggilo con pennello e gomma; per la stenosi usa la CPR.`);
+  } catch (e) { console.error(e); avvisoBreve('Albero coronarico con IA non riuscito: ' + (e?.message || e)); }
+  finally { box.hidden = true; }
 }

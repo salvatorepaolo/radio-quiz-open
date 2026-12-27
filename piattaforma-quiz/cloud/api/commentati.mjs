@@ -7,6 +7,9 @@
 //   quindi segue i cambi di nome e sparisce se l'account viene cancellato. L'id non esce mai dal server.
 // - Spazio (campo «spazio» = { id dell'account: byte }): file come sono salvati, cioè già compressi. Al più 10 GB per autore sul sito.
 export const LIMITE_AUTORE = 10e9, SOGLIA_AVVISO = 80;
+// 27/12: spazio totale su S3 (Dashboard): avviso a 80 GB, spesa ritenuta sostenibile fino a 100; 50 GB sono compresi nel piano CloudFront Pro.
+// «prezzo»: stima in dollari per GB al mese (S3 Standard), solo per dare l'ordine di grandezza. Non blocca i caricamenti: avvisa
+export const SPAZIO_TOTALE = { limite: 100e9, avviso: 80e9, compresi: 50e9, prezzo: 0.025 };
 export const commentatoPubblico = (c) => !!c && c.commentato === true && c.visibile !== false && !c.riservato;
 export const chiHaCaricato = (c) => (c?.anonimato?.registro || []).find((v) => v.azione === 'caricamento' || v.azione === 'importazione')?.da || c?.proposta?.da || '';
 export const testoLibero = (t) => String(t || '').trim();

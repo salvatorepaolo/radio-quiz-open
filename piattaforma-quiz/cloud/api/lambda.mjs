@@ -406,7 +406,7 @@ async function traffico(giorni) {
     serieCW(cwQui, [metrica('invocazioni', 'AWS/Lambda', 'Invocations', { FunctionName: fn }), metrica('durata', 'AWS/Lambda', 'Duration', { FunctionName: fn }),
       metrica('erroriApi', 'AWS/Lambda', 'Errors', { FunctionName: fn })], giorni),
     serieCW(cwQui, [metrica('sito', 'AWS/S3', 'BucketSizeBytes', { BucketName: BUCKET_SITO, StorageType: 'StandardStorage' }, 'Average'),
-      metrica('dati', 'AWS/S3', 'BucketSizeBytes', { BucketName: BUCKET_DATI, StorageType: 'StandardStorage' }, 'Average')], 4),
+      metrica('dati', 'AWS/S3', 'BucketSizeBytes', { BucketName: BUCKET_DATI, StorageType: 'StandardStorage' }, 'Average')], giorni),   // 27/12: tutto il periodo, per la tendenza
     db.send(new DescribeTableCommand({ TableName: TABELLA })).catch(() => null),
   ]);
   return { distribuzione: !!dist, memoriaMB: Number(process.env.AWS_LAMBDA_FUNCTION_MEMORY_SIZE || 256), ...cf, ...la, ...sp,

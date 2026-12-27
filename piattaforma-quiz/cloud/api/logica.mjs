@@ -32,7 +32,7 @@ import { conTraduzioni } from './traduzioni.mjs';   // 23/12/2026: testi inglesi
 import { gestisciFormazione } from './formazione.mjs';
 import { VOCI as RIF_VOCI, REGOLE as RIF_REGOLE, DISTRETTI as RIF_DISTRETTI, PREDEFINITI as RIF_PREDEFINITI } from './riferimenti-base.mjs';   // 8/12: linee guida dei casi nuovi
 import { CASO_SPOT } from './spot.mjs';
-import { LIMITE_AUTORE, SOGLIA_AVVISO, commentatoPubblico, chiHaCaricato, motivoNonPubblicabile, nomeCondiviso, commentoDi, elencoCommentati, byteDi, spazioPerAutore, togliSpazio, testoLimite } from './commentati.mjs';   // 26/12: casi commentati, nome di chi condivide, spazio degli autori
+import { LIMITE_AUTORE, SOGLIA_AVVISO, SPAZIO_TOTALE, commentatoPubblico, chiHaCaricato, motivoNonPubblicabile, nomeCondiviso, commentoDi, elencoCommentati, byteDi, spazioPerAutore, togliSpazio, testoLimite } from './commentati.mjs';   // 26/12: casi commentati, nome di chi condivide, spazio degli autori
 import { gestisciEsperti, eEsperto, eSlug, casoDiEsperto, vedeCaso, parereAperto, rispostaCaso, paginaCondivisa, paginaAnnuale, contoAnnuale, dimentica, dimenticaCaso, datiPersonaliEsperto } from './esperti.mjs';   // 27/12/2026: community degli esperti
 import { gestisciSerie } from './serie-rx.mjs';   // 24/12/2026: radiografie in serie, risultati nell'account
 import { stagioneDi, inCorso, casiUsciti, prossimi, righeStagione, punteggiStagione, classificaPubblica, nickValido, nickVietato, chiaveNick } from './stagione.mjs';   // 20/12/2026: sfida a stagioni con classifica pubblica (nickname)
@@ -3804,7 +3804,7 @@ async function gestisciRichiesta(req, cfg) {
   if (parti[1] === 'spazio' && parti[2] === 'autori' && parti.length === 3 && metodo === 'GET') {   // dashboard dell'amministratore
     if (!admin) return json(403, { errore: 'solo amministratori' });
     const [per, acc] = await Promise.all([spazioPerAutore(M), M.elencoAccount()]), nomi = new Map(acc.map((a) => [a.id, a])), limite = AZIENDA ? null : LIMITE;
-    return json(200, { limite, soglia: SOGLIA_AVVISO, autori: Object.entries(per).map(([id, x]) => ({ id, nome: nomi.get(id)?.nome || 'Account cancellato', ...x,
+    return json(200, { limite, soglia: SOGLIA_AVVISO, ...(AZIENDA ? {} : { totale: SPAZIO_TOTALE }), autori: Object.entries(per).map(([id, x]) => ({ id, nome: nomi.get(id)?.nome || 'Account cancellato', ...x,
       ...(limite ? { perc: Math.round(1000 * x.byte / limite) / 10 } : {}) })).sort((x, y) => y.byte - x.byte) });
   }
   // ---------------- casi

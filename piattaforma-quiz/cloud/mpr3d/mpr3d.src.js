@@ -48,7 +48,7 @@ const MISURE = () => [EllipticalROITool.toolName, LengthTool.toolName, AngleTool
 export const PRESET_3D = [
   ['QR-vascular', 'Vascular: solo le arterie', 'TC'], ['QR-angiography', 'Angiography: MIP 3D dei vasi', 'TC'], ['QR-willis', 'Willis: arterie della testa', 'TC', true],
   ['QR-angio-ossa', 'Angio e ossa (vasi rossi, ossa avorio)', 'TC'], ['CT-Bone', 'Ossa', 'TC'], ['QR-colonna', 'Solo colonna', 'TC'], ['CT-Soft-Tissue', 'Cute e tessuti molli', 'TC'],
-  ['CT-Cardiac', 'Cuore e coronarie', 'TC'], ['CT-Chest-Vessels', 'Vasi del torace', 'TC'], ['CT-Pulmonary-Arteries', 'Arterie polmonari', 'TC'],
+  ['QR-coronarie', 'Coronarie in evidenza (IA)', 'TC'], ['CT-Cardiac', 'Cuore e coronarie', 'TC'], ['CT-Chest-Vessels', 'Vasi del torace', 'TC'], ['CT-Pulmonary-Arteries', 'Arterie polmonari', 'TC'],
   ['CT-Lung', 'Polmone', 'TC'], ['QR-polmoni-vetro', 'Polmoni trasparenti con trachea', 'TC'], ['CT-Air', 'Vie aeree e colon (aria)', 'TC'], ['CT-Liver-Vasculature', 'Vasi epatici', 'TC'],
   ['MR-Default', 'RM standard', 'RM'], ['QR-vascular', 'Vascular: angio-RM', 'RM'], ['QR-willis', 'Willis: arterie della testa', 'RM', true],
   ['QR-angiography', 'Angiography: MIP 3D', 'RM'], ['MR-T2-Brain', 'Encefalo T2', 'RM'],
@@ -2270,6 +2270,29 @@ async function vr3dVasi(mR, R, preset = null) {
 // Prima: etichette con interpolazione «nearest», superfici a scalini (strato per strato). Se qualcosa non va, si
 // torna al disegno di prima (vr3dEtichetteVoxel).
 let attoreRGBA = null;
+// 27/12: volume a colori già composto (coronarie-3d.js): rgba con l'opacità nella quarta componente. Sotto 128 il tessuto è un velo
+// trasparente, sopra le superfici diventano piene
+export async function volumeColori({ dim, sp, origine, rgba, est }) {
+  await attendiPieno(); if (!motore || !VOL) return { ok: false };
+  const img = vtkImageData.newInstance(); const [riga, colo, normale] = VOL.assi;
+  img.setDimensions(...dim); img.setSpacing(...sp); img.setOrigin(...origine); img.setDirection([...riga, ...colo, ...normale]);
+  img.getPointData().setScalars(vtkDataArray.newInstance({ name: 'rgba', numberOfComponents: 4, values: rgba }));
+  const passo = Math.min(...sp), mapper = vtkVolumeMapper.newInstance(); mapper.setInputData(img); mapper.setSampleDistance(passo * 0.7); mapper.setMaximumSamplesPerRay?.(4000);
+  const actor = vtkVolume.newInstance(); actor.setMapper(mapper);
+  const pr = actor.getProperty(); pr.setIndependentComponents(false);
+  const f = vtkColorTransferFunction.newInstance(); f.addRGBPoint(0, 0, 0, 0); f.addRGBPoint(255, 1, 1, 1); pr.setRGBTransferFunction(0, f);
+  const op = vtkPiecewiseFunction.newInstance(); for (const [x, y] of [[0, 0], [6, 0], [46, 0.022], [90, 0.03], [135, 0.9], [255, 1]]) op.addPoint(x, y); pr.setScalarOpacity(0, op);
+  pr.setInterpolationTypeToLinear(); pr.setShade(true); pr.setComputeNormalFromOpacity?.(true); pr.setUseGradientOpacity(0, false);
+  pr.setAmbient(0.28); pr.setDiffuse(0.85); pr.setSpecular(0.18); pr.setSpecularPower(18); pr.setScalarOpacityUnitDistance(0, passo);
+  const vr = motore.getViewport(VP.vr); vr.setActors([{ uid: 'quiz-organi-rgba', actor }]); attoreRGBA = actor; presetVR = 'CT-Muscle'; mipVR = false; togliRiquadro();
+  baseVR = null; tagli = [];   // il ritaglio a mano libera lavora sui valori TC: qui non c'è
+  vistaCorrente = { tipo: 'QR-coronarie', est }; applicaCinema(true);
+  // si apre in obliqua anteriore sinistra (35°, 15° dall'alto): discendente anteriore, circonflessa e calcio in primo piano
+  { const c = vr.getCamera(), L = Math.hypot(...[0, 1, 2].map((q) => c.position[q] - c.focalPoint[q])), g = Math.PI / 180, n = [Math.sin(35 * g) * Math.cos(15 * g), -Math.cos(35 * g) * Math.cos(15 * g), Math.sin(15 * g)], d = croce([0, 0, 1], n), ld = Math.hypot(...d);
+    vr.setCamera({ position: c.focalPoint.map((v, q) => v + n[q] * L), viewUp: croce(n, d.map((x) => x / ld)), viewPlaneNormal: n }); }
+  if (est) { inquadra(est); vr.setCamera({ parallelScale: vr.getCamera().parallelScale * 0.96 }); } vr.render();
+  return { ok: true };
+}
 async function vr3dEtichette(Lr, R, colori) {
   try { await vr3dEtichetteRGBA(Lr, R, colori); }
   catch (e) { console.warn('3D a colori lisci non riuscito, disegno a voxel', e); await vr3dEtichetteVoxel(Lr, R, colori); }

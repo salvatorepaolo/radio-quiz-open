@@ -11,7 +11,8 @@ const STILE = `.cc{display:flex;flex-direction:column;gap:18px}.cc h1,.cc p{marg
 .cc-tasti{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.cc-tasti .btn,.cc-tasti button{min-height:44px;display:inline-flex;align-items:center;margin:0}
 .cc-carta{display:flex;flex-direction:column;gap:8px;border:1px solid var(--bord,#d7dde6);border-radius:16px;padding:16px;background:var(--pan,#fff);color:inherit;text-decoration:none;min-height:120px}.cc-carta:hover,.cc-carta:focus-visible{border-color:var(--acc,#0b7f58)}
 .cc-carta h2{margin:0;font-size:1.1rem;line-height:1.3}.cc-carta small{margin-top:auto}.cc-vuoto{border:1px dashed var(--bord,#d7dde6);border-radius:16px;padding:22px}
-.sp-barra{height:10px;border-radius:99px;background:var(--bord,#d7dde6);overflow:hidden;margin:6px 0}.sp-barra i{display:block;height:100%;background:var(--ok,#18794e)}.sp-barra.quasi i{background:#d97706}.sp-barra.pieno i{background:var(--ko,#c62828)}`;
+.sp-barra{height:10px;border-radius:99px;background:var(--bord,#d7dde6);overflow:hidden;margin:6px 0}.sp-barra i{display:block;height:100%;background:var(--ok,#18794e)}.sp-barra.quasi i{background:#d97706}.sp-barra.pieno i{background:var(--ko,#c62828)}
+.sp-voci{list-style:none;margin:10px 0;padding:0;font-size:.92rem}.sp-voci li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--bord,#d7dde6)}.sp-voci b{white-space:nowrap;font-variant-numeric:tabular-nums}`;
 function stile() { if (!document.getElementById('stile-cc')) document.head.append(Object.assign(document.createElement('style'), { id: 'stile-cc', textContent: STILE })); }
 
 // ---- condivisione sui social (26/12): il link /c/<caso> si apre senza account e porta l'anteprima (titolo, chi condivide, immagine).
@@ -109,6 +110,29 @@ export function barraSpazio(s) {
   return `<p class="small">${L('Il tuo spazio', 'Your space')}: <b>${gb(s.byte)}</b> ${L('su', 'of')} ${gb(s.limite)} <span class="muted">${L('(immagini compresse)', '(compressed images)')}</span></p>
     <div class="sp-barra ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" aria-label="${L('Spazio usato', 'Space used')}"><i style="width:${p.toFixed(1)}%"></i></div>
     ${k ? `<p class="small avviso">${k === 'pieno' ? L('Spazio esaurito: per caricare altro elimina un caso o delle immagini.', 'No space left: delete a case or some images to upload more.') : L('Sei vicino al limite.', 'You are close to the limit.')}</p>` : ''}`;
+}
+// ---- 27/12: spazio totale su AWS (dashboard dell'amministratore): quanto, di che cosa, quanto costa, quando si arriva alla soglia
+export function spazioTotale(aws, d) {
+  const T = d?.totale, s = aws?.sito || [], g = aws?.dati || []; if (!T || !s.length) return null;
+  const ult = (l) => (l.length ? l[l.length - 1][1] : 0), sito = ult(s), dati = ult(g), byte = sito + dati;
+  const autori = Math.min(sito, (d.autori || []).reduce((t, a) => t + a.byte, 0));
+  // crescita media al giorno nel periodo; con meno di 7 giorni non si stima niente
+  const m = new Map(g), giorni = (Date.parse(s[s.length - 1][0]) - Date.parse(s[0][0])) / 864e5, crescita = giorni >= 7 ? (byte - s[0][1] - (m.get(s[0][0]) || (g[0]?.[1] ?? 0))) / giorni : null;
+  const mancano = crescita > 0 && byte < T.avviso ? Math.ceil((T.avviso - byte) / crescita) : null;
+  return { ...T, sito, dati, byte, autori, casi: sito - autori, giorno: s[s.length - 1][0], giorni, crescita, mancano, perc: 100 * byte / T.limite, oltre: byte >= T.avviso, spesa: Math.max(0, byte - T.compresi) / 1e9 * T.prezzo };
+}
+export function riquadroTotale(aws, d) {
+  const x = spazioTotale(aws, d); if (!x) return '';
+  stile(); const num = (v, n = 1) => v.toLocaleString(EN ? 'en-GB' : 'it-IT', { maximumFractionDigits: n }), data = (t) => new Date(t).toLocaleDateString(EN ? 'en-GB' : 'it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
+  const riga = (n, b) => `<li><span>${n}</span><b>${gb(b)}</b></li>`;
+  return `<div class="tr-box" id="tr-totale" style="margin-bottom:14px"><h3>${L('Spazio su AWS', 'Storage on AWS')}</h3>
+    ${x.oltre ? `<p class="avviso" role="alert">⚠ ${x.byte >= x.limite ? L(`Superati i ${gb(x.limite)} previsti: elimina qualcosa o alza la soglia.`, `Over the planned ${gb(x.limite)}: delete something or raise the threshold.`) : L(`Superata la soglia di ${gb(x.avviso)}: ne restano ${gb(x.limite - x.byte)} prima dei ${gb(x.limite)} previsti.`, `Over the ${gb(x.avviso)} threshold: ${gb(x.limite - x.byte)} left before the planned ${gb(x.limite)}.`)}</p>` : ''}
+    <p class="small"><b>${gb(x.byte)}</b> ${L('su', 'of')} ${gb(x.limite)} · ${L(`avviso a ${gb(x.avviso)}`, `warning at ${gb(x.avviso)}`)}</p>
+    <div class="sp-barra ${x.byte >= x.limite ? 'pieno' : x.oltre ? 'quasi' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.min(100, x.perc))}" aria-label="${L('Spazio totale usato', 'Total space used')}"><i style="width:${Math.min(100, x.perc).toFixed(1)}%"></i></div>
+    <ul class="sp-voci">${riga(L('Casi della piattaforma, pagine e vetrini', 'Platform cases, pages and slides'), x.casi)}${riga(L('Casi caricati dagli autori', 'Cases uploaded by authors'), x.autori)}${riga(L('Dati e copie di sicurezza', 'Data and backups'), x.dati)}</ul>
+    <p class="small">${x.spesa ? L(`Oltre i ${gb(x.compresi)} compresi nel piano: circa ${num(x.spesa, 2)} $ al mese in più (stima).`, `Beyond the ${gb(x.compresi)} included in the plan: about $${num(x.spesa, 2)} more per month (estimate).`) : L(`Dentro i ${gb(x.compresi)} compresi nel piano: nessuna spesa in più.`, `Within the ${gb(x.compresi)} included in the plan: no extra cost.`)}
+    ${x.crescita == null ? '' : x.mancano && x.mancano < 1100 ? L(`Al ritmo degli ultimi ${Math.round(x.giorni)} giorni (${gb(x.crescita * 30)} al mese) la soglia arriva intorno al ${data(Date.now() + x.mancano * 864e5)}.`, `At the pace of the last ${Math.round(x.giorni)} days (${gb(x.crescita * 30)} per month) the threshold comes around ${data(Date.now() + x.mancano * 864e5)}.`) : x.oltre ? '' : L(`Negli ultimi ${Math.round(x.giorni)} giorni lo spazio è rimasto quasi fermo.`, `Storage has been almost steady over the last ${Math.round(x.giorni)} days.`)}</p>
+    <p class="muted small">${L(`Misura di AWS del ${data(x.giorno)}, aggiornata una volta al giorno. Immagini in JPEG lossless; i vetrini restano nel formato dello scanner.`, `AWS measurement of ${data(x.giorno)}, updated once a day. Images in JPEG Lossless; slides stay in the scanner format.`)}</p></div>`;
 }
 // dashboard dell'amministratore: chi usa più spazio, in evidenza chi è vicino al limite
 export function riquadroAutori(d, esc) {
