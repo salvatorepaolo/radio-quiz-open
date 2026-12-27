@@ -63,3 +63,8 @@ test('novità: «Novità: no» unito all\'oggetto non compare, nemmeno se è gi�
   const e = agg({ pubblicazioni: [{ versione: '1', voci: [{ it: '«Stanza chiusa» diventa «Il referto perduto» Novità: no' }] }, { versione: '0', voci: [{ it: 'Stanza chiusa: un\'escape room' }] }] }, { versione: '2' }, []);
   assert.equal(e.pubblicazioni.length, 1); assert.match(e.pubblicazioni[0].voci[0].it, /^Il referto perduto/);
 });
+
+test('«EN:» senza riga vuota dopo l\'oggetto: italiano e inglese restano separati', () => {
+  assert.deepEqual(N.voceDaCommit('Spazio degli autori: 2 GB EN: Author storage: 2 GB', 'nota'), { it: 'Spazio degli autori: 2 GB', en: 'Author storage: 2 GB' });
+  assert.deepEqual(N.voceDaCommit('Solo italiano', ''), { it: 'Solo italiano' });
+});

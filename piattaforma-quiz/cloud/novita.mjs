@@ -37,11 +37,13 @@ const RINOMINATE = [
 export const ripulisci = (v) => RINOMINATE.find(([r]) => r.test(v.it))?.[1] || (v.it !== VOCE_CASI.it && suiCasi(v.it) ? { ...VOCE_CASI } : !v.en && INGLESE[v.it] ? { ...v, en: INGLESE[v.it] } : v);
 // messaggio di commit → { it, en } oppure null (da non mostrare)
 export function voceDaCommit(oggetto, corpo = '') {
-  const it = String(oggetto || '').trim().slice(0, 240);
+  // 27/12: «EN: …» scritto senza riga vuota dopo l'oggetto (git lo unisce all'oggetto): si separa
+  const [, soloIt, enUnito = ''] = String(oggetto || '').trim().match(/^(.*?)(?:\s+EN:\s+(.+))?$/s);
+  const it = soloIt.trim().slice(0, 240);
   if (!it || /^Merge\b/.test(it) || /^(Novità|Novita):\s*no\b/im.test(corpo) || RISERVATA({ it })) return null;
   // i commit sui casi possono svelare la diagnosi (titolo interno, revisione): nell'elenco solo una riga generica
   if (suiCasi(it)) return { ...VOCE_CASI };
-  const en = (String(corpo).match(/^EN:\s*(.+)$/m) || [])[1]?.trim() || '';
+  const en = (String(corpo).match(/^EN:\s*(.+)$/m) || [])[1]?.trim() || enUnito.trim();
   return ripulisci(en ? { it, en } : { it });
 }
 // elenco precedente + commit nuovi → elenco nuovo (la voce nuova solo se ci sono commit)

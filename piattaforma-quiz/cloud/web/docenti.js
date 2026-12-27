@@ -268,7 +268,7 @@ async function caricaCaso({ id, titolo, serie }, conto) {
   const invia = async (url, corpo, tipo, zip = false) => {
     const testa = { 'Content-Type': tipo };
     if (zip && comprimi) { const z = await new Response(new Blob([corpo]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); if (z.size < corpo.length * 0.97) { corpo = z; testa['Content-Encoding'] = 'gzip'; } }
-    if (zip) { inviati += corpo.size ?? corpo.length; if (libero != null && inviati > libero) throw new Error('questo esame supera lo spazio che ti resta (10 GB per autore). Scegli meno serie, oppure elimina un caso che non serve più'); }
+    if (zip) { inviati += corpo.size ?? corpo.length; if (libero != null && inviati > libero) throw new Error('questo esame supera lo spazio che ti resta (2 GB per autore). Scegli meno serie, oppure elimina un caso che non serve più'); }
     for (let t = 1; ; t++) {
       try {
         const r = await fetch(url, { method: 'PUT', body: corpo, headers: testa });
@@ -1122,6 +1122,9 @@ async function esaminaVetrino(tutti) {
     stato(`Leggo il vetrino «${A.esc(f.name)}»…`);
     const ins = await T.preparaInsieme(tutti), tot = ins.uscita.reduce((n, u) => n + u.blob.size, 0);
     if (tot > MAX_VT) { stato(`Il vetrino è di ${gb(tot)}: il limite è 4 GB.`, 'errore'); return; }
+    // 27/12: un vetrino più grande dello spazio rimasto all'autore si ferma qui, non alla fine del caricamento
+    await mostraSpazio().catch(() => {});
+    const oltre = (await modCommentati()).vetrinoOltre(tot, NC.libero); if (oltre) { stato(oltre, 'errore'); return; }
     // anteprime: vetrini.js riconosce MRXS e VSI dal percorso dei file nella cartella
     for (const x of ins.sorgenti) if (x.rel && !x.webkitRelativePath) try { Object.defineProperty(x, 'webkitRelativePath', { value: x.rel }); } catch {}
     const { anteprimeVetrino } = await import('./vetrini.js'), ap = await anteprimeVetrino(ins.sorgenti).catch(() => null);
@@ -1166,12 +1169,14 @@ async function caricaVetrino() {
     const per = new Map(ins.uscita.map((u) => [u.rel, u.blob]));
     const prob = await T.problemiInsieme(ins.principale, async (r) => { const b = per.get(r); if (!b) throw new Error('manca ' + r); return { size: b.size, leggi: T.lettoreBlob(b) }; });
     if (prob.length) throw new Error(`nella copia resta ${prob.slice(0, 3).join('; ')}. Caricamento non fatto: usa lo script del Mac`);
-    const cart = `serie/vetrino_p${Date.now().toString(36)}/`, rels = ins.uscita.map((u) => cart + u.rel), urls = {};
+    const cart = `serie/vetrino_p${Date.now().toString(36)}/`, rels = ins.uscita.map((u) => cart + u.rel), urls = {}; let libero = null;
     for (let i = 0; i < rels.length; i += 250) {
       const r = await A.getJSON(`/api/casi/${encodeURIComponent(id)}/caricamento`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ condizioni: true, files: rels.slice(i, i + 250), aggiunta: true }) });
-      Object.assign(urls, r.urls);
+      Object.assign(urls, r.urls); if (r.libero != null) libero = r.libero;
     }
-    const tot = ins.uscita.reduce((n, u) => n + u.blob.size, 0), t0 = Date.now(); let prima = 0;
+    const tot = ins.uscita.reduce((n, u) => n + u.blob.size, 0), oltre = (await modCommentati()).vetrinoOltre(tot, libero);
+    if (oltre) { stato(oltre, 'errore'); return; }
+    const t0 = Date.now(); let prima = 0;
     for (const [k, u] of ins.uscita.entries()) {
       for (let t = 1; ; t++) {
         try {

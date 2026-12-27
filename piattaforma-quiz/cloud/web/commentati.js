@@ -98,6 +98,9 @@ export function modoEditor(A) {
 
 // ---- spazio dell'autore
 export const gb = (b) => { const v = b / 1e9; return (v >= 0.1 || !b ? v.toLocaleString(EN ? 'en-GB' : 'it-IT', { maximumFractionDigits: 1 }) + ' GB' : Math.max(1, Math.round(b / 1e6)) + ' MB'); };
+// 27/12: messaggio se un vetrino non entra nello spazio rimasto (libero = null: nessun limite)
+const gb2 = (b) => (b / 1e9).toLocaleString(EN ? 'en-GB' : 'it-IT', { maximumFractionDigits: 2 }) + ' GB';
+export const vetrinoOltre = (byte, libero) => (libero != null && byte > libero ? `Il vetrino è di ${gb2(byte)}, ma ti restano ${gb2(Math.max(0, libero))}. Scegli un vetrino più piccolo, oppure elimina un caso che non serve più.` : '');
 export const classeSpazio = (perc, soglia) => (perc >= 100 ? 'pieno' : perc >= soglia ? 'quasi' : '');
 export function barraSpazio(s) {
   stile(); if (!s?.limite) return '';
