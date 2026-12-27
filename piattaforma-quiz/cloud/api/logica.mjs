@@ -1876,7 +1876,7 @@ async function gestisciRichiesta(req, cfg) {
   const casoConcorso = (id) => /^conc-/i.test(String(id || ''));
   const M = { ...MR, elencoCasi: async () => (await MR.elencoCasi()).filter((c) => !casoConcorso(c.id)),
     leggiCaso: async (id) => (casoConcorso(id) ? null : MR.leggiCaso(id)) };
-  // 26/12: al più 2 GB per autore, contati sui file salvati (compressi). Non vale per l'amministratore né per le piattaforme delle aziende
+  // 26/12: al più 10 GB per autore, contati sui file salvati (compressi). Non vale per l'amministratore né per le piattaforme delle aziende
   const LIMITE = Number(cfg.limiteAutore) > 0 ? Number(cfg.limiteAutore) : LIMITE_AUTORE;
   const limiteDi = (io) => (AZIENDA || !io || io.id === 'admin' || io.ruolo === 'admin' ? null : LIMITE);
   const spazioLibero = async (io) => { const l = limiteDi(io); return l == null ? null : l - ((await spazioPerAutore(M, io.id))[io.id]?.byte || 0); };

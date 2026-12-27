@@ -268,7 +268,7 @@ async function caricaCaso({ id, titolo, serie }, conto) {
   const invia = async (url, corpo, tipo, zip = false) => {
     const testa = { 'Content-Type': tipo };
     if (zip && comprimi) { const z = await new Response(new Blob([corpo]).stream().pipeThrough(new CompressionStream('gzip'))).blob(); if (z.size < corpo.length * 0.97) { corpo = z; testa['Content-Encoding'] = 'gzip'; } }
-    if (zip) { inviati += corpo.size ?? corpo.length; if (libero != null && inviati > libero) throw new Error('questo esame supera lo spazio che ti resta (2 GB per autore). Scegli meno serie, oppure elimina un caso che non serve più'); }
+    if (zip) { inviati += corpo.size ?? corpo.length; if (libero != null && inviati > libero) throw new Error('questo esame supera lo spazio che ti resta (10 GB per autore). Scegli meno serie, oppure elimina un caso che non serve più'); }
     for (let t = 1; ; t++) {
       try {
         const r = await fetch(url, { method: 'PUT', body: corpo, headers: testa });

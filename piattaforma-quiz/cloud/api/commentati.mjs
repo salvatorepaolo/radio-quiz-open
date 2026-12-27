@@ -5,8 +5,8 @@
 //   per questo visibile() in logica.mjs lo esclude, come i casi riservati.
 // - Nome di chi condivide (campo «condiviso» = id dell'account): solo se lui lo ha scelto; il nome si legge dall'account a ogni apertura,
 //   quindi segue i cambi di nome e sparisce se l'account viene cancellato. L'id non esce mai dal server.
-// - Spazio (campo «spazio» = { id dell'account: byte }): file come sono salvati, cioè già compressi. Al più 2 GB per autore sul sito.
-export const LIMITE_AUTORE = 2e9, SOGLIA_AVVISO = 80;
+// - Spazio (campo «spazio» = { id dell'account: byte }): file come sono salvati, cioè già compressi. Al più 10 GB per autore sul sito.
+export const LIMITE_AUTORE = 10e9, SOGLIA_AVVISO = 80;
 export const commentatoPubblico = (c) => !!c && c.commentato === true && c.visibile !== false && !c.riservato;
 export const chiHaCaricato = (c) => (c?.anonimato?.registro || []).find((v) => v.azione === 'caricamento' || v.azione === 'importazione')?.da || c?.proposta?.da || '';
 export const testoLibero = (t) => String(t || '').trim();
