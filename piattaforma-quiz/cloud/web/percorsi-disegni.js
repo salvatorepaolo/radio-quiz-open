@@ -1,7 +1,7 @@
 // Allenamento (25/12/2026): fascia colorata in cima a ogni percorso, con un'icona per tema e, dove c'è, un'immagine vera della
 // metodica (img/galleria, archivi pubblici con licenza aperta). Solo aspetto: testi e pulsanti restano quelli di app.js.
 const T = { base: ['🧩', 'tc', 205], 'rx-primo-anno': ['🩻', 'rx', 200], torace: ['🫁', 'tc', 195], urgenze: ['🚑', '', 8], mammella: ['🎗️', 'mammo', 325], addome: ['🩺', 'eco', 28], pelvi: ['🧍', '', 275], oncologia: ['🔬', 'pet', 255], cervice: ['🌸', '', 335], simulati: ['🧪', '', 160],
-  msk: ['🦵', '', 38], neuro: ['🧠', 'rm', 240], cuore: ['🫀', '', 350], ostetricia: ['🤰', '', 310], normale: ['⚖️', 'rx', 180], visualizzatore: ['🖥️', '', 215], 'ia-critica': ['🤖', '', 265], acquisizioni: ['🔁', '', 45], mancati: ['👀', '', 20],
+  msk: ['🦵', '', 38], neuro: ['🧠', 'rm', 240], microscopio: ['🔬', '', 320], cuore: ['🫀', '', 350], ostetricia: ['🤰', '', 310], normale: ['⚖️', 'rx', 180], visualizzatore: ['🖥️', '', 215], 'ia-critica': ['🤖', '', 265], acquisizioni: ['🔁', '', 45], mancati: ['👀', '', 20],
   'st-leggere': ['👁️', 'rx', 170], 'st-esame': ['🎓', '', 225], 'st-ssm': ['🏛️', '', 250], 'st-torace': ['🫁', 'rx', 200], 'st-urgenze': ['🚨', '', 5], 'st-eco': ['📡', 'eco', 190], 'st-ossa': ['🦴', '', 40],
   'cl-rx-torace': ['🩻', 'rx', 205], 'cl-encefalo': ['🧠', 'rm', 245], 'cl-fratture': ['🩹', '', 30], 'cl-pediatria': ['🧒', '', 145], 'cl-addome': ['🚑', '', 15], 'tsrm-errori': ['🔁', '', 50], 'tsrm-protocolli': ['📋', 'tc', 185], 'tsrm-qualita': ['⚙️', '', 210] };
 const SPECIALI = [['su-misura', '🎯', 155], ['ripasso', '🔁', 35], ['cerca-errore', '🔍', 220], ['protocollo-card', '🧾', 190], ['reazione-card', '💉', 355], ['compito', '📌', 285]];

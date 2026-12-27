@@ -530,6 +530,74 @@
   ]
  },
  {
+  "id": "microscopio",
+  "titolo": "Dalla radiologia al microscopio",
+  "descrizione": "Quattordici esami con il vetrino dello stesso paziente. Prima leggi TC o RM e rispondi; poi l'immagine si apre accanto al tessuto, con la spiegazione. Le tappe sono divise per sede e si possono fare da sole.",
+  "casi": [
+   "caso-tcia-081",
+   "caso-tcia-079",
+   "caso-tcia-084",
+   "caso-tcia-003",
+   "caso-tcia-080",
+   "caso-tcia-088",
+   "caso-tcia-032",
+   "caso-tcia-132",
+   "caso-tcia-018",
+   "caso-tcia-033",
+   "caso-tcia-019",
+   "caso-tcia-023",
+   "caso-tcia-146",
+   "caso-tcia-147"
+  ],
+  "livello": "Intermedio",
+  "obiettivi": [
+   "Collegare segnale, densità e impregnazione al tessuto che li produce",
+   "Capire perché un'area non si impregna: necrosi, fibrosi, cisti o emorragia",
+   "Spiegare un ADC basso con la densità delle cellule",
+   "Conoscere i limiti del confronto: il punto esatto del prelievo di solito non è noto"
+  ],
+  "tappe": [
+   {
+    "titolo": "Massa del rene",
+    "scopo": "Segnale in T2, impregnazione, aree che non captano: a quale tessuto corrispondono.",
+    "casi": [
+     "caso-tcia-081",
+     "caso-tcia-079",
+     "caso-tcia-084",
+     "caso-tcia-003",
+     "caso-tcia-080",
+     "caso-tcia-088"
+    ]
+   },
+   {
+    "titolo": "Sanguinamento e massa della pelvi femminile",
+    "scopo": "Dimensioni, estensione e diffusione in RM; poi la densità delle cellule nel vetrino.",
+    "casi": [
+     "caso-tcia-032",
+     "caso-tcia-132",
+     "caso-tcia-018",
+     "caso-tcia-033",
+     "caso-tcia-019"
+    ]
+   },
+   {
+    "titolo": "Massa del pancreas",
+    "scopo": "Perché una massa si impregna poco e ha margini sfumati.",
+    "casi": [
+     "caso-tcia-023",
+     "caso-tcia-146"
+    ]
+   },
+   {
+    "titolo": "Massa della mammella",
+    "scopo": "Forma, margini e impregnazione in RM a confronto con il bordo del tumore al microscopio.",
+    "casi": [
+     "caso-tcia-147"
+    ]
+   }
+  ]
+ },
+ {
   "id": "cuore",
   "titolo": "Cuore: RM cardiaca",
   "descrizione": "Cine bSSFP: viste standard, funzione ventricolare e flussi turbolenti; prima il normale, poi la patologia. T2*: sovraccarico di ferro del cuore e del fegato nella talassemia.",
