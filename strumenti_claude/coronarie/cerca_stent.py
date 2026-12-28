@@ -21,8 +21,8 @@ def uno(f):
                 if g.sum() < 4: continue
                 o = q[g].mean(0); vox = np.round(o / z).astype(int) + [y.start for y in sl]; cent.append(V[tuple(np.minimum(vox, np.array(V.shape) - 1))]); bordo.append(np.percentile(V[sl][m][g], 80)); largh.append(2 * np.percentile(np.linalg.norm((q[g] - o) - np.outer((q[g] - o) @ v[:, 2], v[:, 2]), axis=1), 80))
             if len(cent) < 5: continue
-            cavo = float(np.mean(np.array(cent) < np.array(bordo) - 150)); cont = len(cent) * 1.5 / lun
-            out.append((round(cavo * cont * min(lun, 25) / 25, 3), round(float(lun), 1), round(float(np.median(largh)), 1), round(cavo, 2), round(cont, 2), int(V[sl][m].max()), int(lume), (P.min(0) * 0 + a + [y.start for y in sl] + [int(x) for x in (np.array(m.shape) / 2)]).tolist()))
+            cavo = float(np.mean(np.array(cent) < np.array(bordo) - 150)); cont = len(cent) * 1.5 / lun; larg = float(np.median(largh)); reg = float(np.std(largh) / max(larg, .1)); media = float(np.median(bordo))
+            out.append((round(cavo * cont * min(lun, 25) / 25, 3), round(float(lun), 1), round(float(np.median(largh)), 1), round(cavo, 2), round(cont, 2), int(V[sl][m].max()), int(lume), (P.min(0) * 0 + a + [y.start for y in sl] + [int(x) for x in (np.array(m.shape) / 2)]).tolist(), round(reg, 2), int(media), z.round(3).tolist()))
         return n, sorted(out, reverse=True)[:2]
     except Exception as e: return n, str(e)
 if __name__ == '__main__':
@@ -31,5 +31,5 @@ if __name__ == '__main__':
         for n, o in ex.map(uno, F):
             if isinstance(o, str): print('ERR', n, o, flush=True)
             for x in o if not isinstance(o, str) else []: R.append((x[0], n, x))
-    for x in sorted(R, reverse=True)[:25]: print(x[1], 'punti %s lungo %s mm largo %s cavo %s continuo %s max %s lume %s centro %s' % x[2])
+    for x in sorted(R, reverse=True)[:25]: print(x[1], 'punti %s lungo %s mm largo %s cavo %s continuo %s max %s lume %s centro %s irregolare %s maglie %s voxel %s' % x[2])
     print('FINE', len(F))
