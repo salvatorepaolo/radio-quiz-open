@@ -41,6 +41,8 @@ test('novità: i commit sui casi non svelano diagnosi (riga generica)', () => {
   let e = { pubblicazioni: [{ versione: '1.632', commit: 'aaa', voci: [{ ...N.VOCE_CASI }] }] };
   for (let i = 0; i < 2; i++) e = N.aggiorna(e, { versione: '1.700', commit: 'bbb' }, []);
   assert.deepEqual(e.pubblicazioni[0].voci, [N.RIMESSE['1.632'], N.VOCE_CASI]);
+  e = N.aggiorna({ pubblicazioni: [{ versione: '1.660', commit: 'aaa', voci: [{ ...N.VOCE_CASI }] }] }, { versione: '1.700', commit: 'bbb' }, []);
+  assert.deepEqual(e.pubblicazioni[0].voci, [N.RIMESSE['1.660']]);
 });
 
 test('novità: le voci riservate non entrano e si tolgono da quelle già in elenco', () => {

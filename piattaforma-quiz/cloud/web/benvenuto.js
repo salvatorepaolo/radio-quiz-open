@@ -98,6 +98,7 @@ export async function apri() {
   // simulazioni, sfide, congressi
   h += sezione('mettiti', '⏱ Mettiti alla prova', '', [
     scheda({ ic: '⏱', h: 15, tit: 'Esame simulato', testo: prof === 'medico' ? 'per anno di specializzazione, esame finale, turno di guardia' : 'una serie di casi a tempo, con il voto alla fine', href: '#/esame', chiuso: ospite }),
+    scheda({ ic: '🧗', h: 30, tit: 'Casi difficili', testo: 'i casi più impegnativi, divisi per parte del corpo', href: '#/difficili', chiuso: ospite }),
     scheda({ ic: '🏁', h: 175, tit: 'Sfida un collega', testo: 'gli stessi casi, un link da mandare: vince chi sbaglia meno', href: '#/sfide', chiuso: ospite }),
     scheda({ ic: '🏆', h: 45, tit: 'Classifiche', testo: 'università e paesi: i tuoi casi fanno salire la tua sede', href: '#/classifiche' }),
   ].join(''));

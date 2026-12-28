@@ -8861,6 +8861,7 @@ function aggiornaMenuVetrini() {
   nav.hidden = dentro; $('#btn-vetrini-pagina').hidden = !ELENCO.some(eVetrini); $('#btn-screening-pagina').hidden = !ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE));
   // 25/12: TC delle coronarie: per tutti con almeno due casi visibili, prima solo per gli autori
   $('#btn-coro-pagina').hidden = ELENCO.filter((c) => c.distretto === 'Cuore' && c.modalita === 'TC' && (c.visibile !== false || AUTORE)).length < 2;
+  $('#btn-diff-pagina').hidden = !ELENCO.some((c) => c.difficolta === 'Avanzato' && c.visibile !== false && !eScreening(c) && !eVetrini(c));   // 28/12: casi difficili
   if (CLOUD && UTENTE) { caricaCommentati().then((m) => m.voceMenu(PONTE_COMM)); const cm = $('#btn-community-pagina'); if (cm) cm.hidden = CLIENT || AZIENDA(); }
   const att0 = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'elenco', att = ['sfide', 'sfida', 'stagione', 'errore'].includes(att0) ? 'giochi' : att0;   // 26/12: menu «Giochi»
   nav.querySelectorAll('a[data-nav]').forEach((a) => { a.classList.toggle('on', a.dataset.nav === att); if (a.dataset.nav === att) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -9569,15 +9570,18 @@ function mostraGiro() {
   const pos = g.casi.indexOf(V.caso.id) + 1;
   $('#q-casuale').hidden = false;
   if (g.tipo === 'esame') { mostraEsame(g, pos); return true; }
-  const nomeGiro = g.tappa ? 'Tappa' : { ripasso: 'Ripasso', compito: 'Compito', percorso: 'Percorso' }[g.tipo] || 'Percorso';
-  $('#q-casuale').innerHTML = `${nomeGiro} «${esc(g.titolo)}»: caso ${pos} di ${g.casi.length} · <a href="#/" id="esci-giro">esci</a>`;
+  const nomeGiro = g.tappa ? 'Tappa' : { ripasso: 'Ripasso', compito: 'Compito', percorso: 'Percorso', difficili: 'Sezione' }[g.tipo] || 'Percorso';
+  $('#q-casuale').innerHTML = `${nomeGiro} «${esc(g.titolo)}»: caso ${pos} di ${g.casi.length} · <a href="${g.tipo === 'difficili' ? '#/difficili' : '#/'}" id="esci-giro">esci</a>`;
   $('#esci-giro').onclick = () => scriviSessione('quiz-giro', null);
-  $('#btn-prossimo').textContent = pos < g.casi.length ? (g.tappa ? 'Prossimo caso della tappa →' : `Prossimo caso del ${nomeGiro.toLowerCase()} →`) : 'Fine: torna all\'elenco';
+  $('#btn-prossimo').textContent = g.tipo === 'difficili' ? (dopoDifficile(g) ? 'Prossimo caso difficile →' : 'Fine: torna ai casi difficili') : pos < g.casi.length ? (g.tappa ? 'Prossimo caso della tappa →' : `Prossimo caso del ${nomeGiro.toLowerCase()} →`) : 'Fine: torna all\'elenco';
   return true;
 }
+// 28/12: nella sezione dei casi difficili si va al prossimo non ancora fatto; finiti quelli, si torna alla sezione
+const dopoDifficile = (g) => g.casi.slice(g.casi.indexOf(V.caso?.id) + 1).find((id) => GIOCO?.casi?.[id] == null && !g.visti.includes(id));
 function prossimoGiro() {
   const g = leggiSessione('quiz-giro', null); if (!g) return false;
   if (g.tipo === 'esame') { prossimoEsame(g); return true; }
+  if (g.tipo === 'difficili') { const id = dopoDifficile(g); if (!id) scriviSessione('quiz-giro', null); location.hash = id ? `#/caso/${id}` : '#/difficili'; return true; }
   const i = g.casi.indexOf(V.caso?.id);
   const dopo = g.tipo === 'percorso'
     ? g.casi.slice(i + 1).find((id) => (GIOCO?.casi?.[id] ?? -1) < SOGLIA_SUPERATO) ?? g.casi[i + 1]
@@ -9795,6 +9799,7 @@ async function router() {
     else if (tipo === 'vetrini' && CLOUD) { vista('vetrini'); await apriVetriniPagina(); }
     else if (tipo === 'screening' && CLOUD) { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('screening'); aggiornaMenuVetrini(); await apriScreening(id || ''); }
     else if (tipo === 'tc-coronarie' && CLOUD) { if (!ELENCO.length) await caricaElencoDati().catch(() => {}); vista('concorsi'); aggiornaMenuVetrini(); (await import('./tc-coronarie.js')).apri($('#concorsi-corpo'), { ELENCO, AUTORE, cardCaso, scriviSessione }); }   // 25/12
+    else if (tipo === 'difficili' && CLOUD) { if (!ELENCO.length || !GIOCO) await caricaElencoDati().catch(() => {}); vista('concorsi'); aggiornaMenuVetrini(); (await import('./difficili.js')).apri($('#concorsi-corpo'), { ELENCO, GIOCO, PARTI: PARTI_CORPO, parteDi, metodicaDi, cardCaso, esc, iniziaGiro, leggiSessione, scriviSessione }); }   // 28/12: casi difficili
     else if (tipo === 'badge' && CLOUD && !CLIENT) { vista('badge'); await (await caricaBadge()).apri(); }   // 16/12: badge da condividere
     else if ((tipo === 'allenamento' || tipo === 'progressi') && CLOUD) await apriSezioneStudente(tipo);
     else if (tipo === 'esame') { if (!ELENCO.length) ELENCO = await getJSON('/api/casi'); vista('esame'); if (id === 'esito') apriEsitoEsame(); else if (id === 'lista') apriListaLavoro(); else if (id === 'protocollo') apriProtocollo(); else if (id === 'reazione') apriReazione(); else apriImpostaEsame(); }
@@ -9836,7 +9841,7 @@ $('#btn-editor').addEventListener('click', () => { location.hash = `#/editor/${V
 
 
 // ---------------------------------------------------------------- traffico: pagine viste (solo totali giornalieri, nessun identificativo)
-const PAGINE_VISITA = new Set(['community', 'benvenuto', 'commentati', 'programma', 'tc-coronarie', 'sfida', 'sfide', 'congresso', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
+const PAGINE_VISITA = new Set(['community', 'benvenuto', 'commentati', 'programma', 'tc-coronarie', 'difficili', 'sfida', 'sfide', 'congresso', 'cruscotto', 'vetrini', 'allenamento', 'progressi', 'elenco', 'caso', 'editor', 'nuovo', 'aggiungi', 'analisi', 'esame', 'confronto', 'mie-statistiche', 'proponi', 'errore', 'aiuto', 'profilo',
   'gestione-casi', 'classi', 'percorsi', 'revisione', 'account']);
 // 17/12/2026 fascia dell'anteprima: si vede il caso come uno studente online (domande, correzione completa), nulla si salva
 function mostraFasciaAnteprima(on) {

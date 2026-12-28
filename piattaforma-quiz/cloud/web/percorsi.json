@@ -132,7 +132,11 @@
    "caso-tcia-312",
    "caso-tcia-314",
    "caso-tcia-315",
-   "caso-tcia-316"
+   "caso-tcia-316",
+   "caso-tcia-331",
+   "caso-tcia-332",
+   "caso-tcia-333",
+   "caso-tcia-334"
   ]
  },
  {
@@ -220,7 +224,11 @@
    "caso-tcia-287",
    "caso-tcia-288",
    "caso-tcia-289",
-   "caso-tcia-290"
+   "caso-tcia-290",
+   "caso-tcia-331",
+   "caso-tcia-332",
+   "caso-tcia-333",
+   "caso-tcia-334"
   ]
  },
  {
@@ -843,7 +851,8 @@
    "caso-tcia-272",
    "caso-tcia-273",
    "caso-tcia-312",
-   "caso-tcia-315"
+   "caso-tcia-315",
+   "caso-tcia-332"
   ],
   "obiettivi": [
    "Riconoscere sangue, ischemia e aria dove non dovrebbero esserci",
@@ -1015,7 +1024,11 @@
    "caso-tcia-272",
    "caso-tcia-273",
    "caso-tcia-287",
-   "caso-tcia-289"
+   "caso-tcia-289",
+   "caso-tcia-331",
+   "caso-tcia-332",
+   "caso-tcia-333",
+   "caso-tcia-334"
   ],
   "obiettivi": [
    "Riconoscere i quadri addominali e vascolari urgenti",

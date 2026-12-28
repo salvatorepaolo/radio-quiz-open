@@ -25,10 +25,13 @@ export const RISERVATA = (v) => /\briservato\b|\bNovit[àa]:\s*no\b/i.test(`${v?
 // inglese delle voci uscite senza la riga «EN:» (23/12/2026): novita-en.json, { italiano: inglese }
 const INGLESE = (() => { try { return JSON.parse(fs.readFileSync(path.join(QUI, 'novita-en.json'), 'utf8')); } catch { return {}; } })();
 // i nomi delle pagine «Nuovo caso» e «Casi commentati» non sono casi (26/12: la voce della 1.632 era diventata generica)
-const suiCasi = (t) => CASI.test(t.replace(/«(Nuovo caso|Casi commentati)»/g, ''));
+const suiCasi = (t) => CASI.test(t.replace(/«(Nuovo caso|Casi commentati|Casi difficili)»/g, ''));
 // voci perse in una pubblicazione già uscita, da rimettere: { versione: voce }
 export const RIMESSE = { '1.632': { it: 'Condividi un esame con la tua spiegazione, senza domande, come una lezione: si apre dal link nel visualizzatore, anche senza account; pagina «Nuovo caso» rifatta a passi',
-  en: 'Share an exam with your own explanation, no questions, like a lesson: it opens from the link in the viewer, even without an account; “New case” page redesigned in steps' } };
+  en: 'Share an exam with your own explanation, no questions, like a lesson: it opens from the link in the viewer, even without an account; “New case” page redesigned in steps' },
+  '1.660': { it: "Pagina «Casi difficili»: gli esami più impegnativi, divisi per parte del corpo, da affrontare uno dopo l'altro",
+    en: '“Difficult cases” page: the most demanding exams, by body part, to tackle one after another' } };
+const SOLE = new Set(['1.660']);   // versioni senza casi nuovi: la riga generica sui casi era uscita per errore
 // voce già in elenco: quelle sui casi diventano generiche (una diceva le diagnosi di cinque casi), alle altre si aggiunge l'inglese
 // voci con un nome cambiato dopo la pubblicazione (24/12/2026)
 const RINOMINATE = [
@@ -50,7 +53,7 @@ export function voceDaCommit(oggetto, corpo = '') {
 export function aggiorna(elenco, nuova, commit) {
   const visti = new Set(), voci = commit.map((c) => voceDaCommit(c.oggetto, c.corpo)).filter((v) => v && !RISERVATA(v) && !visti.has(v.it) && visti.add(v.it));
   const pubb = Array.isArray(elenco?.pubblicazioni) ? elenco.pubblicazioni
-    .map((p) => ({ ...p, voci: [...(RIMESSE[p.versione] ? [RIMESSE[p.versione]] : []), ...(p.voci || [])].filter((v) => !RISERVATA(v)).map(ripulisci).filter((v, i, l) => l.findIndex((x) => x.it === v.it) === i) })).filter((p) => p.voci.length) : [];
+    .map((p) => ({ ...p, voci: [...(RIMESSE[p.versione] ? [RIMESSE[p.versione]] : []), ...(p.voci || [])].filter((v) => !RISERVATA(v) && !(SOLE.has(p.versione) && v.it === VOCE_CASI.it)).map(ripulisci).filter((v, i, l) => l.findIndex((x) => x.it === v.it) === i) })).filter((p) => p.voci.length) : [];
   if (voci.length) pubb.unshift({ ...nuova, voci });
   return { nota: 'Novità di ogni pubblicazione di radio-quiz.it (generato da cloud/novita.mjs)', pubblicazioni: pubb.slice(0, MAX_VOCI) };
 }
