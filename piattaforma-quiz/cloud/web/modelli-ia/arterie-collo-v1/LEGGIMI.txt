@@ -1,0 +1,9 @@
+Arterie del collo con IA — modello radio-quiz «arterie-collo-v1» (dicembre 2026).
+Opera di partenza: «Arterial: trained model weights», versione 2.0, © Vall d'Hebron Research Institute (VHIR) e Universitat de Barcelona (UB),
+https://doi.org/10.5281/zenodo.23488527, licenza Creative Commons Attribuzione - Non commerciale 4.0 (CC BY-NC 4.0),
+https://creativecommons.org/licenses/by-nc/4.0/
+Metodo: Canals P. et al., Comput Med Imaging Graph 2023;104:102170, https://doi.org/10.1016/j.compmedimag.2022.102170
+Modifiche di radio-quiz.it: presa solo la rete nnU-Net «extracranial_vessels» 3d_lowres (fold_all), convertita in ONNX, pesi a 8 bit
+per canale. Gli autori non hanno approvato questa versione.
+SOLO USO NON COMMERCIALE. Non è nella versione on premise. Strumento didattico: non è un dispositivo medico.
+Eseguita nel browser con onnxruntime-web (MIT): le immagini non lasciano il computer.

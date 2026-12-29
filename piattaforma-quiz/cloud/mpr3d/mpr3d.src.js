@@ -47,7 +47,7 @@ const MISURE = () => [EllipticalROITool.toolName, LengthTool.toolName, AngleTool
 // [id, nome, gruppo, solo neuro]. Gli id QR-… sono elaborazioni del volume (vista3d), gli altri preset di vtk.js.
 export const PRESET_3D = [
   ['QR-vascular', 'Vascular: solo le arterie', 'TC'], ['QR-angiography', 'Angiography: MIP 3D dei vasi', 'TC'], ['QR-willis', 'Willis: arterie della testa', 'TC', true],
-  ['QR-angio-ossa', 'Angio e ossa (vasi rossi, ossa avorio)', 'TC'], ['CT-Bone', 'Ossa', 'TC'], ['QR-colonna', 'Solo colonna', 'TC'], ['CT-Soft-Tissue', 'Cute e tessuti molli', 'TC'],
+  ['QR-angio-ossa', 'Angio e ossa (vasi rossi, ossa avorio)', 'TC'], ['QR-angio-verde', 'Vasi bianchi, osso tolto in verde', 'TC'], ['CT-Bone', 'Ossa', 'TC'], ['QR-colonna', 'Solo colonna', 'TC'], ['CT-Soft-Tissue', 'Cute e tessuti molli', 'TC'],
   ['QR-coronarie', 'Coronarie in evidenza (IA)', 'TC'], ['QR-cuore', 'Cuore pieno, coronarie dorate (IA)', 'TC'], ['CT-Cardiac', 'Cuore e coronarie', 'TC'], ['CT-Chest-Vessels', 'Vasi del torace', 'TC'], ['CT-Pulmonary-Arteries', 'Arterie polmonari', 'TC'],
   ['CT-Lung', 'Polmone', 'TC'], ['QR-polmoni-vetro', 'Polmoni trasparenti con trachea', 'TC'], ['CT-Air', 'Vie aeree e colon (aria)', 'TC'], ['CT-Liver-Vasculature', 'Vasi epatici', 'TC'],
   ['MR-Default', 'RM standard', 'RM'], ['QR-vascular', 'Vascular: angio-RM', 'RM'], ['QR-willis', 'Willis: arterie della testa', 'RM', true],
@@ -784,6 +784,10 @@ const PRESET_QR = [
   { name: 'QR-AngioOssa', gradientOpacity: '4 0 1 255 1', specularPower: '12', specular: '0.3', shade: '1', ambient: '0.15', diffuse: '0.85', interpolation: '1',
     scalarOpacity: '20 -3024 0.85 -1900 0.85 -1240 0.7 -1170 0 -1030 0 100 0 180 0.5 320 0.8 900 0.85 3071 0.85',
     colorTransfer: '36 -3024 0.95 0.93 0.84 -1900 0.95 0.93 0.84 -1240 0.9 0.85 0.72 -1170 0.9 0.85 0.72 -1030 0 0 0 100 0.45 0.03 0.03 200 0.78 0.1 0.08 380 0.95 0.22 0.18 3071 1 0.92 0.7' },
+  // 28/12: controllo della sottrazione: vasi bianchi, in verde trasparente l'osso tolto (stessa codifica sotto l'aria di QR-AngioOssa)
+  { name: 'QR-AngioVerde', gradientOpacity: '4 0 1 255 1', specularPower: '10', specular: '0.1', shade: '1', ambient: '0.35', diffuse: '0.75', interpolation: '1',
+    scalarOpacity: '20 -3024 0.05 -1900 0.05 -1240 0.02 -1170 0 -1030 0 100 0 180 0.5 320 0.8 900 0.85 3071 0.85',
+    colorTransfer: '32 -3024 0.1 0.85 0.6 -1170 0.1 0.85 0.6 -1030 0 0 0 100 0.6 0.6 0.6 200 0.85 0.85 0.85 380 1 1 1 900 1 1 1 3071 1 1 1' },
   // MIP dei vasi (Angiography): rampa lineare in grigi
   { name: 'QR-MIP', gradientOpacity: '4 0 1 255 1', specularPower: '1', specular: '0', shade: '0', ambient: '1', diffuse: '0', interpolation: '1',
     scalarOpacity: '8 -3024 0 90 0 160 1 3071 1', colorTransfer: '16 -3024 0 0 0 90 0 0 0 340 1 1 1 3071 1 1 1' },
@@ -839,7 +843,7 @@ function corpoPieno() {   // a piena risoluzione: maschera per strato ∧ corpo 
 // strato per strato (spongiosa dei corpi vertebrali, canale midollare) se piccole (fino a 20 cm²: non il cranio)
 function mascheraOssoFine() {
   const [W, H, N] = VOL.dim, d = VOL.dati, n = W * H * N, R = ridottaC(), dv = VOL.unita === 'HU' ? densitaVasi(R, corpo3dR().m) : null;
-  const seme = dv ? Math.max(450, Math.round(dv * 1.35 + 60)) : 450;
+  const seme = dv ? semeOssoDa(R, dv, 1.35) : 450;
   const dist = new Uint8Array(n); let coda = [];
   const cal = calcioPerOsso(), calR = (p) => { if (!cal) return 0; const i = p % W, j = ((p / W) | 0) % H, k = (p / (W * H)) | 0,
     ii = Math.min(cal.W - 1, i >> 1), jj = Math.min(cal.H - 1, j >> 1), q = (k * cal.H + jj) * cal.W + ii;
@@ -976,8 +980,40 @@ const daRidotta = (m, i, j, k) => m.m[(k * m.H + Math.min(m.H - 1, j >> 1)) * m.
 // ---- volume del 3D: base (elaborazioni) + ritagli
 let baseVR = null, tagli = [], mipVR = false, vistaCorrente = null;
 const TORACE = ['CT-Chest-Vessels', 'CT-Pulmonary-Arteries', 'CT-Lung'];
+// 28/12: arterie del collo già calcolate sul Mac (strumenti/arterie_collo_ia.py): prob = Uint8Array 0-255 sulla griglia della rete
+// (circa 1,2 mm), geo = la sua geometria nel mondo LPS. La probabilità si interpola in modo continuo e il bordo vero lo dà la TC: si
+// tengono i voxel con almeno il 15% e la densità del sangue, o con almeno il 50% (calcificazioni comprese)
+function soloArterie({ geo, prob }) {
+  const [W, H, N] = VOL.dim, d = VOL.dati, [LW, LH, LN] = geo.dim, A = geo.assi, o = geo.origine, sp = geo.sp;
+  if (prob.length !== LW * LH * LN) return null;
+  const pr = (w) => [0, 1, 2].map((a) => ((w[0] - o[0]) * A[a][0] + (w[1] - o[1]) * A[a][1] + (w[2] - o[2]) * A[a][2]) / sp[a]);
+  const mondo = (i, j, k) => [0, 1, 2].map((q) => VOL.origine[q] + VOL.assi[0][q] * i * VOL.sp[0] + VOL.assi[1][q] * j * VOL.sp[1] + VOL.assi[2][q] * k * VOL.sp[2]);
+  const p0 = pr(mondo(0, 0, 0)), [pi, pj, pk] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((e) => pr(mondo(...e)).map((v, a) => v - p0[a]));
+  // per saltare in fretta il vuoto: riquadro delle probabilità diverse da zero
+  const lo = [LW, LH, LN], hi = [-1, -1, -1];
+  for (let k = 0, q = 0; k < LN; k++) for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++, q++) if (prob[q]) { if (i < lo[0]) lo[0] = i; if (i > hi[0]) hi[0] = i; if (j < lo[1]) lo[1] = j; if (j > hi[1]) hi[1] = j; if (k < lo[2]) lo[2] = k; if (k > hi[2]) hi[2] = k; }
+  if (hi[0] < 0) return null;
+  const LL = LW * LH, passa = (fn) => {
+    for (let k = 0; k < N; k++) for (let j = 0; j < H; j++) {
+      let x = p0[0] + pj[0] * j + pk[0] * k, y = p0[1] + pj[1] * j + pk[1] * k, z = p0[2] + pj[2] * j + pk[2] * k;
+      for (let i = 0; i < W; i++, x += pi[0], y += pi[1], z += pi[2]) {
+        if (x < lo[0] - 1 || y < lo[1] - 1 || z < lo[2] - 1 || x > hi[0] + 1 || y > hi[1] + 1 || z > hi[2] + 1) continue;
+        const x0 = Math.floor(x), y0 = Math.floor(y), z0 = Math.floor(z), fx = x - x0, fy = y - y0, fz = z - z0; let s = 0;
+        for (let c = 0; c < 8; c++) { const xi = x0 + (c & 1), yi = y0 + ((c >> 1) & 1), zi = z0 + (c >> 2);
+          if (xi < 0 || yi < 0 || zi < 0 || xi >= LW || yi >= LH || zi >= LN) continue; const v = prob[zi * LL + yi * LW + xi];
+          if (v) s += v * (c & 1 ? fx : 1 - fx) * ((c >> 1) & 1 ? fy : 1 - fy) * (c >> 2 ? fz : 1 - fz); }
+        if (s >= 38) fn((k * H + j) * W + i, s, i, j, k);
+      } } };
+  // densità del sangue: mediana dove la rete è sicura
+  const isto = new Uint32Array(1600); let n = 0; passa((p, s) => { if (s > 230 && d[p] > 0 && d[p] < 1600) { isto[d[p] | 0]++; n++; } });
+  if (!n) return null; let med = 0; for (let t = 0; med < 1600; med++) { t += isto[med]; if (t >= n / 2) break; }
+  const dati = new Int16Array(d.length).fill(-1024), e0 = [W, H, N], e1 = [-1, -1, -1]; let tot = 0;
+  passa((p, s, i, j, k) => { const v = d[p]; if (!(s >= 128 ? v > med * 0.35 : v > med * 0.55 && v < med * 1.35)) return;
+    dati[p] = v; tot++; if (i < e0[0]) e0[0] = i; if (i > e1[0]) e1[0] = i; if (j < e0[1]) e0[1] = j; if (j > e1[1]) e1[1] = j; if (k < e0[2]) e0[2] = k; if (k > e1[2]) e1[2] = k; });
+  return tot ? { dati, est: e0.map((v, q) => [v * VOL.sp[q] - 5, e1[q] * VOL.sp[q] + 5]) } : null;
+}
 /** tipo: id del menu (preset vtk o QR-…); lettino = true per lasciarlo (di base si toglie); osso / gabbia: toglierli */
-export async function vista3d({ tipo, lettino = false, osso = false, gabbia = false } = {}) {
+export async function vista3d({ tipo, lettino = false, osso = false, gabbia = false, arterie = null } = {}) {
   await attendiPieno();
   if (!motore || !VOL) return { ok: false };
   registraPresetQR();
@@ -986,7 +1022,11 @@ export async function vista3d({ tipo, lettino = false, osso = false, gabbia = fa
   vistaCorrente = { tipo, lettino, osso, gabbia };
   let dati = null, preset = tipo, mip = false;
   try {
-    if (/^QR-(vascular|willis|angiography)$/.test(tipo)) {
+    if (tipo === 'QR-arterie-ia') {
+      if (!ct || !arterie) return { ok: false, motivo: 'arterie con IA non disponibili per questa serie' };
+      const a = soloArterie(arterie); if (!a) return { ok: false, motivo: 'nessuna arteria in questo volume' };
+      dati = a.dati; vistaCorrente.est = zona = a.est; preset = 'QR-Vascular';
+    } else if (/^QR-(vascular|willis|angiography)$/.test(tipo)) {
       const R = ridottaC(), C = ct ? corpo3dR().m : new Uint8Array(R.r.length).fill(1), v = vasi(R, C);
       if (!v.tot) return { ok: false, motivo: 'vasi con mdc non trovati: serve un\'angio-TC o un\'angio-RM' };
       info.soglia = v.soglia;
@@ -1003,7 +1043,7 @@ export async function vista3d({ tipo, lettino = false, osso = false, gabbia = fa
           // cute: si tengono anche due voxel fuori dal corpo, cioè il passaggio graduale pelle → aria: senza, la superficie va a gradini
           if (tipo === 'CT-Soft-Tissue') { for (let p = 0; p < dati.length; p++) if (!m[p] && !m[p - 1] && !m[p + 1] && !m[p - 2] && !m[p + 2] && !m[p - W0] && !m[p + W0] && !m[p - 2 * W0] && !m[p + 2 * W0]) dati[p] = -1024; }
           else for (let p = 0; p < dati.length; p++) if (!m[p]) dati[p] = -1024; }
-        if (tipo === 'QR-angio-ossa') {
+        if (tipo === 'QR-angio-ossa' || tipo === 'QR-angio-verde') {
           // vasi dalla segmentazione dei vasi (rossi, valori reali); tutto il resto denso (≥ 150 HU: ossa, ma anche
           // calcificazioni e organi molto impregnati) avorio, codificato sotto l'aria
           const R = ridottaC(), v = vasi(R, corpo3dR().m), mv = v.m;
@@ -1013,7 +1053,7 @@ export async function vista3d({ tipo, lettino = false, osso = false, gabbia = fa
             if (mv[b] || (ii > 0 && mv[b - 1]) || (ii < R.W - 1 && mv[b + 1]) || (jj > 0 && mv[b - R.W]) || (jj < R.H - 1 && mv[b + R.W])) continue;
             dati[p] = Math.max(-1900, -1150 - (x - 150) * 0.6);
           }
-          preset = 'QR-AngioOssa';
+          preset = tipo === 'QR-angio-verde' ? 'QR-AngioVerde' : 'QR-AngioOssa';
         } else if (osso || tipo === 'CT-Pulmonary-Arteries') { const o = mascheraOssoFine(); for (let p = 0; p < dati.length; p++) if (o[p]) dati[p] = 30; }
         else if (gabbia) { const o = mascheraGabbia(); for (let p = 0; p < dati.length; p++) if (o[p]) dati[p] = 30; }
         if (tipo === 'QR-polmoni-vetro') {
@@ -1044,7 +1084,7 @@ export async function vista3d({ tipo, lettino = false, osso = false, gabbia = fa
   mipVR = mip; presetVR = preset;
   await carica3d();
   // polmoni e colonna si inquadrano da soli (in una TC total body sarebbero piccoli); uscendo si torna a tutto il corpo
-  if (zona && prima !== tipo) inquadra(zona); else if (!zona && ['QR-polmoni-vetro', 'QR-colonna'].includes(prima)) { const vr = motore.getViewport(VP.vr); vr.resetCamera(); vr.render(); }
+  if (zona && prima !== tipo) inquadra(zona); else if (!zona && ['QR-polmoni-vetro', 'QR-colonna', 'QR-arterie-ia'].includes(prima)) { const vr = motore.getViewport(VP.vr); vr.resetCamera(); vr.render(); }
   return { ok: true, ...info, tagli: tagli.length };
 }
 // media pesata 1-2-1 lungo un asse alla volta: tre passaggi nel piano, uno tra gli strati
@@ -1408,6 +1448,16 @@ function liscia(r0, W, H, N) {      // media 3×3 nel piano: toglie il rumore de
     let t = 0, c = 0; for (let jj = Math.max(0, j - 1); jj <= Math.min(H - 1, j + 1); jj++) for (let ii = Math.max(0, i - 1); ii <= Math.min(W - 1, i + 1); ii++) { t += r0[(k * H + jj) * W + ii]; c++; }
     o[(k * H + j) * W + i] = Math.round(t / c); }
   return o;
+}
+function riempiPiccoli(m, W, H, N, maxPix) {   // come riempiBuchi, ma solo cavità fino a maxPix pixel per strato
+  const pieno = riempiBuchi(m.slice(), W, H, N), out = m.slice(), WH = W * H, visto = new Uint8Array(WH), coda = new Int32Array(WH);
+  for (let k = 0; k < N; k++) { const o = k * WH; visto.fill(0);
+    for (let q0 = 0; q0 < WH; q0++) { if (visto[q0] || m[o + q0] || !pieno[o + q0]) continue;
+      let qi = 0, qn = 0; coda[qn++] = q0; visto[q0] = 1;
+      while (qi < qn) { const q = coda[qi++], x = q % W, y = (q / W) | 0;
+        for (const [b, ok] of [[q - 1, x > 0], [q + 1, x < W - 1], [q - W, y > 0], [q + W, y < H - 1]]) if (ok && !visto[b] && !m[o + b] && pieno[o + b]) { visto[b] = 1; coda[qn++] = b; } }
+      if (qn <= maxPix) for (let t = 0; t < qn; t++) out[o + coda[t]] = 1; } }
+  return out;
 }
 function riempiBuchi3(m, W, H, N) {   // buchi chiusi anche nei piani coronale e sagittale (vasi, strati mancanti)
   for (const [A, B, idx] of [[W, N, (a, b, c) => (b * H + c) * W + a], [H, N, (a, b, c) => (b * H + a) * W + c]]) {
@@ -1952,6 +2002,8 @@ export function misureIA({ geo, lab }) {
   return out;
 }
 
+/** volume aperto nell'MPR (dopo l'eventuale anteprima), per i calcoli con IA su questo computer: niente seconda copia delle immagini */
+export async function volumeAperto() { await attendiPieno(); return VOL ? { W: VOL.dim[0], H: VOL.dim[1], N: VOL.dim[2], dati: VOL.dati, sp: VOL.sp, origine: VOL.origine, assi: VOL.assi, unita: VOL.unita } : null; }
 /** Segmentazione con IA già calcolata (TotalSegmentator, sul Mac): geo = geometria delle etichette
  *  (mondo LPS, metà risoluzione), lab = Uint8Array (strato, riga, colonna), scelte = { etichetta: [r, g, b] }.
  *  Le etichette si riportano sulla griglia ridotta del volume aperto (vicino più prossimo). */
@@ -2050,7 +2102,40 @@ let vasiR = null;   // { m, R } maschera dei vasi, per l'analisi del vaso
 function densitaVasi(R, corpo) {
   // soglia alta prima (fase arteriosa: l'aorta si stacca dalle strutture vicine), poi più bassa
   for (const soglia of [260, 150]) { const d = densitaVasiA(R, corpo, soglia); if (d) return d; }
-  return null;
+  const c = densitaVasiCollo(R, corpo); R.collo = !!c; return c;
+}
+// soglia dei semi dell'osso: nel collo più vicina al sangue (la corticale delle vertebre cervicali è sottile e meno densa)
+const semeOssoDa = (R, dv, f) => Math.max(450, Math.round(R.collo ? dv * 1.2 + 40 : dv * f + 60));
+// 28/12: angio-TC di collo ed encefalo: l'aorta manca o è solo negli strati più bassi, e senza la densità del sangue le carotidi
+// oltre 450 HU finivano nell'osso. Si cercano sezioni piccole (12-150 mm²), rotonde, omogenee e circondate da tessuti molli (il midollo
+// osseo è chiuso nella corticale), in almeno un quarto degli strati esaminati: mediana delle loro densità al centro.
+function densitaVasiCollo(R, corpo) {
+  const { r, W, H, N } = R, WH = W * H, a2 = R.sp[0] * R.sp[1], lab = new Int32Array(WH), coda = new Int32Array(WH), valori = [];
+  let strati = 0, con = 0;
+  for (let k = 0; k < N; k += Math.max(1, Math.floor(N / 60))) {
+    lab.fill(0); const o = k * WH; let L = 0, trovati = 0; strati++;
+    for (let q0 = 0; q0 < WH; q0++) {
+      if (lab[q0] || !corpo[o + q0] || r[o + q0] < 180) continue;
+      L++; let qi = 0, qn = 0, x0 = W, x1 = 0, y0 = H, y1 = 0; coda[qn++] = q0; lab[q0] = L;
+      while (qi < qn) { const q = coda[qi++], x = q % W, y = (q / W) | 0;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        for (const [b, ok] of [[q - 1, x > 0], [q + 1, x < W - 1], [q - W, y > 0], [q + W, y < H - 1]]) if (ok && !lab[b] && corpo[o + b] && r[o + b] >= 180) { lab[b] = L; coda[qn++] = b; } }
+      const area = qn * a2, bw = x1 - x0 + 1, bh = y1 - y0 + 1, asp = bw / bh;
+      if (area < 12 || area > 150 || qn / (Math.PI / 4 * bw * bh) < 0.7 || asp < 0.55 || asp > 1.8) continue;
+      // centro del vaso: la metà più densa dei voxel (il bordo è volume parziale); un dente o un frammento d'osso è disomogeneo
+      const v = []; for (let t = 0; t < qn; t++) v.push(r[o + coda[t]]); v.sort((a, b) => b - a); v.length = Math.max(2, v.length >> 1);
+      const m = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - m) * (b - m), 0) / v.length);
+      if (m < 200 || m > 900 || sd / m > 0.15) continue;
+      // anello a 2 voxel dal riquadro: tessuti molli o grasso, non osso
+      let an = 0, duri = 0; for (let y = Math.max(0, y0 - 2); y <= Math.min(H - 1, y1 + 2); y++) for (let x = Math.max(0, x0 - 2); x <= Math.min(W - 1, x1 + 2); x++) {
+        if (x > x0 - 2 && x < x1 + 2 && y > y0 - 2 && y < y1 + 2) continue; an++; if (r[o + y * W + x] >= 180) duri++; }
+      if (an && duri / an > 0.2) continue;
+      valori.push(m); trovati++;
+    }
+    if (trovati) con++;
+  }
+  if (valori.length < 8 || con < strati * 0.25) return null;
+  valori.sort((a, b) => a - b); return valori[valori.length >> 1];
 }
 function densitaVasiA(R, corpo, soglia) {
   const { r, W, H, N } = R, WH = W * H, a2 = R.sp[0] * R.sp[1], medie = [], lab = new Int32Array(WH), coda = new Int32Array(WH);
@@ -2075,21 +2160,34 @@ function densitaVasiA(R, corpo, soglia) {
 function vasi(R, corpo, conCalcio = OPZ_VASI.calcio) {
   const { r, W, H, N } = R, n = W * H * N, ct = VOL.unita === 'HU', vv = R.sp[0] * R.sp[1] * R.sp[2];
   let lo, semeOsso = 450, dv = null, calc = null;
-  if (ct) { dv = densitaVasi(R, corpo); lo = dv ? Math.max(140, dv * 0.6) : 160; if (dv) semeOsso = Math.max(450, Math.round(dv * 1.4 + 60)); }
+  if (ct) { dv = densitaVasi(R, corpo); lo = dv ? Math.max(140, dv * (R.collo ? 0.5 : 0.6)) : 160; if (dv) semeOsso = semeOssoDa(R, dv, 1.4); }
   else { const c = []; let mx = 0; for (let p = 0; p < n; p += 13) if (r[p] > mx) mx = r[p];
     for (let p = 0; p < n; p += 13) if (r[p] > mx * 0.03) c.push(r[p]); c.sort((a, b) => a - b); lo = c[Math.floor(c.length * 0.985)] || mx / 2; }
   const cand = new Uint8Array(n); for (let p = 0; p < n; p++) cand[p] = (ct ? corpo[p] : 1) && r[p] >= lo ? 1 : 0;
-  let libero = cand, osso = null;
+  let libero = cand, osso = null, cranio = null;   // cranio: dentro la teca, tolto l'osso (solo collo ed encefalo)
   if (ct) {
     // osso: corticale (più densa del sangue opacizzato) cresciuta per 5 voxel nella spongiosa (≥ 170 HU),
     // poi i buchi riempiti strato per strato e un voxel di margine
     let o = new Uint8Array(n); for (let p = 0; p < n; p++) o[p] = R.rmax[p] >= semeOsso ? 1 : 0;
+    // 28/12, collo: con i filtri nitidi il rumore porta singoli voxel del vaso sopra la soglia: il seme deve essere denso anche nella
+    // media e non un frammento isolato (meno di 30 mm³)
+    if (R.collo) {
+      for (let p = 0; p < n; p++) if (o[p] && r[p] < dv * 1.15) o[p] = 0;
+      const S = componenti3d(o, W, H, N), via = new Uint8Array(S.comp.length + 1), mx = new Float64Array(S.comp.length + 1);
+      for (let p = 0; p < n; p++) if (S.lab[p] && r[p] > mx[S.lab[p]]) mx[S.lab[p]] = r[p];
+      // un pezzo che fino a 0,6 cm³ che non supera mai 1,5 volte il sangue è il centro di un vaso con il bolo più denso, non corticale
+      for (const c of S.comp) if (c.n * vv < 30 || (c.n * vv < 600 && mx[c.L] < dv * 1.5)) via[c.L] = 1;
+      for (let p = 0; p < n; p++) if (via[S.lab[p]]) o[p] = 0;
+    }
     // le calcificazioni dei vasi non sono osso: prima facevano da seme e si portavano via un pezzo di vaso
     // prima passata senza la regola: i vasi sicuri, il cui lume fa da riferimento
     calc = conCalcio && dv >= 250 ? calcificazioniR(R, o, dv, semeOsso, vasi(R, corpo, false).m) : null;
     if (calc) for (let p = 0; p < n; p++) if (calc[p]) o[p] = 0;
-    const spong = new Uint8Array(n); for (let p = 0; p < n; p++) spong[p] = r[p] >= 170 ? 1 : 0;
-    o = riempiBuchi(dilataIn(o, spong, W, H, N, 5), W, H, N);
+    const spong = new Uint8Array(n); for (let p = 0; p < n; p++) spong[p] = r[p] >= 170 && (!R.collo || r[p] < dv * 0.8 || r[p] >= semeOsso) ? 1 : 0;   // collo: l'osso non cresce nel sangue arterioso
+    o = dilataIn(o, spong, W, H, N, R.collo ? 3 : 5);
+    // il cranio è un anello chiuso: riempirlo tutto toglieva anche i vasi intracranici. Nel collo solo cavità fino a 6 cm²
+    if (R.collo) { cranio = riempiBuchi(o.slice(), W, H, N); o = riempiPiccoli(o, W, H, N, 600 / (R.sp[0] * R.sp[1])); for (let p = 0; p < n; p++) if (o[p]) cranio[p] = 0; }
+    else o = riempiBuchi(o, W, H, N);
     osso = dilataIn(o, cand, W, H, N, 1);
     libero = new Uint8Array(n); for (let p = 0; p < n; p++) libero[p] = cand[p] && !osso[p] ? 1 : 0;
   }
@@ -2121,6 +2219,21 @@ function vasi(R, corpo, conCalcio = OPZ_VASI.calcio) {
     for (const c of C2) { const vol = c.n * vv / 1000; if (vol < 0.3 || (vol < 8 && nv[c.L] / c.n > 0.25)) via[c.L] = 1; else ncomp++; }
     tot = 0; for (let p = 0; p < n; p++) { if (via[L2[p]]) m[p] = 0; tot += m[p]; }
   } else ncomp = A.ok.reduce((a, b) => a + b, 0);
+  // 28/12: nel collo la carotide entra nella base del cranio e si fonde con il bordo dell'osso (volume parziale): il componente intero
+  // veniva scartato. Si classifica di nuovo senza i 3 voxel attorno all'osso, poi si riallarga dentro i candidati
+  if (osso && R.collo) {
+    const attorno = dilataIn(osso, new Uint8Array(n).fill(1), W, H, N, 3), lontano = new Uint8Array(n), WH = W * H;
+    // dilataIn lavora nel piano: sopra e sotto si guardano due strati (la base del cranio è quasi orizzontale)
+    for (let p = 0; p < n; p++) lontano[p] = libero[p] && !attorno[p] && !(osso[p - WH] || osso[p + WH] || osso[p - 2 * WH] || osso[p + 2 * WH]) ? 1 : 0;
+    const D = classifica(lontano, 300); for (let p = 0; p < n; p++) if (D.ok[D.lab[p]]) m[p] = 1;
+    // vasi piccoli (vertebrali tra un forame e l'altro, arterie cerebrali): pezzi da 25 mm³ lontani dall'osso, dentro il cranio
+    // oppure con la densità del sangue arterioso
+    const Q = componenti3d(lontano, W, H, N), sq = new Float64Array(Q.comp.length + 1), dq = new Float64Array(Q.comp.length + 1), tieni = new Uint8Array(Q.comp.length + 1);
+    for (let p = 0; p < n; p++) { const L = Q.lab[p]; if (L) { sq[L] += r[p]; dq[L] += cranio[p]; } }
+    for (const c of Q.comp) if (c.n * vv >= 25 && (dq[c.L] > c.n * 0.5 || sq[c.L] / c.n > dv * 0.72)) tieni[c.L] = 1;
+    for (let p = 0; p < n; p++) if (tieni[Q.lab[p]]) m[p] = 1;
+    m = dilataIn(m, libero, W, H, N, 2); tot = 0; for (let p = 0; p < n; p++) tot += m[p];
+  }
   ultimiVasi = { m, R, dv, semeOsso, calc };
   return { m, soglia: Math.round(lo), componenti: ncomp, tot };
 }
@@ -2162,7 +2275,7 @@ function calcioPerOsso() {
   let c = null;
   if (OPZ_VASI.calcio && VOL.unita === 'HU') {
     const R = ridottaC(), dv = densitaVasi(R, corpo3dR().m);
-    if (dv) { const seme = Math.max(450, Math.round(dv * 1.4 + 60)), n = R.r.length, s0 = new Uint8Array(n);
+    if (dv) { const seme = semeOssoDa(R, dv, 1.4), n = R.r.length, s0 = new Uint8Array(n);
       for (let p = 0; p < n; p++) s0[p] = R.rmax[p] >= seme ? 1 : 0;
       const m = calcificazioniR(R, s0, dv, seme, vasi(R, corpo3dR().m, false).m); if (m) c = { m, W: R.W, H: R.H, N: R.N }; }
   }

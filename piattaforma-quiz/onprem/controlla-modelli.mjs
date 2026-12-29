@@ -12,7 +12,8 @@ const QUI = path.dirname(fileURLToPath(import.meta.url)), WEB = path.join(QUI, '
 // 29/12/2026: l'albero coronarico non sta nell'immagine (dati di addestramento non commerciali): si aggiunge con scarica-coronarie.mjs
 const FACOLTATIVI = new Set(['coronarie-v1']);
 const inGit = execFileSync('git', ['ls-files', 'modelli-ia'], { cwd: WEB, encoding: 'utf8' }).split('\n').filter(Boolean);
-const cartelle = [...new Set(inGit.map((f) => f.split('/')[1]))].sort();
+// arterie-collo-v1 (28/12): pesi CC BY-NC 4.0, solo sul sito gratuito e nel client, mai nell'immagine on premise
+const cartelle = [...new Set(inGit.map((f) => f.split('/')[1]))].filter((c) => c !== 'arterie-collo-v1').sort();
 let errori = 0; const pesi = [];
 for (const c of cartelle) {
   const dir = path.join(WEB, 'modelli-ia', c), onnx = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.onnx')) : [];
