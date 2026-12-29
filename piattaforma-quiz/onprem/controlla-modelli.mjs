@@ -9,12 +9,15 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const QUI = path.dirname(fileURLToPath(import.meta.url)), WEB = path.join(QUI, '../cloud/web');
+// 29/12/2026: l'albero coronarico non sta nell'immagine (dati di addestramento non commerciali): si aggiunge con scarica-coronarie.mjs
+const FACOLTATIVI = new Set(['coronarie-v1']);
 const inGit = execFileSync('git', ['ls-files', 'modelli-ia'], { cwd: WEB, encoding: 'utf8' }).split('\n').filter(Boolean);
 const cartelle = [...new Set(inGit.map((f) => f.split('/')[1]))].sort();
 let errori = 0; const pesi = [];
 for (const c of cartelle) {
   const dir = path.join(WEB, 'modelli-ia', c), onnx = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.onnx')) : [];
-  if (!onnx.length) { console.log(`✖ ${c}: nessun file .onnx (aggiungerlo a un nuovo rilascio modelli-ia e a scarica-modelli.sh)`); errori++; }
+  if (!onnx.length && FACOLTATIVI.has(c)) console.log(`· ${c}: facoltativo, lo aggiunge l'amministratore`);
+  else if (!onnx.length) { console.log(`✖ ${c}: nessun file .onnx (aggiungerlo a un nuovo rilascio modelli-ia e a scarica-modelli.sh)`); errori++; }
   else { console.log(`✓ ${c}: ${onnx.join(', ')}`); pesi.push(...onnx.map((f) => `modelli-ia/${c}/${f}`)); }
   for (const f of inGit.filter((x) => x.startsWith(`modelli-ia/${c}/`) && x.endsWith('.json')))
     try { JSON.parse(fs.readFileSync(path.join(WEB, f), 'utf8')); } catch { console.log(`✖ ${f} non valido`); errori++; }

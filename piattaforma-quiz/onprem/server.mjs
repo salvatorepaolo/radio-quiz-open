@@ -13,6 +13,7 @@ import pg from 'pg';
 import { creaMagazzino, preparaSchema } from './magazzino-pg.mjs';
 import { creaAD } from './ad.mjs';
 import { creaPACS } from './pacs.mjs';
+import { fuori, percorsiVuoti, TRASPARENTE } from './senza-casi.mjs';
 
 const QUI = path.dirname(fileURLToPath(import.meta.url));
 const E = process.env;
@@ -73,7 +74,7 @@ try { pacs = creaPACS(E); } catch (e) { console.error('PACS:', e.message); proce
 // 5/12: notifiche push (Web Push) se in .env ci sono VAPID_PUBBLICA e VAPID_PRIVATA (serve l'accesso a Internet verso i servizi push)
 const PUSH = E.VAPID_PUBBLICA && E.VAPID_PRIVATA ? { pubblica: E.VAPID_PUBBLICA, privata: E.VAPID_PRIVATA, contatto: 'mailto:' + (E.EMAIL_AMMINISTRATORE || E.MITTENTE || 'info@radio-quiz.it') } : null;
 const cfg = { onprem: { modelloReferto }, push: PUSH, ldap, pacs: pacs ? { etichetta: pacs.etichetta } : null, hashAdmin: HASH_ADMIN, segreto: E.SEGRETO, magazzino, sicuro: SICURO, indirizzo: INDIRIZZO, inviaEmail, firmaCaricamento, istanza,
-  avvisiA: E.RISPONDI_A || '', percorsiFissi: () => { try { return JSON.parse(fs.readFileSync(path.join(WEB, 'percorsi.json'), 'utf8')); } catch { return []; } },
+  avvisiA: E.RISPONDI_A || '', percorsiFissi: () => { try { return percorsiVuoti(JSON.parse(fs.readFileSync(path.join(WEB, 'percorsi.json'), 'utf8'))); } catch { return []; } },
   programmaFisso: () => { try { return JSON.parse(fs.readFileSync(path.join(WEB, 'programma.json'), 'utf8')); } catch { return null; } },   google: null, linkedin: null, traffico: null, creazione: null };
 
 // ---- guardia delle immagini: la stessa funzione di CloudFront (cookie del caso, serie nascoste, alias)
@@ -261,6 +262,10 @@ const server = http.createServer(async (q, s) => {
     }
     // pagina del sito: come la CloudFront Function «IndiciCartelle» (cartelle → index.html, manuale del client)
     let pn = decodeURIComponent(u.pathname); if (/^\/client\/manuale-client(\.en)?\.html$/.test(pn)) pn = pn.slice(7);
+    // immagini dei casi pubblici usate come decorazione: una trasparente al loro posto (niente riquadri rotti)
+    if (fuori(pn) && /\.(webp|jpe?g|png)$/.test(pn)) return invia(s, 200, { 'content-type': 'image/png', 'cache-control': 'max-age=3600' }, TRASPARENTE);
+    if (fuori(pn)) return invia(s, 404, {}, 'non trovato');   // 29/12: contenuti ricavati dai casi pubblici, on premise non ci sono
+    if (pn === '/percorsi.json') { let l = []; try { l = JSON.parse(fs.readFileSync(path.join(WEB, 'percorsi.json'), 'utf8')); } catch {} return invia(s, 200, { 'content-type': MIME['.json'], 'cache-control': 'no-cache' }, JSON.stringify(percorsiVuoti(l))); }
     const file = path.resolve(WEB, '.' + (pn.endsWith('/') ? pn + 'index.html' : pn));
     if (!file.startsWith(WEB + path.sep) || /\.bak|\/backup_vista\//.test(file)) return invia(s, 403, {}, 'Forbidden');
     return serviFile(q, s, file, { 'cache-control': /\/lib\//.test(file) ? 'max-age=3600' : 'no-cache' });

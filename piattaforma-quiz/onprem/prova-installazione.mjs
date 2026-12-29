@@ -37,7 +37,7 @@ try {
   passo('accesso dell\'amministratore', (await admin('/api/accesso', { corpo: { codice: CODICE } })).stato === 200);
   const acc = await admin('/api/account', { corpo: { nome: 'Prova Installazione', ruolo: 'specializzando' } });
   passo('account di prova', acc.stato === 200 && (await stud('/api/accesso', { corpo: { codice: acc.j.codice } })).stato === 200);
-  const u = await admin(`/api/casi/${ID}/caricamento`, { corpo: { files: ['serie.json', IMG] } });
+  const u = await admin(`/api/casi/${ID}/caricamento`, { corpo: { files: ['serie.json', IMG], condizioni: true } });
   passo('URL firmati per il caricamento', u.stato === 200, JSON.stringify(u.j));
   const DCM = dicom();
   passo('caricamento dell\'immagine e di serie.json', (await admin(u.j.urls[IMG], { grezzo: DCM })).stato === 200

@@ -106,7 +106,7 @@ export async function apri() {
         <details${io.classificaSedi && (io.paese || io.ateneo) ? '' : ' open'}><summary>Cambia paese o università</summary>${htmlSede(io, 'sd-pag')}</details>`
       : A.ADMIN ? '<p>Con l\'accesso da amministratore non si gareggia: la sede si sceglie dal profilo di un account personale.</p>'
       : `<p>Entra o iscriviti (gratis) e scegli la tua università: ogni caso che risolvi la fa salire.</p><p><a class="btn primary" href="#/iscriviti">Iscriviti gratis</a> <a class="btn ghost" href="/c/caso?da=classifica">Prova un caso senza iscriverti</a></p>`}</section>
-    <a class="cf-sfida" href="#/stagione">${figMonti()}<span><b>❄️ Sfida a stagioni</b><small>Qui si gareggia da soli, con un nickname.</small><i>Guarda la classifica →</i></span></a>
+    <a class="cf-sfida solo-vetrina" href="#/stagione">${figMonti()}<span><b>❄️ Sfida a stagioni</b><small>Qui si gareggia da soli, con un nickname.</small><i>Guarda la classifica →</i></span></a>
     <section class="sf-scheda"><h2>🎓 Università</h2>${tab(d.atenei, 'Università', (x) => [`${x.paese ? bandiera(x.paese) + ' ' : ''}${A.esc(x.ateneo)}`, x === mioAt], 'Nessuna università con almeno ' + d.minimo + ' persone per ora: porta i tuoi colleghi!')}</section>
     <section class="sf-scheda"><h2>🌍 Paesi</h2>${tab(d.paesi, 'Paese', (x) => [`${bandiera(x.paese)} ${A.esc(nomePaese(x.paese))}`, x === mioPa], 'Nessun paese con almeno ' + d.minimo + ' persone per ora.')}</section></div>`;
   box.querySelectorAll('[data-per]').forEach((b) => b.onclick = () => { PERIODO = b.dataset.per; apri(); });

@@ -8857,7 +8857,7 @@ async function apriVetriniPagina() {
 // dentro un caso (c'è «← Elenco dei casi») e prima dell'accesso
 function aggiornaMenuVetrini() {
   const nav = $('#nav-principale'); if (!nav) return;
-  const dentro = !CLOUD || !ELENCO.length || location.hash.startsWith('#/caso/') || $('#vista-accesso') && !$('#vista-accesso').hidden;
+  const dentro = !CLOUD || (!ELENCO.length && !(AZIENDA() && UTENTE)) ||   /* 29/12: un'installazione vuota ha comunque il menu */ location.hash.startsWith('#/caso/') || $('#vista-accesso') && !$('#vista-accesso').hidden;
   nav.hidden = dentro; $('#btn-vetrini-pagina').hidden = !ELENCO.some(eVetrini); $('#btn-screening-pagina').hidden = !ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE));
   // 25/12: TC delle coronarie: per tutti con almeno due casi visibili, prima solo per gli autori
   $('#btn-coro-pagina').hidden = ELENCO.filter((c) => c.distretto === 'Cuore' && c.modalita === 'TC' && (c.visibile !== false || AUTORE)).length < 2;
@@ -10230,7 +10230,8 @@ const PONTE_BV = { sostieni: () => SOSTIENI(), get $() { return $; }, get esc() 
   percorsoPerProfilo: (p, prof) => profiliDi(p).includes(prof) || (['clinico', 'studente'].includes(prof) && profiliDi(p).includes('medico')), profiliDi: (p) => profiliDi(p),
   statoPercorso: (p) => statoPercorso(p), avviaPercorso: (id) => avviaPercorso(id), casoFacileId: () => casoFacileId(), sceltaEmailCasi: (b, m) => sceltaEmailCasi(b, m),
   titoloBreve: (c) => c?.titolo || '', numeroCasi: () => ELENCO.length, mostraAccesso: () => mostraAccesso(),
-  haScreening: () => ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE)), haVetrini: () => ELENCO.some(eVetrini), stagione: () => attendiStagione() };   // 18/12: anche screening, vetrini, «Cerca l'errore» e casi riservati nel benvenuto
+  haScreening: () => ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE)), haVetrini: () => ELENCO.some(eVetrini), stagione: () => attendiStagione(),
+  azienda: () => AZIENDA(), amministratore: () => ADMIN, pacs: () => !!ISTANZA.pacs, haDifficili: () => ELENCO.some((c) => c.difficolta === 'Avanzato' && c.visibile !== false && !eScreening(c) && !eVetrini(c)) };   // 18/12: anche screening, vetrini, «Cerca l'errore» e casi riservati nel benvenuto
 let caricaBenvenuto_P = null;
 const caricaBenvenuto = () => (caricaBenvenuto_P ||= import('./benvenuto.js').then((m) => { m.collega(PONTE_BV); return m; }).catch((e) => { caricaBenvenuto_P = null; throw e; }));
 const PONTE_BD = { sostieni: () => SOSTIENI(), get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },

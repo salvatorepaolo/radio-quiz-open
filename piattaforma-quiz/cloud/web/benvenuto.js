@@ -50,6 +50,13 @@ export async function apri() {
   else h += `<h1>${nFatti ? 'Bentornato' : 'Benvenuto'}${nome ? `, ${A.esc(nome)}` : ''}!</h1><p>${nFatti ? `Hai risolto ${nFatti} ${nFatti === 1 ? 'caso' : 'casi'}. Riprendi da dove eri o scegli qualcosa di nuovo.` : 'Da dove vuoi cominciare? Qui sotto trovi tutto quello che puoi fare, scelto per il tuo profilo.'}</p>`;
   h += '%%CONT%%</div><img class="hs-fig" src="img/avatar.svg" alt="" width="250" height="250"></section>';
   let continua = '';
+  // 29/12/2026: piattaforma di una scuola appena installata, senza casi: da dove si comincia
+  if (!ospite && A.azienda?.() && !A.numeroCasi()) h += A.DOCENTE || A.amministratore() ? sezione('vuota', '🧰 La piattaforma è vuota: comincia da qui', 'I casi li caricate voi, dopo averli resi anonimi. Restano in bozza finché non li pubblicate.', [
+    scheda({ ic: '＋', h: 260, tit: 'Nuovo caso', testo: 'carica le immagini DICOM e scrivi domande o spiegazione', href: '#/nuovo' }),
+    A.pacs() ? scheda({ ic: '📡', h: 200, tit: 'Importa dal PACS', testo: 'cerca un esame e crea un caso anonimizzato', href: '#/pacs' }) : '',
+    A.amministratore() ? scheda({ ic: '📥', h: 215, tit: 'Importa casi da disco', testo: 'cartelle esportate, anche da chiavetta USB', href: '#/importa' }) : '',
+    A.amministratore() ? scheda({ ic: '👥', h: 150, tit: 'Invita docenti e studenti', testo: 'ognuno entra con il suo account', href: '#/account' }) : ''].join(''))
+    : '<section class="bv-sez" id="bv-vuota"><h2>🗂 Ancora nessun caso</h2><p class="muted">I docenti non hanno ancora pubblicato casi: torna tra qualche giorno.</p></section>';
   // 20/12/2026: sfida a stagioni in corso (casi della settimana, classifica pubblica con il nickname)
   { const st = await A.stagione?.().catch(() => null), s = st?.stagione, inglese = document.documentElement.lang === 'en';
     if (s?.inCorso) h += `<section class="bv-sez bv-stagione">${INVERNO}<h2>❄️ ${A.esc(inglese && s.titolo_en ? s.titolo_en : s.titolo)}</h2><p>Un caso nuovo ogni settimana fino al ${A.esc(new Date(s.al + 'T12:00:00Z').toLocaleDateString(inglese ? 'en-GB' : 'it-IT', { day: 'numeric', month: 'long', timeZone: 'UTC' }))}, a scelta multipla, con classifica pubblica. ${st.usciti.length === 1 ? 'Il primo caso è già uscito' : `${st.usciti.length} casi già usciti`}: se arrivi adesso li recuperi tutti.</p><p><a class="btn" href="#/stagione">Partecipa alla sfida</a></p></section>`; }
@@ -75,7 +82,7 @@ export async function apri() {
   }
   // 26/12: casi commentati, a disposizione di tutti: gli ultimi condivisi e la sezione
   const comm = await fetch('/api/commentati').then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  h += sezione('commentati', '📖 Casi commentati', 'Esami condivisi dai colleghi con la spiegazione, senza domande: aperti a tutti, anche senza account.',
+  h += sezione('commentati', '📖 Casi commentati', A.azienda?.() ? 'Esami condivisi dai colleghi con la spiegazione, senza domande.' : 'Esami condivisi dai colleghi con la spiegazione, senza domande: aperti a tutti, anche senza account.',
     comm.slice(0, 3).map((c) => scheda({ ic: '📖', h: 195, tit: c.titolo, testo: [c.modalita, c.distretto, c.da].filter(Boolean).join(' · '), href: `#/caso/${encodeURIComponent(c.id)}` })).join('')
     + scheda({ ic: '🤝', h: 160, tit: comm.length ? 'Tutti i casi commentati' : 'Casi commentati', testo: 'leggi quelli dei colleghi o condividi il tuo', href: '#/community' }));
   // percorsi del profilo
@@ -98,7 +105,7 @@ export async function apri() {
   // simulazioni, sfide, congressi
   h += sezione('mettiti', '⏱ Mettiti alla prova', '', [
     scheda({ ic: '⏱', h: 15, tit: 'Esame simulato', testo: prof === 'medico' ? 'per anno di specializzazione, esame finale, turno di guardia' : 'una serie di casi a tempo, con il voto alla fine', href: '#/esame', chiuso: ospite }),
-    scheda({ ic: '🧗', h: 30, tit: 'Casi difficili', testo: 'i casi più impegnativi, divisi per parte del corpo', href: '#/difficili', chiuso: ospite }),
+    A.azienda?.() && !A.haDifficili() ? '' : scheda({ ic: '🧗', h: 30, tit: 'Casi difficili', testo: 'i casi più impegnativi, divisi per parte del corpo', href: '#/difficili', chiuso: ospite }),
     scheda({ ic: '🏁', h: 175, tit: 'Sfida un collega', testo: 'gli stessi casi, un link da mandare: vince chi sbaglia meno', href: '#/sfide', chiuso: ospite }),
     scheda({ ic: '🏆', h: 45, tit: 'Classifiche', testo: 'università e paesi: i tuoi casi fanno salire la tua sede', href: '#/classifiche' }),
   ].join(''));

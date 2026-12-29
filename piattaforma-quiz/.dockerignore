@@ -12,6 +12,8 @@
 !onprem/prova-installazione.mjs
 !onprem/scarica-modello-referto.mjs
 !onprem/scarica-eta-ossea.mjs
+!onprem/scarica-coronarie.mjs
+!onprem/senza-casi.mjs
 !onprem/vulnerabilita.mjs
 cloud/web/**/*.bak*
 cloud/web/backup_vista
@@ -34,3 +36,26 @@ cloud/web/img/sfida.jpg
 # anche i testi tradotti di tutti i casi pubblici, non solo quelli a licenza non commerciale. Le scuole caricano i loro casi.
 cloud/web/lingua/casi
 cloud/web/lib/eta-ossea
+# 29/12/2026: fuori anche tutto ciò che dopo il 12/12 è stato ricavato dai casi pubblici o da archivi di immagini:
+# miniature dei casi, ritagli dei giochi, radiografie in serie, TC del naso, caso della settimana, mappa del sito.
+# Lo stesso elenco è in onprem/senza-casi.mjs (il server risponde 404); test/vuota.test.mjs controlla che coincidano.
+cloud/web/img/primi
+cloud/web/img/sfida
+cloud/web/img/ponte
+cloud/web/img/vetrini
+cloud/web/img/screening
+cloud/web/img/caso-commentato.jpg
+cloud/web/dovesei
+cloud/web/dove-sei*.html
+cloud/web/serie-rx/img
+cloud/web/serie-rx/dati.json
+cloud/web/radiografie-in-serie*.html
+cloud/web/endoscopia-naso
+cloud/web/endoscopia-naso*.html
+cloud/web/stanza
+cloud/web/stanza-chiusa*.html
+cloud/web/referto-perduto*
+cloud/web/settimana.json
+cloud/web/sitemap.xml
+cloud/web/argomenti
+cloud/web/en
