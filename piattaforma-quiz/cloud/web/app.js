@@ -13,7 +13,7 @@ import { TS_DEFLATE, sgonfiaDeflate, TS_LOSSLESS, TS_NATIVI, isAB, isBlob, TS_RL
 const pigro = (url) => { let pr = null; const f = () => (pr ||= import(url).then((m) => (f.m = m)).catch((e) => { pr = null; throw e; })); f.m = null; return f; };
 let CM = null;   // cmr.js, con cmr-ui.js (caricaCmrUi)
 const modAnon = pigro('./anonimizza.js'), modAnalisi = pigro('./analisi.js'), modEco = pigro('./ecosemi.js'), modCmr = pigro('./cmr.js'), modT2s = pigro('./t2star.js'), modNodulo = pigro('./nodulo-volume.js'), modRL = pigro('./refertolocale.js'), modDP = pigro('./dati-personali.js');
-import { SCALE_INDICE, scalaAdatta } from './scale-indice.js';
+import { SCALE_INDICE, scalaAdatta, organi } from './scale-indice.js';
 import * as MM from './maschere-modifica.js';
 import * as CORO from './coronarie.js';
 import * as FTC_M from './funzione-tc.js';   // 17/12: funzione del VS dalla TC multifase   // 17/12: placca coronarica e CAD-RADS 2.0   // 16/12: pennello e gomma, interpolazione, isole, STL delle segmentazioni
@@ -3257,13 +3257,10 @@ $('#btn-aspects').addEventListener('click', () => {
 const virgola = (x, d) => x.toFixed(d).replace('.', ',');
 
 // scale adatte al caso: regole in scale-indice.js (prima la zona esaminata, poi l'organo)
-const ORGANI_EN = [[/abdom|addom/i, 'addome'], [/thora|chest|lung|pulm|torac/i, 'torace polmone nodulo'], [/liver|hepat|fegat/i, 'fegato'], [/kidney|renal|\bren/i, 'rene renale'],
-  [/pelvi|ovar|uter/i, 'pelvi ovaio'], [/prostat/i, 'prostata'], [/breast|mamm/i, 'mammella'], [/brain|head|cran|encef/i, 'encefalo'],
-  [/spine|lumb|dors|rachid|vertebr/i, 'rachide vertebre'], [/thyro|tiro/i, 'tiroide'], [/heart|card/i, 'cuore cardiaco']];
 function scalaApplicabile(k) {
   const c = V.caso || {}, metodica = metodicaDi(c); let testo = `${c.titolo || ''} ${c.quesito || ''}`;
   // visualizzatore scaricabile: le descrizioni delle serie (spesso in inglese) tradotte negli organi
-  if (CLIENT) { const d = (V.serie || []).map((s) => s.descrizione || '').join(' ') + ' ' + testo; testo = d + ' ' + ORGANI_EN.filter(([re]) => re.test(d)).map(([, it]) => it).join(' '); }
+  if (CLIENT) { const e = P()?.img?.esame || {}, d = `${(V.serie || []).map((s) => s.descrizione || '').join(' ')} ${e.studio || ''} ${e.parte || ''} ${testo}`; testo = d + ' ' + organi(d); }
   if (k === 'cinetica' && metodica === 'Ecocardio') return true;
   return scalaAdatta(k, { metodica, distretto: c.distretto || '', testo, client: CLIENT });
 }
@@ -3734,6 +3731,7 @@ for (const d of MENU_BARRA) {
     if (!d.open) return;
     for (const x of MENU_BARRA) if (x !== d) x.open = false;
     aggiornaMenuBarra();
+    if (d.id === 'menu-referto') { const l = Object.keys(SCALE_INDICE).filter(scalaApplicabile).slice(0, 3); $('#btn-scale small').innerHTML = l.map((k) => `<span>${esc(SCALE_INDICE[k].nome.split(/ [(v]|:/)[0])}</span>`).join(' · ') || (CLIENT ? 'punteggi e categorie' : 'nessuna per questo esame'); }
     posizionaMenuBarra(d);
   });
 }
@@ -8257,7 +8255,6 @@ function adattaStrumenti() {
   $('#preset').hidden = via.has('preset');
   const met = metodicaDi(V.caso || {});
   $('#btn-scale').hidden = !CLIENT && (funzioneSpenta('score') || (!AUTORE && !(V.caso?.scaleRichieste || []).length && !Object.keys(SCALE_INDICE).some(scalaApplicabile)));
-  { const s = $('#btn-scale small'), l = Object.keys(SCALE_INDICE).filter(scalaApplicabile).slice(0, 3); if (s) s.innerHTML = l.map((k) => `<span>${esc(SCALE_INDICE[k].nome.split(/ [(v]|:/)[0])}</span>`).join(' · ') || 'nessuna per questo esame'; }
   V.scaleTutte = false;
   $('#preset').innerHTML = met === 'RX' ? PRESET_RX : met === 'Mammografia' ? PRESET_MG : PRESET_TC; V._menuFinestre = null;
   $('#slab').hidden = via.has('slab'); for (const q of V.pannelli) { q.slabMM = 0; q.slab = null; } $('#slab').value = '0'; $('#slab-modo').hidden = true;

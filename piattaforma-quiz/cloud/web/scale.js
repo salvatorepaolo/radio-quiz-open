@@ -109,7 +109,7 @@ function apriScale(sceltaIniziale) {
   A.V.scaleMie ||= {};
   // solo le scale applicabili al caso (metodica e organo); gli autori possono vederle tutte
   const richieste = (A.V.caso?.scaleRichieste || []).filter((k) => SCALE[k]);
-  const DOC = A.AUTORE || A.DOCENTE || A.CLIENT, tutte = DOC && A.V.scaleTutte;   // 29/12: anche nel client prima solo quelle adatte, poi «tutte»
+  const DOC = A.AUTORE || A.DOCENTE || A.CLIENT, tutte = DOC && (A.V.scaleTutte || (A.CLIENT && !Object.keys(SCALE).some(A.scalaApplicabile)));   // 29/12: anche nel client prima solo quelle adatte, poi «tutte»; zona sconosciuta: tutte, divise per metodica
   const altre = Object.entries(SCALE).filter(([k]) => !richieste.includes(k) && (tutte || A.scalaApplicabile(k)));
   if (!richieste.length && !altre.length) {
     box.innerHTML = `<div class="scale-testa"><b>Scale e classificazioni</b> ${A.btnFinScale()}<button class="ghost" id="scala-chiudi" title="Chiudi">✕</button></div>

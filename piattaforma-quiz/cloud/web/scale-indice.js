@@ -47,3 +47,8 @@ export function scalaAdatta(k, { metodica, distretto = '', testo = '', client = 
   if (!z.length) return !dove.trim() && ORGANO[k].test(tutto);   // distretto non scritto: decide il testo
   return z.some(([, l]) => l.includes(k)) && (client || ORGANO[k].test(tutto));
 }
+// descrizioni delle serie, spesso in inglese, tradotte negli organi (visualizzatore scaricabile)
+const ORGANI_EN = [[/abdom|addom/i, 'addome'], [/thora|chest|lung|pulm|torac/i, 'torace polmone nodulo'], [/liver|hepat|fegat/i, 'fegato'], [/kidney|renal|\bren/i, 'rene renale'],
+  [/pelvi|ovar|uter/i, 'pelvi ovaio'], [/prostat/i, 'prostata'], [/breast|mamm/i, 'mammella'], [/brain|flair|head|cran|encef/i, 'encefalo'],
+  [/spine|lumb|dors|rachid|vertebr/i, 'rachide vertebre'], [/thyro|tiro/i, 'tiroide'], [/heart|card/i, 'cuore cardiaco']];
+export const organi = (d) => ORGANI_EN.filter(([re]) => re.test(d)).map(([, it]) => it).join(' ');
