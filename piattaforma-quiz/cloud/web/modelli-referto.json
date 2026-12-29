@@ -823,6 +823,90 @@
    "testo": "TECNICA (TRANSADDOMINALE, TRANSVAGINALE): …\nSTATO MENOPAUSALE E FASE DEL CICLO: …\nCONFRONTO: …\nUTERO (DIMENSIONI, MIOMETRIO): …\nENDOMETRIO (SPESSORE): …\nOVAIO DESTRO: …\nOVAIO SINISTRO: …\nLESIONE ANNESSIALE (LESSICO O-RADS, DIMENSIONI): …\nCOMPONENTE SOLIDA E VASCOLARIZZAZIONE (COLOR SCORE): …\nCATEGORIA O-RADS US: …\nLIQUIDO NEL DOUGLAS: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI (GESTIONE SECONDO O-RADS): …"
   },
   {
+   "id": "eco-ostetrica",
+   "nome": "Ecografia ostetrica",
+   "metodiche": [
+    "Ecografia"
+   ],
+   "distretti": [
+    "Ostetricia"
+   ],
+   "parole": [
+    "ostetric",
+    "obstetr",
+    "fetal",
+    "feto",
+    "gravidanz",
+    "pregnan",
+    "gestazion",
+    "gestational",
+    "translucenza nucale"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-eco-ostetrica",
+   "riferimenti": [
+    "Bilardo C.M. et al. ISUOG Practice Guidelines (updated): performance of 11-14-week ultrasound scan. Ultrasound Obstet Gynecol 2023;61(1):127-143. doi:10.1002/uog.26106",
+    "Salomon L.J. et al. ISUOG Practice Guidelines (updated): performance of the routine mid-trimester fetal ultrasound scan. Ultrasound Obstet Gynecol 2022;59(6):840-856. doi:10.1002/uog.24888",
+    "Salomon L.J. et al. ISUOG Practice Guidelines: ultrasound assessment of fetal biometry and growth. Ultrasound Obstet Gynecol 2019;53(6):715-723. doi:10.1002/uog.20272",
+    "Bhide A. et al. ISUOG Practice Guidelines (updated): use of Doppler velocimetry in obstetrics. Ultrasound Obstet Gynecol 2021;58(2):331-339. doi:10.1002/uog.23698"
+   ],
+   "testo": "TECNICA (TRANSADDOMINALE, TRANSVAGINALE): …\nETA' GESTAZIONALE (DATA E METODO DI DATAZIONE): …\nCONFRONTO: …\nNUMERO DI FETI (CORIONICITA' SE GEMELLARE): …\nVITALITA' (ATTIVITA' CARDIACA): …\nPRESENTAZIONE: …\nBIOMETRIA (CRL, OPPURE BPD, HC, AC, FL): …\nPESO STIMATO E CENTILE (CURVA USATA): …\nANATOMIA, TESTA ED ENCEFALO: …\nANATOMIA, FACCIA, COLLO E RACHIDE: …\nANATOMIA, TORACE E CUORE (4 CAMERE, EFFLUSSI): …\nANATOMIA, ADDOME, RENI E VESCICA: …\nANATOMIA, ARTI: …\nPLACENTA (SEDE, DISTANZA DALL'ORIFIZIO INTERNO): …\nCORDONE OMBELICALE: …\nLIQUIDO AMNIOTICO: …\nCERVICE UTERINA (LUNGHEZZA, SE MISURATA): …\nDOPPLER (SE INDICATO): …\nUTERO E ANNESSI: …\nLIMITI DELL'ESAME: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "xa-coronarografia",
+   "nome": "Coronarografia",
+   "metodiche": [
+    "Angiografia"
+   ],
+   "distretti": [
+    "Cuore"
+   ],
+   "parole": [
+    "coronar",
+    "stemi",
+    "infarto",
+    "cateterismo cardiac",
+    "cardiac cath"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-xa-coronarografia",
+   "riferimenti": [
+    "Sanborn T.A. et al. ACC/AHA/SCAI 2014 health policy statement on structured reporting for the cardiac catheterization laboratory: a report of the American College of Cardiology Clinical Quality Committee. Circulation 2014;129(24):2578-2609. doi:10.1161/CIR.0000000000000043",
+    "European Society of Radiology (ESR). Good practice for radiological reporting. Guidelines from the European Society of Radiology. Insights Imaging 2011;2(2):93-96. doi:10.1007/s13244-011-0066-7"
+   ],
+   "testo": "INDICAZIONE (SINTOMI, ECG, TROPONINA): …\nACCESSO VASCOLARE: …\nTECNICA E PROIEZIONI: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nDOSE (KERMA-AREA, KERMA IN ARIA, TEMPO DI SCOPIA): …\nCONFRONTO: …\nDOMINANZA: …\nTRONCO COMUNE: …\nDISCENDENTE ANTERIORE E DIAGONALI: …\nCIRCONFLESSA E MARGINALI: …\nCORONARIA DESTRA: …\nSTENOSI (SEGMENTO, PERCENTUALE, LUNGHEZZA): …\nCARATTERI DELLA LESIONE (TROMBO, CALCIO, BIFORCAZIONE): …\nFLUSSO TIMI (0-3) E CIRCOLI COLLATERALI: …\nBYPASS E STENT PRECEDENTI: …\nVALUTAZIONE FUNZIONALE O INTRAVASCOLARE, SE ESEGUITA: …\nVENTRICOLOGRAFIA, SE ESEGUITA: …\nPROCEDURA E RISULTATO, SE ESEGUITA: …\nCOMPLICANZE: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
+   "id": "xa-angiografia",
+   "nome": "Angiografia (periferica, viscerale, cerebrale)",
+   "metodiche": [
+    "Angiografia"
+   ],
+   "distretti": [
+    "Vasi",
+    "Arti inferiori",
+    "Encefalo",
+    "Addome"
+   ],
+   "parole": [
+    "angiograf",
+    "angiograph",
+    "arteriograf",
+    "arteriograph",
+    "flebograf",
+    "venograph",
+    "dsa",
+    "emboliz"
+   ],
+   "specifico": true,
+   "fonti": "/riferimenti.html#modello-xa-angiografia",
+   "riferimenti": [
+    "Omary R.A. et al. Quality improvement guidelines for the reporting and archiving of interventional radiology procedures (Society of Interventional Radiology). J Vasc Interv Radiol 2003;14(9 Suppl):S293-S295. doi:10.1097/01.RVI.0000094601.83406.E1",
+    "European Society of Radiology (ESR). Good practice for radiological reporting. Guidelines from the European Society of Radiology. Insights Imaging 2011;2(2):93-96. doi:10.1007/s13244-011-0066-7"
+   ],
+   "testo": "INDICAZIONE: …\nACCESSO VASCOLARE ED EMOSTASI: …\nCATETERI E VASI ESAMINATI: …\nMEZZO DI CONTRASTO (TIPO, VOLUME, REAZIONI): …\nCLASSE DI DOSE (I-IV): …\nDOSE (KERMA-AREA, KERMA IN ARIA, TEMPO DI SCOPIA): …\nCONFRONTO: …\nANATOMIA VASCOLARE E VARIANTI: …\nSTENOSI E OCCLUSIONI (SEDE, GRADO, LUNGHEZZA): …\nANEURISMI, PSEUDOANEURISMI E DISSEZIONI: …\nSTRAVASO DI CONTRASTO: …\nFISTOLE E MALFORMAZIONI ARTERO-VENOSE: …\nCIRCOLI COLLATERALI E VASI A VALLE: …\nFASE PARENCHIMALE E VENOSA: …\nPROCEDURA, MATERIALI E RISULTATO, SE ESEGUITA: …\nCOMPLICANZE: …\nCONCLUSIONI (RISPOSTA AL QUESITO): …\nRACCOMANDAZIONI E COMUNICAZIONI: …"
+  },
+  {
    "id": "eco-mammella",
    "nome": "Ecografia mammaria (BI-RADS)",
    "metodiche": [

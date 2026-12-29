@@ -11,7 +11,7 @@ const QUI = path.dirname(fileURLToPath(import.meta.url)), WEB = path.join(QUI, '
 const { togliModello } = await import(pathToFileURL(path.join(QUI, '../api/logica.mjs')).href);
 const IT = JSON.parse(fs.readFileSync(path.join(WEB, 'modelli-referto.json'), 'utf8')).modelli;
 const EN = JSON.parse(fs.readFileSync(path.join(WEB, 'lingua/en/modelli-referto.json'), 'utf8')).modelli;
-const IONIZZANTI = ['TC', 'RX', 'Mammografia', 'Medicina nucleare'];
+const IONIZZANTI = ['TC', 'RX', 'Mammografia', 'Medicina nucleare', 'Angiografia'];
 
 test('modelli: titoli e segnaposto non contano nella correzione del referto', () => {
   for (const m of [...IT, ...EN]) assert.equal(togliModello(m.testo), '', `${m.id}: resta del testo dopo togliModello`);
@@ -53,7 +53,9 @@ test('modelli: assegnazione automatica per metodica ed esame', () => {
     ['Ecografia', 'Ecocolordoppler TSA: soffio carotideo', 'Collo', 'eco-tsa'], ['Ecografia', 'Eco arto inferiore: sospetta TVP', '', 'eco-venosa'],
     ['Ecografia', 'Eco pelvica: cisti ovarica', 'Pelvi', 'eco-pelvi'], ['RM', 'RM ginocchio: trauma distorsivo', 'Muscolo-scheletrico', 'rm-ginocchio'],
     ['RM', 'RM spalla: lesione della cuffia', 'Muscolo-scheletrico', 'rm-spalla'], ['RM', 'RM lombare: lombosciatalgia', 'Rachide', 'rm-rachide'],
-    ['TC', 'TC encefalo: deficit acuto', 'Encefalo', 'tc-encefalo'], ['RX', 'RX torace: febbre e tosse', 'Torace', 'rx-torace'], ['Angiografia', 'Coronarografia', '', 'rm-generica']];
+    ['TC', 'TC encefalo: deficit acuto', 'Encefalo', 'tc-encefalo'], ['RX', 'RX torace: febbre e tosse', 'Torace', 'rx-torace'], ['Angiografia', 'Coronarografia', '', 'xa-coronarografia'],
+    ['Angiografia', 'Arteriografia dell\'arto inferiore: claudicatio', '', 'xa-angiografia'], ['Angiografia', 'Angiografia cerebrale', 'Encefalo', 'xa-angiografia'],
+    ['Ecografia', 'Ecografia ostetrica (1/3): misura la testa fetale datazione della gravidanza', 'Ostetricia', 'eco-ostetrica']];
   for (const [met, t, d, atteso] of casi) assert.equal(modelloAuto(IT, met, t, d)?.id, atteso, `${met} · ${t}`);
   assert.ok(!/c\.titolo_interno/.test(src.slice(src.indexOf('function modelloDelCaso('), src.indexOf('// scelta in due passi'))), 'modelloDelCaso non deve usare il titolo interno');
 });

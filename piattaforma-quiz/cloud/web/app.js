@@ -3704,7 +3704,7 @@ qsAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
 const MENU_BARRA = [...qsAll('.menu-barra')];
 const DESC_MENU = { profilo: 'valori lungo una linea', calcio: 'Agatston e CAC-DRS', volume: 'clic dentro la lesione', cobb: 'due linee, scoliosi', ict: 'cuore / torace',
   t2s: 'ferro nel miocardio e nel fegato', 'btn-adc': 'dalle DWI con valori b diversi', anatomia: 'nome della struttura cliccata', 'btn-densita': 'ACR A-D, tessuto denso',
-  'btn-vertebre': 'L1, T12… accanto alla colonna', 'btn-quiz-anat': 'trova la struttura richiesta', 'btn-radiomica': 'istogramma e tessitura' };
+  'btn-vertebre': 'L1, T12… accanto alla colonna', 'btn-quiz-anat': 'trova la struttura richiesta', 'btn-radiomica': 'istogramma e tessitura', 'btn-prova-schermo': 'luce e contrasto' };
 const TIT_MENU = { 'menu-misure': 'Altre misure', 'menu-altro': 'Altri strumenti', 'menu-mpr-avanzate': 'Avanzate MPR e 3D' };
 for (const d of MENU_BARRA) {
   const sum = d.querySelector('summary'), pop = d.querySelector('.menu-pop');
@@ -3830,12 +3830,15 @@ function mostraTasti() {
       + r('Sinistro', 'Strumento attivo (all\'apertura: scorri)') + r('Destro', 'Finestra/livello') + r('Rotellina premuta', 'Zoom (su/giù)') + r('Maiusc + trascina', 'Sposta') + r('Ctrl + rotellina', 'Zoom')
       + r('K · B + clic', 'Immagine chiave (B + clic: dell\'immagine cliccata)') + r('T', 'Freccia con testo') + r('Ctrl/⌘ + clic su una serie', 'La apre in un nuovo riquadro') + r('✕ del riquadro', 'Chiude il riquadro, gli altri si allargano')
       + r('Alt + clic', 'Punto collegato negli altri riquadri') + r('Doppio clic', 'Ingrandisci il riquadro') + r('?', 'Questo elenco')
-      + `</table><p><button type="button" id="tasti-pers">⚙ Personalizza finestre e tasti</button></p></div>`;
+      + `</table><p><button type="button" id="tasti-pers">⚙ Personalizza finestre e tasti</button> <button type="button" id="tasti-schermo">🖥 Controllo dello schermo</button></p></div>`;
     document.body.appendChild(el);
-    el.addEventListener('click', (ev) => { if (ev.target === el || ev.target.classList.contains('tr-chiudi')) el.hidden = true; if (ev.target.id === 'tasti-pers') { el.hidden = true; apriPersonalizza(); } });
+    el.addEventListener('click', (ev) => { if (ev.target === el || ev.target.classList.contains('tr-chiudi')) el.hidden = true; if (ev.target.id === 'tasti-pers') { el.hidden = true; apriPersonalizza(); } if (ev.target.id === 'tasti-schermo') { el.hidden = true; provaSchermo(); } });
   }
   el.hidden = !el.hidden;
 }
+// 29/12/2026: controllo a occhio dello schermo (controllo-schermo.js, scaricato solo quando serve)
+const provaSchermo = () => import('./controllo-schermo.js').then((m) => m.apri()).catch(() => avvisoBreve('Controllo dello schermo non disponibile'));
+$('#btn-prova-schermo')?.addEventListener('click', provaSchermo);
 $('#btn-tasti')?.addEventListener('click', mostraTasti);
 
 // ---- finestre e tasti personali, salvati in questo browser (⚙ Personalizza: dal menu delle finestre o dall'elenco dei tasti)
