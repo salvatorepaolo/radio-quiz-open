@@ -89,11 +89,12 @@ const nelTurno = (h, g) => h === rottaDi(g) || /\/esito$/.test(h) || (h.startsWi
 let sorveglia = false, ultimaPagina = '';
 function avvisaUscita(dove) {
   if (document.querySelector('.dlg-uscita')) return;
-  const g = turnoAperto(), fatti = Object.keys(g.risultati).length, d = document.createElement('dialog'); d.className = 'dlg-uscita';
-  d.innerHTML = `<h2>Vuoi lasciare il turno?</h2><p>Se esci il turno si interrompe, e la prossima volta si ricomincia da capo.</p><p class="muted"><span>Referti consegnati: ${fatti} su ${g.casi.length}</span></p><p class="riga"><button type="button" class="primary" data-resta>Resto nel turno</button> <button type="button" class="ghost" data-esci>Esci e interrompi</button></p>`;
+  const g = turnoAperto(), fatti = Object.keys(g.risultati).length, inCaso = (dove ? location.hash : ultimaPagina).startsWith('#/caso/'), d = document.createElement('dialog'); d.className = 'dlg-uscita';
+  d.innerHTML = `<h2>Vuoi lasciare il turno?</h2><p>Se esci il turno si interrompe, e la prossima volta si ricomincia da capo.</p><p class="muted"><span>Referti consegnati: ${fatti} su ${g.casi.length}</span></p><p class="riga"><button type="button" class="primary" data-resta>${inCaso ? 'Resto su questo caso' : 'Resto nel turno'}</button> ${inCaso ? '<button type="button" data-lista>← Torna alla lista di lavoro</button> ' : ''}<button type="button" class="ghost" data-esci>Esci e interrompi</button></p>`;
   document.body.append(d);
   const chiudi = () => { d.close(); d.remove(); }, resta = () => { chiudi(); if (!dove) location.hash = ultimaPagina || rottaDi(g); };
   d.querySelector('[data-resta]').onclick = resta; d.addEventListener('cancel', (e) => { e.preventDefault(); resta(); });
+  if (inCaso) d.querySelector('[data-lista]').onclick = () => { chiudi(); location.hash = rottaDi(g); };
   d.querySelector('[data-esci]').onclick = () => { clearInterval(cronoLista); cronoLista = null; clearInterval(A.cronoEsame); A.cronoEsame = null; A.scriviSessione('quiz-giro', null); chiudi(); if (dove) location.href = dove; };
   d.showModal(); d.querySelector('[data-resta]').focus();
 }
@@ -158,7 +159,7 @@ let cronoLista;   // valore in avvio()
 let inScena = false, prossimoGatto = 0;
 function provaImprevisto(g, stampa) {
   if (!g.imprevisti?.length || document.hidden || document.querySelector('dialog[open]')) return;
-  const ora = Date.now(); if (!prossimoGatto) prossimoGatto = ora + 100e3; else if (ora > prossimoGatto && !inScena) { prossimoGatto = ora + (150 + Math.random() * 200) * 1e3; passaGatto(); }
+  const ora = Date.now(); if (!prossimoGatto) prossimoGatto = ora + 60e3; else if (ora > prossimoGatto && !inScena) { prossimoGatto = ora + (90 + Math.random() * 130) * 1e3; passaGatto(); }
   const p = g.imprevisti.find((y) => y.v == null && ora - g.inizio >= y.t); if (inScena || !p) return;
   const segna = (cosa) => { const g2 = A.leggiSessione('quiz-giro', null); if (!LISTE.includes(g2?.livello)) return; g2.imprevisti = (g2.imprevisti || []).map((y) => (y.id === p.id ? { ...y, ...cosa } : y)); A.scriviSessione('quiz-giro', g2); };
   const via = () => { inScena = false; window.removeEventListener('hashchange', cambio); };
@@ -644,6 +645,14 @@ function mostraEsame(g, pos) {
   clearInterval(A.cronoEsame); A.cronoEsame = setInterval(aggiorna, 1000); aggiorna();
   A.$('#btn-prossimo').textContent = 'Consegna e vai al prossimo →';
 }
+// 29/12: barra sopra il caso aperto dalla lista: si torna alla lista senza lasciare il turno (prima c'erano «Primi casi» e «Iscriviti», che lo chiudono)
+function barraTurno(g, resta) {
+  const b = A.$('#guida-barra'); if (!b) return;
+  if (!b.querySelector('.gb-turno')) { b.hidden = false; b.className = 'guida-barra turno';
+    b.innerHTML = `<a class="btn primario gb-turno" href="${rottaDi(g)}">← Torna alla lista di lavoro</a><span class="gb-dati"><b>${g.livello === 'turno' ? '🎮 Il turno' : '📋 Lista di lavoro'}</b><span data-gb-ref></span><span class="crono" data-gb-tempo></span></span>`; }
+  const r = `Referti consegnati: ${Object.keys(g.risultati).length} su ${g.casi.length}`, t = b.querySelector('[data-gb-ref]'); if (t.dataset.r !== r) { t.dataset.r = r; t.textContent = r; }
+  b.querySelector('[data-gb-tempo]').textContent = '⏱ ' + A.mmss(Math.max(0, resta));
+}
 function mostraCasoLista(g) {
   sorvegliaUscita(); inScena = false;
   accumulaTempoLista(g, A.V.caso.id);
@@ -657,6 +666,7 @@ function mostraCasoLista(g) {
     el.innerHTML = `<b>${g2.livello === 'turno' ? '🎮 Il turno' : '📋 Lista di lavoro'}</b> · ${P.ico} ${P.nome} · ${A.esc(x.prov || '')} · ${A.esc(x.acc || '')}<br>${x.paz ? pazienteBreve(x.paz, g2.inizio, A.esc) + '<br>' : ''}
       ⏱ caso <span class="crono${suCaso > (x.atteso || 10) * 60e3 ? ' poco' : ''}">${A.mmss(suCaso)}</span> (atteso ${x.atteso} min) · sessione <span class="crono${resta < 5 * 60e3 ? ' poco' : ''}">${A.mmss(resta)}</span> · <a href="${rottaDi(g2)}">← lista</a>`;
     if (resta <= 0) { clearInterval(A.cronoEsame); A.cronoEsame = null; tempoScaduto(); return; }
+    barraTurno(g2, resta);
     if (suCaso > 8e3) provaImprevisto(g2, () => stampaModulo({ ...x, met: A.metodicaDi(A.V.caso), distretto: A.V.caso.distretto || '', quesito: A.V.caso.quesito || '' }, x.med || '', A.esc));
   };
   clearInterval(A.cronoEsame); A.cronoEsame = setInterval(aggiorna, 1000); aggiorna();

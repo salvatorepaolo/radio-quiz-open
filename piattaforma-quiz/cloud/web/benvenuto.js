@@ -57,6 +57,8 @@ export async function apri() {
     A.amministratore() ? scheda({ ic: '📥', h: 215, tit: 'Importa casi da disco', testo: 'cartelle esportate, anche da chiavetta USB', href: '#/importa' }) : '',
     A.amministratore() ? scheda({ ic: '👥', h: 150, tit: 'Invita docenti e studenti', testo: 'ognuno entra con il suo account', href: '#/account' }) : ''].join(''))
     : '<section class="bv-sez" id="bv-vuota"><h2>🗂 Ancora nessun caso</h2><p class="muted">I docenti non hanno ancora pubblicato casi: torna tra qualche giorno.</p></section>';
+  // 29/12/2026: il gioco «Il turno» in evidenza, lo stesso riquadro della pagina iniziale (non c'è nelle installazioni on premise)
+  if (primi.length) h += '<div class="bv-turno solo-vetrina"></div>';
   // 20/12/2026: sfida a stagioni in corso (casi della settimana, classifica pubblica con il nickname)
   { const st = await A.stagione?.().catch(() => null), s = st?.stagione, inglese = document.documentElement.lang === 'en';
     if (s?.inCorso) h += `<section class="bv-sez bv-stagione">${INVERNO}<h2>❄️ ${A.esc(inglese && s.titolo_en ? s.titolo_en : s.titolo)}</h2><p>Un caso nuovo ogni settimana fino al ${A.esc(new Date(s.al + 'T12:00:00Z').toLocaleDateString(inglese ? 'en-GB' : 'it-IT', { day: 'numeric', month: 'long', timeZone: 'UTC' }))}, a scelta multipla, con classifica pubblica. ${st.usciti.length === 1 ? 'Il primo caso è già uscito' : `${st.usciti.length} casi già usciti`}: se arrivi adesso li recuperi tutti.</p><p><a class="btn" href="#/stagione">Partecipa alla sfida</a></p></section>`; }
@@ -134,6 +136,7 @@ export async function apri() {
 
   box.querySelectorAll('[data-cat]').forEach((b) => { b.onclick = () => { try { localStorage.setItem('rq-profilo-ospite', b.dataset.cat); } catch {} apri(); }; });
   box.querySelectorAll('[data-percorso]').forEach((b) => { b.onclick = (e) => { if (ospite) { e.preventDefault(); location.hash = '#/iscriviti'; return; } A.avviaPercorso(b.dataset.percorso); }; });
+  { const q = box.querySelector('.bv-turno'), r = document.querySelector?.('#hv-eroe .hv-turno')?.cloneNode(true); if (q && r) { if (!ospite) r.querySelector('b').textContent = '🎮 Gioca un turno particolare'; q.append(r); } }
   box.querySelectorAll('.bv-scheda.chiusa[href]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); location.hash = '#/iscriviti'; }; });
   box.querySelector('[data-nuovo]')?.addEventListener('click', async () => { const id = await A.casoFacileId(); location.hash = id ? '#/caso/' + id : '#/'; });
   box.querySelector('[data-congresso]')?.addEventListener('submit', (e) => { e.preventDefault(); const c = e.target.c.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c) location.hash = '#/congresso/' + c; });
