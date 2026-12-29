@@ -193,7 +193,7 @@ function mostraAccesso(msg = '', pannello = ISTANZA?.ad ? 'dominio' : 'entra') {
   OSPITE = false; barraGuida('');
   segnaVisita(pannello === 'iscriviti' ? 'iscriviti' : 'accesso');
   mostraSponsor($('#sponsor-accesso'), 'accesso');
-  for (const v of ['elenco', 'caso', 'editor', 'account', 'profilo', 'aiuto', 'statistiche', 'benvenuto']) $(`#vista-${v}`).hidden = true;
+  for (const v of ['elenco', 'caso', 'editor', 'account', 'profilo', 'aiuto', 'statistiche', 'benvenuto', 'concorsi']) $(`#vista-${v}`).hidden = true;
   $('#vista-accesso').hidden = false;
   $('#btn-profilo').hidden = $('#btn-esci').hidden = $('#btn-editor').hidden = $('#menu-gestione').hidden = true;
   { const bb = $('#btn-badge'); if (bb) bb.hidden = true; }
@@ -9680,8 +9680,20 @@ async function router() {
     }
     if (!ok) return;
   }
+  // 29/12/2026: «Diventa esperto» senza accesso: ci si iscrive o si entra, poi si apre il modulo nel profilo
+  if (tipo === 'profilo' && id === 'esperto' && !UTENTE && !CLIENT) {
+    const ok = await (pronto ||= chiSono(true));
+    if (!UTENTE && CLOUD && !AZIENDA()) {
+      pronto = null;
+      try { localStorage.setItem('rq-esperto-dopo', String(Date.now())); } catch {}
+      mostraAccesso(IN_INGLESE ? 'Sign up or sign in: then you can send the request to become an expert.' : 'Iscriviti o entra: poi invii la richiesta per diventare esperto.', 'iscriviti'); return;
+    }
+    if (!ok) return;
+  }
   if (!pronto) pronto = chiSono();
   if (!(await pronto)) { pronto = null; return; }
+  { let x = 0; try { x = Number(localStorage.getItem('rq-esperto-dopo')); localStorage.removeItem('rq-esperto-dopo'); } catch {}
+    if (x && Date.now() - x < 864e5 && !ADMIN && !UTENTE?.esperto && !(tipo === 'profilo' && id === 'esperto')) { location.hash = '#/profilo/esperto'; return; } }
   // dopo l'accesso o l'iscrizione partiti dalla pagina di una sfida: si torna lì
   // dopo l'accesso o l'iscrizione partiti dal «Caso della settimana» della home: si apre il caso
   if (tipo !== 'classe') { let x = null; try { x = JSON.parse(localStorage.getItem('rq-classe-dopo')); } catch {}
