@@ -1193,7 +1193,7 @@
       <label class="pf-foto pr-foto-btn" title="Carica una foto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.3"/></svg><span class="sr-only">Carica una foto</span><input type="file" id="pr-foto" accept="image/*"></label></div>
       <div class="pr-avatar-az"><button type="button" id="pr-avatar-scegli" class="ghost piccolo" aria-expanded="false" aria-controls="pr-avatar-scelta">Scegli un avatar</button>
         <button type="button" id="pr-avatar-togli" class="ghost piccolo" hidden>✕ Togli</button></div></div>
-    <div class="pr-dati"><h1 class="pf-kicker">Il mio profilo</h1><h2><span id="pr-s-nome" class="no-tr"></span> <button type="button" id="pr-s-nome-cambia" class="ghost piccolo" hidden title="Cambia il nome" aria-label="Cambia il nome">✏️</button></h2><p id="pr-s-ruolo" class="pf-ruolo"></p><dl id="pr-s-lista" class="pr-s-lista"></dl></div>
+    <div class="pr-dati"><h1 class="pf-kicker">Il mio profilo</h1><h2><span id="pr-s-nome" class="no-tr"></span> <button type="button" id="pr-s-nome-cambia" class="ghost piccolo" hidden title="Cambia il nome" aria-label="Cambia il nome">✏️</button></h2><div class="pf-ruoli"><p id="pr-s-ruolo" class="pf-ruolo"></p><button type="button" id="pr-docente-vai" class="pf-docente" hidden>🎓 Diventa docente</button></div><dl id="pr-s-lista" class="pr-s-lista"></dl></div>
     <div id="pr-avatar-scelta" class="pr-avatar-scelta" hidden></div>
     <p id="pr-avatar-msg" class="small pr-avatar-msg" role="status"></p>
     <dl id="pr-s-numeri" class="pf-numeri"></dl>
@@ -1240,6 +1240,13 @@
   </form>
 
   <div class="pf-lato">
+  <section class="profilo-sez" id="pr-sez-docente" tabindex="-1">
+    <h2>🎓 Docente</h2>
+    <p class="muted small" id="pr-docente-testo"></p>
+    <p class="muted small" id="pr-docente-nota">Non serve un secondo account: tieni email, punti e casi svolti, e puoi tornare indietro quando vuoi. Da docente vedi i titoli completi dei casi, con la diagnosi.</p>
+    <p class="riga"><button type="button" id="pr-docente-btn" class="primary"></button> <span id="pr-docente-msg" class="muted small" role="status"></span></p>
+  </section>
+
   <section class="profilo-sez">
     <h2>I miei docenti di riferimento</h2>
     <p class="muted small">Chiedi di seguire i docenti che vuoi (anche più d'uno): la richiesta va al docente, che ti ammette o no (oppure l'amministratore). Una volta ammesso, il docente vede i tuoi risultati e può assegnarti dei compiti. Puoi toglierlo quando vuoi.</p>
@@ -1250,12 +1257,6 @@
   </section>
 
   <section class="profilo-sez" id="pr-esperto" hidden></section>
-
-  <section class="profilo-sez" id="pr-sez-docente">
-    <h2>Docente</h2>
-    <p class="muted small" id="pr-docente-testo"></p>
-    <button id="pr-docente-btn" class="ghost"></button>
-  </section>
 
   <section class="profilo-sez solo-esterni" id="pr-sez-esterni" hidden>
     <h2>Accesso con Google, LinkedIn e Microsoft</h2>
@@ -1279,6 +1280,13 @@
       <input id="pw-nuova" type="password" autocomplete="new-password" placeholder="Nuova password" required minlength="10" maxlength="200">
       <button class="ghost" type="submit">Cambia password</button> <span id="pw-msg" class="muted small"></span>
     </form>
+  </section>
+
+  <section class="profilo-sez" id="pr-sez-ricomincia">
+    <h2>Ricomincia i casi</h2>
+    <p class="muted small">Tutti i casi tornano «da fare» e puoi rifarli da capo; ripartono anche i percorsi e il ripasso. Punti, badge, classifiche e compiti non cambiano: vale sempre la prima risposta.</p>
+    <p class="muted small" id="pr-ricomincia-stato" hidden></p>
+    <p class="riga"><button type="button" id="pr-ricomincia" class="ghost">↺ Ricomincia i casi</button> <button type="button" id="pr-ricomincia-annulla" class="ghost" hidden>Ripristina i casi svolti</button> <span id="pr-ricomincia-msg" class="muted small" role="status"></span></p>
   </section>
 
   <section class="profilo-sez">

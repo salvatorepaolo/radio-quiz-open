@@ -4087,6 +4087,11 @@ details.prg-area{margin:0 0 10px;border:1px solid var(--bord);border-radius:18px
 .dlg-schermo .cs-no{display:block;width:100%}.dlg-schermo .cs-via{min-height:44px}
 .dlg-schermo .cs-nota{font-size:.84rem;color:#9aa1aa}.dlg-schermo a{color:#8ab8f0}
 .dlg-schermo .cs-esito{font-weight:700;font-size:1.1rem}.dlg-schermo .cs-ok{color:#6fd3a2}.dlg-schermo .cs-sottili{color:#f0c060}.dlg-schermo .cs-grossi{color:#ff9a9a}
+/* 29/12/2026: «Diventa docente» accanto al ruolo, in cima al profilo */
+.pf-ruoli{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px}.pf-testa .pf-ruoli .pf-ruolo{margin:0}
+.pf-testa .pf-docente{min-height:44px;padding:6px 18px;border:0;border-radius:999px;background:#ffc66b;color:#2a1a00;font-weight:700}.pf-testa .pf-docente:hover{background:#ffd48f}
+.pf-ruoli .pf-docente[hidden]{display:none}#pr-sez-docente{scroll-margin:90px}
+@media(max-width:600px){.pf-ruoli{justify-content:center}#vista-profilo :is(#pr-docente-btn,#pr-ricomincia,#pr-ricomincia-annulla){width:100%}}
 /* 29/12/2026 «Riquadri e frecce» dell'autore (segni-autore.js) */
 .segni-autore{position:fixed;left:12px;bottom:12px;z-index:3100;width:min(330px,calc(100vw - 24px));max-height:min(60vh,460px);display:flex;flex-direction:column;background:var(--pan);color:var(--txt,inherit);border:1px solid var(--bord);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.4)}
 .segni-autore header{cursor:move;touch-action:none;display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--bord)}.segni-autore header b{margin-right:auto}

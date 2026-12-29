@@ -1131,6 +1131,11 @@ export function giornate(mie, adesso = Date.now()) {
   while (giorni.has(giornoItalia(t))) { fila++; t -= 86400000; }
   return { oggi: casiOggi, obiettivo: OBIETTIVO_GIORNO, giorni: fila, fattoOggi: giorni.has(oggi) };
 }
+// risposta data dopo un istante ISO (l'id della risposta comincia con l'istante preciso; le date si fermano al minuto)
+export function rispostaDopo(r, da) {
+  const id = String(r.id || '');
+  return /^\d{4}-\d{2}-\d{2}T[\d:.]+Z/.test(id) ? id.split('#')[0] > da : String(r.data || '') > String(da).slice(0, 16).replace('T', ' ');
+}
 export function progressi(righe, account, adesso = Date.now()) {
   const mie = righe.filter((r) => r.account === account).sort((a, b) => String(a.data).localeCompare(String(b.data)));
   const visti = new Set(), provati = new Set(), casi = {}, modi = {};
@@ -2477,6 +2482,8 @@ async function gestisciRichiesta(req, cfg) {
   if (parti[1] === 'io' && parti[2] === 'progressi') {
     const righe = await M.risultati();
     const { ultimi, ...p } = progressi(righe, io.id);
+    // 29/12/2026 «Ricomincia i casi»: svolti e ripasso ripartono da quel momento; punti, serie, badge e storico restano
+    if (io.casiDa) { const q = progressi(righe.filter((r) => rispostaDopo(r, io.casiDa)), io.id); Object.assign(p, { casi: q.casi, modi: q.modi, ripasso: q.ripasso, casiDa: io.casiDa }); }
     // logbook: tutti i tentativi, in ordine di data
     p.storico = righe.filter((r) => r.account === io.id).sort((a, b) => String(a.data).localeCompare(String(b.data)))
       .map((r) => ({ caso: r.caso, data: r.data, punteggio: r.punteggio, perfetta: !!r.perfetta, tentativo: r.tentativo || null,
@@ -2628,6 +2635,14 @@ async function gestisciRichiesta(req, cfg) {
     // la password nuova chiude le altre sessioni aperte; questa riceve un gettone nuovo
     await M.scriviAccount({ ...io, pw: improntaPassword(dati.password), sessioneDa: Date.now() });
     return json(200, { ok: true }, { 'set-cookie': `quiz=${creaGettone(cfg.segreto, io.ruolo, io.id, Math.floor(Date.now() / 1000) + 2)}; Max-Age=${DURATA}; ${opzCookie}` });
+  }
+  // 29/12/2026 «Ricomincia i casi» (e ripristino): cambia solo la data da cui i casi risultano svolti. Le risposte non si
+  // cancellano: punti, classifiche, compiti e statistiche usano sempre la prima risposta, che non si può rifare
+  if (parti[1] === 'io' && metodo === 'POST' && parti[2] === 'ricomincia') {
+    if (admin || io.id === 'ospite') return json(400, { errore: 'serve un account personale' });
+    const casiDa = dati.annulla === true ? '' : new Date().toISOString();
+    await M.scriviAccount({ ...io, casiDa });
+    return json(200, { ok: true, casiDa });
   }
   // cancellazione del proprio account: i risultati restano per le statistiche, senza nome
   if (parti[1] === 'io' && metodo === 'POST' && parti[2] === 'elimina') {

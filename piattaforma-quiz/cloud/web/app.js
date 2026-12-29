@@ -6719,7 +6719,7 @@ function preparaChecklist() {
   const c = V.caso || {}, t = tipoChecklist(c), L = CHECKLIST[t];
   // 2/12: nei primi casi facili di chi si è appena iscritto la checklist resta visibile ma non blocca la conferma
   // (9 zone da spuntare dal telefono allungavano troppo il primo caso)
-  const primi = UTENTE && !DOCENTE && !OSPITE && CASI_FACILI.includes(c.id) && (!GIOCO || Object.keys(GIOCO.casi || {}).length < TRAGUARDO_PRIMO);
+  const primi = UTENTE && !DOCENTE && !OSPITE && CASI_FACILI.includes(c.id) && (!GIOCO || (GIOCO.casiRisolti || 0) < TRAGUARDO_PRIMO);
   // 17/12/2026: la checklist si sceglie all'inizio del caso («Con la checklist di lettura», spenta di base); se scelta è
   // obbligatoria. Negli esami resta la scelta dell'autore (obbligatoria o no).
   const disp = c.checklist !== 'spenta' && !!L;
@@ -7322,7 +7322,7 @@ $('#btn-conferma').addEventListener('click', async () => {
     if (r.zonaVetrino) mostraZonaVetrino(r.zonaVetrino, r.localizzazione); else segniSulVetrino(); setTimeout(() => { try { aggiornaBottoneNoduli(); disegna(); } catch {} }, 50);
     correggiRefertoIA($('#q-referto').value);
     if (r.sezioni) vaiPasso(QZ.passo);   // tutti i distretti visibili, con l'esito
-    if (GIOCO) { if (GIOCO.casi[V.caso.id] == null) GIOCO.casiRisolti = (GIOCO.casiRisolti || 0) + 1; GIOCO.casi = { ...GIOCO.casi, [V.caso.id]: Math.max(GIOCO.casi[V.caso.id] ?? 0, r.punteggio) };
+    if (GIOCO) { if (GIOCO.casi[V.caso.id] == null && !GIOCO.storico?.some((x) => x.caso === V.caso.id)) GIOCO.casiRisolti = (GIOCO.casiRisolti || 0) + 1; GIOCO.casi = { ...GIOCO.casi, [V.caso.id]: Math.max(GIOCO.casi[V.caso.id] ?? 0, r.punteggio) };
       const mc = { ...(GIOCO.modi?.[V.caso.id] || {}) }; mc[modo] = Math.max(mc[modo] ?? 0, r.punteggio); GIOCO.modi = { ...(GIOCO.modi || {}), [V.caso.id]: mc }; }
     segnaModiFatti(); if (!prefRisposta().modo && modo === 'scelte') salvaPrefRisposta({ modo });   // chi conferma senza scegliere: la modalità usata diventa la sua
     { const r = $('#q-modo-riga'); if (r) r.hidden = true; $('.q-modo').hidden = true; }   // 2/12: anche il conteggio dei traguardi
@@ -7554,7 +7554,7 @@ function casoSemplice(c) {
   if (!c || c.commentato || CLIENT || esameDelCaso() || eScreening(c) || document.body.classList.contains('anteprima')) return false;
   if (OSPITE) return true;
   if (!UTENTE || ADMIN || DOCENTE || AUTORE || AZIENDA()) return false;
-  return PRIMI_CASI.has(c.id) && Object.keys(GIOCO?.casi || {}).length < 5;
+  return PRIMI_CASI.has(c.id) && (GIOCO?.casiRisolti || 0) < 5;
 }   // primo traguardo: 3 casi (è anche il limite del riquadro «Inizia da qui»)
 async function casoFacileId(escludi = '') {
   if (!ELENCO.length) await caricaElencoDati().catch(() => {});
@@ -7604,7 +7604,7 @@ async function dopoRispostaGuidata() {
     // la proposta delle email con un caso nuovo (una casella, spenta: deve sceglierla la persona)
     const benv = leggiSessione('quiz-benvenuto', null) === V.caso.id;
     if (benv) { scriviSessione('quiz-benvenuto', null); barraGuida(''); }
-    const n = Object.keys(GIOCO.casi || {}).length, mancano = TRAGUARDO_PRIMO - n;
+    const n = GIOCO.casiRisolti || 0, mancano = TRAGUARDO_PRIMO - n;
     if (!benv && (n > TRAGUARDO_PRIMO || n < 1)) return;
     const bene = (GIOCO.casi[V.caso.id] ?? 0) >= 50, email = !(UTENTE.settimana && UTENTE.richiamo);
     const titolo = mancano <= 0 ? '🏅 Primo traguardo: 3 casi!' : n === 1 ? 'Primo caso fatto!' : `${n} casi fatti`;
@@ -7623,7 +7623,7 @@ async function dopoRispostaGuidata() {
 // home: «Inizia da qui» finché il nuovo iscritto non ha risolto 3 casi
 function iniziaQui() {
   const box = $('#inizia-qui'); if (!box) return;
-  const n = GIOCO ? Object.keys(GIOCO.casi || {}).length : null;
+  const n = GIOCO ? GIOCO.casiRisolti || 0 : null;
   if (!UTENTE || ADMIN || DOCENTE || CLIENT || AZIENDA() || n === null || n >= 3) { box.hidden = true; return; }
   // 6/12: il percorso di partenza segue il profilo (studenti di medicina, medici non radiologi, TSRM)
   const iq = percorsoDiPartenza();
@@ -10015,6 +10015,9 @@ async function apriProfilo(benvenuto = false) {
     : 'I docenti compongono classi, assegnano casi e seguono i risultati di chi li sceglie come riferimento. Puoi attivarla subito: ti vedranno solo gli iscritti che ti scelgono.';
   $('#pr-docente-btn').hidden = !doc && io.noDocente;
   $('#pr-docente-btn').textContent = doc ? 'Smetti di essere docente' : 'Diventa docente';
+  $('#pr-docente-btn').className = doc ? 'ghost' : 'primary'; $('#pr-docente-msg').textContent = '';
+  $('#pr-docente-vai').hidden = $('#pr-docente-nota').hidden = doc || io.noDocente || AZIENDA();
+  mostraRicomincia(); $('#pr-ricomincia-msg').textContent = '';
   disegnaDocenti();
   // (1.244) il fuoco va su «Inizia con il primo caso», non sul campo dei docenti
 }
@@ -10109,9 +10112,24 @@ $('#form-profilo').addEventListener('submit', async (e) => {
 $('#pr-docente-btn').addEventListener('click', async () => {
   const doc = UTENTE.ruolo === 'docente';
   if (doc && !confirm('Smettendo di essere docente non vedrai più i risultati di chi ti ha scelto e le tue classi. Continuare?')) return;
-  try { const io = await postJSON('/api/io/profilo', { docente: !doc }); impostaUtente(io); vista('profilo'); await apriProfilo(); }
-  catch (e) { if (!(e instanceof NonAutorizzato)) $('#pr-msg').textContent = 'Errore: ' + e.message; }
+  try { const io = await postJSON('/api/io/profilo', { docente: !doc }); impostaUtente(io); vista('profilo'); await apriProfilo(); $('#pr-docente-msg').textContent = doc ? '' : '✓ Ora sei docente'; }
+  catch (e) { if (!(e instanceof NonAutorizzato)) $('#pr-docente-msg').textContent = 'Errore: ' + e.message; }
 });
+$('#pr-docente-vai').addEventListener('click', () => { const s = $('#pr-sez-docente'); s.scrollIntoView({ block: 'center' }); $('#pr-docente-btn').focus({ preventScroll: true }); });
+// 29/12/2026: i casi tornano «da fare» (le risposte restano salvate: si può ripristinare)
+function mostraRicomincia() {
+  const da = GIOCO?.casiDa || '', st = $('#pr-ricomincia-stato'), n = Object.keys(GIOCO?.casi || {}).length;
+  st.hidden = !da; st.textContent = da ? `Hai ricominciato il ${da.slice(0, 10).split('-').reverse().join('/')}.` : '';
+  $('#pr-ricomincia-annulla').hidden = !da; $('#pr-ricomincia').disabled = !n;
+}
+async function ricominciaCasi(annulla) {
+  if (!annulla && !confirm('Tutti i casi torneranno «da fare». Punti e risultati salvati non cambiano. Continuare?')) return;
+  const m = $('#pr-ricomincia-msg');
+  try { await postJSON('/api/io/ricomincia', { annulla }); await caricaProgressi(); schedaProfilo(UTENTE); mostraRicomincia(); m.textContent = annulla ? '✓ Casi svolti ripristinati' : '✓ Fatto: i casi sono di nuovo da fare'; }
+  catch (e) { if (!(e instanceof NonAutorizzato)) m.textContent = 'Errore: ' + e.message; }
+}
+$('#pr-ricomincia').addEventListener('click', () => ricominciaCasi(false));
+$('#pr-ricomincia-annulla').addEventListener('click', () => ricominciaCasi(true));
 $('#form-password').addEventListener('submit', async (e) => {
   e.preventDefault();
   try { await postJSON('/api/io/password', { attuale: $('#pw-attuale').value, password: $('#pw-nuova').value });

@@ -137,7 +137,7 @@
     "You can also sign in with “Continue with Google”, “Continue with LinkedIn” or “Continue with Microsoft”, without a password: the first time you complete your category, the terms of use and the 18+ declaration. If the Gmail address is already registered, Google enters the same account; otherwise sign in with your password and link Google, LinkedIn or Microsoft from your profile (“Sign in with Google, LinkedIn and Microsoft”).",
     "🔑 Passkeys: from your Profile (“Passkey” → “Create a passkey on this device”) you register the device; then you sign in with “🔑 Sign in with a passkey”, using your fingerprint, face or PIN, without typing email and password. You can have up to 10 passkeys and remove them from your Profile. Not available in the downloadable viewer.",
     "Administrators and accounts created with a personal code log in with “Sign in with a code”. From the profile, these accounts too can enter an email and choose a password.",
-    "The “👤 Profile” button at the top opens your profile: data, reference teachers, email notifications (including the case of the week and the reminder), password, Google, LinkedIn and Microsoft sign-in, passkeys and account deletion. The ◐ button switches between the dark and light theme."
+    "The “👤 Profile” button at the top opens your profile: data, reference teachers, email notifications (including the case of the week and the reminder), password, Google, LinkedIn and Microsoft sign-in, passkeys, “Restart the cases” (all cases go back to do; points and saved results do not change) and account deletion. The ◐ button switches between the dark and light theme."
    ]
   },
   {
@@ -361,7 +361,7 @@
    "titolo": "For teachers",
    "per": "docente",
    "blocchi": [
-    "You become a teacher by checking “I am also a teacher” at registration or from the profile, with “Become a teacher”: it is immediate. You see only the registered users who choose you as reference. The Manage menu collects all the functions.",
+    "You become a teacher by checking “I am also a teacher” at registration or from the profile, with “Become a teacher” at the top of the page: it is immediate and you do not need a second account. You see only the registered users who choose you as reference. The Manage menu collects all the functions.",
     [
      "Email notifications: when someone asks to follow you as a teacher you receive a message; every Monday morning the weekly summary arrives (cases done and score of each, who has stalled, tasks due). They are switched off from the profile, together with the other notifications.",
      "My students: the list of those who chose you as reference teacher (category, year, site, cases completed), even before they have answered a case; then the detail with average score, trend, confidence calibration, weak areas and cases completed.",

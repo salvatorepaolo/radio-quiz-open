@@ -557,7 +557,7 @@ function registraEsame(r, scelte) {
     ...(g.livello === 'screening' ? { scr: datiScreening(r, opz) } : {}) };
   if (g.livello === 'lista') { g.tempi ||= {}; if (g.corrente?.id === A.V.caso.id) { g.tempi[A.V.caso.id] = (g.tempi[A.V.caso.id] || 0) + (Date.now() - g.corrente.da); g.corrente = null; } }
   A.scriviSessione('quiz-giro', g);
-  if (A.GIOCO) { if (A.GIOCO.casi[A.V.caso.id] == null) A.GIOCO.casiRisolti = (A.GIOCO.casiRisolti || 0) + 1; A.GIOCO.casi = { ...A.GIOCO.casi, [A.V.caso.id]: Math.max(A.GIOCO.casi[A.V.caso.id] ?? 0, r.punteggio) }; }
+  if (A.GIOCO) { if (A.GIOCO.casi[A.V.caso.id] == null && !A.GIOCO.storico?.some((x) => x.caso === A.V.caso.id)) A.GIOCO.casiRisolti = (A.GIOCO.casiRisolti || 0) + 1; A.GIOCO.casi = { ...A.GIOCO.casi, [A.V.caso.id]: Math.max(A.GIOCO.casi[A.V.caso.id] ?? 0, r.punteggio) }; }
   if (g.scaduto || Date.now() >= g.scadenza) chiudiEsame(); else prossimoEsame(g);
 }
 function prossimoEsame(g) {

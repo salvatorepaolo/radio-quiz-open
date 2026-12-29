@@ -137,7 +137,7 @@
     "Si può anche entrare con «Continua con Google», «Continua con LinkedIn» o «Continua con Microsoft», senza password: la prima volta si completano categoria, condizioni d'uso e dichiarazione dei 18 anni. Se l'indirizzo Gmail è già iscritto, Google entra nello stesso account; negli altri casi si entra con la password e si collega Google, LinkedIn o Microsoft dal profilo («Accesso con Google, LinkedIn e Microsoft»).",
     "🔑 Passkey: dal Profilo («Passkey» → «Crea una passkey su questo dispositivo») si registra il dispositivo; poi si entra con «🔑 Entra con una passkey», con l'impronta, il volto o il PIN, senza scrivere email e password. Si possono avere fino a 10 passkey e si eliminano dal Profilo. Non c'è nel visualizzatore scaricabile.",
     "Gli amministratori e gli account creati con un codice personale entrano con «Entra con un codice». Dal profilo anche questi account possono indicare l'email e scegliere una password.",
-    "Il pulsante «👤 Profilo» in alto apre il proprio profilo: dati, docenti di riferimento, avvisi per email (anche il caso della settimana e il promemoria), password, accesso con Google, LinkedIn e Microsoft, passkey e cancellazione dell'account. Il pulsante ◐ passa dal tema scuro al tema chiaro."
+    "Il pulsante «👤 Profilo» in alto apre il proprio profilo: dati, docenti di riferimento, avvisi per email (anche il caso della settimana e il promemoria), password, accesso con Google, LinkedIn e Microsoft, passkey, «Ricomincia i casi» (tutti i casi tornano da fare; punti e risultati salvati non cambiano) e cancellazione dell'account. Il pulsante ◐ passa dal tema scuro al tema chiaro."
    ]
   },
   {
@@ -361,7 +361,7 @@
    "titolo": "Per i docenti",
    "per": "docente",
    "blocchi": [
-    "Si diventa docenti spuntando «Sono anche docente» all'iscrizione oppure dal profilo, con «Diventa docente»: è immediato. Si vedono solo gli iscritti che ti scelgono come riferimento. Il menù Gestione raccoglie tutte le funzioni.",
+    "Si diventa docenti spuntando «Sono anche docente» all'iscrizione oppure dal profilo, con «Diventa docente», in cima alla pagina: è immediato e non serve un secondo account. Si vedono solo gli iscritti che ti scelgono come riferimento. Il menù Gestione raccoglie tutte le funzioni.",
     [
      "Avvisi per email: quando qualcuno chiede di seguirti come docente ricevi un messaggio; ogni lunedì mattina arriva il riepilogo della settimana (casi svolti e punteggio di ciascuno, chi è rimasto fermo, compiti in scadenza). Si disattivano dal profilo, insieme agli altri avvisi.",
      "I miei studenti: l'elenco di chi ti ha scelto come docente di riferimento (categoria, anno, sede, casi svolti), anche prima che abbia risposto a un caso; poi il dettaglio con punteggio medio, andamento, calibrazione della sicurezza, aree deboli e casi svolti.",
