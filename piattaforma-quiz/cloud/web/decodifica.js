@@ -456,6 +456,7 @@ function decodificaDicom(buf, { grezzo = false, frame = 0 } = {}) {
     modalita,
     trigger: num('x00181060'), te: num('x00180081'), tempo: (ds.string('x00080032') || ds.string('x00080033') || '').trim(), b: valoreB(ds), bitsSt, conSegno: signed, tipoImmagine: ds.string('x00080008') || '', sequenza: ds.string('x00180024') || '',
     for: ds.string('x00200052') || '',
+    zone: modalita === 'US' ? leggiZone(ds) : null,   // 29/12: zone dell'ecografia, per le velocità sul Doppler (doppler.js)
     // dati dell'esame per l'etichetta della serie: solo campi non identificativi (niente nome, codici, struttura)
     esame: (() => { const st = (t) => (ds.string(t) || '').trim(), n = (t) => num(t);
       return { sesso: st('x00100040'), eta: st('x00101010'), data: st('x00080020'), studio: st('x00081030'), serie: st('x0008103e'), parte: st('x00180015'),
@@ -466,6 +467,20 @@ function decodificaDicom(buf, { grezzo = false, frame = 0 } = {}) {
     // MIP e proiezioni: non hanno un piano vero, niente linee di riferimento
     proiezione: /(^|\\)(PJN|MIP|PROJECTION|MINIP|VR)(\\|$)/i.test(ds.string('x00080008') || '') || ds.string('x00080016') === '1.2.840.10008.5.1.4.1.1.4' && /PROJECTION/i.test(ds.string('x0008103e') || ''),
   };
+}
+
+// zone di un'ecografia lette da dicom-parser: posizione, unità, passo, linea dello zero (relativa alla zona)
+export function leggiZone(ds) {
+  const sq = ds?.elements?.x00186011; if (!sq?.items?.length) return null;
+  const Z = [];
+  for (const it of sq.items.slice(0, 32)) {
+    const d = it.dataSet; if (!d) continue;
+    const u = (t) => d.uint32(t), h = (t) => d.uint16(t), f = (t) => (d.elements[t]?.length >= 8 ? d.double(t) : undefined);
+    const z = { formato: h('x00186012'), tipo: h('x00186014'), x0: u('x00186018'), y0: u('x0018601a'), x1: u('x0018601c'), y1: u('x0018601e'), rifY: d.int32('x00186022'),
+      ux: h('x00186024'), uy: h('x00186026'), dx: f('x0018602c'), dy: f('x0018602e'), v0: f('x0018602a') };
+    if ([z.x0, z.y0, z.x1, z.y1].every(Number.isFinite) && z.x1 > z.x0 && z.y1 > z.y0) Z.push(z);
+  }
+  return Z.length ? Z : null;
 }
 
 export { codecHevcDaSps, TS_DEFLATE, sgonfiaDeflate, TS_VIDEO, VIDEO_CACHE, decodificaVideo, TS_LOSSLESS, TS_NATIVI, isAB, isBlob, TS_RLE, TS_CODEC, NOMI_TS, CODEC, CODEC_FILE, caricaCodec, decodificaCodec, TS_VISTI, assicuraCodec, decodificaRLE, frameIncapsulato, FG, fgFloat, DS_CACHE, FILE_CACHE, daFile, bufDi, slopeDi, interDi, latoParete, riquadroTessuto, finestraRX, contrastoLocale, decodificaDicom };

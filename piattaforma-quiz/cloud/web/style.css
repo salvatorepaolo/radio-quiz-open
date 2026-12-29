@@ -3155,6 +3155,15 @@ body.azienda .home-foto{display:none!important}   /* 5/12: on premise e aziende:
 /* 5/12: strumenti clinici (strumenti-clinici.js) */
 .clin-pannello{width:min(380px,92vw);max-height:78vh;overflow:auto}
 .clin-pannello .clin-corpo>*{margin:.35rem 0}
+/* Doppler: due clic sul tracciato (doppler.js) */
+.dop-vaso{gap:.3rem}
+.dop-vaso select{flex:1 1 auto;min-width:0;font-size:.82rem;padding:.3rem .35rem}
+.dop-num{display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-variant-numeric:tabular-nums}
+.dop-num b{font-size:1.15em}
+.dop-scorri{max-height:24vh;overflow:auto}
+.dop-tab{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
+.dop-tab th{text-align:left;font-weight:600}
+.dop-tab td,.dop-tab th{padding:.15rem .3rem;border-bottom:1px solid var(--bordo,#8884)}
 .clin-req ul{margin:.3rem 0 0;padding-left:1.1rem}.clin-req li{margin:.25rem 0}.clin-req summary{cursor:pointer}.clin-req .ok{color:var(--ok,#3fb950)}.clin-req .no{color:var(--warn);font-weight:600}
 .clin-scelte{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
 .clin-scelte button{padding:.15rem .5rem;font-size:.82rem}

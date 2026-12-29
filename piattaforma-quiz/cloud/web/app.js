@@ -69,7 +69,7 @@ let ADMIN = false, REFERENTE = false, AUTORE = DOCENTE, UTENTE = null;
 // 14/12/2026 concorsi (web/concorsi.js): durante la prova il visualizzatore ha solo gli strumenti concessi dalla commissione,
 // niente aiuti alla diagnosi (salvo «aiuti»), niente refertatore né esportazioni; il candidato non ha un account
 const CONC = { attivo: false, candidato: false, strumenti: new Set() };
-const STRUMENTI_GRUPPO = { misure: ['misura', 'roi', 'roi-libera', 'angolo', 'recist', 'profilo', 'nota', 'volume', 'cobb', 'ict', 't2s', 'cmr', 'eco', 'calcio', 'anca'],
+const STRUMENTI_GRUPPO = { misure: ['misura', 'roi', 'roi-libera', 'angolo', 'recist', 'profilo', 'nota', 'volume', 'cobb', 'ict', 't2s', 'cmr', 'eco', 'calcio', 'anca', 'doppler'],
   mpr: ['mpr'], lente: ['lente'], confronto: ['collega'], aiuti: ['anatomia'] };
 const strumentoVietato = (t) => CONC.attivo && Object.entries(STRUMENTI_GRUPPO).some(([g, l]) => !CONC.strumenti.has(g) && l.includes(t));
 function applicaConcorso(c) {
@@ -1716,6 +1716,7 @@ function disegnaEco(...a) { return caricaExtra.m?.disegnaEco(...a); }
 
 // 5/12: strumenti clinici (costole srotolate, perfusione TC, curve nel tempo, anca e arti, età ossea) in strumenti-clinici.js,
 // scaricato la prima volta che serve. Qui il ponte, le funzioni di ingresso e i pulsanti.
+const CLIN2 = (t) => t === 'anca' || t === 'doppler';   // strumenti a punti di strumenti-clinici.js
 let TAB_FASI = null;   // ultima tabella delle ROI attraverso le fasi (per le curve nel tempo)
 const PONTE_CLIN = { get $() { return $; }, get V() { return V; }, get P() { return P; }, get T() { return T; }, get MPR() { return MPR; }, get ctx() { return ctx; }, get TAB_FASI() { return TAB_FASI; },
   get aSchermo() { return aSchermo; }, get ruotaCtx() { return ruotaCtx; }, get testoContorno() { return testoContorno; }, get virgola() { return virgola; }, get esc() { return esc; }, get avvisoBreve() { return avvisoBreve; },
@@ -3688,14 +3689,14 @@ qsAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
   if (ritorno) { const sc = qs1('#barra-2d [data-tool="scroll"]') || qs1('[data-tool="scroll"]'); if (sc && sc !== b) { sc.click(); return; } }
   V.tool = b.dataset.tool; V.inCorso = null;
   qsAll('[data-tool]').forEach((x) => x.classList.toggle('on', x === b));
-  canvas.style.cursor = V.tool === 'lente' ? 'none' : STRUMENTI_MISURA.includes(V.tool) || V.tool === 'eco' || V.tool === 'cmr' || V.tool === 'calcio' || V.tool === 'collega' || V.tool === 'anca' || V.tool === 'pennello' || V.tool === 'ftc' ? 'crosshair' : V.tool === 'scroll' ? 'default' : '';
+  canvas.style.cursor = V.tool === 'lente' ? 'none' : STRUMENTI_MISURA.includes(V.tool) || V.tool === 'eco' || V.tool === 'cmr' || V.tool === 'calcio' || V.tool === 'collega' || CLIN2(V.tool) || V.tool === 'pennello' || V.tool === 'ftc' ? 'crosshair' : V.tool === 'scroll' ? 'default' : '';
   $('#eco-pannello').hidden = V.tool !== 'eco'; if (V.tool === 'eco') { stopCine(); pannelloEco(); }
   $('#cmr-pannello').hidden = V.tool !== 'cmr' && !FIN_ALTRE.cmr; if (V.tool === 'cmr') { stopCine(); pannelloCmr(); }
   $('#t2s-pannello').hidden = V.tool !== 't2s'; if (V.tool === 't2s') { stopCine(); pannelloT2s(); posizionaPannelloT2s(); }
   $('#calcio-pannello').hidden = V.tool !== 'calcio' && !CAC.lesioni.length; if (V.tool === 'calcio') { stopCine(); pannelloCalcio(); }
   $('#ftc-pannello').hidden = V.tool !== 'ftc'; if (V.tool === 'ftc') { stopCine(); pannelloFtc(); }
   $('#seg-pannello').hidden = V.tool !== 'pennello'; if (V.tool === 'pennello') { stopCine(); pannelloSeg(); } else SEG.cursore = null;
-  if (V.tool === 'anca') { stopCine(); caricaClinici().then((m) => m.pannelloAnca()).catch(() => {}); } else if (caricaClinici.m?.apertoClinici() === 'anca') caricaClinici.m.chiudiClinici();   // 5/12: strumenti clinici
+  if (CLIN2(V.tool)) { stopCine(); caricaClinici().then((m) => m.pannelloClinico()).catch(() => {}); } else if (CLIN2(caricaClinici.m?.apertoClinici())) caricaClinici.m.chiudiClinici();   // 5/12: strumenti clinici
   aggiornaMenuBarra(); disegna();
 }));
 // ---- menù a tendina della barra («Altre misure», «Altri strumenti»): la barra scorre in orizzontale e taglierebbe
@@ -3704,7 +3705,7 @@ qsAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
 const MENU_BARRA = [...qsAll('.menu-barra')];
 const DESC_MENU = { profilo: 'valori lungo una linea', calcio: 'Agatston e CAC-DRS', volume: 'clic dentro la lesione', cobb: 'due linee, scoliosi', ict: 'cuore / torace',
   t2s: 'ferro nel miocardio e nel fegato', 'btn-adc': 'dalle DWI con valori b diversi', anatomia: 'nome della struttura cliccata', 'btn-densita': 'ACR A-D, tessuto denso',
-  'btn-vertebre': 'L1, T12… accanto alla colonna', 'btn-quiz-anat': 'trova la struttura richiesta', 'btn-radiomica': 'istogramma e tessitura', 'btn-prova-schermo': 'luce e contrasto' };
+  'btn-vertebre': 'L1, T12… accanto alla colonna', 'btn-quiz-anat': 'trova la struttura richiesta', 'btn-radiomica': 'istogramma e tessitura', 'btn-prova-schermo': 'luce e contrasto', doppler: 'PSV, EDV, ICA/CCA' };
 const TIT_MENU = { 'menu-misure': 'Altre misure', 'menu-altro': 'Altri strumenti', 'menu-mpr-avanzate': 'Avanzate MPR e 3D' };
 for (const d of MENU_BARRA) {
   const sum = d.querySelector('summary'), pop = d.querySelector('.menu-pop');
@@ -4353,7 +4354,7 @@ $('#ws-prec').addEventListener('change', () => { const on = qs1('#ws-mg .on'); i
 window.addEventListener('keydown', (e) => {
   if (vetrinoDavanti()) return;
   if ($('#vista-caso').hidden || [...qsAll('dialog[open]')].some((d) => !d.classList.contains('affiancato'))) return;
-  if (V.tool === 'anca' && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') && caricaClinici.m?.tastoClinico(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if (CLIN2(V.tool) && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName || '') && caricaClinici.m?.tastoClinico(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (e.key === 'F11' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); $('#btn-schermo')?.click(); return; }
   if (e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'j' || e.key === 'J' || e.code === 'KeyJ')) {
     e.preventDefault(); e.stopImmediatePropagation();
@@ -4901,7 +4902,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (V.allinea && e.button === 0 && !e.shiftKey) { puntoAllinea(k, pt); return; }
   // 5/12: sulle costole srotolate un clic con «Scorri» porta gli altri riquadri al punto (punto collegato)
   if (e.button === 0 && !e.shiftKey && !e.altKey && V.tool === 'scroll' && P(k).img?.mappa3d) { collegaPunto(k, pt); drag = { tool: 'collega', x: e.clientX, y: e.clientY, k }; return; }
-  if (e.button === 0 && !e.shiftKey && !e.altKey && !V.inCorso && !ANAT.quiz && !['eco', 'cmr', 'anatomia', 'volume', 'collega', 't2s', 'anca', 'pennello', 'ftc'].includes(V.tool)) {
+  if (e.button === 0 && !e.shiftKey && !e.altKey && !V.inCorso && !ANAT.quiz && !['eco', 'cmr', 'anatomia', 'volume', 'collega', 't2s', 'anca', 'doppler', 'pennello', 'ftc'].includes(V.tool)) {
     const h = misuraSotto(k, e.clientX - r.left, e.clientY - r.top);
     if (h?.cancella) { cancellaMisura(h.m); return; }
     if (h) { V.sel = { k, m: h.m }; drag = { tool: 'modifica', k, m: h.m, maniglia: h.maniglia, prec: pt, x: e.clientX, y: e.clientY }; disegna(); return; }
@@ -4920,7 +4921,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (tool === 'pennello' && e.button === 0) { if (e.ctrlKey || e.metaKey) tieniParteSeg(k, pt).catch((err) => avvisoBreve(err.message)); else inizioPennello(k, pt, e); return; }
   if (tool === 'calcio' && e.button === 0 && !e.shiftKey) { calcioDa(k, pt).catch((err) => avvisoBreve(err.message)); return; }
   if (tool === 'eco' && e.button === 0 && !e.shiftKey) { puntoEco(k, pt, g); return; }
-  if (tool === 'anca' && e.button === 0 && !e.shiftKey) { caricaClinici().then((m) => m.puntoClinico(k, pt)); return; }
+  if (CLIN2(tool) && e.button === 0 && !e.shiftKey) { caricaClinici().then((m) => m.puntoClinico(k, pt)); return; }
   if (tool === 'cmr' && e.button === 0 && !e.shiftKey) { puntoCmr(k, pt).catch((err) => avvisoBreve(err.message)); return; }
   // Cobb e indice cardio-toracico: due segmenti, il secondo si traccia dopo il primo
   if ((tool === 'cobb' || tool === 'ict') && V.inCorso?.tipo === tool && V.inCorso.fase === 2 && V.inCorso.k === k) {

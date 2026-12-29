@@ -3,20 +3,21 @@
 // con atlante di confronto. I calcoli sono in clinici-calcoli.js (provati in node); qui l'interfaccia.
 // Si carica solo quando serve (app.js, caricaClinici), con i nomi di app.js letti come A.nome (ponte PONTE_CL).
 import * as C from './clinici-calcoli.js';
+import * as D from './doppler.js';
 import * as MI from './marchio-ia.js';   // marcatura dei risultati dell'IA (AI Act art. 50.2)
 let A = null;
-export const collega = (p) => { A = p; };
+export const collega = (p) => { A = p; D.collega(p, (t, c) => { CL.aperto = 'doppler'; return pannello(t, c); }); };
 const CL = { spessore: 12, perf: null, anca: { modo: 'ai', punti: [], chiave: null, mesi: null, settimane: null }, curve: null, eta: null };
 const v1 = (x, d = 1) => (x == null || !Number.isFinite(x) ? '—' : A.virgola(x, d));
 const box = () => A.$('#clin-pannello');
 function caricamento(t) { const b = A.$('#caricamento'); if (!b) return; if (t == null) { b.hidden = true; return; } b.hidden = false; b.textContent = t; }
 // 5/12/2026: collegamento ai riferimenti scientifici dello strumento (riferimenti.html)
-const RIF_CLIN = [[/Perfusione/, 'perfusione'], [/Curve/, 'surrene'], [/Anca/, 'anca'], [/Costole/, 'costole'], [/Età ossea/, 'eta-ossea']];
+const RIF_CLIN = [[/Perfusione/, 'perfusione'], [/Curve/, 'surrene'], [/Anca/, 'anca'], [/Costole/, 'costole'], [/Doppler/, 'doppler'], [/Età ossea/, 'eta-ossea']];
 function pannello(titolo, corpo) {
   const b = box(); b.hidden = false;
   const rif = RIF_CLIN.find(([re]) => re.test(titolo))?.[1];
   b.innerHTML = `<div class="riga eco-testa"><b>${titolo}</b><span class="spacer"></span>${rif ? `<a class="small" href="/riferimenti.html#${rif}" target="_blank" rel="noopener" title="Formule e articoli di riferimento">📚 Riferimenti</a>` : ''}<button class="ghost piccolo" id="clin-chiudi" title="Chiudi" aria-label="Chiudi">✕</button></div><div class="clin-corpo">${corpo}</div>`;
-  A.$('#clin-chiudi').addEventListener('click', () => { b.hidden = true; CL.aperto = null; if (A.V.tool === 'anca') A.$('#barra-2d [data-tool="scroll"]')?.click(); });
+  A.$('#clin-chiudi').addEventListener('click', () => { b.hidden = true; CL.aperto = null; if (A.V.tool === 'anca' || A.V.tool === 'doppler') A.$('#barra-2d [data-tool="scroll"]')?.click(); });
   return b;
 }
 // riquadro dove mostrare un risultato accanto alla serie di partenza: con un solo riquadro se ne apre un secondo
@@ -380,12 +381,15 @@ function testoAnca(html) {
   }
   return '';
 }
+export const pannelloClinico = () => (A.V.tool === 'doppler' ? D.apri() : pannelloAnca());
 export function puntoClinico(k, pt) {
+  if (A.V.tool === 'doppler') { D.punto(k, pt); return; }
   const S = CL.anca, p = A.P(k), chiave = `${p.sIdx}:${p.idx}`, M = MODI_ANCA[S.modo];
   if (S.chiave !== chiave || S.punti.length >= M.punti.length) { S.punti = []; S.chiave = chiave; S.k = k; }
   S.punti.push({ x: pt.x, y: pt.y }); pannelloAnca(); A.disegna();
 }
 export function tastoClinico(e) {
+  if (A.V.tool === 'doppler') return D.tasto(e);
   if (A.V.tool !== 'anca') return false;
   if (e.key === 'Backspace' || e.key === 'Delete') { CL.anca.punti.pop(); pannelloAnca(); A.disegna(); return true; }
   if (e.key === 'Escape' && CL.anca.punti.length) { CL.anca.punti = []; pannelloAnca(); A.disegna(); return true; }
@@ -592,7 +596,7 @@ export function disegnaClinici(k, g) {
   const img = A.P(k)?.img; if (!img) return;
   if (img.mappaPerf) disegnaPerfusione(k, g, img);
   if (img.costole) { A.ctx.save(); A.ctx.font = '12px system-ui, sans-serif'; A.testoContorno(`Costole srotolate · MIP ${img.spessore} mm · clic: vai al punto`, g.R.x + 8, g.R.y + 64, '#9fd3ff'); A.ctx.restore(); }
-  disegnaAnca(k, g);
+  disegnaAnca(k, g); D.disegna(k, g);
   disegnaFratture(k, g, img);
 }
 export function chiudiClinici() { const b = box(); if (b) b.hidden = true; CL.aperto = null; }
