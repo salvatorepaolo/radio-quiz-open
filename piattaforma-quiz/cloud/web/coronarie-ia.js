@@ -69,12 +69,13 @@ export function grigliaRAS(vol) {
 }
 const aIndice = (vol, G, p) => { const q = [p[0] - vol.origine[0], p[1] - vol.origine[1], p[2] - vol.origine[2]], m = G.Mi; return [m[0] * q[0] + m[1] * q[1] + m[2] * q[2], m[3] * q[0] + m[4] * q[1] + m[5] * q[2], m[6] * q[0] + m[7] * q[1] + m[8] * q[2]]; };
 /** ricampiona (lineare) nel riquadro [lo, hi) della griglia RAS: Float32Array [x][y][z] (z più veloce), fuori dal volume −1024 */
-export function ricampiona(vol, G, lo, hi) {
+export const ricampiona = (vol, G, lo, hi) => tutto(ricampionaPassi(vol, G, lo, hi));
+function* ricampionaPassi(vol, G, lo, hi) {
   const { W, H, N, dati } = vol, WH = W * H, d = [0, 1, 2].map((c) => hi[c] - lo[c]), out = new Float32Array(d[0] * d[1] * d[2]);
   const p0 = [G.org[0] - lo[0], G.org[1] - lo[1], G.org[2] + lo[2]], q0 = aIndice(vol, G, p0);
   const di = aIndice(vol, G, [p0[0] - 1, p0[1], p0[2]]).map((v, c) => v - q0[c]), dj = aIndice(vol, G, [p0[0], p0[1] - 1, p0[2]]).map((v, c) => v - q0[c]), dk = aIndice(vol, G, [p0[0], p0[1], p0[2] + 1]).map((v, c) => v - q0[c]);
-  let w = 0;
-  for (let i = 0; i < d[0]; i++) for (let j = 0; j < d[1]; j++) {
+  // a pezzi di 8 piani, in una funzione a parte (veloce come prima): tra un pezzo e l'altro la pagina respira
+  const pezzo = (i0, i1) => { let w = i0 * d[1] * d[2]; for (let i = i0; i < i1; i++) for (let j = 0; j < d[1]; j++) {
     let x = q0[0] + i * di[0] + j * dj[0], y = q0[1] + i * di[1] + j * dj[1], z = q0[2] + i * di[2] + j * dj[2];
     for (let k = 0; k < d[2]; k++, x += dk[0], y += dk[1], z += dk[2]) {
       if (x < 0 || y < 0 || z < 0 || x > W - 1 || y > H - 1 || z > N - 1) { out[w++] = -1024; continue; }
@@ -84,43 +85,53 @@ export function ricampiona(vol, G, lo, hi) {
       const v1 = (dati[t] * (1 - fx) + dati[t + 1] * fx) * (1 - fy) + (dati[t + W] * (1 - fx) + dati[t + W + 1] * fx) * fy;
       out[w++] = v0 * (1 - fz) + v1 * fz;
     }
-  }
+  } };
+  for (let i = 0; i < d[0]; i += 8) { pezzo(i, Math.min(d[0], i + 8)); yield; }
   return { a: out, d };
 }
 /** riduzione del rumore a variazione totale, algoritmo di Chambolle come skimage (_denoise_tv_chambolle_nd), 3D */
-export function tvChambolle(img, d, { peso = TV.peso, iter = TV.iter, eps = TV.eps } = {}) {
-  const [X, Y, Z] = d, n = img.length, YZ = Y * Z, tau = 1 / 6;
-  const p0 = new Float32Array(n), p1 = new Float32Array(n), p2 = new Float32Array(n), out = new Float32Array(n);
+// due passate sul volume per giro, in funzioni separate: tra l'una e l'altra la pagina può ridisegnare (29/12: prima restava
+// ferma per tutto il calcolo, circa 6 s in Chrome e oltre 20 in Safari). Stesse operazioni nello stesso ordine: stessi numeri
+function tvUscita(img, d, p0, p1, p2, out, primo) {
+  const [X, Y, Z] = d, YZ = Y * Z; let E = 0;
+  // out = img + d, con d = −div p (d = −Σp; poi d[ax: 1..] += p[ax][ax: ..−1])
+  for (let i = 0, q = 0; i < X; i++) for (let j = 0; j < Y; j++) for (let k = 0; k < Z; k++, q++) {
+    let dd = 0;
+    if (!primo) { dd = -(p0[q] + p1[q] + p2[q]); if (i > 0) dd += p0[q - YZ]; if (j > 0) dd += p1[q - Z]; if (k > 0) dd += p2[q - 1]; }
+    out[q] = img[q] + dd; E += dd * dd;
+  }
+  return E;
+}
+function tvGradiente(d, p0, p1, p2, out, peso, tau) {
+  // gradiente (differenze in avanti, zero sull'ultimo), poi aggiornamento di p
+  const [X, Y, Z] = d, YZ = Y * Z; let sn = 0;
+  for (let i = 0, q = 0; i < X; i++) for (let j = 0; j < Y; j++) for (let k = 0; k < Z; k++, q++) {
+    const v = out[q], g0 = i < X - 1 ? out[q + YZ] - v : 0, g1 = j < Y - 1 ? out[q + Z] - v : 0, g2 = k < Z - 1 ? out[q + 1] - v : 0;
+    const nr = Math.sqrt(g0 * g0 + g1 * g1 + g2 * g2); sn += nr;
+    const den = 1 + nr * tau / peso;
+    p0[q] = (p0[q] - tau * g0) / den; p1[q] = (p1[q] - tau * g1) / den; p2[q] = (p2[q] - tau * g2) / den;
+  }
+  return sn;
+}
+function* tvPassi(img, d, { peso = TV.peso, iter = TV.iter, eps = TV.eps } = {}) {
+  const n = img.length, tau = 1 / 6, p0 = new Float32Array(n), p1 = new Float32Array(n), p2 = new Float32Array(n), out = new Float32Array(n);
   let Einit = 0, Eprec = 0;
   for (let it = 0; it < iter; it++) {
-    let E = 0;
-    // out = img + d, con d = −div p (d = −Σp; poi d[ax: 1..] += p[ax][ax: ..−1])
-    for (let q = 0; q < n; q++) {
-      const i = (q / YZ) | 0, j = ((q / Z) | 0) % Y, k = q % Z;
-      let dd = it ? -(p0[q] + p1[q] + p2[q]) : 0;
-      if (it) { if (i > 0) dd += p0[q - YZ]; if (j > 0) dd += p1[q - Z]; if (k > 0) dd += p2[q - 1]; }
-      out[q] = img[q] + dd; E += dd * dd;
-    }
-    // gradiente (differenze in avanti, zero sull'ultimo), poi aggiornamento di p
-    let sn = 0;
-    for (let q = 0; q < n; q++) {
-      const i = (q / YZ) | 0, j = ((q / Z) | 0) % Y, k = q % Z, v = out[q];
-      const g0 = i < X - 1 ? out[q + YZ] - v : 0, g1 = j < Y - 1 ? out[q + Z] - v : 0, g2 = k < Z - 1 ? out[q + 1] - v : 0;
-      const nr = Math.sqrt(g0 * g0 + g1 * g1 + g2 * g2); sn += nr;
-      const den = 1 + nr * tau / peso;
-      p0[q] = (p0[q] - tau * g0) / den; p1[q] = (p1[q] - tau * g1) / den; p2[q] = (p2[q] - tau * g2) / den;
-    }
-    E = (E + peso * sn) / n;
+    const Ed = tvUscita(img, d, p0, p1, p2, out, it === 0); yield;
+    const E = (Ed + peso * tvGradiente(d, p0, p1, p2, out, peso, tau)) / n; yield;
     if (it === 0) { Einit = E; Eprec = E; } else if (Math.abs(Eprec - E) < eps * Einit) break; else Eprec = E;
   }
   return out;
 }
+const tutto = (g) => { for (;;) { const r = g.next(); if (r.done) return r.value; } };
+export const tvChambolle = (img, d, opz) => tutto(tvPassi(img, d, opz));
 /** volume → ingresso della rete: { x (0…1 dopo TV), d, lo (inizio del ritaglio nella griglia), G }.
  * Campo di vista più grande di 22 cm (TC del torace o dell'aorta): cubo di 20 cm attorno a centro (LPS, il cuore)
  * o al centro del corpo, per non far girare la rete su tutto il torace */
 export const LATO_MAX = 220, LATO = 200;
-export function prepara(vol, centro = null) {
-  const G = grigliaRAS(vol), { a, d } = ricampiona(vol, G, [0, 0, 0], G.n);
+export const prepara = (vol, centro = null) => tutto(preparaPassi(vol, centro));
+function* preparaPassi(vol, centro) {
+  const G = grigliaRAS(vol), { a, d } = yield* ricampionaPassi(vol, G, [0, 0, 0], G.n);
   const lo = [1e9, 1e9, 1e9], hi = [-1, -1, -1];
   for (let i = 0, q = 0; i < d[0]; i++) for (let j = 0; j < d[1]; j++) for (let k = 0; k < d[2]; k++, q++) if (a[q] > -500) { if (i < lo[0]) lo[0] = i; if (i > hi[0]) hi[0] = i; if (j < lo[1]) lo[1] = j; if (j > hi[1]) hi[1] = j; if (k < lo[2]) lo[2] = k; if (k > hi[2]) hi[2] = k; }
   if (hi[0] < 0) throw new Error('nessun tessuto nel volume');
@@ -133,7 +144,7 @@ export function prepara(vol, centro = null) {
   const e = h.map((v, c) => v - l[c]);
   const x = new Float32Array(e[0] * e[1] * e[2]);
   for (let i = 0, w = 0; i < e[0]; i++) for (let j = 0; j < e[1]; j++) { const s = ((i + l[0]) * d[1] + j + l[1]) * d[2] + l[2]; for (let k = 0; k < e[2]; k++) x[w++] = Math.min(1, Math.max(0, (a[s + k] - FIN[0]) / (FIN[1] - FIN[0]))); }
-  return { x: tvChambolle(x, e), d: e, lo: l, G };
+  yield; return { x: yield* tvPassi(x, e), d: e, lo: l, G };
 }
 /** inizi delle finestre lungo un asse (passo 48, l'ultima allineata alla fine) */
 export function inizi(n) { if (n <= P) return [0]; const s = []; for (let i = 0; i + P <= n; i += PASSO) s.push(i); if (s[s.length - 1] !== n - P) s.push(n - P); return s; }
@@ -201,7 +212,8 @@ export function aMaschereSerie(vol, prep, m) {
 export async function alberoCoronarico(vol, avanza = () => {}, centro = null) {
   const t0 = performance.now();
   avanza(0, 'Preparo il volume (1 mm, riduzione del rumore)…'); await new Promise((r) => setTimeout(r, 0));
-  const prep = prepara(vol, centro);
+  const passi = preparaPassi(vol, centro); let p; while (!(p = passi.next()).done) await new Promise((r) => setTimeout(r, 0));
+  const prep = p.value;
   avanza(0.1, 'Avvio della rete…');
   const M = await motore();
   const { m, finestre } = await segmenta(prep.x, prep.d, M.esegui, (f, t) => avanza(0.1 + 0.85 * f, t));

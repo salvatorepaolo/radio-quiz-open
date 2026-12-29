@@ -45,7 +45,7 @@ function htmlConfrontoScale(rif) {
     const righe = S.campi.map((c) => { const e = confrontaCampo(c, m?.valori?.[c.id], d.valori?.[c.id]); if (!e) return '';
       return `<tr class="sc-${e}"><td>${A.esc(c.nome.replace(/ \(.*?\)$/, '').replace(/^Sede: .*/, 'Sede'))}</td><td>${A.esc(m ? testoCampo(c, m.valori?.[c.id]) : '—')}</td><td>${A.esc(testoCampo(c, d.valori?.[c.id]))}</td><td class="sc-segno">${SEGNO[e]}</td></tr>`; }).join('');
     return `<div class="sc-confronto"><div class="sc-tit"><b>${A.esc(S.nome)}</b> <span class="sc-${finale}">${finale === 'ok' ? '✓ stessa categoria' : finale === 'manca' ? 'non compilata' : '✗ categoria diversa'}</span></div>
-      <p class="small"><b>Tu:</b> ${m ? A.esc(m.testo) : '<span class="muted">scheda non compilata (pannello Σ)</span>'}<br><b>Docente:</b> ${A.esc(d.testo)}</p>
+      <p class="small"><b>Tu:</b> ${m ? A.esc(m.testo) : '<span class="muted">scheda non compilata (menù Referto → Scale)</span>'}<br><b>Docente:</b> ${A.esc(d.testo)}</p>
       ${righe ? `<table class="sc-tab"><thead><tr><th>Voce</th><th>Tu</th><th>Docente</th><th></th></tr></thead><tbody>${righe}</tbody></table>` : ''}${disegniConfronto(S, m, d)}</div>`;
   }).join('');
 }

@@ -3737,12 +3737,12 @@ for (const d of MENU_BARRA) {
 }
 function posizionaMenuBarra(d) {
   const r = d.querySelector('summary').getBoundingClientRect(), pop = d.querySelector('.menu-pop');
-  pop.style.top = `${r.bottom + 4}px`; pop.style.left = `${Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8))}px`;
+  pop.style.maxHeight = `${innerHeight - r.bottom - 12}px`; pop.style.top = `${r.bottom + 4}px`; pop.style.left = `${Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8))}px`;
 }
 document.addEventListener('pointerdown', (e) => { for (const d of MENU_BARRA) if (d.open && !d.contains(e.target)) d.open = false; });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') for (const d of MENU_BARRA) d.open = false; });
-addEventListener('resize', () => { for (const d of MENU_BARRA) d.open = false; });
-for (const el of [$('.barra-unica'), window]) el?.addEventListener('scroll', () => { for (const d of MENU_BARRA) if (d.open) posizionaMenuBarra(d); }, { passive: true });
+// il visualizzatore manda «resize» anche da solo (pannelli, guide): il menù aperto si riposiziona, non si chiude
+for (const e of ['resize', 'scroll']) addEventListener(e, () => { for (const d of MENU_BARRA) if (d.open) posizionaMenuBarra(d); }, true);
 function aggiornaMenuBarra() {
   for (const d of MENU_BARRA) {
     const voci = [...d.querySelectorAll('.menu-pop button')], sum = d.querySelector('summary');
@@ -3750,7 +3750,9 @@ function aggiornaMenuBarra() {
     d.hidden = !voci.some((b) => !b.hidden);
     const att = voci.find((b) => !b.hidden && (b.classList.contains('on') || (b.dataset.tool && b.dataset.tool === V.tool)));
     sum.classList.toggle('on', !!att);
-    const svg = att?.querySelector('svg, b');
+    const svg = att?.querySelector('svg, b'), k = svg?.outerHTML;
+    if (sum._k === k) continue;   // riscritto solo se cambia: rifarlo mentre si clicca fa perdere il clic
+    sum._k = k;
     sum.innerHTML = sum.dataset.icona; if (svg) { const v = sum.firstElementChild, n = svg.cloneNode(true); n.removeAttribute('id'); v.replaceWith(n); }
   }
 }

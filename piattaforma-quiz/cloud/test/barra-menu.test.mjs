@@ -11,3 +11,8 @@ test('ogni strumento avanzato sta in un solo menù', () => {
   for (const [m, l] of Object.entries(dove)) for (const x of l) { assert.match(menu(m), new RegExp(`(id|data-tool)="${x}"`), `${x} in ${m}`); assert.equal(barra.split(new RegExp(`(?:id|data-tool)="${x}"`)).length, 2, `${x} una volta sola`); }
 });
 test('ogni menù ha il nome scritto', () => { for (const [m, n] of [['menu-misure', 'Misure'], ['menu-immagine', 'Immagine'], ['menu-altro', 'Analisi e IA'], ['menu-referto', 'Referto']]) assert.ok(menu(m).includes(`<span class="mb-nome">${n}</span>`), n); });
+test('concorso senza aiuti: via tutto «Analisi e IA» tranne le due misure del cuore, anche gli strumenti che si aggiungeranno', () => {
+  const c = fs.readFileSync(new URL('../web/concorsi.js', import.meta.url), 'utf8');
+  assert.match(c, /via\('aiuti', '[^']*#menu-altro button:not\(\[data-tool=calcio\]\):not\(\[data-tool=ftc\]\)/); assert.match(c, /via\('misure', '[^']*\[data-tool=calcio\],\[data-tool=ftc\]/);
+  assert.match(c, /via\('aiuti', '[^']*#btn-guida-cardio,#gcar,#menu-referto/);
+});

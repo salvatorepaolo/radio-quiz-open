@@ -2208,9 +2208,11 @@ body.fin-serie #lista-serie .s.chiusa{opacity:.5;cursor:not-allowed}
 .menu-barra .menu-pop{min-width:250px;padding:6px;border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.25);animation:mg-apri .12s ease-out}
 .menu-barra .menu-pop .mg-tit{padding:6px 10px 3px}
 /* 29/12: menù con il nome scritto (Misure, Immagine, Analisi e IA, Referto); una sezione senza voci adatte all'esame sparisce */
+/* un menù aperto sta sopra i pannelli degli strumenti (atlante, misure…): prima lo coprivano e le voci non si cliccavano */
+.caso>.viewer>.barra-unica:has(details[open]){z-index:60}
 .menu-nome>summary{gap:5px;padding:5px 7px;line-height:1.15;font-size:.86rem;font-weight:600;white-space:nowrap}
 .menu-nome>summary>b{min-width:18px;text-align:center}
-.menu-nome .menu-pop{max-height:min(74vh,640px);overflow-y:auto;overscroll-behavior:contain}
+.menu-barra .menu-pop{overflow-y:auto;overscroll-behavior:contain}
 .mg-sez{display:flex;flex-direction:column;gap:2px}
 .mg-sez:not(:has(>button:not([hidden]):not(.non-adatto))),.menu-barra .menu-pop button.non-adatto{display:none}
 .mg-sez+.mg-sez{border-top:1px solid var(--bord);margin-top:4px;padding-top:2px}
@@ -2219,6 +2221,7 @@ body.caso-screening #mr-referto{display:none}
 .menu-barra .menu-pop button:hover,.menu-barra .menu-pop button:focus-visible{background:color-mix(in srgb,var(--acc) 12%,transparent);outline:none}
 .menu-barra .menu-pop button>svg,.menu-barra .menu-pop button>b{flex:none;width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:9px;background:var(--pan2);display:inline-grid;place-items:center}
 .menu-barra .menu-pop button>b{line-height:18px!important;padding:6px 0}
+#btn-noduli>b{display:inline-flex;gap:3px;align-items:center;justify-content:center;width:auto;min-width:30px;padding:6px 5px;white-space:nowrap}
 .menu-barra .menu-pop button.on>svg,.menu-barra .menu-pop button.on>b{background:var(--acc);color:#fff}
 .menu-barra .menu-pop .et{display:flex;flex-direction:column;gap:1px;line-height:1.2}
 .menu-barra .menu-pop .et-n{font-weight:600}
@@ -2676,6 +2679,7 @@ html.apre-caso #vista-elenco,html.apre-caso .piede-sito{display:none!important}
 .vt-rit-az{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:8px 0 0}
 .vt-chiave-n{font-weight:700;margin-left:2px}
 .avviso-breve{z-index:260}
+.avviso-breve:not(:has(button,a)){pointer-events:none}   /* un avviso di solo testo non copre i pulsanti che ha sotto */
 /* 1.297 vetrino accanto alle immagini radiologiche (correlazione radio-patologica) */
 .vt-accanto-wrap{display:flex;gap:6px;flex:1;min-height:0;min-width:0}
 .vt-accanto-wrap>#stage{flex:1 1 50%;min-width:0}

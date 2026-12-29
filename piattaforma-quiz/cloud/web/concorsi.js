@@ -62,15 +62,16 @@ function stile() {
 #conc-pannello .cp-opz.giusta{border-color:var(--ok)} #conc-pannello textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Menlo,monospace}
 #conc-pannello .cp-testa{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 body.modo-concorso aside.quiz>:not(#conc-pannello){display:none!important}
-body.modo-concorso #btn-al-referto,body.modo-concorso #btn-gsps,body.modo-concorso #btn-sr,body.modo-concorso #btn-wa-testa,body.modo-concorso #btn-editor,body.modo-concorso #btn-reperto,body.modo-concorso #btn-prossimo{display:none!important}
+body.modo-concorso #mr-referto,body.modo-concorso #cl-referto,body.modo-concorso #btn-al-referto,body.modo-concorso #btn-gsps,body.modo-concorso #btn-sr,body.modo-concorso #btn-wa-testa,body.modo-concorso #btn-editor,body.modo-concorso #btn-reperto,body.modo-concorso #btn-prossimo{display:none!important}
 body.conc-candidato #nav-principale,body.conc-candidato #menu-gestione,body.conc-candidato #menu-utente,body.conc-candidato #btn-client,body.conc-candidato #btn-segnala,body.conc-candidato #campanella,body.conc-candidato #btn-indietro,body.conc-candidato #gioco-chip,body.conc-candidato #campo-nome,body.conc-candidato #btn-aiuto,body.conc-candidato #home-link{pointer-events:none}
 body.conc-candidato #nav-principale,body.conc-candidato #menu-gestione,body.conc-candidato #menu-utente,body.conc-candidato #btn-client,body.conc-candidato #btn-segnala,body.conc-candidato #campanella,body.conc-candidato #btn-indietro,body.conc-candidato #gioco-chip,body.conc-candidato #campo-nome,body.conc-candidato #btn-aiuto{display:none!important}
-${via('misure', '[data-tool=misura],[data-tool=roi],[data-tool=roi-libera],[data-tool=angolo],[data-tool=recist],[data-tool=profilo],[data-tool=nota],[data-tool=volume],[data-tool=cobb],[data-tool=ict],[data-tool=t2s],[data-tool=cmr],[data-tool=eco],[data-tool=calcio],[data-tool=anca],[data-tool=doppler],#menu-misure')}
+${via('misure', '[data-tool=misura],[data-tool=roi],[data-tool=roi-libera],[data-tool=angolo],[data-tool=recist],[data-tool=profilo],[data-tool=nota],[data-tool=volume],[data-tool=cobb],[data-tool=ict],[data-tool=t2s],[data-tool=cmr],[data-tool=eco],[data-tool=calcio],[data-tool=ftc],[data-tool=anca],[data-tool=doppler],#menu-misure')}
 ${via('mpr', '#modo-mpr,#grp-piani,#slab,#slab-modo,#btn-raddrizza,#sott-wrap,#btn-sott,#mpr-vertebre,[data-tool=mpr]')}
 ${via('lente', '[data-tool=lente]')}
 ${via('elaborazione', '#btn-inverti,#btn-nitid,#nitid-liv,#btn-eq')}
 ${via('confronto', '[data-tool=collega],#btn-confronta,#btn-riallinea,#btn-deforma,#btn-diffprec')}
-${via('aiuti', '#btn-scale,#btn-aspects,#btn-costole,#btn-perfusione,#btn-eta-ossea,#btn-fratture,#btn-adc,#btn-radiomica,#btn-densita,#btn-vertebre,#btn-quiz-anat,[data-tool=anatomia]')}
+${via('aiuti', '#btn-guida-cardio,#gcar,#menu-referto,#btn-scale,#btn-aspects,#mpr-vertebre,[data-tool=anatomia],#menu-altro button:not([data-tool=calcio]):not([data-tool=ftc]),#menu-altro .mg-sez:not(:has([data-tool=calcio])),#menu-altro:not(:has([data-tool=calcio]:not(.non-adatto)))')}
+body.conc-no-aiuti.conc-no-misure #menu-altro{display:none!important}
 @media print{body.cc-stampa>*:not(#cc-foglio){display:none!important}#cc-foglio{display:block!important}}
 `;
   document.head.appendChild(s);
