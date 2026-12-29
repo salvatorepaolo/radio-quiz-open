@@ -1180,22 +1180,22 @@
 
 <!-- PROFILO -->
 <main id="vista-profilo" class="account profilo" hidden>
-  <p id="pr-nota-admin" class="muted small" hidden>Sei l'amministratore della piattaforma: qui puoi creare le passkey per entrare con l'impronta, il volto o il PIN invece del codice. Il codice resta valido come accesso di emergenza.</p>
   <div id="pr-benvenuto" class="benvenuto-box" hidden>
     <h2>Benvenuto! Il tuo account è attivo.</h2>
     <p>Come funziona: apri un caso, guarda le immagini nel visualizzatore (rotellina o trascinamento per scorrere, tasto destro per la finestra), poi rispondi alle domande sotto o accanto alle immagini, un passo alla volta, e conferma: vedrai subito la correzione.</p>
     <p class="riga"><button type="button" id="pr-inizia" class="primary">▶ Inizia con il primo caso</button> <a class="btn" href="#/aiuto/primi-passi">Guida rapida</a> <span class="muted small">Più in basso puoi completare il profilo e scegliere i tuoi docenti.</span></p>
   </div>
-  <h1>Il mio profilo</h1>
-  <section id="pr-scheda" class="pr-scheda" aria-label="La mia scheda">
-    <div class="pr-avatar-box"><div id="pr-avatar" class="pr-avatar"></div>
-      <div class="pr-avatar-az"><label class="btn ghost piccolo pr-foto-btn">📷 Carica una foto<input type="file" id="pr-foto" accept="image/*"></label>
-        <button type="button" id="pr-avatar-scegli" class="ghost piccolo">🙂 Scegli un avatar</button>
+  <section id="pr-scheda" class="pr-scheda pf-testa" aria-label="La mia scheda">
+    <div class="pr-avatar-box"><div class="pf-anello"><div id="pr-avatar" class="pr-avatar"></div>
+      <label class="pf-foto pr-foto-btn" title="Carica una foto"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.3"/></svg><span class="sr-only">Carica una foto</span><input type="file" id="pr-foto" accept="image/*"></label></div>
+      <div class="pr-avatar-az"><button type="button" id="pr-avatar-scegli" class="ghost piccolo" aria-expanded="false" aria-controls="pr-avatar-scelta">Scegli un avatar</button>
         <button type="button" id="pr-avatar-togli" class="ghost piccolo" hidden>✕ Togli</button></div></div>
-    <div class="pr-dati"><h2><span id="pr-s-nome"></span> <button type="button" id="pr-s-nome-cambia" class="ghost piccolo" hidden title="Cambia il nome">✏️</button></h2><p id="pr-s-ruolo" class="muted"></p><dl id="pr-s-lista" class="pr-s-lista"></dl></div>
+    <div class="pr-dati"><h1 class="pf-kicker">Il mio profilo</h1><h2><span id="pr-s-nome" class="no-tr"></span> <button type="button" id="pr-s-nome-cambia" class="ghost piccolo" hidden title="Cambia il nome" aria-label="Cambia il nome">✏️</button></h2><p id="pr-s-ruolo" class="pf-ruolo"></p><dl id="pr-s-lista" class="pr-s-lista"></dl></div>
     <div id="pr-avatar-scelta" class="pr-avatar-scelta" hidden></div>
-    <p id="pr-avatar-msg" class="muted small pr-avatar-msg"></p>
+    <p id="pr-avatar-msg" class="small pr-avatar-msg" role="status"></p>
+    <dl id="pr-s-numeri" class="pf-numeri"></dl>
   </section>
+  <div class="pf-griglia">
   <form id="form-profilo" class="profilo-form">
     <fieldset class="pr-gruppo"><legend>Chi sei</legend>
     <label class="campo">Nome e cognome <input id="pr-nome" required maxlength="80" autocomplete="name"></label>
@@ -1236,6 +1236,7 @@
     <button class="primary" type="submit">Salva</button> <span id="pr-msg" class="muted small"></span>
   </form>
 
+  <div class="pf-lato">
   <section class="profilo-sez">
     <h2>I miei docenti di riferimento</h2>
     <p class="muted small">Chiedi di seguire i docenti che vuoi (anche più d'uno): la richiesta va al docente, che ti ammette o no (oppure l'amministratore). Una volta ammesso, il docente vede i tuoi risultati e può assegnarti dei compiti. Puoi toglierlo quando vuoi.</p>
@@ -1262,10 +1263,10 @@
   </section>
 
   <section class="profilo-sez solo-passkey" id="pr-sez-passkey" hidden>
-    <h2>Passkey</h2>
+    <div class="pf-pk-testa"><span class="pf-pk-fig" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 15a16 16 0 0 1 24 0M9 25a15 15 0 0 1 30 0v3M14 35c1-3 1-6 1-10a9 9 0 0 1 18 0c0 5 0 9-2 14M20 40c2-4 2-9 2-15a2.5 2.5 0 0 1 5 0c0 7 0 12-2 17"/></svg></span><h2>Passkey</h2></div>
     <p class="muted small">Entra con l'impronta, il volto o il PIN del tuo dispositivo, senza password. La passkey resta sul dispositivo (o nel portachiavi di Apple, Google o del tuo gestore di password): al sito arriva solo la chiave pubblica.</p>
     <ul id="pr-passkey-elenco" class="pr-passkey-elenco"></ul>
-    <p class="riga"><button type="button" class="btn" id="pr-passkey-crea">🔑 Crea una passkey su questo dispositivo</button> <span id="pr-passkey-msg" class="muted small" role="status"></span></p>
+    <p class="riga"><button type="button" class="primary" id="pr-passkey-crea">🔑 Crea una passkey su questo dispositivo</button> <span id="pr-passkey-msg" class="muted small" role="status"></span></p>
   </section>
 
   <section class="profilo-sez">
@@ -1288,6 +1289,21 @@
     <p class="muted small">L'account e i dati del profilo vengono cancellati; le risposte ai casi restano solo in forma anonima, per le statistiche dei casi.</p>
     <button id="pr-elimina" class="pericolo">Cancella il mio account</button>
   </section>
+
+  <section class="profilo-sez pf-adm" id="pr-sez-accessi">
+    <h2>Come entri</h2>
+    <ul id="pr-accessi" class="pf-accessi"></ul>
+    <p id="pr-nota-admin" class="muted small" hidden>Il codice resta valido come accesso di emergenza, anche quando usi una passkey.</p>
+  </section>
+
+  <nav class="pf-adm pf-vai" aria-label="Gestione della piattaforma">
+    <a href="#/cruscotto"><span class="mg-ic" style="--c:#0f9d8a" aria-hidden="true">🧭</span><span class="mg-t"><b>Cruscotto</b><small>cosa richiede attenzione oggi</small></span></a>
+    <a href="#/gestione-casi"><span class="mg-ic" style="--c:#4f7cff" aria-hidden="true">📁</span><span class="mg-t"><b>Gestione dei casi</b><small>elenco, visibilità, modifica</small></span></a>
+    <a href="#/account"><span class="mg-ic" style="--c:#6b74ff" aria-hidden="true">👥</span><span class="mg-t"><b>Iscritti e docenti</b><small>ruoli, inviti, accessi</small></span></a>
+    <a href="#/segnalazioni"><span class="mg-ic" style="--c:#e0533d" aria-hidden="true">💬</span><span class="mg-t"><b>Segnalazioni</b><small>problemi e suggerimenti degli utenti</small></span></a>
+  </nav>
+  </div>
+  </div>
 </main>
 
 <!-- STATISTICHE D'USO (amministratori) -->

@@ -8141,7 +8141,7 @@ function htmlRiferimenti(l) {
 // ---------------------------------------------------------------- navigazione
 // intestazione «a riquadro» delle pagine (titolo, descrizione e pulsanti): costruita una volta sola dalla struttura esistente
 const ICONE_PAGINE = { tenant: null, analisi: ['📊', 'Risultati dei tuoi studenti: casi, persone, errori più frequenti, referti ed esami.'], classi: ['🗂', ''], percorsi: ['🧭', ''], revisione: ['✅', ''],
-  editor: ['✎', 'Domande, risposte, spiegazione e serie mostrate agli studenti.'], aiuto: ['📘', 'Guida all\'uso, ruoli, privacy e condizioni.'], profilo: ['👤', 'I tuoi dati, i docenti di riferimento e la password.'] };
+  editor: ['✎', 'Domande, risposte, spiegazione e serie mostrate agli studenti.'], aiuto: ['📘', 'Guida all\'uso, ruoli, privacy e condizioni.'] };
 function eroePagina(nome) {
   const m = $(`#vista-${nome}`), info = ICONE_PAGINE[nome]; if (!m || !info || m.dataset.eroe) return; m.dataset.eroe = '1';
   const testa = m.querySelector(':scope > .testa-elenco'), h1 = testa ? testa.querySelector('h1') : m.querySelector(':scope > h1'); if (!h1) return;
@@ -9929,7 +9929,7 @@ async function apriEntraClasse(cod) {
   };
 }
 async function apriProfilo(benvenuto = false) {
-  const [io, docenti] = await Promise.all([getJSON('/api/io'), getJSON('/api/docenti').catch(() => [])]);
+  const [io, docenti] = await Promise.all([getJSON('/api/io'), getJSON('/api/docenti').catch(() => []), GIOCO || caricaProgressi()]);
   // 17/12/2026: per l'amministratore il profilo mostra solo le passkey (il resto del profilo è degli iscritti)
   const sezAdmin = io.ruolo === 'admin';
   $('#vista-profilo').classList.toggle('profilo-admin', sezAdmin); $('#pr-nota-admin').hidden = !sezAdmin;
@@ -9996,15 +9996,15 @@ function schedaProfilo(io) {
   { const b = $('#pr-s-nome-cambia'); if (b) b.hidden = io.ruolo !== 'admin'; }
   $('#pr-s-ruolo').textContent = io.ruolo === 'admin' ? 'Amministratore della piattaforma' : [CATEGORIE[io.categoria] || (io.ruolo === 'docente' ? 'Docente' : 'Iscritto'), io.anno ? `${io.anno}° anno` : '', io.ruolo === 'docente' ? 'docente' : ''].filter(Boolean).join(' · ');
   const data = (d) => (/^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(0, 10).split('-').reverse().join('/') : '');
-  const accessi = [io.ruolo === 'admin' ? 'codice di amministratore' : io.conPassword ? 'email e password' : 'codice', io.conGoogle ? 'Google' : '', io.conLinkedin ? 'LinkedIn' : '', io.conMicrosoft ? 'Microsoft' : '', io.passkey?.length ? `${io.passkey.length} passkey` : ''].filter(Boolean).join(', ');
-  const fatti = GIOCO ? Object.keys(GIOCO.casi || {}).length : null;
-  const voci = [['Email', io.email], ['Sede', io.sede], ['Università', io.ateneo], ['Iscritto dal', data(io.creato)], ['Entri con', accessi],
-    ['Casi risolti', fatti != null ? String(fatti) : ''], ['Docenti di riferimento', (io.docenti || []).map((d) => d.nome).join(', ')]].filter(([, v]) => v);
-  $('#pr-s-lista').innerHTML = voci.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  const adm = io.ruolo === 'admin', accessi = [adm ? 'codice di amministratore' : io.conPassword ? 'email e password' : 'codice', io.conGoogle ? 'Google' : '', io.conLinkedin ? 'LinkedIn' : '', io.conMicrosoft ? 'Microsoft' : '', !adm && io.passkey?.length ? `${io.passkey.length} passkey` : ''].filter(Boolean);
+  const dl = (l) => l.filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('#pr-s-lista').innerHTML = dl([['Email', io.email], ['Sede', io.sede], ['Università', io.ateneo], ['Entri con', adm ? '' : accessi.join(', ')], ['Docenti di riferimento', (io.docenti || []).map((d) => d.nome).join(', ')]]);
+  $('#pr-s-numeri').innerHTML = dl([...(GIOCO ? [['Casi risolti', String(Object.keys(GIOCO.casi || {}).length)], ['Livello', String(GIOCO.livello?.n || 1)], ['Punti', String(GIOCO.punti || 0)]] : []), ['Iscritto dal', data(io.creato)]]);
+  $('#pr-accessi').innerHTML = accessi.map((x) => `<li><span>${esc(x)}</span></li>`).join('');
 }
 async function salvaAvatar(v) {
   const msg = $('#pr-avatar-msg'); msg.textContent = 'Salvo…';
-  try { await postJSON('/api/io/avatar', { avatar: v }); UTENTE = { ...UTENTE, avatar: v }; schedaProfilo(UTENTE); aggiornaAvatarTesta(); msg.textContent = v ? '✓ Salvato' : '✓ Tolto'; $('#pr-avatar-scelta').hidden = true; }
+  try { await postJSON('/api/io/avatar', { avatar: v }); UTENTE = { ...UTENTE, avatar: v }; schedaProfilo(UTENTE); aggiornaAvatarTesta(); msg.textContent = v ? '✓ Salvato' : '✓ Tolto'; $('#pr-avatar-scelta').hidden = true; $('#pr-avatar-scegli').setAttribute('aria-expanded', 'false'); }
   catch (e) { if (!(e instanceof NonAutorizzato)) msg.textContent = 'Errore: ' + e.message; }
 }
 async function fotoRidotta(file) {
@@ -10020,7 +10020,7 @@ $('#pr-foto')?.addEventListener('change', async (e) => {
   try { await salvaAvatar(await fotoRidotta(f)); } catch (x) { $('#pr-avatar-msg').textContent = 'Non riesco a leggere questa immagine: prova con una foto JPEG o PNG.'; }
 });
 $('#pr-avatar-scegli')?.addEventListener('click', () => {
-  const box = $('#pr-avatar-scelta'); if (!box.hidden) { box.hidden = true; return; }
+  const box = $('#pr-avatar-scelta'); $('#pr-avatar-scegli').setAttribute('aria-expanded', String(box.hidden)); if (!box.hidden) { box.hidden = true; return; }
   box.innerHTML = AVATAR_EMOJI.map((e, i) => { const col = AVATAR_COLORI[i % AVATAR_COLORI.length]; return `<button type="button" class="pr-av-opz" data-av="emoji:${e}|${col}" style="background:${col}" aria-label="Avatar ${i + 1}">${e}</button>`; }).join('');
   box.hidden = false; box.querySelectorAll('[data-av]').forEach((b) => { b.onclick = () => salvaAvatar(b.dataset.av); });
 });
