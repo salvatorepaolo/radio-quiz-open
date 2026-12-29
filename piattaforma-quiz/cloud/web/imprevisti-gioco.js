@@ -1,7 +1,7 @@
 // imprevisti-gioco.js (29/12/2026): gioco «Imprevisti!» dentro #/giochi. Tre scenari (Pronto soccorso, reparto, CUP), 8 imprevisti,
 // 45 secondi ciascuno. La partita dipende da un seme: con il link chi riceve la sfida gioca gli stessi imprevisti, nello stesso
 // ordine. Niente server: punteggio nel link (sfida tra amici, senza classifica) e miglior risultato nel browser.
-import { IMPREVISTI, avatarDi, nomeDi, effetto, riferimenti, adatto } from './imprevisti.js';
+import { testoDi, IMPREVISTI, avatarDi, nomeDi, effetto, riferimenti, adatto } from './imprevisti.js';
 export const N = 8, SECONDI = 45;
 export const SCENARI = {
   ps: { ico: '🚑', it: 'Pronto soccorso', en: 'Emergency department', dit: 'Urgenze, parenti agitati e macchine che si fermano sul più bello.', den: 'Emergencies, upset relatives and machines that stop at the worst moment.' },
@@ -44,7 +44,7 @@ export function apriGioco(box, id, { esc, utente }) {
     const turno = () => {
       const { x, opz, m } = P[i], fine = Date.now() + SECONDI * 1000; let dato = false;
       box.innerHTML = `<div class="ig ig-turno no-tr cat-${x.cat}"><div class="imp-fx" aria-hidden="true">${effetto(x.fx)}</div><header class="ig-barra"><span>${SCENARI[s].ico} ${S(s)}</span><b>${i + 1}/${N}</b><b class="ig-tot">${tot} ${T('punti', 'points')}</b></header><div class="ig-tempo" role="timer" aria-label="${T('Tempo rimasto', 'Time left')}"><i></i><span>${SECONDI}</span></div>
-        <section class="ig-carta"><div class="imp-chi">${avatarDi(x.chi, m)}<small>${nomeDi(x.chi, m, k)}</small></div><div class="imp-corpo"><h2 tabindex="-1">${esc(x.titolo[k])}</h2><p class="imp-voce">${esc(x.testo[k])}</p><div class="imp-opz">${opz.map((o, j) => `<button type="button" data-i="${j}">${esc(o[1 + k])}</button>`).join('')}</div><div class="imp-esito" role="status"></div></div></section></div>`;
+        <section class="ig-carta"><div class="imp-chi">${avatarDi(x.chi, m)}<small>${nomeDi(x.chi, m, k)}</small></div><div class="imp-corpo"><h2 tabindex="-1">${esc(x.titolo[k])}</h2><p class="imp-voce">${esc(testoDi(x, k))}</p><div class="imp-opz">${opz.map((o, j) => `<button type="button" data-i="${j}">${esc(o[1 + k])}</button>`).join('')}</div><div class="imp-esito" role="status"></div></div></section></div>`;
       window.scrollTo({ top: 0 }); box.querySelector('h2').focus({ preventScroll: true });
       const chiudi = (j) => {
         if (dato) return; dato = true; clearInterval(tic); const o = j == null ? null : opz[j], buona = opz.find((q) => q[0] === 1), pt = o ? punti(o[0], (fine - Date.now()) / 1000) : 0;

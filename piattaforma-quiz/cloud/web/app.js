@@ -6862,7 +6862,7 @@ function renderQuiz() {
     document.body.classList.toggle('caso-screening', scr); }   // 6/12/2026: nello screening di primo livello non si scrive il referto
   // 18/12/2026: primi casi (ospiti e nuovi iscritti): solo scelta multipla, tutte le domande insieme, voto subito;
   // niente scelta del modo né elementi accessori (curriculum, licenza, condivisione, finestra separata)
-  { const sem = casoSemplice(c); document.body.classList.toggle('caso-semplice', sem);
+  { const sem = casoSemplice(c) || esameDelCaso()?.livello === 'turno'; document.body.classList.toggle('caso-semplice', sem);
     if (sem) { QZ.rapidaPossibile = true; QZ.rapida = true; QZ.conCheck = false; impostaModo('scelte'); $('.q-modo').dataset.vietato = '1'; mostraRigaModo(false); aggiornaRapida(); } }
   // 20/12/2026: caso della sfida a stagioni: si risponde a scelta multipla (lo dice la riga sopra la domanda)
   if (QZ.stagione) { const r = $('#q-modo-riga'), s = STAGIONE?.stagione; if (r) { r.hidden = false; r.innerHTML = `<b>❄️ ${esc(s?.titolo || 'Sfida')}</b> · caso della sfida: si risponde a scelta multipla · <a href="#/stagione">classifica</a>`; } }
@@ -9659,7 +9659,7 @@ async function router() {
     if (!UTENTE && CLOUD) {
       pronto = null;
       const p = await elencoProva(), idc = tipo === 'prova' ? (decodeURIComponent(id || '') || p.giorno) : decodeURIComponent(id);
-      if (idc && (p.casi.some((c) => c.id === idc) || (tipo === 'caso' && !AZIENDA() && await eCommentato(idc)))) { try { await apriOspite(idc); } catch (e) { if (!(e instanceof NonAutorizzato)) alertInline('Errore: ' + e.message); } return; }
+      if (idc && (p.casi.some((c) => c.id === idc) || leggiSessione('quiz-giro', 0)?.casi?.includes(idc) || (tipo === 'caso' && !AZIENDA() && await eCommentato(idc)))) { try { await apriOspite(idc); } catch (e) { if (!(e instanceof NonAutorizzato)) alertInline('Errore: ' + e.message); } return; }
       lasciaOspite();
       if (tipo === 'caso' && /^caso-[a-z0-9-]{1,40}$/i.test(idc)) try { localStorage.setItem('rq-caso-dopo', JSON.stringify({ c: idc, t: Date.now() })); } catch {}
       // 25/12: chi arriva da ospite su un caso non aperto a tutti (per esempio dalla sfida) legge perché gli si chiede l'accesso
@@ -10170,7 +10170,7 @@ function casoInStagione(id) { const s = STAGIONE?.stagione; return !!(s?.inCorso
 function mostraInvitoStagione() { const h = $('#hv-stagione'); if (h) h.hidden = !STAGIONE?.stagione?.inCorso || AZIENDA(); }
 const PONTE_ST = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
   get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, mostraAccesso: () => mostraAccesso() };
-function caricaGiochi() { return import('./giochi.js').then((m) => { m.collega({ get $() { return $; }, get esc() { return esc; }, get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, AZIENDA: () => AZIENDA(), stagione: () => attendiStagione() }); return m; }); }
+function caricaGiochi() { return import('./giochi.js').then((m) => { m.collega({ esami: caricaEsami, get $() { return $; }, get esc() { return esc; }, get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, AZIENDA: () => AZIENDA(), stagione: () => attendiStagione() }); return m; }); }
 function caricaStagione() { return (caricaStagione_P ||= import('./stagione.js').then((m) => { m.collega(PONTE_ST); return m; }).catch((e) => { caricaStagione_P = null; throw e; })); }
 const PONTE_CLS = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
   get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; } };

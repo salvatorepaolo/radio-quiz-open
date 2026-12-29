@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { pazientiFittizi, colleghiFittizi, filtraRighe, ordinaRighe, etaAl } from '../web/worklist.js';
 import { IMPREVISTI, programmaImprevisti, adatto, riferimenti, avatarDi } from '../web/imprevisti.js';
 import { partita, punti, leggiSfida, N } from '../web/imprevisti-gioco.js';
-import { pazienteDalTesto } from '../api/logica.mjs';
+import { pazienteDalTesto, casoDaTurno } from '../api/logica.mjs';
 
 test('età e sesso letti dall\'anamnesi, senza inventare', () => {
   const p = pazienteDalTesto;
@@ -51,4 +51,18 @@ test('gioco Imprevisti!: stesso link, stessa partita; punti e link controllati',
   for (const s of ['ps', 'reparto', 'cup']) { const a = partita(s, 'abc123'); assert.equal(a.length, N); assert.equal(new Set(a.map((z) => z.x.id)).size, N); assert.equal(ids(a), ids(partita(s, 'abc123'))); assert.notEqual(ids(a), ids(partita(s, 'zzz999'))); assert.ok(a.every((z) => adatto(z.x, s))); }
   assert.equal(punti(1, 45), 150); assert.equal(punti(1, 0), 100); assert.equal(punti(0.5, 40), 50); assert.equal(punti(0, 45), 0);
   assert.deepEqual(leggiSfida('cup-abc123-870'), { scenario: 'cup', seme: 'abc123', daBattere: 870 }); assert.equal(leggiSfida('ps-abc123-9999').daBattere, N * 150); assert.equal(leggiSfida('x-<b>'), null);
+});
+test('imprevisti: la risposta giusta non si indovina dalla lunghezza, in italiano e in inglese', () => {
+  for (const k of [1, 2]) { let lunga = 0, corta = 0; for (const x of IMPREVISTI) { const g = x.opz.find((o) => o[0] === 1)[k].length, a = x.opz.filter((o) => o[0] !== 1).map((o) => o[k].length); if (g > Math.max(...a)) lunga++; if (g < Math.min(...a)) corta++; assert.ok(g / ((a[0] + a[1]) / 2) < 1.5, `${x.id}: risposta giusta troppo lunga rispetto alle altre`); }
+    assert.ok(lunga <= IMPREVISTI.length * 0.42, `la giusta è la più lunga ${lunga} volte`); assert.ok(corta <= IMPREVISTI.length * 0.42, `la giusta è la più corta ${corta} volte`); }
+});
+test('gioco «Il turno»: casi aperti senza account solo se visibili, mai SIRM, screening, vetrini o simulati', () => {
+  const c = { id: 'caso-x', modalita: 'TC', distretto: 'Torace', difficolta: 'Base', titolo: 'TC del torace', anamnesi: 'Uomo di 50 anni', opzioni: [{}, {}] };
+  assert.equal(casoDaTurno(c), true);
+  for (const no of [{ visibile: false }, { riservato: {} }, { commentato: true }, { screening: {} }, { scheda_vetrino: {} }, { modalita: 'Mammografia' }, { distretto: 'Informatica' }, { anamnesi: 'CASO SIMULATO: noduli' }, { opzioni: [] }]) assert.equal(casoDaTurno({ ...c, ...no }), false, JSON.stringify(no));
+});
+test('imprevisti del turno: tutti, senza CUP, prima quelli non ancora visti, a passo fisso', () => {
+  const ids = IMPREVISTI.filter((x) => adatto(x, 'tutti')).map((x) => x.id), visti = ids.slice(0, 40), p = programmaImprevisti(999, 1, 'tutti', Math.random, { visti, passo: 45e3 });
+  assert.equal(p.length, ids.length); assert.ok(ids.length > 55); assert.ok(!ids.includes('password')); assert.equal(p[1].t - p[0].t, 45e3);
+  assert.ok(p.slice(0, 10).filter((x) => visti.includes(x.id)).length <= 4);
 });

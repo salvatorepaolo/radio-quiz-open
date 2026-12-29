@@ -898,6 +898,9 @@ function pulisciVista(v) {
     nota: String(v.nota || '').slice(0, 300) }, v.segni);
 }
 const visibile = (c) => c.visibile !== false && !c.riservato && !c.commentato;   // 26/12: i casi commentati hanno la loro sezione (commentati.mjs)
+// 29/12/2026 gioco «Il turno» senza account (via dell'utente: «puoi usare anche altri casi della piattaforma»): tutti i casi visibili di
+export const casoDaTurno = (c) => visibile(c) && /^(TC|RX|RM|Ecografia)/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !c.acquisizione && (c.opzioni || []).length > 1
+  && c.distretto !== 'Informatica' && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`) && !(((s) => (s && inCorso(s) ? s.casi : [])) (stagioneDi()) || []).some((x) => (x.id || x) === c.id);
 // controlli di completezza per la gestione dei casi (solo autori): cosa manca prima di pubblicarlo
 // 27/11: perché un caso va rivisto da un medico (vuoto = non serve): scritto da Claude e non ancora rivisto, o dubbi nella nota
 // 7/12: ambiti del revisore. L'amministratore può escludere dei distretti (per es. «Mammella» per chi non legge
@@ -2391,7 +2394,7 @@ async function gestisciRichiesta(req, cfg) {
   }
   // ---------------- prova senza registrazione (27/11): i casi con «prova: true» si aprono e si correggono anche senza
   // accesso (solo nel sito pubblico); la risposta dell'ospite non viene salvata. /api/prova dice quali sono e il caso del giorno.
-  const casoDiProva = async (id) => { if (AZIENDA || !ID_OK.test(id || '')) return false; const c = await M.leggiCaso(id).catch(() => null); return !!(c && ((c.prova === true && visibile(c)) || commentatoPubblico(c))); };
+  const casoDiProva = async (id) => { if (AZIENDA || !ID_OK.test(id || '')) return false; const c = await M.leggiCaso(id).catch(() => null); return !!(c && ((c.prova === true && visibile(c)) || commentatoPubblico(c) || casoDaTurno(c))); };
   // 26/12: elenco dei casi commentati, pubblico sul sito; nelle piattaforme delle aziende solo dopo l'accesso (più sotto)
   if (parti[1] === 'commentati' && parti.length === 2 && metodo === 'GET' && !AZIENDA) return json(200, await elencoCommentati(M));
   // 27/12: community degli esperti: elenco e pagine aperte a tutti
@@ -2400,6 +2403,8 @@ async function gestisciRichiesta(req, cfg) {
   if (parti[1] === 'prova' && parti.length === 2 && metodo === 'GET') {
     if (AZIENDA) return json(200, { giorno: '', casi: [] });
     const l = (await M.elencoCasi()).filter((c) => c.prova === true && visibile(c)).sort((x, y) => (x.id < y.id ? -1 : 1));
+    // 29/12: i casi del gioco «Il turno», aperti anche a chi non ha un account (?turno=1; niente soluzioni)
+    if (req.query?.turno === '1') return json(200, { casi: (await M.elencoCasi()).filter(casoDaTurno).map((c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', difficolta: c.difficolta || '', quesito: c.quesito || '', ...((p) => (p ? { paz: p } : {}))(pazienteDalTesto(c.anamnesi)) })) });
     const n = Math.floor(Date.parse(giornoItalia()) / 864e5);
     return json(200, { giorno: l.length ? l[n % l.length].id : '', casi: l.map((c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', difficolta: c.difficolta || '', domanda: c.domanda || '' })) });
   }
