@@ -763,8 +763,10 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
       }
     }
     for (const g of segni.filter((x) => x.i === indiceDi(P))) {
-      if (g.r) { const [x0, y0, x1, y1] = g.r, p = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(map); out.push({ k: 'area', p, col: g.col || '#ffd400' }); if (g.testo) out.push({ k: 'testo', x: Math.min(...p.map((q) => q[0])) + 4, y: Math.min(...p.map((q) => q[1])) - 6, s: g.testo }); }
+      if (g.r) { const [x0, y0, x1, y1] = g.r, p = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(map); out.push({ k: 'area', p, col: g.col || '#ffd400', vuoto: g.vuoto }); if (g.testo) out.push({ k: 'testo', x: Math.min(...p.map((q) => q[0])) + 4, y: Math.min(...p.map((q) => q[1])) - 6, s: g.testo }); }
       if (g.p) { const c = map(g.p); out.push({ k: 'punto', c, col: g.col || '#00e5ff' }); if (g.testo) out.push({ k: 'testo', x: c[0] + 9, y: c[1] - 9, s: g.testo }); }
+      // 29/12 freccia sul reperto: si disegna solo quando è abbastanza lunga da leggersi (non sulla panoramica)
+      if (g.f) { const p = [map([g.f[0], g.f[1]]), map([g.f[2], g.f[3]])], dx = p[0][0] - p[1][0], dy = p[0][1] - p[1][1]; if (Math.hypot(dx, dy) >= 22) { out.push({ k: 'freccia', p, col: g.col || '#ffd400' }); if (g.testo) out.push({ k: 'testo', x: p[0][0] - (dx < 0 ? 7.2 * g.testo.length + 5 : -5), y: p[0][1] + 4, s: g.testo }); } }
     }
     return out;
   }
@@ -772,7 +774,7 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
     if (x.k === 'punto') return `<circle cx="${x.c[0]}" cy="${x.c[1]}" r="6" style="fill:none;stroke:${x.col};stroke-width:2.5"/><circle cx="${x.c[0]}" cy="${x.c[1]}" r="1.8" style="fill:${x.col}"/>`;
     if (x.k === 'testo') return `<text x="${x.x}" y="${x.y}">${esc(x.s)}</text>`;
     const d = x.p.map((q, i) => `${i ? 'L' : 'M'}${q[0].toFixed(1)},${q[1].toFixed(1)}`).join('') + (x.k === 'area' ? 'Z' : '');
-    let s = `<path d="${d}" style="fill:${x.k === 'area' ? x.col + '22' : 'none'};stroke:${x.col};stroke-width:2.5${x.tratteggio ? ';stroke-dasharray:7 5' : ''}"/>`;
+    let s = `<path d="${d}" style="fill:${x.k === 'area' && !x.vuoto ? x.col + '22' : 'none'};stroke:${x.col};stroke-width:2.5${x.tratteggio ? ';stroke-dasharray:7 5' : ''}"/>`;
     if (x.k === 'freccia') { const [a, b] = x.p, ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = 14; s += `<path d="M${b[0]},${b[1]}L${b[0] - L * Math.cos(ang - 0.45)},${b[1] - L * Math.sin(ang - 0.45)}L${b[0] - L * Math.cos(ang + 0.45)},${b[1] - L * Math.sin(ang + 0.45)}Z" style="fill:${x.col};stroke:${x.col}"/>`; }
     if (x.k === 'linea' && x.p.length === 2) s += x.p.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="3" style="fill:${x.col};stroke:#000"/>`).join('');
     return s;
@@ -783,7 +785,7 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
       g.lineWidth = 2.5 * k; g.strokeStyle = x.col; g.fillStyle = x.col;
       if (x.k === 'punto') { g.beginPath(); g.arc(x.c[0], x.c[1], 6 * k, 0, 2 * Math.PI); g.stroke(); g.beginPath(); g.arc(x.c[0], x.c[1], 1.8 * k, 0, 2 * Math.PI); g.fill(); continue; }
       g.setLineDash(x.tratteggio ? [7 * k, 5 * k] : []); g.beginPath(); x.p.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])));
-      if (x.k === 'area') { g.closePath(); g.fillStyle = x.col + '22'; g.fill(); } g.stroke(); g.setLineDash([]);
+      if (x.k === 'area') { g.closePath(); if (!x.vuoto) { g.fillStyle = x.col + '22'; g.fill(); } } g.stroke(); g.setLineDash([]);
       if (x.k === 'freccia') { const [a, b] = x.p, ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = 14 * k; g.fillStyle = x.col; g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)); g.lineTo(b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)); g.closePath(); g.fill(); }
     }
   }

@@ -628,6 +628,19 @@ const TEORIA_SBAGLIATA = /\b(sempre|mai|serve|servono|richied\w*|influisc\w*|si 
 const PAROLE_VUOTE_R = new Set([...PAROLE_VUOTE].map((w) => w.slice(0, 6)));
 // modelli di referto strutturato: i titoli in MAIUSCOLO a inizio riga («PARENCHIMA POLMONARE:») e i segnaposto «…»
 // non sono reperti scritti dallo studente e non contano (né per il punteggio né per la lunghezza minima)
+// 29/12/2026 segni didattici: riquadri { r: [x0, y0, x1, y1] } e frecce { f: [xCoda, yCoda, xPunta, yPunta] }, con un'etichetta
+// breve, in pixel dell'immagine; sulla radiologia (vista, correlazioni) e sul vetrino. Si vedono solo dopo la risposta
+export function pulisciSegni(l) {
+  return (Array.isArray(l) ? l : []).slice(0, 8).map((g) => {
+    const k = Array.isArray(g?.r) ? 'r' : 'f', v = g?.[k]; if (!Array.isArray(v) || v.length !== 4 || !v.every((x) => x != null && x !== '' && Number.isFinite(+x))) return null;
+    let q = v.map((x) => +Math.max(0, Math.min(1e7, +x)).toFixed(1));
+    if (k === 'r') q = [Math.min(q[0], q[2]), Math.min(q[1], q[3]), Math.max(q[0], q[2]), Math.max(q[1], q[3])];
+    if (k === 'r' ? q[2] - q[0] < 2 || q[3] - q[1] < 2 : Math.hypot(q[2] - q[0], q[3] - q[1]) < 2) return null;
+    const testo = String(g.testo || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    return { [k]: q, ...(testo ? { testo } : {}) };
+  }).filter(Boolean);
+}
+const conSegni = (o, l) => { const s = pulisciSegni(l); return s.length ? { ...o, segni: s } : o; };
 function pulisciCorrelazioni(l) {
   if (!Array.isArray(l)) return [];
   const n = (x, a, b) => (Number.isFinite(+x) ? Math.max(a, Math.min(b, +x)) : null);
@@ -636,7 +649,7 @@ function pulisciCorrelazioni(l) {
     const rx = { serie: r.serie, idx: Math.min(r.idx, 100000), ...(Number.isFinite(+r.ww) && +r.ww > 0 ? { wc: Math.round(n(r.wc, -1e5, 1e5)), ww: Math.round(n(r.ww, 1, 2e5)) } : {}),
       zoom: Math.round((n(r.zoom, 0.2, 20) ?? 1) * 1000) / 1000, panX: Math.round(n(r.panX, -5000, 5000) ?? 0), panY: Math.round(n(r.panY, -5000, 5000) ?? 0),
       ...(['assiale', 'coronale', 'sagittale'].includes(r.piano) ? { piano: r.piano } : {}) };
-    return { nota: String(c.nota || '').trim().slice(0, 300), rx, vt: vistaVetrino(c.vt) };
+    return { nota: String(c.nota || '').trim().slice(0, 300), rx: conSegni(rx, r.segni), vt: conSegni(vistaVetrino(c.vt), c.vt.segni) };
   }).filter(Boolean);
 }
 // domanda ponte: 2-4 campi di vetrino (web/img/ponte/<nome>.webp) e uno solo giusto
@@ -867,9 +880,9 @@ function pulisciVista(v) {
   const ms = v.misura, misura = ms && punto(ms.a) && punto(ms.b) && Array.isArray(ms.sp) && ms.sp.length === 2 && ms.sp.every((x) => Number.isFinite(+x) && +x > 0 && +x < 50)
     ? { tipo: ms.tipo === 'recist' ? 'recist' : 'linea', a: punto(ms.a), b: punto(ms.b), ...(punto(ms.c) && punto(ms.d) ? { c: punto(ms.c), d: punto(ms.d) } : {}), sp: ms.sp.map((x) => +(+x).toFixed(5)) } : null;
   const contorno = (Array.isArray(v.contorno) ? v.contorno : []).slice(0, 600).map(punto).filter(Boolean);
-  return { serie: v.serie, idx: Number.isInteger(v.idx) ? v.idx : 0, wc: n(v.wc, -5000, 70000), ww: n(v.ww, 1, 140000),
+  return conSegni({ serie: v.serie, idx: Number.isInteger(v.idx) ? v.idx : 0, wc: n(v.wc, -5000, 70000), ww: n(v.ww, 1, 140000),
     zoom: n(v.zoom, 0.2, 20) ?? 1, panX: n(v.panX, -5000, 5000) ?? 0, panY: n(v.panY, -5000, 5000) ?? 0, segno, ...(misura ? { misura } : {}), ...(contorno.length >= 3 ? { contorno } : {}),
-    nota: String(v.nota || '').slice(0, 300) };
+    nota: String(v.nota || '').slice(0, 300) }, v.segni);
 }
 const visibile = (c) => c.visibile !== false && !c.riservato && !c.commentato;   // 26/12: i casi commentati hanno la loro sezione (commentati.mjs)
 // controlli di completezza per la gestione dei casi (solo autori): cosa manca prima di pubblicarlo

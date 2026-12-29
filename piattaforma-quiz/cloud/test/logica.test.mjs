@@ -108,6 +108,12 @@ test('URL firmato S3 (SigV4): vettore di prova ufficiale AWS', () => {
   assert.equal(u, 'https://examplebucket.s3.amazonaws.com/test.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAIOSFODNN7EXAMPLE%2F20130524%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20130524T000000Z&X-Amz-Expires=86400&X-Amz-SignedHeaders=host&X-Amz-Signature=aeeed9bbccd4d02ee5c0109b86d86835f995330da4c265957d157751f604d404');
 });
 
+test('29/12 segni sul reperto: riquadri e frecce puliti e limitati', () => {
+  assert.deepEqual(L.pulisciSegni(null), []);
+  assert.deepEqual(L.pulisciSegni([{ r: [50, 60, 10, 20], testo: ' massa  cervicale ' }, { f: [50, 60, 10, 20] }]), [{ r: [10, 20, 50, 60], testo: 'massa cervicale' }, { f: [50, 60, 10, 20] }]);
+  assert.deepEqual(L.pulisciSegni([{ r: [1, 1, 2, 2] }, { f: [1, 2, 3] }, { f: [1, null, 30, 40] }, null, { f: ['a', 1, 2, 3] }]), []);
+  assert.equal(L.pulisciSegni(Array(20).fill({ f: [0, 0, 9, 9] })).length, 8);
+});
 test('1.303 domanda sul vetrino: pulisciZonaVetrino e valutaPuntoVetrino', () => {
   assert.equal(L.pulisciZonaVetrino(null), null);
   assert.equal(L.pulisciZonaVetrino({ i: 0, r: [10, 10, 11, 11] }), null);   // troppo piccola

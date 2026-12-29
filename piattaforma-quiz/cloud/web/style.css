@@ -2508,7 +2508,11 @@ html.apre-caso #vista-elenco,html.apre-caso .piede-sito{display:none!important}
 .correlazioni li{margin:3px 0}
 .correlazioni[hidden]{display:none}
 .ponte{border:1px solid var(--bord);border-radius:12px;padding:12px;margin:14px 0;background:color-mix(in srgb,var(--acc) 6%,transparent);container-type:inline-size;scroll-margin-top:72px}
-body:has(#q-esito:not([hidden]) .ponte-campi) .btn-vetrini{display:none}
+body:has(#q-esito:not([hidden]) .ponte-campi) :is(.btn-vetrini,.btn-vetrino-esito){display:none}
+/* 29/12: dopo la risposta il vetrino si apre da sotto l'esito; il pulsante fisso resta solo a pannello chiuso o abbassato */
+.btn-vetrino-esito{display:block;width:100%;min-height:48px;margin:10px 0;padding:10px 16px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn-vetrino-esito:hover{filter:brightness(1.08)}
+body:not(.foglio-ridotto):has(#vista-caso:not(.senza-quiz) #btn-vetrino-esito) .btn-vetrini{display:none}
 .ponte h3{margin:0 0 4px}.ponte p{margin:4px 0 8px}.ponte-dom{font-weight:600}
 .ponte-campi{display:grid;gap:10px;margin:8px 0}@container (min-width:560px){.ponte-campi{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
 .ponte img{display:block;width:100%;height:auto;border-radius:8px}

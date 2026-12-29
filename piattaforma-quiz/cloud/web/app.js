@@ -3350,8 +3350,29 @@ const GIALLO = '#ffd34d', CIANO = '#5fe1ff', ROSA = '#ff8ad8', ARANCIO = '#ffa24
 function testoContorno(t, x, y, colore) {
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(t, x, y); ctx.fillStyle = colore; ctx.fillText(t, x, y);
 }
+// 29/12/2026: riquadri e frecce sul reperto, con un'etichetta (vista del reperto e correlazione con il vetrino)
+// segni dell'immagine visibile: dopo la risposta (vista del reperto e corrispondenze arrivano con la correzione), anche scorrendo a mano
+function segniQui(p) {
+  if (CLIENT || V.ponteAperto || p.piano || !V.serie?.[p.sIdx]) return [];
+  const s = V.serie[p.sIdx]._i, l = [V.vistaReperto, ...(V.caso?.correlazioni || []).map((c) => c.rx)].filter((x) => x?.segni?.length && x.serie === s && x.idx === p.idx && !x.piano);
+  const visti = new Set(); return l.flatMap((x) => x.segni).filter((x) => { const k = JSON.stringify(x); return !visti.has(k) && visti.add(k); });
+}
+function disegnaSegni(g, l) {
+  ctx.save(); ctx.font = '600 13px system-ui, sans-serif'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+  const tratto = () => { ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.stroke(); ctx.lineWidth = 2.5; ctx.strokeStyle = GIALLO; ctx.stroke(); };
+  const scritta = (t, x, y) => { const w = ctx.measureText(t).width; testoContorno(t, Math.max(g.R.x + 6, Math.min(x, g.R.x + g.R.w - w - 6)), Math.max(g.R.y + 16, y), GIALLO); };
+  for (const s of l) {
+    const v = s.r || s.f, a = aSchermo(g, { x: v[0], y: v[1] }), b = aSchermo(g, { x: v[2], y: v[3] }); ctx.beginPath();
+    if (s.r) { ctx.rect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y)); tratto(); if (s.testo) scritta(s.testo, Math.min(a.x, b.x) + 2, Math.min(a.y, b.y) - 6); continue; }
+    const an = Math.atan2(b.y - a.y, b.x - a.x), L = 13;
+    ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.moveTo(b.x - L * Math.cos(an - 0.5), b.y - L * Math.sin(an - 0.5)); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x - L * Math.cos(an + 0.5), b.y - L * Math.sin(an + 0.5)); tratto();
+    if (s.testo) { const w = ctx.measureText(s.testo).width, x = a.x < b.x ? a.x - w - 6 : a.x + 6, fuori = x < g.R.x + 6 || x + w > g.R.x + g.R.w - 6;   // senza spazio di lato: sopra o sotto la coda
+      scritta(s.testo, fuori ? a.x - w / 2 : x, fuori ? a.y + (b.y >= a.y ? -8 : 18) : a.y + 4); }
+  }
+  ctx.restore();
+}
 function disegnaSegno(k, g) {
-  const v = V.segno, p = P(k);
+  const v = V.segno, p = P(k), sg = segniQui(p); if (sg.length) disegnaSegni(g, sg);
   if (!v || p.sIdx !== v.sIdx || p.idx !== v.idx) return;
   const a = aSchermo(g, v.a), b = aSchermo(g, v.b);
   const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, rx = Math.max(6, Math.abs(b.x - a.x) / 2 + 6), ry = Math.max(6, Math.abs(b.y - a.y) / 2 + 6);
@@ -7311,7 +7332,7 @@ $('#btn-conferma').addEventListener('click', async () => {
     $('#q-check')?.querySelectorAll('input').forEach((x) => { x.disabled = true; });
     V.vistaReperto = r.vista || null;
     $('#btn-reperto').hidden = !r.vista;
-    if (r.vista && (!r.perfetta || r.localizzazione)) apriVistaReperto(r.vista);
+    if (r.vista && (!r.perfetta || r.localizzazione || r.vista.segni?.length)) apriVistaReperto(r.vista);
     if (mostraModoCasuale() || mostraGiro()) $('#btn-prossimo').hidden = false;
     else if (!CLIENT && !V.caso.screening) { $('#btn-prossimo').hidden = false; $('#btn-prossimo').textContent = 'Prossimo caso →'; }   // 17/12: sempre un caso dopo, con un tocco
     // 1.246: subito sotto il punteggio i due pulsanti che servono (vedere il reperto, passare al caso dopo); il pannello
@@ -7320,6 +7341,7 @@ $('#btn-conferma').addEventListener('click', async () => {
       if (pt) { pt.after(az); if (!$('#btn-reperto').hidden) az.append($('#btn-reperto')); if (!$('#btn-prossimo').hidden) az.append($('#btn-prossimo')); if (!az.children.length) az.remove(); }
       { const h = htmlTraccia(r); if (h) { const t = document.createElement('div'); t.innerHTML = h; const dc = qs1('#q-esito .esito-dettagli-corpo'), dopo = az.isConnected ? az : pt; if (dc) dc.append(t.firstElementChild); else if (dopo) dopo.after(t.firstElementChild); else $('#q-esito').prepend(t.firstElementChild); } }
       if (!OSPITE) aggiungiCondivisioneCaso(r);
+      bottoneVetrinoEsito();
       dopoRispostaGuidata().catch(() => {}); aggiungiMandaCaso();
       disegnaSchema();
       requestAnimationFrame(() => $('#q-esito').scrollIntoView({ block: 'start', behavior: 'smooth' })); }
@@ -13203,6 +13225,19 @@ function aggiornaBottoneVetrini() {
   if (!b && n) { b = document.createElement('button'); b.id = 'btn-vetrini'; b.type = 'button'; b.className = 'btn-vetrini'; b.onclick = () => apriVetrinoClient(0); b.onpointerenter = b.onfocus = () => { if (!risparmioDati()) precaricaVetrini(); }; document.body.append(b); }
   if (b) { b.hidden = !n; b.textContent = `🔬 ${n === 1 ? 'Vetrino' : `Vetrini (${n})`}`; b.title = CLIENT ? 'Vetrini digitali di anatomia patologica aperti con l\'esame' : 'Istologia del caso: vetrino digitale di anatomia patologica'; }
 }
+// 29/12: dopo la risposta «Vedi il vetrino» sta subito sotto l'esito; il pulsante fisso in basso a destra copriva la correzione e
+// si notava poco (resta quando il pannello è chiuso o abbassato: style.css). Con la domanda ponte compare dopo la scelta
+function bottoneVetrinoEsito() {
+  $('#btn-vetrino-esito')?.remove();
+  const n = CLIENT ? 0 : vetriniVisibili(), dopo = qs1('#q-esito .esito-azioni') || qs1('#q-esito .esito-testa'); if (!n || !dopo) return;
+  const b = document.createElement('button'); b.id = 'btn-vetrino-esito'; b.type = 'button'; b.className = 'btn-vetrino-esito';
+  b.textContent = n === 1 ? '🔬 Vedi il vetrino' : `🔬 Vedi i vetrini (${n})`; b.title = 'Istologia del caso: vetrino digitale di anatomia patologica';
+  // con una corrispondenza: esame e vetrino affiancati sul reperto, con i segni; sul telefono il vetrino da solo, a tutto schermo
+  b.onclick = () => { const c = V.caso?.correlazioni?.[0]; if (!c) { VT_ACCANTO = false; return apriVetrinoClient(0); }
+    if (telefono()) { VT_ACCANTO = false; return vaiVistaVetrino(c.vt); } return mostraCorrispondenza(c).catch((e) => avvisoBreve('Corrispondenza non mostrata: ' + e.message)); };
+  b.onpointerenter = b.onfocus = () => { if (!risparmioDati()) precaricaVetrini(); };
+  const pros = dopo.querySelector?.('#btn-prossimo'); if (pros) pros.before(b); else dopo.after(b);
+}
 // file del sito letto a pezzi (richieste parziali): stessa interfaccia di File per vetrini.js (name, size, slice → arrayBuffer)
 // 2/12: il firewall di CloudFront (regola AWS RestrictedExtensions_URIPATH) rifiuta gli indirizzi che finiscono in .ini, come
 // Slidedat.ini dei vetrini MRXS: sul sito accanto a ogni .ini c'è la copia «.ini.txt» (pubblica.command, API), letta se il
@@ -13343,7 +13378,8 @@ async function mostraCorrispondenza(c) {
     const k = V.attivo; await selezionaSerie(i, k, { idx: c.rx.piano ? undefined : c.rx.idx });
     if (c.rx.piano) await pianoRiquadro(c.rx.piano, k);
     await mostraDi(k, Math.min(c.rx.idx, P(k).frames.length - 1));
-    Object.assign(P(k), { ...(c.rx.ww ? { wc: c.rx.wc, ww: c.rx.ww, wl0: true } : {}), zoom: c.rx.zoom || 1, panX: c.rx.panX || 0, panY: c.rx.panY || 0 }); disegna();
+    Object.assign(P(k), { ...(c.rx.ww ? { wc: c.rx.wc, ww: c.rx.ww, wl0: true } : {}), zoom: c.rx.zoom || 1, panX: c.rx.panX || 0, panY: c.rx.panY || 0 });
+    disegna();
   }
   if (document.body.classList.contains('foglio-attivo')) foglio(0);   // 27/12: sul telefono il foglio copriva il vetrino appena aperto
   VT_ACCANTO = !V.soloVetrino; await vaiVistaVetrino(c.vt);
@@ -13363,6 +13399,7 @@ function segniSulVetrino() {
   if (!VT_APERTO) return;
   const l = [...(V.segniVetrino || [])], z = V.caso?.zona_vetrino;
   if (z && !CLIENT && (AUTORE || DOCENTE) && !l.some((g) => g.r)) l.push({ i: z.i, r: z.r, testo: z.nota || 'Zona del reperto' });
+  if (!CLIENT && !V.ponteAperto) for (const c of V.caso?.correlazioni || []) l.push(...(c.vt?.segni || []).map((g) => ({ ...g, i: c.vt.i || 0, vuoto: true })));   // 29/12: arrivano allo studente solo con la correzione
   VT_APERTO.segna(l);
 }
 function mostraZonaVetrino(z, loc) {
