@@ -6,6 +6,8 @@
    LISTA BIANCA: si conservano solo i campi tecnici elencati sotto.
    Tutto il resto (nomi, ID, ospedale, medici, apparecchio, tag privati,
    sequenze, overlay, commenti) viene eliminato.
+   29/12/2026, unica eccezione: nelle ecografie si riscrivono da zero i soli
+   NUMERI della scala (zone, unità, passo, linea dello zero): regioniPulite().
    7/12/2026 (scelta del progetto): restano sesso, età, date e ore dell'esame
    (studio, serie, acquisizione, contenuto); la data di nascita resta solo
    come anno, forzata al 1° gennaio (AAAA0101). L'ospedale si toglie sempre.
@@ -162,6 +164,51 @@ function regioniEco(ds) {
     return { x0: r.uint32('x00186018'), y0: r.uint32('x0018601a'), x1: r.uint32('x0018601c'), y1: r.uint32('x0018601e'),
       formato: r.uint16('x00186012'), ux: r.uint16('x00186024'), uy: r.uint16('x00186026'),
       dx: r.double('x0018602c'), dy: r.double('x0018602e') }; }).filter((r) => Number.isFinite(r.x0) && r.x1 > r.x0 && r.y1 > r.y0);
+}
+
+// 29/12/2026: scala delle zone ecografiche (mm, secondi, cm/s): serve a misurare distanze e velocità sul Doppler. La sequenza
+// originale si butta sempre; se ne scrive una nuova con questi soli campi numerici (DICOM PS3.3 C.8.5.5), ognuno nei suoi limiti.
+// Il controllo finale (scalaPulita) accetta solo questa forma. Stesse regole in anonimizza.py (CAMPI_REGIONE).
+const CAMPI_REGIONE = [['x00186012', 'US', 0, 5], ['x00186014', 'US', 0, 18], ['x00186016', 'UL', 0, 31],
+  ['x00186018', 'UL', 0, 65535], ['x0018601a', 'UL', 0, 65535], ['x0018601c', 'UL', 0, 65535], ['x0018601e', 'UL', 0, 65535],
+  ['x00186020', 'SL', -65535, 65535], ['x00186022', 'SL', -65535, 65535], ['x00186024', 'US', 0, 12], ['x00186026', 'US', 0, 12],
+  ['x00186028', 'FD', -1e6, 1e6], ['x0018602a', 'FD', -1e6, 1e6], ['x0018602c', 'FD', -1e6, 1e6], ['x0018602e', 'FD', -1e6, 1e6]];
+const FACOLTATIVI_REGIONE = new Set(['x00186016', 'x00186020', 'x00186022', 'x00186028', 'x0018602a']);
+const MAX_REGIONI = 32, BYTE_VR = { US: 2, UL: 4, SL: 4, FD: 8 }, LEGGI_VR = { US: 'uint16', UL: 'uint32', SL: 'int32', FD: 'double' };
+/** numeri di una zona: Map campo → valore (i decimali a 9 cifre: nei byte non resta spazio per altro), o null se non valida */
+function numeriRegione(r) {
+  const out = new Map();
+  for (const [tag, vr, min, max] of CAMPI_REGIONE) {
+    const el = r?.elements[tag];
+    if (!el) { if (FACOLTATIVI_REGIONE.has(tag)) continue; return null; }
+    if (el.length !== BYTE_VR[vr] || (el.vr && el.vr !== vr)) return null;
+    let v = r[LEGGI_VR[vr]](tag); if (vr === 'FD') v = Number(v.toPrecision(9)) || (v === 0 ? 0 : NaN);
+    if (!(v >= min && v <= max)) return null;
+    out.set(tag, v);
+  }
+  return out.get('x0018601c') > out.get('x00186018') && out.get('x0018601e') > out.get('x0018601a') ? out : null;
+}
+/** sequenza nuova (byte, VR esplicito little endian) con le sole zone valide; null se non ce ne sono */
+function regioniPulite(ds) {
+  const w = new Scrittore();
+  for (const it of (ds.elements.x00186011?.items || []).slice(0, MAX_REGIONI)) {
+    const n = numeriRegione(it.dataSet); if (!n) continue;
+    const voce = new Scrittore();
+    for (const [tag, vr] of CAMPI_REGIONE) if (n.has(tag)) {
+      const b = new DataView(new ArrayBuffer(BYTE_VR[vr])), v = n.get(tag);
+      if (vr === 'US') b.setUint16(0, v, true); else if (vr === 'UL') b.setUint32(0, v, true); else if (vr === 'SL') b.setInt32(0, v, true); else b.setFloat64(0, v, true);
+      voce.elemento(tag, vr, new Uint8Array(b.buffer), true);
+    }
+    w.intest(0xfffe, 0xe000, '', voce.n, false); w.push(voce.unisci());
+  }
+  return w.n ? w.unisci() : null;
+}
+/** la sequenza delle zone di un file già anonimo ha solo i campi ammessi, con valori già normalizzati? (solo ecografie) */
+function scalaPulita(ds) {
+  const items = ds.elements.x00186011?.items, ammessi = new Set(CAMPI_REGIONE.map(([t]) => t));
+  if (testo(ds, 'x00080060') !== 'US' || !items?.length || items.length > MAX_REGIONI) return false;
+  return items.every((it) => { const r = it.dataSet, n = numeriRegione(r);
+    return !!n && Object.keys(r.elements).every((t) => ammessi.has(t)) && [...n].every(([t, v]) => r[LEGGI_VR[CAMPI_REGIONE.find(([x]) => x === t)[1]]](t) === v); });
 }
 
 /** Prima lettura: serie, ordine e motivo di esclusione (senza modificare nulla). */
@@ -350,6 +397,7 @@ async function anonimizzaEco(byteArray, ds, opz) {
     x00280101: ['US', us16(8)], x00280102: ['US', us16(7)], x00280103: ['US', us16(0)], x7fe00010: ['OB', rgb] };
   const r2d = reg.find((r) => r.formato === 1 && r.ux === 3 && r.uy === 3);
   if (r2d && r2d.dx > 0 && r2d.dy > 0) sost.x00280030 = ['DS', valoreTesto(`${(r2d.dy * 10).toFixed(6)}\\${(r2d.dx * 10).toFixed(6)}`, 'DS')];
+  const scala = regioniPulite(ds); if (scala) sost.x00186011 = ['SQ', scala];
   return scriviAnonimo(byteArray, ds, { ...opz, sost, ts: '1.2.840.10008.1.2.1', togli: ['x00282110', 'x00282112', 'x00282114', 'x00280008'] });
 }
 async function scriviAnonimo(byteArray, ds, { idCaso, sale, sost = null, ts: tsNuovo = null, togli = [] }) {
@@ -364,7 +412,7 @@ async function scriviAnonimo(byteArray, ds, { idCaso, sale, sost = null, ts: tsN
     if (gruppo % 2 === 1) continue;                       // tag privati
     if (!tieni(tag, el.vr) || togli.includes(tag) || (sost && sost[tag])) continue;
     const vr = el.vr || (tag === 'x7fe00010' ? 'OW' : 'UN');
-    if (vr === 'SQ' || el.items) continue;                // nessuna sequenza
+    if (vr === 'SQ' || el.items) continue;                // nessuna sequenza originale (la scala delle ecografie arriva da «sost»)
     if (UID_DA_RIGENERARE.has(tag)) {
       const v = testo(ds, tag);
       if (v) elementi.push({ tag, vr: 'UI', valore: valoreTesto(await nuovoUID(sale, v), 'UI') });
@@ -432,7 +480,7 @@ export function controllaIntestazione(u8, idCaso) {
     if (tag === 'x7fe00010') continue;
     if (tag.startsWith('x0002')) { if (!META_OK.has(tag)) p.add(`campo di intestazione non previsto (${tag})`); continue; }
     if (parseInt(tag.slice(1, 5), 16) % 2 === 1) { p.add(`campo privato (${tag})`); continue; }
-    if (el.items || el.vr === 'SQ') { p.add(`sequenza non prevista (${tag})`); continue; }
+    if (el.items || el.vr === 'SQ') { if (tag !== 'x00186011' || !scalaPulita(ds)) p.add(`sequenza non prevista (${tag})`); continue; }
     if (!tieni(tag, el.vr) && !AGGIUNTI.has(tag)) { p.add(`campo non ammesso dall'anonimizzazione (${tag})`); continue; }
     // 7/12: ammesse le date dell'esame e la data di nascita solo al 1° gennaio (AAAA0101)
     if (tag === 'x00100030') { const v = testo(ds, tag).trim(); if (v && nascitaAnonima(v) !== v) p.add(`data di nascita completa (${tag})`); }
@@ -454,6 +502,7 @@ export function verifica(u8, vietate) {
     if (tag === 'x7fe00010') continue;
     const g = parseInt(tag.slice(1, 5), 16);
     if (g % 2 === 1) return `tag privato ${tag}`;
+    if (el.items || el.vr === 'SQ') { if (tag === 'x00186011' && scalaPulita(ds)) continue; return `sequenza non prevista ${tag}`; }
     if (['UI', 'OB', 'OW', 'US', 'SS', 'UL', 'SL', 'FL', 'FD', 'AT'].includes(el.vr)) continue;
     const v = testo(ds, tag).toUpperCase();
     if (/^(x0010|x0012)/.test(tag) && !['x00100010', 'x00100020', 'x00100030', 'x00100040', 'x00101010', 'x00120062', 'x00120063'].includes(tag)) return `campo paziente ${tag}`;

@@ -76,6 +76,31 @@ class Anonimizza(unittest.TestCase):
             self.assertEqual(str(a.get(kw)), str(b.get(kw)), kw)
         self.assertEqual(a.PixelData, b.PixelData)
 
+    # 29/12/2026: scala delle zone ecografiche, stesse regole di web/anonimizza.js
+    def zona(self, **extra):
+        r = Dataset()
+        for k, v in dict(RegionSpatialFormat=3, RegionDataType=3, RegionFlags=2, RegionLocationMinX0=0, RegionLocationMinY0=1, RegionLocationMaxX1=3,
+                RegionLocationMaxY1=3, ReferencePixelX0=0, ReferencePixelY0=-7, PhysicalUnitsXDirection=4, PhysicalUnitsYDirection=7,
+                ReferencePixelPhysicalValueX=0.0, ReferencePixelPhysicalValueY=0.0, PhysicalDeltaX=0.0123456789123, PhysicalDeltaY=-0.75).items():
+            setattr(r, k, v)
+        for k, v in extra.items(): setattr(r, k, v)
+        return r
+
+    def test_scala_ecografia_solo_numeri(self):
+        annidata = Dataset(); annidata.PatientID = "GARIBALDI"
+        sporca = self.zona(PatientName="ROSSIGNOLI^MARCELLO", StudyDescription="SANTACROCE", StudyDate="20240311", ReferencedImageSequence=Sequence([annidata]))
+        sporca.add_new(0x00091010, "LO", "PRIVATOCOSTRUTTORE")
+        ds = A.anonimizza_dataset(finto(Modality="US", SequenceOfUltrasoundRegions=Sequence([sporca, self.zona(PhysicalUnitsXDirection=99), self.zona(PhysicalDeltaX=1e75)])), CASO, SALE)
+        z = ds.SequenceOfUltrasoundRegions
+        self.assertEqual(len(z), 1); self.assertEqual({e.keyword for e in z[0]}, {c[0] for c in A.CAMPI_REGIONE})
+        self.assertEqual((z[0].PhysicalDeltaX, z[0].PhysicalDeltaY, z[0].ReferencePixelY0, z[0].PhysicalUnitsYDirection), (0.0123456789, -0.75, -7, 7))
+        out = testo_intero(ds)
+        for p in VIETATE: self.assertNotIn(p, out, p)
+
+    def test_scala_solo_nelle_ecografie(self):
+        ds = A.anonimizza_dataset(finto(SequenceOfUltrasoundRegions=Sequence([self.zona()])), CASO, SALE)
+        self.assertNotIn("SequenceOfUltrasoundRegions", ds)
+
     def test_uid_rigenerati_coerenti(self):
         a, b, c = (A.anonimizza_dataset(finto(), CASO, s) for s in (SALE, SALE, "altra"))
         for kw in ["SOPInstanceUID", "StudyInstanceUID", "SeriesInstanceUID", "FrameOfReferenceUID"]:

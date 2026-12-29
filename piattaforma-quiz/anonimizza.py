@@ -27,6 +27,8 @@ Esame grande, una cartella alla volta (stesso SALE casuale per tutte, AGGIUNGI=1
 """
 import hashlib, json, os, re, sys
 import pydicom
+from pydicom.dataset import Dataset
+from pydicom.sequence import Sequence
 from pydicom.uid import UID
 
 ROOT_UID = "2.25."  # radice UUID-derivata (standard DICOM)
@@ -305,7 +307,46 @@ def controlla_conformi(dset):
                 raise NonConforme(f"campo {elem.tag} non conforme (lunghezza o contenuto): file escluso per prudenza")
 
 
+# 29/12/2026: scala delle zone ecografiche (mm, secondi, cm/s), per misurare distanze e velocita' sul Doppler. La sequenza originale
+# si butta sempre; se ne scrive una nuova con questi soli campi numerici (DICOM PS3.3 C.8.5.5), ognuno nei suoi limiti.
+# Stesse regole di web/anonimizza.js (CAMPI_REGIONE). (campo, tipo, minimo, massimo, facoltativo)
+CAMPI_REGIONE = [("RegionSpatialFormat", int, 0, 5, False), ("RegionDataType", int, 0, 18, False), ("RegionFlags", int, 0, 31, True),
+    ("RegionLocationMinX0", int, 0, 65535, False), ("RegionLocationMinY0", int, 0, 65535, False),
+    ("RegionLocationMaxX1", int, 0, 65535, False), ("RegionLocationMaxY1", int, 0, 65535, False),
+    ("ReferencePixelX0", int, -65535, 65535, True), ("ReferencePixelY0", int, -65535, 65535, True),
+    ("PhysicalUnitsXDirection", int, 0, 12, False), ("PhysicalUnitsYDirection", int, 0, 12, False),
+    ("ReferencePixelPhysicalValueX", float, -1e6, 1e6, True), ("ReferencePixelPhysicalValueY", float, -1e6, 1e6, True),
+    ("PhysicalDeltaX", float, -1e6, 1e6, False), ("PhysicalDeltaY", float, -1e6, 1e6, False)]
+MAX_REGIONI = 32
+
+
+def regioni_pulite(ds):
+    """zone nuove con i soli numeri della scala; quelle con un campo mancante o fuori dai limiti si saltano"""
+    if str(ds.get("Modality", "")) != "US":
+        return []
+    out = []
+    for r in list(ds.get("SequenceOfUltrasoundRegions") or [])[:MAX_REGIONI]:
+        n = Dataset()
+        for kw, tipo, minimo, massimo, facoltativo in CAMPI_REGIONE:
+            v = r.get(kw)
+            if v is None:
+                if facoltativo:
+                    continue
+                break
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                break
+            v = int(v) if tipo is int else float(f"{float(v):.9g}")   # 9 cifre: nei byte non resta spazio per altro
+            if not minimo <= v <= massimo:
+                break
+            setattr(n, kw, v)
+        else:
+            if n.RegionLocationMaxX1 > n.RegionLocationMinX0 and n.RegionLocationMaxY1 > n.RegionLocationMinY0:
+                out.append(n)
+    return out
+
+
 def anonimizza_dataset(ds, id_caso, sale):
+    zone = regioni_pulite(ds)
     nascita = nascita_anonima(ds.get("PatientBirthDate", ""))
     if "PatientBirthDate" in ds:
         del ds.PatientBirthDate
@@ -348,6 +389,8 @@ def anonimizza_dataset(ds, id_caso, sale):
 
     ds.walk(walker)
     controlla_conformi(ds)
+    if zone:
+        ds.SequenceOfUltrasoundRegions = Sequence(zone)   # scritta da zero: l'originale e' gia' stata tolta
     ds.PatientName = f"ANONIMO^{id_caso}"
     ds.PatientID = id_caso
     if nascita:
