@@ -1,6 +1,7 @@
 // Decodifica DICOM condivisa dalla pagina e dai web worker (decodifica-worker.js): sintassi native, JPEG lossless, RLE,
 // JPEG / JPEG 2000 / JPEG-LS (decodificatori WebAssembly in lib/codec), multi-frame e gruppi funzionali «enhanced».
 // Usa dicomParser globale (nella pagina dal tag <script>, nel worker caricato da decodifica-worker.js).
+import { scalaDi } from './scala.js';
 import { Decoder } from './lib/lossless-min.js';
 let CON_PAZIENTE = false;   // versione client: dati del paziente nell'immagine (mostrati solo a richiesta)
 export function impostaPaziente(v) { CON_PAZIENTE = !!v; }
@@ -385,7 +386,8 @@ function decodificaDicom(buf, { grezzo = false, frame = 0 } = {}) {
   if (spp === 3 && !/^RGB/.test(fot)) throw new Error('Colore ' + fot + ' non supportato');
   // nei multi-frame «enhanced» i valori per fotogramma stanno nei gruppi funzionali
   const num = (tag, i = 0) => { let v = ds.floatString(tag, i); if (!Number.isFinite(v) && nFr > 1) v = fgFloat(ds, frame, tag, i); return Number.isFinite(v) ? v : undefined; };
-  const sp = [num('x00280030', 0) || num('x00181164', 0) || 1, num('x00280030', 1) || num('x00181164', 1) || num('x00280030', 0) || num('x00181164', 0) || 1];
+  const zone = (ds.string('x00080060') || '') === 'US' ? leggiZone(ds) : null, due = (t) => [num(t, 0), num(t, 1) || num(t, 0)];
+  const { sp, cal } = scalaDi({ ps: due('x00280030'), rivelatore: due('x00181164'), zone });   // mai millimetri inventati (scala.js)
   // colore (ecografia Doppler, ecc.): pixel RGB interlacciati; pix diventa la luminanza (per ROI e valori)
   let rgb = null;
   if (spp === 3) {
@@ -456,7 +458,7 @@ function decodificaDicom(buf, { grezzo = false, frame = 0 } = {}) {
     modalita,
     trigger: num('x00181060'), te: num('x00180081'), tempo: (ds.string('x00080032') || ds.string('x00080033') || '').trim(), b: valoreB(ds), bitsSt, conSegno: signed, tipoImmagine: ds.string('x00080008') || '', sequenza: ds.string('x00180024') || '',
     for: ds.string('x00200052') || '',
-    zone: modalita === 'US' ? leggiZone(ds) : null,   // 29/12: zone dell'ecografia, per le velocità sul Doppler (doppler.js)
+    cal, verso: ds.string('x00200020') || '', zone,   // 29/12: zone dell'ecografia, per le velocità sul Doppler (doppler.js)
     // dati dell'esame per l'etichetta della serie: solo campi non identificativi (niente nome, codici, struttura)
     esame: (() => { const st = (t) => (ds.string(t) || '').trim(), n = (t) => num(t);
       return { sesso: st('x00100040'), eta: st('x00101010'), data: st('x00080020'), studio: st('x00081030'), serie: st('x0008103e'), parte: st('x00180015'),

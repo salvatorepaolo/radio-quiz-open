@@ -261,7 +261,7 @@ const server = http.createServer(async (q, s) => {
       return serviFile(q, s, f, { 'cache-control': 'max-age=86400' });
     }
     // pagina del sito: come la CloudFront Function «IndiciCartelle» (cartelle → index.html, manuale del client)
-    let pn = decodeURIComponent(u.pathname); if (/^\/client\/manuale-client(\.en)?\.html$/.test(pn)) pn = pn.slice(7);
+    let pn = decodeURIComponent(u.pathname); if (/^\/client\/manuale-client(\.en)?\.html$/.test(pn) || /^\/client\/(?!(sw|avvio)\.js$|manifest\.json$).+\.(js|mjs|wasm|json|onnx)$/.test(pn)) pn = pn.slice(7);
     // immagini dei casi pubblici usate come decorazione: una trasparente al loro posto (niente riquadri rotti)
     if (fuori(pn) && /\.(webp|jpe?g|png)$/.test(pn)) return invia(s, 200, { 'content-type': 'image/png', 'cache-control': 'max-age=3600' }, TRASPARENTE);
     if (fuori(pn)) return invia(s, 404, {}, 'non trovato');   // 29/12: contenuti ricavati dai casi pubblici, on premise non ci sono

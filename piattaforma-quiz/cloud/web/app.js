@@ -7,6 +7,7 @@ if (IN_INGLESE) document.getElementById('cl-avatar-yt')?.setAttribute('href', 'h
 // 6/12: i suggerimenti dentro le caselle di testo (i18n.js non tocca le textarea): tradotti una volta all'avvio
 if (IN_INGLESE) for (const t of document.querySelectorAll('textarea[placeholder]')) { const x = trLingua(t.placeholder); if (x) t.placeholder = x; }
 if (IN_INGLESE) for (const t of document.querySelectorAll('[contenteditable="true"][aria-label]')) { const x = trLingua(t.getAttribute('aria-label')); if (x) t.setAttribute('aria-label', x); }
+import { calibrata, lung, testoMm, testoArea, unitaMm, ultimaDi, disegnaLettere, formaROI, statisticheROI, angoloDi } from './scala.js';
 import { SOP_VETRINO } from './vetrini-sop.js';
 import { TS_DEFLATE, sgonfiaDeflate, TS_LOSSLESS, TS_NATIVI, isAB, isBlob, TS_RLE, TS_CODEC, NOMI_TS, CODEC, CODEC_FILE, caricaCodec, decodificaCodec, TS_VISTI, assicuraCodec, decodificaRLE, frameIncapsulato, FG, fgFloat, DS_CACHE, FILE_CACHE, daFile, bufDi, slopeDi, interDi, latoParete, riquadroTessuto, finestraRX, contrastoLocale, decodificaDicom, impostaPaziente, VIDEO_CACHE, TS_VIDEO } from './decodifica.js';
 // Moduli usati da pochi (anonimizzazione, analisi, eco, RM cardiaca, T2*, referto IA): scaricati la prima volta che servono (1.272).
@@ -1501,53 +1502,10 @@ async function sincronizzaDa(k) {
 }
 
 // ---- statistiche di una ROI ellittica (in pixel dell'immagine)
-// forma della ROI: ellisse (a, b = angoli del rettangolo) oppure poligono / mano libera (pts, in pixel dell'immagine).
-// Restituisce il riquadro che la contiene, il test «pixel dentro» e l'area in pixel.
-function formaROI(m) {
-  if (m.pts?.length >= 3) {
-    const P = m.pts, xs = P.map((t) => t.x), ys = P.map((t) => t.y);
-    let area = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; area += a.x * b.y - b.x * a.y; }
-    const dentro = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j];
-      if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
-    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), dentro, areaPx: Math.abs(area) / 2, ok: Math.abs(area) / 2 >= 1 };
-  }
-  const cx = (m.a.x + m.b.x) / 2, cy = (m.a.y + m.b.y) / 2, rx = Math.abs(m.b.x - m.a.x) / 2, ry = Math.abs(m.b.y - m.a.y) / 2;
-  return { x0: cx - rx, x1: cx + rx, y0: cy - ry, y1: cy + ry, dentro: (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1, areaPx: Math.PI * rx * ry, ok: rx >= 0.5 && ry >= 0.5, rx, ry };
-}
 // la stessa ROI riportata su un'altra immagine (stessa sede nello spazio comune)
 function trasportaROI(m, da, a) {
   const f = (t) => daComune(a, aComune(da, t));
   return { a: f(m.a), b: f(m.b), ...(m.pts ? { pts: m.pts.map(f) } : {}) };
-}
-function statisticheROI(img, m) {
-  const F = formaROI(m); if (!F.ok) return null;
-  const cx = (F.x0 + F.x1) / 2, cy = (F.y0 + F.y1) / 2, rx = (F.x1 - F.x0) / 2, ry = (F.y1 - F.y0) / 2;
-  let n = 0, s = 0, s2 = 0, mi = Infinity, ma = -Infinity, xm = 0, ym = 0;
-  for (let y = Math.max(0, Math.floor(cy - ry)); y <= Math.min(img.rows - 1, Math.ceil(cy + ry)); y++) {
-    for (let x = Math.max(0, Math.floor(cx - rx)); x <= Math.min(img.cols - 1, Math.ceil(cx + rx)); x++) {
-      if (!F.dentro(x, y)) continue;
-      const hu = img.pix[y * img.cols + x] * img.slope + img.inter;
-      n++; s += hu; s2 += hu * hu; if (hu < mi) mi = hu; if (hu > ma) { ma = hu; xm = x; ym = y; }
-    }
-  }
-  if (!n) return null;
-  const media = s / n;
-  // PET: SUVpeak = media in un cerchio di 1 cm² (raggio 5,6 mm) centrato sul massimo, nello strato
-  let picco = null;
-  if (img.suv) {
-    const r = 5.64; let sp = 0, np = 0;
-    for (let y = Math.max(0, Math.floor(ym - r / img.spRow)); y <= Math.min(img.rows - 1, Math.ceil(ym + r / img.spRow)); y++)
-      for (let x = Math.max(0, Math.floor(xm - r / img.spCol)); x <= Math.min(img.cols - 1, Math.ceil(xm + r / img.spCol)); x++)
-        if (((x - xm) * img.spCol) ** 2 + ((y - ym) * img.spRow) ** 2 <= r * r) { sp += img.pix[y * img.cols + x] * img.slope + img.inter; np++; }
-    if (np) picco = sp / np;
-  }
-  return { n, media, ds: Math.sqrt(Math.max(0, s2 / n - media * media)), min: mi, max: ma, picco,
-    area: F.areaPx * img.spCol * img.spRow / 100 };   // cm²
-}
-function angoloDi(img, m) {
-  const v1 = [(m.a.x - m.b.x) * img.spCol, (m.a.y - m.b.y) * img.spRow], v2 = [(m.c.x - m.b.x) * img.spCol, (m.c.y - m.b.y) * img.spRow];
-  const c = (v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(...v1) * Math.hypot(...v2) || 1);
-  return Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI;
 }
 
 // ---- disegno
@@ -2073,7 +2031,7 @@ function fasceY(g, lo, hi, y, tc) {
 }
 function graficoProfilo(img, m) {
   const g = preparaGrafico(), { c, w, h, L, R, T: Tm, B } = g, tc = img.modalita === 'CT' && !img.suv;
-  const dx = m.b.x - m.a.x, dy = m.b.y - m.a.y, lung = Math.hypot(dx * img.spCol, dy * img.spRow);
+  const dx = m.b.x - m.a.x, dy = m.b.y - m.a.y, dist = testoMm(img, lung(img, m.a, m.b), m.a, m.b);
   const n = Math.max(2, Math.ceil(Math.hypot(dx, dy) * 2)), v = [];
   for (let i = 0; i <= n; i++) v.push(campiona(img, m.a.x + dx * i / n, m.a.y + dy * i / n));
   const mi = Math.min(...v), ma = Math.max(...v), me = v.reduce((a, b) => a + b, 0) / v.length;
@@ -2083,10 +2041,10 @@ function graficoProfilo(img, m) {
   c.strokeStyle = 'rgba(255,255,255,.25)'; c.strokeRect(L, Tm, w - L - R, h - Tm - B);
   c.fillStyle = '#c7d0dc'; c.textAlign = 'right';
   for (const val of [hi - pad, lo + pad, ...(tc && lo < 0 && hi > 0 ? [0] : [])]) { c.fillText(valore(img, val), L - 4, y(val) + 4); c.fillRect(L - 2, y(val), 2, 1); }
-  c.textAlign = 'left'; c.fillText('A', L, h - 6); c.textAlign = 'right'; c.fillText(`B  ${lung.toFixed(1)} mm`, w - R, h - 6); c.textAlign = 'left';
+  c.textAlign = 'left'; c.fillText('A', L, h - 6); c.textAlign = 'right'; c.fillText(`B  ${dist}`, w - R, h - 6); c.textAlign = 'left';
   c.strokeStyle = ARANCIO; c.lineWidth = 1.6; c.beginPath(); v.forEach((val, i) => (i ? c.lineTo(x(i), y(val)) : c.moveTo(x(i), y(val)))); c.stroke();
   $('#grafico-titolo').textContent = 'Profilo di densità (A → B)';
-  $('#grafico-info').textContent = `${lung.toFixed(1)} mm · min ${valore(img, mi)} · max ${valore(img, ma)} · media ${valore(img, me)}${unita(img)}${img.rif ? ' · sulla sottrazione' : ''}`;
+  $('#grafico-info').textContent = `${dist} · min ${valore(img, mi)} · max ${valore(img, ma)} · media ${valore(img, me)}${unita(img)}${img.rif ? ' · sulla sottrazione' : ''}`;
 }
 function graficoIstogramma(img, m) {
   const F = formaROI(m), v = [];
@@ -3408,6 +3366,7 @@ function misureDue(m, img) {
 // RECIST 1.1: lesione bersaglio con diametro massimo ≥ 10 mm (o ≥ 2 volte lo spessore dello strato se è oltre 5 mm);
 // linfonodo bersaglio con asse corto ≥ 15 mm (10-14 patologico non bersaglio, < 10 normale). Al massimo 5 bersagli, 2 per organo.
 function righeRecist(m, d, img) {
+  if (!calibrata(img, m.a, m.b)) return [`RECIST · ${testoMm(img, d, m.a, m.b)}`];
   const v = virgola(d, 1);
   if (m.linfonodo) return [`RECIST · linfonodo, asse corto ${v} mm`, d >= 15 ? 'bersaglio (≥ 15 mm)' : d >= 10 ? 'patologico, non bersaglio (10-14 mm)' : 'non patologico (< 10 mm)'];
   const soglia = img?.spessore > 5 ? Math.max(10, 2 * img.spessore) : 10;
@@ -3420,7 +3379,7 @@ function sommaMisureRecist() {
   for (const [key, ms] of Object.entries(V.misure)) {
     const si = +key.split(':')[0], s = V.serie[si]; if (!s || studioDi(s)?.id !== st) continue;
     for (const m of ms) { if (m.tipo !== 'recist' || !m.a || !m.b) continue;
-      const sp = m.sp || (() => { const p = Array.from({ length: V.n || 1 }, (_, j) => P(j)).find((x) => x?.sIdx === si && x.img); const im = p && vistaDi(p); return im ? [im.spCol, im.spRow] : null; })();
+      const sp = m.sp || (() => { const p = Array.from({ length: V.n || 1 }, (_, j) => P(j)).find((x) => x?.sIdx === si && x.img); const im = p && vistaDi(p); return im && calibrata(im) ? [im.spCol, im.spRow] : null; })();
       if (sp) l.push(Math.hypot((m.b.x - m.a.x) * sp[0], (m.b.y - m.a.y) * sp[1])); }
   }
   if (!l.length) return null;
@@ -3428,9 +3387,8 @@ function sommaMisureRecist() {
   return { somma: usate.reduce((a, x) => a + x, 0), n: usate.length, oltre: l.length > 5 };
 }
 function misureRecist(m, img) {
-  const lung = Math.hypot((m.b.x - m.a.x) * img.spCol, (m.b.y - m.a.y) * img.spRow);
-  const corto = m.d ? Math.hypot((m.d.x - m.c.x) * img.spCol, (m.d.y - m.c.y) * img.spRow) : 0;
-  return { lung, corto, prodotto: lung * corto, volume: Math.PI / 6 * lung * corto * corto / 1000 };
+  const l = lung(img, m.a, m.b), corto = m.d ? lung(img, m.c, m.d) : 0;
+  return { lung: l, corto, prodotto: l * corto, volume: Math.PI / 6 * l * corto * corto / 1000 };
 }
 // riquadri delle etichette delle misure appena disegnate: servono per trascinarle
 const ETICHETTE = [];
@@ -3494,8 +3452,8 @@ function disegnaMisure(k, g) {
       const st = statisticheROI(img, m);
       if (st) {
         const righe = img.suv
-          ? [`${m.etichetta ? m.etichetta + '  ' : ''}SUVmax ${valore(img, st.max)} · SUVpeak ${st.picco != null ? valore(img, st.picco) : '—'} · SUVmean ${valore(img, st.media)}`, `± ${valore(img, st.ds)} · min ${valore(img, st.min)} · ${st.area.toFixed(2)} cm²`]
-          : [`${m.etichetta ? m.etichetta + '  ' : ''}${valore(img, st.media)} ± ${valore(img, st.ds)}${unita(img)}`, `min ${valore(img, st.min)} · max ${valore(img, st.max)} · ${st.area.toFixed(2)} cm²`];
+          ? [`${m.etichetta ? m.etichetta + '  ' : ''}SUVmax ${valore(img, st.max)} · SUVpeak ${st.picco != null ? valore(img, st.picco) : '—'} · SUVmean ${valore(img, st.media)}`, `± ${valore(img, st.ds)} · min ${valore(img, st.min)} · ${testoArea(img, st.area, m)}`]
+          : [`${m.etichetta ? m.etichetta + '  ' : ''}${valore(img, st.media)} ± ${valore(img, st.ds)}${unita(img)}`, `min ${valore(img, st.min)} · max ${valore(img, st.max)} · ${testoArea(img, st.area, m)}`];
         // fusione attiva: la stessa ROI misurata anche sulla PET sovrapposta
         const pet = FUS.attiva ? p.fus : null;
         if (pet?.ipp && img.ipp) {
@@ -3517,7 +3475,7 @@ function disegnaMisure(k, g) {
       ctx.stroke();
       const r = misureRecist(m, img), righe = [];
       if (m.d && r.corto > 0) {   // misure salvate con la versione precedente (due assi)
-        righe.push(`Asse lungo ${r.lung.toFixed(1)} mm`, `Asse corto ${r.corto.toFixed(1)} mm · ${(r.prodotto / 100).toFixed(1)} cm²`);
+        righe.push(`Asse lungo ${testoMm(img, r.lung, m.a)}`, `Asse corto ${testoMm(img, r.corto, m.a)} · ${testoArea(img, r.prodotto / 100, m, 1)}`);
       } else righe.push(...righeRecist(m, r.lung, img));
       etichettaMisura(k, m, righe, Math.max(a.x, b.x) + 8, Math.min(a.y, b.y), '#7CFC9A');
     } else if (m.tipo === 'cobb' || m.tipo === 'ict') {
@@ -3529,7 +3487,7 @@ function disegnaMisure(k, g) {
       ctx.stroke();
       const r = misureDue(m, img);
       const t = m.tipo === 'cobb' ? (m.d ? `Cobb ${r.angolo.toFixed(1)}°` : 'ora traccia la seconda linea')
-        : (m.d ? `ICT ${r.rapporto.toFixed(2)} (cuore ${r.l1.toFixed(0)} / torace ${r.l2.toFixed(0)} mm)${r.rapporto > 0.5 ? ' · > 0,5' : ''}` : 'ora traccia il diametro del torace');
+        : (m.d ? `ICT ${r.rapporto.toFixed(2)} (cuore ${r.l1.toFixed(0)} / torace ${r.l2.toFixed(0)} ${calibrata(img) ? 'mm' : 'px'})${r.rapporto > 0.5 ? ' · > 0,5' : ''}` : 'ora traccia il diametro del torace');
       etichettaMisura(k, m, [t], Math.max(a.x, b.x) + 8, Math.min(a.y, b.y) - 6, col);
     } else if (m.tipo === 'profilo') {
       const a = aSchermo(g, m.a), b = aSchermo(g, m.b);
@@ -3560,8 +3518,7 @@ function disegnaMisure(k, g) {
       ctx.strokeStyle = ctx.fillStyle = GIALLO; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
       for (const q of [a, b]) { ctx.beginPath(); ctx.arc(q.x, q.y, 3, 0, 7); ctx.fill(); }
-      const mm = Math.hypot((m.b.x - m.a.x) * img.spCol, (m.b.y - m.a.y) * img.spRow);
-      etichettaMisura(k, m, [`${mm.toFixed(1)} mm`], b.x + 6, b.y - 6, GIALLO);
+      etichettaMisura(k, m, [testoMm(img, lung(img, m.a, m.b), m.a, m.b)], b.x + 6, b.y - 6, GIALLO);
     }
   }
 }
@@ -3597,7 +3554,7 @@ function disegnaEtichette(k) {
   if (img?.posizione !== undefined && !poche) br.push(`Pos ${img.posizione.toFixed(1)} mm`);
   if (V.mouse && V.mouse.k === k && V.mouse.hu != null) br.push(`${V.mouse.hu}${unita(p.img)}`);
   br.reverse().forEach((t, i) => testoContorno(t, R.x + R.w - 10, R.y + R.h - 8 - i * 15, '#d8e2ee'));
-  ctx.textAlign = 'left';
+  ctx.textAlign = 'left'; disegnaLettere(ctx, testoContorno, img, p, R);
   testoContorno(`L ${Math.round(p.wc)}  W ${Math.round(p.ww)}${V.inverti ? '  (inv)' : ''}`, R.x + 10, R.y + R.h - 8, '#d8e2ee');
   ctx.textBaseline = 'alphabetic';
   if (img?.modalita === 'MG' && p.frames.length > 1) disegnaLivelloTomo(p, R, img);
@@ -4528,13 +4485,13 @@ function azzeraCmr() { CMR.noSax = false; CMR.al = { tracce: {} }; Object.assign
 function fraseMisura(m, img, idx, sIdx) {
   if (!img) return null;
   const mm = (x) => virgola(x, x < 10 ? 1 : 0), dove = `immagine ${idx + 1}${V.serie.length > 1 ? `, serie «${V.serie[sIdx].descrizione}»` : ''}`;
-  const cal = !(img.spCol === 1 && img.spRow === 1) || img.modalita === 'CT' || img.modalita === 'MR';
-  if (m.tipo === 'linea') { const l = Math.hypot((m.b.x - m.a.x) * img.spCol, (m.b.y - m.a.y) * img.spRow); return cal ? `diametro di ${mm(l)} mm (${dove})` : null; }
+  const cal = calibrata(img, m.a, m.b); if (!cal && m.tipo === 'recist') return null;
+  if (m.tipo === 'linea') { const l = lung(img, m.a, m.b); return cal ? `diametro di ${mm(l)} mm (${dove})` : null; }
   if (m.tipo === 'recist' && m.d) { const r = misureRecist(m, img); return `reperto di ${mm(r.lung)} × ${mm(r.corto)} mm (${dove})`; }
   if (m.tipo === 'recist') { const r = misureRecist(m, img); return m.linfonodo ? `linfonodo con asse corto di ${mm(r.lung)} mm (${dove})` : `lesione di ${mm(r.lung)} mm di diametro massimo (${dove})`; }
   if (m.tipo === 'roi' && !m.copia) {
     const st = statisticheROI(img, m); if (!st) return null;
-    const area = `area ${virgola(st.area, st.area < 10 ? 1 : 0)} cm²`;
+    const area = cal ? `area ${virgola(st.area, st.area < 10 ? 1 : 0)} cm²` : testoArea(img, st.area, m);
     if (img.suv) return `SUVmax ${virgola(st.max, 1)}${st.picco != null ? `, SUVpeak ${virgola(st.picco, 1)}` : ''} (${dove})`;
     if (img.modalita === 'CT') return `densità media ${Math.round(st.media)} ± ${Math.round(st.ds)} HU (ROI di ${area}, ${dove})`;
     return `ROI di ${area} (${dove})`;
@@ -4744,7 +4701,7 @@ function salvaMisura(k, m) {
     const st = pet ? statisticheROI(pet, trasportaROI(m, img, pet)) : statisticheROI(img, m);
     if (st) { V.ultimaROI = { media: st.media, max: st.max, suv: !!(pet || img).suv, etichetta: m.etichetta }; }
   }
-  if ((m.tipo === 'linea' || (m.tipo === 'recist' && !m.d)) && p.img) V.ultimaLinea = Math.hypot((m.b.x - m.a.x) * p.img.spCol, (m.b.y - m.a.y) * p.img.spRow);
+  if ((m.tipo === 'linea' || (m.tipo === 'recist' && !m.d)) && p.img) V.ultimaLinea = ultimaDi(p.img, m);
 }
 
 // ---- una serie trascinata dall'elenco (in basso) in un riquadro sostituisce quella che c'era; nel client si possono
@@ -4827,7 +4784,7 @@ function fineModificaMisura(k, m) {
   if (m.tipo === 'roi' && m.a && m.b && !m.pts) { const a = { x: Math.min(m.a.x, m.b.x), y: Math.min(m.a.y, m.b.y) }, b = { x: Math.max(m.a.x, m.b.x), y: Math.max(m.a.y, m.b.y) }; m.a = a; m.b = b; }
   // ROI: le copie nelle altre fasi seguono la ROI modificata
   if (m.tipo === 'roi' && m.gruppo != null && !m.copia) { for (const key of Object.keys(V.misure)) V.misure[key] = V.misure[key].filter((x) => !(x.copia && x.gruppo === m.gruppo)); copiaROI(k, m); }
-  if ((m.tipo === 'linea' || (m.tipo === 'recist' && !m.d)) && P(k).img) V.ultimaLinea = Math.hypot((m.b.x - m.a.x) * P(k).img.spCol, (m.b.y - m.a.y) * P(k).img.spRow);
+  if ((m.tipo === 'linea' || (m.tipo === 'recist' && !m.d)) && P(k).img) V.ultimaLinea = ultimaDi(P(k).img, m);
   delete m._referto; T.modificate = (T.modificate || 0) + 1;
   aggiornaTabellaMisure();
 }
@@ -5083,7 +5040,7 @@ canvas.addEventListener('pointerup', (e) => {
       }
     } else if (m.tipo === 'recist') {
       // RECIST 1.1: una sola misura (diametro massimo della lesione, o asse corto del linfonodo)
-      if (lungo) { const im = vistaDi(P(m.k)); salvaMisura(m.k, { tipo: 'recist', a: m.a, b: m.b, ...(m.linfonodo ? { linfonodo: true } : {}), ...(im?.spCol ? { sp: [im.spCol, im.spRow] } : {}) }); T.misure++; }
+      if (lungo) { const im = vistaDi(P(m.k)); salvaMisura(m.k, { tipo: 'recist', a: m.a, b: m.b, ...(m.linfonodo ? { linfonodo: true } : {}), ...(calibrata(im) ? { sp: [im.spCol, im.spRow] } : {}) }); T.misure++; }
       V.inCorso = null;
     }
     disegna(); aggiornaTabellaMisure();
@@ -6526,7 +6483,7 @@ function disegnaCollegato(k, g) {
   ctx.restore();
 }
 // 3/12 fine del contorno o della misura dello studente: troppo piccoli si annullano
-function lunghezzaLoc(v, img) { return v?.a && img?.spCol ? Math.hypot((v.b.x - v.a.x) * img.spCol, (v.b.y - v.a.y) * img.spRow) : 0; }
+function lunghezzaLoc(v, img) { return v?.a && calibrata(img, v.a, v.b) ? lung(img, v.a, v.b) : 0; }
 function fineLocalizza() {
   const v = V.punto; if (!v?.modo) return;
   const img = V.pannelli.find((q) => q?.sIdx === v.sIdx)?.img;
@@ -12331,10 +12288,10 @@ async function apriSessioneFile(f) {
 }
 // ---- annotazioni in DICOM (presentation state, GSPS): frecce, misure e ROI riaperte da un PACS sulle immagini originali
 function graficiMisura(m, img, idx, si) {
-  const P1 = (t) => [t.x + 0.5, t.y + 0.5], g = [], testi = [], mm = (a, b) => Math.hypot((b.x - a.x) * img.spCol, (b.y - a.y) * img.spRow);
+  const P1 = (t) => [t.x + 0.5, t.y + 0.5], g = [], testi = [], mm = (a, b) => testoMm(img, lung(img, a, b), a, b);
   const linea = (...t) => g.push({ tipo: 'POLYLINE', punti: t.flatMap(P1) });
   const testo = (s, t) => s && testi.push({ testo: s, x: t.x + 0.5 + 4, y: t.y + 0.5 - 4 });
-  if (m.tipo === 'linea' || m.tipo === 'profilo') { linea(m.a, m.b); testo(`${mm(m.a, m.b).toFixed(1)} mm`, m.b); }
+  if (m.tipo === 'linea' || m.tipo === 'profilo') { linea(m.a, m.b); testo(mm(m.a, m.b), m.b); }
   else if (m.tipo === 'nota') {
     linea(m.a, m.b);
     const ang = Math.atan2(m.b.y - m.a.y, m.b.x - m.a.x), l = Math.max(4, Math.hypot(m.b.x - m.a.x, m.b.y - m.a.y) * 0.12);
@@ -12343,21 +12300,21 @@ function graficiMisura(m, img, idx, si) {
   } else if (m.tipo === 'angolo' && m.c) { linea(m.a, m.b, m.c); testo(`${angoloDi(img, m).toFixed(1)}°`, m.b); }
   else if ((m.tipo === 'recist' || m.tipo === 'cobb' || m.tipo === 'ict') && m.c && m.d) {
     linea(m.a, m.b); linea(m.c, m.d);
-    testo(m.tipo === 'recist' ? `${mm(m.a, m.b).toFixed(1)} × ${mm(m.c, m.d).toFixed(1)} mm` : (fraseMisura(m, img, idx, si) || '').slice(0, 64), m.b);
-  } else if (m.tipo === 'recist' && m.a && m.b) { linea(m.a, m.b); testo(`RECIST ${mm(m.a, m.b).toFixed(1)} mm${m.linfonodo ? ' (asse corto)' : ''}`, m.b); } else if (m.tipo === 'roi') {
+    testo(m.tipo === 'recist' ? `${mm(m.a, m.b)} × ${mm(m.c, m.d)}` : (fraseMisura(m, img, idx, si) || '').slice(0, 64), m.b);
+  } else if (m.tipo === 'recist' && m.a && m.b) { linea(m.a, m.b); testo(`RECIST ${mm(m.a, m.b)}${m.linfonodo ? ' (asse corto)' : ''}`, m.b); } else if (m.tipo === 'roi') {
     if (m.pts) linea(...m.pts, m.pts[0]);
     else {
       const cx = (m.a.x + m.b.x) / 2 + 0.5, cy = (m.a.y + m.b.y) / 2 + 0.5, rx = Math.abs(m.b.x - m.a.x) / 2, ry = Math.abs(m.b.y - m.a.y) / 2;
       g.push({ tipo: 'ELLIPSE', punti: rx >= ry ? [cx - rx, cy, cx + rx, cy, cx, cy - ry, cx, cy + ry] : [cx, cy - ry, cx, cy + ry, cx - rx, cy, cx + rx, cy] });
     }
     const st = statisticheROI(img, m);
-    if (st) testo(`${m.etichetta ? m.etichetta + ' ' : ''}${valore(img, st.media)} ± ${valore(img, st.ds)}${unita(img)} · ${st.area.toFixed(2)} cm²`, { x: Math.max(m.a.x, m.b.x), y: Math.min(m.a.y, m.b.y) });
+    if (st) testo(`${m.etichetta ? m.etichetta + ' ' : ''}${valore(img, st.media)} ± ${valore(img, st.ds)}${unita(img)} · ${testoArea(img, st.area, m)}`, { x: Math.max(m.a.x, m.b.x), y: Math.min(m.a.y, m.b.y) });
   }
   return { g, testi };
 }
 // misure come dati per il DICOM SR: valori con codice SNOMED CT o DICOM e unità UCUM, più la regione disegnata
 function misureSR(m, img, idx, si, grafici) {
-  const mm = (a, b) => Math.hypot((b.x - a.x) * img.spCol, (b.y - a.y) * img.spRow), L = ['410668003', 'SCT', 'Length'], MM = ['mm', 'millimeter'];
+  const mm = (a, b) => lung(img, a, b), L = ['410668003', 'SCT', 'Length'], MM = m.a ? unitaMm(img, m) : null;
   if (m.tipo === 'linea') return [{ nome: 'Distanza', valori: [{ codice: L, valore: mm(m.a, m.b), unita: MM }], grafici }];
   if (m.tipo === 'recist' && m.c && m.d) return [{ nome: 'RECIST', valori: [{ codice: ['103339001', 'SCT', 'Long Axis'], valore: mm(m.a, m.b), unita: MM }, { codice: ['103340004', 'SCT', 'Short Axis'], valore: mm(m.c, m.d), unita: MM }], grafici }];
   if (m.tipo === 'recist' && m.a && m.b) return [{ nome: m.linfonodo ? 'RECIST linfonodo' : 'RECIST', valori: [{ codice: m.linfonodo ? ['103340004', 'SCT', 'Short Axis'] : ['103339001', 'SCT', 'Long Axis'], valore: mm(m.a, m.b), unita: MM }], grafici }];
@@ -12368,7 +12325,7 @@ function misureSR(m, img, idx, si, grafici) {
     return [{ nome: m.etichetta || 'ROI', testo: m.etichetta || '', grafici, valori: [
       { codice: ['373098007', 'SCT', 'Mean'], valore: Math.round(st.media * 100) / 100, unita: u },
       { codice: ['386136009', 'SCT', 'Standard Deviation'], valore: Math.round(st.ds * 100) / 100, unita: u },
-      { codice: ['42798000', 'SCT', 'Area'], valore: st.area * 100, unita: ['mm2', 'square millimeter'] }] }];
+      { codice: ['42798000', 'SCT', 'Area'], valore: st.area * 100, unita: calibrata(img) ? ['mm2', 'square millimeter'] : ['{pixels}', 'pixels'] }] }];
   }
   if (m.tipo === 'nota' && m.testo) return [{ nome: 'Nota', testo: m.testo.replace(/^✎\s*/, ''), valori: [], grafici }];
   return [];

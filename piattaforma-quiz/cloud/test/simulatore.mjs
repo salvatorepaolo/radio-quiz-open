@@ -196,7 +196,7 @@ const server = http.createServer(async (q, s) => {
       { const [id, ...r] = rel.split('/'); const c = caricato(id, r.join('/')); if (r.length && fs.existsSync(c)) file = c; }
     } else {
       // come la CloudFront Function «IndiciCartelle» (lib/stack.mjs): manuale del client fuori da /client/, cartelle → index.html
-      let pn = decodeURIComponent(u.pathname); if (/^\/client\/manuale-client(\.en)?\.html$/.test(pn)) pn = pn.slice(7);
+      let pn = decodeURIComponent(u.pathname); if (/^\/client\/manuale-client(\.en)?\.html$/.test(pn) || /^\/client\/(?!(sw|avvio)\.js$|manifest\.json$).+\.(js|mjs|wasm|json|onnx)$/.test(pn)) pn = pn.slice(7);
       file = path.join(WEB, pn === '/' ? 'index.html' : pn.endsWith('/') ? pn + 'index.html' : pn);
     }
     if (!file.startsWith(CASI) && !file.startsWith(WEB) && !file.startsWith(CARICATI)) { s.writeHead(403); return s.end(); }

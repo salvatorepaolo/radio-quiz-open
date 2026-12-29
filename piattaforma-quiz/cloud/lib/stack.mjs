@@ -268,6 +268,8 @@ function handler(event) {
   var r = event.request, u = r.uri;
   if (u === '/client') return { statusCode: 301, statusDescription: 'Moved Permanently', headers: { location: { value: '/client/' } } };
   if (u === '/client/manuale-client.html' || u === '/client/manuale-client.en.html') r.uri = u.slice(7);   // il manuale è una pagina a sé (come in client/sw.js)
+  // Safari: i moduli importati da un processo (web worker) non passano dal service worker, quindi /client/<file> deve esistere anche qui
+  if (/^\\/client\\/(?!(sw|avvio)\\.js$|manifest\\.json$).+\\.(js|mjs|wasm|json|onnx)$/.test(u)) r.uri = u.slice(7);
   if (u.length > 1 && u.charAt(u.length - 1) === '/') r.uri = u + 'index.html';
   return r;
 }`),
