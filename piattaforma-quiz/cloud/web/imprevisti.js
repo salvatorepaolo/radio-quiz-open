@@ -143,6 +143,8 @@ const CHI = {
   fisico: { r: ['Fisico medico', 'medical physicist'], rf: 'Fisica medica', p: [['Dott. Elio Raggi', '#5a3a22', '#efc4a2'], ['Dott.ssa Gray Sievert', '#1d1512', '#c88f66', 1]], t: '#2f6d4f', b: '#f7d23a', occhiali: 1, badge: 1 },
   pulizie: { r: ['Addetto alle pulizie', 'cleaner'], rf: 'Addetta alle pulizie', p: [['Signor Lindo', '#4a2f1d', '#e5b088'], ['Signora Concetta', '#8a3a24', '#f3cbb0', 1]], t: '#2f9cae', b: '#ffffff', fascia: '#f2578a' },
   fattorino: { r: ['Fattorino', 'delivery rider'], rf: 'Fattorina', p: [['Kevin', '#26201c', '#dfa67c'], ['Samira', '#17110f', '#c08a62', 1]], t: '#19a974', b: '#ffffff', casco: '#19a974', visiera: '#0f7a53' },
+  clown: { r: ['Clown di corsia', 'hospital clown'], p: [['Dottor Pasticcio', '#e8452f', '#f6d3b8'], ['Dottoressa Frittella', '#f08a24', '#f4cdb0', 1]], t: '#f4f7f8', b: '#7a3fc0', camice: 1, naso: '#e02b2b', fascia: '#3a8ad3' },
+  polizia: { r: ['Caposcorta', 'head of escort'], p: [['Ispettore Lo Cascio', '#2a211c', '#e5b088'], ['Ispettrice Marino', '#3b2418', '#f0c6a5', 1]], t: '#24457a', b: '#c9d6ea', berretto: 1, badge: 1 },
   guardia: { r: ['Vigilanza', 'security'], p: [['Agente Turi', '#2a211c', '#e5b088'], ['Agente Katia', '#3b2418', '#f0c6a5', 1]], t: '#1f2f4a', b: '#d9b13c', berretto: 1, badge: 1 },
 };
 const C = (chi) => CHI[chi] || CHI.tsrm;
@@ -161,6 +163,7 @@ export function avatarDi(chi, m) {
   ${c.scuri ? '<g fill="#15181d"><rect x="51" y="76" width="27" height="18" rx="7"/><rect x="82" y="76" width="27" height="18" rx="7"/><path d="M76 80h8v4h-8zM42 80h10v4H42zM108 80h10v4h-10z"/></g>' : ''}${c.fascia ? `<path d="M42 62c4-26 72-26 76 0-20-10-56-10-76 0z" fill="${c.fascia}"/><path d="M74 40l-12-14 18 6 18-6-12 14z" fill="${c.fascia}"/>` : ''}
   ${c.occhiali ? '<g fill="none" stroke="#26201c" stroke-width="3"><circle cx="66" cy="86" r="12"/><circle cx="94" cy="86" r="12"/><path d="M78 86h4"/></g>' : ''}${c.cuffia ? '<path d="M44 84c-2-40 74-40 72 0" fill="none" stroke="#1b2028" stroke-width="6"/><rect x="37" y="78" width="12" height="20" rx="5" fill="#1b2028"/><path d="M43 98c2 16 14 20 24 19" fill="none" stroke="#1b2028" stroke-width="4"/>' : ''}
   <path d="M80 89l-3 10h6" fill="none" stroke="#0003" stroke-width="2.5" stroke-linecap="round"/><ellipse class="tsrm-bocca" cx="80" cy="109" rx="8" ry="5" fill="#8c3030"/>
+  ${c.naso ? `<circle cx="80" cy="96" r="9" fill="${c.naso}"/><circle cx="77" cy="93" r="2.5" fill="#fff9"/><circle cx="54" cy="100" r="6" fill="#ff7a7a66"/><circle cx="106" cy="100" r="6" fill="#ff7a7a66"/>` : ''}
   ${c.badge ? '<rect x="104" y="156" width="28" height="22" rx="3" fill="#fff"/><path d="M108 163h20M108 169h13" stroke="#16828a" stroke-width="2.5"/>' : ''}</svg>`;
 }
 const omino = (t, testa, righe, extra) => `<g><path d="M30 78l-16 26M34 78l20 14-4 18" stroke="#2b3340" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 44l22 14M30 46L12 58" stroke="${t}" stroke-width="8" stroke-linecap="round"/><rect x="20" y="38" width="24" height="44" rx="10" fill="${t}" transform="rotate(10 32 60)"/>${righe ? '<path d="M22 50h24M21 60h24M20 70h24" stroke="#fff" stroke-width="4"/>' : ''}<circle cx="38" cy="24" r="14" fill="#f0c39c"/>${testa}${extra}</g>`;
