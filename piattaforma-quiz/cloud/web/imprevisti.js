@@ -145,6 +145,7 @@ const CHI = {
   fattorino: { r: ['Fattorino', 'delivery rider'], rf: 'Fattorina', p: [['Kevin', '#26201c', '#dfa67c'], ['Samira', '#17110f', '#c08a62', 1]], t: '#19a974', b: '#ffffff', casco: '#19a974', visiera: '#0f7a53' },
   clown: { r: ['Clown di corsia', 'hospital clown'], p: [['Dottor Pasticcio', '#e8452f', '#f6d3b8'], ['Dottoressa Frittella', '#f08a24', '#f4cdb0', 1]], t: '#f4f7f8', b: '#7a3fc0', camice: 1, naso: '#e02b2b', fascia: '#3a8ad3' },
   polizia: { r: ['Caposcorta', 'head of escort'], p: [['Ispettore Lo Cascio', '#2a211c', '#e5b088'], ['Ispettrice Marino', '#3b2418', '#f0c6a5', 1]], t: '#24457a', b: '#c9d6ea', berretto: 1, badge: 1 },
+  furbo: { r: ['Furbetto', 'chancer'], rf: 'Furbetta', p: [['Il signor Tony', '#1b1614', '#dda67d'], ['La signora Samantha', '#d9b13c', '#f0c6a5', 1]], t: '#6a5a2c', b: '#f0c94a', scuri: 1 },
   guardia: { r: ['Vigilanza', 'security'], p: [['Agente Turi', '#2a211c', '#e5b088'], ['Agente Katia', '#3b2418', '#f0c6a5', 1]], t: '#1f2f4a', b: '#d9b13c', berretto: 1, badge: 1 },
 };
 const C = (chi) => CHI[chi] || CHI.tsrm;
