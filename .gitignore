@@ -54,7 +54,7 @@
 !.env.esempio
 
 # dipendenze e compilati
-node_modules/
+node_modules
 cdk.out/
 .venv/
 venv*/
@@ -98,7 +98,7 @@ backup_vista/
 /strumenti_claude/divisione/node_modules/
 /piattaforma-quiz/cloud/.br-cache/
 # controlli di qualità: dipendenze e rapporti generati
-piattaforma-quiz/qualita/node_modules/
+piattaforma-quiz/qualita/node_modules
 piattaforma-quiz/qualita/copertura/
 piattaforma-quiz/qualita/.c8-tmp/
 piattaforma-quiz/qualita/copertura-browser/

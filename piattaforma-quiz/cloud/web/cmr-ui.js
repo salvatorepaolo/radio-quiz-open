@@ -349,7 +349,7 @@ function pannelloCmr() {
 }
 // nessuna pila di asse corto con le fasi: se il caso ha solo serie T2* multi-eco lo si dice chiaramente
 const msgNoSax = () => A.V.serie.some((s, si) => A.ME.get(si)?.eco || (!A.ME.has(si) && A.ME_NOME.test(s.descrizione || '')))
-  ? 'Non c\'è una cine in asse corto: le serie di asse corto di questo caso sono T2* multi-eco (echi, non fasi del ciclo cardiaco). Per il ferro usa lo strumento T2* (Altre misure → T2*) con una ROI sul setto.'
+  ? 'Non c\'è una cine in asse corto: le serie di asse corto di questo caso sono T2* multi-eco (echi, non fasi del ciclo cardiaco). Per il ferro usa lo strumento T2* (Analisi e IA → T2*) con una ROI sul setto.'
   : 'Non trovo una pila di asse corto (servono almeno 3 serie cine di asse corto con le fasi del ciclo).';
 async function autoCmr() {
   const sax = await trovaSax();

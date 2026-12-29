@@ -3,6 +3,8 @@
 // app.js letti come A.nome (ponte PONTE_ES) e le istruzioni che app.js eseguiva al caricamento, ora in avvio().
 // Si carica solo quando serve (app.js, caricaEsami): chi non lo usa non lo scarica. Niente import './app.js'.
 let A = null;
+import { creaWorklist, pazientiFittizi, colleghiFittizi, pazienteBreve, etaAl, testoEta } from './worklist.js';
+import { mostraImprevisto, passaGatto, programmaImprevisti, stampaModulo, titoloImprevisto } from './imprevisti.js';
 export const collega = (p) => { A = p; };
 export const NOMI_APP = ["$","ADMIN","AUTORE","DOCENTE","CLOUD","ELENCO","ESAME_MIN","ESAME_N","ESAMI_MIEI","GIOCO","LIVELLI_ESAME","PERCORSI","PERCORSI_FISSI","SOGLIA_SUPERATO","UTENTE","V","apriAttestatoEsame","areaDi","avvisoBreve","caricaPercorsi","caricaSfide","cercaTesto","corrisponde","corrispondeCorpo","corrispondeDiff","cronoEsame","eScreening","eVetrini","elencoProfilo","esameDelCaso","esc","filtroArea","filtroCorpo","filtroDiff","filtroDistretto","filtroMetodica","filtroOrigine","getJSON","leggiProtocollo","leggiSessione","metodicaDi","mioProfilo","mmss","nomeParte","origineBase","origineDi","postJSON","qs1","qsAll","scriviSessione","statProtocollo","storicoEsami"];
 
@@ -44,7 +46,7 @@ function prioritaDi(c, urgenti) {
 function casiLista(n, tipo = 'reparto') {
   const T = TIPI_LISTA[tipo] || TIPI_LISTA.reparto;
   const urgenti = new Set([...A.PERCORSI_FISSI, ...A.PERCORSI].filter((p) => GUARDIA_PERCORSI.includes(p.id)).flatMap((p) => p.casi || []));
-  const pool = A.elencoProfilo().filter((c) => !A.eScreening(c) && T.met.includes(A.metodicaDi(c)) && (c.visibile !== false && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/.test(c.titolo || '') || (c.visibile !== false && /SIMULATO/.test(c.titolo || '') && Math.random() < 0.3)));
+  const pool = A.elencoProfilo().filter((c) => !A.eScreening(c) && c.distretto !== 'Informatica' && T.met.includes(A.metodicaDi(c)) && (c.visibile !== false && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/.test(c.titolo || '') || (c.visibile !== false && /SIMULATO/.test(c.titolo || '') && Math.random() < 0.3)));
   const per = {}; for (const c of pool.sort(() => Math.random() - 0.5)) (per[prioritaDi(c, urgenti)] ||= []).push(c);
   // circa un terzo urgenti, poi prioritarie e ordinarie, a rotazione tra le metodiche
   const quote = { urgente: Math.max(1, Math.round(n * 0.3)), prioritaria: Math.round(n * 0.4) }; quote.ordinaria = n - quote.urgente - quote.prioritaria;
@@ -65,7 +67,7 @@ function casiLista(n, tipo = 'reparto') {
     const prov = met === 'Mammografia' && prio === 'ordinaria' ? (Math.random() < 0.6 ? 'Screening mammografico' : 'Ambulatorio senologico') : lp[Math.floor(Math.random() * lp.length)];
     return { id: c.id, prio, prov, atteso: Math.max(3, Math.round(base * diff)),
       arrivo: ritardate.has(c.id) ? (ritardo += 6 + Math.floor(Math.random() * 6)) : 0, acc: `RQ${anno}-${String(10000 + Math.floor(Math.random() * 89999))}`,
-      ora: new Date(Date.now() - (30 + i * 7 + Math.floor(Math.random() * 20)) * 60e3).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) };
+      quando: Date.now() - (30 + i * 7 + Math.floor(Math.random() * 20)) * 60e3 };
   });
 }
 // tempo passato sul caso aperto: si somma quando si torna alla lista o si apre un altro caso
@@ -76,41 +78,74 @@ function accumulaTempoLista(g, nuovo) {
 }
 function arrivatiLista(g) { const min = (Date.now() - g.inizio) / 60e3; return g.info.filter((x) => x.arrivo <= min); }
 let cronoLista;   // valore in avvio()
+// imprevisti: chi entra interrompe il medico sulla lista o mentre legge un caso. Se si cambia pagina senza rispondere, torna dopo.
+let inScena = false, prossimoGatto = 0;
+function provaImprevisto(g, stampa) {
+  if (!g.imprevisti?.length || document.hidden || document.querySelector('dialog[open]')) return;
+  const ora = Date.now(); if (!prossimoGatto) prossimoGatto = ora + 100e3; else if (ora > prossimoGatto && !inScena) { prossimoGatto = ora + (150 + Math.random() * 200) * 1e3; passaGatto(); }
+  const p = g.imprevisti.find((y) => y.v == null && ora - g.inizio >= y.t); if (inScena || !p) return;
+  const segna = (cosa) => { const g2 = A.leggiSessione('quiz-giro', null); if (g2?.livello !== 'lista') return; g2.imprevisti = (g2.imprevisti || []).map((y) => (y.id === p.id ? { ...y, ...cosa } : y)); A.scriviSessione('quiz-giro', g2); };
+  const via = () => { inScena = false; window.removeEventListener('hashchange', cambio); };
+  const cambio = () => { document.querySelectorAll('.imprevisto').forEach((x) => x.remove()); document.body.classList.remove('fx-scossa'); via(); };
+  inScena = true; window.addEventListener('hashchange', cambio);
+  mostraImprevisto(document.body, p, { esc: A.esc, rispondi: (v) => segna({ v }), chiudi: via, rimanda: () => { via(); segna({ t: Date.now() - g.inizio + 60e3 }); }, stampa });
+}
+// «lista di lavoro (Pronto soccorso (RX, TC)) · 8 referti… · 85 minuti» → «Pronto soccorso · RX, TC · 8 referti… · 85 minuti» (sotto il titolo)
+const ambitoLista = (t) => String(t || '').replace(/^lista di lavoro \((.+)\)(?= · |$)/, '$1').replace(/^([^·]+?) \(([^()]+)\)/, '$1 · $2').split(' · ').map((x) => `<span>${A.esc(x)}</span>`).join(' · ');
 function apriListaLavoro() {
   const g = A.leggiSessione('quiz-giro', null);
   if (!g || g.livello !== 'lista') { location.hash = '#/esame'; return; }
   accumulaTempoLista(g, null);
   const titoli = Object.fromEntries(A.ELENCO.map((c) => [c.id, c]));
+  // 29/12: pazienti inventati, uno per richiesta (anche per le sessioni cominciate prima)
+  if (g.info.some((x) => !x.paz)) { const p = pazientiFittizi(g.info.map((x) => x.id), titoli, g.inizio); for (const x of g.info) x.paz ||= p[x.id]; A.scriviSessione('quiz-giro', g); }
+  const io = String(A.UTENTE?.nome || '').trim() || 'Medico in turno';
+  if (g.info.some((x) => !x.med)) { const altri = g.info.filter((x) => !g.casi.includes(x.id)), m = colleghiFittizi(altri.map((x) => x.id), g.info.map((x) => x.paz.cognome)); for (const x of g.info) { x.mio = g.casi.includes(x.id); x.med = x.mio ? io : m[x.id]; } A.scriviSessione('quiz-giro', g); }
+  if (!g.imprevisti) { g.imprevisti = programmaImprevisti(g.nImprevisti ?? 4, g.scadenza - g.inizio, g.tipoLista); A.scriviSessione('quiz-giro', g); }
+  const sessione = () => { const g2 = A.leggiSessione('quiz-giro', null); return g2?.livello === 'lista' ? g2 : null; };
+  const oraDi = (t) => new Date(t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+  const righe = (g2) => arrivatiLista(g2).sort((a, b) => !!g2.risultati[a.id] - !!g2.risultati[b.id] || PRIORITA[a.prio].ord - PRIORITA[b.prio].ord || a.arrivo - b.arrivo).map((x) => {
+    const c = titoli[x.id] || {}, r = g2.risultati[x.id], t = g2.tempi[x.id] || 0, dopo = (Date.now() - g2.inizio) / 60e3, stato = r || (!x.mio && dopo >= x.fine) ? 'fatto' : t || (!x.mio && dopo >= x.via) ? 'lettura' : 'da', met = A.metodicaDi(c), distretto = c.distretto || '', p = x.paz, eta = etaAl(p.nascita, g2.inizio);
+    const tq = x.arrivo ? g2.inizio + x.arrivo * 60e3 : x.quando || 0, quando = tq ? `${new Date(tq).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' })} ${oraDi(tq)}` : x.ora;
+    return { ...x, met, distretto, quesito: c.quesito || '', stato, quando, eta: testoEta(eta), statoHtml: !x.mio ? { da: 'da refertare', lettura: 'in lettura', fatto: '✓ refertato' }[stato] : r ? `✓ refertato in ${A.mmss(t)}${t > x.atteso * 60e3 * 1.5 ? ' <span class="ko">(lento)</span>' : ''}` : t ? `in lettura · ${A.mmss(t)}` : 'da refertare',
+      testo: `${p.cognome} ${p.nome} ${p.cod} ${x.acc} ${x.med} ${c.quesito || ''} ${x.prov} ${met} ${distretto}`,
+      chiavi: { prio: PRIORITA[x.prio].ord, ora: tq, med: `${x.mio ? 0 : 1}${x.med}`, paz: `${p.cognome} ${p.nome}`, nascita: p.nascita, eta: eta.mesi, sesso: p.sesso, prov: x.prov, esame: `${met} ${distretto}`, atteso: x.atteso, stato: ['da', 'lettura', 'fatto'].indexOf(stato) } };
+  });
+  let tabella = null;
+  const stampa = () => { const g3 = sessione(), l = g3 ? righe(g3).filter((y) => y.mio) : [], r = l.find((y) => y.stato !== 'fatto') || l[0]; if (r) stampaModulo(r, io, A.esc); };
   const disegnaLista = () => {
-    const g2 = A.leggiSessione('quiz-giro', null); if (!g2 || g2.livello !== 'lista' || !A.$('#lista-lavoro')) { clearInterval(cronoLista); cronoLista = null; return; }
+    const g2 = sessione(), box = A.$('#lista-lavoro'); if (!g2 || !box) { clearInterval(cronoLista); cronoLista = null; return; }
     const resta = g2.scadenza - Date.now();
     if (resta <= 0) { clearInterval(cronoLista); cronoLista = null; chiudiEsame(); return; }
     // tutte le richieste arrivate sono refertate: le urgenze ancora in arrivo arrivano subito (niente attese a vuoto)
-    { const giunti = arrivatiLista(g2); if (giunti.every((x) => g2.risultati[x.id]) && giunti.length < g2.info.length) { const m = (Date.now() - g2.inizio) / 60e3; for (const x of g2.info) if (x.arrivo > m) x.arrivo = m; A.scriviSessione('quiz-giro', g2); } }
-    const arr = arrivatiLista(g2).sort((a, b) => !!g2.risultati[a.id] - !!g2.risultati[b.id] || PRIORITA[a.prio].ord - PRIORITA[b.prio].ord || a.arrivo - b.arrivo);
-    const fatti = Object.keys(g2.risultati).length, nuovi = arr.filter((x) => x.arrivo > 0 && !(g2.notificati || []).includes(x.id));
+    { const giunti = arrivatiLista(g2).filter((x) => x.mio); if (giunti.every((x) => g2.risultati[x.id]) && giunti.length < g2.casi.length) { const m = (Date.now() - g2.inizio) / 60e3; for (const x of g2.info) if (x.arrivo > m) x.arrivo = m; A.scriviSessione('quiz-giro', g2); } }
+    const arr = arrivatiLista(g2).filter((x) => x.mio), miei = g2.info.filter((x) => x.mio), fatti = Object.keys(g2.risultati).length, nuovi = arr.filter((x) => x.arrivo > 0 && !(g2.notificati || []).includes(x.id));
     if (nuovi.length) { g2.notificati = [...(g2.notificati || []), ...nuovi.map((x) => x.id)]; A.scriviSessione('quiz-giro', g2); A.avvisoBreve(`🔴 Nuova richiesta urgente: ${nuovi.map((x) => `${A.metodicaDi(titoli[x.id] || {})} da ${x.prov}`).join(', ')}`); }
     const tempoTot = Object.values(g2.tempi).reduce((a, b) => a + b, 0), attesoFatti = arr.filter((x) => g2.risultati[x.id]).reduce((t, x) => t + x.atteso, 0);
-    A.$('#lista-lavoro').innerHTML = `<div class="esame-sintesi">
-        <div><div class="grande">${fatti}/${g2.info.length}</div><small>refertati${g2.info.length > arr.length ? ` · ${g2.info.length - arr.length} richieste in arrivo` : ''}</small></div>
-        <div><div class="grande ${resta < 5 * 60e3 ? 'ko' : ''}">${A.mmss(resta)}</div><small>alla fine della sessione</small></div>
-        <div><div class="grande">${fatti ? A.mmss(tempoTot / Math.max(1, fatti)) : '—'}</div><small>tempo medio per referto${fatti ? ` (atteso ${Math.round(attesoFatti / fatti)} min)` : ''}</small></div></div>
-      <table class="tab-esame lista-lavoro"><thead><tr><th>Priorità</th><th>Ora</th><th>Accettazione</th><th>Esame</th><th>Richiesta</th><th>Tempo atteso</th><th>Stato</th><th></th></tr></thead><tbody>
-      ${arr.map((x) => { const c = titoli[x.id] || {}, r = g2.risultati[x.id], t = g2.tempi[x.id] || 0, P = PRIORITA[x.prio];
-        return `<tr class="${r ? 'fatto' : ''} prio-${x.prio}"><td>${P.ico} ${P.nome}</td><td>${x.arrivo ? new Date(g2.inizio + x.arrivo * 60e3).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : A.esc(x.ora)}</td><td class="small">${A.esc(x.acc)}</td>
-          <td><b>${A.esc(A.metodicaDi(c))}</b> ${A.esc(c.distretto || '')}</td><td>${A.esc(x.prov)}${c.quesito ? `: <i>${A.esc(c.quesito)}</i>` : ''}</td><td class="num">${x.atteso} min</td>
-          <td>${r ? `✓ refertato in ${A.mmss(t)}${t > x.atteso * 60e3 * 1.5 ? ' <span class="ko">(lento)</span>' : ''}` : t ? `in lettura · ${A.mmss(t)}` : 'da refertare'}</td>
-          <td>${r ? '' : `<button class="${x.prio === 'urgente' ? 'primary' : 'ghost'}" data-apri="${A.esc(x.id)}">${t ? 'Riprendi' : 'Apri'}</button>`}</td></tr>`; }).join('')}
-      </tbody></table>
-      <p class="muted small">Ordine consigliato: prima le urgenze, poi le prioritarie. Si risponde solo con il referto scritto; per ogni caso il tempo atteso è quello di una lettura reale. Il docente rilegge i referti e segna le discrepanze.</p>
-      <p><button id="lista-chiudi" class="ghost">Chiudi la sessione e vedi l'esito</button></p>`;
-    A.$('#lista-lavoro').querySelectorAll('[data-apri]').forEach((b) => b.onclick = () => { location.hash = `#/caso/${b.dataset.apri}`; });
-    A.$('#lista-chiudi').onclick = () => { if (fatti === g2.info.length || confirm('Chiudere la sessione? I casi non refertati valgono 0.')) chiudiEsame(); };
+    const urg = arr.filter((x) => x.prio === 'urgente' && !g2.risultati[x.id]).length, imp = (g2.imprevisti || []).filter((y) => y.v != null), quota = Math.max(0, Math.min(100, 100 * resta / (g2.scadenza - g2.inizio)));
+    A.$('#lista-sintesi').innerHTML = `<div class="wl-k k-tempo${resta < 5 * 60e3 ? ' poco' : ''}"><small>alla fine della sessione</small><b>${A.mmss(resta)}</b><i style="--q:${quota.toFixed(1)}%"></i></div>
+        <div class="wl-k k-fatti"><small>i tuoi referti${miei.length > arr.length ? ` · ${miei.length - arr.length === 1 ? '1 richiesta in arrivo' : `${miei.length - arr.length} richieste in arrivo`}` : ''}</small><b>${fatti}/${miei.length}</b><i style="--q:${100 * fatti / miei.length}%"></i></div>
+        <div class="wl-k k-urg${urg ? ' si' : ''}"><small>urgenze aperte</small><b>${urg}</b></div>
+        <div class="wl-k"><small>tempo medio per referto${fatti ? ` (atteso ${Math.round(attesoFatti / fatti)} min)` : ''}</small><b>${fatti ? A.mmss(tempoTot / Math.max(1, fatti)) : '—'}</b></div>
+        ${g2.imprevisti?.length ? `<div class="wl-k"><small>imprevisti gestiti bene</small><b>${imp.filter((y) => y.v === 1).length}/${imp.length}</b></div>` : ''}`;
+    provaImprevisto(g2, stampa);
+    tabella?.();   // si ridisegna solo se cambia qualcosa: menu e caselle aperte restano aperti
   };
-  A.$('#esame-corpo').innerHTML = `<h1>📋 Lista di lavoro</h1><p class="muted">${A.esc(g.ambito || '')}</p><div id="lista-lavoro"></div>`;
+  A.$('#esame-corpo').innerHTML = `<div class="wl-pagina"><header class="wl-testa"><div><h1>Lista di lavoro</h1><p>${ambitoLista(g.ambito)}</p></div><span class="wl-turno"><small>Medico in turno</small><b class="no-tr">${A.esc(io)}</b></span></header><div id="lista-sintesi" class="wl-kpi"></div><div id="lista-lavoro"></div>
+      <p class="muted small">Pazienti e colleghi inventati: cognomi, nomi, date di nascita e codici sono di fantasia. Età e sesso sono quelli del caso quando la collezione li riporta; con * sono inventati, «n.d.» vuol dire non disponibile.</p>
+      <p class="muted small">Ordine consigliato: prima le urgenze, poi le prioritarie. Si risponde solo con il referto scritto; per ogni caso il tempo atteso è quello di una lettura reale. Il docente rilegge i referti e segna le discrepanze.</p>
+      <p class="muted small">Il tuo turno finisce quando hai refertato gli esami assegnati a te. Quelli dei colleghi li refertano loro; se ne prendi uno con «Prendi», conta come tuo. ${g.imprevisti?.length ? ' <span>Gli imprevisti non cambiano il punteggio.</span>' : ''}</p>
+      <p><button id="lista-chiudi" class="ghost">Chiudi la sessione e vedi l'esito</button></p></div>`;
+  A.$('#lista-chiudi').onclick = () => { const g2 = sessione(); if (!g2 || Object.keys(g2.risultati).length === g2.casi.length || confirm('Chiudere la sessione? I casi non refertati valgono 0.')) chiudiEsame(); };
+  tabella = creaWorklist(A.$('#lista-lavoro'), { esc: A.esc, prio: PRIORITA,
+    leggi: () => { const g2 = sessione() || g; return { righe: righe(g2), filtri: g2.filtri || {}, ordine: g2.ordine }; },
+    salva: (x) => { const g2 = sessione(); if (g2) A.scriviSessione('quiz-giro', { ...g2, ...x }); },
+    apri: (id) => { const g2 = sessione(), x = g2?.info.find((y) => y.id === id); if (x && !x.mio) { x.mio = true; x.med = io; g2.casi = [...g2.casi, id]; A.scriviSessione('quiz-giro', g2); } location.hash = `#/caso/${id}`; },
+    notizie: async (id) => (await A.getJSON(`/api/casi/${encodeURIComponent(id)}`)).anamnesi || '' });
   disegnaLista(); clearInterval(cronoLista); cronoLista = setInterval(disegnaLista, 1000);
+  window.scrollTo({ top: 0, behavior: 'instant' });   // si arriva da un pulsante più in basso: la lista si apre dall'inizio
   // se nel frattempo tutti i casi arrivati sono refertati, la sessione si chiude da sola alla fine dell'ultimo
-  if (Object.keys(g.risultati).length === g.info.length) chiudiEsame();
+  if (g.casi.every((id) => g.risultati[id])) chiudiEsame();
 }
 // ---- giustificazione e protocollo: scenari senza immagini (web/protocolli.json), correzione immediata
 let PROTOCOLLI;   // valore in avvio()
@@ -423,7 +458,11 @@ async function apriImpostaEsame() {
     <p>Scegli lo scenario: <b>pronto soccorso</b> (RX, TC, ecografia), <b>reparto</b> (anche RM) o <b>medicina nucleare</b>, che ha una lista sua. Come una sessione di refertazione vera: i casi arrivano con <b>richiesta, provenienza e priorità</b> (urgente, prioritaria, ordinaria) e un <b>tempo di lettura atteso</b> per metodica.
     Scegli tu l'ordine dalla lista; qualche urgenza arriva mentre lavori. Solo referto scritto, con le misure, i modelli e la dettatura; il docente rilegge i referti e segna le discrepanze.</p>
     <div class="esame-form"><label>Sessione <select id="li-tipo">${Object.entries(TIPI_LISTA).map(([k, t]) => `<option value="${k}" ${k === 'ps' ? 'selected' : ''}>${t.nome}</option>`).join('')}</select></label>
-      <label>Richieste <select id="li-n"><option>6</option><option selected>8</option><option>10</option><option>12</option></select></label>
+      <label>Referti assegnati a te <select id="li-n"><option>6</option><option selected>8</option><option>10</option><option>12</option></select></label>
+      <fieldset class="li-clima"><legend>Come vuoi refertare?</legend>
+        <label><input type="radio" name="li-clima" value="0"><span><b>☕ In santa pace</b><small>solo i referti, nessuna interruzione</small></span></label>
+        <label><input type="radio" name="li-clima" value="4"><span><b>⚡ Con imprevisti</b><small>TSRM, colleghi, parenti, operai: 4 interruzioni</small></span></label>
+        <label><input type="radio" name="li-clima" value="7"><span><b>🌪 Giornata nera</b><small>7 interruzioni, può capitare di tutto</small></span></label></fieldset>
       <button id="li-via" class="primary">Apri la lista di lavoro</button> <span class="muted small" id="li-disp"></span></div></section>
     <section class="esame-livello es-card es-c4" id="es-sez-libero"><div class="es-testa"><img class="es-foto" src="img/galleria/angio.webp" alt="" width="480" height="480" loading="lazy" decoding="async"><span class="es-ico">🎲</span><div><h2>Esame libero</h2>
     <div class="es-chip"><i>${casi.length} ${casi.length === 1 ? 'caso' : 'casi'} nel filtro</i><i>numero e tempo a scelta</i><i>confronto con la media</i></div></div></div>
@@ -450,13 +489,18 @@ async function apriImpostaEsame() {
   dispGuardia(); A.$('#gu-amb').onchange = dispGuardia;
   const dispLista = () => { const t = A.$('#li-tipo').value, d = casiLista(99, t).length; A.$('#li-disp').textContent = `${d} casi disponibili`; A.$('#li-via').disabled = d < 4; if (d < 4) A.$('#li-disp').textContent += ' (ne servono almeno 4)'; };
   dispLista(); A.$('#li-tipo').onchange = dispLista;
+  { let v = '4'; try { v = localStorage.getItem('rq-lista-clima') || '4'; } catch {} (A.qs1(`[name="li-clima"][value="${/^[047]$/.test(v) ? v : 4}"]`)).checked = true; }
   A.$('#li-via').onclick = () => {
-    const tipo = A.$('#li-tipo').value, info = casiLista(+A.$('#li-n').value || 8, tipo), ora = Date.now();
-    if (info.length < 4) { A.$('#li-disp').textContent = 'Servono almeno 4 casi disponibili.'; return; }
-    const min = Math.min(240, Math.ceil(info.reduce((t, x) => t + x.atteso, 0) * 1.25 / 5) * 5);
+    const clima = A.qs1('[name="li-clima"]:checked')?.value || '0'; try { localStorage.setItem('rq-lista-clima', clima); } catch {}
+    const tipo = A.$('#li-tipo').value, n = +A.$('#li-n').value || 8, tutti = casiLista(n + Math.round(n * 0.6), tipo), ora = Date.now();
+    if (tutti.length < 4) { A.$('#li-disp').textContent = 'Servono almeno 4 casi disponibili.'; return; }
+    // 29/12: n esami sono tuoi (comprese le urgenze che arrivano dopo), gli altri dei colleghi, che li refertano da soli uno dopo l'altro
+    const quanti = Math.min(n, tutti.length), primaUrg = tutti.find((x) => x.prio === 'urgente' && !x.arrivo), peso = new Map(tutti.map((x) => [x, x.arrivo || x === primaUrg ? -1 : Math.random()])), ordine = [...tutti].sort((a, b) => peso.get(a) - peso.get(b)), miei = new Set(ordine.slice(0, quanti).map((x) => x.id)), code = [2, 4, 6];
+    ordine.slice(quanti).forEach((x, i) => { x.via = code[i % 3]; x.fine = x.via + x.atteso; code[i % 3] = x.fine + 1; });
+    const info = tutti, mie = tutti.filter((x) => miei.has(x.id)), min = Math.min(240, Math.ceil((mie.reduce((t, x) => t + x.atteso, 0) * 1.25 + 1.5 * +clima) / 5) * 5);
     A.scriviSessione('quiz-casuale', null);
-    A.scriviSessione('quiz-giro', { tipo: 'esame', id: 'lista-' + ora, titolo: 'Lista di lavoro', casi: info.map((x) => x.id), info, tempi: {}, visti: [], inizio: ora, scadenza: ora + min * 60e3, minuti: min,
-      ambito: `lista di lavoro (${TIPI_LISTA[tipo].nome}) · ${info.length} richieste · ${min} minuti`, tipoLista: tipo, risultati: {}, livello: 'lista' });
+    A.scriviSessione('quiz-giro', { tipo: 'esame', id: 'lista-' + ora, titolo: 'Lista di lavoro', casi: mie.map((x) => x.id), info, tempi: {}, visti: [], inizio: ora, scadenza: ora + min * 60e3, minuti: min,
+      ambito: `lista di lavoro (${TIPI_LISTA[tipo].nome}) · ${mie.length} referti assegnati a te · ${min} minuti`, tipoLista: tipo, nImprevisti: +clima, risultati: {}, livello: 'lista' });
     location.hash = '#/esame/lista';
   };
   A.$('#gu-via').onclick = () => {
@@ -531,11 +575,12 @@ function mostraCasoLista(g) {
     const g2 = A.leggiSessione('quiz-giro', null), el = A.$('#q-casuale');
     if (!el || !g2 || !A.esameDelCaso()) { clearInterval(A.cronoEsame); A.cronoEsame = null; return; }
     const resta = g2.scadenza - Date.now(), suCaso = (g2.tempi[x.id] || 0) + (g2.corrente?.id === x.id ? Date.now() - g2.corrente.da : 0);
-    const nuovi = arrivatiLista(g2).filter((y) => y.arrivo > 0 && !(g2.notificati || []).includes(y.id));
+    const nuovi = arrivatiLista(g2).filter((y) => y.mio !== false && y.arrivo > 0 && !(g2.notificati || []).includes(y.id));
     if (nuovi.length) { g2.notificati = [...(g2.notificati || []), ...nuovi.map((y) => y.id)]; A.scriviSessione('quiz-giro', g2); A.avvisoBreve(`🔴 Nuova richiesta urgente in lista (${nuovi.map((y) => y.prov).join(', ')}): torna alla lista quando hai finito questo referto, o subito se è più grave.`); }
-    el.innerHTML = `<b>📋 Lista di lavoro</b> · ${P.ico} ${P.nome} · ${A.esc(x.prov || '')} · ${A.esc(x.acc || '')}<br>
+    el.innerHTML = `<b>📋 Lista di lavoro</b> · ${P.ico} ${P.nome} · ${A.esc(x.prov || '')} · ${A.esc(x.acc || '')}<br>${x.paz ? pazienteBreve(x.paz, g2.inizio, A.esc) + '<br>' : ''}
       ⏱ caso <span class="crono${suCaso > (x.atteso || 10) * 60e3 ? ' poco' : ''}">${A.mmss(suCaso)}</span> (atteso ${x.atteso} min) · sessione <span class="crono${resta < 5 * 60e3 ? ' poco' : ''}">${A.mmss(resta)}</span> · <a href="#/esame/lista">← lista</a>`;
-    if (resta <= 0) { clearInterval(A.cronoEsame); A.cronoEsame = null; tempoScaduto(); }
+    if (resta <= 0) { clearInterval(A.cronoEsame); A.cronoEsame = null; tempoScaduto(); return; }
+    if (suCaso > 8e3) provaImprevisto(g2, () => stampaModulo({ ...x, met: A.metodicaDi(A.V.caso), distretto: A.V.caso.distretto || '', quesito: A.V.caso.quesito || '' }, x.med || '', A.esc));
   };
   clearInterval(A.cronoEsame); A.cronoEsame = setInterval(aggiorna, 1000); aggiorna();
   A.$('#btn-prossimo').textContent = 'Torna alla lista di lavoro →';
@@ -585,9 +630,9 @@ function chiudiEsame() {
       ...(inf[id] ? { prio: inf[id].prio, atteso: inf[id].atteso, tempo: g.tempi?.[id] || 0 } : {}) }));
     const d = new Date(g.inizio);
     const durata = Math.min(Date.now(), g.scadenza) - g.inizio;
-    A.scriviSessione('quiz-esame-ultimo', { data: `${d.toLocaleDateString('it-IT')} ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`, durata, tempo: g.scadenza - g.inizio, ambito: g.ambito, casi, livello: g.livello || 'libero', ...(g.temi ? { titolo: g.titolo, temi: g.temi, anno: g.anno || 0, referto: g.referto || [], minutiTot: Math.round((g.scadenza - g.inizio) / 60e3) } : {}) });
+    A.scriviSessione('quiz-esame-ultimo', { data: `${d.toLocaleDateString('it-IT')} ${d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`, durata, tempo: g.scadenza - g.inizio, ambito: g.ambito, casi, livello: g.livello || 'libero', ...(g.imprevisti ? { imprevisti: g.imprevisti.filter((y) => y.v != null).map((y) => ({ id: y.id, v: y.v })) } : {}), ...(g.temi ? { titolo: g.titolo, temi: g.temi, anno: g.anno || 0, referto: g.referto || [], minutiTot: Math.round((g.scadenza - g.inizio) / 60e3) } : {}) });
     // storico sul server (il punteggio lo ricalcola il server dalle risposte salvate)
-    if (A.CLOUD && !A.ADMIN) A.postJSON('/api/esami', { livello: g.livello || 'libero', ...(g.livello === 'lista' ? { tempi: Object.fromEntries(Object.entries(g.tempi || {}).map(([k, v]) => [k, Math.round(v / 1000)])), priorita: Object.fromEntries((g.info || []).map((x) => [x.id, x.prio])) } : {}), ...(g.percorso ? { percorso: g.percorso } : {}), ...(g.anno ? { anno: g.anno } : {}), ...(g.livello === 'finale' ? { referto: g.referto || [] } : {}), ambito: g.ambito, minuti: g.minuti, durata_s: Math.round(durata / 1000), casi: g.casi,
+    if (A.CLOUD && !A.ADMIN) A.postJSON('/api/esami', { livello: g.livello || 'libero', ...(g.livello === 'lista' ? { tempi: Object.fromEntries(Object.entries(g.tempi || {}).map(([k, v]) => [k, Math.round(v / 1000)])), priorita: Object.fromEntries((g.info || []).filter((x) => g.casi.includes(x.id)).map((x) => [x.id, x.prio])) } : {}), ...(g.percorso ? { percorso: g.percorso } : {}), ...(g.anno ? { anno: g.anno } : {}), ...(g.livello === 'finale' ? { referto: g.referto || [] } : {}), ambito: g.ambito, minuti: g.minuti, durata_s: Math.round(durata / 1000), casi: g.casi,
       inizio: new Date(g.inizio - 60e3).toISOString().slice(0, 16).replace('T', ' ') }).then((e) => { if (e) A.ESAMI_MIEI = [...(A.ESAMI_MIEI || []), e]; }).catch((e) => console.error('esame', e));
     A.scriviSessione('quiz-giro', null);
   }
@@ -615,6 +660,7 @@ function apriEsitoEsame() {
       const urg = e.casi.filter((c) => c.prio === 'urgente'), urgF = urg.filter((c) => !c.nonSvolto);
       return `<p>Tempo di lettura: <b>${A.mmss(t)}</b> per ${f.length} referti (atteso ${at} min${t > at * 60e3 * 1.3 ? ', <span class="ko">più lento del previsto</span>' : t < at * 60e3 * 0.5 ? ', molto veloce: controlla di non aver perso reperti' : ''}). ${urg.length ? `Urgenze refertate: <b>${urgF.length}/${urg.length}</b>.` : ''}</p>`; })() : ''}
     ${spec ? `<p class="${tuo >= A.SOGLIA_SUPERATO ? 'ok' : 'ko'}"><b>${tuo >= A.SOGLIA_SUPERATO ? '✓ Esame superato' : '✗ Esame non superato'}</b> <span>(soglia ${A.SOGLIA_SUPERATO}%)</span>${(e.referto || []).length ? ` · <span>${e.referto.length} casi a referto scritto (✍): il punteggio confronta il tuo referto con quello atteso; il tuo docente può rileggerli.</span>` : ''}</p>${htmlPerTema(e)}<h2>Caso per caso</h2>` : ''}
+    ${e.imprevisti?.length ? `<h2>Imprevisti</h2><ul class="imp-riepilogo">${e.imprevisti.map((y) => `<li class="${y.v === 1 ? 'ok' : y.v ? 'mezza' : 'ko'}"><span>${y.v === 1 ? '✓ ben gestito' : y.v ? '◐ accettabile' : '✗ da rivedere'}</span> <b class="no-tr">${A.esc(titoloImprevisto(y.id))}</b></li>`).join('')}</ul>` : ''}
     <table class="tab-esame"><thead><tr><th>Caso</th>${lista ? '<th>Priorità</th><th>Tempo / atteso</th>' : '<th>Difficoltà</th>'}<th>Tu</th><th>Media iscritti</th><th></th></tr></thead><tbody>
     ${e.casi.map((c, i) => `<tr><td>${(e.referto || []).includes(c.id) ? '✍ ' : ''}${A.esc(c.titolo)}${e.temi?.[c.id] ? `<br><small class="muted">${A.esc(e.temi[c.id].t)}</small>` : ''}</td>${lista ? `<td>${PRIORITA[c.prio] ? PRIORITA[c.prio].ico + ' ' + PRIORITA[c.prio].nome : ''}</td><td>${c.nonSvolto ? '—' : `${A.mmss(c.tempo || 0)} / ${c.atteso} min`}</td>` : `<td>${A.esc(c.difficolta)}</td>`}
       <td style="color:${col(c.punteggio)};font-weight:600">${c.nonSvolto ? 'non svolto' : c.punteggio + '%'}${c.loc ? ` <span title="Localizzazione del reperto">${c.loc === 'centrato' ? '📍✓' : '📍✗'}</span>` : ''}</td>

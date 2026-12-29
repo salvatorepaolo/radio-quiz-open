@@ -69,6 +69,19 @@ export const CATEGORIE = { specializzando: 'Medico specializzando', radiologo: '
 // profilo didattico dalla categoria: decide quali percorsi e quali domande si vedono (6/12: anche studenti di medicina
 // e medici di altre specialità, «clinico»; radiologi, specializzandi e altri restano «medico»)
 export const profiloDidattico = (categoria) => ({ tsrm: 'tsrm', infermiere: 'infermiere', studente: 'studente', medico: 'clinico' }[categoria] || 'medico');
+// 29/12/2026: età e sesso scritti nell'anamnesi («Donna di 56 anni…»), per la lista di lavoro simulata: { s: 'M'|'F', e: anni,
+// m: mesi (sotto i 2 anni), f: fascia quando l'età manca }; null se non c'è niente. «Bambino» senza età non dice il sesso.
+export function pazienteDalTesto(anamnesi) {
+  const t = String(anamnesi || '').slice(0, 320), o = {};
+  const eta = t.match(/\b(?:uomo|donna|bambin[oa]|ragazz[oa]|neonat[oa]|lattante|paziente|persona|adult[oa]|(?:ex )?fumat(?:ore|rice)|maschio|femmina|signora?)\b[^.\d]{0,25}?(\d{1,3}) (anni|mesi)\b/i);
+  if (eta && !/tra $|\bcon\b|\bda\b/i.test(eta[0].slice(0, -eta[1].length - eta[2].length - 1))) {
+    const n = +eta[1]; if (eta[2] === 'mesi') { if (n < 24) o.m = n; else o.e = Math.floor(n / 12); } else if (n > 0 && n < 111) o.e = n;
+  }
+  const s = t.match(/\b(uomo|maschio|ragazzo|fumatore|donna|femmina|bambina|ragazza|neonata|fumatrice|signora|bambino|neonato)\b/i)?.[1].toLowerCase();
+  if (s && !(/^(bambino|neonato)$/.test(s) && o.e == null && o.m == null)) o.s = /^(uomo|maschio|ragazzo|fumatore|bambino|neonato)$/.test(s) ? 'M' : 'F';
+  if (o.e == null && o.m == null) { const f = /prescolare|tra 1 e 5 anni/i.test(t) ? 'prescolare' : /bambin/i.test(t) ? 'bambino' : /mezza età/i.test(t) ? 'mezza' : /anzian/i.test(t) ? 'anziano' : /giovane/i.test(t) ? 'giovane' : ''; if (f) o.f = f; }
+  return Object.keys(o).length ? o : null;
+}
 // password: scrypt con sale casuale → "s1$sale$impronta"
 export function improntaPassword(pw) {
   const sale = randomBytes(16);
@@ -3849,6 +3862,7 @@ async function gestisciRichiesta(req, cfg) {
       const s = st[c.id];
       // difficoltà mostrata: quella calcolata dalle risposte quando ce ne sono abbastanza, altrimenti quella del docente
       return { id: c.id, titolo: c.titolo || c.id, distretto: c.distretto || '', difficolta: s?.livello || c.difficolta || '', modalita: c.modalita || '', quesito: c.quesito || '',
+        ...((p) => (p ? { paz: p } : {}))(pazienteDalTesto(c.anamnesi)),   // 29/12: età e sesso del caso, per la lista di lavoro
         ...(s?.livello ? { difficoltaAuto: true, media: s.media, risposte: s.n } : {}), ...(localizzabile(c) ? { localizza: true } : {}),
         ...(c.mancato ? { mancato: true } : {}), ...(c.acquisizione ? { acquisizione: true } : {}), ...(c.esito_clinico ? { esitoNoto: true } : {}),
         // origine delle immagini: casi del Polime (predefinito) o da archivi pubblici (es. TCIA), tenuti separati nell'elenco

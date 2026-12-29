@@ -24,3 +24,26 @@ export const SCALE_INDICE = {
   fleischner: { nome: 'Fleischner 2017 (noduli polmonari incidentali)', metodiche: ['TC'] },
   deauville: { nome: 'Deauville (linfoma, PET-TC FDG)', metodiche: ['Medicina nucleare'] },
 };
+
+// Quali scale proporre (29/12/2026): prima la zona esaminata (distretto), poi l'organo o il sospetto scritti in titolo e quesito.
+// Così una RM dell'encefalo in un paziente con carcinoma del rene non propone più RENAL e Bosniak.
+const ADDOME = ['segmenti', 'lirads', 'lrtr', 'uslirads', 'steatosi', 'renal', 'padua', 'bosniak', 'aast', 'recist'];
+const ZONE = [[/mammell|seno\b/i, ['mammella', 'recist']], [/encefal|cervell|cranio/i, ['fazekas', 'mcdonald']], [/rachid|colonna|vertebr/i, ['genant']],
+  [/cuor|cardi/i, ['cinetica']], [/torac|polmon/i, ['lungrads', 'fleischner', 'recist', 'deauville']], [/total body/i, ['deauville', 'recist']], [/addom/i, ADDOME],
+  [/fegat|epat/i, ['segmenti', 'lirads', 'lrtr', 'uslirads', 'steatosi', 'aast', 'recist']], [/\bren[ei]\b|renal/i, ['renal', 'padua', 'bosniak', 'aast', 'recist']],
+  [/prostat/i, ['pirads', 'recist']], [/pelvi|ovai|uter/i, ['orads', 'pirads', 'recist']], [/tiroid|collo/i, ['tirads', 'recist']],
+  [/pancrea|stomac|esofag|surren|vescic|colon|retto|milz/i, ['recist']]];
+const RENE = /\bren[ei]\b|(mass|cisti|nodul|lesion|tumor|carcinom)\S* (\S+ )?renal/i;   // non la colica renale
+const ORGANO = { deauville: /linfom|hodgkin|deauville|fdg/i, cinetica: /cuor|cardi|ventricol|miocard|infarto/i, lungrads: /polmon|torac|nodul|screening/i, fleischner: /polmon|torac|nodul/i,
+  orads: /ovai|annes|ginec|cisti/i, aast: /(?<!nessun |senza |non )traum|incident[ei]\b|cadut|contus|lacerazion/i, genant: /rachid|vertebr|osteopor|cedim|crollo|dorsal|lombar|colonna/i, fazekas: /./, mcdonald: /sclerosi multipla|demielin|\bSM\b|neurite ottica|mielite|leucoenc|sostanza bianca|plac/i,
+  segmenti: /fegat|epat|cirros|HCC|LI-RADS/i, lirads: /fegat|epat|cirros|HCC|LI-RADS/i, lrtr: /fegat|epat|HCC|ablaz|TACE|chemioemb/i, uslirads: /fegat|epat|cirros/i, steatosi: /fegat|epat|steato/i,
+  mammella: /./, pirads: /prostat/i, renal: RENE, padua: RENE, bosniak: RENE, tirads: /tiroid/i,
+  recist: /oncolog|stadiaz|total body|metasta|neoplas|tumor|carcinom|linfom|RECIST|ristadiaz/i };
+// { metodica, distretto, testo (titolo e quesito), client }: nel visualizzatore scaricabile non c'è il quesito, quindi basta la zona
+export function scalaAdatta(k, { metodica, distretto = '', testo = '', client = false }) {
+  if (!SCALE_INDICE[k]?.metodiche.includes(metodica)) return false;
+  const tutto = `${testo} ${distretto}`, dove = client || /torace[\s-]+addome/i.test(testo) ? tutto : distretto;   // esame di due zone: valgono tutte e due
+  const z = ZONE.filter(([re]) => re.test(dove));
+  if (!z.length) return !dove.trim() && ORGANO[k].test(tutto);   // distretto non scritto: decide il testo
+  return z.some(([, l]) => l.includes(k)) && (client || ORGANO[k].test(tutto));
+}

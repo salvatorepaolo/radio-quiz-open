@@ -23,12 +23,13 @@ export function tastiCondividi(A, c, aperto = false) {
   if (!condivisibile(A, c)) return '';
   return `<details class="cc-cond" data-cond="${A.esc(c.id)}" ${aperto ? 'open' : ''}><summary>📤 ${L('Condividi', 'Share')}</summary>
     <div class="cc-tasti">${navigator.share ? `<button type="button" class="primary" data-c="altro">${L('Scegli l’app…', 'Choose an app…')}</button>` : ''}${TASTI.map(([k, n]) => `<a class="btn ghost" data-c="${k}" ${k === 'email' ? '' : 'target="_blank" rel="noopener"'}>${n}</a>`).join('')}<button type="button" class="ghost" data-c="copia">🔗 ${L('Copia il link', 'Copy link')}</button></div>
-    <p class="muted small">${L('Chi riceve il link apre il caso subito, anche senza account.', 'Anyone with the link opens the case right away, even without an account.')} <span class="cc-msg" role="status"></span></p></details>`;
+    <p class="muted small">${c.commentato === false ? '' : L('Chi riceve il link apre il caso subito, anche senza account.', 'Anyone with the link opens the case right away, even without an account.')} <span class="cc-msg" role="status"></span></p></details>`;
 }
 export function attivaCondividi(radice, A, casi) {
+  stile();
   for (const d of radice.querySelectorAll('.cc-cond')) {
     const c = casi.find((x) => x.id === d.dataset.cond); if (!c) continue;
-    const link = (da) => `${location.origin}/c/${encodeURIComponent(c.id)}?da=${da}`, testo = `${c.titolo}. ${L('Un caso commentato, con immagini vere e spiegazione. Si apre subito, senza iscriversi.', 'An annotated case, with real images and an explanation. It opens right away, no sign-up.')}`;
+    const link = (da) => `${location.origin}/c/${encodeURIComponent(c.id)}?da=${da}`, testo = `${c.titolo}. ${c.commentato === false ? L('Un caso con domande, con immagini vere, su Quiz Radiologia.', 'A case with questions and real images, on Quiz Radiologia.') : L('Un caso commentato, con immagini vere e spiegazione. Si apre subito, senza iscriversi.', 'An annotated case, with real images and an explanation. It opens right away, no sign-up.')}`;
     const u = (da) => encodeURIComponent(link(da)), t = encodeURIComponent(testo), msg = d.querySelector('.cc-msg');
     const copia = async (x, m) => { try { await navigator.clipboard.writeText(x); msg.textContent = m; } catch { msg.textContent = x; } };
     const vie = { whatsapp: `https://wa.me/?text=${encodeURIComponent(testo + ' ' + link('whatsapp'))}`, linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u('linkedin')}`, facebook: `https://www.facebook.com/sharer/sharer.php?u=${u('facebook')}`,

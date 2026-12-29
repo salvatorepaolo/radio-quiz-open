@@ -13,7 +13,7 @@ import { TS_DEFLATE, sgonfiaDeflate, TS_LOSSLESS, TS_NATIVI, isAB, isBlob, TS_RL
 const pigro = (url) => { let pr = null; const f = () => (pr ||= import(url).then((m) => (f.m = m)).catch((e) => { pr = null; throw e; })); f.m = null; return f; };
 let CM = null;   // cmr.js, con cmr-ui.js (caricaCmrUi)
 const modAnon = pigro('./anonimizza.js'), modAnalisi = pigro('./analisi.js'), modEco = pigro('./ecosemi.js'), modCmr = pigro('./cmr.js'), modT2s = pigro('./t2star.js'), modNodulo = pigro('./nodulo-volume.js'), modRL = pigro('./refertolocale.js'), modDP = pigro('./dati-personali.js');
-import { SCALE_INDICE } from './scale-indice.js';
+import { SCALE_INDICE, scalaAdatta } from './scale-indice.js';
 import * as MM from './maschere-modifica.js';
 import * as CORO from './coronarie.js';
 import * as FTC_M from './funzione-tc.js';   // 17/12: funzione del VS dalla TC multifase   // 17/12: placca coronarica e CAD-RADS 2.0   // 16/12: pennello e gomma, interpolazione, isole, STL delle segmentazioni
@@ -1443,7 +1443,7 @@ const casoCardio = () => /cuor|cardi/i.test(`${V.caso?.distretto || ''} ${V.caso
 // ma le immagini sono echi, non fasi del ciclo: niente volumetria e niente «fasi collegate».
 const ME = new Map();   // sIdx → { eco, te: [TE di ogni immagine] }
 const ME_NOME = /T2\s*\*|multi[- ]?ec|\d+\s*echi\b|\bTE\s*\d/i;
-const MSG_MULTIECO = 'Questa serie è un T2* multi-eco: le immagini sono echi, non fasi del ciclo cardiaco. Per il ferro usa lo strumento T2* (Altre misure → T2*) con una ROI sul setto.';
+const MSG_MULTIECO = 'Questa serie è un T2* multi-eco: le immagini sono echi, non fasi del ciclo cardiaco. Per il ferro usa lo strumento T2* (Analisi e IA → T2*) con una ROI sul setto.';
 const isMultiEco = (p) => { const m = ME.get(p.sIdx); return m ? m.eco : casoCardio() && ME_NOME.test(V.serie[p.sIdx]?.descrizione || ''); };
 async function verificaEco(si) {
   if (ME.has(si)) return ME.get(si).eco;
@@ -3256,22 +3256,16 @@ $('#btn-aspects').addEventListener('click', () => {
 // numeri), funzione che dà punteggio/categoria e indicazione. Il risultato si può copiare nel referto.
 const virgola = (x, d) => x.toFixed(d).replace('.', ',');
 
-// scale adatte al caso: metodica giusta e organo nel titolo, distretto o sospetto clinico
-const ORGANO_SCALA = { deauville: /linfom|hodgkin|deauville|fdg/i, cinetica: /cuor|cardi|ecocardio|ventricol|miocard|infarto|ischemi/i, lungrads: /polmon|torac|nodul|screening/i, orads: /ovai|annes|pelv|ginec|uter/i, aast: /trauma|milz|splen|fegat|epat|ren[ei]\b|renal/i, genant: /rachid|vertebr|osteopor|cedim|crollo|dorsal|lombar|colonna/i, fazekas: /encefal|cervell|sostanza bianca|leucoenc|vascolar|ictus|demenz/i, segmenti: /fegat|epat|cirros|HCC|LI-RADS|addom|total body|stadiaz/i, lirads: /fegat|epat|cirros|HCC|LI-RADS/i, lrtr: /fegat|epat|HCC|ablaz|TACE|chemioemb/i, uslirads: /fegat|epat|cirros|addom/i, steatosi: /fegat|epat|steato|addom/i, mammella: /mammar|mammell|seno|breast|BI-RADS/i, pirads: /prostat/i, renal: /ren[ei]\b|renal/i, padua: /ren[ei]\b|renal/i, bosniak: /ren[ei]\b|renal/i, tirads: /tiroid|collo/i, fleischner: /polmon|torac|nodul/i, mcdonald: /sclerosi multipla|demielin|\bSM\b|neurite ottica|mielite|leucoenc|sostanza bianca|plac/i, recist: /oncolog|stadiaz|total body|metasta|neoplas|tumor|carcinom|linfom|follow-up|RECIST|ristadiaz|terapia/i };
-const ORGANI_EN = [[/thora|chest|lung|pulm|torac/i, 'torace polmone nodulo'], [/liver|hepat|fegat/i, 'fegato'], [/kidney|renal|\bren/i, 'rene renale'],
+// scale adatte al caso: regole in scale-indice.js (prima la zona esaminata, poi l'organo)
+const ORGANI_EN = [[/abdom|addom/i, 'addome'], [/thora|chest|lung|pulm|torac/i, 'torace polmone nodulo'], [/liver|hepat|fegat/i, 'fegato'], [/kidney|renal|\bren/i, 'rene renale'],
   [/pelvi|ovar|uter/i, 'pelvi ovaio'], [/prostat/i, 'prostata'], [/breast|mamm/i, 'mammella'], [/brain|head|cran|encef/i, 'encefalo'],
   [/spine|lumb|dors|rachid|vertebr/i, 'rachide vertebre'], [/thyro|tiro/i, 'tiroide'], [/heart|card/i, 'cuore cardiaco']];
 function scalaApplicabile(k) {
-  const S = SCALE_INDICE[k], c = V.caso || {}, met = metodicaDi(c);
-  let testo = `${c.titolo || ''} ${c.distretto || ''} ${c.quesito || ''}`;
-  // visualizzatore scaricabile: anche le descrizioni delle serie (spesso in inglese) tradotte negli organi
-  if (CLIENT) { const d = (V.serie || []).map((s) => s.descrizione || '').join(' ') + ' ' + testo; testo += ' ' + ORGANI_EN.filter(([re]) => re.test(d)).map(([, it]) => it).join(' '); }
-  // esame cardiaco (anche se il titolo cita altri organi, p.es. il fegato nella T2*): solo le scale del cuore
-  const cardiaco = /cuor|cardi/i.test(c.distretto || '') || (['RM', 'TC'].includes(met) && /(rm|risonanza|tc)\s+(del\s+)?(cardiac|cuore)|cardio[\s-]*(rm|tc)/i.test(c.titolo || '')) || (CLIENT && met === 'RM' && /cuore cardiaco/.test(testo));
-  if (cardiaco && !ORGANO_SCALA[k]?.test('cuore cardiaco miocardio ventricolo')) return false;
-  if (k === 'mammella' && met === 'Mammografia') return true;
-  if (k === 'cinetica' && met === 'Ecocardio') return true;
-  return S.metodiche.includes(met) && !!ORGANO_SCALA[k]?.test(testo);
+  const c = V.caso || {}, metodica = metodicaDi(c); let testo = `${c.titolo || ''} ${c.quesito || ''}`;
+  // visualizzatore scaricabile: le descrizioni delle serie (spesso in inglese) tradotte negli organi
+  if (CLIENT) { const d = (V.serie || []).map((s) => s.descrizione || '').join(' ') + ' ' + testo; testo = d + ' ' + ORGANI_EN.filter(([re]) => re.test(d)).map(([, it]) => it).join(' '); }
+  if (k === 'cinetica' && metodica === 'Ecocardio') return true;
+  return scalaAdatta(k, { metodica, distretto: c.distretto || '', testo, client: CLIENT });
 }
 // le scale (scheda da compilare e confronto dopo la risposta) stanno in scale.js e scale-dati.js: si scaricano
 // la prima volta che servono. Qui restano solo l'indice (nome e metodiche) e la scelta delle scale adatte al caso.
@@ -3295,6 +3289,7 @@ async function apriScale(scelta) {
 }
 async function htmlConfrontoScale(rif) { return rif?.length ? (await caricaScale()).htmlConfrontoScale(rif) : ''; }
 // pulsante «Scale» e scheda sotto le immagini: legati all'avvio (prima stavano con le scale, ora caricate a richiesta)
+$('#mr-referto')?.addEventListener('click', () => $('#cl-referto').click());
 $('#btn-scale').addEventListener('click', () => { $('#eco-pannello').hidden = true; apriScale(); });
 // la scheda delle scale si apre sotto le immagini, che restano della stessa altezza
 { const box = $('#scale'), viewer = box.closest('.viewer');
@@ -3720,27 +3715,25 @@ qsAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
   if (CLIN2(V.tool)) { stopCine(); caricaClinici().then((m) => m.pannelloClinico()).catch(() => {}); } else if (CLIN2(caricaClinici.m?.apertoClinici())) caricaClinici.m.chiudiClinici();   // 5/12: strumenti clinici
   aggiornaMenuBarra(); disegna();
 }));
-// ---- menù a tendina della barra («Altre misure», «Altri strumenti»): la barra scorre in orizzontale e taglierebbe
+// ---- menù a tendina della barra («Misure», «Immagine», «Analisi e IA», «Referto»): la barra scorre in orizzontale e taglierebbe
 // un menù normale, quindi il riquadro si apre in posizione fissa sotto il pulsante. Le voci hanno icona e nome;
 // se lo strumento attivo è nel menù, il pulsante del menù prende la sua icona ed è evidenziato.
 const MENU_BARRA = [...qsAll('.menu-barra')];
-const DESC_MENU = { profilo: 'valori lungo una linea', calcio: 'Agatston e CAC-DRS', volume: 'clic dentro la lesione', cobb: 'due linee, scoliosi', ict: 'cuore / torace',
-  t2s: 'ferro nel miocardio e nel fegato', 'btn-adc': 'dalle DWI con valori b diversi', anatomia: 'nome della struttura cliccata', 'btn-densita': 'ACR A-D, tessuto denso',
-  'btn-vertebre': 'L1, T12… accanto alla colonna', 'btn-quiz-anat': 'trova la struttura richiesta', 'btn-radiomica': 'istogramma e tessitura', 'btn-prova-schermo': 'luce e contrasto', doppler: 'PSV, EDV, ICA/CCA' };
-const TIT_MENU = { 'menu-misure': 'Altre misure', 'menu-altro': 'Altri strumenti', 'menu-mpr-avanzate': 'Avanzate MPR e 3D' };
+const TIT_MENU = { 'menu-mpr-avanzate': 'Avanzate MPR e 3D' };
 for (const d of MENU_BARRA) {
   const sum = d.querySelector('summary'), pop = d.querySelector('.menu-pop');
   sum.dataset.icona = sum.innerHTML;
   if (TIT_MENU[d.id] && !pop.querySelector('.mg-tit')) pop.insertAdjacentHTML('afterbegin', `<div class="mg-tit">${TIT_MENU[d.id]}</div>`);
   for (const b of pop.querySelectorAll('button')) {
     b.setAttribute('role', 'menuitem');
-    const desc = DESC_MENU[b.dataset.tool] || DESC_MENU[b.id];
+    const desc = b.dataset.desc;
     if (!b.querySelector('.et')) b.insertAdjacentHTML('beforeend', `<span class="et"><span class="et-n">${esc(b.getAttribute('aria-label') || b.title.split(/[:(]/)[0])}</span>${desc ? `<small>${desc}</small>` : ''}</span>`);
-    b.addEventListener('click', () => { d.open = false; aggiornaMenuBarra(); });
+    b.addEventListener('click', () => { if (b.id !== 'btn-nitid') d.open = false; aggiornaMenuBarra(); });   // la nitidezza ha più livelli: il menù resta aperto
   }
   d.addEventListener('toggle', () => {
     if (!d.open) return;
     for (const x of MENU_BARRA) if (x !== d) x.open = false;
+    aggiornaMenuBarra();
     posizionaMenuBarra(d);
   });
 }
@@ -3755,11 +3748,12 @@ for (const el of [$('.barra-unica'), window]) el?.addEventListener('scroll', () 
 function aggiornaMenuBarra() {
   for (const d of MENU_BARRA) {
     const voci = [...d.querySelectorAll('.menu-pop button')], sum = d.querySelector('summary');
+    for (const b of voci) if (b.dataset.per) b.classList.toggle('non-adatto', !!P()?.img && !b.dataset.per.includes(famigliaFinestra(P().img)));   // solo gli strumenti per questa metodica
     d.hidden = !voci.some((b) => !b.hidden);
     const att = voci.find((b) => !b.hidden && (b.classList.contains('on') || (b.dataset.tool && b.dataset.tool === V.tool)));
     sum.classList.toggle('on', !!att);
     const svg = att?.querySelector('svg, b');
-    sum.innerHTML = svg ? svg.outerHTML + '<span class="freccia" aria-hidden="true">▾</span>' : sum.dataset.icona;
+    sum.innerHTML = sum.dataset.icona; if (svg) { const v = sum.firstElementChild, n = svg.cloneNode(true); n.removeAttribute('id'); v.replaceWith(n); }
   }
 }
 // le voci si nascondono secondo la metodica e si accendono (vertebre, densità…): il menù segue
@@ -8263,6 +8257,7 @@ function adattaStrumenti() {
   $('#preset').hidden = via.has('preset');
   const met = metodicaDi(V.caso || {});
   $('#btn-scale').hidden = !CLIENT && (funzioneSpenta('score') || (!AUTORE && !(V.caso?.scaleRichieste || []).length && !Object.keys(SCALE_INDICE).some(scalaApplicabile)));
+  { const s = $('#btn-scale small'), l = Object.keys(SCALE_INDICE).filter(scalaApplicabile).slice(0, 3); if (s) s.innerHTML = l.map((k) => `<span>${esc(SCALE_INDICE[k].nome.split(/ [(v]|:/)[0])}</span>`).join(' · ') || 'nessuna per questo esame'; }
   V.scaleTutte = false;
   $('#preset').innerHTML = met === 'RX' ? PRESET_RX : met === 'Mammografia' ? PRESET_MG : PRESET_TC; V._menuFinestre = null;
   $('#slab').hidden = via.has('slab'); for (const q of V.pannelli) { q.slabMM = 0; q.slab = null; } $('#slab').value = '0'; $('#slab-modo').hidden = true;

@@ -109,7 +109,7 @@ function apriScale(sceltaIniziale) {
   A.V.scaleMie ||= {};
   // solo le scale applicabili al caso (metodica e organo); gli autori possono vederle tutte
   const richieste = (A.V.caso?.scaleRichieste || []).filter((k) => SCALE[k]);
-  const DOC = A.AUTORE || A.DOCENTE, tutte = A.CLIENT || (DOC && A.V.scaleTutte);
+  const DOC = A.AUTORE || A.DOCENTE || A.CLIENT, tutte = DOC && A.V.scaleTutte;   // 29/12: anche nel client prima solo quelle adatte, poi «tutte»
   const altre = Object.entries(SCALE).filter(([k]) => !richieste.includes(k) && (tutte || A.scalaApplicabile(k)));
   if (!richieste.length && !altre.length) {
     box.innerHTML = `<div class="scale-testa"><b>Scale e classificazioni</b> ${A.btnFinScale()}<button class="ghost" id="scala-chiudi" title="Chiudi">✕</button></div>
@@ -129,7 +129,7 @@ function apriScale(sceltaIniziale) {
   };
   box.innerHTML = `<div class="scale-testa"><b>Scale e classificazioni</b> <select id="scala-scelta" class="compatto">${richieste.length
       ? `<optgroup label="Richieste da questo caso">${richieste.map((k) => opz([k, SCALE[k]])).join('')}</optgroup><optgroup label="Altre (solo come strumento)">${altre.map(opz).join('')}</optgroup>`
-      : A.CLIENT ? gruppiClient() : altre.map(opz).join('')}</select>${DOC && !tutte ? ' <button type="button" class="link" id="scala-tutte" title="Anche le scale non adatte a questo caso">tutte</button>' : ''}
+      : A.CLIENT && tutte ? gruppiClient() : altre.map(opz).join('')}</select>${DOC && !tutte ? ' <button type="button" class="link" id="scala-tutte" title="Anche le scale non adatte a questo caso">tutte</button>' : ''}
     ${A.btnFinScale()}<button class="ghost" id="scala-chiudi" title="Chiudi">✕</button></div>${A.AUTORE && A.CLOUD ? '<div class="scala-autore small"><button type="button" class="link" id="scala-proponi" title="Cerca nel testo del caso (risposte corrette e discussione) le categorie citate e propone le schede di riferimento mancanti">💡 Proponi le schede mancanti dal testo del caso</button> <span id="scala-proposte"></span></div>' : ''}${DOC && A.V.caso?.scale?.length ? `<div class="scala-autore small">Schede di riferimento del caso (confrontate con quelle degli studenti): ${A.V.caso.scale.map((x) => `<button type="button" class="link" data-vai-scala="${x.id}">${A.esc(SCALE[x.id]?.nome.replace(/ \(.*/, '') || x.id)}: ${A.esc(x.valore || '✓')}</button>`).join(' · ')}</div>` : DOC ? '<div class="scala-autore small muted">Nessuna scheda di riferimento: compila una scala e premi «Salva come risposta del caso»; gli studenti la confronteranno con la loro.</div>' : ''}<div id="scala-corpo"></div>`;
   A.legaChiudiScale(box);
   A.$('#scala-tutte')?.addEventListener('click', () => { A.V.scaleTutte = true; apriScale(A.$('#scala-scelta').value); });
