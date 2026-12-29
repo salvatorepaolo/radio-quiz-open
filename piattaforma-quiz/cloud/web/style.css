@@ -462,6 +462,9 @@ h1 .badge-poc{font-size:.8rem;vertical-align:super}
 .esame-sintesi .grande{font-size:2rem;font-weight:700}
 .tab-esame{width:100%;border-collapse:collapse;margin:12px 0}
 .tab-esame th,.tab-esame td{padding:8px;border-bottom:1px solid var(--bordo,#dde);text-align:left;vertical-align:top}
+/* 29/12: esito caso per caso (esame, lista di lavoro, gioco «Il turno»): sul telefono ogni caso è una scheda, la pagina non esce dallo schermo */
+.es-et{display:none}#giochi-corpo:has(.es-casi){grid-template-columns:minmax(0,1fr)}
+@media (max-width:640px){.es-casi,.es-casi tbody{display:block}.es-casi thead{display:none}.es-casi tr:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--bord)}.es-casi td{display:block;border:0;padding:0;overflow-wrap:anywhere}.es-casi td:first-child,.es-casi td:last-child{grid-column:1/-1}.es-casi tr:not(.corr) td:first-child{font-weight:600}.es-casi td .ghost{width:100%;min-height:44px}.es-et{display:block;color:var(--mut);font-weight:400}}
 .corr-opz{margin:6px 0 10px;padding-left:18px}.corr-opz li.corretta{color:var(--ok)}.corr-opz li.errata{color:var(--ko)}.corr-opz li.mancata{color:var(--warn)}
 .crono{font-variant-numeric:tabular-nums;font-weight:700}.crono.poco{color:var(--ko)}
 
