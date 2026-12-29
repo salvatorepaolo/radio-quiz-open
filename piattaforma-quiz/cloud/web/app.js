@@ -3353,7 +3353,7 @@ function testoContorno(t, x, y, colore) {
 // 29/12/2026: riquadri e frecce sul reperto, con un'etichetta (vista del reperto e correlazione con il vetrino)
 // segni dell'immagine visibile: dopo la risposta (vista del reperto e corrispondenze arrivano con la correzione), anche scorrendo a mano
 function segniQui(p) {
-  if (CLIENT || p.piano || !V.serie?.[p.sIdx]) return [];
+  if (CLIENT || segniCoperti() || p.piano || !V.serie?.[p.sIdx]) return [];
   const s = V.serie[p.sIdx]._i, l = [V.vistaReperto, ...(V.caso?.correlazioni || []).map((c) => c.rx)].filter((x) => x?.segni?.length && x.serie === s && x.idx === p.idx && !x.piano);
   const visti = new Set(); return l.flatMap((x) => x.segni).filter((x) => { const k = JSON.stringify(x); return !visti.has(k) && visti.add(k); });
 }
@@ -7319,7 +7319,7 @@ $('#btn-conferma').addEventListener('click', async () => {
     aggiornaBottoneVetrini(); aggiornaChiuse();   // 7/12: si aprono gli studi a tappe
     if (r.correlazioni?.length) { V.caso.correlazioni = r.correlazioni; V.ponteAperto = !!r.ponte; aggiornaCorrelazioni(); }
     if (r.ponte) import('./ponte.js').then((m) => m.mostraPonte(r.ponte, { box: $('#q-esito'), esc, coppie: r.correlazioni || [], mostra: (c) => mostraCorrispondenza(c).catch((e) => avvisoBreve('Corrispondenza non mostrata: ' + e.message)), finita: () => { V.ponteAperto = false; aggiornaCorrelazioni(); } })).catch(() => { V.ponteAperto = false; aggiornaCorrelazioni(); });
-    if (r.zonaVetrino) mostraZonaVetrino(r.zonaVetrino, r.localizzazione); setTimeout(() => { try { aggiornaBottoneNoduli(); disegna(); } catch {} }, 50);
+    if (r.zonaVetrino) mostraZonaVetrino(r.zonaVetrino, r.localizzazione); else segniSulVetrino(); setTimeout(() => { try { aggiornaBottoneNoduli(); disegna(); } catch {} }, 50);
     correggiRefertoIA($('#q-referto').value);
     if (r.sezioni) vaiPasso(QZ.passo);   // tutti i distretti visibili, con l'esito
     if (GIOCO) { if (GIOCO.casi[V.caso.id] == null) GIOCO.casiRisolti = (GIOCO.casiRisolti || 0) + 1; GIOCO.casi = { ...GIOCO.casi, [V.caso.id]: Math.max(GIOCO.casi[V.caso.id] ?? 0, r.punteggio) };
@@ -7520,7 +7520,7 @@ function lasciaOspite() { if (!OSPITE) return; OSPITE = false; barraGuida(''); }
 // 26/12/2026: casi commentati (commentati.js)
 const caricaCommentati = () => import('./commentati.js');
 const PONTE_COMM = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get AUTORE() { return AUTORE; }, get UTENTE() { return UTENTE; }, get CLIENT() { return CLIENT; }, get AZIENDA() { return AZIENDA(); }, htmlRiferimenti: (l) => htmlRiferimenti(l),
-  svelato: () => { $('#btn-conferma').dataset.stato = 'fatto'; aggiornaBottoneVetrini(); aggiornaChiuse(); if (telefono()) foglio(2); }, vaiReperto: (v) => { if (telefono()) foglio(0); apriVistaReperto(v); } };
+  svelato: () => { $('#btn-conferma').dataset.stato = 'fatto'; segniSulVetrino(); aggiornaBottoneVetrini(); aggiornaChiuse(); if (telefono()) foglio(2); }, vaiReperto: (v) => { if (telefono()) foglio(0); apriVistaReperto(v); } };
 // 27/12/2026: community degli esperti (esperti.js)
 const caricaEsperti = () => import('./esperti.js');
 const PONTE_ESP = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get AUTORE() { return AUTORE; }, get ADMIN() { return ADMIN; }, get UTENTE() { return UTENTE; }, get CLIENT() { return CLIENT; }, get AZIENDA() { return AZIENDA(); },
@@ -7869,17 +7869,17 @@ $('#btn-reperto').addEventListener('click', () => V.vistaReperto && apriVistaRep
 // docente: salva la vista attuale come vista del reperto
 $('#vista-torna').addEventListener('click', () => scriviSessione('quiz-imposta-vista', null));
 // 18/12/2026: la vista del reperto si imposta nella pagina di modifica del caso, con il visualizzatore incorporato
-function statoVistaEditor() { const vs = edCaso?.vista; $('#ed-vista-stato').textContent = vs ? `(impostata: immagine ${vs.idx + 1}${vs.segno ? ', con il segno' : ', senza segno'}${vs.misura ? ', con la misura di riferimento' : ''}${vs.nota ? ' — ' + vs.nota : ''})` : '(non impostata)'; }
+function statoVistaEditor() { const vs = edCaso?.vista; $('#ed-vista-stato').textContent = vs ? `(impostata: immagine ${vs.idx + 1}${vs.segno ? ', con il segno' : ', senza segno'}${vs.misura ? ', con la misura di riferimento' : ''}${vs.segni?.length ? `, riquadri e frecce: ${vs.segni.length}` : ''}${vs.nota ? ' — ' + vs.nota : ''})` : '(non impostata)'; }
 function chiudiVistaEditor() { const f = $('#ed-vista-vis'); if (f) { f.innerHTML = ''; f.hidden = true; } const b = $('#ed-vista-imposta'); if (b) b.textContent = '📍 Imposta sul visualizzatore'; }
 $('#ed-vista-imposta').addEventListener('click', () => {
   if (!edCaso) return; const f = $('#ed-vista-vis');
   if (!f.hidden) { chiudiVistaEditor(); return; }
-  f.innerHTML = `<p class="muted small">Scegli serie, immagine, finestra e zoom; disegna una ROI sul reperto (e, se serve, una distanza o un RECIST come misura di riferimento), poi «📍 Salva questa vista».</p><iframe title="Visualizzatore del caso" src="${location.pathname}?incorpora=vista#/caso/${encodeURIComponent(edCaso.id)}"></iframe>`;
+  f.innerHTML = `<p class="muted small">Scegli serie, immagine, finestra e zoom; disegna una ROI sul reperto (e, se serve, una distanza o un RECIST come misura di riferimento), poi «📍 Salva questa vista». Con «▭ Riquadri e frecce» segni il reperto anche sulle corrispondenze con il vetrino.</p><iframe title="Visualizzatore del caso" src="${location.pathname}?incorpora=vista#/caso/${encodeURIComponent(edCaso.id)}"></iframe>`;
   f.hidden = false; $('#ed-vista-imposta').textContent = '✕ Chiudi il visualizzatore'; f.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || e.data?.tipo !== 'vista-salvata' || !edCaso || e.data.caso !== edCaso.id) return;
-  edCaso.vista = e.data.vista; statoVistaEditor();   // così «Salva» dell'editor non riscrive la vista vecchia
+  edCaso.vista = e.data.vista; if (e.data.correlazioni) edCaso.correlazioni = e.data.correlazioni; statoVistaEditor();   // così «Salva» dell'editor non riscrive la vista vecchia
 });
 // 25/12/2026: la pagina che contiene il visualizzatore (stessa origine) può chiedere le misure fatte o portare a un'immagine
 if (VISTA_INCORPORATA) window.addEventListener('message', async (e) => {
@@ -7887,6 +7887,10 @@ if (VISTA_INCORPORATA) window.addEventListener('message', async (e) => {
   if (e.data?.tipo === 'misure?') e.source.postMessage({ tipo: 'misure', righe: await misureReferto().catch(() => []) }, location.origin);
   if (e.data?.tipo === 'vai') { if (e.data.senzaIA) NOD.nascosti = true; await vaiIC({ sIdx: V.serie.findIndex((x) => x._i === e.data.serie), idx: e.data.idx, wc: e.data.wc, ww: e.data.ww }); }
 });
+// 29/12/2026 «Riquadri e frecce»: l'autore disegna i segni sul reperto (modulo caricato solo qui)
+const apriSegniAutore = () => import('./segni-autore.js').then((m) => m.apriSegni({ V, esc, getJSON, avviso: avvisoBreve, P, geo: geometriaDi, aSchermo, aImmagine, disegna, apriVista: apriVistaReperto, mostra: mostraCorrispondenza, vt: () => VT_APERTO, segniVetrino: segniSulVetrino,
+  salvato: (x) => { aggiornaCorrelazioni(); if (VISTA_INCORPORATA && window.parent !== window) window.parent.postMessage({ tipo: 'vista-salvata', caso: V.caso.id, ...x }, location.origin); } })).catch((e) => avvisoBreve('Riquadri e frecce non aperti: ' + e.message));
+$('#btn-segni').addEventListener('click', apriSegniAutore);
 $('#btn-salva-vista').addEventListener('click', async () => {
   const p = P(); if (!p.frames.length) return;
   const ms = (V.misure[chiaveMis(p)] || []).filter((m) => m.tipo === 'roi');
@@ -7899,9 +7903,12 @@ $('#btn-salva-vista').addEventListener('click', async () => {
   const vista = { serie: V.serie[p.sIdx]._i, idx: p.idx, wc: Math.round(p.wc), ww: Math.round(p.ww), zoom: p.zoom, panX: Math.round(p.panX), panY: Math.round(p.panY),
     segno: roi ? { a: roi.a, b: roi.b } : null, ...(misura ? { misura } : {}), ...(roi?.pts?.length >= 3 ? { contorno: roi.pts.slice(0, 600).map((q) => ({ x: +q.x.toFixed(1), y: +q.y.toFixed(1) })) } : {}), nota };
   try {
-    const completo = await getJSON(`/api/casi/${V.caso.id}/completo`);
+    const completo = await getJSON(`/api/casi/${V.caso.id}/completo`), sg = completo.vista?.segni || [];
+    // 29/12: riquadri e frecce restano se l'immagine è la stessa; su un'altra immagine sarebbero nel posto sbagliato
+    if (sg.length && completo.vista.serie === vista.serie && completo.vista.idx === vista.idx) vista.segni = sg;
+    else if (sg.length && !confirm('Cambiando immagine, i riquadri e le frecce della vista di prima si perdono. Continuare?')) return;
     await getJSON(`/api/casi/${V.caso.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...completo, vista }) });
-    V.caso.vista = vista;
+    V.caso.vista = vista; if (V.vistaReperto) V.vistaReperto = vista; $('#segni-autore')?.dispatchEvent(new Event('chiudi')); disegna();
     if (VISTA_INCORPORATA && window.parent !== window) window.parent.postMessage({ tipo: 'vista-salvata', caso: V.caso.id, vista }, location.origin);
     $('#vista-stato').textContent = `Salvata: ${V.serie[p.sIdx].descrizione.slice(-40)}, immagine ${p.idx + 1}${roi ? ', con segno' : ' (disegna una ROI per aggiungere il segno)'}${misura ? ', con la misura di riferimento' : ''}`;
   } catch (e) { $('#vista-stato').textContent = 'Errore: ' + e.message; }
@@ -8403,7 +8410,7 @@ async function apriCaso(id, locale = null) {
   V.eq = null; MPR.presetScelto = false; SOT.attiva = false; SOT.cache.clear(); $('#btn-sott').classList.remove('on'); DIFF.attiva = false; DIFF.vol = null; DIFF.modo = 'colori'; $('#btn-diffprec')?.classList.remove('on'); if ($('#diff-modo')) { $('#diff-modo').hidden = true; $('#diff-modo').value = 'colori'; } if ($('#btn-lesioni-nuove')) { $('#btn-lesioni-nuove').hidden = true; $('#diff-lesioni').hidden = true; }
   V.n = 1; V.solo = null; V.attivo = 0; V.pannelli = Array.from({ length: MAX_RIQUADRI }, nuovoPannello); V.offset = {}; V.allinea = null; COREG.provati.clear(); SM.lesioni = null; if ($('#sm-pannello')) $('#sm-pannello').hidden = true;
   V.layout = null; $('#riquadri').value = '1'; $('#btn-allinea').classList.remove('on'); $('#sincro-wrap').hidden = true; $('#misure-roi').hidden = true; $('#misure-roi').innerHTML = '';
-  V.segno = null; V.vistaReperto = null; V.segniVetrino = null; $('#btn-reperto').hidden = true; $('#q-esito').after($('#btn-reperto')); $('#btn-reperto').after($('#btn-prossimo'));
+  V.segno = null; V.vistaReperto = null; V.segniVetrino = null; V.mostraZona = false; $('#btn-reperto').hidden = true; $('#q-esito').after($('#btn-reperto')); $('#btn-reperto').after($('#btn-prossimo'));
   // 18/12: la pagina del caso è l'anteprima dell'esame; la vista del reperto si imposta solo arrivando dall'editor della domanda
   $('#btn-editor').hidden = !(AUTORE || (UTENTE?.riservato && V.caso?.riservato));   // 18/12: anche il revisore della sezione, sui casi riservati
   { const imp = (AUTORE || (UTENTE?.riservato && V.caso?.riservato)) && (VISTA_INCORPORATA || leggiSessione('quiz-imposta-vista', null) === V.caso.id); $('#q-docente-vista').hidden = !imp;
@@ -13384,6 +13391,7 @@ async function togliCorrispondenza(k) {
   } catch (e) { avvisoBreve('Non tolta: ' + e.message); }
 }
 async function mostraCorrispondenza(c) {
+  V.mostraZona = true;   // «Mostra» è una richiesta esplicita: anche i segni
   const i = V.serie.findIndex((s) => s._i === c.rx.serie);
   if (i >= 0) {
     if (MPR.attivo) modo2D();
@@ -13400,18 +13408,31 @@ function aggiornaCorrelazioni() {
   let el = $('#q-correlazioni'); const l = V.caso?.correlazioni || [], mod = !CLIENT && AUTORE;
   if (!el) { el = document.createElement('div'); el.id = 'q-correlazioni'; el.className = 'correlazioni'; ($('#q-fonte') || $('#q-anamnesi'))?.after(el); }
   el.hidden = CLIENT || !l.length || (V.ponteAperto && !AUTORE);   // 27/12: prima la domanda ponte, poi le corrispondenze
-  el.innerHTML = `<h3>🔗 Correlazione radio-patologica</h3><p class="muted small"><span>Immagine radiologica e zona del vetrino affiancate</span>${mod ? ' · per aggiungerne una: apri il vetrino accanto alle immagini e usa «🔗 Salva corrispondenza»' : ''}</p>
+  el.innerHTML = `<h3>🔗 Correlazione radio-patologica</h3><p class="muted small"><span>Immagine radiologica e zona del vetrino affiancate</span>${mod ? ' · per aggiungerne una: apri il vetrino accanto alle immagini e usa «🔗 Salva corrispondenza»' : ''}</p>${mod && l.length ? '<button type="button" class="ghost piccolo" data-segni>▭ Riquadri e frecce</button>' : ''}
     <ol>${l.map((c, k) => `<li><span>${esc(c.nota || 'Corrispondenza ' + (k + 1))}</span> <button type="button" class="ghost piccolo" data-corr="${k}">◧ Mostra</button>${mod ? `<button type="button" class="ghost piccolo" data-corr-via="${k}" title="Togli questa corrispondenza">✕</button>` : ''}</li>`).join('')}</ol>`;
   el.querySelectorAll('[data-corr]').forEach((b) => { b.onclick = () => mostraCorrispondenza(l[+b.dataset.corr]).catch((e) => avvisoBreve('Corrispondenza non mostrata: ' + e.message)); });
+  if (el.querySelector('[data-segni]')) el.querySelector('[data-segni]').onclick = apriSegniAutore;
   el.querySelectorAll('[data-corr-via]').forEach((b) => { b.onclick = () => togliCorrispondenza(+b.dataset.corrVia); });
 }
 // 1.303 zona del reperto sul vetrino: il docente la segna (rettangolo), la correzione la mostra; nei casi di solo vetrino
 // è la domanda sulla figura («indica sul vetrino»)
+// 29/12: autori e docenti ricevono subito zona e segni, ma restano coperti finché non rispondono o non premono «👁 Mostra zona»:
+// la nota della zona svelava la risposta a chi prova il caso
+function segniCoperti() { return !CLIENT && !V.mostraZona && $('#btn-conferma')?.dataset.stato !== 'fatto'; }
+function aggiornaOcchioZona() {
+  const c = V.caso, ce = !!c?.zona_vetrino || (c?.correlazioni || []).some((x) => x.vt?.segni?.length);
+  const visibile = !CLIENT && (AUTORE || DOCENTE) && ce && $('#btn-conferma')?.dataset.stato !== 'fatto';
+  document.querySelectorAll('.vt-occhio').forEach((b) => {
+    b.hidden = !visibile; b.setAttribute('aria-pressed', String(!!V.mostraZona)); b.classList.toggle('on', !!V.mostraZona);
+    b.textContent = V.mostraZona ? '🙈 Nascondi zona' : AUTORE ? '👁 Mostra zona (solo autori)' : '👁 Mostra zona (solo docenti)';
+  });
+}
 function segniSulVetrino() {
   if (!VT_APERTO) return;
+  aggiornaOcchioZona();
   const l = [...(V.segniVetrino || [])], z = V.caso?.zona_vetrino;
-  if (z && !CLIENT && (AUTORE || DOCENTE) && !l.some((g) => g.r)) l.push({ i: z.i, r: z.r, testo: z.nota || 'Zona del reperto' });
-  if (!CLIENT && !V.ponteAperto) for (const c of V.caso?.correlazioni || []) l.push(...(c.vt?.segni || []).map((g) => ({ ...g, i: c.vt.i || 0, vuoto: true })));   // 29/12: arrivano allo studente solo con la correzione
+  if (z && !CLIENT && !segniCoperti() && (AUTORE || DOCENTE) && !l.some((g) => g.r)) l.push({ i: z.i, r: z.r, testo: z.nota || 'Zona del reperto' });
+  if (!CLIENT && !V.ponteAperto && !segniCoperti()) for (const c of V.caso?.correlazioni || []) l.push(...(c.vt?.segni || []).map((g) => ({ ...g, i: c.vt.i || 0, vuoto: true })));   // 29/12: arrivano allo studente solo con la correzione
   VT_APERTO.segna(l);
 }
 function mostraZonaVetrino(z, loc) {
@@ -13434,7 +13455,7 @@ async function salvaZonaVetrino() {
     const completo = await getJSON(`/api/casi/${V.caso.id}/completo`);
     const zona = { i: q.i, r: q.r, nota: nota.trim(), ...(domanda ? { domanda: true } : {}), ...(chiedi?.trim() ? { chiedi: chiedi.trim() } : {}) };
     await getJSON(`/api/casi/${V.caso.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...completo, zona_vetrino: zona, ...(domanda ? { localizza: true } : {}) }) });
-    V.caso.zona_vetrino = zona; V.segniVetrino = (V.segniVetrino || []).filter((g) => !g.r); segniSulVetrino();
+    V.caso.zona_vetrino = zona; V.mostraZona = true; V.segniVetrino = (V.segniVetrino || []).filter((g) => !g.r); segniSulVetrino();
     avvisoBreve(domanda ? '🎯 Zona salvata: gli studenti la indicano sul vetrino' : '🎯 Zona del reperto salvata (si vede nella correzione)');
   } catch (e) { avvisoBreve('Zona non salvata: ' + e.message); segniSulVetrino(); }
 }
@@ -13482,6 +13503,7 @@ async function apriVetrinoClient(i = 0, { incorporato = false, accanto = VT_ACCA
       bs.onclick = () => { box.classList.toggle('aperti'); bs.classList.toggle('on', box.classList.contains('aperti')); }; box.querySelector('.vt-barra')?.insertBefore(bs, box.querySelector('.vt-info'));
     }
     VT_APERTO.segnaChiavi?.(IC.lista.filter((c) => c.vt).length);
+    if (!CLIENT && (AUTORE || DOCENTE)) { const bo = document.createElement('button'); bo.type = 'button'; bo.className = 'vt-occhio'; bo.title = 'Zona e segni del reperto: gli studenti li vedono solo nella correzione'; bo.onclick = () => { V.mostraZona = !V.mostraZona; segniSulVetrino(); disegna(); }; box.querySelector('.vt-barra')?.insertBefore(bo, box.querySelector('.vt-info')); }
     segniSulVetrino();
     if (!CLIENT && AUTORE) { const bz = document.createElement('button'); bz.type = 'button'; bz.className = 'vt-zona'; bz.textContent = '🎯 Zona del reperto'; bz.title = 'Segna con un rettangolo dove si trova il reperto: si mostra agli studenti nella correzione e, nei casi di solo vetrino, serve per la domanda «indica sul vetrino»'; bz.onclick = salvaZonaVetrino; box.querySelector('.vt-barra')?.insertBefore(bz, box.querySelector('.vt-info')); }
     if (lista.length > 1) {

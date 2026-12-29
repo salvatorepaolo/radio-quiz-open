@@ -1160,6 +1160,7 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
     segna: (l) => { segni.length = 0; segni.push(...(l || [])); disegnaTutto(); },
     get segni() { return segni.slice(); },
     scegli, vaiIngr, ingrAttuale: () => ingrAttuale(attivo), istantanea, affianca, indietro, aImg: (x, y) => { const s = attivo.svg.getBoundingClientRect(); return aImg(attivo, { clientX: x + s.left, clientY: y + s.top }); },
+    daImg: (x, y) => aSch(attivo, [x, y]),   // 29/12: pixel della scansione → schermo (maniglie dei segni dell'autore)
     _lung: (a) => A.lunghezza(a, sp || 1), riepilogo: () => A.riepilogo(attivo.ann, attivo.sp || 1), creaANN: () => A.creaANN(attivo.V, attivo.ann, attivo.sp), leggiANN: A.leggiANN,
     chiudi: () => { document.removeEventListener('keydown', tasti); document.removeEventListener('fullscreenchange', fsCambio); document.removeEventListener('webkitfullscreenchange', fsCambio); if (document.fullscreenElement === box) document.exitFullscreen?.().catch(() => {}); pannelli.forEach((P) => P.viewer.destroy()); box.innerHTML = ''; },
   };

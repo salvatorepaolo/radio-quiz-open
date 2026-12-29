@@ -4087,3 +4087,15 @@ details.prg-area{margin:0 0 10px;border:1px solid var(--bord);border-radius:18px
 .dlg-schermo .cs-no{display:block;width:100%}.dlg-schermo .cs-via{min-height:44px}
 .dlg-schermo .cs-nota{font-size:.84rem;color:#9aa1aa}.dlg-schermo a{color:#8ab8f0}
 .dlg-schermo .cs-esito{font-weight:700;font-size:1.1rem}.dlg-schermo .cs-ok{color:#6fd3a2}.dlg-schermo .cs-sottili{color:#f0c060}.dlg-schermo .cs-grossi{color:#ff9a9a}
+/* 29/12/2026 «Riquadri e frecce» dell'autore (segni-autore.js) */
+.segni-autore{position:fixed;left:12px;bottom:12px;z-index:3100;width:min(330px,calc(100vw - 24px));max-height:min(60vh,460px);display:flex;flex-direction:column;background:var(--pan);color:var(--txt,inherit);border:1px solid var(--bord);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.4)}
+.segni-autore header{cursor:move;touch-action:none;display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--bord)}.segni-autore header b{margin-right:auto}
+.sa-corpo{padding:10px;overflow:auto}.sa-corpo p{margin:6px 0}.segni-autore.ridotto :is(.sa-corpo,.sa-az){display:none}
+.sa-corpo label{display:flex;align-items:center;gap:8px}.sa-corpo select{flex:1;min-width:0;min-height:36px}
+.sa-strum{display:flex;gap:8px;margin:8px 0}.sa-strum button{flex:1;min-height:40px}.sa-strum button.on{background:var(--acc);color:#fff}
+.sa-lista{list-style:none;margin:6px 0;padding:0}.sa-lista li{display:flex;align-items:center;gap:6px;margin:5px 0}.sa-lista input{flex:1;min-width:0;min-height:36px}
+.sa-az{padding:8px 10px 10px;border-top:1px solid var(--bord)}.sa-az .primary{width:100%;min-height:42px}.sa-az .da-salvare{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent)}
+.sa-velo{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden}.sa-velo.disegna{pointer-events:auto;cursor:crosshair;touch-action:none}
+.sa-velo i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;pointer-events:auto;cursor:move;touch-action:none}
+.sa-velo i::after{content:'';position:absolute;inset:8px;border-radius:3px;background:#fff;border:2px solid #1457d9}.sa-velo i.centro::after{border-radius:50%;background:#ffd34d}
+@media (max-width:700px){.segni-autore{left:8px;right:8px;bottom:8px;width:auto;max-height:46vh}.sa-lista input,.sa-corpo select{font-size:16px}}
