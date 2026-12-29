@@ -113,14 +113,15 @@ export const IMPREVISTI = [
 // scenario adatto: al CUP solo i suoi; altrove quelli generali e quelli di quello scenario
 export const adatto = (x, tipo) => (tipo === 'tutti' ? !x.solo || x.solo.some((s) => s === 'ps' || s === 'reparto') : tipo === 'cup' ? !!x.solo?.includes('cup') : (!x.solo || x.solo.includes(tipo)) && !x.no?.includes(tipo));
 export const riferimenti = (x) => [].concat(x.rif).map((r) => R[r]);
-// quali imprevisti in una sessione: n diversi, a rotazione tra le categorie; il primo entro un minuto, gli altri distribuiti
-// visti = quelli già capitati in altre sessioni: escono solo dopo i nuovi; passo = millisecondi tra uno e l'altro (gioco «Il turno»)
+// imprevisti già comparsi su questo browser (gioco «Il turno», lista di lavoro e «Imprevisti!»): tornano solo dopo gli altri
+export const impVisti = () => { try { const l = JSON.parse(localStorage.getItem('rq-imp-visti') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+export function segnaVisto(id) { const l = impVisti().filter((x) => x !== id); l.push(id); try { localStorage.setItem('rq-imp-visti', JSON.stringify(l.slice(-60))); } catch {} }
+// quali imprevisti in una sessione: sempre a caso (via dell'utente 29/12: «ogni volta random»), sia l'ordine sia i tempi; prima quelli
+// mai comparsi. passo = millisecondi medi tra uno e l'altro (gioco «Il turno»): ogni attesa va da metà a una volta e mezza
 export function programmaImprevisti(n, durata, tipo = 'reparto', caso = Math.random, { visti = [], passo = 0 } = {}) {
-  const mescola = (l) => l.map((x) => [caso() + (visti.includes(x.id) ? 1 : 0), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), per = {};
-  for (const x of mescola(IMPREVISTI.filter((y) => adatto(y, tipo)))) (per[x.cat] ||= []).push(x.id);
-  const code = mescola(Object.values(per)), scelti = [];
-  while (scelti.length < n && code.some((q) => q.length)) for (const q of code) if (q.length && scelti.length < n) scelti.push(q.shift());
-  return scelti.map((id, i) => ({ id, t: passo ? 25e3 + i * passo : i ? Math.round(durata * (0.08 + 0.72 * i / Math.max(1, n - 1))) : 40e3, m: caso() < 0.5 ? 0 : 1 }));
+  const ids = IMPREVISTI.filter((y) => adatto(y, tipo)).map((x) => [caso() + (visti.includes(x.id) ? 1 : 0), x.id]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
+  const fetta = 0.72 * durata / Math.max(1, ids.length - 1); let t = (15 + caso() * 40) * 1e3;
+  return ids.map((id, i) => { if (i) t = passo ? t + passo * (0.5 + caso()) : durata * 0.08 + fetta * (i + (caso() - 0.5) * 0.7); return { id, t: Math.round(t), m: caso() < 0.5 ? 0 : 1 }; });
 }
 // personaggi: ruolo [it, en] e due figure ciascuno (nome, colori, accessori)
 const CHI = {

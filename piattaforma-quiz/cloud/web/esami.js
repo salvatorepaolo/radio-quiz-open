@@ -4,7 +4,7 @@
 // Si carica solo quando serve (app.js, caricaEsami): chi non lo usa non lo scarica. Niente import './app.js'.
 let A = null;
 import { creaWorklist, pazientiFittizi, colleghiFittizi, pazienteBreve, etaAl, testoEta } from './worklist.js';
-import { mostraImprevisto, passaGatto, programmaImprevisti, stampaModulo, titoloImprevisto } from './imprevisti.js';
+import { impVisti, segnaVisto, mostraImprevisto, passaGatto, programmaImprevisti, stampaModulo, titoloImprevisto } from './imprevisti.js';
 export const collega = (p) => { A = p; };
 export const NOMI_APP = ["$","ADMIN","AUTORE","DOCENTE","CLOUD","ELENCO","ESAME_MIN","ESAME_N","ESAMI_MIEI","GIOCO","LIVELLI_ESAME","PERCORSI","PERCORSI_FISSI","SOGLIA_SUPERATO","UTENTE","V","apriAttestatoEsame","areaDi","avvisoBreve","caricaPercorsi","caricaSfide","cercaTesto","corrisponde","corrispondeCorpo","corrispondeDiff","cronoEsame","eScreening","eVetrini","elencoProfilo","esameDelCaso","esc","filtroArea","filtroCorpo","filtroDiff","filtroDistretto","filtroMetodica","filtroOrigine","getJSON","leggiProtocollo","leggiSessione","metodicaDi","mioProfilo","mmss","nomeParte","origineBase","origineDi","postJSON","qs1","qsAll","scriviSessione","statProtocollo","storicoEsami"];
 
@@ -75,9 +75,7 @@ const LISTE = ['lista', 'turno'];
 const rottaDi = (g) => (g?.livello === 'turno' ? '#/giochi/turno' : '#/esame/lista');
 const corpoDi = (g) => (g?.livello === 'turno' ? '#giochi-corpo' : '#esame-corpo');
 const titoliDi = (g) => Object.fromEntries([...(A.ELENCO || []), ...(g?.elenco || [])].map((c) => [c.id, c]));
-const impVisti = () => { try { const l = JSON.parse(localStorage.getItem('rq-imp-visti') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 const casiGiocati = () => { try { const l = JSON.parse(localStorage.getItem('rq-turno-casi') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
-function segnaVisto(id) { const l = impVisti().filter((x) => x !== id); l.push(id); try { localStorage.setItem('rq-imp-visti', JSON.stringify(l.slice(-60))); } catch {} }
 function dividiLista(tutti, n) {
   const quanti = Math.min(n, tutti.length), primaUrg = tutti.find((x) => x.prio === 'urgente' && !x.arrivo), peso = new Map(tutti.map((x) => [x, x.arrivo || x === primaUrg ? -1 : Math.random()])), ordine = [...tutti].sort((a, b) => peso.get(a) - peso.get(b)), miei = new Set(ordine.slice(0, quanti).map((x) => x.id)), code = [2, 4, 6];
   ordine.slice(quanti).forEach((x, i) => { x.via = code[i % 3]; x.fine = x.via + x.atteso; code[i % 3] = x.fine + 1; });
@@ -164,8 +162,8 @@ function provaImprevisto(g, stampa) {
   const segna = (cosa) => { const g2 = A.leggiSessione('quiz-giro', null); if (!LISTE.includes(g2?.livello)) return; g2.imprevisti = (g2.imprevisti || []).map((y) => (y.id === p.id ? { ...y, ...cosa } : y)); A.scriviSessione('quiz-giro', g2); };
   const via = () => { inScena = false; window.removeEventListener('hashchange', cambio); };
   const cambio = () => { document.querySelectorAll('.imprevisto').forEach((x) => x.remove()); document.body.classList.remove('fx-scossa'); via(); };
-  inScena = true; window.addEventListener('hashchange', cambio);
-  mostraImprevisto(document.body, p, { esc: A.esc, rispondi: (v) => { segna({ v }); segnaVisto(p.id); }, chiudi: via, rimanda: () => { via(); segna({ t: Date.now() - g.inizio + 60e3 }); }, stampa });
+  inScena = true; segnaVisto(p.id); window.addEventListener('hashchange', cambio);
+  mostraImprevisto(document.body, p, { esc: A.esc, rispondi: (v) => segna({ v }), chiudi: via, rimanda: () => { via(); segna({ t: Date.now() - g.inizio + 60e3 }); }, stampa });
 }
 // «lista di lavoro (Pronto soccorso (RX, TC)) · 8 referti… · 85 minuti» → «Pronto soccorso · RX, TC · 8 referti… · 85 minuti» (sotto il titolo)
 const ambitoLista = (t) => String(t || '').replace(/^lista di lavoro \((.+)\)(?= · |$)/, '$1').replace(/^([^·]+?) \(([^()]+)\)/, '$1 · $2').split(' · ').map((x) => `<span>${A.esc(x)}</span>`).join(' · ');

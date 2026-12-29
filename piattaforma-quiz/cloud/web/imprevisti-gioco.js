@@ -1,7 +1,7 @@
 // imprevisti-gioco.js (29/12/2026): gioco «Imprevisti!» dentro #/giochi. Tre scenari (Pronto soccorso, reparto, CUP), 8 imprevisti,
 // 45 secondi ciascuno. La partita dipende da un seme: con il link chi riceve la sfida gioca gli stessi imprevisti, nello stesso
 // ordine. Niente server: punteggio nel link (sfida tra amici, senza classifica) e miglior risultato nel browser.
-import { testoDi, IMPREVISTI, avatarDi, nomeDi, effetto, riferimenti, adatto } from './imprevisti.js';
+import { impVisti, segnaVisto, testoDi, IMPREVISTI, avatarDi, nomeDi, effetto, riferimenti, adatto } from './imprevisti.js';
 export const N = 8, SECONDI = 45;
 export const SCENARI = {
   ps: { ico: '🚑', it: 'Pronto soccorso', en: 'Emergency department', dit: 'Urgenze, parenti agitati e macchine che si fermano sul più bello.', den: 'Emergencies, upset relatives and machines that stop at the worst moment.' },
@@ -19,6 +19,8 @@ export function partita(scenario, seme) {
 }
 // giusta 100 più fino a 50 per la velocità; accettabile 50; sbagliata o fuori tempo 0
 export const punti = (v, restano) => (v === 1 ? 100 + Math.round(50 * Math.max(0, Math.min(1, restano / SECONDI))) : v ? 50 : 0);
+// partita nuova: tra cinquanta semi a caso, quello con meno imprevisti già comparsi
+export function semeFresco(s, visti = impVisti()) { let a = '', m = 99; for (let i = 0; i < 50 && m; i++) { const k = nuovoSeme(), q = partita(s, k).filter((z) => visti.includes(z.x.id)).length; if (q < m) { m = q; a = k; } } return a; }
 export function leggiSfida(id) { const m = /^(ps|reparto|cup)-([a-z0-9]{4,8})(?:-(\d{1,4}))?$/.exec(id || ''); return m ? { scenario: m[1], seme: m[2], daBattere: m[3] ? Math.min(+m[3], N * 150) : null } : null; }
 const nuovoSeme = () => Math.random().toString(36).slice(2, 8).padEnd(4, 'x');
 let tic = null;
@@ -32,7 +34,7 @@ export function apriGioco(box, id, { esc, utente }) {
     box.innerHTML = `<div class="ig no-tr">${testa(T('Imprevisti!', 'Unexpected!'), T('Otto imprevisti, 45 secondi l\'uno. Scegli come risolverli: conta la scelta giusta, e un po\' anche la velocità.', 'Eight unexpected events, 45 seconds each. Choose how to solve them: the right choice counts, and speed a little too.'))}
       <h2>${T('Dove sei di turno oggi?', 'Where are you on duty today?')}</h2><div class="ig-scen">${Object.keys(SCENARI).map((s) => { const b = migliore(s, 0); return `<button type="button" data-s="${s}"><span class="ig-ico" aria-hidden="true">${SCENARI[s].ico}</span><b>${S(s)}</b><span>${T(SCENARI[s].dit, SCENARI[s].den)}</span><small>${b ? `${T('Il tuo record:', 'Your best:')} ${b}` : T('Mai giocato', 'Never played')}</small></button>`; }).join('')}</div>
       <p class="muted small">${T('Alla fine puoi mandare la sfida a un collega: giocherà gli stessi imprevisti. Esercizio didattico: testi preparati con l\'intelligenza artificiale, non ancora verificati da un medico. Valgono sempre le procedure della tua azienda.', 'At the end you can challenge a colleague, who will play the same events. Teaching exercise: texts prepared with artificial intelligence, not yet verified by a physician. Your own hospital\'s procedures always apply.')}</p></div>`;
-    box.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => gioca(b.dataset.s, nuovoSeme(), null); });
+    box.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => gioca(b.dataset.s, semeFresco(b.dataset.s), null); });
   };
   const invito = () => {
     box.innerHTML = `<div class="ig no-tr">${testa(T('Sei stato sfidato!', 'You have been challenged!'), `${SCENARI[sfida.scenario].ico} ${S(sfida.scenario)}${sfida.daBattere != null ? ` · ${T('da battere:', 'to beat:')} ${sfida.daBattere} ${T('punti', 'points')}` : ''}`)}
@@ -42,7 +44,7 @@ export function apriGioco(box, id, { esc, utente }) {
   const gioca = (s, seme, daBattere) => {
     const P = partita(s, seme), esiti = []; let i = 0, tot = 0;
     const turno = () => {
-      const { x, opz, m } = P[i], fine = Date.now() + SECONDI * 1000; let dato = false;
+      segnaVisto(P[i].x.id); const { x, opz, m } = P[i], fine = Date.now() + SECONDI * 1000; let dato = false;
       box.innerHTML = `<div class="ig ig-turno no-tr cat-${x.cat}"><div class="imp-fx" aria-hidden="true">${effetto(x.fx)}</div><header class="ig-barra"><span>${SCENARI[s].ico} ${S(s)}</span><b>${i + 1}/${N}</b><b class="ig-tot">${tot} ${T('punti', 'points')}</b></header><div class="ig-tempo" role="timer" aria-label="${T('Tempo rimasto', 'Time left')}"><i></i><span>${SECONDI}</span></div>
         <section class="ig-carta"><div class="imp-chi">${avatarDi(x.chi, m)}<small>${nomeDi(x.chi, m, k)}</small></div><div class="imp-corpo"><h2 tabindex="-1">${esc(x.titolo[k])}</h2><p class="imp-voce">${esc(testoDi(x, k))}</p><div class="imp-opz">${opz.map((o, j) => `<button type="button" data-i="${j}">${esc(o[1 + k])}</button>`).join('')}</div><div class="imp-esito" role="status"></div></div></section></div>`;
       window.scrollTo({ top: 0 }); box.querySelector('h2').focus({ preventScroll: true });

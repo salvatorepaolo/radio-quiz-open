@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pazientiFittizi, colleghiFittizi, filtraRighe, ordinaRighe, etaAl } from '../web/worklist.js';
 import { IMPREVISTI, programmaImprevisti, adatto, riferimenti, avatarDi } from '../web/imprevisti.js';
-import { partita, punti, leggiSfida, N } from '../web/imprevisti-gioco.js';
+import { semeFresco, partita, punti, leggiSfida, N } from '../web/imprevisti-gioco.js';
 import { pazienteDalTesto, casoDaTurno } from '../api/logica.mjs';
 
 test('età e sesso letti dall\'anamnesi, senza inventare', () => {
@@ -61,8 +61,13 @@ test('gioco «Il turno»: casi aperti senza account solo se visibili, mai SIRM, 
   assert.equal(casoDaTurno(c), true);
   for (const no of [{ visibile: false }, { riservato: {} }, { commentato: true }, { screening: {} }, { scheda_vetrino: {} }, { modalita: 'Mammografia' }, { distretto: 'Informatica' }, { anamnesi: 'CASO SIMULATO: noduli' }, { opzioni: [] }]) assert.equal(casoDaTurno({ ...c, ...no }), false, JSON.stringify(no));
 });
-test('imprevisti del turno: tutti, senza CUP, prima quelli non ancora visti, a passo fisso', () => {
-  const ids = IMPREVISTI.filter((x) => adatto(x, 'tutti')).map((x) => x.id), visti = ids.slice(0, 40), p = programmaImprevisti(999, 1, 'tutti', Math.random, { visti, passo: 45e3 });
-  assert.equal(p.length, ids.length); assert.ok(ids.length > 55); assert.ok(!ids.includes('password')); assert.equal(p[1].t - p[0].t, 45e3);
-  assert.ok(p.slice(0, 10).filter((x) => visti.includes(x.id)).length <= 4);
+test('imprevisti del turno: ogni volta a caso, senza CUP, prima quelli non ancora visti, con attese diverse', () => {
+  const ids = IMPREVISTI.filter((x) => adatto(x, 'tutti')).map((x) => x.id), visti = ids.slice(0, 40), fa = (v = []) => programmaImprevisti(999, 1, 'tutti', Math.random, { visti: v, passo: 50e3 }), p = fa(visti);
+  assert.equal(new Set(p.map((x) => x.id)).size, ids.length); assert.ok(ids.length > 55); assert.ok(!ids.includes('password'));
+  assert.ok(p.slice(0, ids.length - 40).every((x) => !visti.includes(x.id)), 'prima i mai visti');
+  const att = p.slice(1).map((x, i) => x.t - p[i].t); assert.ok(att.every((a) => a >= 24e3 && a <= 76e3)); assert.ok(new Set(att).size > 20);
+  assert.ok(new Set(Array.from({ length: 40 }, () => fa()[0].id)).size > 12, 'il primo cambia'); assert.notDeepEqual(fa().map((x) => x.id), fa().map((x) => x.id));
+});
+test('gioco Imprevisti!: partita nuova con imprevisti freschi', () => {
+  const v = partita('ps', semeFresco('ps', [])).map((z) => z.x.id), q = partita('ps', semeFresco('ps', v)).map((z) => z.x.id); assert.ok(q.filter((x) => v.includes(x)).length <= 1);
 });
