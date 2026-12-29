@@ -766,7 +766,8 @@ export async function apriVetrino(box, V, { OSD, conPaziente = false, client = t
       if (g.r) { const [x0, y0, x1, y1] = g.r, p = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(map); out.push({ k: 'area', p, col: g.col || '#ffd400', vuoto: g.vuoto }); if (g.testo) out.push({ k: 'testo', x: Math.min(...p.map((q) => q[0])) + 4, y: Math.min(...p.map((q) => q[1])) - 6, s: g.testo }); }
       if (g.p) { const c = map(g.p); out.push({ k: 'punto', c, col: g.col || '#00e5ff' }); if (g.testo) out.push({ k: 'testo', x: c[0] + 9, y: c[1] - 9, s: g.testo }); }
       // 29/12 freccia sul reperto: si disegna solo quando è abbastanza lunga da leggersi (non sulla panoramica)
-      if (g.f) { const p = [map([g.f[0], g.f[1]]), map([g.f[2], g.f[3]])], dx = p[0][0] - p[1][0], dy = p[0][1] - p[1][1]; if (Math.hypot(dx, dy) >= 22) { out.push({ k: 'freccia', p, col: g.col || '#ffd400' }); if (g.testo) out.push({ k: 'testo', x: p[0][0] - (dx < 0 ? 7.2 * g.testo.length + 5 : -5), y: p[0][1] + 4, s: g.testo }); } }
+      if (g.f) { const p = [map([g.f[0], g.f[1]]), map([g.f[2], g.f[3]])], dx = p[0][0] - p[1][0], dy = p[0][1] - p[1][1]; if (Math.hypot(dx, dy) >= 22) { out.push({ k: 'freccia', p, col: g.col || '#ffd400' }); if (g.testo) { const w = 7.2 * g.testo.length, W = P.svg.clientWidth || 0, x = dx < 0 ? p[0][0] - w - 5 : p[0][0] + 5, fuori = W > w && p[0][0] > 0 && p[0][0] < W && (x < 4 || x + w > W - 4);   // senza spazio di lato: sopra o sotto la coda
+        out.push({ k: 'testo', x: fuori ? Math.max(4, Math.min(W - w - 4, p[0][0] - w / 2)) : x, y: p[0][1] + (fuori ? (dy <= 0 ? -8 : 18) : 4), s: g.testo }); } } }
     }
     return out;
   }

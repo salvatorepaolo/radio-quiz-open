@@ -3353,7 +3353,7 @@ function testoContorno(t, x, y, colore) {
 // 29/12/2026: riquadri e frecce sul reperto, con un'etichetta (vista del reperto e correlazione con il vetrino)
 // segni dell'immagine visibile: dopo la risposta (vista del reperto e corrispondenze arrivano con la correzione), anche scorrendo a mano
 function segniQui(p) {
-  if (CLIENT || V.ponteAperto || p.piano || !V.serie?.[p.sIdx]) return [];
+  if (CLIENT || p.piano || !V.serie?.[p.sIdx]) return [];
   const s = V.serie[p.sIdx]._i, l = [V.vistaReperto, ...(V.caso?.correlazioni || []).map((c) => c.rx)].filter((x) => x?.segni?.length && x.serie === s && x.idx === p.idx && !x.piano);
   const visti = new Set(); return l.flatMap((x) => x.segni).filter((x) => { const k = JSON.stringify(x); return !visti.has(k) && visti.add(k); });
 }
@@ -3372,7 +3372,7 @@ function disegnaSegni(g, l) {
   ctx.restore();
 }
 function disegnaSegno(k, g) {
-  const v = V.segno, p = P(k), sg = segniQui(p); if (sg.length) disegnaSegni(g, sg);
+  const v = V.segno, p = P(k), sg = segniQui(p); if (sg.length) { disegnaSegni(g, sg); return; }   // i segni sostituiscono l'ellisse
   if (!v || p.sIdx !== v.sIdx || p.idx !== v.idx) return;
   const a = aSchermo(g, v.a), b = aSchermo(g, v.b);
   const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, rx = Math.max(6, Math.abs(b.x - a.x) / 2 + 6), ry = Math.max(6, Math.abs(b.y - a.y) / 2 + 6);
