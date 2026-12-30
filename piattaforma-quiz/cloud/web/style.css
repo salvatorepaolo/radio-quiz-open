@@ -3383,6 +3383,7 @@ body.azienda .home-foto{display:none!important}   /* 5/12: on premise e aziende:
 .dop-vaso select{flex:1 1 auto;min-width:0;font-size:.82rem;padding:.3rem .35rem}
 .dop-num{display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-variant-numeric:tabular-nums}
 .dop-num b{font-size:1.15em}
+.dop-num i,.dop-num~.small i{font-style:normal}
 .dop-scorri{max-height:24vh;overflow:auto}
 .dop-tab{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
 .dop-tab th{text-align:left;font-weight:600}

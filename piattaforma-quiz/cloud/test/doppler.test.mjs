@@ -57,3 +57,12 @@ test('zone lette dall\'intestazione; zone rovinate o assenti non fanno danni', (
   assert.equal(D.misurabile(leggiZone(con({ ...V, x0018602e: undefined }))[0]), false);
   assert.equal(leggiZone({ elements: {} }), null); assert.equal(leggiZone(null), null);
 });
+test('valvole: un clic dà velocità e gradiente, efflusso su valvola aortica, fasce EACVI/ASE ai confini', () => {
+  const g = D.misuraPicco(Z, { y: y(-480) }); vicino(g.psv, 480); vicino(g.grad, 92.16); assert.equal(g.sotto, true); assert.equal(D.misuraPicco(Z, { y: y(0) }), null);
+  assert.deepEqual([250, 251, 299, 300, 399, 400].map(D.fasciaAo), [0, 1, 1, 2, 2, 3]);
+  assert.deepEqual([0.24, 0.25, 0.5, 0.51].map(D.fasciaRapportoAo), [3, 2, 2, 1]);
+  const M = [{ vaso: 'lvot', psv: 70 }, { vaso: 'av', psv: 450, grad: 81 }, { vaso: 'av', psv: 480, grad: 92.16 }];
+  vicino(D.rapportoAo(M), 70 / 480); assert.equal(D.rapportoAo([M[1]]), null);
+  assert.equal(D.testoReferto([M[0], M[2]]), 'Efflusso del ventricolo sinistro: velocità massima 0,7 m/s. Valvola aortica: velocità massima 4,8 m/s, gradiente massimo 92 mmHg. Rapporto tra velocità dell\'efflusso e della valvola aortica 0,15.');
+  assert.match(D.testoReferto([M[2]], true), /^Aortic valve: peak velocity 4\.8 m\/s, peak gradient 92 mmHg\.$/);
+});
