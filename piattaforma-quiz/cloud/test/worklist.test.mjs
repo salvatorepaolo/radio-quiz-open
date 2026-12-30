@@ -1,6 +1,7 @@
 // Lista di lavoro come in un RIS (29/12/2026): pazienti e medici inventati, filtri, ordinamento, imprevisti.
 import { test } from 'node:test';
 import { SEGUITI, TEMI, TELEFONATE_VERE, TELEFONATE_NO, GRAZIE } from '../web/turno-dati.js';
+import { GUASTI } from '../web/guasti.js';
 import * as TU from '../web/turno.js';
 import assert from 'node:assert/strict';
 import { pazientiFittizi, colleghiFittizi, filtraRighe, ordinaRighe, etaAl } from '../web/worklist.js';
@@ -147,3 +148,15 @@ test('turno: telefonate escluse esistenti; figura giusta per le battute che la r
   // chi parla al maschile o al femminile di sé deve avere la figura fissa
   for (const x of IMPREVISTI) if (/\b(sono (il figlio|bloccato|stato|stata)|mi ero sedut|mia moglie|mio marito|da solo e)\b/i.test(x.testo[0]) && ['parente', 'paziente', 'direttore', 'infermiere', 'tsrm', 'collega'].includes(x.chi || 'tsrm')) assert.equal(figuraDi(x.id, 0), figuraDi(x.id, 1), x.id);
 });
+test('turno: guasti del visualizzatore ripetibili, distanziati, assenti nel turno tranquillo', () => {
+  const g = partitaDi().guasti; assert.equal(g.length, 6); assert.deepEqual(g, partitaDi().guasti); assert.ok(g.every((x, i) => GUASTI[x.tipo] && x.t > 0 && x.t < 58 * 6e4 && (!i || (x.t > g[i - 1].t && x.tipo !== g[i - 1].tipo)))); assert.equal(partitaDi({ passo: 300e3 }).guasti.length, 0); assert.equal(partitaDi({ passo: 50e3 }).guasti.length, 9);
+  const s = sessione(); assert.equal(TU.prossimoGuasto(s), null); s.inizio -= 40 * 6e4; const t = TU.prossimoGuasto(s); assert.equal(t, s.guasti[0].tipo); assert.equal(TU.prossimoGuasto(s), null, 'mai due vicini'); s.guastoDopo = 0; assert.ok(TU.prossimoGuasto(s)); s.guastoDopo = 0; s.scadenza = Date.now() + 6e4; assert.equal(TU.prossimoGuasto(s), null, 'non alla fine');
+  for (const x of Object.values(GUASTI)) assert.ok(x.s <= 30 && x.n[1] && x.d[1]);
+});
+test('turno: due alla volta, sempre uno grave e uno che può aspettare', () => conPagina(() => {
+  for (const id of IMPREVISTI.map((x) => x.id)) assert.ok([1, 2, 3].includes(TU.gravita(id)));
+  const s = sessione(), prendi = (n) => s.imprevisti.find((y) => TU.gravita(y.id) === n); const p = prendi(1); assert.equal(TU.compagno(s, p), null, 'non subito');
+  s.imprevisti.filter((y) => TU.gravita(y.id) === 2).slice(0, 2).forEach((y) => { y.v = 1; }); const q = TU.compagno(s, p); assert.equal(TU.gravita(q.id), 3); assert.equal(TU.compagno({ ...s, ritmoId: 'calmo' }, p), null);
+  const b = structuredClone(s); assert.match(TU.dopoDoppio(s, p, q, true), /giusto/); assert.equal(s.doppi[0].v, 1); assert.ok(s.imprevisti.find((y) => y.id === q.id).prima); assert.equal(TU.compagno(s, s.imprevisti.find((y) => y.id === p.id)), null, 'lo stesso non due volte');
+  assert.match(TU.dopoDoppio(b, p, q, false), /sbagliato/); assert.ok(b.stress > s.stress); const e = { casi: [], imprevisti: [], turno: TU.riassunto(b) }; assert.equal(TU.pagella(e).voti.priorita, 0); assert.match(TU.htmlPagella(e, String), /Due alla volta/); assert.equal(TU.puntiTurno({ ...e, turno: TU.riassunto(s) }), 20);
+}));

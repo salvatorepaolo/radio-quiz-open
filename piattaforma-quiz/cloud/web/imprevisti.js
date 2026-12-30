@@ -159,7 +159,7 @@ const CHI = {
 };
 const C = (chi) => CHI[chi] || CHI.tsrm;
 // 0 = la figura maschile, 1 = quella femminile: solo dove la battuta o il titolo lo richiedono («sono il figlio», «se non è incinta»)
-const FIGURA = { figlio: 0, delega: 0, bimbo: 1, selfie: 1, ritardo: 0, infortunato: 0, informatore: 0, sanitario: 0, fisico: 0, comeva: 0, stressato: 0, grasso: 0, consulto: 0, 'c-sedia': 0, 'c-direttore': 0, 'c-voci': 0 };
+const FIGURA = { suocera: 1, lastre: 0, figlio: 0, delega: 0, bimbo: 1, selfie: 1, ritardo: 0, infortunato: 0, informatore: 0, sanitario: 0, fisico: 0, comeva: 0, stressato: 0, grasso: 0, consulto: 0, 'c-sedia': 0, 'c-direttore': 0, 'c-voci': 0 };
 export const figuraDi = (id, m) => FIGURA[id] ?? (m || 0);
 export const nomeDi = (chi, m, k) => `${C(chi).p[m || 0][0]}, ${k ? (m && C(chi).re) || C(chi).r[1] : (m && C(chi).rf) || C(chi).r[0]}`;
 export function avatarDi(chi, m) {
@@ -205,7 +205,7 @@ export const testoDi = (x, k, caso = Math.random, da = '') => conReparto(x.testo
 const inglese = () => document.documentElement.lang === 'en';
 export const titoloImprevisto = (id) => IMPREVISTI.find((x) => x.id === id)?.titolo[inglese() ? 1 : 0] || id;
 // entra il TSRM; rispondi(punti) quando il medico sceglie, chiudi() dopo la correzione, rimanda() per «Dammi un minuto»
-export function mostraImprevisto(box, p, { esc, rispondi, chiudi, rimanda, stampa }) {
+export function mostraImprevisto(box, p, { esc, rispondi, chiudi, rimanda, stampa, secondo = null }) {   // secondo = { p, scelto(si) }: un altro irrompe mentre il primo aspetta la risposta
   const x = IMPREVISTI.find((y) => y.id === p.id); if (!x) { chiudi(); return; }
   const k = inglese() ? 1 : 0, T = (it, en) => (k ? en : it), opz = [...x.opz].map((o) => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map((o) => o[1]);
   const m = figuraDi(x.id, p.m), voce = testoDi(x, k, Math.random, p.da), d = document.createElement('div'); d.className = `imprevisto no-tr cat-${x.cat}`;
@@ -215,9 +215,16 @@ export function mostraImprevisto(box, p, { esc, rispondi, chiudi, rimanda, stamp
       <p class="imp-dom"><b>${T('Come lo risolvi?', 'How do you handle it?')}</b></p><div class="imp-opz">${opz.map((o, i) => `<button type="button" data-i="${i}">${esc(o[1 + k])}</button>`).join('')}</div>
       <div class="imp-esito" role="status"></div><p class="imp-piede"><button type="button" class="ghost" data-dopo>${T('Dammi un minuto', 'Give me a minute')}</button></p></div></section></div>`;
   box.append(d); suonaImprevisto(x); parla(voce, m, x.chi || 'tsrm', 1100); tastoAudio(d.querySelector('.imp-piede')); if (x.fx === 'scossa') box.classList.add('fx-scossa');
-  const via = () => { zitto(); box.classList.remove('fx-scossa'); d.classList.add('esce'); setTimeout(() => d.remove(), 350); };
+  const via = () => { clearTimeout(attesa); zitto(); box.classList.remove('fx-scossa'); d.classList.add('esce'); setTimeout(() => d.remove(), 350); };
+  const y2 = secondo && IMPREVISTI.find((y) => y.id === secondo.p.id); let s2 = null;
+  const attesa = y2 ? setTimeout(() => {
+    s2 = document.createElement('section'); s2.className = 'imp-secondo'; s2.setAttribute('role', 'status'); const m2 = figuraDi(y2.id, secondo.p.m);
+    s2.innerHTML = `<span class="is-chi">${avatarDi(y2.chi, m2)}</span><div><small>✋ ${T('E intanto…', 'Meanwhile…')} ${nomeDi(y2.chi, m2, k)}</small><b>${esc(y2.titolo[k])}</b><p>${esc(testoDi(y2, k))}</p></div><button type="button">${T('Prima questo', 'This one first')}</button>`;
+    s2.querySelector('button').onclick = () => { via(); secondo.scelto(true); }; d.append(s2); suona('entra');
+  }, 4500) : 0;
   d.querySelector('[data-dopo]').onclick = () => { via(); rimanda(); };
   d.querySelectorAll('.imp-opz button').forEach((b) => { b.onclick = () => {
+    clearTimeout(attesa); if (s2) { s2.remove(); s2 = null; secondo.scelto(false); }
     const o = opz[+b.dataset.i], buona = opz.find((q) => q[0] === 1);
     d.querySelectorAll('.imp-opz button').forEach((y) => { const q = opz[+y.dataset.i]; y.disabled = true; y.classList.toggle('giusta', q[0] === 1); y.classList.toggle('scelta', y === b); y.classList.toggle('no', y === b && q[0] === 0); });
     d.querySelector('.imp-esito').innerHTML = `<p class="${o[0] === 1 ? 'ok' : o[0] ? 'mezza' : 'ko'}"><b>${o[0] === 1 ? T('✓ Ben gestito', '✓ Well handled') : o[0] ? T('◐ Accettabile, ma si può fare meglio', '◐ Acceptable, but it can be done better') : T('✗ Non così', '✗ Not like this')}</b></p><p>${esc(o[3 + k])}</p>${o === buona ? '' : `<p><b>${T('La scelta migliore:', 'The best choice:')}</b> ${esc(buona[1 + k])}. ${esc(buona[3 + k])}</p>`}

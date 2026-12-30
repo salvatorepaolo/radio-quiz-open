@@ -88,7 +88,8 @@
      "anno": 3,
      "casi": [
       "caso-tcia-043",
-      "caso-tcia-047"
+      "caso-tcia-047",
+      "caso-tcia-341"
      ],
      "esr": [
       "B-I-3",
@@ -242,7 +243,8 @@
      "nome": "Dolore al cammino o arto freddo",
      "anno": 2,
      "casi": [
-      "caso-tcia-233"
+      "caso-tcia-233",
+      "caso-tcia-337"
      ],
      "esr": [
       "B-I-2",
@@ -471,7 +473,8 @@
      "anno": 2,
      "casi": [
       "caso-tcia-009",
-      "caso-tcia-236"
+      "caso-tcia-236",
+      "caso-tcia-339"
      ],
      "esr": [
       "B-I-12",
@@ -808,7 +811,8 @@
      "anno": 3,
      "casi": [
       "caso-tcia-210",
-      "caso-tcia-216"
+      "caso-tcia-216",
+      "caso-tcia-340"
      ],
      "esr": [
       "B-I-10",
@@ -850,7 +854,8 @@
      "nome": "Seni paranasali, orbita e massiccio facciale",
      "anno": 2,
      "casi": [
-      "caso-tcia-226"
+      "caso-tcia-226",
+      "caso-tcia-338"
      ],
      "esr": [
       "B-I-7"
@@ -1155,7 +1160,10 @@
       "caso-tcia-331",
       "caso-tcia-332",
       "caso-tcia-333",
-      "caso-tcia-334"
+      "caso-tcia-334",
+      "caso-tcia-337",
+      "caso-tcia-338",
+      "caso-tcia-341"
      ],
      "esr": [
       "B-I-17"
