@@ -104,18 +104,20 @@ export function dopoTelefonata(g, id, v) {
   if (!id) { piu(g, 1); return; }
   (g.telefonate ||= []).push({ id, v }); piu(g, v === 1 ? -4 : v === 0 ? 8 : 10);
 }
+// confronto con il medico (turno del TSRM): v da 0 a 100
+export function dopoConfronto(g, id, r) { (g.medico ||= {})[id] = r; piu(g, r.v >= 75 ? -3 : r.v < 50 ? 5 : 0); }
 export const dopoReferto = (g, id) => { (g.fatto ||= {})[id] = Date.now(); piu(g, -4); };
 // ---- punti e pagella
 const AREA = { l219: 'persone', gdpr: 'persone', com: 'persone', viol: 'persone', doni: 'persone', asten: 'persone', gelli: 'persone', falso: 'persone', claustro: 'persone', cane: 'persone', acog: 'persone', org: 'priorita', maxi: 'priorita', triage: 'priorita', dem: 'priorita', liste: 'priorita', mon: 'priorita', mammo: 'persone', prof: 'persone', latte: 'persone', schermi: 'persone', mater: 'persone', riposo: 'priorita', colon: 'priorita', schiena: 'priorita', hu: 'priorita', flei: 'priorita', polso: 'priorita' };
 export const areaDi = (x) => AREA[[].concat(x.rif)[0]] || 'sicurezza';
 export function riassunto(g) {   // ciò che serve all'esito: si salva con la sessione chiusa
   const urg = g.info.filter((x) => g.casi.includes(x.id) && x.prio === 'urgente').map((x) => ({ id: x.id, attesa: g.fatto?.[x.id] ? (g.fatto[x.id] - g.inizio) / min - x.arrivo : null }));
-  return { seme: g.seme, tema: g.tema, ritmo: g.ritmoId, daBattere: g.daBattere ?? null, stress: Math.round(g.stress || 0), crolli: g.crolli || 0, pause: (g.pause || []).length, pauseMale: g.pauseMale || 0, telefonate: g.telefonate || [], doppi: (g.doppi || []).map(({ a, b, v }) => ({ a, b, v })), urg,
+  return { seme: g.seme, tema: g.tema, ritmo: g.ritmoId, daBattere: g.daBattere ?? null, stress: Math.round(g.stress || 0), crolli: g.crolli || 0, pause: (g.pause || []).length, pauseMale: g.pauseMale || 0, telefonate: g.telefonate || [], ...(g.medico ? { medico: Object.fromEntries(Object.entries(g.medico).filter(([id]) => g.casi.includes(id))) } : {}), doppi: (g.doppi || []).map(({ a, b, v }) => ({ a, b, v })), urg,
     ps: g.info.filter((x) => x.ps && g.casi.includes(x.id)).map((x) => x.id), da: Object.fromEntries(g.imprevisti.filter((y) => y.da).map((y) => [y.id, y.da])) };
 }
 export function puntiTurno(e) {
   const t = e.turno || {}, casi = e.casi.reduce((s, c) => s + (c.punteggio || 0), 0), imp = (e.imprevisti || []).reduce((s, y) => s + (y.v === 1 ? 50 : y.v ? 25 : 0), 0);
-  return Math.max(0, Math.round(casi) + imp + 25 * (t.telefonate || []).filter((y) => y.v === 1).length + 20 * (t.doppi || []).filter((y) => y.v).length + 30 * e.casi.filter((c) => !c.nonSvolto && t.ps?.includes(c.id)).length - 50 * (t.crolli || 0));
+  return Math.max(0, Math.round(casi) + imp + 25 * (t.telefonate || []).filter((y) => y.v === 1).length + 20 * (t.doppi || []).filter((y) => y.v).length + Math.round(Object.values(t.medico || {}).reduce((s, y) => s + y.v, 0) * 0.3) + 30 * e.casi.filter((c) => !c.nonSvolto && t.ps?.includes(c.id)).length - 50 * (t.crolli || 0));
 }
 const media = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null);
 export function pagella(e) {
@@ -124,18 +126,18 @@ export function pagella(e) {
   for (const y of t.telefonate || []) { const x = telefonataDi(y.id); if (x) per[x.a].push(y.v === 1 ? 100 : 0); }
   for (const y of t.doppi || []) per.priorita.push(y.v * 100);
   // urgenze: pieno voto entro 15 minuti dall'arrivo, poi scende; zero se non refertate
-  const voti = { referti: media(e.casi.map((c) => c.punteggio || 0)), urgenze: media((t.urg || []).map((u) => (u.attesa == null ? 0 : stringi(100 - Math.max(0, u.attesa - 15) * 3)))), sicurezza: media(per.sicurezza), persone: media(per.persone), priorita: media(per.priorita) };
-  const pesi = { referti: 4, urgenze: 2, sicurezza: 1.5, persone: 1.25, priorita: 1.25 }, k = Object.keys(pesi).filter((x) => voti[x] != null), tot = k.reduce((s, x) => s + pesi[x], 0);
+  const voti = { referti: media(e.casi.map((c) => c.punteggio || 0)), medico: media(Object.values(t.medico || {}).map((y) => y.v)), urgenze: media((t.urg || []).map((u) => (u.attesa == null ? 0 : stringi(100 - Math.max(0, u.attesa - 15) * 3)))), sicurezza: media(per.sicurezza), persone: media(per.persone), priorita: media(per.priorita) };
+  const pesi = { referti: 4, medico: 2, urgenze: 2, sicurezza: 1.5, persone: 1.25, priorita: 1.25 }, k = Object.keys(pesi).filter((x) => voti[x] != null), tot = k.reduce((s, x) => s + pesi[x], 0);
   return { voti, finale: tot ? Math.round(k.reduce((s, x) => s + voti[x] * pesi[x], 0) / tot / 5) / 2 : 0 };
 }
-const NOMI = { referti: ['Referti', 'Reports'], urgenze: ['Urgenze', 'Emergencies'], sicurezza: ['Sicurezza', 'Safety'], persone: ['Persone e riservatezza', 'People and privacy'], priorita: ['Organizzazione e priorità', 'Organisation and priorities'] };
+const NOMI = { referti: ['Referti', 'Reports'], medico: ['Confronto con il medico', 'Working with the doctor'], urgenze: ['Urgenze', 'Emergencies'], sicurezza: ['Sicurezza', 'Safety'], persone: ['Persone e riservatezza', 'People and privacy'], priorita: ['Organizzazione e priorità', 'Organisation and priorities'] };
 const CONSIGLI = { referti: ['Rivedi qui sotto i casi andati male, uno per uno, con le immagini.', 'Review the cases that went wrong below, one by one, with the images.'], urgenze: ['Apri prima le righe rosse: un\'urgenza ferma pesa più di tre referti ordinari.', 'Open the red rows first: one stalled emergency weighs more than three routine reports.'],
   sicurezza: ['Quando c\'è un dubbio su un paziente o su una macchina, ci si ferma e si controlla.', 'When in doubt about a patient or a scanner, stop and check.'], persone: ['Le notizie si danno di persona, a chi ne ha diritto, e con due parole in più.', 'News is given in person, to those entitled to it, with a couple of extra words.'], priorita: ['Se tutto è urgente, chiedi: chi peggiora se aspetta?', 'If everything is urgent, ask: who gets worse by waiting?'] };
 const giudizio = (v) => (v >= 9 ? T('Da primario', 'Chief material') : v >= 7.5 ? T('Turno solido', 'A solid shift') : v >= 6 ? T('Sufficiente, con qualche brivido', 'A pass, with a few shivers') : v >= 4.5 ? T('Da ripassare', 'Needs review') : T('Domani si ricomincia', 'Tomorrow is another day'));
 export function htmlPagella(e, esc) {
   const { voti, finale } = pagella(e), t = e.turno || {}, gio = giocoDi(t), nomi = { ...NOMI, ...gio?.nomi }, consigli = { ...CONSIGLI, ...gio?.consigli }, k = en() ? 1 : 0, num = (v) => String(v).replace('.', k ? '.' : ','), col = (v) => (v >= 75 ? 'ok' : v >= 50 ? 'mezza' : 'ko');
   const presenti = Object.keys(NOMI).filter((a) => voti[a] != null), debole = presenti.reduce((a, b) => (a && voti[a] <= voti[b] ? a : b), null);
-  const male = [...(e.imprevisti || []).filter((y) => y.v !== 1).map((y) => { const x = trova(y.id), b = x?.opz.find((o) => o[0] === 1); return x && { t: (['c-direttore', 'tc-coordinatore'].includes(y.id) ? x.titolo[k] : titoloImprevisto(y.id)), da: t.da?.[y.id], g: b[1 + k], p: b[3 + k], r: riferimenti(x).join(' ') }; }),
+  const male = [...Object.entries(t.medico || {}).filter(([, r]) => r.v < 100).map(([id, r]) => gio?.medico?.(id, r, k, e.casi.find((c) => c.id === id)?.titolo || '')), ...(e.imprevisti || []).filter((y) => y.v !== 1).map((y) => { const x = trova(y.id), b = x?.opz.find((o) => o[0] === 1); return x && { t: (['c-direttore', 'tc-coordinatore'].includes(y.id) ? x.titolo[k] : titoloImprevisto(y.id)), da: t.da?.[y.id], g: b[1 + k], p: b[3 + k], r: riferimenti(x).join(' ') }; }),
     ...(t.telefonate || []).filter((y) => y.v !== 1).map((y) => { const x = telefonataDi(y.id); return x && { t: `☎️ ${y.v == null ? T('Chiamata persa', 'Missed call') : T('Telefonata', 'Phone call')}: ${x.t[k]}`, g: x.si[k], p: x.si[2 + k] }; }),
     ...(t.doppi || []).filter((y) => !y.v).map((y) => ({ t: `✋ ${T('Due alla volta', 'Two at once')}: ${titoloImprevisto(y.b)}`, g: T('Prima chi non può aspettare', 'First whoever cannot wait'), p: T(`Hai ascoltato prima «${titoloImprevisto(y.a).replace(/[«»"]/g, '')}», che poteva attendere un minuto.`, `You listened first to "${titoloImprevisto(y.a).replace(/[«»"]/g, '')}", which could have waited a minute.`) }))].filter(Boolean);
   return `<section class="tu-pagella no-tr"><h2>${T('La pagella del turno', 'Your shift report card')}</h2><div class="tu-voto ${finale >= 7.5 ? 'ok' : finale >= 6 ? 'mezza' : 'ko'}"><b>${num(finale)}</b><span>${giudizio(finale)}</span></div>

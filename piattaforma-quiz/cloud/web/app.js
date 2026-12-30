@@ -4258,7 +4258,7 @@ async function calcolaOMP(si, stato = () => {}) {
 // raddrizzamento dell'encefalo (prima A raddrizzato, poi B ricostruito sul piano di A, come con «Confronta»)
 function autoNeuro() { return (autoNeuro.corso = autoNeuroEsegui()); }
 async function autoNeuroEsegui() {
-  if (SOLO_ORIGINALI) return;
+  if (SOLO_ORIGINALI || V.caso?.acquisizione || V.caso?.livello === 'tsrm') return;   // 30/12: qualità e artefatti si giudicano sulle immagini originali
   try {
     for (let i = 0; i < 30 && !P(0).img; i++) await pausa(100);
     aggiornaPulsantiNeuro();
@@ -6948,6 +6948,7 @@ function mostraRichiesta(c) {
 }
 // ---- comunicazione dell'esito (esiti critici): urgenza, destinatario, mezzo, contenuto e tempo dall'apertura del caso
 function azzeraComunicazione() {
+  $('#tm-medico')?.remove();
   T.comunicazione = null; T.comAvvisato = false; const p = $('#q-com-pannello'); if (!p) return;
   p.querySelectorAll('input[name="com-liv"]').forEach((x) => { x.checked = false; x.disabled = false; });
   ['#com-a', '#com-come', '#com-testo'].forEach((x) => { $(x).value = ''; $(x).disabled = false; });
@@ -6957,10 +6958,10 @@ function azzeraComunicazione() {
 // 1.246: la comunicazione dell'esito è una domanda visibile dell'ultimo passo (prima stava nel referto facoltativo, chiuso,
 // e chi non la trovava risultava «basta il referto» senza averlo scelto). Ogni modifica si registra subito.
 function aggiornaBloccoCom() {
-  const b = $('#q-com-blocco'); if (!b) return;
+  const b = $('#q-com-blocco'); if (!b) return; const tsrm = V.caso?.livello === 'tsrm' && !QZ.soloReferto; document.body.classList.toggle('da-tsrm', tsrm);   // 30/12: il TSRM non referta e non comunica l'esito
   const tot = QZ.gruppi?.length || 1, fatto = $('#btn-conferma').dataset.stato === 'fatto';
   // 18/12/2026: la comunicazione dell'esito fa parte della risposta e si valuta: si vede anche nella modalità rapida e nei primi casi
-  b.hidden = QZ.modo === 'reperto' || (!fatto && !(QZ.soloReferto || QZ.rapida || (QZ.passo || 0) >= tot - 1));
+  b.hidden = tsrm || QZ.modo === 'reperto' || (!fatto && !(QZ.soloReferto || QZ.rapida || (QZ.passo || 0) >= tot - 1));
   b.querySelectorAll('input,select,textarea,button').forEach((x) => { x.disabled = fatto; });
 }
 function registraCom() {
@@ -7172,7 +7173,7 @@ $('#btn-conferma').addEventListener('click', async () => {
   // procede come «nessuna comunicazione indicata». Così non si allunga il caso quando non c'è niente da comunicare
   // e il blocco non rivela quali casi la richiedono.
   // 6/12/2026: nei casi dello screening di primo livello l'esito si comunica con la lettera o il richiamo: niente blocco
-  if (!T.comunicazione?.livello && !T.comAvvisato && !V.caso?.screening && !rep) {
+  if (!T.comunicazione?.livello && !T.comAvvisato && !V.caso?.screening && !rep && !document.body.classList.contains('da-tsrm')) {
     T.comAvvisato = true;
     const bl = $('#q-com-blocco'); bl.hidden = false; bl.classList.add('manca'); bl.scrollIntoView({ block: 'center', behavior: 'smooth' });
     $('#q-esito').hidden = true; $('#com-stato').textContent = 'Va comunicato a qualcuno oltre al referto? Scegli qui; se basta il referto, premi di nuovo «Conferma».'; return;
@@ -8281,6 +8282,7 @@ $('#btn-barra-tutti')?.addEventListener('click', () => {
 // 6/12 domande per profilo: scelta fatta nel caso (quiz-livello) → livello del percorso → profilo dell'iscritto
 const NOMI_LIVELLO = { '': 'da radiologo (complete)', studente: 'per studenti di medicina', clinico: 'per medici non radiologi', tsrm: 'per tecnici di radiologia (TSRM)' };
 async function livelloDomande(id) {
+  { const t = leggiSessione('quiz-giro', null); if (t?.gioco === 'tsrm' && t.casi?.includes(id)) return 'tsrm'; }
   const scelto = leggiSessione('quiz-livello', null); if (scelto && scelto.id === id) return scelto.l || '';
   if (CLOUD && UTENTE && !ADMIN && !ELENCO.some((c) => c.id === id)) await caricaElencoDati().catch(() => {});   // caso aperto da un link
   const disp = ELENCO.find((c) => c.id === id)?.livelli || [];

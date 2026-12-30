@@ -4,6 +4,8 @@
 import { aggiungiImprevisti } from './imprevisti.js';
 import { aggiungiGioco } from './turno.js';
 import { TSRM, RIF_TSRM } from './tsrm-dati.js';
+import { ripassoConfronto } from './turno-tsrm-medico.js';
+export { mostraConfronto } from './turno-tsrm-medico.js';
 const S = (id, da, chi, cat, fx, titolo, testo, opz, rif, extra = {}) => ({ id, da, chi, cat, fx, titolo, testo, opz, rif, seguito: true, ...extra });
 export const SEGUITI_TSRM = [
   S('tc-stravaso', ['t-gialla'], 'infermiere', 'emergenza', 'sirena', ['Il braccio si è gonfiato', 'The arm has swollen'], ["Quell'ago piccolo non ha retto: il contrasto è finito sotto pelle, la mano è gonfia e tesa!", "That small cannula did not hold: the contrast has gone under the skin, the hand is swollen and tight!"], [
@@ -94,7 +96,7 @@ let fatto = false;
 export function carica() {   // si aggiunge al motore una volta sola, quando si apre il gioco
   if (fatto) return; fatto = true;
   aggiungiImprevisti([...TSRM, ...SEGUITI_TSRM], RIF_TSRM);
-  aggiungiGioco('tsrm', { temi: TEMI_TSRM, imprevisti: TSRM, seguiti: SEGUITI_TSRM, generale: 'tc-coordinatore', telefonate: TELEFONATE_TSRM, battute: BATTUTE_TSRM, grazie: GRAZIE_TSRM, visti: ['rq-tsrm-visti', 34],
+  aggiungiGioco('tsrm', { temi: TEMI_TSRM, imprevisti: TSRM, seguiti: SEGUITI_TSRM, generale: 'tc-coordinatore', telefonate: TELEFONATE_TSRM, battute: BATTUTE_TSRM, grazie: GRAZIE_TSRM, visti: ['rq-tsrm-visti', 34], medico: ripassoConfronto,
     leggeri: ['t-dosimetro', 't-tatuaggio', 't-gonadi', 't-treccia', 't-ripeti', 't-tappi', 't-allatta', 't-social', 't-compressione', 't-mamma', 't-continua', 't-allerta', 't-riparata', 't-incinta'],
-    nomi: { referti: ['Qualità, protocollo e dose', 'Quality, protocol and dose'], urgenze: ['Urgenze', 'Emergencies'] }, consigli: { urgenze: ['Apri prima le righe rosse: un\'urgenza ferma pesa più di tre esami ordinari.', 'Open the red rows first: one stalled emergency weighs more than three routine exams.'] } });
+    nomi: { referti: ['Qualità, protocollo e dose', 'Quality, protocol and dose'], urgenze: ['Urgenze', 'Emergencies'] }, consigli: { medico: ['Prima dell\'esame fermati un minuto: che cosa sai del paziente che il medico non sa ancora?', 'Before the exam stop for a minute: what do you know about the patient that the doctor does not know yet?'], urgenze: ['Apri prima le righe rosse: un\'urgenza ferma pesa più di tre esami ordinari.', 'Open the red rows first: one stalled emergency weighs more than three routine exams.'] } });
 }

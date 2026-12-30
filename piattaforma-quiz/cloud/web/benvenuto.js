@@ -146,7 +146,7 @@ export async function apri() {
 
   box.querySelectorAll('[data-cat]').forEach((b) => { b.onclick = () => { try { localStorage.setItem('rq-profilo-ospite', b.dataset.cat); } catch {} apri(); }; });
   box.querySelectorAll('[data-percorso]').forEach((b) => { b.onclick = (e) => { if (ospite) { e.preventDefault(); location.hash = '#/iscriviti'; return; } A.avviaPercorso(b.dataset.percorso); }; });
-  { const q = box.querySelector('.bv-turno'), r = document.querySelector?.('#hv-eroe .hv-turno')?.cloneNode(true); if (q && r) { if (!ospite) r.querySelector('b').textContent = '🎮 Gioca un turno particolare'; q.append(r); } }
+  { const q = box.querySelector('.bv-turno'), r = [...document.querySelectorAll?.('#hv-eroe .hv-turno') || []].map((x) => x.cloneNode(true)); if (q) for (const x of r) { if (!ospite) x.querySelector('b').textContent = x.matches('.hv-tsrm') ? '🩻 Gioca il turno del TSRM' : '🎮 Gioca un turno particolare'; q.append(x); } }
   box.querySelectorAll('.bv-scheda.chiusa[href]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); location.hash = '#/iscriviti'; }; });
   box.querySelector('[data-nuovo]')?.addEventListener('click', async () => { const id = await A.casoFacileId(); location.hash = id ? '#/caso/' + id : '#/'; });
   box.querySelector('[data-congresso]')?.addEventListener('submit', (e) => { e.preventDefault(); const c = e.target.c.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c) location.hash = '#/congresso/' + c; });

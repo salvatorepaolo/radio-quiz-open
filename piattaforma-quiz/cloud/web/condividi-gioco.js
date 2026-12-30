@@ -4,7 +4,7 @@
 const T = (a, b) => (document.documentElement.lang === 'en' ? b : a);
 const TESTI = {
   turno: ['Dieci referti in 60 minuti, con casi veri. Ma ci sono gli imprevisti: il chirurgo di corsa, il ladro di merendine, il gatto dal soffitto… Si gioca subito, senza iscriversi.', 'Ten reports in 60 minutes, with real cases. But expect the unexpected: the surgeon in a hurry, the snack thief, the cat from the ceiling… Play right away, no sign-up.'],
-  'turno-tsrm': ['Il turno del TSRM: otto esami veri da controllare in 45 minuti, mentre in sala succede di tutto. Si gioca subito, senza iscriversi.', 'The radiographer\'s shift: eight real exams to check in 45 minutes, while everything happens around you. Play right away, no sign-up.'],
+  'turno-tsrm': ['Il turno del TSRM: parla con il medico, concorda le serie e controlla otto esami veri in 45 minuti, mentre in sala succede di tutto. Si gioca subito, senza iscriversi.', 'The radiographer\'s shift: talk to the doctor, agree on the series and check eight real exams in 45 minutes, while everything happens around you. Play right away, no sign-up.'],
   imprevisti: ['Otto imprevisti in ospedale, 45 secondi l\'uno: tu che cosa faresti? Si gioca subito, senza iscriversi.', 'Eight unexpected events in a hospital, 45 seconds each: what would you do? Play right away, no sign-up.'],
   tsrm: ['Imprevisti! TSRM: oggi il tecnico di radiologia sei tu. Otto imprevisti, 45 secondi l\'uno. Si gioca subito, senza iscriversi.', 'Unexpected! Radiographers: today you are the radiographer. Eight events, 45 seconds each. Play right away, no sign-up.'],
 };
@@ -28,4 +28,26 @@ export function tastoCondividi(dove, gioco, { sfida = '', testo = '' } = {}) {
     mostra(pan.hidden);
   };
   dove.append(d);
+}
+// 30/12: riga breve (WhatsApp e «Condividi») per la pagina «Giochi e sfide»: anche i giochi con una pagina loro e quelli con account
+const ALTRI = {
+  'dove-sei': ['Guarda il ritaglio e ritrova quel punto in un esame vero, in 60 secondi. Oggi la prova è uguale per tutti:', 'Look at the clipping and find that spot in a real scan, in 60 seconds. Today\'s challenge is the same for everyone:'],
+  'referto-perduto': ['Un referto bloccato da un codice, quattro enigmi in un visualizzatore vero. Riesci ad aprirlo?', 'A report locked by a code, four puzzles in a real viewer. Can you open it?'],
+  'radiografie-in-serie': ['Frattura sì o no? Rispondi sulla radiografia, poi guarda che cosa ha detto l\'IA. Può sbagliare anche lei:', 'Fracture or not? Answer on the X-ray, then see what the AI said. It can be wrong too:'],
+  stagione: ['Casi di radiologia nuovi ogni settimana, uguali per tutti, con classifica pubblica. Ci sfidiamo?', 'New radiology cases every week, the same for everyone, with a public leaderboard. Shall we compete?'],
+  sfide: ['Scegliamo gli stessi casi di radiologia e vediamo chi li legge meglio?', 'Shall we pick the same radiology cases and see who reads them best?'],
+  errore: ['Il referto non torna con le immagini: trova che cosa è sbagliato.', 'The report does not match the images: find what is wrong.'],
+};
+export const GIOCHI_CONDIVISI = [...Object.keys(TESTI), ...Object.keys(ALTRI)];
+const testoBreve = (id) => (TESTI[id] || ALTRI[id])[T(0, 1)];
+export const linkBreve = (id, da) => (TESTI[id] ? linkGioco(id, da) : ['stagione', 'sfide', 'errore'].includes(id) ? `${location.origin}/#/${id}` : `${location.origin}/${id}${T('', '.en')}.html`);
+export function rigaCondividi(id) {
+  return GIOCHI_CONDIVISI.includes(id) ? `<div class="cg-breve no-tr" data-cg="${id}"><a class="cg-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${testoBreve(id)} ${linkBreve(id, 'whatsapp')}`)}">💬 WhatsApp</a><button type="button" class="cg-altro">${T('Condividi', 'Share')}</button><span class="cg-msg" role="status"></span></div>` : '';
+}
+export function attivaRighe(radice) {
+  for (const r of radice.querySelectorAll('.cg-breve')) r.querySelector('.cg-altro').onclick = async () => {
+    const id = r.dataset.cg, text = testoBreve(id), url = linkBreve(id, 'app');
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ title: 'Quiz Radiologia', text, url }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+    const m = r.querySelector('.cg-msg'); try { await navigator.clipboard.writeText(`${text} ${linkBreve(id, 'copia')}`); m.textContent = T('Testo e link copiati ✓', 'Text and link copied ✓'); } catch { m.textContent = url; }
+  };
 }
