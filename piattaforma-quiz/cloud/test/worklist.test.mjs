@@ -7,6 +7,8 @@ import { pazientiFittizi, colleghiFittizi, filtraRighe, ordinaRighe, etaAl } fro
 import { SUONI, suona } from '../web/suoni.js';
 import { figuraDi, TELEFONATE, IMPREVISTI, programmaImprevisti, adatto, riferimenti, avatarDi } from '../web/imprevisti.js';
 import { semeFresco, partita, punti, leggiSfida, N } from '../web/imprevisti-gioco.js';
+import { TSRM } from '../web/tsrm-dati.js';
+import { GIOCO_TSRM } from '../web/tsrm-gioco.js';
 import { pazienteDalTesto, casoDaTurno } from '../api/logica.mjs';
 
 test('età e sesso letti dall\'anamnesi, senza inventare', () => {
@@ -73,6 +75,15 @@ test('imprevisti del turno: ogni volta a caso, senza CUP, prima quelli non ancor
 });
 test('gioco Imprevisti!: partita nuova con imprevisti freschi', () => {
   const v = partita('ps', semeFresco('ps', [])).map((z) => z.x.id), q = partita('ps', semeFresco('ps', v)).map((z) => z.x.id); assert.ok(q.filter((x) => v.includes(x)).length <= 1);
+});
+test('gioco dei TSRM: imprevisti completi in due lingue, riferimenti, cinque ambienti, stesso link stessa partita', () => {
+  const T = GIOCO_TSRM, ids = (p) => p.map((z) => z.x.id + z.opz.map((o) => o[0]).join()).join('|');
+  assert.ok(TSRM.length >= 50); assert.equal(new Set([...TSRM, ...IMPREVISTI].map((x) => x.id)).size, TSRM.length + IMPREVISTI.length);
+  for (const x of TSRM) { assert.equal(x.opz.length, 3, x.id); assert.equal(x.opz.filter((o) => o[0] === 1).length, 1, x.id); assert.ok(x.opz.every((o) => o.length === 5 && o.slice(1).every((t) => t.length > 5)), x.id); assert.ok(x.titolo[1] && x.testo[1] && T.rif(x).every(Boolean), x.id); assert.ok(x.solo.length && x.solo.every((s) => T.scenari[s]), x.id); assert.notEqual(avatarDi(x.chi, 0), x.chi === 'tsrm' ? '' : avatarDi('tsrm', 0), `${x.id}: personaggio inesistente`); if (x.fx) assert.ok(SUONI[x.fx], x.id); }
+  for (const s of Object.keys(T.scenari)) { const a = partita(s, 'abc123', T); assert.equal(new Set(a.map((z) => z.x.id)).size, N); assert.equal(ids(a), ids(partita(s, 'abc123', T))); assert.notEqual(ids(a), ids(partita(s, 'zzz999', T))); assert.ok(T.lista(s).length >= 2 * N, s);
+    const v = a.map((z) => z.x.id), q = partita(s, semeFresco(s, v, T), T).filter((z) => v.includes(z.x.id)).length; assert.ok(q <= 3, `${s}: ${q} ripetuti`); }
+  assert.deepEqual(leggiSfida('rm-abc123-700', T), { scenario: 'rm', seme: 'abc123', daBattere: 700 }); assert.equal(leggiSfida('cup-abc123', T), null); assert.equal(leggiSfida('rm-abc123'), null); assert.equal(leggiSfida('constructor-abc123', T), null);
+  for (const k of [1, 2]) { let lunga = 0, corta = 0; for (const x of TSRM) { const g = x.opz.find((o) => o[0] === 1)[k].length, a = x.opz.filter((o) => o[0] !== 1).map((o) => o[k].length); if (g > Math.max(...a)) lunga++; if (g < Math.min(...a)) corta++; assert.ok(g / ((a[0] + a[1]) / 2) < 1.5, x.id); } assert.ok(lunga <= TSRM.length * 0.42 && corta <= TSRM.length * 0.42, `${lunga} ${corta}`); }
 });
 test('telefono del turno: ogni battuta in due lingue, senza doppioni', () => {
   assert.ok(TELEFONATE.length >= 20); assert.equal(new Set(TELEFONATE.map((x) => x[0])).size, TELEFONATE.length);

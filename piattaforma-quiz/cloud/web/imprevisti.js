@@ -115,10 +115,11 @@ export const IMPREVISTI = [
 ];
 // scenario adatto: al CUP solo i suoi; altrove quelli generali e quelli di quello scenario
 export const adatto = (x, tipo) => (x.seguito ? false : tipo === 'tutti' ? !x.solo || x.solo.some((s) => s === 'ps' || s === 'reparto') : tipo === 'cup' ? !!x.solo?.includes('cup') : (!x.solo || x.solo.includes(tipo)) && !x.no?.includes(tipo));
+export const RIF = R;
 export const riferimenti = (x) => [].concat(x.rif).map((r) => R[r]);
 // imprevisti già comparsi su questo browser (gioco «Il turno», lista di lavoro e «Imprevisti!»): tornano solo dopo gli altri
-export const impVisti = () => { try { const l = JSON.parse(localStorage.getItem('rq-imp-visti') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
-export function segnaVisto(id) { const l = impVisti().filter((x) => x !== id); l.push(id); try { localStorage.setItem('rq-imp-visti', JSON.stringify(l.slice(-60))); } catch {} }
+export const impVisti = (chiave = 'rq-imp-visti') => { try { const l = JSON.parse(localStorage.getItem(chiave) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
+export function segnaVisto(id, chiave = 'rq-imp-visti', quanti = 60) { const l = impVisti(chiave).filter((x) => x !== id); l.push(id); try { localStorage.setItem(chiave, JSON.stringify(l.slice(-quanti))); } catch {} }
 // quali imprevisti in una sessione: sempre a caso (via dell'utente 29/12: «ogni volta random»), sia l'ordine sia i tempi; prima quelli
 // mai comparsi. passo = millisecondi medi tra uno e l'altro (gioco «Il turno»): ogni attesa va da metà a una volta e mezza
 export function programmaImprevisti(n, durata, tipo = 'reparto', caso = Math.random, { visti = [], passo = 0 } = {}) {
@@ -148,6 +149,11 @@ const CHI = {
   fattorino: { r: ['Fattorino', 'delivery rider'], rf: 'Fattorina', p: [['Kevin', '#26201c', '#dfa67c'], ['Samira', '#17110f', '#c08a62', 1]], t: '#19a974', b: '#ffffff', casco: '#19a974', visiera: '#0f7a53' },
   clown: { r: ['Clown di corsia', 'hospital clown'], p: [['Dottor Pasticcio', '#e8452f', '#f6d3b8'], ['Dottoressa Frittella', '#f08a24', '#f4cdb0', 1]], t: '#f4f7f8', b: '#7a3fc0', camice: 1, naso: '#e02b2b', fascia: '#3a8ad3' },
   polizia: { r: ['Caposcorta', 'head of escort'], p: [['Ispettore Lo Cascio', '#2a211c', '#e5b088'], ['Ispettrice Marino', '#3b2418', '#f0c6a5', 1]], t: '#24457a', b: '#c9d6ea', berretto: 1, badge: 1 },
+  // gioco dei TSRM (tsrm-dati.js)
+  radiologo: { r: ['Radiologo', 'radiologist'], rf: 'Radiologa', p: [['Dott. Aldo Lastra', '#5a4a40', '#efc4a2'], ['Dott.ssa Nora Contrasti', '#3b2418', '#f0c8aa', 1]], t: '#f4f7f8', b: '#2f6f8f', camice: 1, occhiali: 1 },
+  chirurgo: { r: ['Chirurgo', 'surgeon'], rf: 'Chirurga', p: [['Dott. Guido Bisturi', '#2a211c', '#e5b088'], ['Dott.ssa Marta Punti', '#6b2f22', '#f4cdb0', 1]], t: '#2f8f7a', b: '#2f8f7a', casco: '#3aa58d', visiera: '#2a7f6c' },
+  genitore: { r: ['Papà', 'dad'], rf: 'Mamma', re: 'mum', p: [['Luca', '#3a261a', '#efc3a0'], ['Sara', '#8a4a24', '#f6d3b8', 1]], t: '#c2622f', b: '#8f4319' },
+  giovane: { r: ['Paziente', 'patient'], p: [['Matteo', '#2a1c14', '#efc4a2'], ['Elena', '#5b2d17', '#f4cdb0', 1]], t: '#4f7f9f', b: '#38607a' },
   furbo: { r: ['Furbetto', 'chancer'], rf: 'Furbetta', p: [['Il signor Tony', '#1b1614', '#dda67d'], ['La signora Samantha', '#d9b13c', '#f0c6a5', 1]], t: '#6a5a2c', b: '#f0c94a', scuri: 1 },
   guardia: { r: ['Vigilanza', 'security'], p: [['Agente Turi', '#2a211c', '#e5b088'], ['Agente Katia', '#3b2418', '#f0c6a5', 1]], t: '#1f2f4a', b: '#d9b13c', berretto: 1, badge: 1 },
 };
@@ -155,7 +161,7 @@ const C = (chi) => CHI[chi] || CHI.tsrm;
 // 0 = la figura maschile, 1 = quella femminile: solo dove la battuta o il titolo lo richiedono («sono il figlio», «se non è incinta»)
 const FIGURA = { figlio: 0, delega: 0, bimbo: 1, selfie: 1, ritardo: 0, infortunato: 0, informatore: 0, sanitario: 0, fisico: 0, comeva: 0, stressato: 0, grasso: 0, consulto: 0, 'c-sedia': 0, 'c-direttore': 0, 'c-voci': 0 };
 export const figuraDi = (id, m) => FIGURA[id] ?? (m || 0);
-export const nomeDi = (chi, m, k) => `${C(chi).p[m || 0][0]}, ${k ? C(chi).r[1] : (m && C(chi).rf) || C(chi).r[0]}`;
+export const nomeDi = (chi, m, k) => `${C(chi).p[m || 0][0]}, ${k ? (m && C(chi).re) || C(chi).r[1] : (m && C(chi).rf) || C(chi).r[0]}`;
 export function avatarDi(chi, m) {
   const c = C(chi), [, capelli, pelle, lunghi] = c.p[m || 0];
   return `<svg viewBox="0 0 160 190" aria-hidden="true">
