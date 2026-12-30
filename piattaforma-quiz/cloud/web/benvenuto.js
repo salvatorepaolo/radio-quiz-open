@@ -114,6 +114,7 @@ export async function apri() {
   if (cur.length) h += sezione('curricula', '🎓 Curricula', 'Il programma da seguire, argomento per argomento: vedi che cosa hai coperto e che cosa manca.', cur.join(''));
   // simulazioni, sfide, congressi
   h += sezione('mettiti', '⏱ Mettiti alla prova', '', [
+    prof === 'tsrm' && !A.azienda?.() ? scheda({ ic: '🎮', h: 200, tit: 'Il turno del TSRM', testo: 'esami veri da controllare in 45 minuti, con gli imprevisti di una giornata in sala', href: '#/giochi/turno-tsrm' }) : '',
     prof === 'tsrm' ? scheda({ ic: '⚡', h: 185, tit: 'Imprevisti! TSRM', testo: 'il gioco dei tecnici di radiologia: 8 imprevisti in sala, decidi tu', href: '#/giochi/tsrm' }) : '',
     scheda({ ic: '⏱', h: 15, tit: 'Esame simulato', testo: prof === 'medico' ? 'per anno di specializzazione, esame finale, turno di guardia' : 'una serie di casi a tempo, con il voto alla fine', href: '#/esame', chiuso: ospite }),
     A.azienda?.() && !A.haDifficili() ? '' : scheda({ ic: '🧗', h: 30, tit: 'Casi difficili', testo: 'i casi più impegnativi, divisi per parte del corpo', href: '#/difficili', chiuso: ospite }),

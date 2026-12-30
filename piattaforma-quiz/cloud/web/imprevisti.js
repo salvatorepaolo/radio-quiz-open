@@ -116,14 +116,18 @@ export const IMPREVISTI = [
 // scenario adatto: al CUP solo i suoi; altrove quelli generali e quelli di quello scenario
 export const adatto = (x, tipo) => (x.seguito ? false : tipo === 'tutti' ? !x.solo || x.solo.some((s) => s === 'ps' || s === 'reparto') : tipo === 'cup' ? !!x.solo?.includes('cup') : (!x.solo || x.solo.includes(tipo)) && !x.no?.includes(tipo));
 export const RIF = R;
+// imprevisti di altri giochi («Il turno del TSRM»): si trovano per id, ma non entrano nei sorteggi del medico
+const ALTRI_GIOCHI = new Map();
+export const trova = (id) => IMPREVISTI.find((x) => x.id === id) || ALTRI_GIOCHI.get(id);
+export function aggiungiImprevisti(lista, rif) { Object.assign(R, rif); for (const x of lista) { ALTRI_GIOCHI.set(x.id, x); if (x.fig != null) FIGURA[x.id] = x.fig; } }
 export const riferimenti = (x) => [].concat(x.rif).map((r) => R[r]);
 // imprevisti già comparsi su questo browser (gioco «Il turno», lista di lavoro e «Imprevisti!»): tornano solo dopo gli altri
 export const impVisti = (chiave = 'rq-imp-visti') => { try { const l = JSON.parse(localStorage.getItem(chiave) || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 export function segnaVisto(id, chiave = 'rq-imp-visti', quanti = 60) { const l = impVisti(chiave).filter((x) => x !== id); l.push(id); try { localStorage.setItem(chiave, JSON.stringify(l.slice(-quanti))); } catch {} }
 // quali imprevisti in una sessione: sempre a caso (via dell'utente 29/12: «ogni volta random»), sia l'ordine sia i tempi; prima quelli
 // mai comparsi. passo = millisecondi medi tra uno e l'altro (gioco «Il turno»): ogni attesa va da metà a una volta e mezza
-export function programmaImprevisti(n, durata, tipo = 'reparto', caso = Math.random, { visti = [], passo = 0 } = {}) {
-  const ids = IMPREVISTI.filter((y) => adatto(y, tipo)).map((x) => [caso() + (visti.includes(x.id) ? 1 : 0), x.id]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
+export function programmaImprevisti(n, durata, tipo = 'reparto', caso = Math.random, { visti = [], passo = 0, fonte = null } = {}) {
+  const ids = (fonte || IMPREVISTI.filter((y) => adatto(y, tipo))).map((x) => [caso() + (visti.includes(x.id) ? 1 : 0), x.id]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]);
   const fetta = 0.72 * durata / Math.max(1, ids.length - 1); let t = (15 + caso() * 40) * 1e3;
   return ids.map((id, i) => { if (i) t = passo ? t + passo * (0.5 + caso()) : durata * 0.08 + fetta * (i + (caso() - 0.5) * 0.7); return { id, t: Math.round(t), m: caso() < 0.5 ? 0 : 1 }; });
 }
@@ -151,6 +155,7 @@ const CHI = {
   polizia: { r: ['Caposcorta', 'head of escort'], p: [['Ispettore Lo Cascio', '#2a211c', '#e5b088'], ['Ispettrice Marino', '#3b2418', '#f0c6a5', 1]], t: '#24457a', b: '#c9d6ea', berretto: 1, badge: 1 },
   // gioco dei TSRM (tsrm-dati.js)
   radiologo: { r: ['Radiologo', 'radiologist'], rf: 'Radiologa', p: [['Dott. Aldo Lastra', '#5a4a40', '#efc4a2'], ['Dott.ssa Nora Contrasti', '#3b2418', '#f0c8aa', 1]], t: '#f4f7f8', b: '#2f6f8f', camice: 1, occhiali: 1 },
+  coordinatore: { r: ['Coordinatore TSRM', 'lead radiographer'], rf: 'Coordinatrice TSRM', p: [['Walter', '#8b8f94', '#efc4a2'], ['Ornella', '#4b2a1d', '#f3cbb0', 1]], t: '#0d5f66', b: '#ffc94d', badge: 1, occhiali: 1 },
   chirurgo: { r: ['Chirurgo', 'surgeon'], rf: 'Chirurga', p: [['Dott. Guido Bisturi', '#2a211c', '#e5b088'], ['Dott.ssa Marta Punti', '#6b2f22', '#f4cdb0', 1]], t: '#2f8f7a', b: '#2f8f7a', casco: '#3aa58d', visiera: '#2a7f6c' },
   genitore: { r: ['Papà', 'dad'], rf: 'Mamma', re: 'mum', p: [['Luca', '#3a261a', '#efc3a0'], ['Sara', '#8a4a24', '#f6d3b8', 1]], t: '#c2622f', b: '#8f4319' },
   giovane: { r: ['Paziente', 'patient'], p: [['Matteo', '#2a1c14', '#efc4a2'], ['Elena', '#5b2d17', '#f4cdb0', 1]], t: '#4f7f9f', b: '#38607a' },
@@ -201,12 +206,12 @@ export const effetto = (fx) => FX[fx] || '';
 // {reparto} nel testo: ogni volta un reparto a caso
 const REPARTI = [['Oculistica', 'Ophthalmology'], ['Endoscopia', 'Endoscopy'], ['Cardiologia', 'Cardiology'], ['Ginecologia', 'Gynaecology'], ['Ortopedia', 'Orthopaedics'], ['Dermatologia', 'Dermatology'], ['Nefrologia', 'Nephrology'], ['Medicina legale', 'Forensic medicine'], ['Reumatologia', 'Rheumatology'], ['Ostetricia', 'Obstetrics'], ['Pneumologia', 'Pulmonology']];
 const conReparto = (t, k, caso = Math.random) => t.replace('{reparto}', REPARTI[Math.floor(caso() * REPARTI.length)][k]);
-export const testoDi = (x, k, caso = Math.random, da = '') => conReparto(x.testo[k], k, caso).replace('{evento}', IMPREVISTI.find((y) => y.id === da)?.titolo[k].replace(/[«»"]/g, '') || '…');
+export const testoDi = (x, k, caso = Math.random, da = '') => conReparto(x.testo[k], k, caso).replace('{evento}', trova(da)?.titolo[k].replace(/[«»"]/g, '') || '…');
 const inglese = () => document.documentElement.lang === 'en';
-export const titoloImprevisto = (id) => IMPREVISTI.find((x) => x.id === id)?.titolo[inglese() ? 1 : 0] || id;
+export const titoloImprevisto = (id) => trova(id)?.titolo[inglese() ? 1 : 0] || id;
 // entra il TSRM; rispondi(punti) quando il medico sceglie, chiudi() dopo la correzione, rimanda() per «Dammi un minuto»
 export function mostraImprevisto(box, p, { esc, rispondi, chiudi, rimanda, stampa, secondo = null }) {   // secondo = { p, scelto(si) }: un altro irrompe mentre il primo aspetta la risposta
-  const x = IMPREVISTI.find((y) => y.id === p.id); if (!x) { chiudi(); return; }
+  const x = trova(p.id); if (!x) { chiudi(); return; }
   const k = inglese() ? 1 : 0, T = (it, en) => (k ? en : it), opz = [...x.opz].map((o) => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map((o) => o[1]);
   const m = figuraDi(x.id, p.m), voce = testoDi(x, k, Math.random, p.da), d = document.createElement('div'); d.className = `imprevisto no-tr cat-${x.cat}`;
   d.innerHTML = `<div class="imp-fx" aria-hidden="true">${effetto(x.fx)}</div>
@@ -216,7 +221,7 @@ export function mostraImprevisto(box, p, { esc, rispondi, chiudi, rimanda, stamp
       <div class="imp-esito" role="status"></div><p class="imp-piede"><button type="button" class="ghost" data-dopo>${T('Dammi un minuto', 'Give me a minute')}</button></p></div></section></div>`;
   box.append(d); suonaImprevisto(x); parla(voce, m, x.chi || 'tsrm', 1100); tastoAudio(d.querySelector('.imp-piede')); if (x.fx === 'scossa') box.classList.add('fx-scossa');
   const via = () => { clearTimeout(attesa); zitto(); box.classList.remove('fx-scossa'); d.classList.add('esce'); setTimeout(() => d.remove(), 350); };
-  const y2 = secondo && IMPREVISTI.find((y) => y.id === secondo.p.id); let s2 = null;
+  const y2 = secondo && trova(secondo.p.id); let s2 = null;
   const attesa = y2 ? setTimeout(() => {
     s2 = document.createElement('section'); s2.className = 'imp-secondo'; s2.setAttribute('role', 'status'); const m2 = figuraDi(y2.id, secondo.p.m);
     s2.innerHTML = `<span class="is-chi">${avatarDi(y2.chi, m2)}</span><div><small>✋ ${T('E intanto…', 'Meanwhile…')} ${nomeDi(y2.chi, m2, k)}</small><b>${esc(y2.titolo[k])}</b><p>${esc(testoDi(y2, k))}</p></div><button type="button">${T('Prima questo', 'This one first')}</button>`;
@@ -298,7 +303,7 @@ let TEL = null;
 const voceDonna = (t) => (/^(Una |Tua madre|«Sono la figlia)/.test(t) ? true : /^Un /.test(t) ? false : Math.random() < 0.5);
 function chiudiTelefono() { const t = TEL; TEL = null; if (!t) return; clearInterval(t.guardia); t.el?.remove(); }
 // da chiamare ogni secondo mentre il turno è sullo schermo; fermo = c'è un imprevisto o una finestra aperta
-export function tieniTelefono(fermo, { esito = null, fretta = 1, senza = [], soloReparti = false } = {}) {   // esito = nel gioco «Il turno» alcune chiamate chiedono una decisione
+export function tieniTelefono(fermo, { esito = null, fretta = 1, senza = [], soloReparti = false, vere = TELEFONATE_VERE, battute = TELEFONATE } = {}) {   // esito = nel gioco «Il turno» alcune chiamate chiedono una decisione
   const ora = Date.now(), attesaTelefono = () => ora + (25 + Math.random() * 45) * 1e3 * fretta;
   if (!TEL) { TEL = { prossimo: attesaTelefono(), perse: 0, dette: [], vere: [] }; TEL.guardia = setInterval(() => { if (Date.now() - (TEL?.visto || 0) > 4e3) chiudiTelefono(); }, 1e3); }
   const t = TEL; t.visto = ora; const persa = () => { t.perse++; const v = t.vera; t.vera = null; esito?.(v?.id || '', null); t.el?.remove(); t.el = null; t.suona = 0; t.scelta = 0; t.prossimo = attesaTelefono(); };
@@ -308,7 +313,7 @@ export function tieniTelefono(fermo, { esito = null, fretta = 1, senza = [], sol
   if (t.el || ora < t.prossimo) return;
   const en = document.documentElement.lang === 'en', T = (a, b) => (en ? b : a), d = document.createElement('div'); d.className = 'tel-squilla no-tr';
   d.innerHTML = `<button type="button" class="tel-su" aria-label="${T('Rispondi al telefono', 'Answer the phone')}"><span aria-hidden="true">☎️</span><b>${T('Rispondi', 'Answer')}</b>${t.perse ? `<small>${T('perse', 'missed')}: ${t.perse}</small>` : ''}</button>`;
-  tastoAudio(d); { const l = esito && Math.random() < 0.5 ? TELEFONATE_VERE.filter((x) => !t.vere.includes(x.id) && !senza.includes(x.id)) : []; t.vera = l.length ? l[Math.floor(Math.random() * l.length)] : null; if (t.vera) t.vere.push(t.vera.id); }
+  tastoAudio(d); { const l = esito && Math.random() < 0.5 ? vere.filter((x) => !t.vere.includes(x.id) && !senza.includes(x.id)) : []; t.vera = l.length ? l[Math.floor(Math.random() * l.length)] : null; if (t.vera) t.vere.push(t.vera.id); }
   const k = en ? 1 : 0, via = () => { if (t.el !== d) return; zitto(); d.remove(); t.el = null; t.scelta = 0; t.prossimo = Date.now() + (25 + Math.random() * 45) * 1e3 * fretta; };
   d.querySelector('.tel-su').onclick = (e) => {
     e.stopPropagation(); t.suona = 0; suona('rispondi');
@@ -318,8 +323,8 @@ export function tieniTelefono(fermo, { esito = null, fretta = 1, senza = [], sol
       for (const [v, o] of due) { const b = document.createElement('button'); b.type = 'button'; b.textContent = o[k]; b.onclick = (f) => { f.stopPropagation(); if (!t.scelta) return; t.scelta = 0; t.vera = null; zitto(); suonaRisposta(v); d.classList.add(v ? 'bene' : 'male'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `${v ? '✓' : '✗'} ${o[2 + k]}`; d.onclick = via; setTimeout(via, 9000); esito?.(x.id, v); }; d.lastChild.append(b); }
       return;
     }
-    const libere = TELEFONATE.map((_, i) => i).filter((i) => !t.dette.includes(i) && (!soloReparti || /^(\{reparto\}|Pronto soccorso|Musica)/.test(TELEFONATE[i][0]))), i = libere[Math.floor(Math.random() * libere.length)]; t.dette.push(i); if (libere.length < 2) t.dette = [];
-    d.classList.add('risposto'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `☎️ ${conReparto(TELEFONATE[i][k], k)}`; parla(d.firstChild.textContent, voceDonna(TELEFONATE[i][0]), String(i), 300);
+    const libere = battute.map((_, i) => i).filter((i) => !t.dette.includes(i) && (!soloReparti || /^(\{reparto\}|Pronto soccorso|Musica)/.test(battute[i][0]))), i = libere[Math.floor(Math.random() * libere.length)]; t.dette.push(i); if (libere.length < 2) t.dette = [];
+    d.classList.add('risposto'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `☎️ ${conReparto(battute[i][k], k)}`; parla(d.firstChild.textContent, voceDonna(battute[i][0]), String(i), 300);
     d.onclick = via; setTimeout(via, 9000);
   };
   document.body.append(d); t.el = d; t.suona = ora;

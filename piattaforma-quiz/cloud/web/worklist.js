@@ -56,21 +56,22 @@ export function ordinaRighe(righe, ord) {
   const v = (r) => r.chiavi[ord.c], s = ord.giu ? -1 : 1;
   return [...righe].sort((a, b) => s * (typeof v(a) === 'number' ? v(a) - v(b) : String(v(a)).localeCompare(String(v(b)), 'it')));
 }
-const COLONNE = [['prio', 'Urgenza'], ['ora', 'Richiesta'], ['paz', 'Paziente'], ['nascita', 'Data di nascita'], ['eta', 'Età'], ['sesso', 'Sesso'], ['prov', 'Provenienza'], ['esame', 'Esame'], ['', 'Quesito clinico'], ['med', 'Medico refertatore'], ['stato', 'Stato'], ['', '']];
-const STATI = { da: 'Da refertare', lettura: 'In lettura', fatto: 'Refertati' };
+const COLONNE_MEDICO = [['prio', 'Urgenza'], ['ora', 'Richiesta'], ['paz', 'Paziente'], ['nascita', 'Data di nascita'], ['eta', 'Età'], ['sesso', 'Sesso'], ['prov', 'Provenienza'], ['esame', 'Esame'], ['', 'Quesito clinico'], ['med', 'Medico refertatore'], ['stato', 'Stato'], ['', '']];
+const STATI_MEDICO = { da: 'Da refertare', lettura: 'In lettura', fatto: 'Refertati' };
 const data = (s) => s.split('-').reverse().join('/');
 // riga del paziente nella pagina del caso (i nomi non si traducono)
 export const pazienteBreve = (p, quando, esc) => (p ? `<span class="wl-paz"><b class="no-tr">${esc(p.cognome.toUpperCase())} ${esc(p.nome)}</b> · <span>${p.sesso}</span>${p.sessoInv ? '*' : ''} · <span>${testoEta(etaAl(p.nascita, quando))}</span>${p.etaInv ? '*' : ''} · <span class="no-tr">${data(p.nascita)}</span></span>` : '');
 
 // disegna la lista in «el». leggi() → { righe, filtri, ordine } aggiornati; salva({ filtri, ordine }); apri(id); notizie(id) → testo
-export function creaWorklist(el, { esc, prio, leggi, salva, apri, notizie }) {
+export function creaWorklist(el, { esc, prio, leggi, salva, apri, notizie, parole = {} }) {
+  const MED = parole.med || 'Medico refertatore', STATI = parole.stati || STATI_MEDICO, COLONNE = COLONNE_MEDICO.map(([k, t]) => [k, k === 'med' ? MED : t]);
   const aperti = new Set(), note = new Map(); let firma = '';
   el.innerHTML = `<div class="wl-filtri" role="search">
       <label class="wl-cerca"><span>Cerca</span><input type="search" data-f="cerca" placeholder="Cognome, nome, accettazione o quesito" autocomplete="off"></label>
       <label><span>Provenienza</span><select data-f="prov"></select></label>
       <label><span>Esame</span><select data-f="esame"></select></label>
       <label><span>Urgenza</span><select data-f="prio"></select></label>
-      <label><span>Medico refertatore</span><select data-f="med"></select></label>
+      <label><span>${MED}</span><select data-f="med"></select></label>
       <label><span>Stato</span><select data-f="stato"></select></label>
       <button type="button" class="ghost" data-azzera>Azzera i filtri</button></div>
     <p class="wl-conta small" role="status"></p><div class="wl-tab"></div>`;
@@ -82,7 +83,7 @@ export function creaWorklist(el, { esc, prio, leggi, salva, apri, notizie }) {
     return `<tr class="prio-${r.prio}${r.stato === 'fatto' ? ' fatto' : ''}">${cella('Urgenza', `<span class="wl-pill p-${r.prio}">${P.nome}</span>`, 'wl-prio')}${cella('Richiesta', `<b class="no-tr">${esc(r.quando)}</b><small class="no-tr">${esc(r.acc)}</small>`, 'wl-ric')}
       ${cella('Paziente', `<b class="no-tr">${esc(p.cognome.toUpperCase())} ${esc(p.nome)}</b><small class="no-tr">${esc(p.cod)}</small>`, 'wl-nome')}${cella('Data di nascita', `<span class="no-tr">${data(p.nascita)}</span>`)}${cella('Età', `<span>${r.eta}</span>${p.etaInv ? '<sup>*</sup>' : ''}`, 'wl-eta')}${cella('Sesso', `<span class="wl-sesso">${p.sesso}</span>${p.sessoInv ? '<sup>*</sup>' : ''}`)}
       ${cella('Provenienza', esc(r.prov))}${cella('Esame', `<span class="wl-met" data-m="${esc(r.met)}">${esc(r.met)}</span> <span>${esc(r.distretto)}</span>`)}${cella('Quesito clinico', quesito(r), 'wl-cq')}
-      ${cella('Medico refertatore', r.mio ? `<span class="wl-io"><b class="no-tr">${esc(r.med)}</b> <em>tu</em></span>` : `<span class="no-tr">${esc(r.med)}</span>`)}${cella('Stato', `<span class="wl-stato s-${r.stato}">${r.statoHtml}</span><small>${r.stato === 'fatto' ? '' : `atteso ${r.atteso} min`}</small>`)}
+      ${cella(MED, r.mio ? `<span class="wl-io"><b class="no-tr">${esc(r.med)}</b> <em>tu</em></span>` : `<span class="no-tr">${esc(r.med)}</span>`)}${cella('Stato', `<span class="wl-stato s-${r.stato}">${r.statoHtml}</span><small>${r.stato === 'fatto' ? '' : `atteso ${r.atteso} min`}</small>`)}
       <td class="wl-az">${r.stato === 'fatto' ? '' : `<button type="button" class="${r.prio === 'urgente' ? 'primary' : 'ghost'}" data-apri="${esc(r.id)}"${r.mio ? '' : ' title="Esame di un collega: aprendolo passa a te"'}>${r.stato === 'lettura' ? 'Riprendi' : r.mio ? 'Apri' : 'Prendi'}</button>`}</td></tr>
       ${aperti.has(r.id) ? `<tr class="wl-grande"><td colspan="${COLONNE.length}"><div class="wl-box"><h3>Quesito clinico</h3><p class="wl-testo">${esc(r.quesito || 'Quesito non indicato')}</p><h3>Notizie cliniche</h3><p class="wl-note">${note.has(r.id) ? esc(note.get(r.id) || 'Nessuna notizia clinica.') : 'Carico…'}</p></div></td></tr>` : ''}`; };
   function disegna(forza) {
@@ -98,7 +99,7 @@ export function creaWorklist(el, { esc, prio, leggi, salva, apri, notizie }) {
     if (document.activeElement !== campo('cerca')) campo('cerca').value = f.cerca || '';
     el.querySelector('[data-azzera]').disabled = !Object.values(f).some(Boolean);
     const urg = righe.filter((r) => r.mio && r.prio === 'urgente' && r.stato !== 'fatto'), nasc = urg.filter((r) => !viste.includes(r)).length;
-    el.querySelector('.wl-conta').innerHTML = `<span>Richieste: ${viste.length} su ${righe.length}</span> · <span>${urg.length === 1 ? '1 urgente' : `${urg.length} urgenti`} da refertare</span>${nasc ? ` · <b class="ko">urgenze nascoste dai filtri: ${nasc}</b>` : ''}`;
+    el.querySelector('.wl-conta').innerHTML = `<span>Richieste: ${viste.length} su ${righe.length}</span> · <span>${parole.urgenti ? parole.urgenti(urg.length) : `${urg.length === 1 ? '1 urgente' : `${urg.length} urgenti`} da refertare`}</span>${nasc ? ` · <b class="ko">urgenze nascoste dai filtri: ${nasc}</b>` : ''}`;
     const fuoco = tab.contains(document.activeElement) ? ['q', 'apri', 'ord'].map((k) => [k, document.activeElement.dataset[k]]).find(([, v]) => v) : null;
     tab.innerHTML = viste.length ? `<table class="lista-lavoro wl"><thead><tr>${COLONNE.map(([k, t]) => { const q = k && ordine?.c === k; return `<th${q ? ` aria-sort="${ordine.giu ? 'descending' : 'ascending'}"` : ''}>${k ? `<button type="button" data-ord="${k}"><span>${t}</span><i aria-hidden="true">${q ? (ordine.giu ? '▼' : '▲') : '↕'}</i></button>` : t}</th>`; }).join('')}</tr></thead><tbody>${viste.map(riga).join('')}</tbody></table>`
       : '<p class="wl-vuoto">Nessuna richiesta con questi filtri.</p>';

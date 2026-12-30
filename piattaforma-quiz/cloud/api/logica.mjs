@@ -906,6 +906,9 @@ export const DIFFICILI_OSPITE = ['caso-tcia-063', 'caso-tcia-076', 'caso-tcia-06
 export const provaAperta = (c) => c?.prova === true && visibile(c) && !attendeSfida(c.id);
 export const casoDaTurno = (c) => visibile(c) && /^(TC|RX|RM|Ecografia)/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !c.acquisizione && (c.opzioni || []).length > 1
   && c.distretto !== 'Informatica' && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`) && !(((s) => (s && inCorso(s) ? s.casi : [])) (stagioneDi()) || []).some((x) => (x.id || x) === c.id);
+// 30/12/2026 «Il turno del TSRM», aperto a tutti: i casi visibili con le domande per tecnici, anche mammografia, medicina nucleare e
+export const casoDaTurnoTsrm = (c) => visibile(c) && (c.livelli?.tsrm?.opzioni || []).length > 1 && !c.screening && !c.scheda_vetrino && !attendeSfida(c.id) && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`)
+  && !(((s) => (s && inCorso(s) ? s.casi : [])) (stagioneDi()) || []).some((x) => (x.id || x) === c.id);
 // controlli di completezza per la gestione dei casi (solo autori): cosa manca prima di pubblicarlo
 // 27/11: perché un caso va rivisto da un medico (vuoto = non serve): scritto da Claude e non ancora rivisto, o dubbi nella nota
 // 7/12: ambiti del revisore. L'amministratore può escludere dei distretti (per es. «Mammella» per chi non legge
@@ -2399,7 +2402,7 @@ async function gestisciRichiesta(req, cfg) {
   }
   // ---------------- prova senza registrazione (27/11): i casi con «prova: true» si aprono e si correggono anche senza
   // accesso (solo nel sito pubblico); la risposta dell'ospite non viene salvata. /api/prova dice quali sono e il caso del giorno.
-  const casoDiProva = async (id) => { if (AZIENDA || !ID_OK.test(id || '')) return false; const c = await M.leggiCaso(id).catch(() => null); return !!(c && (provaAperta(c) || commentatoPubblico(c) || casoDaTurno(c))); };
+  const casoDiProva = async (id) => { if (AZIENDA || !ID_OK.test(id || '')) return false; const c = await M.leggiCaso(id).catch(() => null); return !!(c && (provaAperta(c) || commentatoPubblico(c) || casoDaTurno(c) || casoDaTurnoTsrm(c))); };
   // 26/12: elenco dei casi commentati, pubblico sul sito; nelle piattaforme delle aziende solo dopo l'accesso (più sotto)
   if (parti[1] === 'commentati' && parti.length === 2 && metodo === 'GET' && !AZIENDA) return json(200, await elencoCommentati(M));
   // 27/12: community degli esperti: elenco e pagine aperte a tutti
@@ -2409,7 +2412,7 @@ async function gestisciRichiesta(req, cfg) {
     if (AZIENDA) return json(200, { giorno: '', casi: [], difficili: [] });
     const tutti = await M.elencoCasi(), l = tutti.filter(provaAperta).sort((x, y) => (x.id < y.id ? -1 : 1));
     // 29/12: i casi del gioco «Il turno», aperti anche a chi non ha un account (?turno=1; niente soluzioni)
-    if (req.query?.turno === '1') return json(200, { casi: (await M.elencoCasi()).filter(casoDaTurno).map((c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', difficolta: c.difficolta || '', quesito: c.quesito || '', ...((p) => (p ? { paz: p } : {}))(pazienteDalTesto(c.anamnesi)) })) });
+    if (['1', 'tsrm'].includes(req.query?.turno)) return json(200, { casi: (await M.elencoCasi()).filter(req.query.turno === 'tsrm' ? casoDaTurnoTsrm : casoDaTurno).map((c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', difficolta: c.difficolta || '', quesito: c.quesito || '', ...((p) => (p ? { paz: p } : {}))(pazienteDalTesto(c.anamnesi)) })) });
     const n = Math.floor(Date.parse(giornoItalia()) / 864e5);
     const breve = (c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', difficolta: c.difficolta || '', domanda: c.domanda || '' });
     return json(200, { giorno: l.length ? l[n % l.length].id : '', casi: l.map(breve), difficili: DIFFICILI_OSPITE.map((id) => tutti.find((c) => c.id === id)).filter((c) => c && casoDaTurno(c)).map(breve) });
