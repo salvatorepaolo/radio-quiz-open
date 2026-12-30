@@ -56,7 +56,10 @@ function stile() {
 .cc .cc-referto{white-space:pre-wrap;background:var(--pan);border-radius:8px;padding:8px;max-height:340px;overflow:auto;font-size:.95rem}
 .cc .ok{color:var(--ok)}.cc .ko{color:var(--ko)}.cc .avviso{border-left:4px solid var(--acc);padding:8px 12px;background:var(--pan2);border-radius:8px}
 .cc label.cc-blocco{display:block;margin:6px 0}.cc input.cc-voto{width:6em}
-.cc .cc-timer{font:700 1.4rem ui-monospace,Menlo,monospace}
+.cc .cc-timer{font:700 1.4rem ui-monospace,Menlo,monospace}.cc-timer.cc-ultimi{color:var(--ko)}
+#cc-avviso{position:fixed;z-index:300;left:50%;top:12px;transform:translateX(-50%);width:min(560px,94vw);box-sizing:border-box;padding:14px;border-radius:14px;background:var(--pan);color:var(--txt);border:2px solid var(--acc);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+#cc-avviso p{margin:.4em 0 .8em;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.05rem}
+.cc textarea.cc-testo{width:100%;box-sizing:border-box;font:inherit}.cc .cc-avvisi{margin:.4em 0;padding-left:1.1em;overflow-wrap:anywhere}
 #conc-pannello{padding:10px 12px;overflow:auto}
 #conc-pannello .cp-opz{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--bord);border-radius:10px;margin:6px 0;cursor:pointer}
 #conc-pannello .cp-opz.giusta{border-color:var(--ok)} #conc-pannello textarea{width:100%;min-height:340px;font:14px/1.45 ui-monospace,Menlo,monospace}
@@ -94,10 +97,24 @@ async function modelloPer(caso, id) {
 
 // =============================================================== candidato
 let PROVA = null, SCARTO = 0;   // stato della prova; scarto tra l'orologio del server e quello del computer
-function restante() { if (!PROVA?.fine) return ''; const ms = Date.parse(PROVA.fine) - (Date.now() + SCARTO); if (ms <= 0) return '0:00'; const m = Math.floor(ms / 60e3), s = Math.floor(ms / 1000) % 60; return `${Math.floor(m / 60) ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m}:${String(s).padStart(2, '0')}`; }
-async function statoProva() { PROVA = await api('/api/concorsi/prova'); SCARTO = Date.parse(PROVA.adesso) - Date.now(); return PROVA; }
+const msRestanti = (fine) => Date.parse(fine) - (Date.now() + SCARTO);
+function restante(fine = PROVA?.fine) { if (!fine) return ''; const ms = msRestanti(fine); if (ms <= 0) return '0:00'; const m = Math.floor(ms / 60e3), s = Math.floor(ms / 1000) % 60; return `${Math.floor(m / 60) ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m}:${String(s).padStart(2, '0')}`; }
+async function statoProva() { PROVA = await api('/api/concorsi/prova'); SCARTO = Date.parse(PROVA.adesso) - Date.now(); mostraAvvisi(); return PROVA; }
+// 30/12: avvisi della commissione, sopra qualunque pagina della prova finché il candidato non preme «Ho letto»
+const AVV_LETTI = 'rq-conc-avvisi';
+const avvisiLetti = () => { try { return JSON.parse(sessionStorage.getItem(AVV_LETTI) || '[]'); } catch { return avvisiLetti.m || []; } };
+function mostraAvvisi() {
+  const letti = new Set(avvisiLetti()), nuovi = (PROVA?.avvisi || []).filter((a) => !letti.has(a.id)), vecchio = document.getElementById('cc-avviso');
+  if (!nuovi.length) { vecchio?.remove(); return; }
+  if (vecchio?.dataset.ids === nuovi.map((a) => a.id).join()) return;
+  const el = vecchio || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cc-avviso' }));
+  el.dataset.ids = nuovi.map((a) => a.id).join(); el.setAttribute('role', 'alert');
+  el.innerHTML = `<b>📢 ${L('Avviso della commissione', 'Notice from the board')}</b>${nuovi.map((a) => `<p>${e(a.testo)}</p>`).join('')}<button type="button" class="primary">${L('Ho letto', 'I have read it')}</button>`;
+  el.querySelector('button').onclick = () => { const l = [...letti, ...nuovi.map((a) => a.id)]; avvisiLetti.m = l; try { sessionStorage.setItem(AVV_LETTI, JSON.stringify(l)); } catch {} el.remove(); };
+}
+const elencoAvvisi = (l) => (l?.length ? `<ul class="cc-avvisi">${[...l].reverse().map((a) => `<li><span class="muted small">${e(fmtOra(a.quando))}</span> ${e(a.testo)}</li>`).join('')}</ul>` : '');
 let orologio = null;
-function avviaOrologio() { clearInterval(orologio); orologio = setInterval(() => { for (const el of document.querySelectorAll('.cc-timer[data-fine]')) el.textContent = restante() ? `⏱ ${restante()}` : ''; }, 1000); }
+function avviaOrologio() { clearInterval(orologio); orologio = setInterval(() => { for (const el of document.querySelectorAll('.cc-timer[data-fine]')) { const f = el.dataset.fine === '1' ? PROVA?.fine : el.dataset.fine, t = restante(f); el.textContent = t ? `⏱ ${t}` : ''; el.classList.toggle('cc-ultimi', !!t && msRestanti(f) < 5 * 60e3); } }, 1000); }
 export async function apriCandidato(parti) {
   stile(); A.vista('concorsi');
   if (parti[0] === 'caso') return apriCasoCandidato(Number(parti[1]));
@@ -123,6 +140,7 @@ function homeProva() {
   corpo().innerHTML = `<div class="cc"><div class="cc-riga"><h2>${e(P.titolo)}</h2><span class="cc-spazio"></span><span class="cc-timer" data-fine="1"></span></div>
     ${P.ente ? `<p class="muted">${e(P.ente)}</p>` : ''}
     ${P.consegnato ? `<p class="avviso">✓ ${L('Compito consegnato. Puoi chiudere questa pagina.', 'Paper handed in. You can close this page.')}</p>` : !P.aperta ? `<p class="avviso">${L('La prova è terminata.', 'The exam is over.')}</p>` : ''}
+    ${P.avvisi?.length ? `<div class="cc-card"><b>📢 ${L('Avvisi della commissione', 'Notices from the board')}</b>${elencoAvvisi(P.avvisi)}</div>` : ''}
     <p class="muted">${L(`Hai risposto a ${fatti} casi su ${P.casi.length}. Puoi tornare su un caso e cambiare la risposta fino alla consegna.`, `You answered ${fatti} of ${P.casi.length} cases. You can go back to a case and change the answer until you hand in.`)}</p>
     <div>${P.casi.map((c) => `<div class="cc-card cc-riga"><b>${L('Caso', 'Case')} ${c.idx + 1}</b> ${e(c.titolo)} <span class="muted small">· ${e(TIPI[c.tipo] || c.tipo)} · ${c.punti} ${L('punti', 'points')}</span><span class="cc-spazio"></span>
       ${c.risposto ? `<span class="ok">✓ ${L('risposta salvata', 'answer saved')}</span>` : `<span class="muted">${L('da fare', 'to do')}</span>`}
@@ -136,7 +154,7 @@ function homeProva() {
     if (!confirm(L(`${manca ? `Mancano ${manca} risposte. ` : ''}Dopo la consegna non potrai più cambiare le risposte. Consegnare?`, `${manca ? `${manca} answers missing. ` : ''}After handing in you cannot change your answers. Hand in?`))) return;
     try { await api('/api/concorsi/prova/consegna', {}); PROVA = { ...P, consegnato: true, aperta: false }; homeProva(); } catch (x) { alert(x.message); }
   };
-  ripeti(async () => { const prima = PROVA.aperta; await statoProva().catch((x) => { if (x.dati?.concorso) PROVA = x.dati; else throw x; }); if (prima !== PROVA.aperta) homeProva(); }, 20000);
+  ripeti(async () => { const prima = PROVA.aperta, avv = PROVA.avvisi?.length || 0; await statoProva().catch((x) => { if (x.dati?.concorso) PROVA = x.dati; else throw x; }); if (prima !== PROVA.aperta || avv !== (PROVA.avvisi?.length || 0)) homeProva(); }, 20000);
 }
 async function apriCasoCandidato(k) {
   try { await statoProva(); } catch (x) { if (x.stato === 401) { location.hash = '#/concorso'; return; } PROVA = x.dati || PROVA; }
@@ -341,15 +359,26 @@ async function schedaProva(x, sch) {
   let qr = ''; try { const { default: qrcode } = await import('./lib/qrcode.mjs'); const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch {}
   sch.innerHTML = `<div class="cc-card cc-riga"><div style="width:150px">${qr}</div><div><p>${L('I candidati aprono', 'Candidates open')}<br><b>${e(url)}</b></p><p>${L('e inseriscono il codice di accesso del biglietto.', 'and enter the access code on their slip.')}</p>
     <p class="small muted">${L('Casi', 'Cases')}: ${x.casi.length} · ${L('candidati', 'candidates')}: ${x.candidati} · ${x.durata ? `${L('durata', 'duration')} ${x.durata} min` : L('senza limite di tempo', 'no time limit')} · ${L('strumenti', 'tools')}: ${e(x.strumenti.join(', ') || L('solo di base', 'basic only'))}</p></div></div>
-    ${x.stato === 'in corso' ? `<div class="cc-card"><p class="cc-riga"><b>${L('Prova in corso', 'Exam in progress')}</b> · ${L('avviata', 'started')} ${e(fmtOra(x.avvio))}${x.fine ? ` · ${L('fine', 'end')} ${e(fmtOra(x.fine))}` : ''}</p>
-      <p>${L('Entrati', 'Signed in')}: <b id="cp-pres">${x.presenti}</b> / ${x.candidati} · ${L('consegnati', 'handed in')}: <b id="cp-cons">${x.consegnati}</b></p></div>` : ''}
+    ${x.stato === 'in corso' ? `<div class="cc-card"><p class="cc-riga"><b>${L('Prova in corso', 'Exam in progress')}</b> · ${L('avviata', 'started')} ${e(fmtOra(x.avvio))}${x.fine ? ` · ${L('fine', 'end')} ${e(fmtOra(x.fine))}` : ''}${x.fine ? `<span class="cc-spazio"></span><span class="cc-timer" data-fine="${e(x.fine)}"></span>` : ''}</p>
+      <p>${L('Entrati', 'Signed in')}: <b id="cp-pres">${x.presenti}</b> / ${x.candidati} · ${L('consegnati', 'handed in')}: <b id="cp-cons">${x.consegnati}</b></p></div>
+      <form class="cc-card" id="cp-avviso"><label class="cc-blocco"><b>📢 ${L('Avviso a tutti i candidati', 'Notice to all candidates')}</b><br><textarea class="cc-testo" rows="2" maxlength="400" required placeholder="${L('Es. Mancano 15 minuti alla fine della prova', 'E.g. 15 minutes left')}"></textarea></label>
+      <p class="cc-riga"><button type="submit" class="primary">${L('Manda l\'avviso', 'Send the notice')}</button><span class="small muted">${L('Compare entro 20 secondi sullo schermo di chi sta svolgendo la prova e resta nel verbale.', 'It appears within 20 seconds on the screen of everyone taking the exam and stays in the minutes.')}</span></p>
+      <div id="cp-avvisi">${elencoAvvisi(x.avvisi)}</div></form>` : ''}
     <p class="cc-riga">${x.stato === 'preparazione' && x.sonoPresidente ? `<button type="button" class="primary" id="cp-avvia">▶ ${L('Avvia la prova', 'Start the exam')}</button>` : ''}
     ${x.stato === 'in corso' && x.sonoPresidente ? `<button type="button" class="pericolo" id="cp-termina">■ ${L('Termina la prova', 'End the exam')}</button>` : ''}<span class="cc-msg"></span></p>
     ${!x.sonoPresidente && ['preparazione', 'in corso'].includes(x.stato) ? `<p class="small muted">${L('Avvio e termine della prova li comanda il presidente.', 'The chair starts and ends the exam.')}</p>` : ''}`;
   const msg = msgDi(sch), cmd = async (azione, dom) => { if (!confirm(dom)) return; try { await A.postJSON(`/api/concorsi/${x.codice}/comando`, { azione }); ricarica(); } catch (x2) { msg(e(x2.message), 'ko'); } };
   const av = A.$('#cp-avvia'); if (av) av.onclick = () => cmd('avvia', L('Avviare la prova? Da questo momento casi e impostazioni non si cambiano più e i candidati possono entrare.', 'Start the exam? From now on cases and settings are locked and candidates can sign in.'));
   const te = A.$('#cp-termina'); if (te) te.onclick = () => cmd('termina', L('Terminare la prova? Nessun candidato potrà più rispondere.', 'End the exam? No candidate will be able to answer any more.'));
-  if (x.stato === 'in corso') ripeti(async () => { const y = await A.getJSON(`/api/concorsi/${x.codice}`); A.$('#cp-pres').textContent = y.presenti; A.$('#cp-cons').textContent = y.consegnati; }, 10000);
+  if (x.adesso) SCARTO = Date.parse(x.adesso) - Date.now();
+  if (x.stato === 'in corso') avviaOrologio();
+  const fa = A.$('#cp-avviso'); if (fa) fa.onsubmit = async (ev) => {
+    ev.preventDefault(); const ta = fa.querySelector('textarea'), b = fa.querySelector('button'), t = ta.value.trim(); if (t.length < 3) return;
+    b.disabled = true;
+    try { const y = await A.postJSON(`/api/concorsi/${x.codice}/avviso`, { testo: t }); ta.value = ''; A.$('#cp-avvisi').innerHTML = elencoAvvisi(y.avvisi); msg('✓ ' + L('Avviso mandato', 'Notice sent')); }
+    catch (x2) { msg(e(x2.message), 'ko'); } b.disabled = false;
+  };
+  if (x.stato === 'in corso') ripeti(async () => { const y = await A.getJSON(`/api/concorsi/${x.codice}`); A.$('#cp-pres').textContent = y.presenti; A.$('#cp-cons').textContent = y.consegnati; A.$('#cp-avvisi').innerHTML = elencoAvvisi(y.avvisi); }, 10000);
 }
 async function schedaCorrezione(x, sch) {
   if (!['terminata', 'corretto', 'graduatoria'].includes(x.stato)) { sch.innerHTML = `<p class="muted">${L('La correzione si apre quando la prova è terminata.', 'Marking opens when the exam is over.')}</p>`; return; }

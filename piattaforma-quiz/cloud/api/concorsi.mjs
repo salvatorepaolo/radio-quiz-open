@@ -22,6 +22,7 @@ import { createHash, createHmac, createECDH, createDecipheriv, hkdfSync, randomI
 export const CODICE_CONC = /^[A-HJ-NP-Z2-9]{6}$/, CODICE_CAND = /^[A-HJ-NP-Z2-9]{8}$/;
 const ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';      // niente O/0, I/1: si legge e si detta senza errori
 export const nuovoCodice = (n) => Array.from({ length: n }, () => ALFABETO[randomInt(ALFABETO.length)]).join('');
+export const MAX_AVVISI = 50;   // 30/12: avvisi della commissione ai candidati durante la prova
 export const MAX_CASI = 60, MAX_CANDIDATI = 3000, MAX_COMMISSARI = 10, MAX_REFERTO = 20000;
 export const STATI = ['preparazione', 'in corso', 'terminata', 'corretto', 'graduatoria'];
 export const TIPI_CORREZIONE = ['scelta', 'referto', 'strutturato', 'misto'];
@@ -145,7 +146,7 @@ export const registra = voce;
 function vistaCommissione(x, io, admin, candidati = null) {
   return { codice: x.codice, titolo: x.titolo, ente: x.ente || '', data: x.data || '', stato: x.stato, creato: x.creato, presidente: x.presidente, nomePresidente: x.nomePresidente || '',
     commissione: x.commissione || [], nomiCommissione: x.nomiCommissione || [], correzione: x.correzione, strumenti: x.strumenti || [], durata: x.durata || 0, soglia: x.soglia || 0,
-    avvio: x.avvio || '', fine: fineProva(x), termine: x.termine || '', impronta: x.impronta || '', aperto: !!x.abbinamento,
+    avvio: x.avvio || '', fine: fineProva(x), adesso: new Date().toISOString(), avvisi: x.avvisi || [], termine: x.termine || '', impronta: x.impronta || '', aperto: !!x.abbinamento,
     casi: (x.casi || []).map((c, k) => ({ ...c, tipo: tipoCaso(x, k) })), registro: x.registro || [], sonoPresidente: presidente(x, io, admin), chiave: x.chiave,
     ...(candidati ? { candidati: candidati.length, presenti: candidati.filter((c) => c.primoAccesso).length, consegnati: candidati.filter((c) => c.consegnato).length,
       // codici di accesso con lo stato, solo finché la prova non è finita (per aiutare chi non riesce a entrare)
@@ -155,7 +156,7 @@ function vistaCommissione(x, io, admin, candidati = null) {
 /* Rotte: pubbliche (candidato): POST /api/concorsi/accesso, GET /api/concorsi/prova, GET /api/concorsi/prova/caso/<k>,
    POST /api/concorsi/prova/risposta, POST /api/concorsi/prova/consegna, POST /api/concorsi/prova/esci.
    Commissione: GET /api/concorsi, GET /api/concorsi/commissari, POST /api/concorsi, GET /api/concorsi/<C>,
-   POST /api/concorsi/<C>/impostazioni | candidati | comando | voto | chiudi-correzione | apri | togli-caso | elimina,
+   POST /api/concorsi/<C>/impostazioni | candidati | comando | avviso | voto | chiudi-correzione | apri | togli-caso | elimina,
    GET /api/concorsi/<C>/correzione | caso/<k> | graduatoria.  H: funzioni di logica.mjs (valuta, cookieCaso…). */
 export async function gestisciConcorsi({ parti, metodo, dati, req, io, admin, M, json, cfg, H, pubblico }) {
   if (parti[1] !== 'concorsi' || !M.leggiConcorso) return null;
@@ -194,7 +195,7 @@ export async function gestisciConcorsi({ parti, metodo, dati, req, io, admin, M,
     if (cand.sessione !== sc.sessione) return json(401, { errore: 'Il tuo codice è stato usato per entrare da un altro computer: questa sessione è chiusa. Avvisa la commissione.', candidato: true }, esci);
     const mie = (await M.risposteConcorso(x.codice)).filter((r) => r.compito === cand.compito);
     const stato = () => ({ concorso: x.codice, titolo: x.titolo, ente: x.ente || '', stato: x.stato, aperta: provaAperta(x) && !cand.consegnato, consegnato: !!cand.consegnato,
-      fine: fineProva(x), adesso: new Date().toISOString(), strumenti: x.strumenti || [], accesso: cand.accesso,
+      fine: fineProva(x), adesso: new Date().toISOString(), avvisi: (x.avvisi || []).map(({ id, quando, testo: t }) => ({ id, quando, testo: t })), strumenti: x.strumenti || [], accesso: cand.accesso,
       casi: x.casi.map((c, k) => ({ idx: k, titolo: c.neutro || '', tipo: tipoCaso(x, k), punti: c.punti, modello: c.modello || '', risposto: mie.some((r) => r.idx === k && ((r.scelte || []).length || String(r.referto || '').trim())) })) });
     if (!parti[3] && metodo === 'GET') return json(200, stato());
     if (!provaAperta(x) || cand.consegnato) return json(409, { errore: cand.consegnato ? 'Hai già consegnato il compito.' : 'La prova è terminata: non si possono più aprire i casi né cambiare le risposte.', ...stato() });
@@ -315,6 +316,15 @@ export async function gestisciConcorsi({ parti, metodo, dati, req, io, admin, M,
       const cc = await candidati(); voce(x, io, 'Prova terminata', `presenti ${cc.filter((c) => c.primoAccesso).length} su ${cc.length}; consegnati ${cc.filter((c) => c.consegnato).length}`);
     } else return json(400, { errore: 'comando non valido' });
     await salva(); return json(200, vistaCommissione(x, io, admin, await candidati()));
+  }
+  // 30/12/2026: avviso a tutti i candidati durante la prova. Uguale per tutti (mai a uno solo: parità e anonimato) e nel verbale
+  if (az === 'avviso' && metodo === 'POST') {
+    if (x.stato !== 'in corso') return json(409, { errore: 'Gli avvisi si mandano durante la prova.' });
+    const t = testo(dati.testo, 400); if (t.length < 3) return json(400, { errore: 'Scrivi il testo dell\'avviso.' });
+    if ((x.avvisi || []).length >= MAX_AVVISI) return json(429, { errore: `Al più ${MAX_AVVISI} avvisi per prova.` });
+    x.avvisi = [...(x.avvisi || []), { id: nuovoCodice(8), quando: new Date().toISOString(), testo: t, da: io.nome || io.id }];
+    voce(x, io, 'Avviso ai candidati', t); await salva();
+    return json(200, vistaCommissione(x, io, admin, await candidati()));
   }
   if (az === 'caso' && metodo === 'GET') {   // il caso completo, con la soluzione, per la commissione (e le immagini)
     const k = Number(parti[4]); if (!x.casi[k]) return json(404, { errore: 'caso non trovato' });

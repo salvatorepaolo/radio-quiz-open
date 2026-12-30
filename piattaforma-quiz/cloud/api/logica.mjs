@@ -36,6 +36,7 @@ import { LIMITE_AUTORE, SOGLIA_AVVISO, SPAZIO_TOTALE, commentatoPubblico, chiHaC
 import { gestisciEsperti, eEsperto, eSlug, casoDiEsperto, vedeCaso, parereAperto, rispostaCaso, paginaCondivisa, paginaAnnuale, contoAnnuale, dimentica, dimenticaCaso, datiPersonaliEsperto } from './esperti.mjs';   // 27/12/2026: community degli esperti
 import { epidemiologiaDi } from './epidemiologia.mjs';   // 27/12/2026: riga con i dati dei registri tumori
 import { gestisciSerie } from './serie-rx.mjs';   // 24/12/2026: radiografie in serie, risultati nell'account
+import { CHIAVE_AVVISO, proposteAvvisi } from './avvisi.mjs';   // 30/12: notifiche pronte, le manda solo chi decide
 import { stagioneDi, inCorso, attendeSfida, casiRichiesti, casiUsciti, prossimi, righeStagione, punteggiStagione, classificaPubblica, nickValido, nickVietato, chiaveNick } from './stagione.mjs';   // 20/12/2026: sfida a stagioni con classifica pubblica (nickname)
 import { calcolaBadge, paginaBadge, fraseBadge, ID_BADGE, FAMIGLIE_BADGE } from './badge.mjs';   // 16/12: badge da condividere sui social   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
 // 7/12/2026: dati che identificano il paziente nei TESTI dei casi (nomi, date, codici fiscali, telefoni, strutture…):
@@ -3470,7 +3471,26 @@ async function gestisciRichiesta(req, cfg) {
     const perMe = (n) => n.da?.id !== io.id && (n.a === 'tutti' || (n.a === 'docenti' && ruoloDocente(io)) || (n.a === 'iscritti' && !ruoloDocente(io) && !admin)
       || (Array.isArray(n.destinatari) && n.destinatari.includes(io.id)));
     const lette = new Set(Array.isArray(io.notificheLette) ? io.notificheLette : []);
-    const tutte = (await M.elencoNotifiche()).sort((x, y) => String(y.data).localeCompare(String(x.data)));
+    const ogni = (await M.elencoNotifiche()).sort((x, y) => String(y.data).localeCompare(String(x.data)));
+    const tutte = ogni.filter((n) => !n.scartata);   // 30/12: le proposte scartate restano solo per non riproporle
+    // 30/12: «Da mandare»: testi pronti per sfide, lezioni, esami e novità; partono solo se li manda chi scrive
+    if (parti[2] === 'proposte' && parti.length === 3 && metodo === 'GET') {
+      if (!docente) return json(403, { errore: 'solo docenti e amministratore' });
+      const gestite = new Set(ogni.filter((n) => n.chiave && n.da?.id === io.id).map((n) => n.chiave));
+      const [casi, sfide] = await Promise.all([AZIENDA ? [] : M.elencoCasi(), !admin && M.elencoSfide ? M.elencoSfide() : []]);
+      return json(200, { proposte: proposteAvvisi({ admin, io, casi, sfide, stagione: AZIENDA ? null : stagioneDi(), oggi: giornoItalia(), gestite }),
+        // le novità del sito stanno in novita.json, che legge il browser: qui solo quelle già mandate o scartate
+        novita: admin && !AZIENDA, novitaGestite: [...gestite].filter((k) => k.startsWith('novita:')) });
+    }
+    if (parti[2] === 'scarta' && parti.length === 3 && metodo === 'POST') {
+      if (!docente) return json(403, { errore: 'solo docenti e amministratore' });
+      const chiave = String(dati?.chiave || ''); if (!CHIAVE_AVVISO.test(chiave)) return json(400, { errore: 'proposta non valida' });
+      if (!ogni.some((n) => n.chiave === chiave && n.da?.id === io.id)) {
+        const adesso = ora16();
+        await M.scriviNotifica({ id: adesso.replace(/\D/g, '') + '-' + randomBytes(3).toString('hex'), data: adesso, titolo: '', testo: '', da: { id: io.id, nome: '' }, a: 'nessuno', scartata: true, chiave });
+      }
+      return json(200, { ok: true });
+    }
     if (metodo === 'GET' && parti.length === 2) {
       const mie = tutte.filter(perMe).slice(0, 50).map((n) => ({ id: n.id, data: n.data, titolo: n.titolo, testo: n.testo, link: n.link || '', da: n.da?.nome || '', letta: lette.has(n.id) }));
       const out = { elenco: mie, nonLette: mie.filter((n) => !n.letta).length };
@@ -3524,6 +3544,8 @@ async function gestisciRichiesta(req, cfg) {
       // collegamento facoltativo: solo pagine del sito (#/… o /…), mai indirizzi esterni
       const link = String(dati?.link || '').trim();
       if (link && !/^(#\/|\/(?!\/))[A-Za-z0-9\/#?=&._~%-]{0,200}$/.test(link)) return json(400, { errore: 'Il collegamento deve essere una pagina del sito (comincia con #/ o con /).' });
+      const chiave = dati?.chiave ? String(dati.chiave) : ''; if (chiave && !CHIAVE_AVVISO.test(chiave)) return json(400, { errore: 'proposta non valida' });
+      if (chiave && tutte.some((n) => n.chiave === chiave && n.da?.id === io.id)) return json(409, { errore: 'Questa notifica è già stata mandata.' });
       const oggi = ora16().slice(0, 10), diOggi = tutte.filter((n) => n.da?.id === io.id && String(n.data).slice(0, 10) === oggi).length;
       if (diOggi >= (admin ? 50 : 20)) return json(429, { errore: `Oggi hai già mandato ${diOggi} notifiche: riprova domani.` });
       const tipo = String(dati?.a || '');
@@ -3541,7 +3563,7 @@ async function gestisciRichiesta(req, cfg) {
       } else return json(400, { errore: 'Scegli a chi mandare la notifica.' });
       if (destinatari && !destinatari.length) return json(400, { errore: 'Nessun destinatario: la classe o l\'elenco sono vuoti.' });
       const adesso = ora16();
-      const n = { id: adesso.replace(/\D/g, '') + '-' + randomBytes(3).toString('hex'), data: adesso, titolo, testo, ...(link ? { link } : {}),
+      const n = { id: adesso.replace(/\D/g, '') + '-' + randomBytes(3).toString('hex'), data: adesso, titolo, testo, ...(link ? { link } : {}), ...(chiave ? { chiave } : {}),
         da: { id: io.id, nome: admin ? 'Amministratore' : io.nome || 'Docente' }, a, ...(destinatari ? { destinatari: [...new Set(destinatari)].slice(0, 2000) } : {}), ...(classe ? { classe } : {}) };
       // anche per email, se chiesto: solo a chi accetta gli avvisi, al più 300 persone per notifica
       let email = 0;

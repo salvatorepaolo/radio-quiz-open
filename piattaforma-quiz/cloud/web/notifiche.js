@@ -7,7 +7,7 @@ export const collega = (p) => { A = p; };
 export const NOMI_APP = ["getJSON","postJSON","ADMIN","DOCENTE","UTENTE","avvisoBreve"];
 
 const OGNI = 3 * 60 * 1000;
-let attivo = false, timer = null, dati = { elenco: [], nonLette: 0 }, scheda = 'ricevute', classi = null, persone = null, aperto = false;
+let attivo = false, timer = null, dati = { elenco: [], nonLette: 0 }, scheda = 'ricevute', classi = null, persone = null, aperto = false, proposte = null, bozza = null;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const quando = (d) => {   // «oggi 14:05», «ieri 09:10», «3 dic 18:20»: il server scrive l'ora UTC, qui diventa quella locale
@@ -30,13 +30,14 @@ export function attiva() {
     addEventListener('hashchange', daIndirizzo);
     navigator.serviceWorker?.addEventListener('message', messaggioSW);
   }
-  scheda = 'ricevute'; classi = persone = null;
+  scheda = 'ricevute'; classi = persone = proposte = bozza = null;
   clearInterval(timer); timer = setInterval(() => { if (!document.hidden) aggiorna(); }, OGNI);
   aggiorna().then(() => { daIndirizzo(); daNotificaSistema(); });
-  riprendiPush().catch(() => {});
+  riprendiPush().then(invitoApp).catch(() => {});
+  if (A.DOCENTE) caricaProposte();
 }
 export function spegni() {
-  fermaPush();
+  fermaPush(); togliInvito(); proposte = bozza = null;
   clearInterval(timer); timer = null; chiudi(); dati = { elenco: [], nonLette: 0 }; classi = persone = null;
   const box = $('#campanella'); if (box) box.hidden = true; contatore();
 }
@@ -49,14 +50,14 @@ async function aggiorna() {
   contatore(); if (aperto) disegna();
 }
 function contatore() {
-  const b = $('#btn-campanella'), n = dati.nonLette || 0, badge = $('#campanella .nt-badge'); if (!b || !badge) return;
-  badge.hidden = !n; badge.textContent = n > 9 ? '9+' : String(n);
-  const t = n ? `Notifiche: ${n} da leggere` : 'Notifiche';
+  const b = $('#btn-campanella'), n = dati.nonLette || 0, pronte = (A?.DOCENTE && proposte?.length) || 0, badge = $('#campanella .nt-badge'); if (!b || !badge) return;
+  badge.hidden = !n && !pronte; badge.textContent = n > 9 ? '9+' : n ? String(n) : '✉'; badge.classList.toggle('nt-pronte', !n && !!pronte);
+  const t = n ? `Notifiche: ${n} da leggere` : pronte ? 'Notifiche: ci sono avvisi pronti da mandare' : 'Notifiche';
   b.title = t; b.setAttribute('aria-label', t);
 }
 function apri() {
   aperto = true; $('#btn-campanella').setAttribute('aria-expanded', 'true');
-  $('#pannello-notifiche').hidden = false; disegna(); aggiorna();
+  $('#pannello-notifiche').hidden = false; togliInvito(); disegna(); aggiorna(); if (A.DOCENTE) caricaProposte();
 }
 function chiudi() {
   aperto = false; const p = $('#pannello-notifiche'); if (p) p.hidden = true; $('#btn-campanella')?.setAttribute('aria-expanded', 'false');
@@ -69,14 +70,18 @@ async function segna(ids, tutte = false) {
 function disegna() {
   const p = $('#pannello-notifiche'); if (!p) return;
   const doc = A.DOCENTE;
-  const schede = doc ? `<div class="nt-schede" role="tablist">${[['ricevute', 'Ricevute'], ['scrivi', '✉ Scrivi'], ['inviate', 'Inviate']].map(([k, t]) =>
+  const schede = doc ? `<div class="nt-schede" role="tablist">${[['ricevute', 'Ricevute'], ['proposte', proposte?.length ? `Da mandare (${proposte.length})` : 'Da mandare'], ['scrivi', '✉ Scrivi'], ['inviate', 'Inviate']].map(([k, t]) =>
     `<button type="button" role="tab" data-scheda="${k}" aria-selected="${scheda === k}" class="${scheda === k ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
   let corpo = '';
   if (scheda === 'ricevute' || !doc) corpo = ricevute() + bloccoPush();
+  else if (scheda === 'proposte') corpo = daMandare();
   else if (scheda === 'scrivi') corpo = modulo();
   else corpo = inviate();
   p.innerHTML = `<div class="nt-testa"><h2>🔔 Notifiche</h2>${(scheda === 'ricevute' || !doc) && dati.nonLette ? '<button type="button" class="link nt-tutte">Segna tutte come lette</button>' : ''}</div>${schede}<div class="nt-corpo">${corpo}</div>`;
-  p.querySelectorAll('[data-scheda]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); scheda = b.dataset.scheda; disegna(); if (scheda === 'scrivi') preparaModulo(); });
+  p.querySelectorAll('[data-scheda]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); scheda = b.dataset.scheda; bozza = null; disegna(); if (scheda === 'scrivi') preparaModulo(); });
+  p.querySelectorAll('[data-prepara]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); bozza = proposte.find((x) => x.chiave === b.dataset.prepara) || null; scheda = 'scrivi'; disegna(); preparaModulo(); });
+  p.querySelectorAll('[data-scarta]').forEach((b) => b.onclick = async (e) => { e.stopPropagation(); b.disabled = true;
+    try { await A.postJSON('/api/notifiche/scarta', { chiave: b.dataset.scarta }); proposte = proposte.filter((x) => x.chiave !== b.dataset.scarta); contatore(); disegna(); } catch (x) { b.disabled = false; alert(x.message); } });
   p.querySelector('.nt-tutte')?.addEventListener('click', () => segna([], true));
   p.querySelectorAll('.nt-v[data-id]').forEach((li) => li.addEventListener('click', (e) => {
     const n = dati.elenco.find((x) => x.id === li.dataset.id); if (!n) return;
@@ -94,17 +99,43 @@ function disegna() {
 function ricevute() {
   if (!dati.elenco.length) return `<p class="nt-vuoto">Nessuna notifica. Qui arrivano gli avvisi ${A.ADMIN ? 'per gli utenti' : 'dei tuoi docenti e della piattaforma'}.</p>`;
   return `<ul class="nt-lista">${dati.elenco.map((n) => `<li class="nt-v${n.letta ? '' : ' nuova'}" data-id="${esc(n.id)}" tabindex="0">
-    <div class="nt-riga"><b>${esc(n.titolo)}</b>${n.letta ? '' : '<span class="nt-pallino" aria-label="da leggere"></span>'}</div>
-    ${n.testo ? `<p class="nt-testo">${esc(n.testo)}</p>` : ''}
+    <div class="nt-riga"><b class="no-tr">${esc(n.titolo)}</b>${n.letta ? '' : '<span class="nt-pallino" aria-label="da leggere"></span>'}</div>
+    ${n.testo ? `<p class="nt-testo no-tr">${esc(n.testo)}</p>` : ''}
     <div class="nt-piede"><span>${esc(n.da)} · ${esc(quando(n.data))}</span>${n.link ? `<a class="nt-apri" href="${esc(n.link)}">Apri →</a>` : ''}</div></li>`).join('')}</ul>`;
+}
+// 30/12: avvisi già scritti (sfida, lezione, esame, novità). Non partono da soli: chi scrive li apre, li corregge e li manda, o li scarta
+const TIPI = { sfida: '🏆 Sfida', lezione: '🎓 Lezione', esame: '⏱ Esame', novita: '✨ Novità' };
+async function caricaProposte() {
+  try {
+    const r = await A.getJSON('/api/notifiche/proposte', { cache: 'no-store' }), l = [...r.proposte];
+    if (r.novita) { const n = await propostaNovita(r.novitaGestite).catch(() => null); if (n) l.push(n); }
+    proposte = l;
+  } catch { return; }
+  contatore(); if (aperto && scheda !== 'scrivi') disegna();
+}
+// novità del sito degli ultimi 7 giorni, dopo l'ultima già mandata o scartata: una notifica sola. Le righe generiche sui casi restano fuori
+async function propostaNovita(gestite) {
+  const j = await (await fetch('/novita.json', { cache: 'no-cache' })).json();
+  const ultima = Math.max(0, ...gestite.map((k) => Number(k.split(':')[1]) || 0)), limite = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+  const p = (j.pubblicazioni || []).filter((x) => x.numero > ultima && String(x.data) >= limite), voci = [...new Set(p.flatMap((x) => x.voci || []).map((v) => v.it))].filter((v) => !/^Casi clinici nuovi/.test(v));
+  if (!voci.length) return null;
+  return { chiave: `novita:${Math.max(...p.map((x) => x.numero))}`, tipo: 'novita', data: String(p[0].data).slice(0, 10), a: 'tutti', link: '/novita.html', titolo: 'Novità su Quiz Radiologia',
+    testo: voci.slice(0, 3).map((v) => `• ${v.length > 160 ? v.slice(0, 157) + '…' : v}`).join('\n') };
+}
+function daMandare() {
+  const nota = '<p class="nt-vuoto">Avvisi già scritti per te: non parte nulla finché non lo mandi tu.</p>';
+  if (!proposte?.length) return nota + '<p class="nt-vuoto">Niente da mandare per ora.</p>';
+  return nota + `<ul class="nt-lista">${proposte.map((x) => `<li class="nt-v"><div class="nt-riga"><b class="no-tr">${esc(x.titolo)}</b><small class="nt-tipo">${TIPI[x.tipo] || ''}</small></div>
+    <p class="nt-testo no-tr">${esc(x.testo)}</p><div class="nt-piede"><button type="button" class="link" data-scarta="${esc(x.chiave)}">Scarta</button>
+      <button type="button" class="primary" data-prepara="${esc(x.chiave)}">Rivedi e manda</button></div></li>`).join('')}</ul>`;
 }
 function inviate() {
   const l = dati.inviate || [];
   if (!l.length) return '<p class="nt-vuoto">Non hai ancora mandato notifiche. Usa la scheda «✉ Scrivi».</p>';
-  return `<ul class="nt-lista">${l.map((n) => `<li class="nt-v letta"><div class="nt-riga"><b>${esc(n.titolo)}</b></div>
-    ${n.testo ? `<p class="nt-testo">${esc(n.testo)}</p>` : ''}
+  return `<ul class="nt-lista">${l.map((n) => `<li class="nt-v letta"><div class="nt-riga"><b class="no-tr">${esc(n.titolo)}</b></div>
+    ${n.testo ? `<p class="nt-testo no-tr">${esc(n.testo)}</p>` : ''}
     <div class="nt-piede"><span>${A.ADMIN && n.da !== 'Amministratore' ? esc(n.da) + ' · ' : ''}${esc(quando(n.data))} · a ${esc(n.classe ? 'classe «' + n.classe + '»' : DEST[n.a] || 'persone scelte')}
-      · letta da ${n.lette} su ${n.destinatari}${n.email ? ` · ✉ ${n.email} email` : ''}</span>
+      · letta da ${n.lette} su ${n.destinatari}${n.email ? ` · ✉ ${n.email} email` : ''}${n.push ? ` · 📲 ${n.push}` : ''}</span>
       <button type="button" class="link nt-elimina" data-elimina="${esc(n.id)}">Elimina</button></div></li>`).join('')}</ul>`;
 }
 function modulo() {
@@ -118,7 +149,7 @@ function modulo() {
     <label class="nt-campo">Titolo<input name="titolo" maxlength="120" required placeholder="Es. Lezione spostata a giovedì"></label>
     <label class="nt-campo">Testo <small>(facoltativo)</small><textarea name="testo" rows="4" maxlength="2000"></textarea></label>
     <label class="nt-campo">Collegamento <small>(facoltativo: una pagina del sito)</small><select name="link"><option value="">Nessuno</option>
-      <option value="#/">Elenco dei casi</option><option value="#/allenamento">Allenamento</option><option value="#/programma">Programma</option><option value="#/progressi">I miei progressi</option><option value="#/sfide">Sfide</option><option value="#/vetrini">Vetrini</option></select></label>
+      <option value="#/">Elenco dei casi</option><option value="#/allenamento">Allenamento</option><option value="#/programma">Programma</option><option value="#/progressi">I miei progressi</option><option value="#/sfide">Sfide</option><option value="#/stagione">La sfida a stagioni</option><option value="#/commentati">Casi commentati</option><option value="#/vetrini">Vetrini</option></select></label>
     <label class="nt-spunta"><input type="checkbox" name="email"> Manda anche per email (a chi accetta gli avvisi, al più 300 persone)</label>
     <p class="nt-msg" role="status"></p>
     <div class="nt-azioni"><button type="submit" class="primary">Invia la notifica</button></div></form>`;
@@ -139,17 +170,22 @@ function riempiModulo() {
 function legaModulo() {
   const f = $('#pannello-notifiche .nt-modulo'); if (!f) return;
   const mostra = () => { const a = f.a.value; f.querySelector('.nt-classe').hidden = a !== 'classe'; f.querySelector('.nt-persone').hidden = a !== 'persone'; };
+  if (bozza) {   // avviso preparato: tutto si può cambiare prima di mandarlo
+    f.a.value = bozza.a; f.titolo.value = bozza.titolo; f.testo.value = bozza.testo;
+    if (![...f.link.options].some((o) => o.value === bozza.link)) f.link.add(new Option('La pagina di questo avviso', bozza.link));
+    f.link.value = bozza.link;
+  }
   f.a.onchange = mostra; mostra(); riempiModulo();
   f.querySelector('.nt-cerca').oninput = (e) => { const q = e.target.value.trim().toLowerCase(); f.querySelectorAll('.nt-elenco-persone label').forEach((l) => { l.hidden = q && !l.dataset.nome.includes(q); }); };
   f.onsubmit = async (e) => {
     e.preventDefault(); const msg = f.querySelector('.nt-msg'), btn = f.querySelector('button[type="submit"]');
-    const corpo = { a: f.a.value, titolo: f.titolo.value.trim(), testo: f.testo.value, link: f.link.value, email: f.email.checked };
+    const corpo = { a: f.a.value, titolo: f.titolo.value.trim(), testo: f.testo.value, link: f.link.value, email: f.email.checked, ...(bozza ? { chiave: bozza.chiave } : {}) };
     if (corpo.titolo.length < 2) { msg.textContent = 'Scrivi il titolo della notifica.'; f.titolo.focus(); return; }
     if (corpo.a === 'classe') corpo.classe = f.classe.value;
     if (corpo.a === 'persone') { corpo.persone = [...f.querySelectorAll('.nt-elenco-persone input:checked')].map((x) => x.value); if (!corpo.persone.length) { msg.textContent = 'Scegli almeno una persona.'; return; } }
     if (['tutti', 'iscritti'].includes(corpo.a) && !confirm(`La notifica arriverà a ${DEST[corpo.a]}. Inviare?`)) return;
     btn.disabled = true; msg.textContent = 'Invio…';
-    try { const r = await A.postJSON('/api/notifiche', corpo); A.avvisoBreve?.(r.email ? `Notifica inviata (e ${r.email} email).` : 'Notifica inviata.'); scheda = 'inviate'; await aggiorna(); disegna(); }
+    try { const r = await A.postJSON('/api/notifiche', corpo); A.avvisoBreve?.(r.email ? `Notifica inviata (e ${r.email} email).` : 'Notifica inviata.'); if (bozza) proposte = (proposte || []).filter((x) => x.chiave !== bozza.chiave); bozza = null; scheda = 'inviate'; await aggiorna(); disegna(); }
     catch (err) { msg.textContent = err.message; btn.disabled = false; }
   };
 }
@@ -182,13 +218,13 @@ async function iscrivi() {
 async function attivaPush() {
   // il permesso va chiesto subito, dentro il clic (Safari non lo concede dopo un'attesa)
   const permesso = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
-  if (permesso !== 'granted') { push.stato = permesso === 'denied' ? 'bloccate' : 'spente'; return disegna(); }
+  if (permesso !== 'granted') { push.stato = permesso === 'denied' ? 'bloccate' : 'spente'; rimandaInvito(); return disegna(); }
   try { await iscrivi(); pushSegna(true); push.stato = 'attive'; A.avvisoBreve?.('Notifiche attive su questo dispositivo.'); }
   catch (e) { push.stato = 'spente'; alert('Non riesco ad attivare le notifiche: ' + (e?.message || e)); }
   disegna();
 }
 async function disattivaPush(silenzioso = false) {
-  pushSegna(false);
+  pushSegna(false); rimandaInvito();
   try { const r = await navigator.serviceWorker.getRegistration('/'), s = await r?.pushManager.getSubscription();
     if (s) { if (!silenzioso) await A.postJSON('/api/notifiche/push/togli', { endpoint: s.endpoint }).catch(() => {}); await s.unsubscribe(); } } catch {}
   push.stato = 'spente'; if (!silenzioso) disegna();
@@ -205,6 +241,24 @@ function fermaPush() {
   if (!supportaPush()) return;
   navigator.serviceWorker.getRegistration('/').then((r) => r?.pushManager.getSubscription()).then((s) => s?.unsubscribe()).catch(() => {});
   push = { chiave: '', stato: 'controllo' };
+}
+// ---- 30/12: app installata (schermata Home, Dock, desktop): alla prima apertura propone di attivare le notifiche, senza cercarle nella
+// campanella. Il permesso si chiede solo dopo il clic. «Non ora» lo rimanda di 30 giorni; mai sopra un caso aperto
+const daApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const chiaveInvito = () => `rq-push-invito-${A?.UTENTE?.id || ''}`;
+const rimandaInvito = () => { try { localStorage.setItem(chiaveInvito(), String(Date.now())); } catch {} };
+const rimandato = () => { try { return Date.now() - Number(localStorage.getItem(chiaveInvito()) || 0) < 30 * 86400000; } catch { return true; } };
+function togliInvito() { $('#nt-invito')?.remove(); removeEventListener('hashchange', invitoApp); }
+function invitoApp() {
+  togliInvito();
+  if (!daApp() || push.stato !== 'spente' || rimandato()) return;
+  addEventListener('hashchange', invitoApp);
+  if (/^#\/(caso|concorso|esame)/.test(location.hash)) return;
+  const d = document.createElement('div'); d.id = 'nt-invito'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Notifiche');
+  d.innerHTML = '<p><b>🔔 Vuoi ricevere gli avvisi?</b><span>Sfide, novità, nuove lezioni e messaggi dei tuoi docenti, anche ad app chiusa.</span></p><div><button type="button" class="ghost nt-inv-no">Non ora</button><button type="button" class="primary nt-inv-si">Attiva le notifiche</button></div>';
+  d.querySelector('.nt-inv-no').onclick = () => { rimandaInvito(); togliInvito(); };
+  d.querySelector('.nt-inv-si').onclick = () => { attivaPush(); togliInvito(); };
+  document.body.appendChild(d);
 }
 function bloccoPush() {
   const t = {
