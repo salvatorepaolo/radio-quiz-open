@@ -899,6 +899,9 @@ function pulisciVista(v) {
 }
 const visibile = (c) => c.visibile !== false && !c.riservato && !c.commentato;   // 26/12: i casi commentati hanno la loro sezione (commentati.mjs)
 // 29/12/2026 gioco «Il turno» senza account (via dell'utente: «puoi usare anche altri casi della piattaforma»): tutti i casi visibili di
+// 30/12/2026: casi difficili in vetrina per chi non ha un account (TC e RM, licenza aperta). Si aprono da ospite con la regola di
+// casoDaTurno; non entrano nel caso del giorno, che resta tra i casi con «prova».
+export const DIFFICILI_OSPITE = ['caso-tcia-063', 'caso-tcia-076', 'caso-tcia-065', 'caso-tcia-129'];
 export const casoDaTurno = (c) => visibile(c) && /^(TC|RX|RM|Ecografia)/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !c.acquisizione && (c.opzioni || []).length > 1
   && c.distretto !== 'Informatica' && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`) && !(((s) => (s && inCorso(s) ? s.casi : [])) (stagioneDi()) || []).some((x) => (x.id || x) === c.id);
 // controlli di completezza per la gestione dei casi (solo autori): cosa manca prima di pubblicarlo
@@ -2401,12 +2404,13 @@ async function gestisciRichiesta(req, cfg) {
   const H_ESP = { pulisci: (t) => pulisciDatiPersonali(String(t || '')).testo, corpoEmail, radice, firma: (d) => codiceAttestatoFirmato(cfg.segreto, d) };
   if (parti[1] === 'esperti') { if (AZIENDA) return json(404, { errore: 'non disponibile' }); const r = await gestisciEsperti({ parti, metodo, dati, io: null, M, json, cfg, H: { ...H_ESP, pubblico: true } }); if (r) return r; }
   if (parti[1] === 'prova' && parti.length === 2 && metodo === 'GET') {
-    if (AZIENDA) return json(200, { giorno: '', casi: [] });
-    const l = (await M.elencoCasi()).filter((c) => c.prova === true && visibile(c)).sort((x, y) => (x.id < y.id ? -1 : 1));
+    if (AZIENDA) return json(200, { giorno: '', casi: [], difficili: [] });
+    const tutti = await M.elencoCasi(), l = tutti.filter((c) => c.prova === true && visibile(c)).sort((x, y) => (x.id < y.id ? -1 : 1));
     // 29/12: i casi del gioco «Il turno», aperti anche a chi non ha un account (?turno=1; niente soluzioni)
     if (req.query?.turno === '1') return json(200, { casi: (await M.elencoCasi()).filter(casoDaTurno).map((c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', difficolta: c.difficolta || '', quesito: c.quesito || '', ...((p) => (p ? { paz: p } : {}))(pazienteDalTesto(c.anamnesi)) })) });
     const n = Math.floor(Date.parse(giornoItalia()) / 864e5);
-    return json(200, { giorno: l.length ? l[n % l.length].id : '', casi: l.map((c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', difficolta: c.difficolta || '', domanda: c.domanda || '' })) });
+    const breve = (c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', difficolta: c.difficolta || '', domanda: c.domanda || '' });
+    return json(200, { giorno: l.length ? l[n % l.length].id : '', casi: l.map(breve), difficili: DIFFICILI_OSPITE.map((id) => tutti.find((c) => c.id === id)).filter((c) => c && casoDaTurno(c)).map(breve) });
   }
   // ---------------- 11/12: classifiche per paese e per università, pubbliche (solo numeri di gruppo)
   if (parti[1] === 'classifiche' && parti.length === 2 && metodo === 'GET') {

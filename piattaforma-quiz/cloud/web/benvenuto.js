@@ -7,7 +7,7 @@
 import { tema } from './percorsi-disegni.js';
 let A = null;
 // 25/12/2026: miniature dei primi casi (img/primi, archivi con licenza aperta); senza miniatura, l'immagine della metodica
-const FOTO = new Set(['002', '048', '090', '091', '103', '166', '167', '168', '169', '170', '171', '172', '175', '176'].map((n) => 'caso-tcia-' + n));
+const FOTO = new Set(['002', '048', '062', '063', '065', '076', '129', '090', '091', '103', '166', '167', '168', '169', '170', '171', '172', '175', '176'].map((n) => 'caso-tcia-' + n));
 const METODICA = { RX: 'rx', TC: 'tc', RM: 'rm', Mammografia: 'mammo', Ecografia: 'eco', 'Medicina nucleare': 'pet' };
 const INVERNO = `<svg viewBox="0 0 900 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><circle cx="760" cy="46" r="24" fill="#fdf6d8"/><path d="M380 200 L520 82 L590 140 L680 58 L800 160 L850 118 L900 150 V200 Z" fill="#6f9ccb"/><path d="M520 82 L548 105 L528 112 L510 104 L494 104 Z M680 58 L716 88 L694 98 L674 88 L652 88 Z" fill="#fff"/><path d="M0 200 C160 172 330 196 480 178 C640 158 760 184 900 166 V200 Z" fill="#f4f9ff"/><g fill="#1d4a4c"><path d="M610 176 l16 -40 l16 40 Z M614 156 l12 -32 l12 32 Z"/><path d="M836 170 l20 -50 l20 50 Z M841 145 l15 -40 l15 40 Z"/><path d="M666 176 l11 -28 l11 28 Z"/></g><g fill="#fff"><circle cx="420" cy="40" r="3"/><circle cx="500" cy="26" r="2.4"/><circle cx="570" cy="60" r="3"/><circle cx="640" cy="30" r="2.4"/><circle cx="710" cy="110" r="3"/><circle cx="830" cy="80" r="3"/><circle cx="870" cy="30" r="2.4"/><circle cx="460" cy="96" r="2.4"/><circle cx="600" cy="100" r="2.4"/><circle cx="790" cy="116" r="2.4"/></g></svg>`;
 export function collega(ponte) { A = ponte; }
@@ -15,6 +15,9 @@ const PROFILI = [['specializzando', '🩺', 'Specializzando'], ['studente', '�
   ['medico', '⚕️', 'Medico di altra specialità'], ['tsrm', '⚙️', 'Tecnico di radiologia']];
 const DIDATTICO = { tsrm: 'tsrm', infermiere: 'infermiere', studente: 'studente', medico: 'clinico' };
 const PRIMI_N = 5;
+// 30/12/2026: in vetrina, senza iscrizione, RX, TC e RM insieme (prima solo RX del torace). Fuori i casi della sfida in corso:
+// aperti qui darebbero la soluzione a chi deve ancora rispondere.
+const VETRINA = { studente: ['167', '166', '048', '062', '171'], tsrm: ['166', '175', '048', '090', '062'], altri: ['167', '166', '048', '062', '168'] };
 const scheda = ({ ic, tit, testo, href = '', dati = '', chiuso = false, extra = '', foto = '', h = null, fatto = false }) =>
   `<${href ? `a href="${A.esc(href)}"` : 'button type="button"'} class="bv-scheda${chiuso ? ' chiusa' : ''}"${dati}>${foto ? `<span class="bv-foto" aria-hidden="true"><img src="${foto}" alt="" loading="lazy" decoding="async"><i${fatto ? ' class="fatto"' : ''}>${ic}</i></span>` : `<span class="bv-ic" aria-hidden="true"${h == null ? '' : ` style="--h:${h}"`}>${ic}</span>`}`
   + `<span class="bv-t"><b>${A.esc(tit)}</b><small>${A.esc(testo)}</small>${extra}</span>${chiuso ? '<span class="bv-lucchetto" title="Gratis con l\'iscrizione">🔒</span>' : '<span class="bv-va" aria-hidden="true">›</span>'}</${href ? 'a' : 'button'}>`;
@@ -36,8 +39,9 @@ export async function apri() {
   const pp = percorsi.find((p) => p.id === partenza[0]) || percorsi[0];
   const fatti = ospite ? new Set(A.provaFatti()) : new Set(Object.keys(A.GIOCO?.casi || {}));
   const aperti = new Set((prova.casi || []).map((c) => c.id));
-  const titoli = new Map([...(prova.casi || []), ...(A.ELENCO || [])].map((c) => [c.id, c]));
-  const primi = (pp?.casi || []).filter((id) => (ospite ? aperti.has(id) : titoli.has(id))).slice(0, PRIMI_N);
+  const titoli = new Map([...(prova.casi || []), ...(prova.difficili || []), ...(A.ELENCO || [])].map((c) => [c.id, c]));
+  const vetrina = ospite ? (VETRINA[prof] || VETRINA.altri).map((n) => 'caso-tcia-' + n) : [];
+  const primi = [...new Set([...vetrina, ...(pp?.casi || [])])].filter((id) => (ospite ? aperti.has(id) : titoli.has(id))).slice(0, PRIMI_N);
   const nFatti = fatti.size, nome = (U?.nome || '').split(' ')[0];
   // 18/12: prima i percorsi scritti per il proprio profilo (per lo studente quelli «st-»), poi quelli da radiologo che vede anche lui
   const proprio = (p) => (A.profiliDi(p) || []).includes(prof) || (prof === 'studente' && (p.profili || []).includes('studente'));
@@ -74,14 +78,18 @@ export async function apri() {
       : scheda({ ic: '▶', tit: 'Un caso nuovo per te', testo: 'il prossimo caso che non hai ancora fatto', dati: ' data-nuovo' });
     continua = `<div class="hs-azioni">${cont}${scheda({ ic: '🔁', tit: 'Ripassa gli errori', testo: 'i casi andati male, da rifare', href: '#/allenamento' })}</div>`;
   }
+  const schedaCaso = (id, i) => { const c = titoli.get(id) || {}; const f = fatti.has(id);
+        return scheda({ ic: f ? '✓' : String(i + 1), fatto: f, foto: FOTO.has(id) ? `img/primi/${id}.webp` : `img/galleria/${METODICA[c.modalita] || 'tc'}.webp`, tit: A.titoloBreve(c) || `Caso ${i + 1}`, testo: [c.modalita, c.distretto].filter(Boolean).join(' · ') || 'caso di prova', href: `#/caso/${id}` }); };
   // primi casi
   if (primi.length) {
     const nP = primi.filter((id) => fatti.has(id)).length;
     h += sezione('primi', `🚀 Primi casi${ospite ? ' <span class="bv-gratis">gratis, senza iscrizione</span>' : ''}`, `Scelta multipla e voto subito, con spiegazione e riferimenti in letteratura. ${nP ? `Fatti ${nP} di ${primi.length}.` : `${primi.length} casi, pochi minuti l'uno.`}`,
-      primi.map((id, i) => { const c = titoli.get(id) || {}; const f = fatti.has(id);
-        return scheda({ ic: f ? '✓' : String(i + 1), fatto: f, foto: FOTO.has(id) ? `img/primi/${id}.webp` : `img/galleria/${METODICA[c.modalita] || 'tc'}.webp`, tit: A.titoloBreve(c) || `Caso ${i + 1}`, testo: [c.modalita, c.distretto].filter(Boolean).join(' · ') || 'caso di prova', href: `#/caso/${id}` }); }).join('')
+      primi.map(schedaCaso).join('')
       + '<p class="muted small bv-fonti">Immagini da archivi pubblici con licenza aperta: la fonte è nella correzione di ogni caso.</p>');
   }
+  // 30/12/2026: qualche caso difficile aperto anche senza account; gli altri con l'iscrizione
+  const difficili = ospite ? (prova.difficili || []).map((c) => c.id) : [];
+  if (difficili.length) h += sezione('sfidanti', '🧗 Casi difficili <span class="bv-gratis">gratis, senza iscrizione</span>', 'TC e RM per chi vuole mettersi alla prova. Meglio da un computer: gli esami sono più grandi.', difficili.map(schedaCaso).join(''));
   // 26/12: casi commentati, a disposizione di tutti: gli ultimi condivisi e la sezione
   const comm = await fetch('/api/commentati').then((r) => (r.ok ? r.json() : [])).catch(() => []);
   h += sezione('commentati', '📖 Casi commentati', A.azienda?.() ? 'Esami condivisi dai colleghi con la spiegazione, senza domande.' : 'Esami condivisi dai colleghi con la spiegazione, senza domande: aperti a tutti, anche senza account.',

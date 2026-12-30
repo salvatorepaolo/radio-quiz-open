@@ -9618,7 +9618,7 @@ async function router() {
     if (!UTENTE && CLOUD) {
       pronto = null;
       const p = await elencoProva(), idc = tipo === 'prova' ? (decodeURIComponent(id || '') || p.giorno) : decodeURIComponent(id);
-      if (idc && (p.casi.some((c) => c.id === idc) || leggiSessione('quiz-giro', 0)?.casi?.includes(idc) || (tipo === 'caso' && !AZIENDA() && await eCommentato(idc)))) { try { await apriOspite(idc); } catch (e) { if (!(e instanceof NonAutorizzato)) alertInline('Errore: ' + e.message); } return; }
+      if (idc && ([...p.casi, ...(p.difficili || [])].some((c) => c.id === idc) || leggiSessione('quiz-giro', 0)?.casi?.includes(idc) || (tipo === 'caso' && !AZIENDA() && await eCommentato(idc)))) { try { await apriOspite(idc); } catch (e) { if (!(e instanceof NonAutorizzato)) alertInline('Errore: ' + e.message); } return; }
       lasciaOspite();
       if (tipo === 'caso' && /^caso-[a-z0-9-]{1,40}$/i.test(idc)) try { localStorage.setItem('rq-caso-dopo', JSON.stringify({ c: idc, t: Date.now() })); } catch {}
       // 25/12: chi arriva da ospite su un caso non aperto a tutti (per esempio dalla sfida) legge perché gli si chiede l'accesso
