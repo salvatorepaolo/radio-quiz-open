@@ -48,6 +48,16 @@ export function prossimi(s, oggi = giornoRoma()) { return s ? s.casi.filter((c) 
 // 30/12/2026: il caso deve ancora uscire in una sfida? Fino a quel giorno chi non ha un account non lo apre, anche se è un caso
 // di prova: vedrebbe la soluzione prima degli altri. Dal giorno di uscita si riapre da solo.
 export const attendeSfida = (id, oggi = giornoRoma(), elenco = STAGIONI) => elenco.some((s) => oggi <= s.al && s.casi.some((c) => c.id === id && c.da > oggi));
+// Attestati e badge dei percorsi: un caso che è uscito nella sfida DOPO che la persona aveva finito tutti gli altri non era
+// apribile, quindi non le si chiede. La regola guarda le date e non cambia nel tempo: l'attestato resta valido anche dopo l'uscita.
+// sup(id) = caso superato; quando(id) = data (UTC) in cui è stato superato la prima volta.
+export function casiRichiesti(casi, sup, quando, elenco = STAGIONI) {
+  const da = new Map(elenco.flatMap((s) => s.casi.map((c) => [c.id, c.da]))), mancano = casi.filter((c) => !sup(c));
+  if (!mancano.length || !mancano.every((c) => da.has(c))) return casi;
+  const fatti = casi.filter(sup); if (!fatti.length) return casi;
+  const fine = fatti.map((c) => giornoRiga(quando(c))).sort().pop();
+  return fine && mancano.every((c) => da.get(c) > fine) ? fatti : casi;
+}
 // il caso fa parte della sfida in corso ed è già uscito? (allora si risponde a scelta multipla)
 export function casoInSfida(id, oggi = giornoRoma(), elenco = STAGIONI) {
   const s = stagioneDi(oggi, elenco);

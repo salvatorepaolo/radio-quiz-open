@@ -36,7 +36,7 @@ import { LIMITE_AUTORE, SOGLIA_AVVISO, SPAZIO_TOTALE, commentatoPubblico, chiHaC
 import { gestisciEsperti, eEsperto, eSlug, casoDiEsperto, vedeCaso, parereAperto, rispostaCaso, paginaCondivisa, paginaAnnuale, contoAnnuale, dimentica, dimenticaCaso, datiPersonaliEsperto } from './esperti.mjs';   // 27/12/2026: community degli esperti
 import { epidemiologiaDi } from './epidemiologia.mjs';   // 27/12/2026: riga con i dati dei registri tumori
 import { gestisciSerie } from './serie-rx.mjs';   // 24/12/2026: radiografie in serie, risultati nell'account
-import { stagioneDi, inCorso, attendeSfida, casiUsciti, prossimi, righeStagione, punteggiStagione, classificaPubblica, nickValido, nickVietato, chiaveNick } from './stagione.mjs';   // 20/12/2026: sfida a stagioni con classifica pubblica (nickname)
+import { stagioneDi, inCorso, attendeSfida, casiRichiesti, casiUsciti, prossimi, righeStagione, punteggiStagione, classificaPubblica, nickValido, nickVietato, chiaveNick } from './stagione.mjs';   // 20/12/2026: sfida a stagioni con classifica pubblica (nickname)
 import { calcolaBadge, paginaBadge, fraseBadge, ID_BADGE, FAMIGLIE_BADGE } from './badge.mjs';   // 16/12: badge da condividere sui social   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
 // 7/12/2026: dati che identificano il paziente nei TESTI dei casi (nomi, date, codici fiscali, telefoni, strutture…):
 // tolti a ogni salvataggio, anche sul sito online; stesso file nel browser (web/dati-personali.js)
@@ -902,6 +902,18 @@ const visibile = (c) => c.visibile !== false && !c.riservato && !c.commentato;  
 // 30/12/2026: casi difficili in vetrina per chi non ha un account (TC e RM, licenza aperta). Si aprono da ospite con la regola di
 // casoDaTurno; non entrano nel caso del giorno, che resta tra i casi con «prova».
 export const DIFFICILI_OSPITE = ['caso-tcia-063', 'caso-tcia-076', 'caso-tcia-065', 'caso-tcia-129'];
+// 30/12/2026: un caso che deve ancora uscire nella sfida è chiuso anche agli iscritti (vedrebbero la soluzione prima degli altri).
+// Restano fuori dalla regola: autori, docenti, revisori e amministratore; chi al caso ha già risposto; chi lo ha in un compito
+// della sua classe o in una sfida tra colleghi già accettata.
+export const CHIUSO_SFIDA = 'Questo caso uscirà nella sfida in corso: si apre a tutti dal giorno di uscita.';
+export async function chiusiPerSfida(M, io, casi) {
+  const attesa = casi.filter((c) => attendeSfida(c.id));
+  if (!attesa.length || !io || io.ruolo === 'admin' || io.ruolo === 'docente' || io.ruolo === 'referente' || io.autore || io.revisore) return new Set();
+  const aperti = new Set((await M.risultati()).filter((r) => r.account === io.id).map((r) => String(r.caso)));
+  if (M.elencoClassi) for (const k of await M.elencoClassi()) if ((k.membri || []).includes(io.id)) for (const t of k.compiti || []) for (const x of t.casi || []) aperti.add(x);
+  if (M.leggiSfida) for (const s of await Promise.all((Array.isArray(io.sfide) ? io.sfide : []).map((x) => M.leggiSfida(x).catch(() => null)))) for (const x of s?.casi || []) aperti.add(x);
+  return new Set(attesa.map((c) => c.id).filter((x) => !aperti.has(x)));
+}
 // caso di prova aperto a chi non ha un account: non se deve ancora uscire nella sfida
 export const provaAperta = (c) => c?.prova === true && visibile(c) && !attendeSfida(c.id);
 export const casoDaTurno = (c) => visibile(c) && /^(TC|RX|RM|Ecografia)/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !c.acquisizione && (c.opzioni || []).length > 1
@@ -1321,7 +1333,7 @@ export async function emailRichiamo(cfg, oggi = new Date()) {
   if (!da.length) return 0;
   const [righe, casi] = await Promise.all([M.risultati(), M.elencoCasi()]);
   const peso = (c) => (c.difficolta === 'Base' ? 0 : c.difficolta === 'Intermedio' ? 2 : 4) + (c.modalita === 'RX' ? 0 : 1);
-  const ordinati = casi.filter((c) => visibile(c) && ID_OK.test(c.id || '')).sort((x, y) => peso(x) - peso(y) || (x.id < y.id ? -1 : 1));
+  const ordinati = casi.filter((c) => visibile(c) && !attendeSfida(c.id) && ID_OK.test(c.id || '')).sort((x, y) => peso(x) - peso(y) || (x.id < y.id ? -1 : 1));
   const sito = radice(cfg.indirizzo);
   let n = 0;
   for (const a of da) {
@@ -1767,9 +1779,10 @@ async function verificaAttestato(M, cfg, d) {
       migliore[r.caso] = Math.max(migliore[r.caso] ?? 0, Number(r.punteggio) || 0);
       if (quando[r.caso] == null && Number(r.punteggio) >= SOGLIA_ATTESTATO) quando[r.caso] = String(r.data || '');
     }
-    if (!casi.every((c) => (migliore[c] ?? -1) >= SOGLIA_ATTESTATO)) return null;
-    return { tipo: 'percorso', titolo: String(p.titolo || 'Percorso'), n: casi.length,
-      media: Math.round(casi.reduce((t, c) => t + migliore[c], 0) / casi.length), data: casi.map((c) => quando[c]).sort().pop() || '' };
+    const richiesti = casiRichiesti(casi, (c) => (migliore[c] ?? -1) >= SOGLIA_ATTESTATO, (c) => quando[c]);
+    if (!richiesti.every((c) => (migliore[c] ?? -1) >= SOGLIA_ATTESTATO)) return null;
+    return { tipo: 'percorso', titolo: String(p.titolo || 'Percorso'), n: richiesti.length,
+      media: Math.round(richiesti.reduce((t, c) => t + migliore[c], 0) / richiesti.length), data: richiesti.map((c) => quando[c]).sort().pop() || '' };
   }
   if (d.t === 'e' && M.elencoEsami) {
     const e = (await M.elencoEsami()).find((x) => x.account === d.a && x.data === d.i);
@@ -2442,7 +2455,7 @@ async function gestisciRichiesta(req, cfg) {
   const g = leggiGettone(cfg.segreto, cookie(req.headers));
   const ospite = !g && parti[1] === 'casi' && ((metodo === 'GET' && parti.length === 3) || (metodo === 'POST' && parti.length === 4 && parti[3] === 'risposta')) && await casoDiProva(parti[2]);
   if (!g && parti[1] === 'io' && parti[2] === 'serie') return gestisciSerie({ metodo, dati, io: null, M, json });   // pagina pubblica: chiede se c'è un accesso
-  if (!g && !ospite) return json(401, { errore: 'accesso richiesto' });
+  if (!g && !ospite) return json(401, { errore: 'accesso richiesto', ...(!AZIENDA && parti[1] === 'casi' && metodo === 'GET' && parti.length === 3 && attendeSfida(parti[2]) ? { attende: CHIUSO_SFIDA } : {}) });
   let io;
   if (ospite) io = { id: 'ospite', nome: 'Ospite', ruolo: 'ospite' };
   else if (g.id === 'admin') io = g.ruolo === 'admin' ? { id: 'admin', nome: 'Amministratore', ruolo: 'admin' } : null;
@@ -2552,7 +2565,7 @@ async function gestisciRichiesta(req, cfg) {
     const [righe, casi] = await Promise.all([M.risultati(), M.elencoCasi()]);
     const mie = righe.filter((r) => r.account === io.id), perId = Object.fromEntries(casi.map((c) => [c.id, c]));
     const migliore = {}; for (const r of mie) migliore[r.caso] = Math.max(migliore[r.caso] ?? 0, Number(r.punteggio) || 0);
-    const visibili = casi.filter((c) => visibile(c));
+    const chiusi = AZIENDA ? new Set() : await chiusiPerSfida(M, io, casi), visibili = casi.filter((c) => visibile(c) && !chiusi.has(c.id));
     const temi = analisiTemi(mie, perId).filter((t) => t.prove >= 3 && t.errori >= 2 && t.perc >= 30)
       .sort((a, b) => b.perc - a.perc || b.errori - a.errori).slice(0, 6)
       .map((t) => ({ ...t, proposti: casiPerTema(visibili, t.tema, t.zona).filter((id) => (migliore[id] ?? -1) < 90).sort((a, b) => (migliore[a] ?? -1) - (migliore[b] ?? -1)).slice(0, 6) }));
@@ -2562,7 +2575,8 @@ async function gestisciRichiesta(req, cfg) {
   if (parti[1] === 'io' && parti[2] === 'statistiche' && metodo === 'GET') {
     const [righe, casi] = await Promise.all([M.risultati(), M.elencoCasi()]);
     const mie = righe.filter((r) => r.account === io.id), perId = Object.fromEntries(casi.map((c) => [c.id, c]));
-    return json(200, statisticheStudente(mie, perId, casi.filter((c) => visibile(c))));
+    const chiusi = AZIENDA ? new Set() : await chiusiPerSfida(M, io, casi);
+    return json(200, statisticheStudente(mie, perId, casi.filter((c) => visibile(c) && !chiusi.has(c.id))));
   }
   // confronto anonimo con i colleghi per metodica (percentile, sensibilità, specificità)
   // 6/12/2026: screening, confronto con la media di tutti i lettori sugli stessi esami (classe solo come conteggio, mai inviata)
@@ -3749,6 +3763,7 @@ async function gestisciRichiesta(req, cfg) {
       const titolo = pulisciTesto(dati.titolo, 80);
       if (titolo.length < 3) return json(400, { errore: 'Dai un titolo alla sfida (almeno 3 caratteri).' });
       const vis = await visibili();
+      if (!AZIENDA) for (const x of await chiusiPerSfida(M, io, [...vis.values()])) vis.delete(x);
       let casi = lampo ? [...vis.values()].filter((x) => localizzabile(x) && x.modalita !== 'Vetrini' && !x.screening && !x.riservato).sort(() => Math.random() - 0.5).slice(0, 5).map((x) => x.id)
         : [...new Set((Array.isArray(dati.casi) ? dati.casi : []).filter((x) => typeof x === 'string' && ID_OK.test(x) && vis.has(x)))];
       // dal caso appena risolto («Sfida un amico su questo caso»): basta un caso
@@ -3870,7 +3885,8 @@ async function gestisciRichiesta(req, cfg) {
     const indice = req.query?.indice === '1';
     // 26/12: i casi commentati solo dove si gestiscono (?commentati=1: gestione, revisione, numero del caso nuovo), mai negli elenchi per scegliere
     const conComm = autore && req.query?.commentati === '1';
-    const casi = (await M.elencoCasi()).filter((c) => (autore || visibile(c)) && (conComm || !c.commentato));
+    const tuttiC = await M.elencoCasi(), chiusi = AZIENDA ? new Set() : await chiusiPerSfida(M, io, tuttiC);
+    const casi = tuttiC.filter((c) => (autore || visibile(c)) && (conComm || !c.commentato) && !chiusi.has(c.id));
     const st = M.risultati ? await statistiche(M) : {};
     return json(200, casi.map((c) => {
       const s = st[c.id];
@@ -3974,6 +3990,7 @@ async function gestisciRichiesta(req, cfg) {
   const vedeEsperto = !!caso && !AZIENDA && !ospite && vedeCaso(io, caso);   // 27/12: il proprio caso o un secondo parere aperto, solo in lettura
   if (vedeEsperto && !autore && !visibile(caso) && !commentatoPubblico(caso) && !(metodo === 'GET' && azione === '') && !(metodo === 'POST' && azione === 'elimina')) return json(403, { errore: 'solo autori dei casi' });
   if (!caso || (!autore && !visibile(caso) && !commentatoPubblico(caso) && !vedeEsperto && !(io?.riservato && caso.riservato))) return json(404, { errore: 'caso non trovato' });
+  if (!AZIENDA && !ospite && attendeSfida(id) && (await chiusiPerSfida(M, io, [{ id }])).size) return json(403, { errore: CHIUSO_SFIDA, attende: true });
   if (caso.commentato && ['risposta', 'errore', 'atteso', 'scala'].includes(azione)) return json(400, { errore: 'Questo caso è commentato: non ha domande.' });
   const autoreC = autore || !!(io?.riservato && caso.riservato);
   // eliminazione: immagini cancellate, domande archiviate, risultati conservati. 27/12: un autore elimina solo i casi caricati da lui, l'amministratore tutti

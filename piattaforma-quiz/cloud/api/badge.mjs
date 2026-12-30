@@ -5,6 +5,7 @@
 // Un badge ottenuto resta: le condizioni si controllano in ordine di tempo e vale la prima volta che sono vere.
 // Funzioni pure: logica.mjs passa risultati, casi, percorsi, programma, sfide e classifica.
 
+import { casiRichiesti } from './stagione.mjs';
 export const SOGLIA_BADGE = 60;            // caso superato, come gli attestati
 export const MEDIA_DISTRETTO = 80;         // media richiesta per i badge di distretto e di metodica
 export const CASI_DISTRETTO = 10;          // casi diversi richiesti (e casi visibili minimi perché il badge esista)
@@ -83,10 +84,10 @@ export function calcolaBadge(x) {
   for (const p of x.percorsi || []) {
     const casi = [...new Set((p.casi || []).filter((id) => typeof id === 'string' && perId.has(id)))];
     if (casi.length < 3) continue;
-    const fatti = casi.filter(sup), ok = fatti.length === casi.length;
+    const richiesti = casiRichiesti(casi, sup, (c) => primaSup.get(c)), fatti = casi.filter(sup), ok = fatti.length === richiesti.length;
     add({ id: `p-${slugBadge(p.id)}`, famiglia: 'percorsi', icona: '🎓', titolo: `Percorso «${p.titolo}»`, en: `Path: ${p.titolo}`,
-      descr: `tutti i ${casi.length} casi del percorso superati (punteggio ≥ ${SOGLIA_BADGE}%)`, ottenuto: ok,
-      data: ok ? casi.map((c) => primaSup.get(c)).sort().pop() : '', val: fatti.length, soglia: casi.length, percorso: p.id });
+      descr: `tutti i ${richiesti.length} casi del percorso superati (punteggio ≥ ${SOGLIA_BADGE}%)`, ottenuto: ok,
+      data: ok ? richiesti.map((c) => primaSup.get(c)).sort().pop() : '', val: fatti.length, soglia: richiesti.length, percorso: p.id });
   }
   const P = x.programma;
   if (P?.aree && P.esr?.capitoli) {

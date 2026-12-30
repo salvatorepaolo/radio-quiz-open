@@ -164,7 +164,7 @@ async function getJSON(url, opts) {
   let r;
   try { r = await fetch(url, { credentials: 'same-origin', ...opts }); } catch (e) { if (e?.name === 'AbortError') throw e; throw new Error(SENZA_RETE, { cause: e }); }
   if (r.status === 401) { if (!OSPITE && !CONC.candidato) mostraAccesso(); throw new NonAutorizzato('accesso richiesto'); }
-  if (!r.ok) { let m = ''; try { m = (await r.json()).errore || ''; } catch {} throw new Error(m || `${r.status} ${url}`); }
+  if (!r.ok) { let j = {}; try { j = await r.json() || {}; } catch {} const e = new Error(j.errore || `${r.status} ${url}`); if (j.attende) e.attende = true; throw e; }
   return r.json();
 }
 // ---------------------------------------------------------------- accesso, iscrizione, password
@@ -9620,6 +9620,8 @@ async function router() {
       const p = await elencoProva(), idc = tipo === 'prova' ? (decodeURIComponent(id || '') || p.giorno) : decodeURIComponent(id);
       if (idc && ([...p.casi, ...(p.difficili || [])].some((c) => c.id === idc) || leggiSessione('quiz-giro', 0)?.casi?.includes(idc) || (tipo === 'caso' && !AZIENDA() && await eCommentato(idc)))) { try { await apriOspite(idc); } catch (e) { if (!(e instanceof NonAutorizzato)) alertInline('Errore: ' + e.message); } return; }
       lasciaOspite();
+      // 30/12: caso che deve ancora uscire nella sfida: con l'iscrizione non si aprirebbe, quindi si dice quando si apre e si torna ai primi casi
+      if (tipo === 'caso' && !AZIENDA()) { const att = await fetch('/api/casi/' + encodeURIComponent(idc), { credentials: 'same-origin' }).then((r) => r.json()).then((j) => j.attende).catch(() => ''); if (att) { location.hash = '#/benvenuto'; avvisoBreve(att); return; } }
       if (tipo === 'caso' && /^caso-[a-z0-9-]{1,40}$/i.test(idc)) try { localStorage.setItem('rq-caso-dopo', JSON.stringify({ c: idc, t: Date.now() })); } catch {}
       // 25/12: chi arriva da ospite su un caso non aperto a tutti (per esempio dalla sfida) legge perché gli si chiede l'accesso
       if (tipo === 'caso' && !AZIENDA()) { mostraAccesso(); const pa = $('#perche-accesso'); pa.textContent = 'Questo caso si apre con un account gratuito: iscriviti o entra e lo ritrovi subito.'; pa.hidden = false; versoScheda(); } else mostraAccesso();
@@ -9675,7 +9677,9 @@ async function router() {
       if (V.serie.length > 1) { const si = Math.min(V.serie.length - 1, FINESTRA_N - 1); if (si !== V.sIdx) await selezionaSerie(si, 0); }
     }
     else if (tipo === 'caso' && id) {
-      await apriCaso(decodeURIComponent(id));   // 11/11: all'apertura un solo riquadro (niente confronto automatico)
+      try { await apriCaso(decodeURIComponent(id)); }   // 30/12: caso che deve ancora uscire nella sfida: si dice quando si apre e si torna all'inizio
+      catch (e) { if (!e.attende) throw e; location.hash = '#/benvenuto'; avvisoBreve(e.message); return; }
+      // 11/11: all'apertura un solo riquadro (niente confronto automatico)
       barraGuida(UTENTE?.revisore && leggiSessione('quiz-revisione', null) === V.caso?.id ? 'revisione' : leggiSessione('quiz-benvenuto', null) === V.caso?.id ? 'benvenuto' : '');
       autoNeuro();
       $('#btn-gsps').hidden = !esportaPermesso(); if ($('#btn-sr')) $('#btn-sr').hidden = !esportaPermesso();
