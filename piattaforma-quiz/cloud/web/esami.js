@@ -199,7 +199,7 @@ function apriListaLavoro() {
   const titoli = titoliDi(g);
   // 29/12: pazienti inventati, uno per richiesta (anche per le sessioni cominciate prima)
   if (g.info.some((x) => !x.paz)) { const p = pazientiFittizi(g.info.map((x) => x.id), titoli, g.inizio); for (const x of g.info) x.paz ||= p[x.id]; A.scriviSessione('quiz-giro', g); }
-  const io = String(A.UTENTE?.nome || '').trim() || 'Medico ospite';
+  const io = String(A.UTENTE?.nome || '').trim() || T('Medico ospite', 'Guest physician');
   if (g.info.some((x) => !x.med)) { const altri = g.info.filter((x) => !g.casi.includes(x.id)), m = TEMI[g.tema]?.colleghi === false ? Object.fromEntries(altri.map((x) => [x.id, T('Nessuno di turno', 'Nobody on duty')])) : colleghiFittizi(altri.map((x) => x.id), g.info.map((x) => x.paz.cognome)); for (const x of g.info) { x.mio = g.casi.includes(x.id); x.med = x.mio ? io : m[x.id]; } A.scriviSessione('quiz-giro', g); }
   if (!g.imprevisti) { g.imprevisti = programmaImprevisti(g.nImprevisti ?? 4, g.scadenza - g.inizio, g.tipoLista, Math.random, { visti: impVisti(), passo: g.passo || 0 }); A.scriviSessione('quiz-giro', g); }
   const sessione = () => { const g2 = A.leggiSessione('quiz-giro', null); return LISTE.includes(g2?.livello) ? g2 : null; };
