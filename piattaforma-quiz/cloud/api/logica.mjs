@@ -36,7 +36,7 @@ import { LIMITE_AUTORE, SOGLIA_AVVISO, SPAZIO_TOTALE, commentatoPubblico, chiHaC
 import { gestisciEsperti, eEsperto, eSlug, casoDiEsperto, vedeCaso, parereAperto, rispostaCaso, paginaCondivisa, paginaAnnuale, contoAnnuale, dimentica, dimenticaCaso, datiPersonaliEsperto } from './esperti.mjs';   // 27/12/2026: community degli esperti
 import { epidemiologiaDi } from './epidemiologia.mjs';   // 27/12/2026: riga con i dati dei registri tumori
 import { gestisciSerie } from './serie-rx.mjs';   // 24/12/2026: radiografie in serie, risultati nell'account
-import { CHIAVE_AVVISO, proposteAvvisi } from './avvisi.mjs';   // 30/12: notifiche pronte, le manda solo chi decide
+import { CHIAVE_AVVISO, proposteAvvisi, TIPI_PUSH, vuolePush } from './avvisi.mjs';   // 30/12: notifiche pronte, le manda solo chi decide
 import { stagioneDi, inCorso, attendeSfida, casiRichiesti, casiUsciti, prossimi, righeStagione, punteggiStagione, classificaPubblica, nickValido, nickVietato, chiaveNick } from './stagione.mjs';   // 20/12/2026: sfida a stagioni con classifica pubblica (nickname)
 import { calcolaBadge, paginaBadge, fraseBadge, ID_BADGE, FAMIGLIE_BADGE } from './badge.mjs';   // 16/12: badge da condividere sui social   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
 // 7/12/2026: dati che identificano il paziente nei TESTI dei casi (nomi, date, codici fiscali, telefoni, strutture…):
@@ -3514,7 +3514,7 @@ async function gestisciRichiesta(req, cfg) {
     }
     // notifiche push sul dispositivo (anche a sito chiuso): la chiave pubblica VAPID e le iscrizioni dei browser dell'account
     if (parti[2] === 'push') {
-      if (metodo === 'GET' && parti.length === 3) return json(200, { chiave: cfg.push?.pubblica || '', dispositivi: (io.push || []).length });
+      if (metodo === 'GET' && parti.length === 3) return json(200, { chiave: cfg.push?.pubblica || '', dispositivi: (io.push || []).length, spenti: io.pushSpenti || [] });
       if (!cfg.push?.pubblica) return json(501, { errore: 'notifiche push non configurate' });
       if (io.id === 'admin') return json(400, { errore: 'Per ricevere le notifiche sul dispositivo serve un account personale.' });
       if (metodo === 'POST' && parti.length === 3) {
@@ -3523,6 +3523,11 @@ async function gestisciRichiesta(req, cfg) {
         const nuova = { endpoint: String(x.endpoint), keys: { p256dh: String(x.keys.p256dh), auth: String(x.keys.auth) }, dal: ora16(), browser: String(req.headers?.['user-agent'] || '').slice(0, 120) };
         const l = [nuova, ...(io.push || []).filter((s) => s.endpoint !== nuova.endpoint)].slice(0, 5);   // al più 5 dispositivi
         await M.scriviAccount({ ...io, push: l }); return json(200, { ok: true, dispositivi: l.length });
+      }
+      if (metodo === 'POST' && parti[3] === 'tipi' && parti.length === 4) {   // 30/12: quali avvisi ricevere sul telefono
+        if (!Array.isArray(dati?.spenti)) return json(400, { errore: 'scelta non valida' });
+        const spenti = TIPI_PUSH.filter((t) => dati.spenti.includes(t));
+        await M.scriviAccount({ ...io, pushSpenti: spenti }); return json(200, { ok: true, spenti });
       }
       if (metodo === 'POST' && parti[3] === 'togli' && parti.length === 4) {
         const l = (io.push || []).filter((s) => s.endpoint !== String(dati?.endpoint || ''));
@@ -3582,7 +3587,7 @@ async function gestisciRichiesta(req, cfg) {
       // push sui dispositivi di chi l'ha chiesto: titolo, inizio del testo e pagina da aprire (cifrati, RFC 8291)
       let push = 0;
       if (cfg.push?.pubblica && cfg.push?.privata) {
-        const ricevono = (await M.elencoAccount()).filter((x) => x.id !== io.id && (x.push || []).length && x.attivo !== false && x.stato !== 'attesa'
+        const ricevono = (await M.elencoAccount()).filter((x) => x.id !== io.id && (x.push || []).length && x.attivo !== false && x.stato !== 'attesa' && vuolePush(x, n)
           && (a === 'tutti' || (a === 'docenti' && ruoloDocente(x)) || (a === 'iscritti' && !ruoloDocente(x)) || (n.destinatari || []).includes(x.id)));
         const lista = ricevono.flatMap((x) => x.push.map((s) => ({ ...s, account: x.id }))).slice(0, 1000);
         if (lista.length) {

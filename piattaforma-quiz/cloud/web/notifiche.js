@@ -94,6 +94,10 @@ function disegna() {
   });
   p.querySelector('.nt-push-si')?.addEventListener('click', (e) => { e.stopPropagation(); attivaPush(); });
   p.querySelector('.nt-push-no')?.addEventListener('click', (e) => { e.stopPropagation(); disattivaPush(); });
+  p.querySelectorAll('.nt-tipi input').forEach((c) => c.addEventListener('change', async () => {
+    const spenti = [...p.querySelectorAll('.nt-tipi input:not(:checked)')].map((x) => x.dataset.tipo);
+    try { push.spenti = (await A.postJSON('/api/notifiche/push/tipi', { spenti })).spenti; A.avvisoBreve?.('Scelta salvata.'); } catch (e) { c.checked = !c.checked; alert(e.message); }
+  }));
   if (scheda === 'scrivi' && doc) legaModulo();
 }
 function ricevute() {
@@ -193,7 +197,7 @@ function legaModulo() {
 // ---- notifiche push sul dispositivo (5/12): anche a sito chiuso, con il service worker /sw.js e la chiave VAPID del sito.
 // Si attivano per account e per dispositivo, solo con un clic dell'utente; il permesso del browser resta suo.
 // All'uscita il dispositivo smette di riceverle; rientrando con lo stesso account si riattivano da sole.
-let push = { chiave: '', stato: 'controllo' };   // stato: assenti | ios | bloccate | attive | spente | controllo
+let push = { chiave: '', stato: 'controllo', spenti: [] };   // stato: assenti | ios | bloccate | attive | spente | controllo
 const pushChiave = () => `rq-push-${A?.UTENTE?.id || ''}`;
 const pushVoluto = () => { try { return localStorage.getItem(pushChiave()) === '1'; } catch { return false; } };
 const pushSegna = (on) => { try { on ? localStorage.setItem(pushChiave(), '1') : localStorage.removeItem(pushChiave()); } catch {} };
@@ -203,7 +207,7 @@ const chiaveBin = (s) => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/'
 async function registrazione() { return navigator.serviceWorker.getRegistration('/') .then((r) => r || navigator.serviceWorker.register('/sw.js', { scope: '/' })); }
 async function statoPush() {
   if (!A?.UTENTE?.id || A.ADMIN) return (push.stato = 'assenti');
-  if (!push.chiave) { try { push.chiave = (await A.getJSON('/api/notifiche/push')).chiave || ''; } catch { push.chiave = ''; } }
+  if (!push.chiave) { try { const r = await A.getJSON('/api/notifiche/push'); push.chiave = r.chiave || ''; push.spenti = r.spenti || []; } catch { push.chiave = ''; } }
   if (!push.chiave) return (push.stato = 'assenti');
   if (!supportaPush()) return (push.stato = iPhoneNonInstallato() ? 'ios' : 'assenti');
   if (Notification.permission === 'denied') return (push.stato = 'bloccate');
@@ -240,7 +244,7 @@ async function riprendiPush() {
 function fermaPush() {
   if (!supportaPush()) return;
   navigator.serviceWorker.getRegistration('/').then((r) => r?.pushManager.getSubscription()).then((s) => s?.unsubscribe()).catch(() => {});
-  push = { chiave: '', stato: 'controllo' };
+  push = { chiave: '', stato: 'controllo', spenti: [] };
 }
 // ---- 30/12: app installata (schermata Home, Dock, desktop): alla prima apertura propone di attivare le notifiche, senza cercarle nella
 // campanella. Il permesso si chiede solo dopo il clic. «Non ora» lo rimanda di 30 giorni; mai sopra un caso aperto
@@ -260,6 +264,7 @@ function invitoApp() {
   d.querySelector('.nt-inv-si').onclick = () => { attivaPush(); togliInvito(); };
   document.body.appendChild(d);
 }
+const TIPI_PUSH = [['sfida', 'Nuovi casi della sfida'], ['lezione', 'Nuove lezioni'], ['novita', 'Novità del sito'], ['docente', 'Avvisi, lezioni ed esami dei tuoi docenti']];
 function bloccoPush() {
   const t = {
     attive: '<span>📲 Notifiche attive su questo dispositivo, anche a sito chiuso.</span><button type="button" class="link nt-push-no">Disattiva</button>',
@@ -267,7 +272,10 @@ function bloccoPush() {
     bloccate: '<span>📲 Le notifiche di questo sito sono bloccate nelle impostazioni del browser: sbloccale da lì per riceverle a sito chiuso.</span>',
     ios: '<span>📲 Su iPhone e iPad le notifiche arrivano dopo aver aggiunto il sito alla schermata Home (Condividi → «Aggiungi alla schermata Home»): aprilo da lì e attivale.</span>',
   }[push.stato];
-  return t ? `<div class="nt-push">${t}</div>` : '';
+  // 30/12: che cosa ricevere sul telefono. Vale per l'account, su tutti i suoi dispositivi; nella campanella resta tutto
+  const scelte = push.stato === 'attive' ? `<fieldset class="nt-tipi"><legend>Che cosa ricevere</legend>${TIPI_PUSH.map(([k, v]) => `<label><input type="checkbox" data-tipo="${k}" ${push.spenti.includes(k) ? '' : 'checked'}> <span>${v}</span></label>`).join('')}
+    <small>Le altre restano nella campanella. Le comunicazioni della piattaforma arrivano sempre.</small></fieldset>` : '';
+  return t ? `<div class="nt-push">${t}${scelte}</div>` : '';
 }
 // clic su una notifica del sistema: la scheda già aperta riceve il messaggio dal service worker
 function messaggioSW(e) {

@@ -330,7 +330,12 @@ async function schedaCandidati(x, sch) {
     <p class="small">${L('Una riga per candidato: Cognome; Nome; Data di nascita; Documento (facoltativo).', 'One line per candidate: Surname; Name; Date of birth; ID document (optional).')}</p>
     <textarea id="cd-righe" rows="8" style="width:100%" placeholder="Rossi; Maria; 12/03/1990; CI AB1234567"></textarea>
     <p><button type="button" class="primary" id="cd-ins">${L('Cifra, inserisci e stampa i biglietti', 'Encrypt, add and print the slips')}</button> <span class="cc-msg"></span></p><div id="cd-bigl"></div></div>` : ''}
-    ${x.accessi ? `<details class="cc-card"><summary>${L('Codici di accesso e stato (per chi non riesce a entrare)', 'Access codes and status (for anyone who cannot sign in)')}</summary><table><tbody>${x.accessi.map((a) => `<tr><td class="cc-codice" style="font-size:1rem">${e(codiceLeggibile(a.accesso))}</td><td>${a.consegnato ? L('consegnato', 'handed in') : a.entrato ? L('entrato', 'signed in') : '—'}</td></tr>`).join('')}</tbody></table></details>` : ''}`;
+    ${x.accessi ? `<details class="cc-card"><summary>${L('Codici di accesso, stato e tempo aggiuntivo', 'Access codes, status and extra time')}</summary>${x.sonoPresidente ? `<p class="small muted">${x.durata ? L('I minuti in più valgono solo per quel candidato e si salvano appena cambi il numero, anche a prova in corso. Nel verbale resta il codice, senza il motivo: può essere un dato sulla salute.', 'Extra minutes apply only to that candidate and are saved as soon as you change the number, even during the exam. The minutes record the code, not the reason: it may be health data.') : L('Per dare tempo in più a un candidato imposta prima la durata della prova.', 'To give a candidate extra time, first set the exam duration.')}</p><p class="small" id="cd-esito" role="status"></p>` : ''}<table><tbody>${x.accessi.map((a) => `<tr><td class="cc-codice" style="font-size:1rem">${e(codiceLeggibile(a.accesso))}</td><td>${a.consegnato ? L('consegnato', 'handed in') : a.entrato ? L('entrato', 'signed in') : '—'}</td><td>${x.sonoPresidente && x.durata && !a.consegnato ? `<label class="cc-riga"><input type="number" class="cd-extra" data-a="${e(a.accesso)}" min="0" max="480" step="1" value="${a.extra || 0}" style="width:5em"> ${L('minuti in più', 'extra minutes')}</label>` : a.extra ? `+${a.extra} min` : ''}</td></tr>`).join('')}</tbody></table></details>` : ''}`;
+  for (const i of sch.querySelectorAll('.cd-extra')) i.onchange = async () => {
+    const es = A.$('#cd-esito'), prima = i.defaultValue; i.disabled = true;
+    try { await A.postJSON(`/api/concorsi/${x.codice}/tempo`, { accesso: i.dataset.a, minuti: i.value === '' ? 0 : Number(i.value) }); i.defaultValue = i.value = String(Number(i.value) || 0); es.className = 'small ok'; es.textContent = `✓ ${codiceLeggibile(i.dataset.a)}: +${i.value} min`; }
+    catch (x2) { i.value = prima; es.className = 'small ko'; es.textContent = x2.message; } i.disabled = false;
+  };
   if (!aperto) return;
   const msg = msgDi(sch);
   A.$('#cd-ins').onclick = async (ev) => {
@@ -354,13 +359,14 @@ async function schedaCandidati(x, sch) {
     } catch (x2) { msg(e(x2.message), 'ko'); } finally { ev.target.disabled = false; }
   };
 }
+const testoExtra = (x) => (x.conExtra ? `⏱ ${L('Con tempo aggiuntivo, ancora da consegnare', 'With extra time, not yet handed in')}: <b>${x.conExtra}</b> · ${L('ultima fine', 'last end')} ${e(fmtOra(x.fineUltima))}` : '');
 async function schedaProva(x, sch) {
   const url = `${location.origin}/#/concorso/${x.codice}`;
   let qr = ''; try { const { default: qrcode } = await import('./lib/qrcode.mjs'); const q = qrcode(0, 'M'); q.addData(url); q.make(); qr = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch {}
   sch.innerHTML = `<div class="cc-card cc-riga"><div style="width:150px">${qr}</div><div><p>${L('I candidati aprono', 'Candidates open')}<br><b>${e(url)}</b></p><p>${L('e inseriscono il codice di accesso del biglietto.', 'and enter the access code on their slip.')}</p>
     <p class="small muted">${L('Casi', 'Cases')}: ${x.casi.length} · ${L('candidati', 'candidates')}: ${x.candidati} · ${x.durata ? `${L('durata', 'duration')} ${x.durata} min` : L('senza limite di tempo', 'no time limit')} · ${L('strumenti', 'tools')}: ${e(x.strumenti.join(', ') || L('solo di base', 'basic only'))}</p></div></div>
     ${x.stato === 'in corso' ? `<div class="cc-card"><p class="cc-riga"><b>${L('Prova in corso', 'Exam in progress')}</b> · ${L('avviata', 'started')} ${e(fmtOra(x.avvio))}${x.fine ? ` · ${L('fine', 'end')} ${e(fmtOra(x.fine))}` : ''}${x.fine ? `<span class="cc-spazio"></span><span class="cc-timer" data-fine="${e(x.fine)}"></span>` : ''}</p>
-      <p>${L('Entrati', 'Signed in')}: <b id="cp-pres">${x.presenti}</b> / ${x.candidati} · ${L('consegnati', 'handed in')}: <b id="cp-cons">${x.consegnati}</b></p></div>
+      <p>${L('Entrati', 'Signed in')}: <b id="cp-pres">${x.presenti}</b> / ${x.candidati} · ${L('consegnati', 'handed in')}: <b id="cp-cons">${x.consegnati}</b></p><p class="small" id="cp-extra">${testoExtra(x)}</p></div>
       <form class="cc-card" id="cp-avviso"><label class="cc-blocco"><b>📢 ${L('Avviso a tutti i candidati', 'Notice to all candidates')}</b><br><textarea class="cc-testo" rows="2" maxlength="400" required placeholder="${L('Es. Mancano 15 minuti alla fine della prova', 'E.g. 15 minutes left')}"></textarea></label>
       <p class="cc-riga"><button type="submit" class="primary">${L('Manda l\'avviso', 'Send the notice')}</button><span class="small muted">${L('Compare entro 20 secondi sullo schermo di chi sta svolgendo la prova e resta nel verbale.', 'It appears within 20 seconds on the screen of everyone taking the exam and stays in the minutes.')}</span></p>
       <div id="cp-avvisi">${elencoAvvisi(x.avvisi)}</div></form>` : ''}
@@ -369,7 +375,7 @@ async function schedaProva(x, sch) {
     ${!x.sonoPresidente && ['preparazione', 'in corso'].includes(x.stato) ? `<p class="small muted">${L('Avvio e termine della prova li comanda il presidente.', 'The chair starts and ends the exam.')}</p>` : ''}`;
   const msg = msgDi(sch), cmd = async (azione, dom) => { if (!confirm(dom)) return; try { await A.postJSON(`/api/concorsi/${x.codice}/comando`, { azione }); ricarica(); } catch (x2) { msg(e(x2.message), 'ko'); } };
   const av = A.$('#cp-avvia'); if (av) av.onclick = () => cmd('avvia', L('Avviare la prova? Da questo momento casi e impostazioni non si cambiano più e i candidati possono entrare.', 'Start the exam? From now on cases and settings are locked and candidates can sign in.'));
-  const te = A.$('#cp-termina'); if (te) te.onclick = () => cmd('termina', L('Terminare la prova? Nessun candidato potrà più rispondere.', 'End the exam? No candidate will be able to answer any more.'));
+  const te = A.$('#cp-termina'); if (te) te.onclick = () => cmd('termina', (x.conExtra && Date.parse(x.fineUltima) > Date.now() + SCARTO ? L(`Attenzione: ${x.conExtra} candidati hanno ancora tempo aggiuntivo, fino a ${fmtOra(x.fineUltima)}. `, `Warning: ${x.conExtra} candidates still have extra time, until ${fmtOra(x.fineUltima)}. `) : '') + L('Terminare la prova? Nessun candidato potrà più rispondere.', 'End the exam? No candidate will be able to answer any more.'));
   if (x.adesso) SCARTO = Date.parse(x.adesso) - Date.now();
   if (x.stato === 'in corso') avviaOrologio();
   const fa = A.$('#cp-avviso'); if (fa) fa.onsubmit = async (ev) => {
@@ -378,7 +384,7 @@ async function schedaProva(x, sch) {
     try { const y = await A.postJSON(`/api/concorsi/${x.codice}/avviso`, { testo: t }); ta.value = ''; A.$('#cp-avvisi').innerHTML = elencoAvvisi(y.avvisi); msg('✓ ' + L('Avviso mandato', 'Notice sent')); }
     catch (x2) { msg(e(x2.message), 'ko'); } b.disabled = false;
   };
-  if (x.stato === 'in corso') ripeti(async () => { const y = await A.getJSON(`/api/concorsi/${x.codice}`); A.$('#cp-pres').textContent = y.presenti; A.$('#cp-cons').textContent = y.consegnati; A.$('#cp-avvisi').innerHTML = elencoAvvisi(y.avvisi); }, 10000);
+  if (x.stato === 'in corso') ripeti(async () => { const y = await A.getJSON(`/api/concorsi/${x.codice}`); A.$('#cp-pres').textContent = y.presenti; A.$('#cp-cons').textContent = y.consegnati; A.$('#cp-avvisi').innerHTML = elencoAvvisi(y.avvisi); A.$('#cp-extra').innerHTML = testoExtra(y); x.conExtra = y.conExtra; x.fineUltima = y.fineUltima; }, 10000);
 }
 async function schedaCorrezione(x, sch) {
   if (!['terminata', 'corretto', 'graduatoria'].includes(x.stato)) { sch.innerHTML = `<p class="muted">${L('La correzione si apre quando la prova è terminata.', 'Marking opens when the exam is over.')}</p>`; return; }

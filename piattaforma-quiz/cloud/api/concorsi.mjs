@@ -40,9 +40,11 @@ const arrotonda = (x) => Math.round(x * 100) / 100;
 export const tipoCaso = (x, k) => (x.correzione === 'misto' ? (TIPI_CASO.includes(x.casi?.[k]?.tipo) ? x.casi[k].tipo : 'scelta') : x.correzione);
 export const membro = (x, io, admin) => !!x && !!io && (admin || x.presidente === io.id || (x.commissione || []).includes(io.id));
 export const presidente = (x, io, admin) => !!x && !!io && (admin || x.presidente === io.id);
-export const fineProva = (x) => (x?.avvio && x.durata ? new Date(Date.parse(x.avvio) + x.durata * 60e3).toISOString() : '');
+// 30/12: tempo aggiuntivo del singolo candidato (cand.extra, minuti), deciso dal presidente: DSA, disabilità, un guasto al computer
+export const MAX_EXTRA = 480;
+export const fineProva = (x, cand = null) => (x?.avvio && x.durata ? new Date(Date.parse(x.avvio) + (x.durata + (cand?.extra || 0)) * 60e3).toISOString() : '');
 // la prova accetta risposte: concorso avviato e tempo non scaduto (un minuto di tolleranza per la rete)
-export const provaAperta = (x, adesso = Date.now()) => x?.stato === 'in corso' && (!x.durata || adesso <= Date.parse(fineProva(x)) + 60e3);
+export const provaAperta = (x, adesso = Date.now(), cand = null) => x?.stato === 'in corso' && (!x.durata || adesso <= Date.parse(fineProva(x, cand)) + 60e3);
 
 // chiave pubblica del concorso (JWK P-256: x e y in base64url, 32 byte ciascuno)
 export function chiavePubblicaValida(k) {
@@ -149,14 +151,16 @@ function vistaCommissione(x, io, admin, candidati = null) {
     avvio: x.avvio || '', fine: fineProva(x), adesso: new Date().toISOString(), avvisi: x.avvisi || [], termine: x.termine || '', impronta: x.impronta || '', aperto: !!x.abbinamento,
     casi: (x.casi || []).map((c, k) => ({ ...c, tipo: tipoCaso(x, k) })), registro: x.registro || [], sonoPresidente: presidente(x, io, admin), chiave: x.chiave,
     ...(candidati ? { candidati: candidati.length, presenti: candidati.filter((c) => c.primoAccesso).length, consegnati: candidati.filter((c) => c.consegnato).length,
+      // chi ha tempo in più e non ha ancora consegnato: quanti e fino a quando (chi termina la prova deve saperlo)
+      conExtra: candidati.filter((c) => c.extra && !c.consegnato).length, fineUltima: candidati.filter((c) => c.extra && !c.consegnato).map((c) => fineProva(x, c)).sort().pop() || '',
       // codici di accesso con lo stato, solo finché la prova non è finita (per aiutare chi non riesce a entrare)
-      ...(['preparazione', 'in corso'].includes(x.stato) ? { accessi: candidati.map((c) => ({ accesso: c.accesso, creato: c.creato, entrato: !!c.primoAccesso, consegnato: !!c.consegnato })).sort((a, b) => a.creato.localeCompare(b.creato)) } : {}) } : {}) };
+      ...(['preparazione', 'in corso'].includes(x.stato) ? { accessi: candidati.map((c) => ({ accesso: c.accesso, creato: c.creato, entrato: !!c.primoAccesso, consegnato: !!c.consegnato, ...(c.extra ? { extra: c.extra } : {}) })).sort((a, b) => a.creato.localeCompare(b.creato)) } : {}) } : {}) };
 }
 
 /* Rotte: pubbliche (candidato): POST /api/concorsi/accesso, GET /api/concorsi/prova, GET /api/concorsi/prova/caso/<k>,
    POST /api/concorsi/prova/risposta, POST /api/concorsi/prova/consegna, POST /api/concorsi/prova/esci.
    Commissione: GET /api/concorsi, GET /api/concorsi/commissari, POST /api/concorsi, GET /api/concorsi/<C>,
-   POST /api/concorsi/<C>/impostazioni | candidati | comando | avviso | voto | chiudi-correzione | apri | togli-caso | elimina,
+   POST /api/concorsi/<C>/impostazioni | candidati | comando | avviso | tempo | voto | chiudi-correzione | apri | togli-caso | elimina,
    GET /api/concorsi/<C>/correzione | caso/<k> | graduatoria.  H: funzioni di logica.mjs (valuta, cookieCaso…). */
 export async function gestisciConcorsi({ parti, metodo, dati, req, io, admin, M, json, cfg, H, pubblico }) {
   if (parti[1] !== 'concorsi' || !M.leggiConcorso) return null;
@@ -179,7 +183,7 @@ export async function gestisciConcorsi({ parti, metodo, dati, req, io, admin, M,
       const x = await M.leggiConcorso(c); const cand = x ? await M.leggiCandidatoConcorso(c, a) : null;
       if (!x || !cand) { await new Promise((r) => setTimeout(r, 400)); return json(404, { errore: 'Codici non riconosciuti.' }); }
       if (x.stato === 'preparazione') return json(409, { errore: 'La prova non è ancora cominciata: attendi l\'avvio della commissione.' });
-      if (!provaAperta(x)) return json(409, { errore: 'La prova è terminata.' });
+      if (!provaAperta(x, Date.now(), cand)) return json(409, { errore: 'La prova è terminata.' });
       if (cand.consegnato) return json(409, { errore: 'Hai già consegnato il compito.' });
       const sess = nuovoCodice(10), scad = Math.floor(Date.now() / 1000) + 12 * 3600, s = `${c}~${a}~${sess}~${scad}`;
       await M.scriviCandidatoConcorso(c, { ...cand, sessione: sess, primoAccesso: cand.primoAccesso || new Date().toISOString(), ultimoAccesso: new Date().toISOString(), accessi: (cand.accessi || 0) + 1 });
@@ -194,11 +198,11 @@ export async function gestisciConcorsi({ parti, metodo, dati, req, io, admin, M,
     if (!x || !cand) return json(401, { errore: 'Codici non più validi.', candidato: true }, esci);
     if (cand.sessione !== sc.sessione) return json(401, { errore: 'Il tuo codice è stato usato per entrare da un altro computer: questa sessione è chiusa. Avvisa la commissione.', candidato: true }, esci);
     const mie = (await M.risposteConcorso(x.codice)).filter((r) => r.compito === cand.compito);
-    const stato = () => ({ concorso: x.codice, titolo: x.titolo, ente: x.ente || '', stato: x.stato, aperta: provaAperta(x) && !cand.consegnato, consegnato: !!cand.consegnato,
-      fine: fineProva(x), adesso: new Date().toISOString(), avvisi: (x.avvisi || []).map(({ id, quando, testo: t }) => ({ id, quando, testo: t })), strumenti: x.strumenti || [], accesso: cand.accesso,
+    const stato = () => ({ concorso: x.codice, titolo: x.titolo, ente: x.ente || '', stato: x.stato, aperta: provaAperta(x, Date.now(), cand) && !cand.consegnato, consegnato: !!cand.consegnato,
+      fine: fineProva(x, cand), adesso: new Date().toISOString(), avvisi: (x.avvisi || []).map(({ id, quando, testo: t }) => ({ id, quando, testo: t })), strumenti: x.strumenti || [], accesso: cand.accesso,
       casi: x.casi.map((c, k) => ({ idx: k, titolo: c.neutro || '', tipo: tipoCaso(x, k), punti: c.punti, modello: c.modello || '', risposto: mie.some((r) => r.idx === k && ((r.scelte || []).length || String(r.referto || '').trim())) })) });
     if (!parti[3] && metodo === 'GET') return json(200, stato());
-    if (!provaAperta(x) || cand.consegnato) return json(409, { errore: cand.consegnato ? 'Hai già consegnato il compito.' : 'La prova è terminata: non si possono più aprire i casi né cambiare le risposte.', ...stato() });
+    if (!provaAperta(x, Date.now(), cand) || cand.consegnato) return json(409, { errore: cand.consegnato ? 'Hai già consegnato il compito.' : 'La prova è terminata: non si possono più aprire i casi né cambiare le risposte.', ...stato() });
     if (parti[3] === 'caso' && metodo === 'GET') {
       const k = Number(parti[4]); if (!Number.isInteger(k) || !x.casi[k]) return json(404, { errore: 'caso non trovato' });
       const caso = await leggiCaso(x.casi[k].id); if (!caso) return json(404, { errore: 'caso non trovato' });
@@ -316,6 +320,22 @@ export async function gestisciConcorsi({ parti, metodo, dati, req, io, admin, M,
       const cc = await candidati(); voce(x, io, 'Prova terminata', `presenti ${cc.filter((c) => c.primoAccesso).length} su ${cc.length}; consegnati ${cc.filter((c) => c.consegnato).length}`);
     } else return json(400, { errore: 'comando non valido' });
     await salva(); return json(200, vistaCommissione(x, io, admin, await candidati()));
+  }
+  // 30/12/2026: tempo aggiuntivo di un candidato, per codice di accesso. Lo decide il presidente e resta nel verbale con il solo
+  // codice: il motivo può essere un dato sulla salute, quindi non si chiede e non si scrive qui. In correzione non compare
+  if (az === 'tempo' && metodo === 'POST') {
+    if (!pres) return json(403, { errore: 'Solo il presidente della commissione.' });
+    if (!['preparazione', 'in corso'].includes(x.stato)) return json(409, { errore: 'La prova è finita.' });
+    if (!x.durata) return json(409, { errore: 'La prova non ha un limite di tempo: imposta prima la durata.' });
+    const minuti = Number(dati.minuti), a = String(dati.accesso || '');
+    if (!Number.isInteger(minuti) || minuti < 0 || minuti > MAX_EXTRA) return json(400, { errore: `I minuti in più vanno da 0 a ${MAX_EXTRA}.` });
+    const cand = CODICE_CAND.test(a) ? await M.leggiCandidatoConcorso(C, a) : null; if (!cand) return json(404, { errore: 'candidato non trovato' });
+    if (cand.consegnato) return json(409, { errore: 'Il candidato ha già consegnato.' });
+    if ((cand.extra || 0) !== minuti) {
+      const { extra: _, ...resto } = cand; await M.scriviCandidatoConcorso(C, { ...resto, ...(minuti ? { extra: minuti } : {}) });
+      voce(x, io, 'Tempo aggiuntivo', `codice di accesso ${a}: ${minuti ? `${minuti} minuti in più` : 'tolto'}`); await salva();
+    }
+    return json(200, vistaCommissione(x, io, admin, await candidati()));
   }
   // 30/12/2026: avviso a tutti i candidati durante la prova. Uguale per tutti (mai a uno solo: parità e anonimato) e nel verbale
   if (az === 'avviso' && metodo === 'POST') {

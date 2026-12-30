@@ -7,6 +7,11 @@ import { chiHaCaricato, commentatoPubblico } from './commentati.mjs';
 import { casiUsciti, giornoRiga, inCorso } from './stagione.mjs';
 
 export const CHIAVE_AVVISO = /^(sfida|lezione|esame|novita):[A-Za-z0-9._:-]{1,90}$/;
+// Che cosa arriva sul telefono lo sceglie chi riceve (dal riquadro delle notifiche); nella campanella resta tutto.
+// Gli avvisi scritti a mano dall'amministratore (comunicazioni della piattaforma) non hanno un tipo e arrivano sempre.
+export const TIPI_PUSH = ['sfida', 'lezione', 'novita', 'docente'];
+export const tipoPush = (n) => (n.da?.id !== 'admin' ? 'docente' : TIPI_PUSH.find((t) => String(n.chiave || '').startsWith(t + ':')) || '');
+export const vuolePush = (account, n) => !(Array.isArray(account.pushSpenti) && account.pushSpenti.includes(tipoPush(n)));
 const GIORNI = { sfida: 3, lezione: 14, esame: 14 };
 const prima = (oggi, n) => new Date(Date.parse(oggi + 'T12:00:00Z') - n * 86400000).toISOString().slice(0, 10);
 const nomeCaso = (c) => [c.modalita, c.distretto].filter(Boolean).join(' · ');
