@@ -1,0 +1,122 @@
+// turno.js (30/12/2026): regole del gioco «Il turno»: partita da un seme (sfida tra colleghi), turni a tema, stress e pausa caffè, conseguenze
+// delle scelte, esami in arrivo dal Pronto soccorso, telefonate da gestire e pagella. Le schermate comuni con la lista di lavoro sono in esami.js.
+import { IMPREVISTI, impVisti, programmaImprevisti, riferimenti, titoloImprevisto } from './imprevisti.js';
+import { GRAZIE, SEGUITI, TEMI, TELEFONATE_VERE } from './turno-dati.js';
+import { suona } from './suoni.js';
+export { TEMI };
+const en = () => document.documentElement.lang === 'en';
+export const T = (a, b) => (en() ? b : a);
+const min = 60e3, stringi = (x) => Math.max(0, Math.min(100, x));
+// ---- partita ripetibile: stesso seme, stessi casi e stessi imprevisti
+export const nuovoSeme = () => Math.random().toString(36).slice(2, 8).padEnd(6, 'x');
+export function conSeme(seme, fai) {   // Math.random diventa ripetibile solo mentre si prepara la partita (codice sincrono)
+  let a = 2166136261; for (const c of String(seme)) a = Math.imul(a ^ c.charCodeAt(0), 16777619);
+  const vero = Math.random; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  try { return fai(); } finally { Math.random = vero; }
+}
+export function leggiSfidaTurno(p) { const m = /^([a-z0-9]{6})-([a-z]+)-(calmo|vero|folle)-(\d{1,4})$/.exec(p || ''); return m && TEMI[m[2]] ? { seme: m[1], tema: m[2], ritmo: m[3], daBattere: +m[4] } : null; }
+// casi (10 tuoi, 3 dei colleghi, alcuni in arrivo dal PS) e imprevisti di una partita
+export function preparaPartita({ seme, tema, passo, pool, casiLista, dividiLista, durata = 60, n = 10 }) {
+  const Te = TEMI[tema] || TEMI.normale;
+  return conSeme(`${seme}-${tema}`, () => {
+    const casi = [...pool].sort((a, b) => (a.id < b.id ? -1 : 1)), lungo = (c) => /^(TC|RM)/i.test(c.modalita), brevi = casi.filter((c) => !lungo(c)), q = brevi.length / Math.max(1, casi.length - brevi.length);
+    const fonte = casi.filter((c) => !lungo(c) || Math.random() < q), tutti = casiLista(Te.colleghi ? n + 3 : n, 'reparto', [...fonte]); if (tutti.length < n) throw new Error('casi');
+    const miei = dividiLista(tutti, n), usati = new Set(tutti.map((x) => x.id)), ps = casiLista(Te.ps, 'reparto', fonte.filter((c) => !usati.has(c.id) && !/^RM/i.test(c.modalita)));
+    for (const x of tutti) { x.atteso = Math.min(x.atteso, 8); if (x.arrivo) x.arrivo = Math.min(x.arrivo, Math.ceil(durata / 3)); }
+    // dal PS: uno ogni tanto fino a dieci minuti dalla fine; se nessuno lo prende, dopo un po' lo referta un collega (di notte no)
+    ps.forEach((x, i) => { Object.assign(x, { ps: true, prov: 'Pronto soccorso', atteso: Math.min(x.atteso, 8), arrivo: Math.round(6 + (i + Math.random() * 0.8) * (durata - 18) / ps.length) }); x.quando = 0; x.via = Te.colleghi ? x.arrivo + 9 : 9e6; x.fine = x.via + x.atteso; });
+    const prog = programmaImprevisti(999, 1, 'tutti', Math.random, { passo }), primi = Te.primi.map((id) => [Math.random(), id]).sort((a, b) => a[0] - b[0]).slice(0, 4).map((x) => x[1]), ids = prog.map((x) => x.id).filter((id) => !primi.includes(id) && !Te.no.includes(id));
+    primi.forEach((id, i) => ids.splice(i * 2, 0, id));
+    return { casi: tutti.filter((x) => miei.has(x.id)).map((x) => x.id), info: [...tutti, ...ps], imprevisti: prog.slice(0, ids.length).map((p, i) => ({ ...p, id: ids[i] })) };
+  });
+}
+// tra venti partite possibili, quella con meno casi e imprevisti già capitati su questo browser
+export function partitaFresca(dati, giocati) {
+  const v = impVisti(); let meglio = null;
+  for (let i = 0; i < 20; i++) { const seme = nuovoSeme(), p = preparaPartita({ ...dati, seme }), k = p.casi.filter((x) => giocati.includes(x)).length * 3 + p.imprevisti.slice(0, 20).filter((x) => v.includes(x.id)).length; if (!meglio || k < meglio.k) meglio = { ...p, seme, k }; if (!k) break; }
+  return meglio;
+}
+// ---- stress: sale quando va male o quando le urgenze aspettano, scende quando va bene e con la pausa caffè
+const piu = (g, d) => { g.stress = stringi((g.stress ?? 15) + d); };
+export const PAUSE = 3;
+export const facciaStress = (s) => (s >= 85 ? '🤯' : s >= 70 ? '😰' : s >= 45 ? '😬' : s >= 25 ? '😐' : '😌');
+const urgenzeFerme = (g, dopo) => { const m = (Date.now() - g.inizio) / min; return g.info.filter((x) => x.prio === 'urgente' && !g.risultati[x.id] && x.arrivo <= m && (x.mio || (x.ps && m < x.via)) && m - x.arrivo > dopo).length; };
+export function pausaPossibile(g) { const p = g.pause || [], ora = Date.now(); return p.length < PAUSE && (!p.length || ora - p.at(-1) > 8 * min) && g.scadenza - ora > 5 * min; }
+export function faiPausa(g) {   // due minuti in meno, stress in giù; con un'urgenza ferma da un po' si riposa male
+  if (!pausaPossibile(g)) return ''; const ferme = urgenzeFerme(g, 3); (g.pause ||= []).push(Date.now()); g.scadenza -= 2 * min; piu(g, ferme ? -10 : -30); if (ferme) g.pauseMale = (g.pauseMale || 0) + 1;
+  return ferme ? T('☕ Caffè amaro: di là c\'era un\'urgenza che aspettava. Due minuti in meno, stress quasi uguale.', '☕ Bitter coffee: there was an emergency waiting. Two minutes gone, stress almost the same.') : T('☕ Due minuti, un caffè e nessuno che bussa. Stress in discesa.', '☕ Two minutes, a coffee and nobody knocking. Stress going down.');
+}
+// una volta al secondo sullo schermo del turno: cambia g e restituisce gli avvisi da mostrare (null = niente di nuovo)
+export function battito(g) {
+  const ora = Date.now(), avvisi = [], m = Math.floor((ora - g.inizio) / min); let cambiato = false;
+  if (m > (g.minuto || 0)) { g.minuto = m; cambiato = true; const f = urgenzeFerme(g, 12); piu(g, f ? 3 * f : 0.5); }
+  if (g.grazie && ora >= g.grazie.t) { avvisi.push((GRAZIE[g.grazie.chi] || GRAZIE.altro)[en() ? 1 : 0]); piu(g, -10); g.grazie = null; cambiato = true; suona('giusto'); }
+  if ((g.stress || 0) >= 100) { g.crolli = (g.crolli || 0) + 1; g.stress = 55; g.scadenza -= 3 * min; cambiato = true; suona('sbagliato'); avvisi.push(T('🤯 Troppo stress: hai fissato la parete per tre minuti. Si riparte da lì.', '🤯 Too much stress: you stared at the wall for three minutes. Back to it.')); }
+  const nuovi = g.info.filter((x) => x.ps && !x.mio && x.arrivo <= (ora - g.inizio) / min && !(g.notificati || []).includes(x.id));
+  if (nuovi.length) { g.notificati = [...(g.notificati || []), ...nuovi.map((x) => x.id)]; cambiato = true; suona('avviso'); const u = nuovi.some((x) => x.prio === 'urgente');
+    avvisi.push(TEMI[g.tema]?.colleghi === false ? T(`🚑 Dal PS arriva un altro esame${u ? ' urgente' : ''}. Stanotte ci sei solo tu.`, `🚑 Another ${u ? 'urgent ' : ''}exam from the ED. Tonight there is only you.`) : T(`🚑 Dal PS arriva un altro esame${u ? ' urgente' : ''}: è in lista. Lo prendi tu o lo lasci al collega?`, `🚑 Another ${u ? 'urgent ' : ''}exam from the ED is on the list. Will you take it or leave it to your colleague?`)); }
+  if (typeof document !== 'undefined') { const c = document.body.classList; c.toggle('stress-alto', (g.stress || 0) >= 70); clearTimeout(battito.via); battito.via = setTimeout(() => c.remove('stress-alto'), 3500); }
+  return cambiato || avvisi.length ? avvisi : null;
+}
+// ---- conseguenze: una scelta sbagliata torna dopo qualche minuto; una giusta, ogni tanto, viene ricambiata
+export function dopoImprevisto(g, p, v, scelta = -1, caso = Math.random) {   // scelta = numero della risposta data
+  const x = IMPREVISTI.find((y) => y.id === p.id), ora = Date.now() - g.inizio, resta = g.scadenza - Date.now(); if (!x) return;
+  piu(g, v === 1 ? -6 : v ? 0 : 12);
+  if (x.seguito) return;
+  if (v === 0 && resta > 4 * min && (g.seguiti || 0) < 6) {
+    const no = TEMI[g.tema]?.no || [], libera = (y) => !no.includes(y.id) && !g.imprevisti.some((z) => z.id === y.id), s = SEGUITI.find((y) => (y.da.includes(p.id) || y.da.includes(`${p.id}:${scelta}`)) && libera(y)) || (x.chi === 'direttore' ? null : SEGUITI.find((y) => y.id === 'c-direttore' && libera(y)));
+    if (s) { g.seguiti = (g.seguiti || 0) + 1; g.imprevisti.push({ id: s.id, da: p.id, t: ora + Math.min(resta - 90e3, (2.5 + caso() * 3.5) * min), m: caso() < 0.5 ? 0 : 1 }); }
+  }
+  if (v === 1 && !g.grazie && caso() < 0.35) g.grazie = { t: Date.now() + (1.5 + caso() * 2.5) * min, chi: x.chi || 'tsrm' };
+}
+// v: 1 giusta, 0 sbagliata, null persa; senza id era una chiamata qualunque
+export function dopoTelefonata(g, id, v) {
+  if (!id) { piu(g, 1); return; }
+  (g.telefonate ||= []).push({ id, v }); piu(g, v === 1 ? -4 : v === 0 ? 8 : 10);
+}
+export const dopoReferto = (g, id) => { (g.fatto ||= {})[id] = Date.now(); piu(g, -4); };
+// ---- punti e pagella
+const AREA = { l219: 'persone', gdpr: 'persone', com: 'persone', viol: 'persone', doni: 'persone', falso: 'persone', claustro: 'persone', cane: 'persone', acog: 'persone', org: 'priorita', maxi: 'priorita', triage: 'priorita', dem: 'priorita', liste: 'priorita', mon: 'priorita', riposo: 'priorita', colon: 'priorita', schiena: 'priorita', hu: 'priorita', flei: 'priorita', polso: 'priorita' };
+export const areaDi = (x) => AREA[[].concat(x.rif)[0]] || 'sicurezza';
+export function riassunto(g) {   // ciò che serve all'esito: si salva con la sessione chiusa
+  const urg = g.info.filter((x) => g.casi.includes(x.id) && x.prio === 'urgente').map((x) => ({ id: x.id, attesa: g.fatto?.[x.id] ? (g.fatto[x.id] - g.inizio) / min - x.arrivo : null }));
+  return { seme: g.seme, tema: g.tema, ritmo: g.ritmoId, daBattere: g.daBattere ?? null, stress: Math.round(g.stress || 0), crolli: g.crolli || 0, pause: (g.pause || []).length, pauseMale: g.pauseMale || 0, telefonate: g.telefonate || [], urg,
+    ps: g.info.filter((x) => x.ps && g.casi.includes(x.id)).map((x) => x.id), da: Object.fromEntries(g.imprevisti.filter((y) => y.da).map((y) => [y.id, y.da])) };
+}
+export function puntiTurno(e) {
+  const t = e.turno || {}, casi = e.casi.reduce((s, c) => s + (c.punteggio || 0), 0), imp = (e.imprevisti || []).reduce((s, y) => s + (y.v === 1 ? 50 : y.v ? 25 : 0), 0);
+  return Math.max(0, Math.round(casi) + imp + 25 * (t.telefonate || []).filter((y) => y.v === 1).length + 30 * e.casi.filter((c) => !c.nonSvolto && t.ps?.includes(c.id)).length - 50 * (t.crolli || 0));
+}
+const media = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null);
+export function pagella(e) {
+  const t = e.turno || {}, per = { persone: [], sicurezza: [], priorita: [] };
+  for (const y of e.imprevisti || []) { const x = IMPREVISTI.find((z) => z.id === y.id); if (x) per[areaDi(x)].push(y.v * 100); }
+  for (const y of t.telefonate || []) { const x = TELEFONATE_VERE.find((z) => z.id === y.id); if (x) per[x.a].push(y.v === 1 ? 100 : 0); }
+  // urgenze: pieno voto entro 15 minuti dall'arrivo, poi scende; zero se non refertate
+  const voti = { referti: media(e.casi.map((c) => c.punteggio || 0)), urgenze: media((t.urg || []).map((u) => (u.attesa == null ? 0 : stringi(100 - Math.max(0, u.attesa - 15) * 3)))), sicurezza: media(per.sicurezza), persone: media(per.persone), priorita: media(per.priorita) };
+  const pesi = { referti: 4, urgenze: 2, sicurezza: 1.5, persone: 1.25, priorita: 1.25 }, k = Object.keys(pesi).filter((x) => voti[x] != null), tot = k.reduce((s, x) => s + pesi[x], 0);
+  return { voti, finale: tot ? Math.round(k.reduce((s, x) => s + voti[x] * pesi[x], 0) / tot / 5) / 2 : 0 };
+}
+const NOMI = { referti: ['Referti', 'Reports'], urgenze: ['Urgenze', 'Emergencies'], sicurezza: ['Sicurezza', 'Safety'], persone: ['Persone e riservatezza', 'People and privacy'], priorita: ['Organizzazione e priorità', 'Organisation and priorities'] };
+const CONSIGLI = { referti: ['Rivedi qui sotto i casi andati male, uno per uno, con le immagini.', 'Review the cases that went wrong below, one by one, with the images.'], urgenze: ['Apri prima le righe rosse: un\'urgenza ferma pesa più di tre referti ordinari.', 'Open the red rows first: one stalled emergency weighs more than three routine reports.'],
+  sicurezza: ['Quando c\'è un dubbio su un paziente o su una macchina, ci si ferma e si controlla.', 'When in doubt about a patient or a scanner, stop and check.'], persone: ['Le notizie si danno di persona, a chi ne ha diritto, e con due parole in più.', 'News is given in person, to those entitled to it, with a couple of extra words.'], priorita: ['Se tutto è urgente, chiedi: chi peggiora se aspetta?', 'If everything is urgent, ask: who gets worse by waiting?'] };
+const giudizio = (v) => (v >= 9 ? T('Da primario', 'Chief material') : v >= 7.5 ? T('Turno solido', 'A solid shift') : v >= 6 ? T('Sufficiente, con qualche brivido', 'A pass, with a few shivers') : v >= 4.5 ? T('Da ripassare', 'Needs review') : T('Domani si ricomincia', 'Tomorrow is another day'));
+export function htmlPagella(e, esc) {
+  const { voti, finale } = pagella(e), t = e.turno || {}, k = en() ? 1 : 0, num = (v) => String(v).replace('.', k ? '.' : ','), col = (v) => (v >= 75 ? 'ok' : v >= 50 ? 'mezza' : 'ko');
+  const presenti = Object.keys(NOMI).filter((a) => voti[a] != null), debole = presenti.reduce((a, b) => (a && voti[a] <= voti[b] ? a : b), null);
+  const male = [...(e.imprevisti || []).filter((y) => y.v !== 1).map((y) => { const x = IMPREVISTI.find((z) => z.id === y.id), b = x?.opz.find((o) => o[0] === 1); return x && { t: (y.id === 'c-direttore' ? x.titolo[k] : titoloImprevisto(y.id)), da: t.da?.[y.id], g: b[1 + k], p: b[3 + k], r: riferimenti(x).join(' ') }; }),
+    ...(t.telefonate || []).filter((y) => y.v !== 1).map((y) => { const x = TELEFONATE_VERE.find((z) => z.id === y.id); return x && { t: `☎️ ${y.v == null ? T('Chiamata persa', 'Missed call') : T('Telefonata', 'Phone call')}: ${x.t[k]}`, g: x.si[k], p: x.si[2 + k] }; })].filter(Boolean);
+  return `<section class="tu-pagella no-tr"><h2>${T('La pagella del turno', 'Your shift report card')}</h2><div class="tu-voto ${finale >= 7.5 ? 'ok' : finale >= 6 ? 'mezza' : 'ko'}"><b>${num(finale)}</b><span>${giudizio(finale)}</span></div>
+    <ul class="tu-aree">${presenti.map((a) => `<li><span>${NOMI[a][k]}</span><i><em class="${col(voti[a])}" style="width:${Math.round(voti[a])}%"></em></i><b>${num(Math.round(voti[a] / 5) / 2)}</b></li>`).join('')}</ul>
+    ${debole && voti[debole] < 90 ? `<p><b>${T('Da dove ripartire:', 'Where to start:')}</b> ${CONSIGLI[debole][k]}</p>` : ''}
+    <p class="muted small">${T('Stress alla fine', 'Stress at the end')}: ${facciaStress(t.stress)} ${t.stress}% · ${T('pause', 'breaks')}: ${t.pause}${t.crolli ? ` · ${T('crolli', 'meltdowns')}: ${t.crolli} (−${50 * t.crolli} ${T('punti', 'points')})` : ''}${t.ps?.length ? ` · ${T('esami presi dal PS', 'exams taken from the ED')}: ${t.ps.length}` : ''}</p>
+    ${male.length ? `<details class="tu-ripassa"><summary>${T('Da ripassare', 'To review')} (${male.length})</summary>${male.map((x) => `<div><b>${esc(x.t)}</b>${x.da ? ` <small>${T('conseguenza di', 'consequence of')} «${esc(titoloImprevisto(x.da))}»</small>` : ''}<p><b>${T('La scelta migliore:', 'The best choice:')}</b> ${esc(x.g)}. ${esc(x.p)}</p>${x.r ? `<p class="muted small">${esc(x.r)}</p>` : ''}</div>`).join('')}</details>` : ''}</section>`;
+}
+// ---- sfida tra colleghi: il link ripete casi, esami in arrivo e imprevisti (le conseguenze dipendono dalle scelte)
+export const linkSfida = (e, p) => `${location.origin}/#/giochi/turno/${e.turno.seme}-${e.turno.tema}-${e.turno.ritmo}-${Math.min(9999, p)}`;
+export async function condividiSfida(e, p, msg) {
+  const link = linkSfida(e, p), testo = T(`Ho fatto un turno su Quiz Radiologia: ${p} punti, voto ${String(pagella(e).finale).replace('.', ',')}. Stessi casi e stessi imprevisti per te: ce la fai a battermi? `, `I did a shift on Quiz Radiologia: ${p} points, grade ${pagella(e).finale}. Same cases and same events for you: can you beat me? `);
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ text: testo, url: link }); return; } catch (x) { if (x.name === 'AbortError') return; } }
+  let ok = true; try { await navigator.clipboard.writeText(testo + link); } catch { ok = false; }
+  msg.textContent = ok ? T('✓ Testo e link copiati: incollali dove vuoi.', '✓ Text and link copied: paste them wherever you like.') : link;
+}

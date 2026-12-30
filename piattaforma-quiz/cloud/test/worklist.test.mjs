@@ -1,9 +1,11 @@
 // Lista di lavoro come in un RIS (29/12/2026): pazienti e medici inventati, filtri, ordinamento, imprevisti.
 import { test } from 'node:test';
+import { SEGUITI, TEMI, TELEFONATE_VERE, TELEFONATE_NO, GRAZIE } from '../web/turno-dati.js';
+import * as TU from '../web/turno.js';
 import assert from 'node:assert/strict';
 import { pazientiFittizi, colleghiFittizi, filtraRighe, ordinaRighe, etaAl } from '../web/worklist.js';
 import { SUONI, suona } from '../web/suoni.js';
-import { TELEFONATE, IMPREVISTI, programmaImprevisti, adatto, riferimenti, avatarDi } from '../web/imprevisti.js';
+import { figuraDi, TELEFONATE, IMPREVISTI, programmaImprevisti, adatto, riferimenti, avatarDi } from '../web/imprevisti.js';
 import { semeFresco, partita, punti, leggiSfida, N } from '../web/imprevisti-gioco.js';
 import { pazienteDalTesto, casoDaTurno } from '../api/logica.mjs';
 
@@ -80,4 +82,57 @@ test('audio dei giochi: ogni effetto degli imprevisti ha il suo suono, e senza W
   for (const x of IMPREVISTI) if (x.fx) assert.ok(SUONI[x.fx], `${x.id}: manca il suono «${x.fx}»`);
   for (const [k, f] of Object.entries(SUONI)) { let n = 0; const conta = (...a) => { n++; assert.ok(a.slice(0, 2).every(Number.isFinite), k); }; f(conta, conta); assert.ok(n > 0, k); }
   assert.doesNotThrow(() => suona('giusto')); assert.doesNotThrow(() => suona('inesistente'));
+});
+// ---- gioco «Il turno», 30/12: conseguenze, temi, telefonate da gestire, stress, sfida e pagella
+globalThis.document ??= undefined;
+const conPagina = (f) => { const d = globalThis.document; globalThis.document = { documentElement: { lang: 'it' }, body: { classList: { toggle() {}, remove() {} } } }; try { return f(); } finally { globalThis.document = d; } };
+const POOL = Array.from({ length: 160 }, (_, i) => ({ id: `caso-${String(i).padStart(3, '0')}`, modalita: ['TC', 'RX', 'RM', 'Ecografia'][i % 4], difficolta: 'Base' }));
+const lista = (n, _t, fonte) => fonte.sort(() => Math.random() - 0.5).slice(0, n).map((c, i) => ({ id: c.id, prio: ['urgente', 'prioritaria', 'ordinaria'][i % 3], prov: 'Reparto', atteso: 12, arrivo: i === 1 ? 9 : 0 }));
+const dividi = (tutti, n) => new Set(tutti.slice(0, n).map((x) => x.id));
+const partitaDi = (x = {}) => TU.preparaPartita({ seme: 'abc123', tema: 'normale', passo: 120e3, pool: POOL, casiLista: lista, dividiLista: dividi, ...x });
+const sessione = (x = {}) => { const p = partitaDi(), ora = Date.now(); return { livello: 'turno', inizio: ora, scadenza: ora + 36e5, risultati: {}, stress: 20, tema: 'normale', ritmoId: 'vero', ...p, seme: 'abc123', info: p.info.map((y) => ({ ...y, mio: p.casi.includes(y.id) })), ...x }; };
+test('turno: stesso seme, stessa partita; seme diverso o tema diverso, partita diversa', () => {
+  const a = partitaDi(), chiave = (p) => JSON.stringify([p.casi, p.info.map((x) => [x.id, x.arrivo]), p.imprevisti.slice(0, 40).map((x) => [x.id, x.t])]);
+  assert.equal(chiave(a), chiave(partitaDi({ pool: [...POOL].reverse() }))); assert.notEqual(chiave(a), chiave(partitaDi({ seme: 'zzz999' }))); assert.notEqual(chiave(a), chiave(partitaDi({ tema: 'notte' })));
+  assert.equal(a.casi.length, 10); assert.equal(new Set(a.info.map((x) => x.id)).size, a.info.length); const ps = a.info.filter((x) => x.ps); assert.equal(ps.length, TEMI.normale.ps); assert.ok(ps.every((x) => x.arrivo >= 6 && x.arrivo < 52 && x.via > x.arrivo));
+  assert.ok(partitaDi({ tema: 'notte' }).info.filter((x) => x.ps).every((x) => x.via > 1e6), 'di notte nessun collega li prende'); const r = Math.random; partitaDi(); assert.equal(Math.random, r, 'Math.random torna quello vero');
+});
+test('turno: temi con imprevisti che esistono e che possono capitare', () => {
+  for (const [k, t] of Object.entries(TEMI)) { for (const id of t.no) assert.ok(IMPREVISTI.some((y) => y.id === id), `${k}: ${id}`); assert.ok(!t.primi.some((id) => t.no.includes(id)), k); { const p = partitaDi({ tema: k }); assert.ok(!p.imprevisti.some((x) => !x.id || t.no.includes(x.id)), k); assert.ok(p.imprevisti.length > 60, `${k}: ${p.imprevisti.length}`); } for (const id of t.primi) { const x = IMPREVISTI.find((y) => y.id === id); assert.ok(x && adatto(x, 'tutti'), `${k}: ${id}`); } if (t.primi.length) { const p = partitaDi({ tema: k }); assert.ok(p.imprevisti.slice(0, 8).filter((x) => t.primi.includes(x.id)).length >= 4, k); assert.equal(new Set(p.imprevisti.map((x) => x.id)).size, p.imprevisti.length); } }
+});
+test('turno: conseguenze solo dopo una scelta sbagliata, con origini esistenti; mai sorteggiate', () => {
+  for (const s of SEGUITI) { for (const d of s.da) { const [id, n] = d.split(':'), x = IMPREVISTI.find((y) => y.id === id); assert.ok(x && !x.seguito && adatto(x, 'tutti'), `${s.id}: ${d}`); if (n) assert.equal(x.opz[n][0], 0, `${s.id}: ${d} non è una scelta sbagliata`); } for (const t of ['tutti', 'ps', 'reparto', 'cup', 'nm']) assert.ok(!adatto(s, t)); }
+  const da = SEGUITI.flatMap((s) => s.da); assert.equal(new Set(da).size, da.length, 'una sola conseguenza per imprevisto');
+  let g = sessione(); TU.dopoImprevisto(g, { id: 'allergia' }, 0); assert.equal(g.imprevisti.at(-1).id, 'c-allergia'); assert.equal(g.imprevisti.at(-1).da, 'allergia'); assert.equal(g.stress, 32);
+  const n = g.imprevisti.length; TU.dopoImprevisto(g, { id: 'c-allergia', da: 'allergia' }, 0); assert.equal(g.imprevisti.length, n, 'una conseguenza non ne genera altre');
+  g = sessione(); const m = g.imprevisti.length; TU.dopoImprevisto(g, { id: 'allergia' }, 1, 0, () => 0.1); assert.equal(g.imprevisti.length, m); assert.ok(g.grazie); assert.equal(g.stress, 14);
+  g = sessione(); for (const x of IMPREVISTI.filter((y) => !y.seguito)) TU.dopoImprevisto(g, { id: x.id }, 0); assert.ok(g.seguiti <= 6);
+  const segue = (id, n, tema = 'normale') => { const q = sessione({ tema }); TU.dopoImprevisto(q, { id }, 0, n); return q.imprevisti.find((y) => y.da)?.id || ''; };
+  assert.equal(segue('torta', 1), 'c-vero'); assert.equal(segue('torta', 2), 'c-direttore', 'chi manda via la festa non dà fuoco al reparto'); assert.equal(segue('vip', 1), 'c-coda'); assert.equal(segue('vip', 2), 'c-direttore'); assert.equal(segue('chirurgo', 1), 'c-chirurgo'); assert.equal(segue('comeva', 1), '', 'il direttore non racconta sé stesso'); assert.equal(segue('peso', 1, 'notte'), '', 'di notte niente direttore');
+  g = sessione(); g.scadenza = Date.now() + 6e4; TU.dopoImprevisto(g, { id: 'allergia' }, 0); assert.ok(!g.seguiti, 'a fine turno niente conseguenze');
+});
+test('turno: telefonate da gestire complete e non riconoscibili dalla lunghezza', () => {
+  for (const x of TELEFONATE_VERE) { assert.ok(['persone', 'sicurezza', 'priorita'].includes(x.a)); assert.equal(x.t.length, 2); for (const o of [x.si, x.no]) { assert.equal(o.length, 4); assert.ok(o.every((y) => y.length > 5)); } }
+  for (const k of [0, 1]) { const l = TELEFONATE_VERE.filter((x) => x.si[k].length > x.no[k].length).length; assert.ok(l >= 3 && l <= TELEFONATE_VERE.length * 0.65, `${l}`); }
+  for (const [it, en] of Object.values(GRAZIE)) assert.ok(it && en);
+});
+test('turno: stress, pausa, crollo ed esami dal PS', () => conPagina(() => {
+  let g = sessione({ stress: 60 }); const s = g.scadenza; g.info.forEach((x) => { x.arrivo = 99; }); assert.ok(TU.faiPausa(g)); assert.equal(g.stress, 30); assert.equal(g.scadenza, s - 12e4); assert.equal(TU.faiPausa(g), '', 'non due di fila');
+  g = sessione({ stress: 60 }); g.info.forEach((x) => { x.arrivo = 0; }); g.inizio -= 5 * 6e4; TU.faiPausa(g); assert.equal(g.stress, 50); assert.equal(g.pauseMale, 1);
+  g = sessione({ stress: 100 }); const a = TU.battito(g); assert.equal(g.crolli, 1); assert.equal(g.stress, 55); assert.ok(a.length);
+  g = sessione(); g.info.forEach((x) => { if (x.ps) x.arrivo = 0; }); assert.match(TU.battito(g).join(), /PS/); assert.equal(TU.battito(g), null, 'un solo avviso');
+}));
+test('turno: punti, pagella e link della sfida', () => conPagina(() => {
+  const g = sessione(); g.info[0].prio = 'urgente'; g.info[0].arrivo = 0; TU.dopoReferto(g, g.info[0].id); TU.dopoTelefonata(g, 'ictus', 1); TU.dopoTelefonata(g, 'pallido', null); TU.dopoTelefonata(g, '', null);
+  const e = { casi: g.casi.map((id, i) => ({ id, punteggio: i ? 0 : 100, nonSvolto: !!i })), imprevisti: [{ id: 'allergia', v: 1 }, { id: 'parenti', v: 0 }], turno: TU.riassunto(g) };
+  assert.equal(e.turno.telefonate.length, 2); assert.equal(TU.puntiTurno(e), 100 + 50 + 25);
+  const { voti, finale } = TU.pagella(e); assert.equal(voti.referti, 10); assert.equal(voti.sicurezza, 100); assert.equal(voti.persone, 0); assert.equal(voti.priorita, 50); assert.ok(finale >= 0 && finale <= 10);
+  const h = TU.htmlPagella(e, (x) => String(x)); assert.ok(!/undefined|NaN/.test(h)); assert.match(h, /Da ripassare/);
+  assert.deepEqual(TU.leggiSfidaTurno('abc123-notte-vero-640'), { seme: 'abc123', tema: 'notte', ritmo: 'vero', daBattere: 640 }); for (const x of ['', 'esito', 'abc123-boh-vero-1', 'abc-notte-vero-1', 'abc123-notte-vero-<b>']) assert.equal(TU.leggiSfidaTurno(x), null);
+}));
+test('turno: telefonate escluse esistenti; figura giusta per le battute che la richiedono', () => {
+  for (const l of Object.values(TELEFONATE_NO)) for (const id of l) assert.ok(TELEFONATE_VERE.some((x) => x.id === id), id);
+  assert.equal(figuraDi('figlio', 1), 0); assert.equal(figuraDi('bimbo', 0), 1); assert.equal(figuraDi('peso', 1), 1); assert.equal(figuraDi('peso'), 0);
+  // chi parla al maschile o al femminile di sé deve avere la figura fissa
+  for (const x of IMPREVISTI) if (/\b(sono (il figlio|bloccato|stato|stata)|mi ero sedut|mia moglie|mio marito|da solo e)\b/i.test(x.testo[0]) && ['parente', 'paziente', 'direttore', 'infermiere', 'tsrm', 'collega'].includes(x.chi || 'tsrm')) assert.equal(figuraDi(x.id, 0), figuraDi(x.id, 1), x.id);
 });

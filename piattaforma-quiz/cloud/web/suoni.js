@@ -1,8 +1,20 @@
 // suoni.js (30/12/2026): l'audio dei giochi («Il turno», lista di lavoro con imprevisti, «Imprevisti!»). Nessun file da scaricare: i suoni
-// si calcolano sul momento con Web Audio, brevi e a volume basso. Un tasto 🔊/🔇 li toglie, e la scelta resta nel browser.
+// si calcolano sul momento con Web Audio, brevi e a volume basso. Un tasto 🔊/🔉/🔇 toglie le voci o tutto, e la scelta resta nel browser.
 const CHIAVE = 'rq-gioco-muto';
 let AC = null, RUM = null;
 export const muto = (v) => { try { if (v != null) localStorage.setItem(CHIAVE, v ? '1' : '0'); return localStorage.getItem(CHIAVE) === '1'; } catch { return !!v; } };
+// tre livelli: suoni e voci, solo suoni, muto. Le voci sono quelle installate sul dispositivo (Web Speech): niente esce dal browser
+export const voci = () => { try { return !localStorage.getItem(CHIAVE) || localStorage.getItem(CHIAVE) === '0'; } catch { return true; } };
+const S = () => globalThis.speechSynthesis;
+export const zitto = () => { try { clearTimeout(parla.via); S()?.cancel(); } catch { /* niente voci */ } };
+export function parla(testo, donna, chi = '', dopo = 700) {
+  if (!voci() || !S() || !globalThis.SpeechSynthesisUtterance) return; zitto();
+  parla.via = setTimeout(() => { try {
+    const lingua = document.documentElement.lang === 'en' ? 'en' : 'it', tutte = S().getVoices().filter((v) => v.localService && v.lang.toLowerCase().startsWith(lingua)); if (!tutte.length) return;
+    const F = /alice|federica|emma|paola|elsa|isabella|samantha|karen|moira|tessa|victoria|zira|susan|female|donna/i, M = /luca|cosimo|diego|rocko|reed|eddy|daniel|alex|fred|david|george|mark|male\b|uomo/i, adatte = tutte.filter((v) => (donna ? F : M).test(v.name)), n = [...chi].reduce((a, c) => a + c.charCodeAt(0), 0), l = adatte.length ? adatte : tutte;
+    const u = new SpeechSynthesisUtterance(testo.replace(/[«»"☎️]/g, ' ')); u.voice = l[n % l.length]; u.lang = u.voice.lang; u.volume = 0.85; u.rate = 1.02 + (n % 5) * 0.03; u.pitch = (adatte.length ? 1 : donna ? 1.25 : 0.75) + ((n % 7) - 3) * 0.05; S().speak(u);
+  } catch { /* senza voci il gioco va avanti */ } }, dopo);
+}
 function motore() {
   const K = globalThis.AudioContext || globalThis.webkitAudioContext; if (!K) return null;
   AC ||= new K(); if (AC.state === 'suspended') AC.resume().catch(() => {});
@@ -62,6 +74,7 @@ export const suonaRisposta = (v) => suona(v === 1 ? 'giusto' : v ? 'medio' : 'sb
 export function tastoAudio(dove) {
   if (!dove || dove.querySelector(':scope>.audio-gioco')) return;
   const b = document.createElement('button'), en = document.documentElement.lang === 'en'; b.type = 'button'; b.className = 'audio-gioco no-tr';
-  const segna = (y) => { const m = muto(); y.textContent = m ? '🔇' : '🔊'; const t = m ? (en ? 'Turn the sound on' : 'Attiva l\'audio') : (en ? 'Turn the sound off' : 'Togli l\'audio'); y.title = t; y.setAttribute('aria-label', t); };
-  segna(b); b.onclick = () => { muto(!muto()); document.querySelectorAll('.audio-gioco').forEach(segna); suona('giusto'); }; dove.append(b);
+  const quale = () => (muto() ? 2 : voci() ? 0 : 1), ico = ['🔊', '🔉', '🔇'], di = en ? ['Sound and voices on: tap for sounds only', 'Sounds only: tap to mute', 'Muted: tap to turn sound and voices on'] : ['Suoni e voci: tocca per tenere solo i suoni', 'Solo suoni: tocca per il silenzio', 'Muto: tocca per riattivare suoni e voci'];
+  const segna = (y) => { const i = quale(); y.textContent = ico[i]; y.title = di[i]; y.setAttribute('aria-label', di[i]); };
+  segna(b); b.onclick = (e) => { e.stopPropagation(); const i = (quale() + 1) % 3; try { localStorage.setItem(CHIAVE, ['0', '2', '1'][i]); } catch { /* scelta non salvata */ } if (i) zitto(); document.querySelectorAll('.audio-gioco').forEach(segna); suona('giusto'); }; dove.append(b);
 }

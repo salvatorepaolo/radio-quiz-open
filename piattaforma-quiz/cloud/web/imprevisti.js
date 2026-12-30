@@ -2,7 +2,8 @@
 // Didattico: correzione immediata con il motivo e il riferimento; non cambia il punteggio dell'esame. Testi [italiano, inglese].
 // Ogni scelta: [punti (1 giusta, 0.5 accettabile, 0 sbagliata), testo it, testo en, perché it, perché en].
 import { ALTRI, RIF_ALTRI } from './imprevisti-altri.js';
-import { muto, suona, suonaImprevisto, suonaRisposta, tastoAudio } from './suoni.js';
+import { SEGUITI, TELEFONATE_VERE } from './turno-dati.js';
+import { parla, zitto, muto, suona, suonaImprevisto, suonaRisposta, tastoAudio } from './suoni.js';
 const R = {
   ...RIF_ALTRI,
   l219: 'Legge 22 dicembre 2017, n. 219, art. 1 (consenso informato).',
@@ -63,7 +64,7 @@ export const IMPREVISTI = [
     [0, 'Mettilo in barella e riportalo di corsa in Pronto soccorso, sono attrezzati', 'Put him on a stretcher and rush him to the ED, they are equipped', 'La rianimazione comincia dove si trova il paziente.', 'Resuscitation starts where the patient is.']], 'erc'),
   I('macchina', 'tecnica', 'scossa', ['La TC si è rotta', 'The CT scanner is down'], ['La TC si è fermata con un errore del tubo. Ho un paziente sul lettino e dal PS annunciano un sospetto ictus.', 'The CT stopped with a tube error. I have a patient on the table and the ED is announcing a suspected stroke.'], [
     [1, 'Fai scendere il paziente, avviso il PS e dirotto subito l\'ictus sull\'altra TC', 'Get the patient off, I alert the ED and divert the stroke to the other CT', 'Prima la sicurezza e le urgenze tempo-dipendenti, poi il guasto. Se non c\'è un\'altra TC si attiva il trasferimento. Avvisa subito il PS; poi assistenza tecnica e fermo macchina scritto.', 'Safety and time-critical emergencies first, then the fault. If there is no other CT, activate transfer. Alert the ED at once; then service call and written downtime notice.'],
-    [0.5, 'Riavvia la macchina: se riparte entro dieci minuti non serve avvisare nessuno', 'Restart the scanner: if it is back within ten minutes there is really no need to alert anyone at all', 'Si può provare, ma intanto il PS va avvisato: l\'ictus non aspetta.', 'Worth trying, but alert the ED meanwhile: stroke does not wait.'],
+    [0, 'Riavvia la macchina: se riparte entro dieci minuti non serve avvisare nessuno', 'Restart the scanner: if it is back within ten minutes there is really no need to alert anyone at all', 'Si può provare, ma intanto il PS va avvisato: l\'ictus non aspetta.', 'Worth trying, but alert the ED meanwhile: stroke does not wait.'],
     [0, 'Riprova la scansione sullo stesso paziente, a volte l\'errore si cancella', 'Retry the scan on the same patient, sometimes the error clears itself', 'Si accumula dose senza immagini utili. E dopo la riparazione la macchina si controlla prima di usarla.', 'Dose adds up with no useful images. And after repair the scanner is checked before use.']], 'rp', { no: ['nm'] }),
   I('allagamento', 'ambiente', 'acqua', ['Reparto allagato', 'The department is flooded'], ['Si è rotto un tubo: l\'acqua è già in corridoio e sta arrivando alle sale!', 'A pipe has burst: water is already in the corridor and reaching the rooms!'], [
     [1, 'Via i pazienti, nessuno tocchi le macchine, corrente tolta dai tecnici', 'Patients out, nobody touches the machines, power cut by the technicians', 'Acqua e corrente: il primo rischio è la folgorazione. Poi si spostano gli esami urgenti in un\'altra sede.', 'Water and electricity: electrocution is the first risk. Then urgent exams move to another site.'],
@@ -110,9 +111,10 @@ export const IMPREVISTI = [
     [0, 'Prendilo in braccio con delicatezza e portalo fuori dalla sala TC', 'Pick it up gently and carry it out through the CT room', 'Un gatto spaventato morde e graffia, e in sala ci sono i pazienti.', 'A frightened cat bites and scratches, and there are patients in the room.'],
     [0, 'Lasciamolo qui per oggi: così magari ci sistema anche il topo', 'Let us keep it here for today: it may even sort out the mouse', 'Idea simpatica, ma un animale non può restare in reparto a caccia di topi.', 'Nice idea, but an animal cannot stay in the department hunting mice.']], 'sic'),
   ...ALTRI,
+  ...SEGUITI,   // conseguenze: mai sorteggiate, arrivano solo dopo una scelta sbagliata
 ];
 // scenario adatto: al CUP solo i suoi; altrove quelli generali e quelli di quello scenario
-export const adatto = (x, tipo) => (tipo === 'tutti' ? !x.solo || x.solo.some((s) => s === 'ps' || s === 'reparto') : tipo === 'cup' ? !!x.solo?.includes('cup') : (!x.solo || x.solo.includes(tipo)) && !x.no?.includes(tipo));
+export const adatto = (x, tipo) => (x.seguito ? false : tipo === 'tutti' ? !x.solo || x.solo.some((s) => s === 'ps' || s === 'reparto') : tipo === 'cup' ? !!x.solo?.includes('cup') : (!x.solo || x.solo.includes(tipo)) && !x.no?.includes(tipo));
 export const riferimenti = (x) => [].concat(x.rif).map((r) => R[r]);
 // imprevisti già comparsi su questo browser (gioco «Il turno», lista di lavoro e «Imprevisti!»): tornano solo dopo gli altri
 export const impVisti = () => { try { const l = JSON.parse(localStorage.getItem('rq-imp-visti') || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
@@ -150,6 +152,9 @@ const CHI = {
   guardia: { r: ['Vigilanza', 'security'], p: [['Agente Turi', '#2a211c', '#e5b088'], ['Agente Katia', '#3b2418', '#f0c6a5', 1]], t: '#1f2f4a', b: '#d9b13c', berretto: 1, badge: 1 },
 };
 const C = (chi) => CHI[chi] || CHI.tsrm;
+// 0 = la figura maschile, 1 = quella femminile: solo dove la battuta o il titolo lo richiedono («sono il figlio», «se non è incinta»)
+const FIGURA = { figlio: 0, delega: 0, bimbo: 1, selfie: 1, ritardo: 0, infortunato: 0, informatore: 0, sanitario: 0, fisico: 0, comeva: 0, stressato: 0, grasso: 0, consulto: 0, 'c-sedia': 0, 'c-direttore': 0, 'c-voci': 0 };
+export const figuraDi = (id, m) => FIGURA[id] ?? (m || 0);
 export const nomeDi = (chi, m, k) => `${C(chi).p[m || 0][0]}, ${k ? C(chi).r[1] : (m && C(chi).rf) || C(chi).r[0]}`;
 export function avatarDi(chi, m) {
   const c = C(chi), [, capelli, pelle, lunghi] = c.p[m || 0];
@@ -190,21 +195,21 @@ export const effetto = (fx) => FX[fx] || '';
 // {reparto} nel testo: ogni volta un reparto a caso
 const REPARTI = [['Oculistica', 'Ophthalmology'], ['Endoscopia', 'Endoscopy'], ['Cardiologia', 'Cardiology'], ['Ginecologia', 'Gynaecology'], ['Ortopedia', 'Orthopaedics'], ['Dermatologia', 'Dermatology'], ['Nefrologia', 'Nephrology'], ['Medicina legale', 'Forensic medicine'], ['Reumatologia', 'Rheumatology'], ['Ostetricia', 'Obstetrics'], ['Pneumologia', 'Pulmonology']];
 const conReparto = (t, k, caso = Math.random) => t.replace('{reparto}', REPARTI[Math.floor(caso() * REPARTI.length)][k]);
-export const testoDi = (x, k, caso = Math.random) => conReparto(x.testo[k], k, caso);
+export const testoDi = (x, k, caso = Math.random, da = '') => conReparto(x.testo[k], k, caso).replace('{evento}', IMPREVISTI.find((y) => y.id === da)?.titolo[k].replace(/[«»"]/g, '') || '…');
 const inglese = () => document.documentElement.lang === 'en';
 export const titoloImprevisto = (id) => IMPREVISTI.find((x) => x.id === id)?.titolo[inglese() ? 1 : 0] || id;
 // entra il TSRM; rispondi(punti) quando il medico sceglie, chiudi() dopo la correzione, rimanda() per «Dammi un minuto»
 export function mostraImprevisto(box, p, { esc, rispondi, chiudi, rimanda, stampa }) {
   const x = IMPREVISTI.find((y) => y.id === p.id); if (!x) { chiudi(); return; }
   const k = inglese() ? 1 : 0, T = (it, en) => (k ? en : it), opz = [...x.opz].map((o) => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map((o) => o[1]);
-  const d = document.createElement('div'); d.className = `imprevisto no-tr cat-${x.cat}`;
+  const m = figuraDi(x.id, p.m), voce = testoDi(x, k, Math.random, p.da), d = document.createElement('div'); d.className = `imprevisto no-tr cat-${x.cat}`;
   d.innerHTML = `<div class="imp-fx" aria-hidden="true">${effetto(x.fx)}</div>
-    <div class="imp-scena"><div class="imp-chi">${avatarDi(x.chi, p.m)}<small>${nomeDi(x.chi, p.m, k)}</small></div><section class="imp-carta" role="dialog" aria-labelledby="imp-tit" tabindex="-1">
-      <div class="imp-corpo"><small class="imp-kick">⚡ ${T('Imprevisto', 'Unexpected event')}</small><h2 id="imp-tit">${esc(x.titolo[k])}</h2><p class="imp-voce">${esc(testoDi(x, k))}</p>
+    <div class="imp-scena"><div class="imp-chi">${avatarDi(x.chi, m)}<small>${nomeDi(x.chi, m, k)}</small></div><section class="imp-carta" role="dialog" aria-labelledby="imp-tit" tabindex="-1">
+      <div class="imp-corpo"><small class="imp-kick">${x.seguito ? `🔁 ${T('Conseguenza', 'Consequence')}` : `⚡ ${T('Imprevisto', 'Unexpected event')}`}</small><h2 id="imp-tit">${esc(x.titolo[k])}</h2><p class="imp-voce">${esc(voce)}</p>
       <p class="imp-dom"><b>${T('Come lo risolvi?', 'How do you handle it?')}</b></p><div class="imp-opz">${opz.map((o, i) => `<button type="button" data-i="${i}">${esc(o[1 + k])}</button>`).join('')}</div>
       <div class="imp-esito" role="status"></div><p class="imp-piede"><button type="button" class="ghost" data-dopo>${T('Dammi un minuto', 'Give me a minute')}</button></p></div></section></div>`;
-  box.append(d); suonaImprevisto(x); tastoAudio(d.querySelector('.imp-piede')); if (x.fx === 'scossa') box.classList.add('fx-scossa');
-  const via = () => { box.classList.remove('fx-scossa'); d.classList.add('esce'); setTimeout(() => d.remove(), 350); };
+  box.append(d); suonaImprevisto(x); parla(voce, m, x.chi || 'tsrm', 1100); tastoAudio(d.querySelector('.imp-piede')); if (x.fx === 'scossa') box.classList.add('fx-scossa');
+  const via = () => { zitto(); box.classList.remove('fx-scossa'); d.classList.add('esce'); setTimeout(() => d.remove(), 350); };
   d.querySelector('[data-dopo]').onclick = () => { via(); rimanda(); };
   d.querySelectorAll('.imp-opz button').forEach((b) => { b.onclick = () => {
     const o = opz[+b.dataset.i], buona = opz.find((q) => q[0] === 1);
@@ -215,7 +220,7 @@ export function mostraImprevisto(box, p, { esc, rispondi, chiudi, rimanda, stamp
     const ok = d.querySelector('[data-ok]'); ok.onclick = () => { via(); chiudi(); };
     if (x.stampa) d.querySelector('[data-stampa]').onclick = stampa;
     ok.focus({ preventScroll: true }); d.querySelector('.imp-esito').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    suonaRisposta(o[0]); tastoAudio(d.querySelector('.imp-piede')); rispondi(o[0]);
+    zitto(); suonaRisposta(o[0]); tastoAudio(d.querySelector('.imp-piede')); rispondi(o[0], x.opz.indexOf(o));
   }; });
   d.querySelector('.imp-carta').focus({ preventScroll: true });
 }
@@ -277,23 +282,32 @@ export const TELEFONATE = [
   ['Musica d\'attesa. Ti hanno chiamato loro, e ti hanno messo in attesa.', 'Hold music. They called you, and they put you on hold.'],
 ];
 let TEL = null;
-const attesaTelefono = () => Date.now() + (25 + Math.random() * 45) * 1e3;
+const voceDonna = (t) => (/^(Una |Tua madre|«Sono la figlia)/.test(t) ? true : /^Un /.test(t) ? false : Math.random() < 0.5);
 function chiudiTelefono() { const t = TEL; TEL = null; if (!t) return; clearInterval(t.guardia); t.el?.remove(); }
 // da chiamare ogni secondo mentre il turno è sullo schermo; fermo = c'è un imprevisto o una finestra aperta
-export function tieniTelefono(fermo) {
-  const ora = Date.now();
-  if (!TEL) { TEL = { prossimo: attesaTelefono(), perse: 0, dette: [] }; TEL.guardia = setInterval(() => { if (Date.now() - (TEL?.visto || 0) > 4e3) chiudiTelefono(); }, 1e3); }
-  const t = TEL; t.visto = ora;
+export function tieniTelefono(fermo, { esito = null, fretta = 1, senza = [], soloReparti = false } = {}) {   // esito = nel gioco «Il turno» alcune chiamate chiedono una decisione
+  const ora = Date.now(), attesaTelefono = () => ora + (25 + Math.random() * 45) * 1e3 * fretta;
+  if (!TEL) { TEL = { prossimo: attesaTelefono(), perse: 0, dette: [], vere: [] }; TEL.guardia = setInterval(() => { if (Date.now() - (TEL?.visto || 0) > 4e3) chiudiTelefono(); }, 1e3); }
+  const t = TEL; t.visto = ora; const persa = () => { t.perse++; const v = t.vera; t.vera = null; esito?.(v?.id || '', null); t.el?.remove(); t.el = null; t.suona = 0; t.scelta = 0; t.prossimo = attesaTelefono(); };
+  if (t.scelta && ora - t.scelta > 45e3) { persa(); return; }
   if (fermo) { if (t.suona) { t.suona = 0; t.el?.remove(); t.el = null; t.prossimo = attesaTelefono(); } return; }
-  if (t.suona) { if (ora - t.suona > 13e3) { t.suona = 0; t.perse++; t.el?.remove(); t.el = null; t.prossimo = attesaTelefono(); } else if (!muto() && ora - (t.ultimo || 0) > 1900) { t.ultimo = ora; suona('telefono'); } return; }
+  if (t.suona) { if (ora - t.suona > 13e3) persa(); else if (!muto() && ora - (t.ultimo || 0) > 1900) { t.ultimo = ora; suona('telefono'); } return; }
   if (t.el || ora < t.prossimo) return;
   const en = document.documentElement.lang === 'en', T = (a, b) => (en ? b : a), d = document.createElement('div'); d.className = 'tel-squilla no-tr';
   d.innerHTML = `<button type="button" class="tel-su" aria-label="${T('Rispondi al telefono', 'Answer the phone')}"><span aria-hidden="true">☎️</span><b>${T('Rispondi', 'Answer')}</b>${t.perse ? `<small>${T('perse', 'missed')}: ${t.perse}</small>` : ''}</button>`;
-  tastoAudio(d);
+  tastoAudio(d); { const l = esito && Math.random() < 0.5 ? TELEFONATE_VERE.filter((x) => !t.vere.includes(x.id) && !senza.includes(x.id)) : []; t.vera = l.length ? l[Math.floor(Math.random() * l.length)] : null; if (t.vera) t.vere.push(t.vera.id); }
+  const k = en ? 1 : 0, via = () => { if (t.el !== d) return; zitto(); d.remove(); t.el = null; t.scelta = 0; t.prossimo = Date.now() + (25 + Math.random() * 45) * 1e3 * fretta; };
   d.querySelector('.tel-su').onclick = (e) => {
-    e.stopPropagation(); t.suona = 0; suona('rispondi'); const libere = TELEFONATE.map((_, i) => i).filter((i) => !t.dette.includes(i)), i = libere[Math.floor(Math.random() * libere.length)]; t.dette.push(i); if (t.dette.length >= TELEFONATE.length) t.dette = [];
-    d.classList.add('risposto'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `☎️ ${conReparto(TELEFONATE[i][en ? 1 : 0], en ? 1 : 0)}`;
-    const via = () => { if (t.el !== d) return; d.remove(); t.el = null; t.prossimo = attesaTelefono(); }; d.onclick = via; setTimeout(via, 8000);
+    e.stopPropagation(); t.suona = 0; suona('rispondi');
+    if (t.vera) {
+      const x = t.vera, due = [[1, x.si], [0, x.no]].sort(() => Math.random() - 0.5); t.scelta = Date.now(); d.classList.add('risposto', 'decidi');
+      d.innerHTML = '<p role="status"></p><div class="tel-due"></div>'; d.firstChild.textContent = `☎️ ${x.t[k]}`; parla(x.t[k], voceDonna(x.t[0]), x.id, 300);
+      for (const [v, o] of due) { const b = document.createElement('button'); b.type = 'button'; b.textContent = o[k]; b.onclick = (f) => { f.stopPropagation(); if (!t.scelta) return; t.scelta = 0; t.vera = null; zitto(); suonaRisposta(v); d.classList.add(v ? 'bene' : 'male'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `${v ? '✓' : '✗'} ${o[2 + k]}`; d.onclick = via; setTimeout(via, 9000); esito?.(x.id, v); }; d.lastChild.append(b); }
+      return;
+    }
+    const libere = TELEFONATE.map((_, i) => i).filter((i) => !t.dette.includes(i) && (!soloReparti || /^(\{reparto\}|Pronto soccorso|Musica)/.test(TELEFONATE[i][0]))), i = libere[Math.floor(Math.random() * libere.length)]; t.dette.push(i); if (libere.length < 2) t.dette = [];
+    d.classList.add('risposto'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `☎️ ${conReparto(TELEFONATE[i][k], k)}`; parla(d.firstChild.textContent, voceDonna(TELEFONATE[i][0]), String(i), 300);
+    d.onclick = via; setTimeout(via, 9000);
   };
   document.body.append(d); t.el = d; t.suona = ora;
 }
