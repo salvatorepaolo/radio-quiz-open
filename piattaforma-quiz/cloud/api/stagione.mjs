@@ -45,6 +45,9 @@ export const inCorso = (s, oggi = giornoRoma()) => !!s && s.dal <= oggi && oggi 
 // casi usciti (con la data) e quanti ne usciranno ancora (solo le date)
 export function casiUsciti(s, oggi = giornoRoma()) { return s ? s.casi.filter((c) => c.da <= oggi) : []; }
 export function prossimi(s, oggi = giornoRoma()) { return s ? s.casi.filter((c) => c.da > oggi).map((c) => c.da) : []; }
+// 30/12/2026: il caso deve ancora uscire in una sfida? Fino a quel giorno chi non ha un account non lo apre, anche se è un caso
+// di prova: vedrebbe la soluzione prima degli altri. Dal giorno di uscita si riapre da solo.
+export const attendeSfida = (id, oggi = giornoRoma(), elenco = STAGIONI) => elenco.some((s) => oggi <= s.al && s.casi.some((c) => c.id === id && c.da > oggi));
 // il caso fa parte della sfida in corso ed è già uscito? (allora si risponde a scelta multipla)
 export function casoInSfida(id, oggi = giornoRoma(), elenco = STAGIONI) {
   const s = stagioneDi(oggi, elenco);

@@ -121,7 +121,7 @@
    "caso-tcia-182",
    "caso-tcia-183",
    "caso-tcia-262",
-   "caso-tcia-263",
+   "caso-tcia-346",
    "caso-tcia-266",
    "caso-tcia-267",
    "caso-tcia-268",
@@ -139,7 +139,8 @@
    "caso-tcia-333",
    "caso-tcia-334",
    "caso-tcia-335",
-   "caso-tcia-337"
+   "caso-tcia-337",
+   "caso-tcia-344"
   ]
  },
  {
@@ -179,7 +180,7 @@
    "caso-tcia-023",
    "caso-tcia-027",
    "caso-tcia-028",
-   "caso-tcia-029",
+   "caso-tcia-345",
    "caso-tcia-031",
    "caso-tcia-024",
    "caso-tcia-044",
@@ -233,7 +234,9 @@
    "caso-tcia-333",
    "caso-tcia-334",
    "caso-tcia-335",
-   "caso-tcia-339"
+   "caso-tcia-339",
+   "caso-tcia-343",
+   "caso-tcia-344"
   ]
  },
  {
@@ -252,7 +255,8 @@
    "caso-tcia-082",
    "caso-tcia-083",
    "caso-tcia-132",
-   "caso-tcia-134"
+   "caso-tcia-134",
+   "caso-tcia-343"
   ]
  },
  {
@@ -389,7 +393,7 @@
    "caso-tcia-172",
    "caso-tcia-173",
    "caso-tcia-174",
-   "caso-tcia-263",
+   "caso-tcia-346",
    "caso-tcia-264",
    "caso-tcia-279",
    "caso-tcia-280",
@@ -441,6 +445,7 @@
    "caso-tcia-184",
    "caso-tcia-063",
    "caso-tcia-065",
+   "caso-tcia-342",
    "caso-tcia-216",
    "caso-tcia-210",
    "caso-tcia-179",
@@ -536,6 +541,7 @@
     "titolo": "Controlli nel tempo",
     "scopo": "Confronto con l'esame precedente ed esiti di intervento.",
     "casi": [
+     "caso-tcia-342",
      "caso-tcia-216",
      "caso-tcia-210",
      "caso-tcia-179",
@@ -880,8 +886,7 @@
    "caso-tcia-157",
    "caso-tcia-158",
    "caso-tcia-223",
-   "caso-tcia-225",
-   "caso-tcia-191"
+   "caso-tcia-225"
   ],
   "obiettivi": [
    "Riconoscere liquido, tessuto e calcio in ecografia",
@@ -974,7 +979,7 @@
    "caso-tcia-098",
    "caso-tcia-099",
    "caso-tcia-101",
-   "caso-tcia-263",
+   "caso-tcia-346",
    "caso-tcia-264",
    "caso-tcia-280",
    "caso-tcia-285",
@@ -1037,7 +1042,8 @@
    "caso-tcia-333",
    "caso-tcia-334",
    "caso-tcia-335",
-   "caso-tcia-337"
+   "caso-tcia-337",
+   "caso-tcia-344"
   ],
   "obiettivi": [
    "Riconoscere i quadri addominali e vascolari urgenti",

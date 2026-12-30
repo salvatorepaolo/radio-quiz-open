@@ -36,7 +36,7 @@ import { LIMITE_AUTORE, SOGLIA_AVVISO, SPAZIO_TOTALE, commentatoPubblico, chiHaC
 import { gestisciEsperti, eEsperto, eSlug, casoDiEsperto, vedeCaso, parereAperto, rispostaCaso, paginaCondivisa, paginaAnnuale, contoAnnuale, dimentica, dimenticaCaso, datiPersonaliEsperto } from './esperti.mjs';   // 27/12/2026: community degli esperti
 import { epidemiologiaDi } from './epidemiologia.mjs';   // 27/12/2026: riga con i dati dei registri tumori
 import { gestisciSerie } from './serie-rx.mjs';   // 24/12/2026: radiografie in serie, risultati nell'account
-import { stagioneDi, inCorso, casiUsciti, prossimi, righeStagione, punteggiStagione, classificaPubblica, nickValido, nickVietato, chiaveNick } from './stagione.mjs';   // 20/12/2026: sfida a stagioni con classifica pubblica (nickname)
+import { stagioneDi, inCorso, attendeSfida, casiUsciti, prossimi, righeStagione, punteggiStagione, classificaPubblica, nickValido, nickVietato, chiaveNick } from './stagione.mjs';   // 20/12/2026: sfida a stagioni con classifica pubblica (nickname)
 import { calcolaBadge, paginaBadge, fraseBadge, ID_BADGE, FAMIGLIE_BADGE } from './badge.mjs';   // 16/12: badge da condividere sui social   // 7/12: radio-quiz.it/c/caso = il caso dell'ultimo spot
 // 7/12/2026: dati che identificano il paziente nei TESTI dei casi (nomi, date, codici fiscali, telefoni, strutture…):
 // tolti a ogni salvataggio, anche sul sito online; stesso file nel browser (web/dati-personali.js)
@@ -902,6 +902,8 @@ const visibile = (c) => c.visibile !== false && !c.riservato && !c.commentato;  
 // 30/12/2026: casi difficili in vetrina per chi non ha un account (TC e RM, licenza aperta). Si aprono da ospite con la regola di
 // casoDaTurno; non entrano nel caso del giorno, che resta tra i casi con «prova».
 export const DIFFICILI_OSPITE = ['caso-tcia-063', 'caso-tcia-076', 'caso-tcia-065', 'caso-tcia-129'];
+// caso di prova aperto a chi non ha un account: non se deve ancora uscire nella sfida
+export const provaAperta = (c) => c?.prova === true && visibile(c) && !attendeSfida(c.id);
 export const casoDaTurno = (c) => visibile(c) && /^(TC|RX|RM|Ecografia)/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !c.acquisizione && (c.opzioni || []).length > 1
   && c.distretto !== 'Informatica' && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`) && !(((s) => (s && inCorso(s) ? s.casi : [])) (stagioneDi()) || []).some((x) => (x.id || x) === c.id);
 // controlli di completezza per la gestione dei casi (solo autori): cosa manca prima di pubblicarlo
@@ -1879,7 +1881,7 @@ async function gestisciRichiesta(req, cfg) {
     const id = String(parti[1]) === 'caso' ? CASO_SPOT : String(parti[1]), M0 = cfg.magazzino;
     const c = /^(caso|prop)-[a-z0-9-]{1,40}$/i.test(id) ? await M0.leggiCaso(id).catch(() => null) : null;
     const aperto = commentatoPubblico(c) && istanzaDi(cfg).modo !== 'azienda';
-    const prova = !!(c && c.prova === true && visibile(c) && istanzaDi(cfg).modo !== 'azienda');
+    const prova = !!(c && provaAperta(c) && istanzaDi(cfg).modo !== 'azienda');
     let da = pulisciOrigine(req.query?.da);
     if (!da) { let h = ''; try { h = new URL(String(req.headers?.referer || '')).hostname; } catch {} da = origineDaHost(h) || 'link-caso'; }
     const sfidaReperto = req.query?.modo === 'reperto' && !!c && localizzabile(c);   // 17/12: «trova il reperto in un tocco»
@@ -2397,7 +2399,7 @@ async function gestisciRichiesta(req, cfg) {
   }
   // ---------------- prova senza registrazione (27/11): i casi con «prova: true» si aprono e si correggono anche senza
   // accesso (solo nel sito pubblico); la risposta dell'ospite non viene salvata. /api/prova dice quali sono e il caso del giorno.
-  const casoDiProva = async (id) => { if (AZIENDA || !ID_OK.test(id || '')) return false; const c = await M.leggiCaso(id).catch(() => null); return !!(c && ((c.prova === true && visibile(c)) || commentatoPubblico(c) || casoDaTurno(c))); };
+  const casoDiProva = async (id) => { if (AZIENDA || !ID_OK.test(id || '')) return false; const c = await M.leggiCaso(id).catch(() => null); return !!(c && (provaAperta(c) || commentatoPubblico(c) || casoDaTurno(c))); };
   // 26/12: elenco dei casi commentati, pubblico sul sito; nelle piattaforme delle aziende solo dopo l'accesso (più sotto)
   if (parti[1] === 'commentati' && parti.length === 2 && metodo === 'GET' && !AZIENDA) return json(200, await elencoCommentati(M));
   // 27/12: community degli esperti: elenco e pagine aperte a tutti
@@ -2405,7 +2407,7 @@ async function gestisciRichiesta(req, cfg) {
   if (parti[1] === 'esperti') { if (AZIENDA) return json(404, { errore: 'non disponibile' }); const r = await gestisciEsperti({ parti, metodo, dati, io: null, M, json, cfg, H: { ...H_ESP, pubblico: true } }); if (r) return r; }
   if (parti[1] === 'prova' && parti.length === 2 && metodo === 'GET') {
     if (AZIENDA) return json(200, { giorno: '', casi: [], difficili: [] });
-    const tutti = await M.elencoCasi(), l = tutti.filter((c) => c.prova === true && visibile(c)).sort((x, y) => (x.id < y.id ? -1 : 1));
+    const tutti = await M.elencoCasi(), l = tutti.filter(provaAperta).sort((x, y) => (x.id < y.id ? -1 : 1));
     // 29/12: i casi del gioco «Il turno», aperti anche a chi non ha un account (?turno=1; niente soluzioni)
     if (req.query?.turno === '1') return json(200, { casi: (await M.elencoCasi()).filter(casoDaTurno).map((c) => ({ id: c.id, titolo: c.titolo || c.id, modalita: c.modalita || '', distretto: c.distretto || '', difficolta: c.difficolta || '', quesito: c.quesito || '', ...((p) => (p ? { paz: p } : {}))(pazienteDalTesto(c.anamnesi)) })) });
     const n = Math.floor(Date.parse(giornoItalia()) / 864e5);
