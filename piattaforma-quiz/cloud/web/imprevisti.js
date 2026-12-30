@@ -2,6 +2,7 @@
 // Didattico: correzione immediata con il motivo e il riferimento; non cambia il punteggio dell'esame. Testi [italiano, inglese].
 // Ogni scelta: [punti (1 giusta, 0.5 accettabile, 0 sbagliata), testo it, testo en, perché it, perché en].
 import { ALTRI, RIF_ALTRI } from './imprevisti-altri.js';
+import { muto, suona, suonaImprevisto, suonaRisposta, tastoAudio } from './suoni.js';
 const R = {
   ...RIF_ALTRI,
   l219: 'Legge 22 dicembre 2017, n. 219, art. 1 (consenso informato).',
@@ -176,8 +177,8 @@ const ZANZARA = '<svg viewBox="0 0 60 50" aria-hidden="true"><g class="z-ali" fi
 export function passaGatto(caso = Math.random()) {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches || document.querySelector('.gatto-passa,.imprevisto')) return;
   const d = document.createElement('div'), chi = caso < 0.35 ? 'topo' : caso < 0.55 ? 'caccia' : caso < 0.8 ? 'zanzara' : ''; d.className = 'gatto-passa ' + chi; d.setAttribute('aria-hidden', 'true'); d.innerHTML = chi === 'topo' ? TOPO : chi === 'caccia' ? GATTO_PASSA + TOPO : chi === 'zanzara' ? ZANZARA : GATTO_PASSA;
-  if (chi === 'zanzara') d.onclick = () => { d.style.transform = getComputedStyle(d).transform; d.classList.add('presa'); d.textContent = '💥'; setTimeout(() => d.remove(), 700); };
-  document.body.append(d);
+  if (chi === 'zanzara') d.onclick = () => { d.style.transform = getComputedStyle(d).transform; d.classList.add('presa'); suona('presa'); d.textContent = '💥'; setTimeout(() => d.remove(), 700); };
+  document.body.append(d); suona(chi === 'topo' || chi === 'zanzara' ? chi : 'gatto');
   setTimeout(() => d.remove(), 14e3);
 }
 const TOPO = '<svg viewBox="0 0 120 50" aria-hidden="true"><path d="M30 34C10 40 4 26 1 34" fill="none" stroke="#c98d8d" stroke-width="3" stroke-linecap="round"/><g stroke="#c98d8d" stroke-width="4" stroke-linecap="round"><path d="M42 40v7M54 40v7M80 40v7M92 40v7"/></g><path d="M26 40c-2-20 22-28 46-22 18 4 36 12 42 20-2 4-8 4-12 4H34c-4 0-8 0-8-2z" fill="#8b8f98"/><circle cx="80" cy="18" r="9" fill="#a3a7b0"/><circle cx="80" cy="18" r="5" fill="#dba9a9"/><circle cx="96" cy="30" r="2.6" fill="#111"/><circle cx="114" cy="38" r="3" fill="#d77"/></svg>';
@@ -188,7 +189,8 @@ const FX = { pioggia: `<div class="fx-pioggia">${'<i></i>'.repeat(26)}</div>`, t
 export const effetto = (fx) => FX[fx] || '';
 // {reparto} nel testo: ogni volta un reparto a caso
 const REPARTI = [['Oculistica', 'Ophthalmology'], ['Endoscopia', 'Endoscopy'], ['Cardiologia', 'Cardiology'], ['Ginecologia', 'Gynaecology'], ['Ortopedia', 'Orthopaedics'], ['Dermatologia', 'Dermatology'], ['Nefrologia', 'Nephrology'], ['Medicina legale', 'Forensic medicine'], ['Reumatologia', 'Rheumatology'], ['Ostetricia', 'Obstetrics'], ['Pneumologia', 'Pulmonology']];
-export const testoDi = (x, k, caso = Math.random) => x.testo[k].replace('{reparto}', REPARTI[Math.floor(caso() * REPARTI.length)][k]);
+const conReparto = (t, k, caso = Math.random) => t.replace('{reparto}', REPARTI[Math.floor(caso() * REPARTI.length)][k]);
+export const testoDi = (x, k, caso = Math.random) => conReparto(x.testo[k], k, caso);
 const inglese = () => document.documentElement.lang === 'en';
 export const titoloImprevisto = (id) => IMPREVISTI.find((x) => x.id === id)?.titolo[inglese() ? 1 : 0] || id;
 // entra il TSRM; rispondi(punti) quando il medico sceglie, chiudi() dopo la correzione, rimanda() per «Dammi un minuto»
@@ -201,7 +203,7 @@ export function mostraImprevisto(box, p, { esc, rispondi, chiudi, rimanda, stamp
       <div class="imp-corpo"><small class="imp-kick">⚡ ${T('Imprevisto', 'Unexpected event')}</small><h2 id="imp-tit">${esc(x.titolo[k])}</h2><p class="imp-voce">${esc(testoDi(x, k))}</p>
       <p class="imp-dom"><b>${T('Come lo risolvi?', 'How do you handle it?')}</b></p><div class="imp-opz">${opz.map((o, i) => `<button type="button" data-i="${i}">${esc(o[1 + k])}</button>`).join('')}</div>
       <div class="imp-esito" role="status"></div><p class="imp-piede"><button type="button" class="ghost" data-dopo>${T('Dammi un minuto', 'Give me a minute')}</button></p></div></section></div>`;
-  box.append(d); if (x.fx === 'scossa') box.classList.add('fx-scossa');
+  box.append(d); suonaImprevisto(x); tastoAudio(d.querySelector('.imp-piede')); if (x.fx === 'scossa') box.classList.add('fx-scossa');
   const via = () => { box.classList.remove('fx-scossa'); d.classList.add('esce'); setTimeout(() => d.remove(), 350); };
   d.querySelector('[data-dopo]').onclick = () => { via(); rimanda(); };
   d.querySelectorAll('.imp-opz button').forEach((b) => { b.onclick = () => {
@@ -213,7 +215,7 @@ export function mostraImprevisto(box, p, { esc, rispondi, chiudi, rimanda, stamp
     const ok = d.querySelector('[data-ok]'); ok.onclick = () => { via(); chiudi(); };
     if (x.stampa) d.querySelector('[data-stampa]').onclick = stampa;
     ok.focus({ preventScroll: true }); d.querySelector('.imp-esito').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    rispondi(o[0]);
+    suonaRisposta(o[0]); tastoAudio(d.querySelector('.imp-piede')); rispondi(o[0]);
   }; });
   d.querySelector('.imp-carta').focus({ preventScroll: true });
 }
@@ -227,4 +229,71 @@ export function stampaModulo(r, medico, esc) {
   document.body.append(m); document.body.classList.add('stampa-modulo');
   const fine = () => { document.body.classList.remove('stampa-modulo'); m.remove(); window.removeEventListener('afterprint', fine); };
   window.addEventListener('afterprint', fine); window.print();
+}
+// 30/12/2026 il telefono che squilla di continuo (via dell'utente): durante il turno suona ogni 25-70 secondi. Si può rispondere (una battuta,
+// nessun punteggio), ignorarlo o togliere l'audio; tace mentre c'è un imprevisto e sparisce da solo quando si lascia il turno.
+// reparti, pazienti e parenti (le notizie al telefono non si danno): esami in più, urgenze, referti non arrivati, solleciti; {reparto} cambia ogni volta
+export const TELEFONATE = [
+  ['{reparto}: «Già che il paziente è lì, gli fate anche l\'addome?»', '{reparto}: "While the patient is there, can you do the abdomen too?"'],
+  ['{reparto}: «Ci serve una TC urgente. Quanto urgente? Eh… per ieri».', '{reparto}: "We need an urgent CT. How urgent? Well… yesterday".'],
+  ['{reparto}: «Il referto di stamattina non è arrivato». Era stamattina di quale giorno?', '{reparto}: "This morning\'s report has not arrived". This morning of which day?'],
+  ['{reparto}: «Sollecito l\'esame del letto 12». È il quarto sollecito. Il letto 12 è vuoto.', '{reparto}: "Chasing the exam for bed 12". It is the fourth time. Bed 12 is empty.'],
+  ['{reparto}: «Il paziente è pronto da un\'ora, quando lo chiamate?» Nessuno vi aveva detto che era pronto.', '{reparto}: "The patient has been ready for an hour, when will you call him?" Nobody had told you he was ready.'],
+  ['{reparto}: «Aggiungiamo anche il torace? E già che ci siamo il bacino, e un ginocchio».', '{reparto}: "Shall we add the chest? And while we are at it the pelvis, and one knee".'],
+  ['Pronto soccorso: «Ve ne mandiamo un altro. Anzi due. Il terzo è già in ascensore».', 'Emergency department: "We are sending you another one. Two, actually. The third is already in the lift".'],
+  ['Pronto soccorso: «Quel referto… così, a voce, senza impegno?»', 'Emergency department: "That report… just by voice, no strings attached?"'],
+  ['{reparto}: «Il chirurgo è in sala e aspetta voi». In sottofondo, il chirurgo.', '{reparto}: "The surgeon is in theatre waiting for you". In the background, the surgeon.'],
+  ['{reparto}: «Scusate, l\'esame era per il letto 7, non per il 17». Il 17 è già sul lettino.', '{reparto}: "Sorry, the exam was for bed 7, not 17". Bed 17 is already on the table.'],
+  ['{reparto}: «Il giro è alle dieci, il referto ci serve alle nove». Sono le undici.', '{reparto}: "The round is at ten, we need the report by nine". It is eleven.'],
+  ['{reparto}: «È urgente anche il controllo del mese prossimo».', '{reparto}: "Next month\'s follow-up is urgent too".'],
+  ['{reparto}: «Il dottore vuole sapere se l\'avete visto». Che cosa? «Non me l\'ha detto».', '{reparto}: "The doctor wants to know if you saw it". Saw what? "He did not say".'],
+  ['{reparto}: «Avete voi il paziente? Noi non lo troviamo più».', '{reparto}: "Do you have our patient? We cannot find him any more".'],
+  ['{reparto}: «Lo dimettiamo tra dieci minuti, manca solo la TC».', '{reparto}: "We are discharging him in ten minutes, only the CT is missing".'],
+  ['{reparto}: «Ho mandato la richiesta adesso, il referto è pronto?»', '{reparto}: "I sent the request just now, is the report ready?"'],
+  ['{reparto}: «Il referto è arrivato, grazie. Però parla di un ginocchio, e noi abbiamo chiesto il cranio».', '{reparto}: "The report has arrived, thank you. But it is about a knee, and we asked for the head".'],
+  ['{reparto}: «Chiamo per il sollecito del sollecito».', '{reparto}: "I am calling to chase the chaser".'],
+  ['{reparto}: «Potete passare voi a fare l\'ecografia al letto? È al quinto piano. L\'ascensore è rotto».', '{reparto}: "Could you come up and do the ultrasound at the bedside? Fifth floor. The lift is broken".'],
+  ['{reparto}: «Non vediamo le immagini». Il monitor era spento.', '{reparto}: "We cannot see the images". The monitor was off.'],
+  ['{reparto}: «È a digiuno da ieri, lo fate o gli do il pranzo?» Si sente il paziente: «Il pranzo!»', '{reparto}: "He has been fasting since yesterday, will you do it or shall I give him lunch?" You hear the patient: "Lunch!"'],
+  ['{reparto}: «Disdiciamo l\'esame». Bene. «No, aspetti, lo rimetta». Bene. «Un attimo…»', '{reparto}: "We are cancelling the exam". Fine. "No, wait, put it back". Fine. "One moment…"'],
+  ['{reparto}: «Volevo solo dire che l\'avete salvato voi, con quel referto». Ogni tanto capita.', '{reparto}: "I just wanted to say your report saved him". It happens now and then.'],
+  // pazienti e parenti: notizie, risultati, prenotazioni
+  ['Un paziente: «Volevo sapere il risultato». Di quale esame? «Quello col tubo».', 'A patient: "I wanted to know my result". Which exam? "The one with the tube".'],
+  ['Una figlia: «Chiamo per mio padre, com\'è andata la TC?» Al telefono non si può sapere chi c\'è: le spieghi come avere notizie dal reparto.', 'A daughter: "I am calling about my father, how did the CT go?" You cannot tell who is on the phone: you explain how to get news from the ward.'],
+  ['Un signore: «Come si prenota un\'ecografia?» Gli dai il numero del CUP. «È quello che mi ha dato il suo numero».', 'A gentleman: "How do I book an ultrasound?" You give him the booking office number. "They are the ones who gave me yours".'],
+  ['Una nipote: «Chiamo per una zia. Anzi, è la zia di mio marito. Come sta?» Come si chiama? «Zia Pina».', 'A niece: "I am calling about an aunt. Well, my husband\'s aunt. How is she?" What is her name? "Aunt Pina".'],
+  ['Un paziente: «Il referto dice «nei limiti». Quali limiti?»', 'A patient: "The report says "within limits". Which limits?"'],
+  ['Una signora: «Per la risonanza devo portare la ricetta, il codice fiscale e mio marito?» Il marito è facoltativo.', 'A lady: "For the MRI do I need my referral, my health card and my husband?" The husband is optional.'],
+  ['Un paziente: «Ho l\'esame domani: devo stare a digiuno?» Dal caffè che si sente bere, forse era oggi.', 'A patient: "My exam is tomorrow: should I be fasting?" From the coffee you hear being sipped, perhaps it was today.'],
+  ['Un figlio: «La mamma ha fatto la lastra. Il dottore ha detto «mah». Che vuol dire «mah»?»', 'A son: "Mum had an X-ray. The doctor said "hmm". What does "hmm" mean?"'],
+  ['Una paziente: «È pronto il referto?» Si ritira allo sportello o in linea. «E in linea dove, al supermercato?»', 'A patient: "Is my report ready?" You can collect it at the desk or online. "In line where, at the supermarket?"'],
+  ['Un signore: «Mi avete dato appuntamento a marzo. Marzo di quando?»', 'A gentleman: "You gave me an appointment in March. March of which year?"'],
+  ['Una mamma: «Il bambino ha paura della radiografia. Gliela può spiegare lei?» Gliela spieghi. Ti chiede se si vedono i pensieri.', 'A mum: "My boy is scared of the X-ray. Could you explain it to him?" You do. He asks if you can see his thoughts.'],
+  ['Un cognato: «Sono il cognato del letto 9. Mi dica tutto». Non puoi. «Allora mi dica metà».', 'A brother-in-law: "I am the brother-in-law of bed 9. Tell me everything". You cannot. "Then tell me half".'],
+  ['Una signora: «Posso spostare l\'esame? Quel giorno gioca il Messina».', 'A lady: "Can I move my exam? Messina are playing that day".'],
+  ['Un paziente: «Volevo ringraziarvi, e chiedere se avete trovato la mia dentiera».', 'A patient: "I wanted to thank you, and ask if you found my dentures".'],
+  ['Il centralino: «Le passo il centralino».', 'The switchboard: "I am putting you through to the switchboard".'],
+  ['Tua madre: «Hai mangiato?»', 'Your mother: "Have you eaten?"'],
+  ['Musica d\'attesa. Ti hanno chiamato loro, e ti hanno messo in attesa.', 'Hold music. They called you, and they put you on hold.'],
+];
+let TEL = null;
+const attesaTelefono = () => Date.now() + (25 + Math.random() * 45) * 1e3;
+function chiudiTelefono() { const t = TEL; TEL = null; if (!t) return; clearInterval(t.guardia); t.el?.remove(); }
+// da chiamare ogni secondo mentre il turno è sullo schermo; fermo = c'è un imprevisto o una finestra aperta
+export function tieniTelefono(fermo) {
+  const ora = Date.now();
+  if (!TEL) { TEL = { prossimo: attesaTelefono(), perse: 0, dette: [] }; TEL.guardia = setInterval(() => { if (Date.now() - (TEL?.visto || 0) > 4e3) chiudiTelefono(); }, 1e3); }
+  const t = TEL; t.visto = ora;
+  if (fermo) { if (t.suona) { t.suona = 0; t.el?.remove(); t.el = null; t.prossimo = attesaTelefono(); } return; }
+  if (t.suona) { if (ora - t.suona > 13e3) { t.suona = 0; t.perse++; t.el?.remove(); t.el = null; t.prossimo = attesaTelefono(); } else if (!muto() && ora - (t.ultimo || 0) > 1900) { t.ultimo = ora; suona('telefono'); } return; }
+  if (t.el || ora < t.prossimo) return;
+  const en = document.documentElement.lang === 'en', T = (a, b) => (en ? b : a), d = document.createElement('div'); d.className = 'tel-squilla no-tr';
+  d.innerHTML = `<button type="button" class="tel-su" aria-label="${T('Rispondi al telefono', 'Answer the phone')}"><span aria-hidden="true">☎️</span><b>${T('Rispondi', 'Answer')}</b>${t.perse ? `<small>${T('perse', 'missed')}: ${t.perse}</small>` : ''}</button>`;
+  tastoAudio(d);
+  d.querySelector('.tel-su').onclick = (e) => {
+    e.stopPropagation(); t.suona = 0; suona('rispondi'); const libere = TELEFONATE.map((_, i) => i).filter((i) => !t.dette.includes(i)), i = libere[Math.floor(Math.random() * libere.length)]; t.dette.push(i); if (t.dette.length >= TELEFONATE.length) t.dette = [];
+    d.classList.add('risposto'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `☎️ ${conReparto(TELEFONATE[i][en ? 1 : 0], en ? 1 : 0)}`;
+    const via = () => { if (t.el !== d) return; d.remove(); t.el = null; t.prossimo = attesaTelefono(); }; d.onclick = via; setTimeout(via, 8000);
+  };
+  document.body.append(d); t.el = d; t.suona = ora;
 }

@@ -4,7 +4,8 @@
 // Si carica solo quando serve (app.js, caricaEsami): chi non lo usa non lo scarica. Niente import './app.js'.
 let A = null;
 import { creaWorklist, pazientiFittizi, colleghiFittizi, pazienteBreve, etaAl, testoEta } from './worklist.js';
-import { impVisti, segnaVisto, mostraImprevisto, passaGatto, programmaImprevisti, stampaModulo, titoloImprevisto } from './imprevisti.js';
+import { suona, tastoAudio } from './suoni.js';
+import { tieniTelefono, impVisti, segnaVisto, mostraImprevisto, passaGatto, programmaImprevisti, stampaModulo, titoloImprevisto } from './imprevisti.js';
 export const collega = (p) => { A = p; };
 export const NOMI_APP = ["$","ADMIN","AUTORE","DOCENTE","CLOUD","ELENCO","ESAME_MIN","ESAME_N","ESAMI_MIEI","GIOCO","LIVELLI_ESAME","PERCORSI","PERCORSI_FISSI","SOGLIA_SUPERATO","UTENTE","V","apriAttestatoEsame","areaDi","avvisoBreve","caricaPercorsi","caricaSfide","cercaTesto","corrisponde","corrispondeCorpo","corrispondeDiff","cronoEsame","eScreening","eVetrini","elencoProfilo","esameDelCaso","esc","filtroArea","filtroCorpo","filtroDiff","filtroDistretto","filtroMetodica","filtroOrigine","getJSON","leggiProtocollo","leggiSessione","metodicaDi","mioProfilo","mmss","nomeParte","origineBase","origineDi","postJSON","qs1","qsAll","scriviSessione","statProtocollo","storicoEsami"];
 
@@ -87,6 +88,7 @@ const nelTurno = (h, g) => h === rottaDi(g) || /\/esito$/.test(h) || (h.startsWi
 let sorveglia = false, ultimaPagina = '';
 function avvisaUscita(dove) {
   if (document.querySelector('.dlg-uscita')) return;
+  tieniTelefono(true);
   const g = turnoAperto(), fatti = Object.keys(g.risultati).length, inCaso = (dove ? location.hash : ultimaPagina).startsWith('#/caso/'), d = document.createElement('dialog'); d.className = 'dlg-uscita';
   d.innerHTML = `<h2>Vuoi lasciare il turno?</h2><p>Se esci il turno si interrompe, e la prossima volta si ricomincia da capo.</p><p class="muted"><span>Referti consegnati: ${fatti} su ${g.casi.length}</span></p><p class="riga"><button type="button" class="primary" data-resta>${inCaso ? 'Resto su questo caso' : 'Resto nel turno'}</button> ${inCaso ? '<button type="button" data-lista>← Torna alla lista di lavoro</button> ' : ''}<button type="button" class="ghost" data-esci>Esci e interrompi</button></p>`;
   document.body.append(d);
@@ -117,6 +119,7 @@ async function apriTurno(parte = '') {
     <div class="esame-form tu-form"><fieldset class="li-clima"><legend>Che turno vuoi?</legend>${Object.entries(RITMI).map(([k, r]) => `<label><input type="radio" name="tu-r" value="${k}"${k === 'vero' ? ' checked' : ''}><span><b>${r.ico} <span>${r.nome}</span></b><small>${r.sotto}</small></span></label>`).join('')}</fieldset>
     <button type="button" class="primary ig-via" id="tu-via">▶ Comincia il turno</button> <span class="muted small" id="tu-msg" role="status"></span></div>
     <p class="muted small">Non serve iscriversi: puoi farlo dopo, se vuoi. Casi veri e anonimi. Gli imprevisti sono preparati con l'intelligenza artificiale e non ancora verificati da un medico.</p></div>`;
+  tastoAudio(box.querySelector('.wl-testa'));
   A.$('#tu-via').onclick = async (e) => {
     const n = 10, r = RITMI[A.qs1('[name="tu-r"]:checked').value], b = e.currentTarget; b.disabled = true; A.$('#tu-msg').textContent = 'Preparo la lista…';
     try {
@@ -131,7 +134,7 @@ async function apriTurno(parte = '') {
       A.scriviSessione('quiz-casuale', null);
       A.scriviSessione('quiz-giro', { tipo: 'esame', id: 'turno-' + ora, titolo: 'Il turno', casi: mie.map((x) => x.id), info: tutti, elenco: fonte.filter((c) => ids.has(c.id)), tempi: {}, visti: [], inizio: ora, scadenza: ora + min * 60e3, minuti: min,
         ambito: `${n} referti assegnati a te · ${min} minuti`, tipoLista: 'tutti', nImprevisti: 999, passo: r.passo, ritmo: r.nome, risultati: {}, livello: 'turno' });
-      apriListaLavoro();
+      suona('inizia'); apriListaLavoro();
     } catch (err) { console.error('turno', err); b.disabled = false; A.$('#tu-msg').textContent = 'Non riesco a preparare la lista: riprova tra poco.'; }
   };
   window.scrollTo({ top: 0, behavior: 'instant' });
@@ -140,7 +143,7 @@ const puntiTurno = (e) => Math.round(e.casi.reduce((t, c) => t + (c.punteggio ||
 function testaTurno(e, media) {
   const p = puntiTurno(e), prima = recordTurno(p), fatti = e.casi.filter((c) => !c.nonSvolto).length, n = e.casi.length, imp = e.imprevisti || [], bene = imp.filter((y) => y.v === 1).length;
   const tit = fatti < n ? 'Turno finito, ma restano referti' : media >= 75 && bene >= imp.length * 0.7 ? 'Turno da manuale' : media >= 50 ? 'Turno portato a casa' : 'Che giornata!';
-  setTimeout(() => { const b = A.$('#tu-ancora'); if (b) b.onclick = () => { A.scriviSessione('quiz-esame-ultimo', null); location.hash = '#/giochi/turno'; }; }, 0);
+  suona('fine'); setTimeout(() => { const b = A.$('#tu-ancora'); if (b) b.onclick = () => { A.scriviSessione('quiz-esame-ultimo', null); location.hash = '#/giochi/turno'; }; }, 0);
   return `<div class="ig"><p><a href="#/giochi">← <span>Giochi e sfide</span></a></p><section class="wl-testa"><div><h1>${tit}</h1><p><span>Referti consegnati: ${fatti} su ${n}</span> · <span>Imprevisti gestiti bene: ${bene} su ${imp.length}</span></p></div></section>
     <p class="ig-punti"><b>${p}</b> <span>punti</span> · ${p > prima ? '🏅 <span>nuovo record</span>' : `<span>record</span> ${prima}`}</p>
     <div class="ig-azioni"><button type="button" class="primary" id="tu-ancora">Un altro turno</button>${A.UTENTE ? '' : '<a class="btn" href="#/iscriviti">Iscriviti gratis, se vuoi salvare i progressi</a>'}</div></div>`;
@@ -156,7 +159,9 @@ let cronoLista;   // valore in avvio()
 // imprevisti: chi entra interrompe il medico sulla lista o mentre legge un caso. Se si cambia pagina senza rispondere, torna dopo.
 let inScena = false, prossimoGatto = 0;
 function provaImprevisto(g, stampa) {
-  if (!g.imprevisti?.length || document.hidden || document.querySelector('dialog[open]')) return;
+  if (!g.imprevisti?.length) return;
+  if (document.hidden || document.querySelector('dialog[open]')) { tieniTelefono(true); return; }
+  tieniTelefono(inScena);
   const ora = Date.now(); if (!prossimoGatto) prossimoGatto = ora + 60e3; else if (ora > prossimoGatto && !inScena) { prossimoGatto = ora + (90 + Math.random() * 130) * 1e3; passaGatto(); }
   const p = g.imprevisti.find((y) => y.v == null && ora - g.inizio >= y.t); if (inScena || !p) return;
   const segna = (cosa) => { const g2 = A.leggiSessione('quiz-giro', null); if (!LISTE.includes(g2?.livello)) return; g2.imprevisti = (g2.imprevisti || []).map((y) => (y.id === p.id ? { ...y, ...cosa } : y)); A.scriviSessione('quiz-giro', g2); };
@@ -196,7 +201,7 @@ function apriListaLavoro() {
     // tutte le richieste arrivate sono refertate: le urgenze ancora in arrivo arrivano subito (niente attese a vuoto)
     { const giunti = arrivatiLista(g2).filter((x) => x.mio); if (giunti.every((x) => g2.risultati[x.id]) && giunti.length < g2.casi.length) { const m = (Date.now() - g2.inizio) / 60e3; for (const x of g2.info) if (x.arrivo > m) x.arrivo = m; A.scriviSessione('quiz-giro', g2); } }
     const arr = arrivatiLista(g2).filter((x) => x.mio), miei = g2.info.filter((x) => x.mio), fatti = Object.keys(g2.risultati).length, nuovi = arr.filter((x) => x.arrivo > 0 && !(g2.notificati || []).includes(x.id));
-    if (nuovi.length) { g2.notificati = [...(g2.notificati || []), ...nuovi.map((x) => x.id)]; A.scriviSessione('quiz-giro', g2); A.avvisoBreve(`🔴 Nuova richiesta urgente: ${nuovi.map((x) => `${A.metodicaDi(titoli[x.id] || {})} da ${x.prov}`).join(', ')}`); }
+    if (nuovi.length) { g2.notificati = [...(g2.notificati || []), ...nuovi.map((x) => x.id)]; A.scriviSessione('quiz-giro', g2); if (g2.imprevisti?.length) suona('avviso'); A.avvisoBreve(`🔴 Nuova richiesta urgente: ${nuovi.map((x) => `${A.metodicaDi(titoli[x.id] || {})} da ${x.prov}`).join(', ')}`); }
     const tempoTot = Object.values(g2.tempi).reduce((a, b) => a + b, 0), attesoFatti = arr.filter((x) => g2.risultati[x.id]).reduce((t, x) => t + x.atteso, 0);
     const urg = arr.filter((x) => x.prio === 'urgente' && !g2.risultati[x.id]).length, imp = (g2.imprevisti || []).filter((y) => y.v != null), quota = Math.max(0, Math.min(100, 100 * resta / (g2.scadenza - g2.inizio)));
     A.$('#lista-sintesi').innerHTML = `<div class="wl-k k-tempo${resta < 5 * 60e3 ? ' poco' : ''}"><small>alla fine della sessione</small><b>${A.mmss(resta)}</b><i style="--q:${quota.toFixed(1)}%"></i></div>
@@ -212,6 +217,7 @@ function apriListaLavoro() {
       <p class="muted small">Ordine consigliato: prima le urgenze, poi le prioritarie. ${g.livello === 'turno' ? 'Si referta a scelta multipla: le correzioni arrivano alla fine del turno.' : 'Si risponde solo con il referto scritto; per ogni caso il tempo atteso è quello di una lettura reale. Il docente rilegge i referti e segna le discrepanze.'}</p>
       <p class="muted small">Il tuo turno finisce quando hai refertato gli esami assegnati a te. Quelli dei colleghi li refertano loro; se ne prendi uno con «Prendi», conta come tuo. ${g.imprevisti?.length ? (g.livello === 'turno' ? ' <span>Ogni imprevisto ben gestito vale 50 punti.</span>' : ' <span>Gli imprevisti non cambiano il punteggio.</span>') : ''} <span>Se esci dal turno si interrompe e si ricomincia da capo.</span></p>
       <p><button id="lista-chiudi" class="ghost">Chiudi la sessione e vedi l'esito</button></p></div>`;
+  if (g.imprevisti.length) tastoAudio(A.$(corpoDi(g)).querySelector('.wl-testa'));
   A.$('#lista-chiudi').onclick = () => { const g2 = sessione(); if (!g2 || Object.keys(g2.risultati).length === g2.casi.length || confirm('Chiudere la sessione? I casi non refertati valgono 0.')) chiudiEsame(); };
   tabella = creaWorklist(A.$('#lista-lavoro'), { esc: A.esc, prio: PRIORITA,
     leggi: () => { const g2 = sessione() || g; return { righe: righe(g2), filtri: g2.filtri || {}, ordine: g2.ordine }; },
@@ -649,6 +655,7 @@ function barraTurno(g, resta) {
   if (!b.querySelector('.gb-turno')) { b.hidden = false; b.className = 'guida-barra turno';
     b.innerHTML = `<a class="btn primario gb-turno" href="${rottaDi(g)}">← Torna alla lista di lavoro</a><span class="gb-dati"><b>${g.livello === 'turno' ? '🎮 Il turno' : '📋 Lista di lavoro'}</b><span data-gb-ref></span><span class="crono" data-gb-tempo></span></span>`; }
   const r = `Referti consegnati: ${Object.keys(g.risultati).length} su ${g.casi.length}`, t = b.querySelector('[data-gb-ref]'); if (t.dataset.r !== r) { t.dataset.r = r; t.textContent = r; }
+  if (g.imprevisti?.length) { tastoAudio(b.querySelector('.gb-dati')); if (resta > 0 && resta < 60e3) suona('tic'); }
   b.querySelector('[data-gb-tempo]').textContent = '⏱ ' + A.mmss(Math.max(0, resta));
 }
 function mostraCasoLista(g) {
@@ -660,7 +667,7 @@ function mostraCasoLista(g) {
     if (!el || !g2 || !A.esameDelCaso() || !location.hash.startsWith('#/caso/')) { clearInterval(A.cronoEsame); A.cronoEsame = null; return; }
     const resta = g2.scadenza - Date.now(), suCaso = (g2.tempi[x.id] || 0) + (g2.corrente?.id === x.id ? Date.now() - g2.corrente.da : 0);
     const nuovi = arrivatiLista(g2).filter((y) => y.mio !== false && y.arrivo > 0 && !(g2.notificati || []).includes(y.id));
-    if (nuovi.length) { g2.notificati = [...(g2.notificati || []), ...nuovi.map((y) => y.id)]; A.scriviSessione('quiz-giro', g2); A.avvisoBreve(`🔴 Nuova richiesta urgente in lista (${nuovi.map((y) => y.prov).join(', ')}): torna alla lista quando hai finito questo referto, o subito se è più grave.`); }
+    if (nuovi.length) { g2.notificati = [...(g2.notificati || []), ...nuovi.map((y) => y.id)]; A.scriviSessione('quiz-giro', g2); if (g2.imprevisti?.length) suona('avviso'); A.avvisoBreve(`🔴 Nuova richiesta urgente in lista (${nuovi.map((y) => y.prov).join(', ')}): torna alla lista quando hai finito questo referto, o subito se è più grave.`); }
     el.innerHTML = `<b>${g2.livello === 'turno' ? '🎮 Il turno' : '📋 Lista di lavoro'}</b> · ${P.ico} ${P.nome} · ${A.esc(x.prov || '')} · ${A.esc(x.acc || '')}<br>${x.paz ? pazienteBreve(x.paz, g2.inizio, A.esc) + '<br>' : ''}
       ⏱ caso <span class="crono${suCaso > (x.atteso || 10) * 60e3 ? ' poco' : ''}">${A.mmss(suCaso)}</span> (atteso ${x.atteso} min) · sessione <span class="crono${resta < 5 * 60e3 ? ' poco' : ''}">${A.mmss(resta)}</span> · <a href="${rottaDi(g2)}">← lista</a>`;
     if (resta <= 0) { clearInterval(A.cronoEsame); A.cronoEsame = null; tempoScaduto(); return; }
@@ -686,7 +693,7 @@ function registraEsame(r, scelte) {
     opzioni: r.esito.filter((e) => e.stato !== 'neutra').map((e) => ({ t: opz[e.indice]?.testo || '', s: e.stato })),
     ...(g.livello === 'screening' ? { scr: datiScreening(r, opz) } : {}) };
   if (LISTE.includes(g.livello)) { g.tempi ||= {}; if (g.corrente?.id === A.V.caso.id) { g.tempi[A.V.caso.id] = (g.tempi[A.V.caso.id] || 0) + (Date.now() - g.corrente.da); g.corrente = null; } }
-  A.scriviSessione('quiz-giro', g);
+  A.scriviSessione('quiz-giro', g); if (LISTE.includes(g.livello) && g.imprevisti?.length) suona('consegna');
   if (A.GIOCO) { if (A.GIOCO.casi[A.V.caso.id] == null && !A.GIOCO.storico?.some((x) => x.caso === A.V.caso.id)) A.GIOCO.casiRisolti = (A.GIOCO.casiRisolti || 0) + 1; A.GIOCO.casi = { ...A.GIOCO.casi, [A.V.caso.id]: Math.max(A.GIOCO.casi[A.V.caso.id] ?? 0, r.punteggio) }; }
   if (g.scaduto || Date.now() >= g.scadenza) chiudiEsame(); else prossimoEsame(g);
 }

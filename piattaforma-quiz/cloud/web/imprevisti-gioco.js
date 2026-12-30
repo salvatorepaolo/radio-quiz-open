@@ -1,6 +1,7 @@
 // imprevisti-gioco.js (29/12/2026): gioco «Imprevisti!» dentro #/giochi. Tre scenari (Pronto soccorso, reparto, CUP), 8 imprevisti,
 // 45 secondi ciascuno. La partita dipende da un seme: con il link chi riceve la sfida gioca gli stessi imprevisti, nello stesso
 // ordine. Niente server: punteggio nel link (sfida tra amici, senza classifica) e miglior risultato nel browser.
+import { suona, suonaImprevisto, suonaRisposta, tastoAudio } from './suoni.js';
 import { impVisti, segnaVisto, testoDi, IMPREVISTI, avatarDi, nomeDi, effetto, riferimenti, adatto } from './imprevisti.js';
 export const N = 8, SECONDI = 45;
 export const SCENARI = {
@@ -47,10 +48,11 @@ export function apriGioco(box, id, { esc, utente }) {
       segnaVisto(P[i].x.id); const { x, opz, m } = P[i], fine = Date.now() + SECONDI * 1000; let dato = false;
       box.innerHTML = `<div class="ig ig-turno no-tr cat-${x.cat}"><div class="imp-fx" aria-hidden="true">${effetto(x.fx)}</div><header class="ig-barra"><span>${SCENARI[s].ico} ${S(s)}</span><b>${i + 1}/${N}</b><b class="ig-tot">${tot} ${T('punti', 'points')}</b></header><div class="ig-tempo" role="timer" aria-label="${T('Tempo rimasto', 'Time left')}"><i></i><span>${SECONDI}</span></div>
         <section class="ig-carta"><div class="imp-chi">${avatarDi(x.chi, m)}<small>${nomeDi(x.chi, m, k)}</small></div><div class="imp-corpo"><h2 tabindex="-1">${esc(x.titolo[k])}</h2><p class="imp-voce">${esc(testoDi(x, k))}</p><div class="imp-opz">${opz.map((o, j) => `<button type="button" data-i="${j}">${esc(o[1 + k])}</button>`).join('')}</div><div class="imp-esito" role="status"></div></div></section></div>`;
+      suonaImprevisto(x); tastoAudio(box.querySelector('.ig-barra')); let sec = 99;
       window.scrollTo({ top: 0 }); box.querySelector('h2').focus({ preventScroll: true });
       const chiudi = (j) => {
         if (dato) return; dato = true; clearInterval(tic); const o = j == null ? null : opz[j], buona = opz.find((q) => q[0] === 1), pt = o ? punti(o[0], (fine - Date.now()) / 1000) : 0;
-        tot += pt; esiti.push({ x, v: o ? o[0] : 0, pt }); box.querySelector('.ig-tot').textContent = `${tot} ${T('punti', 'points')}`;
+        suonaRisposta(o ? o[0] : 0); tot += pt; esiti.push({ x, v: o ? o[0] : 0, pt }); box.querySelector('.ig-tot').textContent = `${tot} ${T('punti', 'points')}`;
         box.querySelectorAll('.imp-opz button').forEach((b, q) => { b.disabled = true; b.classList.toggle('giusta', opz[q][0] === 1); b.classList.toggle('scelta', q === j); b.classList.toggle('no', q === j && opz[q][0] === 0); });
         box.querySelector('.imp-esito').innerHTML = `<p class="${o?.[0] === 1 ? 'ok' : o?.[0] ? 'mezza' : 'ko'}"><b>${!o ? T('⏱ Tempo scaduto', '⏱ Time is up') : o[0] === 1 ? T('✓ Ben gestito', '✓ Well handled') : o[0] ? T('◐ Accettabile', '◐ Acceptable') : T('✗ Non così', '✗ Not like this')} · +${pt}</b></p>${o ? `<p>${esc(o[3 + k])}</p>` : ''}${o === buona ? '' : `<p><b>${T('La scelta migliore:', 'The best choice:')}</b> ${esc(buona[1 + k])}. ${esc(buona[3 + k])}</p>`}<p class="imp-rif"><b>${T('Riferimenti:', 'References:')}</b> ${riferimenti(x).map(esc).join(' ')}</p><p class="imp-piede"><button type="button" class="primary ig-avanti">${i + 1 < N ? T('Avanti →', 'Next →') : T('Vedi il risultato', 'See the result')}</button></p>`;
         const a = box.querySelector('.ig-avanti'); a.onclick = () => { i++; if (i < N) turno(); else finale(); }; a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -58,10 +60,11 @@ export function apriGioco(box, id, { esc, utente }) {
       box.querySelectorAll('.imp-opz button').forEach((b) => { b.onclick = () => chiudi(+b.dataset.i); });
       clearInterval(tic); tic = setInterval(() => {
         const t = box.querySelector('.ig-tempo'); if (!t || !t.isConnected || !/^#\/giochi\/imprevisti/.test(location.hash)) { clearInterval(tic); return; }
-        const r = Math.max(0, (fine - Date.now()) / 1000); t.querySelector('span').textContent = Math.ceil(r); t.querySelector('i').style.width = `${100 * r / SECONDI}%`; t.classList.toggle('poco', r < 10); if (r <= 0) chiudi(null);
+        const r = Math.max(0, (fine - Date.now()) / 1000); t.querySelector('span').textContent = Math.ceil(r); t.querySelector('i').style.width = `${100 * r / SECONDI}%`; t.classList.toggle('poco', r < 10); if (r < 10 && Math.ceil(r) < sec) { sec = Math.ceil(r); suona('tic'); } if (r <= 0) chiudi(null);
       }, 200);
     };
     const finale = () => {
+      suona('fine');
       const prima = migliore(s, tot), bene = esiti.filter((e) => e.v === 1).length, link = `${location.origin}/#/giochi/imprevisti/${s}-${seme}-${tot}`;
       const testo = T(`Ho gestito ${bene} imprevisti su ${N} in ${S(s)} e ho fatto ${tot} punti su Quiz Radiologia. Ce la fai a battermi? Gli imprevisti sono gli stessi: `, `I handled ${bene} of ${N} unexpected events in the ${S(s)} scenario and scored ${tot} points on Quiz Radiologia. Can you beat me? Same events for you: `);
       const grado = bene >= 7 ? T('Nervi d\'acciaio', 'Nerves of steel') : bene >= 5 ? T('Turno sotto controllo', 'Shift under control') : bene >= 3 ? T('Giornata difficile', 'Rough day') : T('Serve un caffè', 'Coffee needed');

@@ -2,7 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pazientiFittizi, colleghiFittizi, filtraRighe, ordinaRighe, etaAl } from '../web/worklist.js';
-import { IMPREVISTI, programmaImprevisti, adatto, riferimenti, avatarDi } from '../web/imprevisti.js';
+import { SUONI, suona } from '../web/suoni.js';
+import { TELEFONATE, IMPREVISTI, programmaImprevisti, adatto, riferimenti, avatarDi } from '../web/imprevisti.js';
 import { semeFresco, partita, punti, leggiSfida, N } from '../web/imprevisti-gioco.js';
 import { pazienteDalTesto, casoDaTurno } from '../api/logica.mjs';
 
@@ -70,4 +71,13 @@ test('imprevisti del turno: ogni volta a caso, senza CUP, prima quelli non ancor
 });
 test('gioco Imprevisti!: partita nuova con imprevisti freschi', () => {
   const v = partita('ps', semeFresco('ps', [])).map((z) => z.x.id), q = partita('ps', semeFresco('ps', v)).map((z) => z.x.id); assert.ok(q.filter((x) => v.includes(x)).length <= 1);
+});
+test('telefono del turno: ogni battuta in due lingue, senza doppioni', () => {
+  assert.ok(TELEFONATE.length >= 20); assert.equal(new Set(TELEFONATE.map((x) => x[0])).size, TELEFONATE.length);
+  for (const [it, en] of TELEFONATE) { assert.ok(it.length > 15 && en.length > 15); assert.notEqual(it, en); assert.ok(!/undefined/.test(it + en)); }
+});
+test('audio dei giochi: ogni effetto degli imprevisti ha il suo suono, e senza Web Audio non si rompe niente', () => {
+  for (const x of IMPREVISTI) if (x.fx) assert.ok(SUONI[x.fx], `${x.id}: manca il suono «${x.fx}»`);
+  for (const [k, f] of Object.entries(SUONI)) { let n = 0; const conta = (...a) => { n++; assert.ok(a.slice(0, 2).every(Number.isFinite), k); }; f(conta, conta); assert.ok(n > 0, k); }
+  assert.doesNotThrow(() => suona('giusto')); assert.doesNotThrow(() => suona('inesistente'));
 });
