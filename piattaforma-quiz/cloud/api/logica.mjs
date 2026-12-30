@@ -1712,6 +1712,25 @@ export function paginaCaso(c, id, da, indirizzo, reperto = false) {
 <meta http-equiv="refresh" content="0; url=${escH(url)}"></head>
 <body style="font-family:system-ui,sans-serif;padding:2em"><p><a href="${escH(url)}">${escH(titolo)}: apri il caso su Quiz Radiologia</a></p></body></html>`;
 }
+// 30/12: giochi senza account da condividere (radio-quiz.it/c/turno?da=<canale>&s=<sfida>): anteprima con immagine e rimando al gioco
+export const GIOCHI_LINK = {
+  turno: { img: 'gioco-turno', it: ['🎮 Gioca un turno particolare in radiologia', 'Dieci referti in 60 minuti, con casi veri. Ma ci sono gli imprevisti… Gratis, senza iscriverti.'], en: ['🎮 Play an unusual radiology shift', 'Ten reports in 60 minutes, with real cases. But expect the unexpected… Free, no sign-up.'] },
+  'turno-tsrm': { img: 'gioco-tsrm', it: ['🎮 Il turno del TSRM', 'Otto esami veri da controllare in 45 minuti, mentre in sala succede di tutto. Gratis, senza iscriverti.'], en: ['🎮 The radiographer\'s shift', 'Eight real exams to check in 45 minutes, while everything happens around you. Free, no sign-up.'] },
+  imprevisti: { img: 'gioco-turno', it: ['⚡ Imprevisti! Tu che cosa faresti?', 'Otto imprevisti in ospedale, 45 secondi l\'uno. Gratis, senza iscriverti.'], en: ['⚡ Unexpected! What would you do?', 'Eight unexpected events in a hospital, 45 seconds each. Free, no sign-up.'] },
+  tsrm: { img: 'gioco-tsrm', it: ['⚡ Imprevisti! TSRM', 'Oggi il tecnico di radiologia sei tu: otto imprevisti, 45 secondi l\'uno. Gratis, senza iscriverti.'], en: ['⚡ Unexpected! Radiographers', 'Today you are the radiographer: eight events, 45 seconds each. Free, no sign-up.'] },
+};
+export function paginaGioco(id, q, da, indirizzo) {
+  const g = GIOCHI_LINK[id], en = q?.lang === 'en', base = radice(indirizzo), s = /^[a-z0-9]+(-[a-z0-9]+){1,4}$/.test(q?.s || '') && q.s.length <= 60 ? q.s : '', url = `${base}/?da=${encodeURIComponent(da)}${en ? '&lang=en' : ''}#/giochi/${id}${s ? '/' + s : ''}`;
+  const titolo = (s ? (en ? '⚔️ You have been challenged! ' : '⚔️ Sei stato sfidato! ') : '') + g[en ? 'en' : 'it'][0], descr = g[en ? 'en' : 'it'][1], img = `${base}/img/${g.img}${en ? '-en' : ''}.jpg`;
+  return `<!doctype html><html lang="${en ? 'en' : 'it'}"><head><meta charset="utf-8"><title>${escH(titolo)} · Quiz Radiologia</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="description" content="${escH(descr)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Quiz Radiologia"><meta property="og:locale" content="${en ? 'en_GB' : 'it_IT'}">
+<meta property="og:title" content="${escH(titolo)}"><meta property="og:description" content="${escH(descr)}"><meta property="og:url" content="${escH(`${base}/c/${id}${en || s ? `?${[s && `s=${s}`, en && 'lang=en'].filter(Boolean).join('&')}` : ''}`)}">
+<meta property="og:image" content="${escH(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${escH(titolo)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escH(titolo)}"><meta name="twitter:description" content="${escH(descr)}"><meta name="twitter:image" content="${escH(img)}">
+<meta http-equiv="refresh" content="0; url=${escH(url)}"></head>
+<body style="font-family:system-ui,sans-serif;padding:2em"><p><a href="${escH(url)}">${escH(titolo)}</a></p></body></html>`;
+}
 // pagina per i social (radio-quiz.it/s/<codice>): anteprima (Open Graph) e rimando alla pagina della sfida
 export function paginaSfida(s, n, indirizzo) {
   const base = radice(indirizzo), url = `${base}/#/sfida/${s ? s.codice : ''}`;
@@ -1893,6 +1912,7 @@ async function gestisciRichiesta(req, cfg) {
     return { stato: s ? 200 : 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' }, corpo: paginaSfida(s, n, cfg.indirizzo) };
   }
   if (parti[0] === 'c' && (metodo === 'GET' || metodo === 'HEAD') && parti.length === 2) {
+    if (Object.hasOwn(GIOCHI_LINK, parti[1]) && istanzaDi(cfg).modo !== 'azienda') return { stato: 200, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }, corpo: paginaGioco(parti[1], req.query, pulisciOrigine(req.query?.da) || 'link-gioco', cfg.indirizzo) };
     // 7/12: «caso» = il caso dell'ultimo spot (link fisso per le bio di Instagram, TikTok, YouTube)
     const id = String(parti[1]) === 'caso' ? CASO_SPOT : String(parti[1]), M0 = cfg.magazzino;
     const c = /^(caso|prop)-[a-z0-9-]{1,40}$/i.test(id) ? await M0.leggiCaso(id).catch(() => null) : null;

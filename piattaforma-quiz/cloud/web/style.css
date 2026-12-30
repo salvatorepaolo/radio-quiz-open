@@ -4315,3 +4315,6 @@ details.prg-area{margin:0 0 10px;border:1px solid var(--bord);border-radius:18px
 .g-freccia{position:fixed;left:0;top:0;z-index:46;pointer-events:none}.g-freccia[hidden]{display:none}body.guasto-mouse .viewer canvas{cursor:none!important}
 @media (max-width:640px){.imp-secondo{top:6px;gap:8px;padding:8px 10px}.imp-secondo .is-chi{width:48px}.imp-secondo p{-webkit-line-clamp:2;font-size:.86rem}.imp-secondo button{padding:8px 10px}.g-carta{font-size:.86rem;padding:8px 10px}.g-carta p{margin:2px 0 6px}}
 @media (prefers-reduced-motion:reduce){.imp-secondo{animation:none}.g-velo{transition:none}}
+/* 30/12: tasto «Condividi» dei giochi senza account */
+.condividi-gioco{margin:14px 0}.condividi-gioco .btn,.condividi-gioco button{min-height:44px;margin:0;display:inline-flex;align-items:center;justify-content:center}.cg-tit{margin:0 0 8px}.cg-riga{display:flex;flex-wrap:wrap;gap:8px}.condividi-gioco .cg-wa{gap:8px;padding:0 18px;border-radius:999px;background:#0b6b3a;border-color:#0b6b3a;color:#fff;font-weight:700;text-decoration:none}.condividi-gioco .cg-wa:hover{background:#095a31}.cg-vie{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.cg-vie[hidden]{display:none}.cg-msg{margin:6px 0 0;overflow-wrap:anywhere}.cg-msg:empty{display:none}
+@media (max-width:640px){.cg-wa{flex:1 1 210px}.cg-vie>*{flex:1 1 calc(50% - 8px)}}

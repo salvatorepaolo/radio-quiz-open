@@ -3,6 +3,7 @@
 import { trova, impVisti, programmaImprevisti, riferimenti, titoloImprevisto } from './imprevisti.js';
 import { GRAZIE, SEGUITI, TEMI, TELEFONATE_VERE } from './turno-dati.js';
 import { suona } from './suoni.js';
+import { linkGioco } from './condividi-gioco.js';
 export { TEMI };
 // altri giochi con lo stesso motore («Il turno del TSRM», turno-tsrm.js): turni a tema, conseguenze, telefonate e parole loro
 const GIOCHI = {};
@@ -144,9 +145,11 @@ export function htmlPagella(e, esc) {
     ${male.length ? `<details class="tu-ripassa"><summary>${T('Da ripassare', 'To review')} (${male.length})</summary>${male.map((x) => `<div><b>${esc(x.t)}</b>${x.da ? ` <small>${T('conseguenza di', 'consequence of')} «${esc(titoloImprevisto(x.da))}»</small>` : ''}<p><b>${T('La scelta migliore:', 'The best choice:')}</b> ${esc(x.g)}. ${esc(x.p)}</p>${x.r ? `<p class="muted small">${esc(x.r)}</p>` : ''}</div>`).join('')}</details>` : ''}</section>`;
 }
 // ---- sfida tra colleghi: il link ripete casi, esami in arrivo e imprevisti (le conseguenze dipendono dalle scelte)
-export const linkSfida = (e, p) => `${location.origin}/${rottaTurno(e.turno)}/${e.turno.seme}-${e.turno.tema}-${e.turno.ritmo}-${Math.min(9999, p)}`;
+export const linkSfida = (e, p) => linkGioco(rottaTurno(e.turno).split('/')[2], 'sfida', codiceSfida(e, p));
+export const codiceSfida = (e, p) => `${e.turno.seme}-${e.turno.tema}-${e.turno.ritmo}-${Math.min(9999, p)}`;
+export function testoSfida(e, p) { const chi = giocoDi(e.turno) ? T(' da TSRM', ' as a radiographer') : ''; return T(`Ho fatto un turno${chi} su Quiz Radiologia: ${p} punti, voto ${String(pagella(e).finale).replace('.', ',')}. Stessi casi e stessi imprevisti per te: ce la fai a battermi? `, `I did a shift${chi} on Quiz Radiologia: ${p} points, grade ${pagella(e).finale}. Same cases and same events for you: can you beat me? `); }
 export async function condividiSfida(e, p, msg) {
-  const chi = giocoDi(e.turno) ? T(' da TSRM', ' as a radiographer') : '', link = linkSfida(e, p), testo = T(`Ho fatto un turno${chi} su Quiz Radiologia: ${p} punti, voto ${String(pagella(e).finale).replace('.', ',')}. Stessi casi e stessi imprevisti per te: ce la fai a battermi? `, `I did a shift${chi} on Quiz Radiologia: ${p} points, grade ${pagella(e).finale}. Same cases and same events for you: can you beat me? `);
+  const link = linkSfida(e, p), testo = testoSfida(e, p);
   if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ text: testo, url: link }); return; } catch (x) { if (x.name === 'AbortError') return; } }
   let ok = true; try { await navigator.clipboard.writeText(testo + link); } catch { ok = false; }
   msg.textContent = ok ? T('✓ Testo e link copiati: incollali dove vuoi.', '✓ Text and link copied: paste them wherever you like.') : link;

@@ -2,6 +2,7 @@
 // 45 secondi ciascuno. La partita dipende da un seme: con il link chi riceve la sfida gioca gli stessi imprevisti, nello stesso
 // ordine. Niente server: punteggio nel link (sfida tra amici, senza classifica) e miglior risultato nel browser.
 import { parla, zitto, suona, suonaImprevisto, suonaRisposta, tastoAudio } from './suoni.js';
+import { linkGioco, tastoCondividi } from './condividi-gioco.js';
 import { figuraDi, impVisti, segnaVisto, testoDi, IMPREVISTI, avatarDi, nomeDi, effetto, riferimenti, adatto } from './imprevisti.js';
 export const N = 8, SECONDI = 45;
 export const SCENARI = {
@@ -43,7 +44,8 @@ export function apriGioco(box, id, { esc }, G = BASE) {
     window.scrollTo({ top: 0 });
     box.innerHTML = `<div class="ig no-tr">${testa(G.titolo[k], G.sotto[k])}
       <h2>${T('Dove sei di turno oggi?', 'Where are you on duty today?')}</h2><div class="ig-scen">${Object.keys(SC).map((s) => { const b = migliore(s, 0); return `<button type="button" data-s="${s}"><span class="ig-ico" aria-hidden="true">${SC[s].ico}</span><b>${S(s)}</b><span>${T(SC[s].dit, SC[s].den)}</span><small>${b ? `${T('Il tuo record:', 'Your best:')} ${b}` : T('Mai giocato', 'Never played')}</small></button>`; }).join('')}</div>
-      <p class="muted small">${G.avviso[k]}</p></div>`;
+      <div class="ig-cond"></div><p class="muted small">${G.avviso[k]}</p></div>`;
+    tastoCondividi(box.querySelector('.ig-cond'), G.rotta);
     box.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => gioca(b.dataset.s, semeFresco(b.dataset.s, null, G), null); });
   };
   const invito = () => {
@@ -74,7 +76,7 @@ export function apriGioco(box, id, { esc }, G = BASE) {
     };
     const finale = () => {
       suona('fine');
-      const prima = migliore(s, tot), bene = esiti.filter((e) => e.v === 1).length, link = `${location.origin}/#/giochi/${G.rotta}/${s}-${seme}-${tot}`;
+      const prima = migliore(s, tot), bene = esiti.filter((e) => e.v === 1).length, codice = `${s}-${seme}-${tot}`, link = linkGioco(G.rotta, 'sfida', codice);
       const testo = T(`Ho gestito ${bene} imprevisti su ${N} in ${S(s)}${G.nome[k] ? ` (${G.nome[k]})` : ''} e ho fatto ${tot} punti su Quiz Radiologia. Ce la fai a battermi? Gli imprevisti sono gli stessi: `, `I handled ${bene} of ${N} unexpected events in the ${S(s)} scenario${G.nome[k] ? ` (${G.nome[k]})` : ''} and scored ${tot} points on Quiz Radiologia. Can you beat me? Same events for you: `);
       // da ripassare: per ogni imprevisto non risolto bene la scelta migliore, il perché e i riferimenti
       const male = G.ripassa ? esiti.filter((e) => e.v !== 1) : [], ripasso = male.length ? `<details class="tu-ripassa" open><summary><b>${T('Da ripassare', 'To review')} (${male.length})</b></summary>${male.map(({ x }) => { const b = x.opz.find((o) => o[0] === 1); return `<p><b>${esc(x.titolo[k])}</b><br>${esc(b[1 + k])}. ${esc(b[3 + k])}<br><small class="muted">${G.rif(x).map(esc).join(' ')}</small></p>`; }).join('')}</details>` : '';
@@ -82,9 +84,9 @@ export function apriGioco(box, id, { esc }, G = BASE) {
       box.innerHTML = `<div class="ig no-tr">${testa(grado, `${SC[s].ico} ${S(s)} · ${bene}/${N} ${T('gestiti bene', 'well handled')}`)}
         <p class="ig-punti"><b>${tot}</b> ${T('punti', 'points')}${tot > prima ? ` · 🏅 ${T('nuovo record', 'new best')}` : ` · ${T('record', 'best')} ${prima}`}</p>
         ${daBattere != null ? `<p class="ig-duello ${tot > daBattere ? 'ok' : tot === daBattere ? 'mezza' : 'ko'}"><b>${tot > daBattere ? T('🏆 Hai vinto la sfida!', '🏆 You won the challenge!') : tot === daBattere ? T('🤝 Pareggio!', '🤝 A draw!') : T('Sfida persa: chiedi la rivincita', 'Challenge lost: ask for a rematch')}</b> ${tot} – ${daBattere}</p>` : ''}
-        <div class="ig-azioni"><button type="button" class="primary" data-sfida>⚔️ ${T('Sfida un collega', 'Challenge a colleague')}</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(testo + link)}">WhatsApp</a><button type="button" class="ghost" data-ancora>${T('Altri imprevisti', 'More events')}</button><button type="button" class="ghost" data-scen>${T('Cambia scenario', 'Change scenario')}</button></div><p class="ig-msg" role="status"></p>
+        <div class="ig-azioni"><button type="button" class="primary" data-sfida>⚔️ ${T('Sfida un collega', 'Challenge a colleague')}</button><button type="button" class="ghost" data-ancora>${T('Altri imprevisti', 'More events')}</button><button type="button" class="ghost" data-scen>${T('Cambia scenario', 'Change scenario')}</button></div><p class="ig-msg" role="status"></p><div class="ig-cond"></div>
         <h2>${T('Com\'è andata', 'How it went')}</h2><ul class="imp-riepilogo">${esiti.map((e) => `<li class="${e.v === 1 ? 'ok' : e.v ? 'mezza' : 'ko'}"><span>${e.v === 1 ? '✓' : e.v ? '◐' : '✗'} +${e.pt}</span> <b>${esc(e.x.titolo[k])}</b></li>`).join('')}</ul>${ripasso}</div>`;
-      window.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0 }); tastoCondividi(box.querySelector('.ig-cond'), G.rotta, { sfida: codice, testo });
       box.querySelector('[data-sfida]').onclick = async () => {
         if (navigator.share && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ text: testo, url: link }); return; } catch (e) { if (e.name === 'AbortError') return; } }
         let ok = true; try { await navigator.clipboard.writeText(testo + link); } catch { ok = false; }
