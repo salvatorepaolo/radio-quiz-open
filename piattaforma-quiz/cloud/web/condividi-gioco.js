@@ -4,7 +4,7 @@
 const T = (a, b) => (document.documentElement.lang === 'en' ? b : a);
 const TESTI = {
   turno: ['Dieci referti in 60 minuti, con casi veri. Ma ci sono gli imprevisti: il chirurgo di corsa, il ladro di merendine, il gatto dal soffitto… Si gioca subito, senza iscriversi.', 'Ten reports in 60 minutes, with real cases. But expect the unexpected: the surgeon in a hurry, the snack thief, the cat from the ceiling… Play right away, no sign-up.'],
-  'turno-tsrm': ['Il turno del TSRM: parla con il medico, concorda le serie e controlla otto esami veri in 45 minuti, mentre in sala succede di tutto. Si gioca subito, senza iscriversi.', 'The radiographer\'s shift: talk to the doctor, agree on the series and check eight real exams in 45 minutes, while everything happens around you. Play right away, no sign-up.'],
+  'turno-tsrm': ['Il turno del TSRM: prepara il paziente, scegli il protocollo e costruisci le immagini di otto esami in 45 minuti, mentre in sala succede di tutto. Si gioca subito, senza iscriversi.', 'The radiographer\'s shift: prepare the patient, choose the protocol and build the images of eight exams in 45 minutes, while everything happens around you. Play right away, no sign-up.'],
   imprevisti: ['Otto imprevisti in ospedale, 45 secondi l\'uno: tu che cosa faresti? Si gioca subito, senza iscriversi.', 'Eight unexpected events in a hospital, 45 seconds each: what would you do? Play right away, no sign-up.'],
   tsrm: ['Imprevisti! TSRM: oggi il tecnico di radiologia sei tu. Otto imprevisti, 45 secondi l\'uno. Si gioca subito, senza iscriversi.', 'Unexpected! Radiographers: today you are the radiographer. Eight events, 45 seconds each. Play right away, no sign-up.'],
 };

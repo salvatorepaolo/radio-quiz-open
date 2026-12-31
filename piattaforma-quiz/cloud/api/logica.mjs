@@ -919,8 +919,8 @@ export async function chiusiPerSfida(M, io, casi) {
 export const provaAperta = (c) => c?.prova === true && visibile(c) && !attendeSfida(c.id);
 export const casoDaTurno = (c) => visibile(c) && /^(TC|RX|RM|Ecografia)/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !c.acquisizione && (c.opzioni || []).length > 1
   && c.distretto !== 'Informatica' && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`) && !(((s) => (s && inCorso(s) ? s.casi : [])) (stagioneDi()) || []).some((x) => (x.id || x) === c.id);
-// 30/12/2026 «Il turno del TSRM», aperto a tutti: i casi visibili con le domande per tecnici, anche mammografia, medicina nucleare e
-export const casoDaTurnoTsrm = (c) => visibile(c) && (c.livelli?.tsrm?.opzioni || []).length > 1 && !/^eco/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !attendeSfida(c.id) && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`)
+// 30/12/2026 «Il turno del TSRM», aperto a tutti: i casi visibili con le domande per tecnici, anche mammografia e acquisizioni
+export const casoDaTurnoTsrm = (c) => visibile(c) && (c.livelli?.tsrm?.opzioni || []).length > 1 && !/^eco|nucl/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !attendeSfida(c.id) && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`)
   && !(((s) => (s && inCorso(s) ? s.casi : [])) (stagioneDi()) || []).some((x) => (x.id || x) === c.id);
 // controlli di completezza per la gestione dei casi (solo autori): cosa manca prima di pubblicarlo
 // 27/11: perché un caso va rivisto da un medico (vuoto = non serve): scritto da Claude e non ancora rivisto, o dubbi nella nota
@@ -1716,7 +1716,7 @@ export function paginaCaso(c, id, da, indirizzo, reperto = false) {
 // 30/12: giochi senza account da condividere (radio-quiz.it/c/turno?da=<canale>&s=<sfida>): anteprima con immagine e rimando al gioco
 export const GIOCHI_LINK = {
   turno: { img: 'gioco-turno', it: ['🎮 Gioca un turno particolare in radiologia', 'Dieci referti in 60 minuti, con casi veri. Ma ci sono gli imprevisti… Gratis, senza iscriverti.'], en: ['🎮 Play an unusual radiology shift', 'Ten reports in 60 minutes, with real cases. But expect the unexpected… Free, no sign-up.'] },
-  'turno-tsrm': { img: 'gioco-tsrm', it: ['🎮 Il turno del TSRM', 'Parla con il medico, concorda le serie e controlla otto esami veri in 45 minuti. Gratis, senza iscriverti.'], en: ['🎮 The radiographer\'s shift', 'Talk to the doctor, agree on the series and check eight real exams in 45 minutes. Free, no sign-up.'] },
+  'turno-tsrm': { img: 'gioco-tsrm', it: ['🎮 Il turno del TSRM', 'Prepara il paziente, scegli il protocollo e costruisci le immagini di otto esami in 45 minuti. Gratis, senza iscriverti.'], en: ['🎮 The radiographer\'s shift', 'Prepare the patient, choose the protocol and build the images of eight exams in 45 minutes. Free, no sign-up.'] },
   imprevisti: { img: 'gioco-turno', it: ['⚡ Imprevisti! Tu che cosa faresti?', 'Otto imprevisti in ospedale, 45 secondi l\'uno. Gratis, senza iscriverti.'], en: ['⚡ Unexpected! What would you do?', 'Eight unexpected events in a hospital, 45 seconds each. Free, no sign-up.'] },
   tsrm: { img: 'gioco-tsrm', it: ['⚡ Imprevisti! TSRM', 'Oggi il tecnico di radiologia sei tu: otto imprevisti, 45 secondi l\'uno. Gratis, senza iscriverti.'], en: ['⚡ Unexpected! Radiographers', 'Today you are the radiographer: eight events, 45 seconds each. Free, no sign-up.'] },
 };

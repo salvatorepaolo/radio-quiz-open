@@ -300,31 +300,38 @@ export const TELEFONATE = [
   ['Musica d\'attesa. Ti hanno chiamato loro, e ti hanno messo in attesa.', 'Hold music. They called you, and they put you on hold.'],
 ];
 let TEL = null;
-const voceDonna = (t) => (/^(Una |Tua madre|«Sono la figlia)/.test(t) ? true : /^Un /.test(t) ? false : Math.random() < 0.5);
+const voceDonna = (t) => (/^(Una |Tua madre|La (figlia|moglie|mamma)|«Sono la (figlia|moglie)|«Mio figlio)/.test(t) ? true : /^Un /.test(t) ? false : Math.random() < 0.5);
 function chiudiTelefono() { const t = TEL; TEL = null; if (!t) return; clearInterval(t.guardia); t.el?.remove(); }
 // da chiamare ogni secondo mentre il turno è sullo schermo; fermo = c'è un imprevisto o una finestra aperta
-export function tieniTelefono(fermo, { esito = null, fretta = 1, senza = [], soloReparti = false, vere = TELEFONATE_VERE, battute = TELEFONATE } = {}) {   // esito = nel gioco «Il turno» alcune chiamate chiedono una decisione
+export function tieniTelefono(fermo, { esito = null, fretta = 1, senza = [], soloReparti = false, vere = TELEFONATE_VERE, battute = TELEFONATE, richiamo = null, richiamato = null, seguiti = {} } = {}) {   // esito = nel gioco «Il turno» alcune chiamate chiedono una decisione
   const ora = Date.now(), attesaTelefono = () => ora + (25 + Math.random() * 45) * 1e3 * fretta;
   if (!TEL) { TEL = { prossimo: attesaTelefono(), perse: 0, dette: [], vere: [] }; TEL.guardia = setInterval(() => { if (Date.now() - (TEL?.visto || 0) > 4e3) chiudiTelefono(); }, 1e3); }
-  const t = TEL; t.visto = ora; const persa = () => { t.perse++; const v = t.vera; t.vera = null; esito?.(v?.id || '', null); t.el?.remove(); t.el = null; t.suona = 0; t.scelta = 0; t.prossimo = attesaTelefono(); };
+  const t = TEL; t.visto = ora; const persa = () => { t.perse++; const v = t.vera; t.vera = null; if (t.rich) { richiamato?.(t.rich.id, false); t.rich = null; } t.fine = Date.now(); esito?.(v?.id || '', null); t.el?.remove(); t.el = null; t.suona = 0; t.scelta = 0; t.prossimo = attesaTelefono(); };
   if (t.scelta && ora - t.scelta > 45e3) { persa(); return; }
-  if (fermo) { if (t.suona) { t.suona = 0; t.el?.remove(); t.el = null; t.prossimo = attesaTelefono(); } return; }
+  if (fermo) { if (t.suona) { t.suona = 0; t.el?.remove(); t.el = null; t.rich = null; t.vera = null; t.prossimo = attesaTelefono(); } return; }
   if (t.suona) { if (ora - t.suona > 13e3) persa(); else if (!muto() && ora - (t.ultimo || 0) > 1900) { t.ultimo = ora; suona('telefono'); } return; }
-  if (t.el || ora < t.prossimo) return;
+  if (t.el) return; const torna = ora - (t.fine || 0) > 12e3 ? richiamo?.() || null : null; if (!torna && ora < t.prossimo) return;   // 31/12: chi richiama passa avanti
+  t.rich = torna;
   const en = document.documentElement.lang === 'en', T = (a, b) => (en ? b : a), d = document.createElement('div'); d.className = 'tel-squilla no-tr';
   d.innerHTML = `<button type="button" class="tel-su" aria-label="${T('Rispondi al telefono', 'Answer the phone')}"><span aria-hidden="true">☎️</span><b>${T('Rispondi', 'Answer')}</b>${t.perse ? `<small>${T('perse', 'missed')}: ${t.perse}</small>` : ''}</button>`;
-  tastoAudio(d); { const l = esito && Math.random() < 0.5 ? vere.filter((x) => !t.vere.includes(x.id) && !senza.includes(x.id)) : []; t.vera = l.length ? l[Math.floor(Math.random() * l.length)] : null; if (t.vera) t.vere.push(t.vera.id); }
-  const k = en ? 1 : 0, via = () => { if (t.el !== d) return; zitto(); d.remove(); t.el = null; t.scelta = 0; t.prossimo = Date.now() + (25 + Math.random() * 45) * 1e3 * fretta; };
+  tastoAudio(d); { const l = esito && !torna && Math.random() < 0.75 ? vere.filter((x) => !t.vere.includes(x.id) && !senza.includes(x.id)) : []; t.vera = l.length ? l[Math.floor(Math.random() * l.length)] : null; if (t.vera) t.vere.push(t.vera.id); }
+  if (torna && torna.v == null) t.vera = vere.find((x) => x.id === torna.id) || null;   // non aveva trovato nessuno: ripete la domanda
+  const k = en ? 1 : 0, via = () => { if (t.el !== d) return; zitto(); d.remove(); t.el = null; t.scelta = 0; t.fine = Date.now(); t.prossimo = Date.now() + (25 + Math.random() * 45) * 1e3 * fretta; };
   d.querySelector('.tel-su').onclick = (e) => {
     e.stopPropagation(); t.suona = 0; suona('rispondi');
+    const r = t.rich; t.rich = null; if (r) richiamato?.(r.id, true);
+    if (r && r.v != null) {
+      const x = vere.find((y) => y.id === r.id), testo = seguiti[r.id]?.[r.v ? 'si' : 'no'][k] || ''; d.classList.add('risposto', r.v ? 'bene' : 'male'); d.innerHTML = `<p role="status"></p>`; d.firstChild.textContent = `☎️ ${testo}`;
+      const n = document.createElement('small'); n.textContent = `${r.v ? '✓' : '✗'} ${T('Com\'è finita, dopo la tua risposta', 'How it ended, after your answer')}: «${x?.[r.v ? 'si' : 'no'][k] || ''}»`; d.firstChild.append(n); suonaRisposta(r.v); parla(testo, voceDonna(seguiti[r.id]?.[r.v ? 'si' : 'no'][0] || ''), r.id, 500); d.onclick = via; setTimeout(via, 14000); return;
+    }
     if (t.vera) {
       const x = t.vera, due = [[1, x.si], [0, x.no]].sort(() => Math.random() - 0.5); t.scelta = Date.now(); d.classList.add('risposto', 'decidi');
-      d.innerHTML = '<p role="status"></p><div class="tel-due"></div>'; d.firstChild.textContent = `☎️ ${x.t[k]}`; parla(x.t[k], voceDonna(x.t[0]), x.id, 300);
+      d.innerHTML = '<p role="status"></p><div class="tel-due"></div>'; d.firstChild.textContent = `☎️ ${r ? T('Riprovo, prima non ha risposto nessuno. ', 'Trying again, nobody answered before. ') : ''}${x.t[k]}`; parla(x.t[k], voceDonna(x.t[0]), x.id, 300);
       for (const [v, o] of due) { const b = document.createElement('button'); b.type = 'button'; b.textContent = o[k]; b.onclick = (f) => { f.stopPropagation(); if (!t.scelta) return; t.scelta = 0; t.vera = null; zitto(); suonaRisposta(v); d.classList.add(v ? 'bene' : 'male'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `${v ? '✓' : '✗'} ${o[2 + k]}`; d.onclick = via; setTimeout(via, 9000); esito?.(x.id, v); }; d.lastChild.append(b); }
       return;
     }
     const libere = battute.map((_, i) => i).filter((i) => !t.dette.includes(i) && (!soloReparti || /^(\{reparto\}|Pronto soccorso|Musica)/.test(battute[i][0]))), i = libere[Math.floor(Math.random() * libere.length)]; t.dette.push(i); if (libere.length < 2) t.dette = [];
-    d.classList.add('risposto'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `☎️ ${conReparto(battute[i][k], k)}`; parla(d.firstChild.textContent, voceDonna(battute[i][0]), String(i), 300);
+    d.classList.add('risposto'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `☎️ ${conReparto(battute[i][k], k)}`; parla(d.firstChild.textContent, voceDonna(battute[i][0]), String(i), 300); { const n = document.createElement('small'); n.textContent = T('Clic: ha riattaccato.', 'Click: the caller has hung up.'); d.firstChild.append(n); }
     d.onclick = via; setTimeout(via, 9000);
   };
   document.body.append(d); t.el = d; t.suona = ora;

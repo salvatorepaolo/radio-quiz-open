@@ -3,6 +3,7 @@
 import { trova, impVisti, programmaImprevisti, riferimenti, titoloImprevisto } from './imprevisti.js';
 import { GRAZIE, SEGUITI, TEMI, TELEFONATE_VERE } from './turno-dati.js';
 import { suona } from './suoni.js';
+import { annotaTelefonata, telefonateFinite, SEGUITI_TELEFONO } from './turno-telefono.js';
 import { linkGioco } from './condividi-gioco.js';
 export { TEMI };
 // altri giochi con lo stesso motore («Il turno del TSRM», turno-tsrm.js): turni a tema, conseguenze, telefonate e parole loro
@@ -102,7 +103,8 @@ export function dopoImprevisto(g, p, v, scelta = -1, caso = Math.random) {   // 
 // v: 1 giusta, 0 sbagliata, null persa; senza id era una chiamata qualunque
 export function dopoTelefonata(g, id, v) {
   if (!id) { piu(g, 1); return; }
-  (g.telefonate ||= []).push({ id, v }); piu(g, v === 1 ? -4 : v === 0 ? 8 : 10);
+  const y = (g.telefonate ||= []).find((z) => z.id === id && z.v == null); if (y && v == null) { piu(g, 1); return; }   // persa due volte
+  if (y) y.v = v; else g.telefonate.push({ id, v }); annotaTelefonata(g, id, v); piu(g, v === 1 ? -4 : v === 0 ? 8 : 10);
 }
 // confronto con il medico (turno del TSRM): v da 0 a 100
 export function dopoConfronto(g, id, r) { (g.medico ||= {})[id] = r; piu(g, r.v >= 75 ? -3 : r.v < 50 ? 5 : 0); }
@@ -136,7 +138,7 @@ const CONSIGLI = { referti: ['Rivedi qui sotto i casi andati male, uno per uno, 
 const giudizio = (v) => (v >= 9 ? T('Da primario', 'Chief material') : v >= 7.5 ? T('Turno solido', 'A solid shift') : v >= 6 ? T('Sufficiente, con qualche brivido', 'A pass, with a few shivers') : v >= 4.5 ? T('Da ripassare', 'Needs review') : T('Domani si ricomincia', 'Tomorrow is another day'));
 export function htmlPagella(e, esc) {
   const { voti, finale } = pagella(e), t = e.turno || {}, gio = giocoDi(t), nomi = { ...NOMI, ...gio?.nomi }, consigli = { ...CONSIGLI, ...gio?.consigli }, k = en() ? 1 : 0, num = (v) => String(v).replace('.', k ? '.' : ','), col = (v) => (v >= 75 ? 'ok' : v >= 50 ? 'mezza' : 'ko');
-  const presenti = Object.keys(NOMI).filter((a) => voti[a] != null), debole = presenti.reduce((a, b) => (a && voti[a] <= voti[b] ? a : b), null);
+  const tel = telefonateFinite(t), presenti = Object.keys(NOMI).filter((a) => voti[a] != null), debole = presenti.reduce((a, b) => (a && voti[a] <= voti[b] ? a : b), null);
   const male = [...Object.entries(t.medico || {}).filter(([, r]) => r.v < 100).map(([id, r]) => gio?.medico?.(id, r, k, e.casi.find((c) => c.id === id)?.titolo || '')), ...(e.imprevisti || []).filter((y) => y.v !== 1).map((y) => { const x = trova(y.id), b = x?.opz.find((o) => o[0] === 1); return x && { t: (['c-direttore', 'tc-coordinatore'].includes(y.id) ? x.titolo[k] : titoloImprevisto(y.id)), da: t.da?.[y.id], g: b[1 + k], p: b[3 + k], r: riferimenti(x).join(' ') }; }),
     ...(t.telefonate || []).filter((y) => y.v !== 1).map((y) => { const x = telefonataDi(y.id); return x && { t: `☎️ ${y.v == null ? T('Chiamata persa', 'Missed call') : T('Telefonata', 'Phone call')}: ${x.t[k]}`, g: x.si[k], p: x.si[2 + k] }; }),
     ...(t.doppi || []).filter((y) => !y.v).map((y) => ({ t: `✋ ${T('Due alla volta', 'Two at once')}: ${titoloImprevisto(y.b)}`, g: T('Prima chi non può aspettare', 'First whoever cannot wait'), p: T(`Hai ascoltato prima «${titoloImprevisto(y.a).replace(/[«»"]/g, '')}», che poteva attendere un minuto.`, `You listened first to "${titoloImprevisto(y.a).replace(/[«»"]/g, '')}", which could have waited a minute.`) }))].filter(Boolean);
@@ -144,6 +146,7 @@ export function htmlPagella(e, esc) {
     <ul class="tu-aree">${presenti.map((a) => `<li><span>${nomi[a][k]}</span><i><em class="${col(voti[a])}" style="width:${Math.round(voti[a])}%"></em></i><b>${num(Math.round(voti[a] / 5) / 2)}</b></li>`).join('')}</ul>
     ${debole && voti[debole] < 90 ? `<p><b>${T('Da dove ripartire:', 'Where to start:')}</b> ${consigli[debole][k]}</p>` : ''}
     <p class="muted small">${T('Stress alla fine', 'Stress at the end')}: ${facciaStress(t.stress)} ${t.stress}% · ${T('pause', 'breaks')}: ${t.pause}${t.crolli ? ` · ${T('crolli', 'meltdowns')}: ${t.crolli} (−${50 * t.crolli} ${T('punti', 'points')})` : ''}${t.ps?.length ? ` · ${T('esami presi dal PS', 'exams taken from the ED')}: ${t.ps.length}` : ''}</p>
+    ${tel.length ? `<details class="tu-tel"><summary>☎️ ${T('Com\'è finita: le telefonate di oggi', 'How it ended: today\'s phone calls')} (${tel.length})</summary><ul>${tel.map((y) => `<li>${y.v ? '✓' : '✗'} ${esc(SEGUITI_TELEFONO[y.id][y.v ? 'si' : 'no'][k])}</li>`).join('')}</ul></details>` : ''}
     ${male.length ? `<details class="tu-ripassa"><summary>${T('Da ripassare', 'To review')} (${male.length})</summary>${male.map((x) => `<div><b>${esc(x.t)}</b>${x.da ? ` <small>${T('conseguenza di', 'consequence of')} «${esc(titoloImprevisto(x.da))}»</small>` : ''}<p><b>${T('La scelta migliore:', 'The best choice:')}</b> ${esc(x.g)}. ${esc(x.p)}</p>${x.r ? `<p class="muted small">${esc(x.r)}</p>` : ''}</div>`).join('')}</details>` : ''}</section>`;
 }
 // ---- sfida tra colleghi: il link ripete casi, esami in arrivo e imprevisti (le conseguenze dipendono dalle scelte)

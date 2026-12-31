@@ -144,7 +144,7 @@ export function mostraConfronto(dove, id, { T, esc, avatar = '', fatto = null, f
     el.innerHTML = `${testa}<p class="tm-dice">${esc(T(...c.r))}</p></div></div>
       <p class="tm-accordo"><b>${c.s[fatto.s]?.ok ? T('✓ Concordato:', '✓ Agreed:') : T('✗ Il medico ha scelto diversamente:', '✗ The doctor chose differently:')}</b> ${esc(T(...giusta.t))}</p>
       ${perse.length ? `<p class="tm-perse"><b>${T('Al medico non avevi detto:', 'You had not told the doctor:')}</b> ${perse.map((x) => esc(T(...x.t))).join(' · ')}</p>` : ''}${inutili.length ? `<p class="muted small">${T('Questo invece non serviva:', 'This, however, was not needed:')} ${inutili.map((x) => esc(T(...x.t))).join(' · ')}</p>` : ''}
-      <p class="tm-poi">${T('Ora guarda le immagini: corrispondono a quello che avete concordato?', 'Now look at the images: do they match what you agreed?')}</p>`;
+      <p class="tm-poi">${T('Adesso l\'esame è tuo: prepara il paziente e costruisci le immagini.', 'Now the exam is yours: prepare the patient and build the images.')}</p>`;
     return false;
   }
   if (matchMedia('(max-width:1100px)').matches) setTimeout(() => el.scrollIntoView({ block: 'start' }), 350);   // sul telefono si vede subito il medico
