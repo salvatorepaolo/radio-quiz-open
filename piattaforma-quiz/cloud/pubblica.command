@@ -416,6 +416,7 @@ else info "novità non aggiornate (dettaglio in cloud/.log-novita.txt)"; { curl 
 # dopo una pubblicazione nessuno resta con la versione vecchia della pagina
 # copie di lavoro (*.bak*, backup_vista/) mai online: restano solo sul Mac
 NOPUB=(--exclude "*.bak*" --exclude "*.map" --exclude "backup_vista/*" --exclude "*~" --exclude "*.orig")
+[ "${MODO}" = "azienda" ] && NOPUB+=(--exclude "voci/*")   # 31/12: voci dei giochi, solo sul sito pubblico (senza, parla la voce del dispositivo)
 [ "${MODO}" = "azienda" ] && NOPUB+=(--exclude "casi-clinici/*")   # le pagine dei casi della vetrina non servono alle aziende
 [ "${MODO}" = "azienda" ] && NOPUB+=(--exclude "eta-ossea/*" --exclude "lib/eta-ossea/*")   # 6/12: rete dell'età ossea, licenza non commerciale (dati RSNA): solo sito gratuito
 # copia da caricare in .web-pub con app.js e style.css ridotti (minifica.mjs, esbuild): un terzo in meno

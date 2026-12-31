@@ -3,7 +3,7 @@
 // ordine. Niente server: punteggio nel link (sfida tra amici, senza classifica) e miglior risultato nel browser.
 import { parla, zitto, suona, suonaImprevisto, suonaRisposta, tastoAudio } from './suoni.js';
 import { linkGioco, tastoCondividi } from './condividi-gioco.js';
-import { figuraDi, impVisti, segnaVisto, testoDi, IMPREVISTI, avatarDi, nomeDi, effetto, riferimenti, adatto } from './imprevisti.js';
+import { personaDi, impVisti, segnaVisto, testoDi, IMPREVISTI, avatarDi, nomeDi, effetto, riferimenti, adatto } from './imprevisti.js';
 export const N = 8, SECONDI = 45;
 export const SCENARI = {
   ps: { ico: '🚑', it: 'Pronto soccorso', en: 'Emergency department', dit: 'Urgenze, parenti agitati e macchine che si fermano sul più bello.', den: 'Emergencies, upset relatives and machines that stop at the worst moment.' },
@@ -56,10 +56,10 @@ export function apriGioco(box, id, { esc }, G = BASE) {
   const gioca = (s, seme, daBattere) => {
     const P = partita(s, seme, G), esiti = []; let i = 0, tot = 0;
     const turno = () => {
-      segnaVisto(P[i].x.id, G.visti, G.ricorda); const { x, opz } = P[i], m = x.fig ?? figuraDi(x.id, P[i].m), fine = Date.now() + SECONDI * 1000; let dato = false;
+      segnaVisto(P[i].x.id, G.visti, G.ricorda); const { x, opz } = P[i], m = personaDi(x), fine = Date.now() + SECONDI * 1000; let dato = false;
       const voce = testoDi(x, k); box.innerHTML = `<div class="ig ig-turno no-tr cat-${x.cat}"><div class="imp-fx" aria-hidden="true">${effetto(x.fx)}</div><header class="ig-barra"><span>${SC[s].ico} ${S(s)}</span><b>${i + 1}/${N}</b><b class="ig-tot">${tot} ${T('punti', 'points')}</b></header><div class="ig-tempo" role="timer" aria-label="${T('Tempo rimasto', 'Time left')}"><i></i><span>${SECONDI}</span></div>
         <section class="ig-carta"><div class="imp-chi">${avatarDi(x.chi, m)}<small>${nomeDi(x.chi, m, k)}</small></div><div class="imp-corpo"><h2 tabindex="-1">${esc(x.titolo[k])}</h2><p class="imp-voce">${esc(voce)}</p><div class="imp-opz">${opz.map((o, j) => `<button type="button" data-i="${j}">${esc(o[1 + k])}</button>`).join('')}</div><div class="imp-esito" role="status"></div></div></section></div>`;
-      suonaImprevisto(x); parla(voce, m, x.chi || 'tsrm', 900); tastoAudio(box.querySelector('.ig-barra')); let sec = 99;
+      suonaImprevisto(x); parla(voce, m, x.chi || 'tsrm', 900, x.testo[0]); tastoAudio(box.querySelector('.ig-barra')); let sec = 99;
       window.scrollTo({ top: 0 }); box.querySelector('h2').focus({ preventScroll: true });
       const chiudi = (j) => {
         if (dato) return; dato = true; clearInterval(tic); const o = j == null ? null : opz[j], buona = opz.find((q) => q[0] === 1), pt = o ? punti(o[0], (fine - Date.now()) / 1000) : 0;

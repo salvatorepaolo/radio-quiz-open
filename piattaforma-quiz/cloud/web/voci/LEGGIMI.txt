@@ -1,0 +1,2 @@
+Voci dei giochi, registrate il 31/12/2026 con Qwen3-TTS 1.7B VoiceDesign (Alibaba, licenza Apache 2.0) da descrizioni scritte: sono sintetiche, nessuna persona vera.
+Si rifanno con strumenti_claude/voci (copione.mjs, registra.py, controlla.py). Se cambia il testo di una battuta va registrata di nuovo: un test lo controlla.

@@ -17,6 +17,7 @@ function riquadro() {
   const l = [...document.querySelectorAll('.viewer canvas')].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 150 && r.height > 120); if (!l.length) return null;
   const x = Math.max(0, Math.min(...l.map((r) => r.left))), y = Math.max(0, Math.min(...l.map((r) => r.top))), w = Math.min(innerWidth, Math.max(...l.map((r) => r.right))) - x, h = Math.min(innerHeight, Math.max(...l.map((r) => r.bottom))) - y; return w > 150 && h > 90 ? { x, y, w, h } : null;
 }
+export const guastoVisibile = () => !!riquadro();   // immagini fuori dallo schermo: il guasto aspetta, non va perso
 export function fermaGuasto() {
   const g = G; G = null; if (!g) return; clearInterval(g.crono); for (const [ev, f] of g.ascolti) removeEventListener(ev, f, true);
   document.body.classList.remove('guasto-mouse'); g.freccia?.remove(); g.el.remove(); g.fine?.();

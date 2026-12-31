@@ -3,6 +3,7 @@
 // Ogni scelta: [punti (1 giusta, 0.5 accettabile, 0 sbagliata), testo it, testo en, perché it, perché en].
 import { ALTRI, RIF_ALTRI } from './imprevisti-altri.js';
 import { SEGUITI, TELEFONATE_VERE } from './turno-dati.js';
+import { impronta } from './voci-chiave.js';
 import { parla, zitto, muto, suona, suonaImprevisto, suonaRisposta, tastoAudio } from './suoni.js';
 const R = {
   ...RIF_ALTRI,
@@ -166,6 +167,8 @@ const C = (chi) => CHI[chi] || CHI.tsrm;
 // 0 = la figura maschile, 1 = quella femminile: solo dove la battuta o il titolo lo richiedono («sono il figlio», «se non è incinta»)
 const FIGURA = { suocera: 1, lastre: 0, figlio: 0, delega: 0, bimbo: 1, selfie: 1, ritardo: 0, infortunato: 0, informatore: 0, sanitario: 0, fisico: 0, comeva: 0, stressato: 0, grasso: 0, consulto: 0, 'c-sedia': 0, 'c-direttore': 0, 'c-voci': 0 };
 export const figuraDi = (id, m) => FIGURA[id] ?? (m || 0);
+// 31/12: chi entra è sempre lo stesso per la stessa battuta, uomo o donna: la voce è registrata
+export const personaDi = (x) => x.fig ?? figuraDi(x.id, impronta(x.testo[0]) % 2);
 export const nomeDi = (chi, m, k) => `${C(chi).p[m || 0][0]}, ${k ? (m && C(chi).re) || C(chi).r[1] : (m && C(chi).rf) || C(chi).r[0]}`;
 export function avatarDi(chi, m) {
   const c = C(chi), [, capelli, pelle, lunghi] = c.p[m || 0];
@@ -203,27 +206,27 @@ const FUGA = `<svg viewBox="0 0 250 116" aria-hidden="true">${omino('#16828a', '
 const COLOMBA = '<svg viewBox="0 0 150 110" aria-hidden="true"><path d="M20 66L0 56l6 14-6 14z" fill="#dfe6ee"/><path d="M14 68c14-16 50-20 78-14 10-14 34-12 34 6 0 26-40 36-68 30-18-4-34-12-44-22z" fill="#fff" stroke="#b9c4d0" stroke-width="2"/><path d="M126 58l16 4-15 6z" fill="#f0a63a"/><circle cx="114" cy="57" r="3" fill="#1b1b1b"/><path class="ala" d="M48 62C40 30 56 6 74 2c-2 14 14 34 18 56-12 8-30 10-44 4z" fill="#f2f6fa" stroke="#b9c4d0" stroke-width="2"/></svg>';
 const FX = { pioggia: `<div class="fx-pioggia">${'<i></i>'.repeat(26)}</div>`, telefono: '<div class="fx-telefono">☎️</div>', colomba: `<div class="fx-colomba">${COLOMBA}</div>`, bimbo: `<div class="fx-ladro fx-bimbo">${FUGA}</div>`, vapore: '<div class="fx-vapore"><i></i><i></i><i></i></div>', schiuma: '<div class="fx-schiuma"><i>🫧</i><i>🧽</i><i>🫧</i><i>🫧</i></div>', terremoto: '<div class="fx-terremoto"></div>', ladro: `<div class="fx-ladro">${LADRO}</div>`, topo: `<div class="fx-topo">${TOPO}</div>`, gatto: `<div class="fx-pannello"></div><div class="fx-gatto">${GATTO}</div>`, acqua: '<div class="fx-acqua"></div>', buio: '<div class="fx-buio"></div>', fuoco: '<div class="fx-fuoco"></div>', sirena: '<div class="fx-sirena"></div>', carta: '<div class="fx-carta">📄</div><div class="fx-carta b">📄</div><div class="fx-carta c">📄</div>', lento: '<div class="fx-lento"><i></i></div>' };
 export const effetto = (fx) => FX[fx] || '';
-// {reparto} nel testo: ogni volta un reparto a caso
+// {reparto} nel testo: un reparto per battuta, sempre lo stesso (la voce è registrata)
 const REPARTI = [['Oculistica', 'Ophthalmology'], ['Endoscopia', 'Endoscopy'], ['Cardiologia', 'Cardiology'], ['Ginecologia', 'Gynaecology'], ['Ortopedia', 'Orthopaedics'], ['Dermatologia', 'Dermatology'], ['Nefrologia', 'Nephrology'], ['Medicina legale', 'Forensic medicine'], ['Reumatologia', 'Rheumatology'], ['Ostetricia', 'Obstetrics'], ['Pneumologia', 'Pulmonology']];
-const conReparto = (t, k, caso = Math.random) => t.replace('{reparto}', REPARTI[Math.floor(caso() * REPARTI.length)][k]);
-export const testoDi = (x, k, caso = Math.random, da = '') => conReparto(x.testo[k], k, caso).replace('{evento}', trova(da)?.titolo[k].replace(/[«»"]/g, '') || '…');
+export const conReparto = (t, k, grezzo) => t.replace('{reparto}', REPARTI[impronta(grezzo) % REPARTI.length][k]);
+export const testoDi = (x, k, da = '') => conReparto(x.testo[k], k, x.testo[0]).replace('{evento}', trova(da)?.titolo[k].replace(/[«»"]/g, '') || '…');
 const inglese = () => document.documentElement.lang === 'en';
 export const titoloImprevisto = (id) => trova(id)?.titolo[inglese() ? 1 : 0] || id;
 // entra il TSRM; rispondi(punti) quando il medico sceglie, chiudi() dopo la correzione, rimanda() per «Dammi un minuto»
 export function mostraImprevisto(box, p, { esc, rispondi, chiudi, rimanda, stampa, secondo = null }) {   // secondo = { p, scelto(si) }: un altro irrompe mentre il primo aspetta la risposta
   const x = trova(p.id); if (!x) { chiudi(); return; }
   const k = inglese() ? 1 : 0, T = (it, en) => (k ? en : it), opz = [...x.opz].map((o) => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map((o) => o[1]);
-  const m = figuraDi(x.id, p.m), voce = testoDi(x, k, Math.random, p.da), d = document.createElement('div'); d.className = `imprevisto no-tr cat-${x.cat}`;
+  const m = personaDi(x), voce = testoDi(x, k, p.da), d = document.createElement('div'); d.className = `imprevisto no-tr cat-${x.cat}`;
   d.innerHTML = `<div class="imp-fx" aria-hidden="true">${effetto(x.fx)}</div>
     <div class="imp-scena"><div class="imp-chi">${avatarDi(x.chi, m)}<small>${nomeDi(x.chi, m, k)}</small></div><section class="imp-carta" role="dialog" aria-labelledby="imp-tit" tabindex="-1">
       <div class="imp-corpo"><small class="imp-kick">${x.seguito ? `🔁 ${T('Conseguenza', 'Consequence')}` : `⚡ ${T('Imprevisto', 'Unexpected event')}`}</small><h2 id="imp-tit">${esc(x.titolo[k])}</h2><p class="imp-voce">${esc(voce)}</p>
       <p class="imp-dom"><b>${T('Come lo risolvi?', 'How do you handle it?')}</b></p><div class="imp-opz">${opz.map((o, i) => `<button type="button" data-i="${i}">${esc(o[1 + k])}</button>`).join('')}</div>
       <div class="imp-esito" role="status"></div><p class="imp-piede"><button type="button" class="ghost" data-dopo>${T('Dammi un minuto', 'Give me a minute')}</button></p></div></section></div>`;
-  box.append(d); suonaImprevisto(x); parla(voce, m, x.chi || 'tsrm', 1100); tastoAudio(d.querySelector('.imp-piede')); if (x.fx === 'scossa') box.classList.add('fx-scossa');
+  box.append(d); suonaImprevisto(x); parla(voce, m, x.chi || 'tsrm', 1100, x.testo[0]); tastoAudio(d.querySelector('.imp-piede')); if (x.fx === 'scossa') box.classList.add('fx-scossa');
   const via = () => { clearTimeout(attesa); zitto(); box.classList.remove('fx-scossa'); d.classList.add('esce'); setTimeout(() => d.remove(), 350); };
   const y2 = secondo && trova(secondo.p.id); let s2 = null;
   const attesa = y2 ? setTimeout(() => {
-    s2 = document.createElement('section'); s2.className = 'imp-secondo'; s2.setAttribute('role', 'status'); const m2 = figuraDi(y2.id, secondo.p.m);
+    s2 = document.createElement('section'); s2.className = 'imp-secondo'; s2.setAttribute('role', 'status'); const m2 = personaDi(y2);
     s2.innerHTML = `<span class="is-chi">${avatarDi(y2.chi, m2)}</span><div><small>✋ ${T('E intanto…', 'Meanwhile…')} ${nomeDi(y2.chi, m2, k)}</small><b>${esc(y2.titolo[k])}</b><p>${esc(testoDi(y2, k))}</p></div><button type="button">${T('Prima questo', 'This one first')}</button>`;
     s2.querySelector('button').onclick = () => { via(); secondo.scelto(true); }; d.append(s2); suona('entra');
   }, 4500) : 0;
@@ -300,7 +303,7 @@ export const TELEFONATE = [
   ['Musica d\'attesa. Ti hanno chiamato loro, e ti hanno messo in attesa.', 'Hold music. They called you, and they put you on hold.'],
 ];
 let TEL = null;
-const voceDonna = (t) => (/^(Una |Tua madre|La (figlia|moglie|mamma)|«Sono la (figlia|moglie)|«Mio figlio)/.test(t) ? true : /^Un /.test(t) ? false : Math.random() < 0.5);
+export const voceDonna = (t, come = t) => (/^(Una |Tua madre|La (figlia|moglie|mamma|voce)|«Sono la (figlia|moglie)|«Mio figlio)/.test(t) ? true : /^(Un |Il |Letto 4|TSRM)/.test(t) ? false : come !== t ? voceDonna(come) : impronta(t) % 2 === 1);
 function chiudiTelefono() { const t = TEL; TEL = null; if (!t) return; clearInterval(t.guardia); t.el?.remove(); }
 // da chiamare ogni secondo mentre il turno è sullo schermo; fermo = c'è un imprevisto o una finestra aperta
 export function tieniTelefono(fermo, { esito = null, fretta = 1, senza = [], soloReparti = false, vere = TELEFONATE_VERE, battute = TELEFONATE, richiamo = null, richiamato = null, seguiti = {} } = {}) {   // esito = nel gioco «Il turno» alcune chiamate chiedono una decisione
@@ -322,16 +325,16 @@ export function tieniTelefono(fermo, { esito = null, fretta = 1, senza = [], sol
     const r = t.rich; t.rich = null; if (r) richiamato?.(r.id, true);
     if (r && r.v != null) {
       const x = vere.find((y) => y.id === r.id), testo = seguiti[r.id]?.[r.v ? 'si' : 'no'][k] || ''; d.classList.add('risposto', r.v ? 'bene' : 'male'); d.innerHTML = `<p role="status"></p>`; d.firstChild.textContent = `☎️ ${testo}`;
-      const n = document.createElement('small'); n.textContent = `${r.v ? '✓' : '✗'} ${T('Com\'è finita, dopo la tua risposta', 'How it ended, after your answer')}: «${x?.[r.v ? 'si' : 'no'][k] || ''}»`; d.firstChild.append(n); suonaRisposta(r.v); parla(testo, voceDonna(seguiti[r.id]?.[r.v ? 'si' : 'no'][0] || ''), r.id, 500); d.onclick = via; setTimeout(via, 14000); return;
+      const n = document.createElement('small'); n.textContent = `${r.v ? '✓' : '✗'} ${T('Com\'è finita, dopo la tua risposta', 'How it ended, after your answer')}: «${x?.[r.v ? 'si' : 'no'][k] || ''}»`; d.firstChild.append(n); suonaRisposta(r.v); parla(testo, voceDonna(seguiti[r.id]?.[r.v ? 'si' : 'no'][0] || '', x?.t[0]), r.id, 500, seguiti[r.id]?.[r.v ? 'si' : 'no'][0]); d.onclick = via; setTimeout(via, 14000); return;
     }
     if (t.vera) {
       const x = t.vera, due = [[1, x.si], [0, x.no]].sort(() => Math.random() - 0.5); t.scelta = Date.now(); d.classList.add('risposto', 'decidi');
-      d.innerHTML = '<p role="status"></p><div class="tel-due"></div>'; d.firstChild.textContent = `☎️ ${r ? T('Riprovo, prima non ha risposto nessuno. ', 'Trying again, nobody answered before. ') : ''}${x.t[k]}`; parla(x.t[k], voceDonna(x.t[0]), x.id, 300);
+      d.innerHTML = '<p role="status"></p><div class="tel-due"></div>'; d.firstChild.textContent = `☎️ ${r ? T('Riprovo, prima non ha risposto nessuno. ', 'Trying again, nobody answered before. ') : ''}${x.t[k]}`; parla(x.t[k], voceDonna(x.t[0]), x.id, 300, x.t[0]);
       for (const [v, o] of due) { const b = document.createElement('button'); b.type = 'button'; b.textContent = o[k]; b.onclick = (f) => { f.stopPropagation(); if (!t.scelta) return; t.scelta = 0; t.vera = null; zitto(); suonaRisposta(v); d.classList.add(v ? 'bene' : 'male'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `${v ? '✓' : '✗'} ${o[2 + k]}`; d.onclick = via; setTimeout(via, 9000); esito?.(x.id, v); }; d.lastChild.append(b); }
       return;
     }
     const libere = battute.map((_, i) => i).filter((i) => !t.dette.includes(i) && (!soloReparti || /^(\{reparto\}|Pronto soccorso|Musica)/.test(battute[i][0]))), i = libere[Math.floor(Math.random() * libere.length)]; t.dette.push(i); if (libere.length < 2) t.dette = [];
-    d.classList.add('risposto'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `☎️ ${conReparto(battute[i][k], k)}`; parla(d.firstChild.textContent, voceDonna(battute[i][0]), String(i), 300); { const n = document.createElement('small'); n.textContent = T('Clic: ha riattaccato.', 'Click: the caller has hung up.'); d.firstChild.append(n); }
+    d.classList.add('risposto'); d.innerHTML = '<p role="status"></p>'; d.firstChild.textContent = `☎️ ${conReparto(battute[i][k], k, battute[i][0])}`; parla(d.firstChild.textContent, voceDonna(battute[i][0]), String(i), 300, battute[i][0]); { const n = document.createElement('small'); n.textContent = T('Clic: ha riattaccato.', 'Click: the caller has hung up.'); d.firstChild.append(n); }
     d.onclick = via; setTimeout(via, 9000);
   };
   document.body.append(d); t.el = d; t.suona = ora;

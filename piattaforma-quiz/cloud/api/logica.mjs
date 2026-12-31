@@ -28,7 +28,7 @@ import { problemiInsieme as problemiVetrino } from './vetrino-tiff.mjs';
 import { gestisciCongressi } from './congressi.mjs';   // 6/12/2026: congressi e lezioni in aula (platea dal telefono)
 import { gestisciConcorsi } from './concorsi.mjs';     // 14/12/2026: concorsi con correzione anonima (radiologia e anatomia patologica)
 import { gestisciPacchetti } from './pacchetti.mjs';   // 14/12/2026: esportazione dei casi su disco e importazione (anche nei concorsi)
-import { conTraduzioni } from './traduzioni.mjs';   // 23/12/2026: testi inglesi dei casi, solo quelli già nella risposta
+import { conTraduzioni, conNotizie } from './traduzioni.mjs';   // 23/12/2026: testi inglesi dei casi, solo quelli già nella risposta
 import { gestisciFormazione } from './formazione.mjs';
 import { VOCI as RIF_VOCI, REGOLE as RIF_REGOLE, DISTRETTI as RIF_DISTRETTI, PREDEFINITI as RIF_PREDEFINITI } from './riferimenti-base.mjs';   // 8/12: linee guida dei casi nuovi
 import { CASO_SPOT } from './spot.mjs';
@@ -1901,7 +1901,7 @@ export async function badgeDi(M, cfg, acc) {
   return calcolaBadge({ account: acc, righe, casi, percorsi, programma, sfide, podio });
 }
 
-export async function gestisci(req, cfg) { return conTraduzioni(req, await gestisciRichiesta(req, cfg)); }   // 23/12: inglese dei casi (traduzioni.mjs)
+export async function gestisci(req, cfg) { return conTraduzioni(req, await conNotizie(req, await gestisciRichiesta(req, cfg))); }   // 23/12: inglese dei casi (traduzioni.mjs)
 async function gestisciRichiesta(req, cfg) {
   const json = (stato, obj, extra = {}) => ({ stato, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra }, corpo: JSON.stringify(obj) });
   const { metodo } = req;

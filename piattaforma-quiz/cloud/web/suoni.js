@@ -1,19 +1,33 @@
 // suoni.js (30/12/2026): l'audio dei giochi («Il turno», lista di lavoro con imprevisti, «Imprevisti!»). Nessun file da scaricare: i suoni
-// si calcolano sul momento con Web Audio, brevi e a volume basso. Un tasto 🔊/🔉/🔇 toglie le voci o tutto, e la scelta resta nel browser.
+// si calcolano sul momento con Web Audio, brevi e a volume basso. Le voci sono registrate (web/voci, strumenti_claude/voci). Un tasto 🔊/🔉/🔇 toglie le voci o tutto, e la scelta resta nel browser.
+import { chiaveVoce } from './voci-chiave.js';
 const CHIAVE = 'rq-gioco-muto';
 let AC = null, RUM = null;
 export const muto = (v) => { try { if (v != null) localStorage.setItem(CHIAVE, v ? '1' : '0'); return localStorage.getItem(CHIAVE) === '1'; } catch { return !!v; } };
-// tre livelli: suoni e voci, solo suoni, muto. Le voci sono quelle installate sul dispositivo (Web Speech): niente esce dal browser
+// tre livelli: suoni e voci, solo suoni, muto. Se una registrazione manca parla la voce del dispositivo (Web Speech): niente esce dal browser
 export const voci = () => { try { return !localStorage.getItem(CHIAVE) || localStorage.getItem(CHIAVE) === '0'; } catch { return true; } };
 const S = () => globalThis.speechSynthesis;
-export const zitto = () => { try { clearTimeout(parla.via); S()?.cancel(); } catch { /* niente voci */ } };
-export function parla(testo, donna, chi = '', dopo = 700) {
-  if (!voci() || !S() || !globalThis.SpeechSynthesisUtterance) return; zitto();
-  parla.via = setTimeout(() => { try {
+let VOCE = null, giro = 0, ELENCO = null;   // registrazione in corso; elenco delle battute registrate
+export const zitto = () => { giro++; try { clearTimeout(parla.via); VOCE?.stop(); } catch { /* già finita */ } VOCE = null; try { S()?.cancel(); } catch { /* niente voci */ } };
+const registrate = () => (ELENCO ||= fetch('./voci/elenco.json').then((r) => (r.ok ? r.json() : [])).then((l) => new Set(l)).catch(() => { ELENCO = null; return new Set(); }));
+// grezzo = testo italiano com'è nei dati: da lì il nome del file. Restituisce false se la registrazione non c'è o non si sente
+async function registrata(grezzo, mio) {
+  const k = chiaveVoce(grezzo, document.documentElement.lang === 'en' ? 1 : 0); if (!(await registrate()).has(k)) return false;
+  const c = motore(); if (!c || c.state === 'closed') return false; const r = await fetch(`./voci/${k}.mp3`); if (!r.ok) return false;
+  const b = await c.decodeAudioData(await r.arrayBuffer()); if (mio !== giro) return true;
+  const n = c.createBufferSource(), g = c.createGain(); n.buffer = b; g.gain.value = 0.95; n.connect(g).connect(c.destination); n.start(); VOCE = n; n.onended = () => { if (VOCE === n) VOCE = null; }; return true;
+}
+export function parla(testo, donna, chi = '', dopo = 700, grezzo = '') {
+  if (!voci()) return; zitto(); const mio = giro, presto = grezzo ? registrate() : null; void presto;
+  parla.via = setTimeout(async () => { if (grezzo && await registrata(grezzo, mio).catch(() => false)) return; if (mio === giro) sintesi(testo, donna, chi); }, dopo);
+}
+function sintesi(testo, donna, chi) {
+  if (!S() || !globalThis.SpeechSynthesisUtterance) return;
+  try {
     const lingua = document.documentElement.lang === 'en' ? 'en' : 'it', tutte = S().getVoices().filter((v) => v.localService && v.lang.toLowerCase().startsWith(lingua)); if (!tutte.length) return;
     const F = /alice|federica|emma|paola|elsa|isabella|samantha|karen|moira|tessa|victoria|zira|susan|female|donna/i, M = /luca|cosimo|diego|rocko|reed|eddy|daniel|alex|fred|david|george|mark|male\b|uomo/i, adatte = tutte.filter((v) => (donna ? F : M).test(v.name)), n = [...chi].reduce((a, c) => a + c.charCodeAt(0), 0), l = adatte.length ? adatte : tutte;
-    const u = new SpeechSynthesisUtterance(testo.replace(/[«»"☎️]/g, ' ')); u.voice = l[n % l.length]; u.lang = u.voice.lang; u.volume = 0.85; u.rate = 1.02 + (n % 5) * 0.03; u.pitch = (adatte.length ? 1 : donna ? 1.25 : 0.75) + ((n % 7) - 3) * 0.05; S().speak(u);
-  } catch { /* senza voci il gioco va avanti */ } }, dopo);
+    const u = new SpeechSynthesisUtterance(testo.replace(/[«»"]|☎️/g, ' ')); u.voice = l[n % l.length]; u.lang = u.voice.lang; u.volume = 0.85; u.rate = 1.02 + (n % 5) * 0.03; u.pitch = (adatte.length ? 1 : donna ? 1.25 : 0.75) + ((n % 7) - 3) * 0.05; S().speak(u);
+  } catch { /* senza voci il gioco va avanti */ }
 }
 function motore() {
   const K = globalThis.AudioContext || globalThis.webkitAudioContext; if (!K) return null;

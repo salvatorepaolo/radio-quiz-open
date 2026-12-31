@@ -152,6 +152,8 @@ test('turno: guasti del visualizzatore ripetibili, distanziati, assenti nel turn
   const g = partitaDi().guasti; assert.equal(g.length, 6); assert.deepEqual(g, partitaDi().guasti); assert.ok(g.every((x, i) => GUASTI[x.tipo] && x.t > 0 && x.t < 58 * 6e4 && (!i || (x.t > g[i - 1].t && x.tipo !== g[i - 1].tipo)))); assert.equal(partitaDi({ passo: 300e3 }).guasti.length, 0); assert.equal(partitaDi({ passo: 50e3 }).guasti.length, 9);
   const s = sessione(); assert.equal(TU.prossimoGuasto(s), null); s.inizio -= 40 * 6e4; const t = TU.prossimoGuasto(s); assert.equal(t, s.guasti[0].tipo); assert.equal(TU.prossimoGuasto(s), null, 'mai due vicini'); s.guastoDopo = 0; assert.ok(TU.prossimoGuasto(s)); s.guastoDopo = 0; s.scadenza = Date.now() + 6e4; assert.equal(TU.prossimoGuasto(s), null, 'non alla fine');
   for (const x of Object.values(GUASTI)) assert.ok(x.s <= 30 && x.n[1] && x.d[1]);
+  // «Aggiornamento in corso» c'è in ogni turno, tra i primi due guasti, e mai due guasti uguali di fila
+  for (let i = 0; i < 200; i++) for (const passo of [120e3, 50e3]) { const l = partitaDi({ seme: 's' + String(i).padStart(5, '0'), passo }).guasti; assert.ok(l.slice(0, 2).some((x) => x.tipo === 'aggiorna'), 'seme ' + i); assert.ok(l.every((x, j) => !j || x.tipo !== l[j - 1].tipo)); }
 });
 test('turno: due alla volta, sempre uno grave e uno che può aspettare', () => conPagina(() => {
   for (const id of IMPREVISTI.map((x) => x.id)) assert.ok([1, 2, 3].includes(TU.gravita(id)));

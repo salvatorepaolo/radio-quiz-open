@@ -37,6 +37,7 @@ export function preparaPartita({ seme, tema, passo, pool, casiLista, dividiLista
     const prog = programmaImprevisti(999, 1, 'tutti', Math.random, { passo, fonte: gio?.imprevisti || null }), primi = Te.primi.map((id) => [Math.random(), id]).sort((a, b) => a[0] - b[0]).slice(0, 4).map((x) => x[1]), ids = prog.map((x) => x.id).filter((id) => !primi.includes(id) && !Te.no.includes(id));
     primi.forEach((id, i) => ids.splice(i * 2, 0, id));
     const tipi = ['lente', 'buio', 'mouse', 'aggiorna'], quanti = passo >= 300e3 ? 0 : passo < 60e3 ? 9 : 6, fetta = (durata - 8) / Math.max(1, quanti), guasti = Array.from({ length: quanti }, (_, i) => ({ t: Math.round((3 + (i + Math.random() * 0.7) * fetta) * min), tipo: tipi[Math.floor(Math.random() * 4)] }));
+    if (quanti && !guasti.slice(0, 2).some((x) => x.tipo === 'aggiorna')) guasti[Math.floor(Math.random() * 2)].tipo = 'aggiorna';   // 31/12: «Aggiornamento in corso» capita in ogni turno, tra i primi due guasti
     guasti.forEach((x, i) => { if (i && x.tipo === guasti[i - 1].tipo) x.tipo = tipi[(tipi.indexOf(x.tipo) + 1) % 4]; });
     return { guasti, casi: tutti.filter((x) => miei.has(x.id)).map((x) => x.id), info: [...tutti, ...ps], imprevisti: prog.slice(0, ids.length).map((p, i) => ({ ...p, id: ids[i] })) };
   });

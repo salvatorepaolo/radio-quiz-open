@@ -8,7 +8,7 @@ import { suona, tastoAudio, zitto } from './suoni.js';
 import { codiceSfida, testoSfida, giocoDi, rottaTurno, temiDi, compagno, dopoDoppio, prossimoGuasto, TEMI, T, battito, condividiSfida, dopoConfronto, dopoImprevisto, dopoReferto, dopoTelefonata, facciaStress, faiPausa, htmlPagella, leggiSfidaTurno, partitaFresca, pausaPossibile, PAUSE, preparaPartita, puntiTurno, riassunto } from './turno.js';
 import { TELEFONATE_NO } from './turno-dati.js';
 import { tastoCondividi } from './condividi-gioco.js';
-import { avviaGuasto, fermaGuasto, guastoAttivo } from './guasti.js';
+import { avviaGuasto, fermaGuasto, guastoAttivo, guastoVisibile } from './guasti.js';
 import { richiamoPronto, chiudiRichiamo, SEGUITI_TELEFONO } from './turno-telefono.js';
 import { avatarDi, tieniTelefono, impVisti, segnaVisto, mostraImprevisto, passaGatto, programmaImprevisti, stampaModulo, titoloImprevisto } from './imprevisti.js';
 export const collega = (p) => { A = p; };
@@ -195,7 +195,7 @@ function provaImprevisto(g, stampa) {
   tieniTelefono(inScena, tel);
   const ora = Date.now(); if (!prossimoGatto) prossimoGatto = ora + 60e3; else if (ora > prossimoGatto && !inScena) { prossimoGatto = ora + (90 + Math.random() * 130) * 1e3; passaGatto(); }
   const pronti = g.imprevisti.filter((y) => y.v == null && ora - g.inizio >= y.t), p = pronti.find((y) => y.prima) || pronti.find((y) => y.da) || pronti[0];
-  if (suT && !inScena && !guastoAttivo() && location.hash.startsWith('#/caso/') && !document.querySelector('.tel-squilla.decidi') && A.$('#btn-conferma')?.dataset.stato !== 'fatto') { const t = cambiaTurno(prossimoGuasto); if (t) { avviaGuasto(t); aggiornaPausa(); } }
+  if (suT && !inScena && !guastoAttivo() && location.hash.startsWith('#/caso/') && !document.querySelector('.tel-squilla.decidi') && A.$('#btn-conferma')?.dataset.stato !== 'fatto' && guastoVisibile()) { const t = cambiaTurno(prossimoGuasto); if (t) { avviaGuasto(t); aggiornaPausa(); } }
   if (inScena || !p || guastoAttivo()) return;   // le conseguenze passano avanti
   const segna = (cosa) => { const g2 = A.leggiSessione('quiz-giro', null); if (!LISTE.includes(g2?.livello)) return; g2.imprevisti = (g2.imprevisti || []).map((y) => (y.id === p.id ? { ...y, ...cosa } : y)); A.scriviSessione('quiz-giro', g2); };
   const via = () => { inScena = false; window.removeEventListener('hashchange', cambio); };
@@ -259,7 +259,7 @@ function apriListaLavoro() {
     leggi: () => { const g2 = sessione() || g; return { righe: righe(g2), filtri: g2.filtri || {}, ordine: g2.ordine }; },
     salva: (x) => { const g2 = sessione(); if (g2) A.scriviSessione('quiz-giro', { ...g2, ...x }); },
     apri: (id) => { const g2 = sessione(), x = g2?.info.find((y) => y.id === id); if (x && !x.mio) { x.mio = true; x.med = io; g2.casi = [...g2.casi, id]; A.scriviSessione('quiz-giro', g2); } if (tsrm) A.scriviSessione('quiz-livello', { id, l: 'tsrm' }); location.hash = `#/caso/${id}`; },
-    notizie: async (id) => { if (tsrm) { const n = (await import('./turno-tsrm-sala-dati.js')).notizieSala(id); if (n) return T(...n); } return (await A.getJSON(`/api/casi/${encodeURIComponent(id)}`)).anamnesi || ''; } });
+    notizie: async (id) => { if (tsrm) { const n = (await import('./turno-tsrm-sala-dati.js')).notizieSala(id); if (n) return T(...n); } const c = await A.getJSON(`/api/casi/${encodeURIComponent(id)}`); return c.notizie?.length === 2 ? T(...c.notizie) : c.anamnesi || ''; } });
   disegnaLista(); clearInterval(cronoLista); cronoLista = setInterval(disegnaLista, 1000);
   window.scrollTo({ top: 0, behavior: 'instant' });   // si arriva da un pulsante più in basso: la lista si apre dall'inizio
   // se nel frattempo tutti i casi arrivati sono refertati, la sessione si chiude da sola alla fine dell'ultimo
