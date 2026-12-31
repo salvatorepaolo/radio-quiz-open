@@ -377,7 +377,7 @@ async function chiSono(muto = false) {
     const r = (await rispostaPrima('io')) || await fetch('/api/io', { credentials: 'same-origin' });
     if (r.status === 404) return true;                       // server locale: niente accesso
     CLOUD = true;
-    if (r.status === 401) { if (!muto) mostraAccesso(); return false; }
+    if (r.status === 401) { if (!muto && !casoDelTurno()) mostraAccesso(); return false; }
     if (r.ok) { impostaUtente(await r.json()); return true; }
   } catch {}
   return true;
@@ -527,7 +527,7 @@ async function daPacchetto(url) {
     // con il vetrino a tutto schermo davanti, i pacchetti (immagini non visibili) passano dopo le sue tessere
     const prio = !$('#vista-vetrino')?.hidden && $('#vista-vetrino') ? 'low' : 'auto';
     if (!PK.inCorso.has(k)) PK.inCorso.set(k, fetch(`/casi/${id}/pacchetti/${nome}`, { credentials: 'same-origin', priority: prio }).then((r) => {
-      if (r.status === 401 || r.status === 403) { if (CLOUD) mostraAccesso('Sessione scaduta: inserisci di nuovo il codice.'); throw new Error('accesso richiesto'); }
+      if (r.status === 401 || r.status === 403) { if (CLOUD) accessoScaduto(); throw new Error('accesso richiesto'); }
       if (!r.ok) throw new Error(r.status); PK.richieste++; return r.arrayBuffer(); })
       .then((ab) => {
         if (PK.caso !== id) return ab;
@@ -555,7 +555,7 @@ async function caricaRaw(f) {
   }
   if (PK.mappa?.has(f.url)) { PK.primo = true; setTimeout(() => daPacchetto(f.url).catch(() => {}), 0); }
   if (!f.promise) f.promise = fetch(f.url, { credentials: 'same-origin' }).then((r) => {
-    if (r.status === 401 || r.status === 403) { if (CLOUD) mostraAccesso('Sessione scaduta: inserisci di nuovo il codice.'); throw new Error('accesso richiesto'); }
+    if (r.status === 401 || r.status === 403) { if (CLOUD) accessoScaduto(); throw new Error('accesso richiesto'); }
     if (!r.ok) throw new Error(r.status); return r.arrayBuffer().then(sgonfiaDeflate); })
     .then(async (b) => { if (f.url.startsWith('/casi/')) scriviDisco(f.url, b.slice(0)); await assicuraCodec(b); f.buf = b; ricordaRaw(f, b); return b; }).catch((e) => { f.promise = null; throw e; });
   return f.promise;
@@ -1063,6 +1063,7 @@ function anteprimaDi(p, i) {
 async function selezionaSerie(si, k = V.attivo, { idx } = {}) {
   // caso a tappe: una serie che si scopre più avanti non si apre; al suo posto la prima disponibile
   if (QZ.chiuse?.size && QZ.chiuse.has(V.serie[si]?._i)) { si = V.serie.findIndex((x) => !QZ.chiuse.has(x._i)); if (si < 0) return; }
+  if (!V.serie[si]) return;   // il caso si sta ancora caricando
   stopCine();
   if (MPR.attivo) { V.sIdx = si; evidenziaSerie(); return apriMPR(); }
   const p = P(k);
@@ -7469,6 +7470,8 @@ function barraGuida(tipo = '') {
   }));
 }
 const casoDelTurno = () => location.hash.startsWith('#/caso/') && leggiSessione('quiz-giro', null)?.casi?.includes(decodeURIComponent(location.hash.split('/')[2] || ''));
+// 31/12: chi gioca un turno senza account non lo perde per un'immagine negata
+function accessoScaduto() { if (UTENTE || !casoDelTurno()) mostraAccesso('Sessione scaduta: inserisci di nuovo il codice.'); }
 function lasciaOspite() { if (!OSPITE || casoDelTurno()) return; OSPITE = false; barraGuida(''); }
 // 26/12/2026: casi commentati (commentati.js)
 const caricaCommentati = () => import('./commentati.js');
@@ -7493,7 +7496,7 @@ async function apriOspite(id) {
   segnaVisita('caso', id);
   await apriCaso(id);
   if (!OSPITE || V.caso?.id !== id) return;
-  barraGuida('ospite'); autoNeuro();
+  barraGuida('ospite'); if (document.body.classList.contains('sala-tsrm')) return; autoNeuro();
   if (!(V.caso?.disposizione || []).length && !(V.caso?.riquadri >= 1)) await disposizioneClient().catch(() => {});
 }
 // primo caso facile (2/12/2026): prima tre RX del torace brevi, che si fanno in un minuto anche dal telefono (versamento
@@ -8305,7 +8308,8 @@ async function apriCaso(id, locale = null) {
   document.body.classList.toggle('anteprima', ante); mostraFasciaAnteprima(ante); $('#q-commento').hidden = true;
   if (!locale && CLOUD && !STAGIONE) { await attendiStagione(); if (vecchia()) return; }   // 20/12: caso della sfida a stagioni?
   const caso = locale ? locale.caso : await getJSON(`/api/casi/${id}${liv || ante ? `?${[liv ? `livello=${liv}` : '', ante ? 'anteprima=1' : ''].filter(Boolean).join('&')}` : ''}`); if (vecchia()) return;
-  $('#sala')?.remove(); $('#sala-scena')?.remove(); $('#stage').removeAttribute('data-dif'); V.caso = caso; document.body.classList.toggle('caso-commentato', !!caso.commentato); V.scaleMie = {}; V.scalaManuale = {};
+  $('#sala')?.remove(); $('#sala-scena')?.remove(); $('#stage').removeAttribute('data-dif'); V.caso = caso; V.serie = [];   // 31/12: mai il caso nuovo con le serie di quello prima (chiedeva immagini inesistenti: 403 e richiesta di accesso)
+  document.body.classList.toggle('caso-commentato', !!caso.commentato); V.scaleMie = {}; V.scalaManuale = {};
   $('#titolo-caso').textContent = titoloPrima(V.caso, GIOCO && GIOCO.casi?.[V.caso.id] != null) || id;
   condividiTesta();
   aggiornaAvvisoScale();
