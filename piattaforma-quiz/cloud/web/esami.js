@@ -259,7 +259,7 @@ function apriListaLavoro() {
     leggi: () => { const g2 = sessione() || g; return { righe: righe(g2), filtri: g2.filtri || {}, ordine: g2.ordine }; },
     salva: (x) => { const g2 = sessione(); if (g2) A.scriviSessione('quiz-giro', { ...g2, ...x }); },
     apri: (id) => { const g2 = sessione(), x = g2?.info.find((y) => y.id === id); if (x && !x.mio) { x.mio = true; x.med = io; g2.casi = [...g2.casi, id]; A.scriviSessione('quiz-giro', g2); } if (tsrm) A.scriviSessione('quiz-livello', { id, l: 'tsrm' }); location.hash = `#/caso/${id}`; },
-    notizie: async (id) => (await A.getJSON(`/api/casi/${encodeURIComponent(id)}`)).anamnesi || '' });
+    notizie: async (id) => { if (tsrm) { const n = (await import('./turno-tsrm-sala-dati.js')).notizieSala(id); if (n) return T(...n); } return (await A.getJSON(`/api/casi/${encodeURIComponent(id)}`)).anamnesi || ''; } });
   disegnaLista(); clearInterval(cronoLista); cronoLista = setInterval(disegnaLista, 1000);
   window.scrollTo({ top: 0, behavior: 'instant' });   // si arriva da un pulsante più in basso: la lista si apre dall'inizio
   // se nel frattempo tutti i casi arrivati sono refertati, la sessione si chiude da sola alla fine dell'ultimo
