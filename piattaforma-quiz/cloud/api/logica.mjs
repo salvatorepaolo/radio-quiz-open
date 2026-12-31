@@ -920,7 +920,9 @@ export const provaAperta = (c) => c?.prova === true && visibile(c) && !attendeSf
 export const casoDaTurno = (c) => visibile(c) && /^(TC|RX|RM|Ecografia)/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !c.acquisizione && (c.opzioni || []).length > 1
   && c.distretto !== 'Informatica' && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`) && !(((s) => (s && inCorso(s) ? s.casi : [])) (stagioneDi()) || []).some((x) => (x.id || x) === c.id);
 // 30/12/2026 «Il turno del TSRM», aperto a tutti: i casi visibili con le domande per tecnici, anche mammografia e acquisizioni
-export const casoDaTurnoTsrm = (c) => visibile(c) && (c.livelli?.tsrm?.opzioni || []).length > 1 && !/^eco|nucl/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !attendeSfida(c.id) && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`)
+// 31/12: anche i casi già aperti per il turno del medico e due mammografie: nella sala il TSRM costruisce l'esame, le domande non servono
+const SALA_MG = ['caso-tcia-113', 'caso-tcia-122'];
+export const casoDaTurnoTsrm = (c) => visibile(c) && ((c.livelli?.tsrm?.opzioni || []).length > 1 || casoDaTurno(c) || SALA_MG.includes(c.id)) && !/^eco|nucl/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !attendeSfida(c.id) && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`)
   && !(((s) => (s && inCorso(s) ? s.casi : [])) (stagioneDi()) || []).some((x) => (x.id || x) === c.id);
 // controlli di completezza per la gestione dei casi (solo autori): cosa manca prima di pubblicarlo
 // 27/11: perché un caso va rivisto da un medico (vuoto = non serve): scritto da Claude e non ancora rivisto, o dubbi nella nota

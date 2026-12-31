@@ -163,7 +163,7 @@ const SENZA_RETE = 'connessione assente o interrotta';
 async function getJSON(url, opts) {
   let r;
   try { r = await fetch(url, { credentials: 'same-origin', ...opts }); } catch (e) { if (e?.name === 'AbortError') throw e; throw new Error(SENZA_RETE, { cause: e }); }
-  if (r.status === 401) { if (!OSPITE && !CONC.candidato) mostraAccesso(); throw new NonAutorizzato('accesso richiesto'); }
+  if (r.status === 401) { if (!OSPITE && !CONC.candidato && (UTENTE || !casoDelTurno())) mostraAccesso(); throw new NonAutorizzato('accesso richiesto'); }
   if (!r.ok) { let j = {}; try { j = await r.json() || {}; } catch {} const e = new Error(j.errore || `${r.status} ${url}`); if (j.attende) e.attende = true; throw e; }
   return r.json();
 }
@@ -7468,7 +7468,8 @@ function barraGuida(tipo = '') {
     scriviSessione('quiz-revisione', null); avvisoBreve(esito === 'confermato' ? 'Caso confermato: grazie!' : 'Richiesta di correzione registrata.'); location.hash = '#/revisione';
   }));
 }
-function lasciaOspite() { if (!OSPITE) return; OSPITE = false; barraGuida(''); }
+const casoDelTurno = () => location.hash.startsWith('#/caso/') && leggiSessione('quiz-giro', null)?.casi?.includes(decodeURIComponent(location.hash.split('/')[2] || ''));
+function lasciaOspite() { if (!OSPITE || casoDelTurno()) return; OSPITE = false; barraGuida(''); }
 // 26/12/2026: casi commentati (commentati.js)
 const caricaCommentati = () => import('./commentati.js');
 const PONTE_COMM = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get AUTORE() { return AUTORE; }, get UTENTE() { return UTENTE; }, get CLIENT() { return CLIENT; }, get AZIENDA() { return AZIENDA(); }, htmlRiferimenti: (l) => htmlRiferimenti(l),

@@ -704,7 +704,7 @@ function confrontoMedico(g, id) {
   } });
   if (g.medico?.[id]) TSRM.mostraSala(A.$('#q-domanda').parentElement, id, { A, T, esc: A.esc, suona, nome: g.info.find((x) => x.id === id)?.paz?.cognome || '',
     leggi: () => A.leggiSessione('quiz-giro', null)?.sala?.[id] || null, salva: (st) => { cambiaTurno((z) => { (z.sala ||= {})[id] = st; }); },
-    finito: (r) => { const g2 = A.leggiSessione('quiz-giro', null); if (!g2 || g2.risultati[id]) return; g2.risultati[id] = { punteggio: r.punteggio, perfetta: r.perfetta, sezioni: null, spiegazione: T('Con un account gratuito riapri il caso con le immagini: le domande da tecnico spiegano qualità, protocollo e dose di questo esame.', 'With a free account you can reopen the case with the images: the radiographer questions explain quality, protocol and dose for this exam.'), opzioni: r.voci }; consegna(g2, id); } });
+    finito: (r) => { const g2 = A.leggiSessione('quiz-giro', null); if (!g2 || g2.risultati[id]) return; g2.risultati[id] = { punteggio: r.punteggio, perfetta: r.perfetta, sezioni: null, spiegazione: T('Con un account gratuito riapri il caso con le immagini: le sue domande spiegano che cosa si vede e perché.', 'With a free account you can reopen the case with the images: its questions explain what can be seen and why.'), opzioni: r.voci }; consegna(g2, id); } });
 }
 function mostraCasoLista(g) {
   sorvegliaUscita(); inScena = false;
@@ -758,7 +758,7 @@ function prossimoEsame(g) {
   location.hash = `#/caso/${dopo}`;
 }
 function chiudiEsame() {
-  const g = A.leggiSessione('quiz-giro', null);
+  const g = A.leggiSessione('quiz-giro', null); if (!g && A.leggiSessione('quiz-esame-ultimo', null)?.livello === 'turno') return;   // turno già chiuso
   clearInterval(A.cronoEsame); A.cronoEsame = null;
   if (g?.tipo === 'esame' && g.doppia) {                       // doppia lettura: le letture sono già salvate, si torna alla sessione
     A.scriviSessione('quiz-giro', null); location.hash = '#/screening/' + g.doppia; return;

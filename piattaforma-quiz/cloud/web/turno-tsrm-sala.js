@@ -11,7 +11,8 @@ const IDENT = [
   [['Il paziente è entrato. Che cosa controlli?', 'The patient has come in. What do you check?'], ['Due identificativi e l\'esame richiesto, parte e lato compresi', 'Two identifiers and the exam requested, including part and side'],
     ['Il cognome: di così ce n\'è uno solo', 'The surname: there is only one like that', 'È quello che si pensa sempre, prima dell\'omonimo.', 'That is what everyone thinks, before the namesake turns up.'], ['Niente: l\'ha già controllato l\'accettazione', 'Nothing: the front desk has already checked', 'Chi fa partire i raggi controlla di persona.', 'Whoever starts the X-rays checks in person.']],
 ];
-const STILI = ['mossa', 'rumore', 'scura', 'piatta', 'tagliata', 'storta', 'metallo', 'strie', 'spessa', 'ombra'];
+const STILI = ['mossa', 'rumore', 'scura', 'piatta', 'tagliata', 'storta', 'metallo', 'oggetto', 'granelli', 'strie', 'spessa', 'ombra'];
+const FASI = ['bas', 'art', 'por', 'tar', 'ven'];
 export const num = (s) => { let a = 2166136261; for (const c of s) a = Math.imul(a ^ c.charCodeAt(0), 16777619); a ^= a >>> 13; a = Math.imul(a, 0x5bd1e995); return (a ^ (a >>> 15)) >>> 0; };
 export const ordine = (n, seme) => Array.from({ length: n }, (_, i) => [num(`${seme}|${i}`), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 export const nuovoStato = () => ({ a: 0, f: 'id', no: {}, sc: {}, fatte: [], voti: [], rip: 0, inutili: 0, voci: [], idv: null });
@@ -26,6 +27,7 @@ export function votoEsame(st) {
 function scena(mod, L) {
   const p = (x) => `<g class="sl-paz"${x || ''}>`, letto = '<rect x="70" y="150" width="230" height="12" rx="6" fill="#8fe3c0"/><rect x="150" y="162" width="70" height="38" rx="6" fill="#31565f"/>', steso = '<circle cx="104" cy="132" r="17" fill="#f0c39c"/><path d="M122 124h118c16 0 22 10 22 24H122z" fill="#7fb6d9"/><path d="M87 128c0-20 34-22 34-2-10-6-24-6-34 2z" fill="#4a2f1d"/>';
   if (mod === 'RX') return `<svg viewBox="0 0 400 220" aria-hidden="true"><rect y="200" width="400" height="20" fill="#17333c"/><rect x="286" y="34" width="16" height="166" fill="#31565f"/><rect x="262" y="52" width="26" height="104" rx="6" fill="#dff1ee"/><rect x="60" y="20" width="10" height="180" fill="#31565f"/><rect x="58" y="74" width="66" height="42" rx="8" fill="#9fb8bb"/><path d="M124 84h16v22h-16z" fill="#647d82"/><path class="sl-raggio" d="M140 95 262 56v96z" fill="#ffe08a"/>${p()}<circle cx="224" cy="58" r="17" fill="#f0c39c"/><path d="M207 54c0-22 34-22 34 0-10-7-24-7-34 0z" fill="#4a2f1d"/><path d="M198 200v-94c0-30 52-30 52 0v94z" fill="#7fb6d9"/></g></svg>`;
+  if (mod === 'MG') return `<svg viewBox="0 0 400 220" aria-hidden="true"><rect y="200" width="400" height="20" fill="#17333c"/><rect x="228" y="18" width="46" height="182" rx="12" fill="#dff1ee"/><rect x="176" y="26" width="70" height="30" rx="10" fill="#9fb8bb"/><path class="sl-raggio" d="M206 56l-26 62h62z" fill="#ffe08a"/><rect x="160" y="100" width="74" height="7" rx="3" fill="#8fd0ea"/><rect x="156" y="122" width="82" height="16" rx="6" fill="#c3dcd8"/>${p()}<circle cx="128" cy="58" r="17" fill="#f0c39c"/><path d="M109 74c-6-46 44-46 38-6 0-14-28-18-30-2z" fill="#4a2f1d"/><path d="M102 200v-94c0-30 52-30 52 0v94z" fill="#d59ab4"/></g></svg>`;
   if (mod === 'TC') return `<svg viewBox="0 0 400 220" aria-hidden="true"><rect y="200" width="400" height="20" fill="#17333c"/><rect x="262" y="22" width="96" height="180" rx="22" fill="#dff1ee"/>${p()}${letto}${steso}</g><ellipse cx="292" cy="120" rx="22" ry="52" fill="#0b2a30"/><ellipse class="sl-giro" cx="292" cy="120" rx="26" ry="57" fill="none" stroke="#ffc66b" stroke-width="5" stroke-dasharray="26 40"/><path d="M314 22h22a22 22 0 0 1 22 22v136a22 22 0 0 1-22 22h-22z" fill="#c3dcd8"/></svg>`;
   return `<svg viewBox="0 0 400 220" aria-hidden="true"><rect y="200" width="400" height="20" fill="#17333c"/><rect x="232" y="18" width="150" height="184" rx="30" fill="#dfe7f5"/>${p()}${letto}${steso}</g><ellipse cx="268" cy="122" rx="26" ry="54" fill="#0f1f3d"/><g class="sl-onde" fill="none" stroke="#8fb8ff" stroke-width="4"><ellipse cx="268" cy="122" rx="34" ry="64"/><ellipse cx="268" cy="122" rx="42" ry="74"/></g><path d="M296 18h56a30 30 0 0 1 30 30v124a30 30 0 0 1-30 30h-56z" fill="#c5d2ea"/><text x="339" y="118" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="15" fill="#33456b">${L('ALT', 'STOP')}</text></svg>`;
 }
@@ -39,7 +41,7 @@ export function mostraSala(dove, id, H) {
   document.querySelector('#sala-scena')?.remove(); const sc = document.createElement('div'); sc.id = 'sala-scena'; sc.className = 'no-tr'; stage.append(sc);
   const salva = () => H.salva(st), qui = () => mia === viva && document.contains(el) && location.hash.includes(id);
   const indice = (s) => V.serie.findIndex((x) => x._i === s);
-  const apriSerie = async (l) => { for (const s of l) A.QZ.chiuse.delete(s); document.querySelectorAll('#lista-serie .s').forEach((b) => { b.hidden = A.QZ.chiuse.has(V.serie[+b.dataset.i]?._i); b.disabled = false; b.classList.remove('chiusa'); }); if (V.n > 1) await A.impostaRiquadri(1); const i = indice(l[0]); if (i >= 0) await A.selezionaSerie(i, 0, V.serie[i].files.length > 1 ? {} : { idx: 0 }); };
+  const apriSerie = async (l) => { for (const s of l) A.QZ.chiuse.delete(s); document.querySelectorAll('#lista-serie .s').forEach((b) => { b.hidden = A.QZ.chiuse.has(V.serie[+b.dataset.i]?._i); b.disabled = false; b.classList.remove('chiusa'); }); if (V.n > 1) await A.impostaRiquadri(1); const i = indice(l[0]), due = modo() === 'MG' && l.length === 2 && !matchMedia('(max-width:700px)').matches; if (due) { await A.impostaRiquadri(2); await A.selezionaSerie(indice(l[1]), 1, { idx: 0 }); } if (i >= 0) await A.selezionaSerie(i, 0, V.serie[i].files.length > 1 ? {} : { idx: 0 }); };
   const mostraScena = (testo, via = false) => { sc.hidden = false; stage.removeAttribute('data-dif'); sc.className = `no-tr mod-${modo()}${via ? ' via' : st.f === 'id' ? ' vuota' : ''}`; sc.innerHTML = `${scena(modo(), T)}<p>${testo}</p>${via ? '<div class="sl-barra"><i></i></div>' : ''}`; };
   const finito = () => ['pacs', 'fine'].includes(st.f);
   const passi = () => `<ol class="sl-passi">${S.a.map((x, i) => `<li class="${i < st.a || finito() ? 'ok' : i === st.a ? 'ora' : ''}">${i < st.a || finito() ? '✓ ' : ''}${esc(L(x.n))}</li>`).join('')}<li class="${st.f === 'pacs' ? 'ora' : st.f === 'fine' ? 'ok' : ''}">${st.f === 'fine' ? '✓ ' : ''}PACS</li></ol>`;
@@ -58,25 +60,25 @@ export function mostraSala(dove, id, H) {
   const preparo = (msg = '') => {
     const m = mod(), dom = ['p', 'k']; mostraScena(`${esc(L(acq().n))}: ${T('pronto quando vuoi', 'ready when you are')}`);
     disegna(`${msg}<h3 class="sl-tit">${st.a + 1}. ${esc(L(acq().n))}</h3><form>${dom.map((z) => `<fieldset><legend>${esc(m[z][k])}</legend>${ordine(3, `${id}${st.a}${z}`).map((i) => { const no = (st.no[z] || []).includes(i); return `<label class="tm-voce${no ? ' no' : ''}"><input type="radio" name="sl-${z}" value="${i}"${no ? ' disabled' : st.sc[z] === i ? ' checked' : ''}><span>${esc(m[z][2][i][k])}</span></label>`; }).join('')}</fieldset>`).join('')}
-      <button type="submit" class="primary sl-via">${modo() === 'RX' ? T('☢ Scatta', '☢ Expose') : modo() === 'TC' ? T('▶ Avvia la scansione', '▶ Start the scan') : T('▶ Avvia la sequenza', '▶ Start the sequence')}</button> <span class="tm-manca" role="status"></span></form>`);
+      <button type="submit" class="primary sl-via">${['RX', 'MG'].includes(modo()) ? T('☢ Scatta', '☢ Expose') : modo() === 'TC' ? T('▶ Avvia la scansione', '▶ Start the scan') : T('▶ Avvia la sequenza', '▶ Start the sequence')}</button> <span class="tm-manca" role="status"></span></form>`);
     el.querySelectorAll('input').forEach((x) => { x.onchange = () => { st.sc[x.name.slice(3)] = +x.value; salva(); }; });
     el.querySelector('form').onsubmit = (e) => { e.preventDefault(); if (st.sc.p == null || st.sc.k == null) { el.querySelector('.tm-manca').textContent = T('Scegli come preparare il paziente e quale protocollo usare.', 'Choose how to prepare the patient and which protocol to use.'); return; } acquisisco(); };
   };
   const errori = () => ['p', 'k'].filter((z) => st.sc[z]).map((z) => ({ z, i: st.sc[z], o: mod()[z][2][st.sc[z]] }));
   const segnaErrori = (l) => { for (const x of l) { (st.no[x.z] ||= []).push(x.i); { const t = `${x.o[k]}. ${x.o[2 + k]}`; if (!st.voci.some((y) => y.t === t)) st.voci.push({ t, s: 'errata' }); } st.sc[x.z] = null; } };
   const acquisisco = async () => {
-    const er = errori(), fermo = er.find((x) => x.o[4] === 'stop' || (['bas', 'art', 'por', 'tar'].includes(x.o[4]) && (acq().f?.[x.o[4]] == null)));
+    const er = errori(), fermo = er.find((x) => x.o[4] === 'stop' || (FASI.includes(x.o[4]) && (acq().f?.[x.o[4]] == null)));
     if (fermo) { segnaErrori([fermo]); salva(); H.suona('sbagliato'); preparo(nota('ko', `${T('Fermo, prima dell\'acquisizione.', 'Stop, before acquiring.')} ${fermo.o[2 + k]}`)); su(); return; }
     st.f = 'img'; st.dif = er[0]?.o[4] || ''; st.vista = st.dif ? 0 : 1; st.win = null; st.fatte.push({ a: st.a, ok: er.length ? 0 : 1 }); salva();
-    mostraScena(modo() === 'RX' ? T('Fermo così, non respiri…', 'Hold still, do not breathe…') : modo() === 'TC' ? T('Il lettino si muove, il gantry gira…', 'The table moves, the gantry spins…') : T('Rumore di martelli: la sequenza è partita…', 'Hammering noises: the sequence has started…'), true);
+    mostraScena(modo() === 'MG' ? T('Ferma così, un respiro e via…', 'Hold still, just one breath…') : modo() === 'RX' ? T('Fermo così, non respiri…', 'Hold still, do not breathe…') : modo() === 'TC' ? T('Il lettino si muove, il gantry gira…', 'The table moves, the gantry spins…') : T('Rumore di martelli: la sequenza è partita…', 'Hammering noises: the sequence has started…'), true);
     el.querySelectorAll('input,button').forEach((x) => { x.disabled = true; }); H.suona(modo() === 'RX' ? 'rispondi' : 'avviso');
-    await new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : modo() === 'RX' ? 1500 : 2600)); if (!qui()) return;
+    await new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 300 : ['RX', 'MG'].includes(modo()) ? 1500 : 2600)); if (!qui()) return;
     await mostroImmagine(true); su();
   };
   // ---- 3. l'immagine: finestra e giudizio
   const mostroImmagine = async (nuova = false) => {
-    const d = st.dif, fase = ['bas', 'art', 'por', 'tar'].includes(d), l = fase ? [acq().f[d]] : acq().s; await apriSerie(l); if (!qui()) return; sc.hidden = true;
-    if (d && !fase) stage.dataset.dif = STILI.includes(d) ? d : 'mossa'; else stage.removeAttribute('data-dif');
+    const d = st.dif, fase = FASI.includes(d), l = fase ? [acq().f[d]] : acq().s; await apriSerie(l); if (!qui()) return; sc.hidden = true;
+    if (d && !fase) stage.dataset.dif = STILI.includes(d) ? d : 'mossa'; else stage.removeAttribute('data-dif'); stage.toggleAttribute('data-due', V.n === 2);
     const p = A.P(0), fin = modo() === 'RX' ? 'rx' : mod().fin || '';
     if (fin === 'rx' && p.img && !p.img.rgb && !d) { p._giusta = [p.wc, p.ww]; const alto = num(id + st.a) % 2, s = st.win || [p.wc + (alto ? 0.36 : -0.34) * p.ww, p.ww * (alto ? 0.62 : 1.5)]; [p.wc, p.ww] = s; p.wl0 = true; A.disegna(); }
     else if (fin && nuova && !d) { const y = FINESTRE[fin === 'polmone' ? 'osso' : 'polmone']; p.wc = y[0]; p.ww = y[1]; p.wl0 = true; A.disegna(); }
