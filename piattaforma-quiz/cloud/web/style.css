@@ -1766,6 +1766,11 @@ body:has(#vista-caso:not([hidden])) .piede-sito,body:has(#vista-client:not([hidd
 /* lingua: in inglese la pagina resta nascosta finché il dizionario non è pronto (al massimo 3 s) */
 html.lingua-attesa body{visibility:hidden}
 .btn-lingua{font-weight:700;font-size:.78rem;letter-spacing:.04em;min-width:34px;padding:4px 8px}
+/* 1/1/2027: invito in inglese sotto la barra (i18n.js); con un caso aperto lo spazio serve alle immagini: resta il tasto EN */
+.invito-lingua{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;padding:6px 12px;font-size:.92rem;background:var(--pan);border-bottom:1px solid var(--bord)}
+.invito-lingua button{min-height:36px;padding:4px 14px}
+.invito-lingua .ghost{min-width:36px;padding:4px 8px}
+body:has(>#vista-caso:not([hidden]))>.invito-lingua{display:none}
 
 /* menu Gestione: gruppi, icone a riquadro colorato, sottotitoli */
 header.top .menu-voci{min-width:330px;padding:8px;gap:2px;max-height:calc(100vh - 80px);overflow:auto;

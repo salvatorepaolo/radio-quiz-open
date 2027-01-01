@@ -114,7 +114,7 @@ const istanzaPronta = (CLIENT ? Promise.resolve(null) : (rispostaPrima('istanza'
   if (AZIENDA()) {
     qsAll('.nome-istanza').forEach((e) => { e.textContent = ISTANZA.nome || 'questa azienda'; });
     qsAll('.contatto-istanza').forEach((e) => { e.textContent = ''; if (/^[^\s@<>"]+@[^\s@<>"]+$/.test(ISTANZA.contatto)) { const a = document.createElement('a'); a.href = 'mailto:' + ISTANZA.contatto; a.textContent = ISTANZA.contatto; e.append(' (', a, ')'); } });
-    if (ISTANZA.nome) document.title = `${ISTANZA.nome} · Quiz Radiologia`;
+    document.title = ISTANZA.nome ? `${ISTANZA.nome} · Quiz Radiologia` : 'Quiz Radiologia';   // il titolo della pagina è quello della vetrina, per i motori di ricerca
   }
   return ISTANZA;
 });

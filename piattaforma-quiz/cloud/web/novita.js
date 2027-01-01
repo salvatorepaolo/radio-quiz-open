@@ -9,7 +9,7 @@
     : { titolo: 'Novità', kicker: 'Aggiornamenti · versioni', b: 'Novità', intro: null, torna: null, lingua: 'English', vers: 'Versione', del: 'del', altro: 'Mostra le precedenti', vuoto: 'Ancora nessuna novità in elenco.', errore: 'Non è stato possibile caricare l\'elenco.',
       storico: 'Le novità precedenti alla versione 1.533 sono raggruppate per giorno.', soloIt: '', giorno: 'Aggiornamenti del' };
   const $ = (id) => document.getElementById(id);
-  if (en) { document.documentElement.lang = 'en'; document.title = 'What\'s new — Quiz Radiologia'; $('titolo').textContent = T.titolo; $('kicker').textContent = T.kicker; $('b-qui').textContent = T.b; $('intro').textContent = T.intro; $('torna').textContent = T.torna; $('altro').textContent = T.altro; }
+  if (en) { document.documentElement.lang = 'en'; document.title = 'What\'s new — Quiz Radiologia'; $('titolo').textContent = T.titolo; $('kicker').textContent = T.kicker; $('b-qui').textContent = T.b; $('intro').textContent = T.intro; $('torna').textContent = T.torna; $('altro').textContent = T.altro; document.querySelectorAll('a[href="/"],a[href="./"]').forEach((a) => { a.href = '/?lang=en'; }); }
   $('lingua').textContent = T.lingua;
   $('lingua').addEventListener('click', (e) => { e.preventDefault(); try { localStorage.setItem('rq-lingua', en ? 'it' : 'en'); } catch {} location.search = en ? '?it' : '?en'; });
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

@@ -8,7 +8,12 @@
 const CHIAVE = 'rq-lingua';
 const leggiPref = () => { try { return localStorage.getItem(CHIAVE); } catch { return null; } };
 const q = new URLSearchParams(location.search).get('lang');
-export const LINGUA = (q === 'en' || q === 'it') ? q : (leggiPref() || ((navigator.language || 'it').toLowerCase().startsWith('it') ? 'it' : 'en'));
+const SCELTA = (q === 'en' || q === 'it') ? q : leggiPref(), BROWSER_IT = (navigator.language || 'it').toLowerCase().startsWith('it');
+// 1/1/2027: su radio-quiz.it la pagina iniziale, senza una scelta (?lang o preferenza salvata), è sempre in italiano: il robot di
+// Google ha il browser in inglese e metteva nei risultati italiani i testi inglesi (per l'inglese c'è /en/). Il visualizzatore
+// (/client/) e le installazioni di ospedali e aziende, che hanno un altro indirizzo, seguono ancora la lingua del browser.
+const IN_VETRINA = /^(www\.)?radio-quiz\.it$/.test(location.hostname) && !location.pathname.startsWith('/client/') && !new URLSearchParams(location.search).has('client');
+export const LINGUA = SCELTA || (IN_VETRINA || BROWSER_IT ? 'it' : 'en');
 if (q === 'en' || q === 'it') try { localStorage.setItem(CHIAVE, q); } catch {}
 export const EN = LINGUA === 'en';
 // la pagina va ricaricata: con un indirizzo che cambia solo dopo il «#» (per es. #/caso/locale nel visualizzatore)
@@ -16,7 +21,8 @@ export const EN = LINGUA === 'en';
 export function cambiaLingua(l) {
   try { localStorage.setItem(CHIAVE, l); } catch {}
   const u = new URL(location.href);
-  if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); location.replace(u.href); } else location.reload();
+  if (leggiPref() !== l) { u.searchParams.set('lang', l); location.replace(u.href); }   // il browser non conserva la scelta: la porta l'indirizzo
+  else if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); location.replace(u.href); } else location.reload();
 }
 document.documentElement.lang = LINGUA;
 // in inglese anche la descrizione per motori di ricerca e anteprime (Google esegue il JavaScript della pagina)
@@ -153,6 +159,8 @@ if (EN) {
     // riferimenti scientifici in inglese (5/12/2026); anche i collegamenti dei pannelli, creati dopo: al clic
     document.querySelectorAll('a[href^="/riferimenti.html"]').forEach((a) => { a.href = a.getAttribute('href').replace('/riferimenti.html', '/riferimenti.en.html'); });
     document.addEventListener('click', (e) => { const a = e.target.closest?.('a[href^="/riferimenti.html"]'); if (a) a.href = a.getAttribute('href').replace('/riferimenti.html', '/riferimenti.en.html'); }, true);
+    // dal visualizzatore e dalle pagine in inglese la pagina iniziale si apre in inglese anche senza una preferenza salvata (1/1/2027)
+    document.querySelectorAll('a[href="/"]').forEach((a) => { a.href = '/?lang=en'; });
     traduciAlbero(document.body); document.title = tr(document.title) || document.title;
     new MutationObserver((ms) => {
       for (const m of ms) {
@@ -171,4 +179,14 @@ if (EN) {
 // pulsante IT / EN nella barra in alto (mostra la lingua in cui si passa)
 { const b = document.getElementById('btn-lingua');
   if (b) { b.textContent = EN ? 'IT' : 'EN'; b.title = EN ? 'Passa all\'italiano' : 'Switch to English'; b.setAttribute('aria-label', b.title); b.onclick = () => cambiaLingua(EN ? 'it' : 'en'); } }
+// invito in inglese per chi ha il browser in un'altra lingua e non ha ancora scelto; chiuderlo vale come scelta dell'italiano
+if (IN_VETRINA && !SCELTA && !BROWSER_IT && !new URLSearchParams(location.search).has('incorpora')) {
+  const d = document.createElement('div'), t = document.createElement('span'), si = document.createElement('button'), no = document.createElement('button');
+  d.id = 'invito-lingua'; d.className = 'invito-lingua no-tr'; d.lang = 'en'; d.setAttribute('role', 'region'); d.setAttribute('aria-label', 'Language'); d.setAttribute('data-nosnippet', '');
+  t.textContent = 'This site is in Italian.';
+  si.type = no.type = 'button'; si.textContent = 'English version'; si.onclick = () => cambiaLingua('en');
+  no.className = 'ghost'; no.textContent = '✕'; no.title = 'Keep Italian'; no.setAttribute('aria-label', no.title);
+  no.onclick = () => { try { localStorage.setItem(CHIAVE, 'it'); } catch {} d.remove(); document.getElementById('btn-lingua')?.focus(); };
+  d.append(t, si, no); document.querySelector('header.top')?.after(d);
+}
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__i18n = { tr, traduciAlbero, n: () => ESATTE.size };
