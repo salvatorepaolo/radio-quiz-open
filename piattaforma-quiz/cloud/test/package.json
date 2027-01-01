@@ -9,6 +9,6 @@
   },
   "devDependencies": {
     "fast-check": "^4.10.2",
-    "playwright": "1.65.1"
+    "playwright": "1.66.1"
   }
 }
