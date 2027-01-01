@@ -65,7 +65,7 @@ export async function apri() {
   if (primi.length) h += '<div class="bv-turno solo-vetrina"></div>';
   // 20/12/2026: sfida a stagioni in corso (casi della settimana, classifica pubblica con il nickname)
   { const st = await A.stagione?.().catch(() => null), s = st?.stagione, inglese = document.documentElement.lang === 'en';
-    if (s?.inCorso) h += `<section class="bv-sez bv-stagione">${INVERNO}<h2>❄️ ${A.esc(inglese && s.titolo_en ? s.titolo_en : s.titolo)}</h2><p>Un caso nuovo ogni settimana fino al ${A.esc(new Date(s.al + 'T12:00:00Z').toLocaleDateString(inglese ? 'en-GB' : 'it-IT', { day: 'numeric', month: 'long', timeZone: 'UTC' }))}, a scelta multipla, con classifica pubblica. ${st.usciti.length === 1 ? 'Il primo caso è già uscito' : `${st.usciti.length} casi già usciti`}: se arrivi adesso li recuperi tutti.</p><p><a class="btn" href="#/stagione">Partecipa alla sfida</a></p></section>`; }
+    if (s?.inCorso) h += `<section class="bv-sez bv-stagione">${INVERNO}<h2>❄️ ${A.esc(inglese && s.titolo_en ? s.titolo_en : s.titolo)}</h2><p>Due casi nuovi ogni settimana fino al ${A.esc(new Date(s.al + 'T12:00:00Z').toLocaleDateString(inglese ? 'en-GB' : 'it-IT', { day: 'numeric', month: 'long', timeZone: 'UTC' }))}, a scelta multipla, con classifica pubblica. ${st.usciti.length === 1 ? 'Il primo caso è già uscito' : `${st.usciti.length} casi già usciti`}: se arrivi adesso li recuperi tutti.</p><p><a class="btn" href="#/stagione">Partecipa alla sfida</a></p></section>`; }
   // profilo (ospite: lo sceglie qui; iscritto: quello della registrazione)
   if (ospite) h += `<div class="bv-profili" role="group" aria-label="Chi sei?"><span class="muted small">Chi sei?</span>${PROFILI.map(([k, ic, t]) => `<button type="button" class="bv-chip${k === cat ? ' on' : ''}" data-cat="${k}" aria-pressed="${k === cat}">${ic} ${A.esc(t)}</button>`).join('')}</div>`;
   else h += `<p class="bv-profilo muted small">Profilo: <b>${A.esc(A.CATEGORIE[cat] || 'non indicato')}</b> · <a href="#/profilo">cambia</a></p>`;
@@ -138,16 +138,16 @@ export async function apri() {
   ].join(''));
   // email con un caso nuovo (chi è iscritto e non l'ha ancora scelta)
   if (!ospite && !(U.settimana && U.richiamo)) h += `<section class="bv-sez bv-email"><label class="spunta"><input type="checkbox" data-email> <span><b>Un caso nuovo ogni settimana per email</b> — e un promemoria se non passi da qualche giorno. Lo togli quando vuoi.</span></label><p class="small muted" data-email-msg></p></section>`;
-  if (ospite) h += `<section class="bv-sez bv-iscriviti"><h2>Tutto il resto è gratis con l'iscrizione</h2><p>Più di ${Math.max(100, Math.floor((A.numeroCasi() || 200) / 10) * 10)} casi, i percorsi con attestato, i curricula, gli esami simulati, le sfide e i tuoi progressi salvati.</p>
+  if (ospite) h += `<section class="bv-sez bv-iscriviti"><h2>Tutto il resto è gratis con l'iscrizione</h2><p>Più di ${Math.max(100, Math.floor((A.numeroCasi() || 400) / 10) * 10)} casi, i percorsi con attestato, i curricula, gli esami simulati, le sfide e i tuoi progressi salvati.</p>
     <p class="bv-azioni"><a class="btn primario bv-grande" href="#/iscriviti">Iscriviti gratis</a><a class="btn bv-grande" href="#" data-vai="entra">🔑 Ho già un account</a></p></section>`;
   // 19/12/2026: invito discreto alle donazioni volontarie (solo sulla vetrina radio-quiz.it)
   if (A.sostieni?.()) h += '<section class="bv-sez bv-sostieni"><p class="small"><a href="/grazie.html">❤ Sostieni il progetto</a> — Quiz Radiologia è gratis per tutti: se ti è utile puoi aiutarci a pagare i server con una donazione volontaria. Nessun vantaggio in cambio, la piattaforma resta uguale per tutti.</p></section>';
   box.innerHTML = `<div class="bv">${h.replace('%%CONT%%', () => continua)}</div>`;
 
   box.querySelectorAll('[data-cat]').forEach((b) => { b.onclick = () => { try { localStorage.setItem('rq-profilo-ospite', b.dataset.cat); } catch {} apri(); }; });
-  box.querySelectorAll('[data-percorso]').forEach((b) => { b.onclick = (e) => { if (ospite) { e.preventDefault(); location.hash = '#/iscriviti'; return; } A.avviaPercorso(b.dataset.percorso); }; });
+  box.querySelectorAll('[data-percorso]').forEach((b) => { b.onclick = (e) => { if (ospite) { e.preventDefault(); A.iscrivitiPer('percorso'); return; } A.avviaPercorso(b.dataset.percorso); }; });
   { const q = box.querySelector('.bv-turno'), r = [...document.querySelectorAll?.('#hv-eroe .hv-turno') || []].map((x) => x.cloneNode(true)); if (q) for (const x of r) { if (!ospite) x.querySelector('b').textContent = x.matches('.hv-tsrm') ? '🩻 Gioca il turno del TSRM' : '🎮 Gioca un turno particolare'; q.append(x); } }
-  box.querySelectorAll('.bv-scheda.chiusa[href]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); location.hash = '#/iscriviti'; }; });
+  box.querySelectorAll('.bv-scheda.chiusa[href]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); A.iscrivitiPer('sezione'); }; });
   box.querySelector('[data-nuovo]')?.addEventListener('click', async () => { const id = await A.casoFacileId(); location.hash = id ? '#/caso/' + id : '#/'; });
   box.querySelector('[data-congresso]')?.addEventListener('submit', (e) => { e.preventDefault(); const c = e.target.c.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c) location.hash = '#/congresso/' + c; });
   box.querySelector('[data-email]')?.addEventListener('change', (e) => A.sceltaEmailCasi(e.currentTarget, box.querySelector('[data-email-msg]')));

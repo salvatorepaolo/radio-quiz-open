@@ -9,8 +9,8 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 const QUI = path.dirname(fileURLToPath(import.meta.url)), memo = new Map();
-// 25/12: anche /api/prova e /api/stagione (titoli dei casi aperti a tutti e della sfida)
-const CON_CASI = /^\/api\/(?:casi|esame|errori|percorsi|ripasso|consigli|prova|stagione)(?:\/|$)/;
+// 25/12: anche /api/prova e /api/stagione (titoli dei casi aperti a tutti e della sfida); 1/1/2027: anche i casi commentati
+const CON_CASI = /^\/api\/(?:casi|esame|errori|percorsi|ripasso|consigli|prova|stagione|commentati)(?:\/|$)/;
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 function leggi(id) {
   if (!memo.has(id)) {

@@ -837,20 +837,20 @@ function apriEsitoEsame() {
         ${c.spiegazione ? `<div class="spiegazione">${A.esc(c.spiegazione)}</div>` : ''}<p><a href="#/caso/${A.esc(c.id)}">Riapri il caso con le immagini</a></p></td></tr>`).join('')}
     </tbody></table>
     ${A.LIVELLI_ESAME[e.livello] && A.CLOUD && !A.ADMIN ? '<h2>I tuoi esami di livello</h2><div id="es-storico"><p class="muted small">Carico lo storico…</p></div>' : ''}
-    ${lista && !eTsrm(e) ? '<p class="avviso">Sessione salvata. Il docente di riferimento rilegge i referti e segna le discrepanze (nessuna, minore, maggiore): le trovi in «Esame simulato» → «I tuoi turni».</p>' : ''}
+    ${e.livello === 'lista' ? '<p class="avviso">Sessione salvata. Il docente di riferimento rilegge i referti e segna le discrepanze (nessuna, minore, maggiore): le trovi in «Esame simulato» → «I tuoi turni».</p>' : ''}
     ${e.livello === 'guardia' ? '<p class="avviso">Turno salvato. Il tuo docente di riferimento rilegge i referti e segna le discrepanze: le trovi in «Esame simulato» → «I tuoi turni» e, con il commento, in ogni caso.</p>' : ''}
     ${e.livello === 'pre' ? '<p class="avviso">Test d\'ingresso salvato: ora svolgi il percorso; quando lo completi si apre il test finale con gli stessi casi.</p>' : ''}
-    <p><button id="es-nuovo" class="primary">Nuovo esame</button>${(A.LIVELLI_ESAME[e.livello] || spec) && tuo >= A.SOGLIA_SUPERATO && !A.ADMIN ? ' <button id="es-attestato" class="ghost">Attestato</button>' + (A.CLOUD ? ' <button id="es-condividi" class="btn li">Condividi su LinkedIn</button>' : '') : ''} <a href="#/">Torna all'elenco</a></p>`;
+    <p>${e.livello === 'turno' ? '' : '<button id="es-nuovo" class="primary">Nuovo esame</button>'}${(A.LIVELLI_ESAME[e.livello] || spec) && tuo >= A.SOGLIA_SUPERATO && !A.ADMIN ? ' <button id="es-attestato" class="ghost">Attestato</button>' + (A.CLOUD ? ' <button id="es-condividi" class="btn li">Condividi su LinkedIn</button>' : '') : ''} <a href="#/">Torna all'elenco</a></p>`;
   if (eTsrm(e)) A.$(corpoDi(e)).querySelectorAll('a[href^="#/caso/"]').forEach((a) => a.addEventListener('click', () => A.scriviSessione('quiz-livello', { id: decodeURIComponent(a.getAttribute('href').split('/')[2]), l: 'tsrm' })));   // si riapre con le domande da tecnico
   A.$('#es-attestato')?.addEventListener('click', () => A.apriAttestatoEsame(spec ? { livello: e.titolo, spec: true, minuti: e.minutiTot, punteggio: tuo, data: e.data, n } : { livello: e.livello, punteggio: tuo, data: e.data, n }));
   // 11/12: invito a scegliere paese e università per le classifiche (una volta, a chi non l'ha ancora fatto)
-  if (A.CLOUD && !A.ADMIN) A.invitoSede(A.$('#vista-esame .es-esito') || A.$('#es-nuovo')?.closest('p')?.parentElement);
+  if (A.CLOUD && !A.ADMIN) A.invitoSede(A.$('#vista-esame .es-esito') || A.$(corpoDi(e)));
   // 11/12: condivisione con il link di verifica: serve l'esame salvato sul server (l'ultimo dello stesso livello)
   A.$('#es-condividi')?.addEventListener('click', () => { const s = (A.ESAMI_MIEI || []).filter((x) => x.livello === e.livello).pop();
     if (s?.data) A.condividiAttestato('esame', s.data); else A.avvisoBreve('L\'esame non è ancora salvato sul server: riprova tra qualche secondo.'); });
   if (A.$('#es-storico')) setTimeout(async () => { const st = await A.storicoEsami(); if (A.$('#es-storico')) A.$('#es-storico').innerHTML = htmlStoricoEsami(st); }, 1500);
   A.qsAll('.tab-esame button[data-i]').forEach((b) => b.onclick = () => { const r = A.qs1(`tr.corr[data-i="${b.dataset.i}"]`); r.hidden = !r.hidden; });
-  A.$('#es-nuovo').onclick = () => { location.hash = '#/esame'; };
+  if (A.$('#es-nuovo')) A.$('#es-nuovo').onclick = () => { location.hash = '#/esame'; };   // 1/1/2027: nei giochi c'è già «Un altro turno»
 }
 // istruzioni che app.js eseguiva al caricamento (pulsanti e moduli di queste pagine): ora una volta, al primo uso
 export function avvio() {

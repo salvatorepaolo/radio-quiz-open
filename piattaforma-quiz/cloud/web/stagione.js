@@ -53,12 +53,12 @@ export async function apri() {
       <p class="muted small">Da 3 a 20 caratteri: lettere, numeri, punto, trattino o trattino basso, senza spazi. Lo cambi quando vuoi, anche dal profilo.</p></div>`;
   }
   const link = `${location.origin}/?da=sfida#/stagione`;
-  const testoCond = () => (lingua() === 'en' ? (mia?.posizione ? `I am number ${mia.posizione} in “${titolo}” on Radiology Quiz: real imaging cases every week, free. Can you beat me?`
-    : `Join me in “${titolo}” on Radiology Quiz: real imaging cases every week, free, with a leaderboard.`) : mia?.posizione ? `Sono ${mia.posizione}° in «${titolo}» su Quiz Radiologia: un caso reale di diagnostica per immagini a settimana, gratis. Mi superi?`
-    : `Partecipa con me a «${titolo}» su Quiz Radiologia: un caso reale di diagnostica per immagini a settimana, gratis, con classifica.`);
+  const testoCond = () => (lingua() === 'en' ? (mia?.posizione ? `I am number ${mia.posizione} in “${titolo}” on Radiology Quiz: two real imaging cases every week, free. Can you beat me?`
+    : `Join me in “${titolo}” on Radiology Quiz: two real imaging cases every week, free, with a leaderboard.`) : mia?.posizione ? `Sono ${mia.posizione}° in «${titolo}» su Quiz Radiologia: due casi reali di diagnostica per immagini a settimana, gratis. Mi superi?`
+    : `Partecipa con me a «${titolo}» su Quiz Radiologia: due casi reali di diagnostica per immagini a settimana, gratis, con classifica.`);
   box.innerHTML = `<header class="nv-testa">${figInverno()}<div><h1>❄️ ${A.esc(titolo)}</h1>
       <p class="nv-periodo">${A.esc(giorno(s.dal))} – ${A.esc(giorno(s.al))}</p>
-      <p>Ogni settimana un caso nuovo, lo stesso che esce sui social e in homepage.</p>
+      <p>Ogni settimana due casi nuovi, gli stessi che escono sui social e in homepage.</p>
       <ul class="es-regole"><li><b>${d.usciti.length}</b> <span>casi usciti</span></li><li><b>${d.prossimi.length}</b> <span>in arrivo</span></li>${s.inCorso && fine >= 0 ? `<li><b>${fine}</b> <span>${fine === 1 ? 'giorno alla fine' : 'giorni alla fine'}</span></li>` : '<li><b>conclusa</b></li>'}</ul></div></header>
     <ol class="nv-cammino" aria-label="Il calendario della sfida">${passi}</ol>
     <ol class="cf-passi"><li><span class="cf-n" aria-hidden="true">✅</span><div><b>Scelta multipla</b><small>Le stesse domande per tutti.</small></div></li>

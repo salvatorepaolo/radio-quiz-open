@@ -206,15 +206,37 @@ function mostraAccesso(msg = '', pannello = ISTANZA?.ad ? 'dominio' : 'entra') {
   pannelloAccesso(pannello);
   { const pa = $('#perche-accesso'); if (pa) pa.hidden = true; }
   $('#msg-accesso').textContent = msg;
+  if (pannello === 'iscriviti' && !AZIENDA()) versoScheda(false);   // 1/1/2027: da qualunque parte si arrivi, la scheda è subito sullo schermo
 }
 function avvisoAccesso(testo, reinvia = '') {
   pannelloAccesso('avviso'); $('#avviso-testo').textContent = testo;
   $('#avviso-reinvia').hidden = !reinvia; $('#avviso-reinvia').dataset.email = reinvia;
 }
 // 1.246: dai pulsanti della presentazione si scende alla scheda (sul telefono la presentazione sta sopra)
-const versoScheda = () => setTimeout(() => qs1('#vista-accesso .accesso-scheda')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+// 1/1/2027: arrivando da un'altra pagina o con il link diretto si va alla scheda senza animazione (dolce = false) e per 3
+// secondi la si tiene lì mentre immagini e riquadri della presentazione si caricano; appena la persona tocca qualcosa si smette
+let schedaFerma = null;
+function versoScheda(dolce = true) {
+  const s = qs1('#vista-accesso .accesso-scheda'); if (!s) return;
+  const vai = () => { if (!$('#vista-accesso').hidden) s.scrollIntoView({ block: 'start', behavior: dolce === false ? 'instant' : 'smooth' }); };
+  schedaFerma?.(); setTimeout(vai, 60);
+  if (dolce !== false || typeof ResizeObserver === 'undefined') return;
+  const ro = new ResizeObserver(vai), gesti = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+  const basta = () => { ro.disconnect(); clearTimeout(t); gesti.forEach((g) => removeEventListener(g, basta, true)); removeEventListener('hashchange', basta); schedaFerma = null; };
+  const t = setTimeout(basta, 3000);
+  gesti.forEach((g) => addEventListener(g, basta, { capture: true, passive: true })); addEventListener('hashchange', basta);
+  ro.observe($('#vista-accesso')); schedaFerma = basta;
+}
+// 1/1/2027: perché si chiede l'accesso (caso, sezione o percorso chiusi), scritto in cima alla scheda. Non nelle aziende: lì si entra su invito
+const PERCHE_ACCESSO = { caso: 'Questo caso si apre con un account gratuito: iscriviti o entra e lo ritrovi subito.',
+  sezione: 'Questa sezione si apre con un account gratuito: iscriviti o entra.', percorso: 'Questo percorso si apre con un account gratuito: iscriviti o entra.' };
+let percheDopo = '';   // motivo da scrivere quando si apre #/iscriviti da una scheda con il lucchetto
+function spiegaAccesso(k) { const pa = $('#perche-accesso'); if (!pa || !PERCHE_ACCESSO[k] || AZIENDA()) return; pa.textContent = PERCHE_ACCESSO[k]; pa.hidden = false; versoScheda(false); }
+function iscrivitiPer(k) { percheDopo = k; location.hash = '#/iscriviti'; }
+// sezioni che chiedono un account: con l'indirizzo diretto si dice perché compare la pagina di accesso
+const SEZIONI_ACCOUNT = new Set(['vetrini', 'esame', 'difficili', 'screening', 'programma', 'allenamento', 'progressi', 'errore', 'badge', 'sfide', 'tc-coronarie', 'mie-statistiche']);
 qsAll('#vista-accesso [data-vai]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); pannelloAccesso(a.dataset.vai); versoScheda(); }));
-qsAll('#vista-accesso a[href="#/iscriviti"]').forEach((a) => a.addEventListener('click', versoScheda));
+qsAll('#vista-accesso a[href="#/iscriviti"]').forEach((a) => a.addEventListener('click', () => { if (location.hash === '#/iscriviti') versoScheda(); }));
 // chiamata senza sessione: restituisce { ok, stato, dati }
 // 29/11: se il server chiede la verifica anti-robot (428 con «sfida», solo dopo molte iscrizioni dalla stessa rete),
 // il browser trova il numero (prova di lavoro SHA-256, formato ALTCHA) e rimanda la richiesta: chi compila non fa nulla
@@ -7550,7 +7572,7 @@ async function dopoRispostaGuidata() {
   const card = document.createElement('div'); card.className = 'guida-dopo';
   if (OSPITE) {
     try { const f = provaFatti(); if (!f.includes(V.caso.id)) localStorage.setItem('rq-prova-fatti', JSON.stringify([...f, V.caso.id].slice(-20))); } catch {}
-    card.innerHTML = `<h3>Ti è piaciuto?</h3><p>Con un account gratuito trovi più di 180 casi in tutte le metodiche, percorsi con attestato, i tuoi progressi e gli errori da ripassare.</p><p class="riga"><a class="btn primario" href="#/iscriviti">Iscriviti gratis</a> <button type="button" class="ghost" data-altro>Prova un altro caso</button></p>`;
+    card.innerHTML = `<h3>Ti è piaciuto?</h3><p>Con un account gratuito trovi più di 400 casi in tutte le metodiche, percorsi con attestato, i tuoi progressi e gli errori da ripassare.</p><p class="riga"><a class="btn primario" href="#/iscriviti">Iscriviti gratis</a> <button type="button" class="ghost" data-altro>Prova un altro caso</button></p>`;
     card.querySelector('[data-altro]').onclick = async () => {
       const p = await elencoProva(), f = provaFatti(), c = p.casi.find((x) => !f.includes(x.id) && x.id !== V.caso.id) || p.casi.find((x) => x.id !== V.caso.id);
       if (c) location.hash = '#/caso/' + c.id;
@@ -9544,8 +9566,8 @@ async function router() {
     if (AZIENDA() || (await istanzaPronta).modo === 'azienda') { location.hash = '#/'; return; }   // nelle aziende solo su invito
     if (!pronto) pronto = chiSono();
     await pronto;
-    if (!UTENTE) { pronto = null; mostraAccesso('', 'iscriviti'); return; }
-    location.hash = '#/'; return;                                  // già dentro: niente iscrizione
+    if (!UTENTE) { pronto = null; const k = percheDopo; percheDopo = ''; mostraAccesso('', 'iscriviti'); spiegaAccesso(k); return; }
+    percheDopo = ''; location.hash = '#/'; return;                                  // già dentro: niente iscrizione
   }
   if (tipo === 'aiuto' && !UTENTE) {
     const ok = await (pronto ||= chiSono());
@@ -9632,7 +9654,7 @@ async function router() {
       if (tipo === 'caso' && !AZIENDA()) { const att = await fetch('/api/casi/' + encodeURIComponent(idc), { credentials: 'same-origin' }).then((r) => r.json()).then((j) => j.attende).catch(() => ''); if (att) { location.hash = '#/benvenuto'; avvisoBreve(att); return; } }
       if (tipo === 'caso' && /^caso-[a-z0-9-]{1,40}$/i.test(idc)) try { localStorage.setItem('rq-caso-dopo', JSON.stringify({ c: idc, t: Date.now() })); } catch {}
       // 25/12: chi arriva da ospite su un caso non aperto a tutti (per esempio dalla sfida) legge perché gli si chiede l'accesso
-      if (tipo === 'caso' && !AZIENDA()) { mostraAccesso(); const pa = $('#perche-accesso'); pa.textContent = 'Questo caso si apre con un account gratuito: iscriviti o entra e lo ritrovi subito.'; pa.hidden = false; versoScheda(); } else mostraAccesso();
+      if (tipo === 'caso' && !AZIENDA()) { mostraAccesso(); spiegaAccesso('caso'); } else mostraAccesso();
       return;
     }
     if (!ok) return;
@@ -9656,6 +9678,12 @@ async function router() {
       try { localStorage.setItem('rq-esperto-dopo', String(Date.now())); } catch {}
       mostraAccesso(IN_INGLESE ? 'Sign up or sign in: then you can send the request to become an expert.' : 'Iscriviti o entra: poi invii la richiesta per diventare esperto.', 'iscriviti'); return;
     }
+    if (!ok) return;
+  }
+  // 1/1/2027: sezione che chiede un account, aperta da ospite con l'indirizzo diretto: si dice perché compare l'accesso
+  if (SEZIONI_ACCOUNT.has(tipo) && !UTENTE && !FINESTRA_N && (await istanzaPronta)?.modo !== 'azienda') {
+    const ok = await (pronto ||= chiSono(true));
+    if (!UTENTE && CLOUD) { pronto = null; mostraAccesso(); spiegaAccesso('sezione'); return; }
     if (!ok) return;
   }
   if (!pronto) pronto = chiSono();
@@ -10140,7 +10168,7 @@ function attendiStagione() { return Promise.race([datiStagione(), new Promise((o
 function casoInStagione(id) { const s = STAGIONE?.stagione; return !!(s?.inCorso && (STAGIONE.usciti || []).some((c) => c.id === id)); }
 function mostraInvitoStagione() { const h = $('#hv-stagione'); if (h) h.hidden = !STAGIONE?.stagione?.inCorso || AZIENDA(); }
 const PONTE_ST = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
-  get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, mostraAccesso: () => mostraAccesso() };
+  get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, mostraAccesso: () => { mostraAccesso(); if (!AZIENDA()) versoScheda(false); } };
 function caricaGiochi() { return import('./giochi.js').then((m) => { m.collega({ esami: caricaEsami, get $() { return $; }, get esc() { return esc; }, get UTENTE() { return UTENTE; }, get ADMIN() { return ADMIN; }, AZIENDA: () => AZIENDA(), stagione: () => attendiStagione() }); return m; }); }
 function caricaStagione() { return (caricaStagione_P ||= import('./stagione.js').then((m) => { m.collega(PONTE_ST); return m; }).catch((e) => { caricaStagione_P = null; throw e; })); }
 const PONTE_CLS = { get $() { return $; }, get esc() { return esc; }, get getJSON() { return getJSON; }, get postJSON() { return postJSON; }, get NonAutorizzato() { return NonAutorizzato; },
@@ -10154,7 +10182,7 @@ const PONTE_BV = { sostieni: () => SOSTIENI(), get $() { return $; }, get esc() 
   prepara: () => caricaElencoDati(), elencoProva: () => elencoProva(), provaFatti: () => provaFatti(), mioProfilo: () => mioProfilo(), percorsoDiPartenza: (p) => percorsoDiPartenza(p),
   percorsoPerProfilo: (p, prof) => profiliDi(p).includes(prof) || (['clinico', 'studente'].includes(prof) && profiliDi(p).includes('medico')), profiliDi: (p) => profiliDi(p),
   statoPercorso: (p) => statoPercorso(p), avviaPercorso: (id) => avviaPercorso(id), casoFacileId: () => casoFacileId(), sceltaEmailCasi: (b, m) => sceltaEmailCasi(b, m),
-  titoloBreve: (c) => c?.titolo || '', numeroCasi: () => ELENCO.length, mostraAccesso: () => mostraAccesso(),
+  titoloBreve: (c) => c?.titolo || '', numeroCasi: () => ELENCO.length, mostraAccesso: () => { mostraAccesso(); if (!AZIENDA()) versoScheda(false); }, iscrivitiPer: (k) => iscrivitiPer(k),
   haScreening: () => ELENCO.some((c) => eScreening(c) && (c.visibile !== false || AUTORE)), haVetrini: () => ELENCO.some(eVetrini), stagione: () => attendiStagione(),
   azienda: () => AZIENDA(), amministratore: () => ADMIN, pacs: () => !!ISTANZA.pacs, haDifficili: () => ELENCO.some((c) => c.difficolta === 'Avanzato' && c.visibile !== false && !eScreening(c) && !eVetrini(c)) };   // 18/12: anche screening, vetrini, «Cerca l'errore» e casi riservati nel benvenuto
 let caricaBenvenuto_P = null;

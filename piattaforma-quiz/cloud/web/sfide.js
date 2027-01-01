@@ -283,7 +283,7 @@ export async function apriNuova(esame = false) {
       <label>Titolo <input id="sf-titolo" maxlength="80" placeholder="Es. Prova di fine semestre, 2° anno" value=""></label>
       ${campiEsame}
       <div class="sf-filtri"><input id="sf-cerca" type="search" placeholder="Cerca tra i casi" aria-label="Cerca tra i casi">
-        <select id="sf-metodica" aria-label="Metodica"><option value="">Tutte le metodiche</option>${metodiche.map((m) => `<option>${A.esc(m)}</option>`).join('')}</select>
+        <select id="sf-metodica" aria-label="Metodica"><option value="">Tutte le metodiche</option>${metodiche.map((m) => `<option value="${A.esc(m)}">${A.esc(m)}</option>`).join('')}</select>
         <select id="sf-anno" aria-label="Anno del programma"><option value="">Tutto il programma</option>${[1, 2, 3, 4].map((a) => `<option value="${a}">Argomenti del ${a}° anno</option>`).join('')}</select>
         <button type="button" class="ghost" id="sf-caso">🎲 20 a caso</button></div>
       <p><b id="sf-conta">0 casi scelti</b> <span class="muted small">(da ${MIN} a ${MAX})</span></p>
@@ -301,7 +301,7 @@ export async function apriNuova(esame = false) {
           <span class="muted small" id="sf-chiude"></span></div>
         <p class="muted small">Da 1 ora a 90 giorni: allo scadere nessuno può più accettare né rispondere per la classifica.</p></fieldset>
       <div class="sf-filtri"><input id="sf-cerca" type="search" placeholder="Cerca tra i casi" aria-label="Cerca tra i casi">
-        <select id="sf-metodica" aria-label="Metodica"><option value="">Tutte le metodiche</option>${metodiche.map((m) => `<option>${A.esc(m)}</option>`).join('')}</select>
+        <select id="sf-metodica" aria-label="Metodica"><option value="">Tutte le metodiche</option>${metodiche.map((m) => `<option value="${A.esc(m)}">${A.esc(m)}</option>`).join('')}</select>
         <button type="button" class="ghost" id="sf-caso">🎲 5 a caso</button></div>
       <p><b id="sf-conta">0 casi scelti</b> <span class="muted small">(da ${MIN} a ${MAX})</span></p>
       <div id="sf-lista" class="sf-lista"></div>
