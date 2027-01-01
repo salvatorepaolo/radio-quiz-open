@@ -7,8 +7,8 @@
     "build": "node build.mjs"
   },
   "dependencies": {
-    "@cornerstonejs/core": "5.19.4",
-    "@cornerstonejs/tools": "5.19.4",
+    "@cornerstonejs/core": "5.29.8",
+    "@cornerstonejs/tools": "5.29.8",
     "esbuild": "^0.28.2"
   },
   "overrides": {

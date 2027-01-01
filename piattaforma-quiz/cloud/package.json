@@ -5,8 +5,8 @@
   "private": true,
   "type": "module",
   "devDependencies": {
-    "aws-cdk": "^2.1149.0",
-    "aws-cdk-lib": "^2.279.0",
+    "aws-cdk": "^2.1152.0",
+    "aws-cdk-lib": "^2.280.0",
     "constructs": "^10.3.0"
   }
 }
