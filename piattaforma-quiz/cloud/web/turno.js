@@ -5,6 +5,7 @@ import { GRAZIE, SEGUITI, TEMI, TELEFONATE_VERE } from './turno-dati.js';
 import { suona } from './suoni.js';
 import { annotaTelefonata, telefonateFinite, SEGUITI_TELEFONO } from './turno-telefono.js';
 import { linkGioco } from './condividi-gioco.js';
+import { VERSIONE_LISTA, daPS } from './turno-lista.js';
 export { TEMI };
 // prova «Urgenze e richieste» (31/12, turno-urgenze.js, solo medico): il modulo riempie questo oggetto quando si carica
 export const PROVA_URGENZE = {};
@@ -27,24 +28,25 @@ export function conSeme(seme, fai) {   // Math.random diventa ripetibile solo me
   const vero = Math.random; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   try { return fai(); } finally { Math.random = vero; }
 }
-export function leggiSfidaTurno(p, gioco = '') { const m = /^([a-z0-9]{6})-([a-z]+)-(calmo|vero|folle)-(\d{1,4})$/.exec(p || ''); return m && TEMI[m[2]] && (TEMI[m[2]].gioco || '') === gioco ? { seme: m[1], tema: m[2], ritmo: m[3], daBattere: +m[4] } : null; }
+// 1/1/2027: in fondo al codice la versione della lista (turno-lista.js). Senza, il link è di prima: si ripete la vecchia estrazione
+export function leggiSfidaTurno(p, gioco = '') { const m = /^([a-z0-9]{6})-([a-z]+)-(calmo|vero|folle)-(\d{1,4})(?:-(2))?$/.exec(p || ''); return m && TEMI[m[2]] && (TEMI[m[2]].gioco || '') === gioco ? { seme: m[1], tema: m[2], ritmo: m[3], daBattere: +m[4], ...(m[5] ? { lista: +m[5] } : {}) } : null; }
 // casi (10 tuoi, 3 dei colleghi, alcuni in arrivo dal PS) e imprevisti di una partita
-export function preparaPartita({ seme, tema, passo, pool, casiLista, dividiLista, durata = 60, n = 10 }) {
+export function preparaPartita({ seme, tema, passo, pool, casiLista, dividiLista, voce = null, durata = 60, n = 10 }) {
   const Te = TEMI[tema] || TEMI.normale, gio = GIOCHI[Te.gioco], tipo = gio ? 'tsrm' : 'reparto';
   return conSeme(`${seme}-${tema}`, () => {
-    const casi = [...pool].sort((a, b) => (a.id < b.id ? -1 : 1)), lungo = (c) => /^(TC|RM)/i.test(c.modalita), brevi = casi.filter((c) => !lungo(c)), q = brevi.length / Math.max(1, casi.length - brevi.length);
-    const fonte = gio || Te.urgenze ? casi : casi.filter((c) => !lungo(c) || Math.random() < q), tutti = casiLista(Te.colleghi && !gio ? n + 3 : n, tipo, [...fonte]); if (tutti.length < n) throw new Error('casi');
-    const miei = dividiLista(tutti, n), usati = new Set(tutti.map((x) => x.id)), ps = casiLista(Te.ps, tipo, fonte.filter((c) => !usati.has(c.id) && !/^RM/i.test(c.modalita)));
+    const casi = (voce ? pool.filter((c) => voce(c.id)) : [...pool]).sort((a, b) => (a.id < b.id ? -1 : 1)), lungo = (c) => /^(TC|RM)/i.test(c.modalita), brevi = casi.filter((c) => !lungo(c)), q = brevi.length / Math.max(1, casi.length - brevi.length);
+    const fonte = gio || Te.urgenze ? casi : casi.filter((c) => !lungo(c) || Math.random() < q), tutti = casiLista(Te.colleghi && !gio ? n + 3 : n, tipo, [...fonte], voce, Te.ps); if (tutti.length < n) throw new Error('casi');
+    const miei = dividiLista(tutti, n), usati = new Set(tutti.map((x) => x.id)), ps = casiLista(Te.ps, tipo, fonte.filter((c) => !usati.has(c.id) && !/^RM/i.test(c.modalita) && (!voce || daPS(voce(c.id)))), voce);
     for (const x of tutti) { x.atteso = Math.min(x.atteso, 8); if (x.arrivo) x.arrivo = Math.min(x.arrivo, Math.ceil(durata / 3)); }
     // dal PS: uno ogni tanto fino a dieci minuti dalla fine; se nessuno lo prende, dopo un po' lo referta un collega (di notte no)
-    ps.forEach((x, i) => { Object.assign(x, { ps: true, prov: 'Pronto soccorso', atteso: Math.min(x.atteso, 8), arrivo: Math.round(6 + (i + Math.random() * 0.8) * (durata - 18) / ps.length) }); x.quando = 0; x.via = Te.colleghi ? x.arrivo + 9 : 9e6; x.fine = x.via + x.atteso; });
+    ps.forEach((x, i) => { Object.assign(x, { ps: true, ...(voce ? {} : { prov: 'Pronto soccorso' }), atteso: Math.min(x.atteso, 8), arrivo: Math.round(6 + (i + Math.random() * 0.8) * (durata - 18) / ps.length) }); x.quando = 0; x.via = Te.colleghi ? x.arrivo + 9 : 9e6; x.fine = x.via + x.atteso; });
     const prog = programmaImprevisti(999, 1, 'tutti', Math.random, { passo, fonte: gio?.imprevisti || null }), nuovi = Te.urgenze ? PROVA_URGENZE.imprevisti || [] : [], primi = (nuovi.length ? nuovi : Te.primi).map((id) => [Math.random(), id]).sort((a, b) => a[0] - b[0]).slice(0, nuovi.length || 4).map((x) => x[1]), ids = prog.map((x) => x.id).filter((id) => !primi.includes(id) && !Te.no.includes(id));
     if (!nuovi.length) primi.forEach((id, i) => ids.splice(i * 2, 0, id));
     if (GUASTI_TURNO.scegli) { const mod = casi.filter((c) => miei.has(c.id)).map((c) => c.modalita || ''), gu = GUASTI_TURNO.scegli(gio ? 'tsrm' : 'medico', mod, Te.no, /notte/.test(tema)), resto = GUASTI_TURNO.senza(ids, gu); ids.length = 0; ids.push(...resto); gu.forEach((id, i) => ids.splice(nuovi.length ? i * 2 : 1 + i * 3, 0, id)); }
     const tipi = ['lente', 'buio', 'mouse', 'aggiorna', ...(GUASTI_TURNO.scegli ? ['righe', 'pixel', 'tinta', 'chiaro', 'spento'] : [])], quanti = passo >= 300e3 ? 0 : passo < 60e3 ? 9 : 6, fetta = (durata - 8) / Math.max(1, quanti), guasti = Array.from({ length: quanti }, (_, i) => ({ t: Math.round((3 + (i + Math.random() * 0.7) * fetta) * min), tipo: tipi[Math.floor(Math.random() * tipi.length)] }));
     if (quanti && !guasti.slice(0, 2).some((x) => x.tipo === 'aggiorna')) guasti[Math.floor(Math.random() * 2)].tipo = 'aggiorna';   // 31/12: «Aggiornamento in corso» capita in ogni turno, tra i primi due guasti
     guasti.forEach((x, i) => { if (i && x.tipo === guasti[i - 1].tipo) x.tipo = tipi[(tipi.indexOf(x.tipo) + 1) % tipi.length]; });
-    return { guasti, casi: tutti.filter((x) => miei.has(x.id)).map((x) => x.id), info: [...tutti, ...ps], imprevisti: nuovi.length && PROVA_URGENZE.intreccia ? PROVA_URGENZE.intreccia(prog, ids, durata) : prog.slice(0, ids.length).map((p, i) => ({ ...p, id: ids[i] })) };
+    return { ...(voce ? { lista: VERSIONE_LISTA } : {}), guasti, casi: tutti.filter((x) => miei.has(x.id)).map((x) => x.id), info: [...tutti, ...ps], imprevisti: nuovi.length && PROVA_URGENZE.intreccia ? PROVA_URGENZE.intreccia(prog, ids, durata) : prog.slice(0, ids.length).map((p, i) => ({ ...p, id: ids[i] })) };
   });
 }
 // tra venti partite possibili, quella con meno casi e imprevisti già capitati su questo browser
@@ -66,7 +68,7 @@ export function faiPausa(g) {   // due minuti in meno, stress in giù; con un'ur
 // una volta al secondo sullo schermo del turno: cambia g e restituisce gli avvisi da mostrare (null = niente di nuovo)
 export function battito(g) {
   const ora = Date.now(), avvisi = [], m = Math.floor((ora - g.inizio) / min); let cambiato = false;
-  if (m > (g.minuto || 0)) { g.minuto = m; cambiato = true; const f = urgenzeFerme(g, 12); piu(g, f ? 3 * f : 0.5); }
+  if (m > (g.minuto || 0)) { g.minuto = m; cambiato = true; const f = Math.min(urgenzeFerme(g, 12), g.lista ? (giocoDi(g) ? 3 : 5) : 99); piu(g, f ? 3 * f : 0.5); }   // 1/1/2027: con le priorità vere le urgenze sono di più, lo stress non sale più in fretta di prima
   if (g.grazie && ora >= g.grazie.t) { { const G = giocoDi(g)?.grazie || GRAZIE; avvisi.push((G[g.grazie.chi] || G.altro)[en() ? 1 : 0]); } piu(g, -10); g.grazie = null; cambiato = true; suona('giusto'); }
   if ((g.stress || 0) >= 100) { g.crolli = (g.crolli || 0) + 1; g.stress = 55; g.scadenza -= 3 * min; cambiato = true; suona('sbagliato'); avvisi.push(T('🤯 Troppo stress: hai fissato la parete per tre minuti. Si riparte da lì.', '🤯 Too much stress: you stared at the wall for three minutes. Back to it.')); }
   const nuovi = g.info.filter((x) => x.ps && !x.mio && x.arrivo <= (ora - g.inizio) / min && !(g.notificati || []).includes(x.id));
@@ -123,7 +125,7 @@ const AREA = { l219: 'persone', gdpr: 'persone', com: 'persone', viol: 'persone'
 export const areaDi = (x) => AREA[[].concat(x.rif)[0]] || 'sicurezza';
 export function riassunto(g) {   // ciò che serve all'esito: si salva con la sessione chiusa
   const urg = g.info.filter((x) => g.casi.includes(x.id) && x.prio === 'urgente').map((x) => ({ id: x.id, attesa: g.fatto?.[x.id] ? (g.fatto[x.id] - g.inizio) / min - x.arrivo : null }));
-  return { seme: g.seme, tema: g.tema, ritmo: g.ritmoId, daBattere: g.daBattere ?? null, stress: Math.round(g.stress || 0), crolli: g.crolli || 0, pause: (g.pause || []).length, pauseMale: g.pauseMale || 0, telefonate: g.telefonate || [], ...(g.medico ? { medico: Object.fromEntries(Object.entries(g.medico).filter(([id]) => g.casi.includes(id))) } : {}), doppi: (g.doppi || []).map(({ a, b, v }) => ({ a, b, v })), urg,
+  return { seme: g.seme, ...(g.lista ? { lista: g.lista } : {}), tema: g.tema, ritmo: g.ritmoId, daBattere: g.daBattere ?? null, stress: Math.round(g.stress || 0), crolli: g.crolli || 0, pause: (g.pause || []).length, pauseMale: g.pauseMale || 0, telefonate: g.telefonate || [], ...(g.medico ? { medico: Object.fromEntries(Object.entries(g.medico).filter(([id]) => g.casi.includes(id))) } : {}), doppi: (g.doppi || []).map(({ a, b, v }) => ({ a, b, v })), urg,
     ...(conUrgenze(g) ? { urgenze: { casi: Object.fromEntries(Object.entries(g.urg || {}).filter(([id, x]) => g.risultati[id] && x.v != null)), richieste: g.richieste || {} } } : {}),
     ps: g.info.filter((x) => x.ps && g.casi.includes(x.id)).map((x) => x.id), da: Object.fromEntries(g.imprevisti.filter((y) => y.da).map((y) => [y.id, y.da])) };
 }
@@ -162,7 +164,7 @@ export function htmlPagella(e, esc) {
 }
 // ---- sfida tra colleghi: il link ripete casi, esami in arrivo e imprevisti (le conseguenze dipendono dalle scelte)
 export const linkSfida = (e, p) => linkGioco(rottaTurno(e.turno).split('/')[2], 'sfida', codiceSfida(e, p));
-export const codiceSfida = (e, p) => `${e.turno.seme}-${e.turno.tema}-${e.turno.ritmo}-${Math.min(9999, p)}`;
+export const codiceSfida = (e, p) => `${e.turno.seme}-${e.turno.tema}-${e.turno.ritmo}-${Math.min(9999, p)}${e.turno.lista ? `-${e.turno.lista}` : ''}`;
 export function testoSfida(e, p) { const chi = giocoDi(e.turno) ? T(' da TSRM', ' as a radiographer') : ''; return T(`Ho fatto un turno${chi} su Quiz Radiologia: ${p} punti, voto ${String(pagella(e).finale).replace('.', ',')}. Stessi casi e stessi imprevisti per te: ce la fai a battermi? `, `I did a shift${chi} on Quiz Radiologia: ${p} points, grade ${pagella(e).finale}. Same cases and same events for you: can you beat me? `); }
 export async function condividiSfida(e, p, msg) {
   const link = linkSfida(e, p), testo = testoSfida(e, p);

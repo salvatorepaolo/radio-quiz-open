@@ -7,6 +7,7 @@ import { creaWorklist, pazientiFittizi, colleghiFittizi, pazienteBreve, etaAl, t
 import { suona, tastoAudio, zitto } from './suoni.js';
 import { conUrgenze, codiceSfida, testoSfida, giocoDi, rottaTurno, temiDi, compagno, dopoDoppio, prossimoGuasto, TEMI, T, battito, condividiSfida, dopoConfronto, dopoImprevisto, dopoReferto, dopoTelefonata, facciaStress, faiPausa, htmlPagella, leggiSfidaTurno, partitaFresca, pausaPossibile, PAUSE, preparaPartita, puntiTurno, riassunto } from './turno.js';
 import { TELEFONATE_NO } from './turno-dati.js';
+import { VERSIONE_LISTA, voceTurno } from './turno-lista.js';
 import { tastoCondividi } from './condividi-gioco.js';
 import { avviaGuasto, fermaGuasto, guastoAttivo, guastoVisibile } from './guasti.js';
 import { richiamoPronto, chiudiRichiamo, SEGUITI_TELEFONO, annotaTelefonata } from './turno-telefono.js';
@@ -49,19 +50,21 @@ function prioritaDi(c, urgenti) {
   if (/screening|controllo|follow|normale/i.test(t) && !RE_PRIORITARIA.test(c.quesito || '')) return 'ordinaria';
   return RE_PRIORITARIA.test(t) ? 'prioritaria' : 'ordinaria';
 }
-function casiLista(n, tipo = 'reparto', fonte = null) {
+// voce: solo nei giochi del turno (turno-lista.js), reparto, priorità e quesito propri del caso; altrUrg = urgenze che arrivano in più dal PS
+function casiLista(n, tipo = 'reparto', fonte = null, voce = null, altrUrg = 0) {
   const T = TIPI_LISTA[tipo] || TIPI_LISTA.reparto;
   const urgenti = new Set(fonte ? [] : [...A.PERCORSI_FISSI, ...A.PERCORSI].filter((p) => GUARDIA_PERCORSI.includes(p.id)).flatMap((p) => p.casi || []));
-  const pool = (fonte || A.elencoProfilo()).filter((c) => !A.eScreening(c) && c.distretto !== 'Informatica' && T.met.includes(A.metodicaDi(c)) && (c.visibile !== false && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/.test(c.titolo || '') || (c.visibile !== false && /SIMULATO/.test(c.titolo || '') && Math.random() < 0.3)));
-  const per = {}; for (const c of pool.sort(() => Math.random() - 0.5)) (per[prioritaDi(c, urgenti)] ||= []).push(c);
+  const prioDi = (c) => (voce ? voce(c.id).prio : prioritaDi(c, urgenti));
+  const pool = (fonte || A.elencoProfilo()).filter((c) => (!voce || voce(c.id)) && !A.eScreening(c) && c.distretto !== 'Informatica' && T.met.includes(A.metodicaDi(c)) && (c.visibile !== false && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/.test(c.titolo || '') || (c.visibile !== false && /SIMULATO/.test(c.titolo || '') && Math.random() < 0.3)));
+  const per = {}; for (const c of pool.sort(() => Math.random() - 0.5)) (per[prioDi(c)] ||= []).push(c);
   // circa un terzo urgenti, poi prioritarie e ordinarie, a rotazione tra le metodiche
-  const quote = { urgente: Math.max(1, Math.round(n * 0.3)), prioritaria: Math.round(n * 0.4) }; quote.ordinaria = n - quote.urgente - quote.prioritaria;
+  const quote = { urgente: voce ? Math.min(n, Math.max(2, Math.round(n * 0.3) - altrUrg)) : Math.max(1, Math.round(n * 0.3)), prioritaria: Math.round(n * 0.4) }; quote.ordinaria = n - quote.urgente - quote.prioritaria;
   const scelti = [], usati = new Set(), metodiche = {};
   for (const [pr, q] of Object.entries(quote)) {
     const l = (per[pr] || []).sort((a, b) => (metodiche[A.metodicaDi(a)] || 0) - (metodiche[A.metodicaDi(b)] || 0));
     for (const c of l) { if (scelti.filter((x) => x.prio === pr).length >= q) break; if (usati.has(c.id)) continue; usati.add(c.id); metodiche[A.metodicaDi(c)] = (metodiche[A.metodicaDi(c)] || 0) + 1; scelti.push({ c, prio: pr }); }
   }
-  for (const c of pool) { if (scelti.length >= n) break; if (!usati.has(c.id)) { usati.add(c.id); scelti.push({ c, prio: prioritaDi(c, urgenti) }); } }
+  for (const c of pool) { if (scelti.length >= n) break; if (!usati.has(c.id)) { usati.add(c.id); scelti.push({ c, prio: prioDi(c) }); } }
   const anno = new Date().getFullYear();
   // una o due urgenze arrivano durante la sessione (interruzione, come al lavoro)
   const urg = scelti.filter((x) => x.prio === 'urgente'), ritardate = new Set((urg.length > 1 ? urg.slice(1, 3) : scelti.filter((x) => x.prio === 'prioritaria').slice(-1)).map((x) => x.c.id));
@@ -71,11 +74,13 @@ function casiLista(n, tipo = 'reparto', fonte = null) {
     const P = PRIORITA[prio];
     const lp = T.prov?.[prio] || P.prov;
     const prov = met === 'Mammografia' && prio === 'ordinaria' ? (Math.random() < 0.6 ? 'Screening mammografico' : 'Ambulatorio senologico') : lp[Math.floor(Math.random() * lp.length)];
-    return { id: c.id, prio, prov, atteso: Math.max(3, Math.round(base * diff)),
+    return { id: c.id, prio, ...(voce ? { prov: voce(c.id).prov, q: voce(c.id).q } : { prov }), atteso: Math.max(3, Math.round(base * diff)),
       arrivo: ritardate.has(c.id) ? (ritardo += 6 + Math.floor(Math.random() * 6)) : 0, acc: `RQ${anno}-${String(10000 + Math.floor(Math.random() * 89999))}`,
       quando: Date.now() - (30 + i * 7 + Math.floor(Math.random() * 20)) * 60e3 };
   });
 }
+// quesito della richiesta: quello proprio del turno, se c'è, altrimenti quello del caso
+const quesitoDi = (x, c) => (x?.q ? T(...x.q) : c?.quesito || '');
 // ---- lista di lavoro e gioco «Il turno» (29/12): stessa pagina, indirizzi e contenitori diversi
 const LISTE = ['lista', 'turno'];
 const rottaDi = (g) => (g?.livello === 'turno' ? rottaTurno(g) : '#/esame/lista');
@@ -149,11 +154,11 @@ async function apriTurno(parte = '', gioco = '') {
     try {
       if (conUrgenze({ tema })) await caricaUrgenze();
       const pool = (await fetch(`/api/prova?turno=${tsrm ? 'tsrm' : '1'}`, { credentials: 'same-origin' }).then((x) => { if (!x.ok) throw new Error('casi'); return x.json(); })).casi.filter((c) => (tsrm ? TSRM.casoSala(c.id) : !conUrgenze({ tema }) || URG.casoUrgenze(c.id))), gia = casiGiocati(tsrm), min = tsrm ? TSRM.MINUTI_TSRM : 60;
-      const dati = { tema, passo: r.passo, pool, casiLista, dividiLista, durata: min, ...(tsrm ? { n: TSRM.N_TSRM } : {}) }, P = sfida ? { ...preparaPartita({ ...dati, seme: sfida.seme }), seme: sfida.seme } : partitaFresca(dati, gia), ora = Date.now(), ids = new Set(P.info.map((x) => x.id));
+      const dati = { tema, passo: r.passo, pool, casiLista, dividiLista, voce: sfida && sfida.lista !== VERSIONE_LISTA ? null : voceTurno, durata: min, ...(tsrm ? { n: TSRM.N_TSRM } : {}) }, P = sfida ? { ...preparaPartita({ ...dati, seme: sfida.seme }), seme: sfida.seme } : partitaFresca(dati, gia), ora = Date.now(), ids = new Set(P.info.map((x) => x.id));
       try { localStorage.setItem(chiaveCasi(tsrm), JSON.stringify([...gia.filter((x) => !P.casi.includes(x)), ...P.casi].slice(tsrm ? -12 : -150))); } catch {}
       A.scriviSessione('quiz-casuale', null);
       A.scriviSessione('quiz-giro', { tipo: 'esame', id: 'turno-' + ora, ...(tsrm ? { gioco } : {}), titolo: tsrm ? T('Il turno del TSRM', 'The radiographer\'s shift') : 'Il turno', casi: P.casi, info: P.info, elenco: pool.filter((c) => ids.has(c.id)), tempi: {}, visti: [], inizio: ora, scadenza: ora + min * 60e3, minuti: min, imprevisti: P.imprevisti, guasti: P.guasti,
-        ambito: tsrm ? T(`${P.casi.length} esami assegnati a te · ${min} minuti`, `${P.casi.length} exams assigned to you · ${min} minutes`) : `${P.casi.length} referti assegnati a te · ${min} minuti`, tipoLista: 'tutti', passo: r.passo, ritmo: r.nome, ritmoId, tema, seme: P.seme, daBattere: sfida?.daBattere ?? null, stress: TEMI[tema].stress, risultati: {}, livello: 'turno' });
+        ambito: tsrm ? T(`${P.casi.length} esami assegnati a te · ${min} minuti`, `${P.casi.length} exams assigned to you · ${min} minutes`) : `${P.casi.length} referti assegnati a te · ${min} minuti`, tipoLista: 'tutti', passo: r.passo, ritmo: r.nome, ritmoId, tema, seme: P.seme, ...(P.lista ? { lista: P.lista } : {}), daBattere: sfida?.daBattere ?? null, stress: TEMI[tema].stress, risultati: {}, livello: 'turno' });
       if (parte) history.replaceState(null, '', rotta);
       suona('inizia'); apriListaLavoro();
     } catch (err) { console.error('turno', err); b.disabled = false; A.$('#tu-msg').textContent = 'Non riesco a preparare la lista: riprova tra poco.'; }
@@ -233,8 +238,8 @@ function apriListaLavoro() {
   const righe = (g2) => arrivatiLista(g2).sort((a, b) => !!g2.risultati[a.id] - !!g2.risultati[b.id] || PRIORITA[a.prio].ord - PRIORITA[b.prio].ord || a.arrivo - b.arrivo).map((x) => {
     const c = titoli[x.id] || {}, r = g2.risultati[x.id], t = g2.tempi[x.id] || 0, dopo = (Date.now() - g2.inizio) / 60e3, stato = r || (!x.mio && dopo >= x.fine) ? 'fatto' : t || (!x.mio && dopo >= x.via) ? 'lettura' : 'da', met = A.metodicaDi(c), distretto = c.distretto || '', p = x.paz, eta = etaAl(p.nascita, g2.inizio);
     const tq = x.arrivo ? g2.inizio + x.arrivo * 60e3 : x.quando || 0, quando = tq ? `${new Date(tq).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' })} ${oraDi(tq)}` : x.ora;
-    return { ...x, met, distretto, quesito: c.quesito || '', stato, quando, eta: testoEta(eta), statoHtml: tsrm ? (stato === 'fatto' ? (x.mio ? `✓ ${T('inviato in', 'sent in')} ${A.mmss(t)}` : T('✓ inviato', '✓ sent')) : stato === 'lettura' ? `${T('in controllo', 'being checked')}${x.mio ? ` · ${A.mmss(t)}` : ''}` : T('da controllare', 'to check')) : !x.mio ? { da: 'da refertare', lettura: 'in lettura', fatto: '✓ refertato' }[stato] : r ? `✓ refertato in ${A.mmss(t)}${t > x.atteso * 60e3 * 1.5 ? ' <span class="ko">(lento)</span>' : ''}` : t ? `in lettura · ${A.mmss(t)}` : 'da refertare',
-      testo: `${p.cognome} ${p.nome} ${p.cod} ${x.acc} ${x.med} ${c.quesito || ''} ${x.prov} ${met} ${distretto}`,
+    return { ...x, met, distretto, quesito: quesitoDi(x, c), stato, quando, eta: testoEta(eta), statoHtml: tsrm ? (stato === 'fatto' ? (x.mio ? `✓ ${T('inviato in', 'sent in')} ${A.mmss(t)}` : T('✓ inviato', '✓ sent')) : stato === 'lettura' ? `${T('in controllo', 'being checked')}${x.mio ? ` · ${A.mmss(t)}` : ''}` : T('da controllare', 'to check')) : !x.mio ? { da: 'da refertare', lettura: 'in lettura', fatto: '✓ refertato' }[stato] : r ? `✓ refertato in ${A.mmss(t)}${t > x.atteso * 60e3 * 1.5 ? ' <span class="ko">(lento)</span>' : ''}` : t ? `in lettura · ${A.mmss(t)}` : 'da refertare',
+      testo: `${p.cognome} ${p.nome} ${p.cod} ${x.acc} ${x.med} ${quesitoDi(x, c)} ${x.prov} ${met} ${distretto}`,
       chiavi: { prio: PRIORITA[x.prio].ord, ora: tq, med: `${x.mio ? 0 : 1}${x.med}`, paz: `${p.cognome} ${p.nome}`, nascita: p.nascita, eta: eta.mesi, sesso: p.sesso, prov: x.prov, esame: `${met} ${distretto}`, atteso: x.atteso, stato: ['da', 'lettura', 'fatto'].indexOf(stato) } };
   });
   let tabella = null;
@@ -742,7 +747,7 @@ function mostraCasoLista(g) {
     if (resta <= 0) { clearInterval(A.cronoEsame); A.cronoEsame = null; tempoScaduto(); return; }
     if (g2.livello === 'turno') battitoTurno();
     barraTurno(g2, resta); if (g2.livello === 'turno') aggiornaPausa();
-    if (suCaso > 8e3) provaImprevisto(g2, () => stampaModulo({ ...x, met: A.metodicaDi(A.V.caso), distretto: A.V.caso.distretto || '', quesito: A.V.caso.quesito || '' }, x.med || '', A.esc));
+    if (suCaso > 8e3) provaImprevisto(g2, () => stampaModulo({ ...x, met: A.metodicaDi(A.V.caso), distretto: A.V.caso.distretto || '', quesito: quesitoDi(x, A.V.caso) }, x.med || '', A.esc));
   };
   clearInterval(A.cronoEsame); A.cronoEsame = setInterval(aggiorna, 1000); aggiorna();
   A.$('#btn-prossimo').textContent = 'Torna alla lista di lavoro →';
