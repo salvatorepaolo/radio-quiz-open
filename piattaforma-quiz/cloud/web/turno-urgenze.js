@@ -14,7 +14,7 @@ PROVA_URGENZE.seguiti = [...SEGUITI_NUOVI, ...SEGUITI.map((x) => { const piu = O
 // i finali della storia e delle urgenze arrivano per telefono, come i richiami di sempre
 for (const [id, x] of Object.entries(FINALI)) SEGUITI_TELEFONO[chiaveStoria(id)] = { ...x, no: x.no || x.si, nota: () => titoloImprevisto(id).replace(/[«»"]/g, '') };
 for (const [id, x] of Object.entries(FINALI_URGENZE)) SEGUITI_TELEFONO[chiaveStoria(id)] = { ...x, nota: (i) => ['l\'urgenza che hai refertato', 'the emergency you reported'][i] };
-Object.assign(PROVA_URGENZE, { intreccia, esitoStoria, chiaveStoria, racconto });
+Object.assign(PROVA_URGENZE, { calmo: (id) => URGENZE[id]?.liv === 'nessuna', intreccia, esitoStoria, chiaveStoria, racconto });
 export { filo };
 // referto consegnato: se era un'urgenza, chi cura il paziente richiama e dice com'è andata
 export function seguitoUrgenza(g, id) { const x = g.urg?.[id]; if (FINALI_URGENZE[id] && x && !x.seguito) { x.seguito = 1; annotaTelefonata(g, chiaveStoria(id), x.v >= 75 ? 1 : 0); } }

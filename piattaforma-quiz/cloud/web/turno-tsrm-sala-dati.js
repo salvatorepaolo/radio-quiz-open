@@ -216,9 +216,9 @@ export const MODELLI = {
   q(PRO, ['Diffusione per prima, su tutto l\'encefalo', 'Diffusion first, over the whole brain'],
     ['Diffusione per ultima, dopo le sequenze lunghe', 'Diffusion last, after the long sequences', 'Se poi si agita, manca proprio la sequenza che decide.', 'If he gets restless, the decisive sequence is the one missing.', 'stop'],
     ['T1 con gadolinio per prima', 'T1 with gadolinium first', 'Nelle prime ore dice poco, e fa perdere minuti.', 'In the first hours it says little, and it costs minutes.', 'stop'])),
-  rmFlair: M(q(PAZ, ['Gli parlo tra una sequenza e l\'altra', 'I talk to him between sequences'],
-    ['Silenzio: magari si addormenta', 'Silence: perhaps he will fall asleep', 'Un sobbalzo, e la sequenza è da rifare.', 'One start, and the sequence must be repeated.', 'mossa'],
-    ['Gli tolgo le cuffie, così mi sente meglio', 'I take his headphones off, so he hears me better', 'Senza protezione il rumore danneggia l\'udito.', 'Without protection the noise damages hearing.', 'stop']),
+  rmFlair: M(q(PAZ, ['Due parole al microfono tra una sequenza e l\'altra', 'A few words over the intercom between sequences'],
+    ['Silenzio: dormire aiuta a stare fermi', 'Silence: sleeping helps to keep still', 'Un sobbalzo, e la sequenza è da rifare.', 'One start, and the sequence must be repeated.', 'mossa'],
+    ['Via le cuffie, così la mia voce si sente meglio', 'Headphones off, so that my voice is easier to hear', 'Senza protezione il rumore danneggia l\'udito.', 'Without protection the noise damages hearing.', 'stop']),
   q(PRO, ['FLAIR su tutto l\'encefalo', 'FLAIR over the whole brain'],
     ['FLAIR soltanto sulla metà alta', 'FLAIR on the upper half only', 'Il tronco e il cervelletto sono nella metà bassa.', 'Brainstem and cerebellum are in the lower half.', 'tagliata'],
     ['FLAIR con strati da un centimetro', 'FLAIR with one-centimetre slices', 'Una lesione piccola si perde nello strato.', 'A small lesion is lost within the slice.', 'spessa'])),
@@ -249,6 +249,19 @@ export const MODELLI = {
 const A = (m, s, it, en, x = {}) => ({ m, s: [].concat(s), n: [it, en], ...x });
 const FASI = { bas: 0, art: 1, por: 2, tar: 3 };
 export const SALA = {
+  // 1/1/2027, richiesta dell'utente: dodici esami sicuri al posto di quelli esclusi dal turno del TSRM
+  '026': { mod: 'TC', r: ['Uomo di 67 anni, ex fumatore: opacità alla base destra vista in radiografia.', 'Man aged 67, ex-smoker: opacity at the right base seen on X-ray.'], a: [A('tcTorace', 0, 'Torace senza contrasto', 'Chest without contrast')] },
+  '052': { mod: 'TC', r: ['Donna di 62 anni con affanno e battito accelerato: embolia polmonare?', 'Woman aged 62, short of breath with a fast heartbeat: pulmonary embolism?'], a: [A('tcPolmonari', 0, 'Angio-TC delle polmonari', 'Pulmonary CT angiography')] },
+  '153': { mod: 'RM', r: ['Uomo con mal di schiena già in passato.', 'Man with back pain, not for the first time.'], a: [A('rmLombT1', 0, 'T1 sagittale', 'Sagittal T1'), A('rmLombT2', 1, 'T2 sagittale', 'Sagittal T2')] },
+  '210': { mod: 'RM', r: ['Donna di 35 anni con sclerosi multipla in terapia: controllo annuale.', 'Woman aged 35 with multiple sclerosis on treatment: yearly check.'], a: [A('rmFlair', 1, 'FLAIR', 'FLAIR')] },
+  '261': { mod: 'TC', r: ['Caduta con trauma cranico, arriva dal Pronto soccorso.', 'Fall with a head injury, from the emergency department.'], a: [A('tcEncefalo', [1, 0], 'Encefalo senza contrasto', 'Brain without contrast')] },
+  '275': { mod: 'RX', r: ['Donna di 38 anni, febbre da tre giorni e poca tosse.', 'Woman aged 38, fever for three days and a slight cough.'], a: [A('toracePA', 0, 'Torace PA', 'PA chest')] },
+  '277': { mod: 'RX', r: ['Donna di 56 anni, da un mese si affanna a salire le scale.', 'Woman aged 56, breathless on the stairs for a month.'], a: [A('toracePA', 0, 'Torace PA', 'PA chest')] },
+  '284': { mod: 'RX', r: ['Bambino di 9 anni caduto giocando a calcio: dolore al polso sinistro.', 'Boy aged 9 who fell playing football: left wrist pain.'], a: [A('polsoAP', 0, 'Polso frontale', 'Frontal wrist'), A('polsoLL', 1, 'Polso laterale', 'Lateral wrist')] },
+  '285': { mod: 'RX', r: ['Ragazza di 13 anni caduta dai pattini: dolore al polso destro.', 'Girl aged 13 who fell while skating: right wrist pain.'], a: [A('polsoAP', 0, 'Polso frontale', 'Frontal wrist'), A('polsoLL', 1, 'Polso laterale', 'Lateral wrist')] },
+  '291': { mod: 'TC', r: ['Da un\'ora non muove bene il braccio sinistro e ha la bocca storta.', 'For an hour, trouble moving the left arm and a drooping mouth.'], a: [A('tcEncefalo', 0, 'Encefalo senza contrasto', 'Brain without contrast')] },
+  '296': { mod: 'TC', r: ['Dolore toracico ogni tanto: coronarie?', 'Chest pain now and then: coronary arteries?'], a: [A('tcCoronarie', 0, 'Angio-TC delle coronarie', 'Coronary CT angiography')] },
+  '310': { mod: 'RM', r: ['Uomo di 69 anni: debolezza improvvisa di faccia, braccio e gamba a destra.', 'Man aged 69: sudden weakness of the right face, arm and leg.'], a: [A('rmDwiEnc', [0, 1], 'Diffusione', 'Diffusion'), A('rmFlair', 2, 'FLAIR', 'FLAIR')] },
   '002': { mod: 'MG', r: ['Donna di 54 anni: si è accorta di qualcosa al seno.', 'Woman aged 54: she has noticed something in her breast.'], a: [A('mgCC', [0, 1], 'Cranio-caudali', 'Craniocaudal views'), A('mgMLO', [2, 3], 'Oblique', 'Oblique views')] },
   '004': { mod: 'TC', r: ['Uomo di 63 anni, studio del fegato.', 'Man aged 63, liver study.'], a: [A('tcBasale', 0, 'Fase senza contrasto', 'Unenhanced phase'),
     A('tcArteriosa', 1, 'Fase arteriosa', 'Arterial phase', { f: FASI, vero: ['medico', 'Hai fatto tutto bene, ma il contrasto è arrivato tardi: l\'aorta è piena e la porta è ancora spenta. Il medico: «È un po\' precoce. Andiamo avanti, lo scrivo nel referto».', 'You did everything right, but the contrast arrived late: the aorta is full and the portal vein is still dark. The doctor: "A bit early. Carry on, I will note it in the report".'] }),
@@ -314,7 +327,11 @@ export const SALA = {
   '350': { mod: 'RM', r: ['Donna di 64 anni, crisi epilettiche rare: si cerca una piccola alterazione della corteccia.', 'Woman aged 64, rare seizures: looking for a small cortical abnormality.'], a: [A('rmT1', 0, 'T1 volumetrica', 'Volumetric T1', { vero: ['medico', 'Righe sottili nella sostanza bianca: poco mossa, ma il quesito è la corteccia. Il medico: «Per questa domanda non mi basta. Ripetila, per favore».', 'Faint lines in the white matter: only slightly blurred, but the question is the cortex. The doctor: "Not enough for this question. Repeat it, please".'] }), A('rmRipeti', 1, 'T1 volumetrica, ripetuta', 'Volumetric T1, repeated')] },
 };
 export const FINESTRE = { addome: [40, 400, 'Addome', 'Abdomen'], fegato: [80, 260, 'Fegato', 'Liver'], polmone: [-600, 1500, 'Polmone', 'Lung'], osso: [500, 2000, 'Osso', 'Bone'], vasi: [150, 700, 'Vasi', 'Vessels'] };
-export const casoSala = (id) => SALA[/^caso-tcia-(\d+)$/.exec(id || '')?.[1]] || null;
+// 1/1/2027: mammografie di screening (numero ed età); stesse quattro immagini in ogni caso: RCC, LCC, RMLO, LMLO
+export const SCREENING = { '010': 64, '013': 44, '017': 57, '018': 51, '021': 51, '028': 60, '030': 50, '035': 63, '036': 45, '047': 53, '054': 53, '059': 59 };
+for (const [n, eta] of Object.entries(SCREENING)) SALA[`scr-${n}`] = { mod: 'MG', r: [`Donna di ${eta} anni, invitata allo screening mammografico.`, `Woman aged ${eta}, invited for breast screening.`], a: [A('mgCC', [0, 1], 'Cranio-caudali', 'Craniocaudal views'), A('mgMLO', [2, 3], 'Oblique', 'Oblique views')] };
+const chiaveSala = (id) => /^caso-(?:tcia-)?(\d+|scr-\d+)$/.exec(id || '')?.[1];
+export const casoSala = (id) => SALA[chiaveSala(id)] || null;
 
 // 31/12, richiesta dell'utente: nella lista del TSRM le notizie cliniche sono quelle che scrive il medico richiedente. Niente tecnica d'esame (strati, dose, serie,
 // proiezioni) né note sulla collezione: quelle restano nel testo del caso. Chi non è qui usa la riga «r» della sala. Testi preparati con l'IA, da far rivedere.
@@ -365,4 +382,4 @@ const NOTIZIE = {
   '349': ['Da qualche mese i familiari lo trovano distratto e smemorato.', 'For a few months his family has found him distracted and forgetful.'],
   '350': ['Ha crisi epilettiche rare. Si cerca una piccola alterazione della corteccia.', 'She has rare seizures. Looking for a small cortical abnormality.'],
 };
-export const notizieSala = (id) => NOTIZIE[/^caso-tcia-(\d+)$/.exec(id || '')?.[1]] || casoSala(id)?.r || null;
+export const notizieSala = (id) => NOTIZIE[chiaveSala(id)] || (/^caso-scr-/.test(id) && casoSala(id) ? ['Invitata dal programma di screening. Non ci sono mammografie precedenti per il confronto.', 'Invited by the screening programme. No previous mammograms for comparison.'] : casoSala(id)?.r) || null;

@@ -29,13 +29,19 @@ export function conSeme(seme, fai) {   // Math.random diventa ripetibile solo me
   try { return fai(); } finally { Math.random = vero; }
 }
 // 1/1/2027: in fondo al codice la versione della lista (turno-lista.js). Senza, il link è di prima: si ripete la vecchia estrazione
-export function leggiSfidaTurno(p, gioco = '') { const m = /^([a-z0-9]{6})-([a-z]+)-(calmo|vero|folle)-(\d{1,4})(?:-(2))?$/.exec(p || ''); return m && TEMI[m[2]] && (TEMI[m[2]].gioco || '') === gioco ? { seme: m[1], tema: m[2], ritmo: m[3], daBattere: +m[4], ...(m[5] ? { lista: +m[5] } : {}) } : null; }
+export function leggiSfidaTurno(p, gioco = '') { const m = /^([a-z0-9]{6})-([a-z]+)-(calmo|vero|folle)-(\d{1,4})(?:-([23]))?$/.exec(p || ''); return m && TEMI[m[2]] && (TEMI[m[2]].gioco || '') === gioco ? { seme: m[1], tema: m[2], ritmo: m[3], daBattere: +m[4], ...(m[5] ? { lista: +m[5] } : {}) } : null; }
+// 1/1/2027, lista 3. Urgenze e richieste: sette urgenze e tre esami per cui basta il referto, a caso fra tutti. TSRM: al massimo una mammografia di screening, mai di notte
+const aCaso = (l, k) => l.map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).slice(0, k).map((x) => x[1]);
+function fonteNuova(casi, tema, Te, n) {
+  if (Te.urgenze) { const calmo = (c) => PROVA_URGENZE.calmo?.(c.id), k = Math.round(n * 0.3); return [...aCaso(casi.filter((c) => !calmo(c)), n - k), ...aCaso(casi.filter(calmo), k)]; }
+  const mg = (c) => /^caso-scr-/.test(c.id); return [...casi.filter((c) => !mg(c)), ...aCaso(casi.filter(mg), /notte/.test(tema) ? 0 : 1)];
+}
 // casi (10 tuoi, 3 dei colleghi, alcuni in arrivo dal PS) e imprevisti di una partita
-export function preparaPartita({ seme, tema, passo, pool, casiLista, dividiLista, voce = null, durata = 60, n = 10 }) {
+export function preparaPartita({ seme, tema, passo, pool, casiLista, dividiLista, voce = null, lista = VERSIONE_LISTA, durata = 60, n = 10 }) {
   const Te = TEMI[tema] || TEMI.normale, gio = GIOCHI[Te.gioco], tipo = gio ? 'tsrm' : 'reparto';
   return conSeme(`${seme}-${tema}`, () => {
     const casi = (voce ? pool.filter((c) => voce(c.id)) : [...pool]).sort((a, b) => (a.id < b.id ? -1 : 1)), lungo = (c) => /^(TC|RM)/i.test(c.modalita), brevi = casi.filter((c) => !lungo(c)), q = brevi.length / Math.max(1, casi.length - brevi.length);
-    const fonte = gio || Te.urgenze ? casi : casi.filter((c) => !lungo(c) || Math.random() < q), tutti = casiLista(Te.colleghi && !gio ? n + 3 : n, tipo, [...fonte], voce, Te.ps); if (tutti.length < n) throw new Error('casi');
+    const fonte = voce && lista >= 3 && (gio || Te.urgenze) ? fonteNuova(casi, tema, Te, n) : gio || Te.urgenze ? casi : casi.filter((c) => !lungo(c) || Math.random() < q), tutti = casiLista(Te.colleghi && !gio ? n + 3 : n, tipo, [...fonte], voce, Te.ps); if (tutti.length < n) throw new Error('casi');
     const miei = dividiLista(tutti, n), usati = new Set(tutti.map((x) => x.id)), ps = casiLista(Te.ps, tipo, fonte.filter((c) => !usati.has(c.id) && !/^RM/i.test(c.modalita) && (!voce || daPS(voce(c.id)))), voce);
     for (const x of tutti) { x.atteso = Math.min(x.atteso, 8); if (x.arrivo) x.arrivo = Math.min(x.arrivo, Math.ceil(durata / 3)); }
     // dal PS: uno ogni tanto fino a dieci minuti dalla fine; se nessuno lo prende, dopo un po' lo referta un collega (di notte no)
@@ -46,7 +52,7 @@ export function preparaPartita({ seme, tema, passo, pool, casiLista, dividiLista
     const tipi = ['lente', 'buio', 'mouse', 'aggiorna', ...(GUASTI_TURNO.scegli ? ['righe', 'pixel', 'tinta', 'chiaro', 'spento'] : [])], quanti = passo >= 300e3 ? 0 : passo < 60e3 ? 9 : 6, fetta = (durata - 8) / Math.max(1, quanti), guasti = Array.from({ length: quanti }, (_, i) => ({ t: Math.round((3 + (i + Math.random() * 0.7) * fetta) * min), tipo: tipi[Math.floor(Math.random() * tipi.length)] }));
     if (quanti && !guasti.slice(0, 2).some((x) => x.tipo === 'aggiorna')) guasti[Math.floor(Math.random() * 2)].tipo = 'aggiorna';   // 31/12: «Aggiornamento in corso» capita in ogni turno, tra i primi due guasti
     guasti.forEach((x, i) => { if (i && x.tipo === guasti[i - 1].tipo) x.tipo = tipi[(tipi.indexOf(x.tipo) + 1) % tipi.length]; });
-    return { ...(voce ? { lista: VERSIONE_LISTA } : {}), guasti, casi: tutti.filter((x) => miei.has(x.id)).map((x) => x.id), info: [...tutti, ...ps], imprevisti: nuovi.length && PROVA_URGENZE.intreccia ? PROVA_URGENZE.intreccia(prog, ids, durata) : prog.slice(0, ids.length).map((p, i) => ({ ...p, id: ids[i] })) };
+    return { ...(voce ? { lista } : {}), guasti, casi: tutti.filter((x) => miei.has(x.id)).map((x) => x.id), info: [...tutti, ...ps], imprevisti: nuovi.length && PROVA_URGENZE.intreccia ? PROVA_URGENZE.intreccia(prog, ids, durata) : prog.slice(0, ids.length).map((p, i) => ({ ...p, id: ids[i] })) };
   });
 }
 // tra venti partite possibili, quella con meno casi e imprevisti già capitati su questo browser

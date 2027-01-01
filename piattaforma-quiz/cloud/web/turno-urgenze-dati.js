@@ -11,6 +11,7 @@ const PRIMA_IL_CURANTE = ['Utile, ma prima deve saperlo chi ha in carico il pazi
 const LEI = ['Ha detto che cosa, dove e che cosa serve, e ha chiesto conferma.', 'You said what, where and what is needed, and asked for confirmation.'];
 const VAGO = ['Chi ascolta non sa né che cosa c\'è né quanto è urgente.', 'The listener learns neither what it is nor how urgent it is.'];
 export const URGENZE = {
+  // 1/1/2027, richiesta dell'utente («prendi altri casi»): dodici urgenze in più, solo casi sicuri con il reperto già segnato nel caso
   // controlli: qui basta il referto. Senza di loro si imparerebbe a telefonare sempre
   ...Object.fromEntries([  ].map(([id, it, en, p, w]) => [id, { liv: 'nessuna', acc: [], perche: [p, w], chi: [CURANTE, FAMIGLIA, PARENTI, SEGRETERIA], dire: [S(1, `${it}. Mi conferma di aver ricevuto?`, `${en}. Can you confirm you have received it?`, p, w), S(0, 'C\'è qualcosa da vedere con calma: trova tutto nel referto', 'There is something to look at in due course: it is all in the report', ...VAGO), S(0, 'Situazione grave: chiamate subito tutti gli specialisti di guardia', 'Serious situation: call all the on-call specialists now', p, w)] }])),
 };

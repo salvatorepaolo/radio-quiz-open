@@ -922,7 +922,9 @@ export const casoDaTurno = (c) => visibile(c) && /^(TC|RX|RM|Ecografia)/i.test(c
 // 30/12/2026 «Il turno del TSRM», aperto a tutti: i casi visibili con le domande per tecnici, anche mammografia e acquisizioni
 // 31/12: anche i casi già aperti per il turno del medico e due mammografie: nella sala il TSRM costruisce l'esame, le domande non servono
 const SALA_MG = ['caso-tcia-113', 'caso-tcia-122'];
-export const casoDaTurnoTsrm = (c) => visibile(c) && ((c.livelli?.tsrm?.opzioni || []).length > 1 || casoDaTurno(c) || SALA_MG.includes(c.id)) && !/^eco|nucl/i.test(c.modalita || '') && !c.screening && !c.scheda_vetrino && !attendeSfida(c.id) && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`)
+// 1/1/2027, richiesta dell'utente: dodici mammografie di screening nella sala del TSRM (le stesse di MAMMOGRAFIE in web/turno-lista.js). Si aprono anche da ospite
+export const SALA_SCREENING = '010 013 017 018 021 028 030 035 036 047 054 059'.split(' ').map((n) => `caso-scr-${n}`);
+export const casoDaTurnoTsrm = (c) => visibile(c) && ((c.livelli?.tsrm?.opzioni || []).length > 1 || casoDaTurno(c) || [...SALA_MG, ...SALA_SCREENING].includes(c.id)) && !/^eco|nucl/i.test(c.modalita || '') && (!c.screening || SALA_SCREENING.includes(c.id)) && !c.scheda_vetrino && !attendeSfida(c.id) && !/fantoccio/i.test(c.distretto || '') && !/SIMULATO/i.test(`${c.titolo || ''} ${c.anamnesi || ''}`)
   && !(((s) => (s && inCorso(s) ? s.casi : [])) (stagioneDi()) || []).some((x) => (x.id || x) === c.id);
 // controlli di completezza per la gestione dei casi (solo autori): cosa manca prima di pubblicarlo
 // 27/11: perché un caso va rivisto da un medico (vuoto = non serve): scritto da Claude e non ancora rivisto, o dubbi nella nota

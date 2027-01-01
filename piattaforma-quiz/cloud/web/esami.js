@@ -7,7 +7,7 @@ import { creaWorklist, pazientiFittizi, colleghiFittizi, pazienteBreve, etaAl, t
 import { suona, tastoAudio, zitto } from './suoni.js';
 import { conUrgenze, codiceSfida, testoSfida, giocoDi, rottaTurno, temiDi, compagno, dopoDoppio, prossimoGuasto, TEMI, T, battito, condividiSfida, dopoConfronto, dopoImprevisto, dopoReferto, dopoTelefonata, facciaStress, faiPausa, htmlPagella, leggiSfidaTurno, partitaFresca, pausaPossibile, PAUSE, preparaPartita, puntiTurno, riassunto } from './turno.js';
 import { TELEFONATE_NO } from './turno-dati.js';
-import { VERSIONE_LISTA, voceTurno } from './turno-lista.js';
+import { VERSIONE_LISTA, inVersione, voceTurno } from './turno-lista.js';
 import { tastoCondividi } from './condividi-gioco.js';
 import { avviaGuasto, fermaGuasto, guastoAttivo, guastoVisibile } from './guasti.js';
 import { richiamoPronto, chiudiRichiamo, SEGUITI_TELEFONO, annotaTelefonata } from './turno-telefono.js';
@@ -153,8 +153,9 @@ async function apriTurno(parte = '', gioco = '') {
     const tema = sfida?.tema || A.qs1('[name="tu-t"]:checked').value, ritmoId = sfida?.ritmo || A.qs1('[name="tu-r"]:checked').value, r = RITMI[ritmoId], b = e.currentTarget; b.disabled = true; A.$('#tu-msg').textContent = 'Preparo la lista…';
     try {
       if (conUrgenze({ tema })) await caricaUrgenze();
-      const pool = (await fetch(`/api/prova?turno=${tsrm ? 'tsrm' : '1'}`, { credentials: 'same-origin' }).then((x) => { if (!x.ok) throw new Error('casi'); return x.json(); })).casi.filter((c) => (tsrm ? TSRM.casoSala(c.id) : !conUrgenze({ tema }) || URG.casoUrgenze(c.id))), gia = casiGiocati(tsrm), min = tsrm ? TSRM.MINUTI_TSRM : 60;
-      const dati = { tema, passo: r.passo, pool, casiLista, dividiLista, voce: sfida && sfida.lista !== VERSIONE_LISTA ? null : voceTurno, durata: min, ...(tsrm ? { n: TSRM.N_TSRM } : {}) }, P = sfida ? { ...preparaPartita({ ...dati, seme: sfida.seme }), seme: sfida.seme } : partitaFresca(dati, gia), ora = Date.now(), ids = new Set(P.info.map((x) => x.id));
+      const lista = sfida ? sfida.lista || 1 : VERSIONE_LISTA;   // una sfida ripete la sua versione, con i casi che c'erano allora
+      const pool = (await fetch(`/api/prova?turno=${tsrm ? 'tsrm' : '1'}`, { credentials: 'same-origin' }).then((x) => { if (!x.ok) throw new Error('casi'); return x.json(); })).casi.filter((c) => (tsrm ? TSRM.casoSala(c.id) : !conUrgenze({ tema }) || URG.casoUrgenze(c.id)) && inVersione(c.id, tema, lista)), gia = casiGiocati(tsrm), min = tsrm ? TSRM.MINUTI_TSRM : 60;
+      const dati = { tema, passo: r.passo, pool, casiLista, dividiLista, voce: sfida && !sfida.lista ? null : voceTurno, lista, durata: min, ...(tsrm ? { n: TSRM.N_TSRM } : {}) }, P = sfida ? { ...preparaPartita({ ...dati, seme: sfida.seme }), seme: sfida.seme } : partitaFresca(dati, gia), ora = Date.now(), ids = new Set(P.info.map((x) => x.id));
       try { localStorage.setItem(chiaveCasi(tsrm), JSON.stringify([...gia.filter((x) => !P.casi.includes(x)), ...P.casi].slice(tsrm ? -12 : -150))); } catch {}
       A.scriviSessione('quiz-casuale', null);
       A.scriviSessione('quiz-giro', { tipo: 'esame', id: 'turno-' + ora, ...(tsrm ? { gioco } : {}), titolo: tsrm ? T('Il turno del TSRM', 'The radiographer\'s shift') : 'Il turno', casi: P.casi, info: P.info, elenco: pool.filter((c) => ids.has(c.id)), tempi: {}, visti: [], inizio: ora, scadenza: ora + min * 60e3, minuti: min, imprevisti: P.imprevisti, guasti: P.guasti,
