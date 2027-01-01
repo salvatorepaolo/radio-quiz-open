@@ -119,7 +119,7 @@ jobs:
           docker compose logs app | tail -30
           docker compose down -v
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
