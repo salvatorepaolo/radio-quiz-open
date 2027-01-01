@@ -3,14 +3,15 @@
 // Un caso si estrae solo se è in VOCI e non è in ESCLUSI. Dopo la revisione di un medico: si toglie il numero da ESCLUSI e si aggiunge la riga in VOCI.
 // La priorità dipende da ciò che sa chi chiede l'esame, non dalla diagnosi. Testi preparati con l'IA, da far rileggere a un medico.
 // Le sfide mandate prima di questa lista usano ancora la vecchia estrazione (turno.js, campo «lista» del codice).
-// 2 = prima lista sicura; 3 = mammografie di screening per il TSRM e più casi in «Urgenze e richieste». Una sfida ripete sempre la sua versione.
-export const VERSIONE_LISTA = 3;
+// 2 = prima lista sicura; 3 = mammografie di screening per il TSRM e più casi in «Urgenze e richieste». 4 = esami nuovi per i medici. Una sfida ripete sempre la sua versione.
+export const VERSIONE_LISTA = 4;
 // casi entrati con la versione 3. Mammografie di screening normali e ben posizionate, solo nel turno del TSRM (numeri dei caso-scr)
 export const MAMMOGRAFIE = '010 013 017 018 021 028 030 035 036 047 054 059'.split(' ');
 const URGENZE_3 = new Set('052 135 188 217 220 222 233 269 272 280 281 292 298 305 328 331 332 333 334 351'.split(' '));
 const TSRM_3 = new Set('026 052 153 210 261 275 277 284 285 291 296 310'.split(' '));   // sale nuove del TSRM al posto degli esami esclusi
 // c'era già nella versione della sfida? Nelle partite nuove sì, sempre
-export const inVersione = (id, tema, lista = 1) => lista >= 3 || !(/^caso-scr-/.test(id) || (tema === 'urgenze' && URGENZE_3.has(numero(id))) || (/^tecnic/.test(tema) && TSRM_3.has(numero(id))));
+const MEDICO_4 = new Set(['353', '354']);   // casi nuovi sul sito: prima della versione 4 non c'erano in nessuna giornata
+export const inVersione = (id, tema, lista = 1) => (lista >= 4 || !MEDICO_4.has(numero(id))) && (lista >= 3 || !(/^caso-scr-/.test(id) || (tema === 'urgenze' && URGENZE_3.has(numero(id))) || (/^tecnic/.test(tema) && TSRM_3.has(numero(id)))));
 // fuori dal turno finché un medico non li rivede (restano nel resto del sito): numeri dei casi. I motivi non stanno qui:
 // alcuni dicono la risposta, e questo file lo può leggere chiunque (ramo lista-turno-proposta, docs/lista-turno-esclusi.md)
 export const ESCLUSI = new Set('001 004 007 008 013 014 040 041 042 043 047 055 057 059 063 065 066 068 069 071 075 076 085 086 087 089 092 108 109 110 113 122 134 145 148 166 167 168 169 170 171 175 184 185 194 214 219 221 229 230 243 244 248 249 264 266 270 278 287 290 308 337 338 344 349 350'.split(' '));
@@ -204,6 +205,8 @@ export const VOCI = {
   '348': ['Cardiologia', 'P', 'dolore toracico da sforzo: malattia coronarica?', 'exertional chest pain: coronary artery disease?'],
   '351': ['Stroke unit', 'U', 'deficit transitorio della mano destra: i vasi del cervello sono pervi?', 'transient right hand deficit: are the brain vessels patent?'],
   '352': ['Cardiologia', 'P', 'soffio sistolico e affanno sotto sforzo: valvole?', 'systolic murmur and exertional breathlessness: valves?'],
+  '353': ['Terapia intensiva', 'U', 'COVID-19 confermato: embolia polmonare?', 'confirmed COVID-19: pulmonary embolism?'],
+  '354': ['Terapia intensiva', 'U', 'COVID-19, sospetta ARDS: confronto con la radiografia di tre giorni prima', 'COVID-19, suspected ARDS: comparison with the radiograph three days earlier'],
 };
 for (const n of MAMMOGRAFIE) VOCI[`scr-${n}`] = ['Screening mammografico', 'O', 'screening mammografico', 'breast screening'];
 const PRIO = { U: 'urgente', P: 'prioritaria', O: 'ordinaria' };

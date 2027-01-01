@@ -29,7 +29,7 @@ export function conSeme(seme, fai) {   // Math.random diventa ripetibile solo me
   try { return fai(); } finally { Math.random = vero; }
 }
 // 1/1/2027: in fondo al codice la versione della lista (turno-lista.js). Senza, il link è di prima: si ripete la vecchia estrazione
-export function leggiSfidaTurno(p, gioco = '') { const m = /^([a-z0-9]{6})-([a-z]+)-(calmo|vero|folle)-(\d{1,4})(?:-([23]))?$/.exec(p || ''); return m && TEMI[m[2]] && (TEMI[m[2]].gioco || '') === gioco ? { seme: m[1], tema: m[2], ritmo: m[3], daBattere: +m[4], ...(m[5] ? { lista: +m[5] } : {}) } : null; }
+export function leggiSfidaTurno(p, gioco = '') { const m = /^([a-z0-9]{6})-([a-z]+)-(calmo|vero|folle)-(\d{1,4})(?:-([234]))?$/.exec(p || ''); return m && TEMI[m[2]] && (TEMI[m[2]].gioco || '') === gioco ? { seme: m[1], tema: m[2], ritmo: m[3], daBattere: +m[4], ...(m[5] ? { lista: +m[5] } : {}) } : null; }
 // 1/1/2027, lista 3. Urgenze e richieste: sette urgenze e tre esami per cui basta il referto, a caso fra tutti. TSRM: al massimo una mammografia di screening, mai di notte
 const aCaso = (l, k) => l.map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).slice(0, k).map((x) => x[1]);
 function fonteNuova(casi, tema, Te, n) {
