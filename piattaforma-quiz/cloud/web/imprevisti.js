@@ -219,7 +219,7 @@ export function mostraImprevisto(box, p, { esc, rispondi, chiudi, rimanda, stamp
   const m = personaDi(x), voce = testoDi(x, k, p.da), d = document.createElement('div'); d.className = `imprevisto no-tr cat-${x.cat}`;
   d.innerHTML = `<div class="imp-fx" aria-hidden="true">${effetto(x.fx)}</div>
     <div class="imp-scena"><div class="imp-chi">${avatarDi(x.chi, m)}<small>${nomeDi(x.chi, m, k)}</small></div><section class="imp-carta" role="dialog" aria-labelledby="imp-tit" tabindex="-1">
-      <div class="imp-corpo"><small class="imp-kick">${x.seguito ? `🔁 ${T('Conseguenza', 'Consequence')}` : `⚡ ${T('Imprevisto', 'Unexpected event')}`}</small><h2 id="imp-tit">${esc(x.titolo[k])}</h2><p class="imp-voce">${esc(voce)}</p>
+      <div class="imp-corpo"><small class="imp-kick">${x.ripresa ? `🔧 ${T('Il guasto è finito', 'The fault is over')}` : x.seguito ? `🔁 ${T('Conseguenza', 'Consequence')}` : `⚡ ${T('Imprevisto', 'Unexpected event')}`}</small>${p.filo ? `<p class="imp-filo"><b>📖 ${esc(p.filo.testa)}</b> ${esc(p.filo.ponte)}</p>` : ''}<h2 id="imp-tit">${esc(x.titolo[k])}</h2><p class="imp-voce">${esc(voce)}</p>${x.gioco ? `<p class="imp-gioco">🎮 ${T('È il gioco: il tuo computer sta bene.', 'It is the game: your computer is fine.')}</p>` : ''}
       <p class="imp-dom"><b>${T('Come lo risolvi?', 'How do you handle it?')}</b></p><div class="imp-opz">${opz.map((o, i) => `<button type="button" data-i="${i}">${esc(o[1 + k])}</button>`).join('')}</div>
       <div class="imp-esito" role="status"></div><p class="imp-piede"><button type="button" class="ghost" data-dopo>${T('Dammi un minuto', 'Give me a minute')}</button></p></div></section></div>`;
   box.append(d); suonaImprevisto(x); parla(voce, m, x.chi || 'tsrm', 1100, x.testo[0]); tastoAudio(d.querySelector('.imp-piede')); if (x.fx === 'scossa') box.classList.add('fx-scossa');
@@ -303,7 +303,7 @@ export const TELEFONATE = [
   ['Musica d\'attesa. Ti hanno chiamato loro, e ti hanno messo in attesa.', 'Hold music. They called you, and they put you on hold.'],
 ];
 let TEL = null;
-export const voceDonna = (t, come = t) => (/^(Una |Tua madre|La (figlia|moglie|mamma|voce)|«Sono la (figlia|moglie)|«Mio figlio)/.test(t) ? true : /^(Un |Il |Letto 4|TSRM)/.test(t) ? false : come !== t ? voceDonna(come) : impronta(t) % 2 === 1);
+export const voceDonna = (t, come = t) => (/^(Una |Tua |Le |La (?!scorta)|L'(allergologa|infermiera|oncologa|operaia)|«Sono la (figlia|moglie)|«Mio figlio)/.test(t) ? true : /^(Un |Il |I |Lo |Letto 4|TSRM|Infermiere|Chirurgo:|L'(avvocato|idraulico|infermiere|operaio|ortopedico|urologo))/.test(t) ? false : come !== t ? voceDonna(come) : impronta(t) % 2 === 1);
 function chiudiTelefono() { const t = TEL; TEL = null; if (!t) return; clearInterval(t.guardia); t.el?.remove(); }
 // da chiamare ogni secondo mentre il turno è sullo schermo; fermo = c'è un imprevisto o una finestra aperta
 export function tieniTelefono(fermo, { esito = null, fretta = 1, senza = [], soloReparti = false, vere = TELEFONATE_VERE, battute = TELEFONATE, richiamo = null, richiamato = null, seguiti = {} } = {}) {   // esito = nel gioco «Il turno» alcune chiamate chiedono una decisione
@@ -325,7 +325,7 @@ export function tieniTelefono(fermo, { esito = null, fretta = 1, senza = [], sol
     const r = t.rich; t.rich = null; if (r) richiamato?.(r.id, true);
     if (r && r.v != null) {
       const x = vere.find((y) => y.id === r.id), testo = seguiti[r.id]?.[r.v ? 'si' : 'no'][k] || ''; d.classList.add('risposto', r.v ? 'bene' : 'male'); d.innerHTML = `<p role="status"></p>`; d.firstChild.textContent = `☎️ ${testo}`;
-      const n = document.createElement('small'); n.textContent = `${r.v ? '✓' : '✗'} ${T('Com\'è finita, dopo la tua risposta', 'How it ended, after your answer')}: «${x?.[r.v ? 'si' : 'no'][k] || ''}»`; d.firstChild.append(n); suonaRisposta(r.v); parla(testo, voceDonna(seguiti[r.id]?.[r.v ? 'si' : 'no'][0] || '', x?.t[0]), r.id, 500, seguiti[r.id]?.[r.v ? 'si' : 'no'][0]); d.onclick = via; setTimeout(via, 14000); return;
+      const n = document.createElement('small'); n.textContent = `${r.v ? '✓' : '✗'} ${T('Com\'è finita, dopo la tua risposta', 'How it ended, after your answer')}: «${x?.[r.v ? 'si' : 'no'][k] || seguiti[r.id]?.nota?.(k) || ''}»`; d.firstChild.append(n); suonaRisposta(r.v); parla(testo, voceDonna(seguiti[r.id]?.[r.v ? 'si' : 'no'][0] || '', x?.t[0]), r.id, 500, seguiti[r.id]?.[r.v ? 'si' : 'no'][0]); d.onclick = via; setTimeout(via, 14000); return;
     }
     if (t.vera) {
       const x = t.vera, due = [[1, x.si], [0, x.no]].sort(() => Math.random() - 0.5); t.scelta = Date.now(); d.classList.add('risposto', 'decidi');

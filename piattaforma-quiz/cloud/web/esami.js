@@ -5,12 +5,12 @@
 let A = null;
 import { creaWorklist, pazientiFittizi, colleghiFittizi, pazienteBreve, etaAl, testoEta } from './worklist.js';
 import { suona, tastoAudio, zitto } from './suoni.js';
-import { codiceSfida, testoSfida, giocoDi, rottaTurno, temiDi, compagno, dopoDoppio, prossimoGuasto, TEMI, T, battito, condividiSfida, dopoConfronto, dopoImprevisto, dopoReferto, dopoTelefonata, facciaStress, faiPausa, htmlPagella, leggiSfidaTurno, partitaFresca, pausaPossibile, PAUSE, preparaPartita, puntiTurno, riassunto } from './turno.js';
+import { conUrgenze, codiceSfida, testoSfida, giocoDi, rottaTurno, temiDi, compagno, dopoDoppio, prossimoGuasto, TEMI, T, battito, condividiSfida, dopoConfronto, dopoImprevisto, dopoReferto, dopoTelefonata, facciaStress, faiPausa, htmlPagella, leggiSfidaTurno, partitaFresca, pausaPossibile, PAUSE, preparaPartita, puntiTurno, riassunto } from './turno.js';
 import { TELEFONATE_NO } from './turno-dati.js';
 import { tastoCondividi } from './condividi-gioco.js';
 import { avviaGuasto, fermaGuasto, guastoAttivo, guastoVisibile } from './guasti.js';
-import { richiamoPronto, chiudiRichiamo, SEGUITI_TELEFONO } from './turno-telefono.js';
-import { avatarDi, tieniTelefono, impVisti, segnaVisto, mostraImprevisto, passaGatto, programmaImprevisti, stampaModulo, titoloImprevisto } from './imprevisti.js';
+import { richiamoPronto, chiudiRichiamo, SEGUITI_TELEFONO, annotaTelefonata } from './turno-telefono.js';
+import { avatarDi, tieniTelefono, trova, impVisti, segnaVisto, mostraImprevisto, passaGatto, programmaImprevisti, stampaModulo, titoloImprevisto } from './imprevisti.js';
 export const collega = (p) => { A = p; };
 export const NOMI_APP = ["$","ADMIN","AUTORE","DOCENTE","CLOUD","ELENCO","ESAME_MIN","ESAME_N","ESAMI_MIEI","GIOCO","LIVELLI_ESAME","PERCORSI","PERCORSI_FISSI","SOGLIA_SUPERATO","UTENTE","V","apriAttestatoEsame","areaDi","avvisoBreve","caricaPercorsi","caricaSfide","cercaTesto","corrisponde","corrispondeCorpo","corrispondeDiff","cronoEsame","eScreening","eVetrini","elencoProfilo","esameDelCaso","esc","filtroArea","filtroCorpo","filtroDiff","filtroDistretto","filtroMetodica","filtroOrigine","getJSON","leggiProtocollo","leggiSessione","metodicaDi","mioProfilo","mmss","nomeParte","origineBase","origineDi","postJSON","qs1","qsAll","scriviSessione","statProtocollo","storicoEsami"];
 
@@ -84,6 +84,13 @@ let TSRM = null;
 const caricaTsrm = async () => { TSRM ||= await import('./turno-tsrm.js'); TSRM.carica(); return TSRM; };
 const eTsrm = (x) => x?.gioco === 'tsrm';
 const paroleTsrm = () => ({ med: T('TSRM', 'Radiographer'), urgenti: (n) => T(`${n === 1 ? '1 urgente' : `${n} urgenti`} da controllare`, `${n} urgent to check`), stati: { da: T('Da controllare', 'To check'), lettura: T('In controllo', 'Being checked'), fatto: T('Inviati', 'Sent') } });
+// 31/12: prova «Urgenze e richieste» del turno del medico: modulo a parte, caricato solo con quel tema
+let URG = null;
+const caricaUrgenze = async () => (URG ||= await import('./turno-urgenze.js'));
+// 31/12: guasti di macchine, PACS, RIS, rete, stampante, CD, monitor e cryptolocker, nel turno del medico e del TSRM
+let GUA = null;
+const caricaGuasti = async () => { GUA ||= await import('./turno-guasti.js'); GUA.registraGuasti(titoloImprevisto); (await import('./turno-seguiti.js')).registraSeguiti(); return GUA; };
+const fermiOra = (g) => (g?.livello === 'turno' && GUA ? GUA.inCorso(g, document.documentElement.lang === 'en' ? 1 : 0) : []);
 const corpoDi = (g) => (g?.livello === 'turno' ? '#giochi-corpo' : '#esame-corpo');
 const titoliDi = (g) => Object.fromEntries([...(A.ELENCO || []), ...(g?.elenco || [])].map((c) => [c.id, c]));
 const chiaveCasi = (tsrm) => (tsrm ? 'rq-turno-tsrm-casi' : 'rq-turno-casi');
@@ -123,9 +130,9 @@ function sorvegliaUscita() {
 const RITMI = { calmo: { ico: '🙂', nome: 'Turno tranquillo', sotto: 'un imprevisto ogni 5 minuti', passo: 300e3 }, vero: { ico: '⚡', nome: 'Turno vero', sotto: 'un imprevisto ogni 2 minuti', passo: 120e3 }, folle: { ico: '🌪', nome: 'Tutti gli imprevisti', sotto: 'uno ogni 50 secondi, finché reggi', passo: 50e3 } };
 const recordTurno = (p = 0, tsrm = false) => { const chiave = tsrm ? 'rq-turno-tsrm-record' : 'rq-turno-record'; let v = 0; try { v = +localStorage.getItem(chiave) || 0; if (p > v) localStorage.setItem(chiave, String(p)); } catch {} return v; };
 async function apriTurno(parte = '', gioco = '') {
-  const tsrm = gioco === 'tsrm', rotta = rottaTurno({ gioco }), g = turnoAperto(); if (tsrm || eTsrm(g)) await caricaTsrm();
+  const tsrm = gioco === 'tsrm', rotta = rottaTurno({ gioco }), g = turnoAperto(); if (tsrm || eTsrm(g)) await caricaTsrm(); await caricaGuasti();
   const sfida = leggiSfidaTurno(parte, gioco); if (g?.livello === 'turno' && parte !== 'esito') { if (eTsrm(g) !== tsrm) { location.replace(rottaDi(g)); return; } if (parte) { history.replaceState(null, '', rotta); } apriListaLavoro(); return; }
-  { const u = parte === 'esito' ? A.leggiSessione('quiz-esame-ultimo', null) : null; if (u?.livello === 'turno') { if (eTsrm(u)) await caricaTsrm(); apriEsitoEsame(); return; } }
+  { const u = parte === 'esito' ? A.leggiSessione('quiz-esame-ultimo', null) : null; if (u?.livello === 'turno') { if (eTsrm(u)) await caricaTsrm(); if (conUrgenze(u.turno)) await caricaUrgenze(); apriEsitoEsame(); return; } }
   const box = A.$('#giochi-corpo'), rec = recordTurno(0, tsrm), k = document.documentElement.lang === 'en' ? 1 : 0;
   const scelta = (nome, k2, ico, tit, sotto, si) => `<label><input type="radio" name="${nome}" value="${k2}"${si ? ' checked' : ''}><span><b>${ico} <span>${tit}</span></b><small>${sotto}</small></span></label>`;
   box.innerHTML = `<div class="ig"><p><a href="#/giochi">← <span>Giochi e sfide</span></a></p><section class="wl-testa"><div${tsrm ? ' class="no-tr"' : ''}><h1>${tsrm ? T('Il turno del TSRM', 'The radiographer\'s shift') : 'Il turno'}</h1><p>${tsrm ? T('Oggi le sale sono tue. Otto esami, e il monitor è vuoto: concordi le serie con il medico, prepari il paziente, scegli il protocollo e le immagini le fai tu, fino al PACS. Hai quarantacinque minuti, e intorno succede di tutto.', 'Today the rooms are yours. Eight exams, and an empty monitor: you agree on the series with the doctor, prepare the patient, choose the protocol and make the images yourself, all the way to the PACS. You have forty-five minutes, and everything happens around you.') : 'Hai una lista di esami da refertare e un reparto che non ti lascia in pace. Dieci referti in sessanta minuti, e ogni scelta può tornare indietro.'}</p></div>${rec ? `<span class="wl-turno"><small>Il tuo record</small><b>${rec}</b></span>` : ''}</section>
@@ -134,13 +141,14 @@ async function apriTurno(parte = '', gioco = '') {
     <fieldset class="li-clima"><legend>Quanti imprevisti?</legend>${Object.entries(RITMI).map(([id, r]) => scelta('tu-r', id, r.ico, r.nome, r.sotto, id === 'vero')).join('')}</fieldset>`}
     <button type="button" class="primary ig-via" id="tu-via">▶ Comincia il turno</button> <span class="muted small" id="tu-msg" role="status"></span></div>${sfida ? '' : '<div id="tu-condividi"></div>'}
     <details class="tu-regole no-tr"><summary>${T('Come funziona', 'How it works')}</summary><ul><li>${T('Una scelta sbagliata può tornare dopo qualche minuto, più grossa di prima.', 'A wrong choice may come back a few minutes later, bigger than before.')}</li>${tsrm ? `<li>${T('Apri un esame e concorda le serie con il medico. Poi entri in sala: controlli chi hai davanti, lo prepari, scegli il protocollo e avvii. L\'immagine è il risultato delle tue scelte: la sistemi, la tieni o la rifai, passi alla serie dopo e alla fine mandi tutto al PACS. Il referto resta al medico.', 'Open an exam and agree on the series with the doctor. Then you enter the room: check who is in front of you, prepare the patient, choose the protocol and start. The image is the result of your choices: adjust it, keep it or repeat it, move on to the next series and finally send everything to the PACS. The report stays with the doctor.')}</li><li>${T('Le immagini sono di pazienti veri e anonimi. Quando una scelta è sbagliata il difetto è simulato su quelle immagini; in alcuni esami, invece, è vero.', 'The images come from real, anonymous patients. When a choice is wrong the defect is simulated on those images; in some exams, however, it is real.')}</li><li>${T('Chi telefona per una cosa seria poi richiama, e ti dice com\'è finita.', 'Whoever calls about something serious calls back later, and tells you how it ended.')}</li><li>${T('Il percorso segue il profilo professionale del TSRM', 'The steps follow the radiographer\'s professional profile in Italy')} (<a href="https://www.trmir.unifi.it/upload/sub/D.Ministeriale_746_26_settembre_1994_PROFILO_TSRM_2012.pdf" target="_blank" rel="noopener">DM 746/1994</a>). ${T('La cura nel posizionamento conta: in undici ospedali australiani è il motivo di tre radiografie scartate su quattro', 'Positioning matters: in eleven Australian hospitals it is the reason for three rejected X-rays out of four')} (<a href="https://doi.org/10.1002/jmrs.796" target="_blank" rel="noopener">Serra 2024</a>).${''}</li>` : ''}<li>${T('Dal Pronto soccorso arrivano altri esami: prenderli dà punti in più, ma il tempo resta quello.', 'More exams arrive from the emergency department: taking them earns extra points, but the time stays the same.')}</li><li>${T('Il telefono squilla. Quasi sempre non è niente. Quasi.', 'The phone rings. It is almost always nothing. Almost.')}</li><li>${T('Mentre uno parla può entrarne un altro: decidi tu chi ascoltare per primo.', 'While one is talking another may walk in: you decide who to listen to first.')}</li><li>${T('Anche il visualizzatore ha le sue giornate: immagini a scatti, monitor scuro, mouse impazzito. Dura poco, ed è solo il gioco.', 'The viewer has its bad days too: stuttering images, dark monitor, mad mouse. It does not last long, and it is only the game.')}</li><li>${T('Lo stress sale: hai tre pause caffè, da due minuti l\'una. Scegli bene il momento.', 'Stress builds up: you have three coffee breaks, two minutes each. Pick the right moment.')}</li><li>${T('Alla fine c\'è la pagella, con quello che conviene ripassare.', 'At the end you get a report card, with what is worth reviewing.')}</li></ul></details>
-    <p class="muted small">Non serve iscriversi: puoi farlo dopo, se vuoi. Casi veri e anonimi. Gli imprevisti sono preparati con l'intelligenza artificiale e non ancora verificati da un medico.</p>${tsrm ? `<p class="muted small no-tr">${T('Hai poco tempo? C\'è', 'Short of time? Try')} <a href="#/giochi/tsrm">${T('Imprevisti! TSRM', 'Unexpected! Radiographers')}</a>: ${T('otto imprevisti, sei minuti.', 'eight events, six minutes.')}</p>` : ''}</div>`;
+    <p class="muted small">Non serve iscriversi: puoi farlo dopo, se vuoi. Casi veri e anonimi. Imprevisti, urgenze, richieste, guasti e telefonate sono preparati con l'intelligenza artificiale e non ancora verificati da un medico: valgono sempre le procedure della tua azienda.</p>${tsrm ? `<p class="muted small no-tr">${T('Hai poco tempo? C\'è', 'Short of time? Try')} <a href="#/giochi/tsrm">${T('Imprevisti! TSRM', 'Unexpected! Radiographers')}</a>: ${T('otto imprevisti, sei minuti.', 'eight events, six minutes.')}</p>` : ''}</div>`;
   tastoAudio(box.querySelector('.wl-testa')); try { speechSynthesis.getVoices(); } catch {}
   tastoCondividi(A.$('#tu-condividi'), tsrm ? 'turno-tsrm' : 'turno');
   A.$('#tu-via').onclick = async (e) => {
     const tema = sfida?.tema || A.qs1('[name="tu-t"]:checked').value, ritmoId = sfida?.ritmo || A.qs1('[name="tu-r"]:checked').value, r = RITMI[ritmoId], b = e.currentTarget; b.disabled = true; A.$('#tu-msg').textContent = 'Preparo la lista…';
     try {
-      const pool = (await fetch(`/api/prova?turno=${tsrm ? 'tsrm' : '1'}`, { credentials: 'same-origin' }).then((x) => { if (!x.ok) throw new Error('casi'); return x.json(); })).casi.filter((c) => !tsrm || TSRM.casoSala(c.id)), gia = casiGiocati(tsrm), min = tsrm ? TSRM.MINUTI_TSRM : 60;
+      if (conUrgenze({ tema })) await caricaUrgenze();
+      const pool = (await fetch(`/api/prova?turno=${tsrm ? 'tsrm' : '1'}`, { credentials: 'same-origin' }).then((x) => { if (!x.ok) throw new Error('casi'); return x.json(); })).casi.filter((c) => (tsrm ? TSRM.casoSala(c.id) : !conUrgenze({ tema }) || URG.casoUrgenze(c.id))), gia = casiGiocati(tsrm), min = tsrm ? TSRM.MINUTI_TSRM : 60;
       const dati = { tema, passo: r.passo, pool, casiLista, dividiLista, durata: min, ...(tsrm ? { n: TSRM.N_TSRM } : {}) }, P = sfida ? { ...preparaPartita({ ...dati, seme: sfida.seme }), seme: sfida.seme } : partitaFresca(dati, gia), ora = Date.now(), ids = new Set(P.info.map((x) => x.id));
       try { localStorage.setItem(chiaveCasi(tsrm), JSON.stringify([...gia.filter((x) => !P.casi.includes(x)), ...P.casi].slice(tsrm ? -12 : -150))); } catch {}
       A.scriviSessione('quiz-casuale', null);
@@ -189,20 +197,23 @@ let cronoLista;   // valore in avvio()
 let inScena = false, prossimoGatto = 0;
 function provaImprevisto(g, stampa) {
   if (eTsrm(g) && !TSRM) { caricaTsrm().catch(() => {}); return; }   // pagina ricaricata a turno aperto
+  if (conUrgenze(g) && !URG) { caricaUrgenze().catch(() => {}); return; }
+  if (g.livello === 'turno' && !GUA) { caricaGuasti().catch(() => {}); return; }
   if (!g.imprevisti?.length) return;
   const suT = g.livello === 'turno', tel = suT ? { seguiti: SEGUITI_TELEFONO, richiamo: () => richiamoPronto(A.leggiSessione('quiz-giro', null)), richiamato: (id, si) => { cambiaTurno((x) => chiudiRichiamo(x, id, si)); aggiornaPausa(); }, esito: (id, v) => { cambiaTurno((x) => dopoTelefonata(x, id, v)); aggiornaPausa(); }, fretta: (TEMI[g.tema]?.tel || 1) * ((g.stress || 0) >= 70 ? 0.6 : 1), senza: TELEFONATE_NO[g.tema] || [], soloReparti: ['notte', 'tecniconotte'].includes(g.tema), ...((x) => (x ? { vere: x.telefonate, battute: x.battute } : {}))(giocoDi(g)) } : {}, visto = (id) => segnaVisto(id, ...(giocoDi(g)?.visti || []));
   if (document.hidden || document.querySelector('dialog[open]')) { tieniTelefono(true, tel); return; }
   tieniTelefono(inScena, tel);
   const ora = Date.now(); if (!prossimoGatto) prossimoGatto = ora + 60e3; else if (ora > prossimoGatto && !inScena) { prossimoGatto = ora + (90 + Math.random() * 130) * 1e3; passaGatto(); }
-  const pronti = g.imprevisti.filter((y) => y.v == null && ora - g.inizio >= y.t), p = pronti.find((y) => y.prima) || pronti.find((y) => y.da) || pronti[0];
-  if (suT && !inScena && !guastoAttivo() && location.hash.startsWith('#/caso/') && !document.querySelector('.tel-squilla.decidi') && A.$('#btn-conferma')?.dataset.stato !== 'fatto' && guastoVisibile()) { const t = cambiaTurno(prossimoGuasto); if (t) { avviaGuasto(t); aggiornaPausa(); } }
+  const inSala = !!document.querySelector('#sala'), met = eTsrm(g) && location.hash.startsWith('#/caso/') && A.V?.caso ? A.metodicaDi(A.V.caso) : '', pronti = g.imprevisti.filter((y) => y.v == null && ora - g.inizio >= y.t && (!eTsrm(g) || GUA.adattoAlCaso(y.id, trova(y.id), met, inSala))), p = pronti.find((y) => y.prima) || pronti.find((y) => y.da) || pronti[0];
+  if (suT && !inScena && !guastoAttivo() && location.hash.startsWith('#/caso/') && !document.querySelector('.tel-squilla.decidi') && A.$('#btn-conferma')?.dataset.stato !== 'fatto' && guastoVisibile() && (!eTsrm(g) || A.V.serie?.some((s) => !A.QZ.chiuse.has(s._i)))) { const t = cambiaTurno(prossimoGuasto); if (t) { avviaGuasto(t, null, { tsrm: eTsrm(g), scelta: (v) => { cambiaTurno((x) => GUA.dopoMonitor(x, v, annotaTelefonata)); } }); aggiornaPausa(); } }
   if (inScena || !p || guastoAttivo()) return;   // le conseguenze passano avanti
   const segna = (cosa) => { const g2 = A.leggiSessione('quiz-giro', null); if (!LISTE.includes(g2?.livello)) return; g2.imprevisti = (g2.imprevisti || []).map((y) => (y.id === p.id ? { ...y, ...cosa } : y)); A.scriviSessione('quiz-giro', g2); };
   const via = () => { inScena = false; window.removeEventListener('hashchange', cambio); };
   const cambio = () => { document.querySelectorAll('.imprevisto').forEach((x) => x.remove()); document.body.classList.remove('fx-scossa'); zitto(); via(); };
-  const altro = suT ? compagno(g, p) : null, secondo = altro && { p: altro, scelto: (si) => { if (si) via(); visto(altro.id); const m = cambiaTurno((x) => dopoDoppio(x, p, altro, si)); aggiornaPausa(); if (m) A.avvisoBreve(m); } };
+  const altro = suT ? compagno(eTsrm(g) ? { ...g, imprevisti: g.imprevisti.filter((y) => y.v != null || GUA.adattoAlCaso(y.id, trova(y.id), met, inSala)) } : g, p) : null, secondo = altro && { p: altro, scelto: (si) => { if (si) via(); visto(altro.id); const m = cambiaTurno((x) => dopoDoppio(x, p, altro, si)); aggiornaPausa(); if (m) A.avvisoBreve(m); } };
   inScena = true; visto(p.id); window.addEventListener('hashchange', cambio);
-  mostraImprevisto(document.body, p, { esc: A.esc, rispondi: (v, i) => { segna({ v }); if (suT) { cambiaTurno((x) => dopoImprevisto(x, p, v, i)); aggiornaPausa(); } }, chiudi: via, rimanda: () => { via(); segna({ t: Date.now() - g.inizio + 60e3, prima: 0 }); }, stampa, secondo });
+  const k = document.documentElement.lang === 'en' ? 1 : 0, filo = suT ? GUA.filoGuasto(g, p, k, titoloImprevisto) || (conUrgenze(g) ? URG.filo(g, p.id, k) : null) : null;
+  mostraImprevisto(document.body, filo ? { ...p, filo } : p, { esc: A.esc, rispondi: (v, i) => { segna({ v }); if (suT) { cambiaTurno((x) => { dopoImprevisto(x, p, v, i); if (eTsrm(x)) { const m = Date.now() - x.inizio; for (const y of x.imprevisti) if (y.v == null && !y.da && y.t < m) y.t = m + 75e3; } }); aggiornaPausa(); } }, chiudi: via, rimanda: () => { via(); segna({ t: Date.now() - g.inizio + 60e3, prima: 0 }); }, stampa, secondo });
 }
 // «lista di lavoro (Pronto soccorso (RX, TC)) · 8 referti… · 85 minuti» → «Pronto soccorso · RX, TC · 8 referti… · 85 minuti» (sotto il titolo)
 const ambitoLista = (t) => String(t || '').replace(/^lista di lavoro \((.+)\)(?= · |$)/, '$1').replace(/^([^·]+?) \(([^()]+)\)/, '$1 · $2').split(' · ').map((x) => `<span>${A.esc(x)}</span>`).join(' · ');
@@ -243,6 +254,7 @@ function apriListaLavoro() {
         <div class="wl-k k-fatti"><small>${tsrm ? T('i tuoi esami', 'your exams') : 'i tuoi referti'}${miei.length > arr.length ? ` · ${miei.length - arr.length === 1 ? '1 richiesta in arrivo' : `${miei.length - arr.length} richieste in arrivo`}` : ''}</small><b>${fatti}/${miei.length}</b><i style="--q:${100 * fatti / miei.length}%"></i></div>
         <div class="wl-k k-urg${urg ? ' si' : ''}"><small>urgenze aperte</small><b>${urg}</b></div>
         <div class="wl-k"><small>${tsrm ? T('tempo medio per esame', 'average time per exam') : 'tempo medio per referto'}${fatti ? ` (atteso ${Math.round(attesoFatti / fatti)} min)` : ''}</small><b>${fatti ? A.mmss(tempoTot / Math.max(1, fatti)) : '—'}</b></div>
+        ${fermiOra(g2).map((y) => `<div class="wl-k k-urg si k-fermo no-tr"><small>⛔ ${T('fermo adesso, ancora', 'down now, for another')} ${A.mmss(y.resta)}</small><b>${y.che}</b><small>${y.fai}</small></div>`).join('')}
         ${g2.imprevisti?.length ? `<div class="wl-k"><small>imprevisti gestiti bene</small><b>${imp.filter((y) => y.v === 1).length}/${imp.length}</b></div>` : ''}${g2.livello === 'turno' ? `<div class="wl-k k-stress no-tr${g2.stress >= 70 ? ' si' : ''}"><small>stress</small><b class="tu-stress">${facciaStress(g2.stress || 0)} ${Math.round(g2.stress || 0)}%</b><i style="--q:${Math.round(g2.stress || 0)}%"></i></div>` : ''}`;
     provaImprevisto(g2, stampa);
     tabella?.();   // si ridisegna solo se cambia qualcosa: menu e caselle aperte restano aperti
@@ -254,6 +266,7 @@ function apriListaLavoro() {
       <p><button id="lista-chiudi" class="ghost">Chiudi la sessione e vedi l'esito</button></p></div>`;
   if (g.imprevisti.length) tastoAudio(A.$(corpoDi(g)).querySelector('.wl-testa'));
   if (g.livello === 'turno') { tastoPausa(A.$(corpoDi(g)).querySelector('.wl-testa')); aggiornaPausa(); }
+  if (conUrgenze(g)) caricaUrgenze().then((m) => { const b = A.$(corpoDi(g)); if (b?.querySelector('#lista-lavoro')) m.pannelloRichieste(b, { A, leggi: () => sessione()?.richieste || {}, salva: (id, r) => { cambiaTurno((z) => { (z.richieste ||= {})[id] = r; }); suona(m.valutaRichiesta(id, r) === 100 ? 'giusto' : 'sbagliato'); } }); }).catch(() => {});
   A.$('#lista-chiudi').onclick = () => { const g2 = sessione(); if (!g2 || Object.keys(g2.risultati).length === g2.casi.length || confirm(tsrm ? T('Chiudere il turno? Gli esami non controllati valgono 0.', 'End the shift? Unchecked exams count 0.') : 'Chiudere la sessione? I casi non refertati valgono 0.')) chiudiEsame(); };
   tabella = creaWorklist(A.$('#lista-lavoro'), { esc: A.esc, prio: PRIORITA, ...(tsrm ? { parole: paroleTsrm() } : {}),
     leggi: () => { const g2 = sessione() || g; return { righe: righe(g2), filtri: g2.filtri || {}, ordine: g2.ordine }; },
@@ -693,6 +706,7 @@ function barraTurno(g, resta) {
   const r = eTsrm(g) ? `${T('Esami inviati', 'Exams sent')}: ${Object.keys(g.risultati).length}/${g.casi.length}` : `Referti consegnati: ${Object.keys(g.risultati).length} su ${g.casi.length}`, t = b.querySelector('[data-gb-ref]'); if (t.dataset.r !== r) { t.dataset.r = r; t.textContent = r; }
   if (g.livello === 'turno') { if (!b.querySelector('.tu-stress')) { const x = document.createElement('span'); x.className = 'tu-stress no-tr'; b.querySelector('.gb-dati').append(x); } tastoPausa(b.querySelector('.gb-dati')); }
   if (g.imprevisti?.length) { tastoAudio(b.querySelector('.gb-dati')); if (resta > 0 && resta < 60e3) suona('tic'); }
+  { let x = b.querySelector('.tu-fermo'); const f = fermiOra(g); if (f.length && !x) { x = document.createElement('span'); x.className = 'tu-fermo no-tr'; b.querySelector('.gb-dati').prepend(x); } if (x) { x.hidden = !f.length; x.textContent = f.map((y) => `⛔ ${y.che} ${A.mmss(y.resta)}`).join(' · '); x.title = f.map((y) => `${y.che}: ${y.fai}`).join('; '); } }   // che cosa è fermo adesso, sempre in vista
   b.querySelector('[data-gb-tempo]').textContent = '⏱ ' + A.mmss(Math.max(0, resta));
 }
 // 30/12: nel turno del TSRM, prima delle domande, il confronto con il medico su paziente e serie (turno-tsrm-medico.js)
@@ -706,6 +720,11 @@ function confrontoMedico(g, id) {
     leggi: () => A.leggiSessione('quiz-giro', null)?.sala?.[id] || null, salva: (st) => { cambiaTurno((z) => { (z.sala ||= {})[id] = st; }); },
     finito: (r) => { const g2 = A.leggiSessione('quiz-giro', null); if (!g2 || g2.risultati[id]) return; g2.risultati[id] = { punteggio: r.punteggio, perfetta: r.perfetta, sezioni: null, spiegazione: T('Con un account gratuito riapri il caso con le immagini: le sue domande spiegano che cosa si vede e perché.', 'With a free account you can reopen the case with the images: its questions explain what can be seen and why.'), opzioni: r.voci }; consegna(g2, id); } });
 }
+// 31/12: segno sul reperto e comunicazione (turno-urgenze.js); ciò che si sceglie resta nella sessione anche tornando alla lista
+function urgenzeNelCaso(id) {
+  if (!URG) { caricaUrgenze().catch(() => {}); return; }
+  URG.passi(id, { A, leggi: () => { const z = A.leggiSessione('quiz-giro', null); return z?.livello === 'turno' ? { x: z.urg?.[id] || {}, scaduto: !!z.scaduto } : null; }, salva: (y) => cambiaTurno((z) => { (z.urg ||= {})[id] = { ...z.urg[id], ...y }; }) });
+}
 function mostraCasoLista(g) {
   sorvegliaUscita(); inScena = false;
   accumulaTempoLista(g, A.V.caso.id);
@@ -717,8 +736,9 @@ function mostraCasoLista(g) {
     const nuovi = arrivatiLista(g2).filter((y) => y.mio !== false && y.arrivo > 0 && !(g2.notificati || []).includes(y.id));
     if (nuovi.length) { g2.notificati = [...(g2.notificati || []), ...nuovi.map((y) => y.id)]; A.scriviSessione('quiz-giro', g2); if (g2.imprevisti?.length) suona('avviso'); A.avvisoBreve(`🔴 Nuova richiesta urgente in lista (${nuovi.map((y) => y.prov).join(', ')}): torna alla lista quando hai finito ${eTsrm(g2) ? 'questo esame' : 'questo referto'}, o subito se è più grave.`); }
     if (eTsrm(g2)) { const l = A.$('#q-livello'); if (l) l.hidden = true; confrontoMedico(g2, x.id); }   // nel turno del TSRM le domande sono sempre quelle da tecnico
+    if (conUrgenze(g2)) urgenzeNelCaso(x.id);
     el.innerHTML = `<b>${eTsrm(g2) ? `🎮 ${T('Il turno del TSRM', 'The radiographer\'s shift')}` : g2.livello === 'turno' ? '🎮 Il turno' : '📋 Lista di lavoro'}</b> · ${P.ico} ${P.nome} · ${A.esc(x.prov || '')} · ${A.esc(x.acc || '')}<br>${x.paz ? pazienteBreve(x.paz, g2.inizio, A.esc) + '<br>' : ''}
-      ⏱ caso <span class="crono${suCaso > (x.atteso || 10) * 60e3 ? ' poco' : ''}">${A.mmss(suCaso)}</span> (atteso ${x.atteso} min) · sessione <span class="crono${resta < 5 * 60e3 ? ' poco' : ''}">${A.mmss(resta)}</span> · <a href="${rottaDi(g2)}">← lista</a>`;
+      ⏱ caso <span class="crono${suCaso > (x.atteso || 10) * 60e3 ? ' poco' : ''}">${A.mmss(suCaso)}</span> (atteso ${x.atteso} min) · sessione <span class="crono${resta < 5 * 60e3 ? ' poco' : ''}">${A.mmss(resta)}</span> · <a href="${rottaDi(g2)}">← lista</a>${fermiOra(g2).map((y) => `<br><span class="no-tr tu-fermo">⛔ ${y.che}: ${T('fermo per', 'down for')} ${A.mmss(y.resta)}, ${y.fai}</span>`).join('')}`;
     if (resta <= 0) { clearInterval(A.cronoEsame); A.cronoEsame = null; tempoScaduto(); return; }
     if (g2.livello === 'turno') battitoTurno();
     barraTurno(g2, resta); if (g2.livello === 'turno') aggiornaPausa();
@@ -742,6 +762,7 @@ function registraEsame(r, scelte) {
     spiegazione: String(r.spiegazione || '').slice(0, 4000), ...(r.localizzazione ? { loc: r.localizzazione.esito } : {}),
     opzioni: r.esito.filter((e) => e.stato !== 'neutra').map((e) => ({ t: opz[e.indice]?.testo || '', s: e.stato })),
     ...(g.livello === 'screening' ? { scr: datiScreening(r, opz) } : {}) };
+  if (conUrgenze(g) && URG) { URG.correggi(g, A.V.caso.id, r); URG.seguitoUrgenza(g, A.V.caso.id); }
   consegna(g, A.V.caso.id, r);
 }
 function consegna(g, id, r = null) {   // tempi, suono e poi la lista (o la fine)
