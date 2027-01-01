@@ -50,7 +50,7 @@ jobs:
         run: node piattaforma-quiz/onprem/controlla-modelli.mjs
 
       - uses: docker/setup-qemu-action@v3
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       - name: Immagine di prova (amd64)
         uses: docker/build-push-action@v6
