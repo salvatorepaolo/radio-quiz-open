@@ -71,12 +71,12 @@
  },
  {
   "da": "2027-01-11",
-  "id": "caso-tcia-158",
-  "titolo": "Ecografia mammaria: nodulo della mammella destra",
-  "titolo_en": "Breast ultrasound: a nodule in the right breast",
+  "id": "caso-tcia-157",
+  "titolo": "Ecografia mammaria: nodulo della mammella sinistra",
+  "titolo_en": "Breast ultrasound: a nodule in the left breast",
   "metodica": "Ecografia",
   "distretto": "Mammella",
-  "img": "/img/settimana/caso-tcia-158.jpg",
+  "img": "/img/settimana/caso-tcia-157.jpg",
   "fonte": "BUS-BRA, Zenodo, non TCIA · CC BY 4.0"
  },
  {
