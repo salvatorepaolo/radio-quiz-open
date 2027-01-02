@@ -54,7 +54,7 @@ test('installazione nuova: zero casi, percorsi senza casi, contenuti pubblici as
   assert.deepEqual((await a('/api/casi')).j, []);
   assert.deepEqual(fs.readdirSync(path.join(TMP, 'casi')), [], 'cartella dei casi vuota');
   const p = (await a('/percorsi.json')).j; assert.ok(p.length > 0); assert.ok(p.every((x) => x.casi.length === 0));
-  for (const u of ['/settimana.json', '/sitemap.xml', '/dove-sei.html', '/dovesei/118-38.webp', '/serie-rx/dati.json', '/radiografie-in-serie.html', '/radiografie-in-serie.en.html', '/endoscopia-naso.html', '/endoscopia-naso/dati.json',
+  for (const u of ['/settimana.json', '/sitemap.xml', '/dove-sei.html', '/percorsi-clinici.html', '/percorsi-clinici/rene/a00.webp', '/dovesei/118-38.webp', '/serie-rx/dati.json', '/radiografie-in-serie.html', '/radiografie-in-serie.en.html', '/endoscopia-naso.html', '/endoscopia-naso/dati.json',
     '/referto-perduto.html', '/stanza/enigmi.js', '/casi-clinici/index.html', '/argomenti/index.html', '/lingua/casi/_titoli.json', '/img/primi/caso-tcia-002.webp', '/img/../dovesei/118-38.webp', '/%64ovesei/118-38.webp'])
     { const r = await fetch(B + u); if (/\.webp$/.test(u)) assert.ok(Buffer.from(await r.arrayBuffer()).equals(TRASPARENTE), u); else assert.equal(r.status, 404, u); }
   assert.equal((await fetch(B + '//img/primi/caso-tcia-002.webp')).status, 404);

@@ -32,6 +32,7 @@ export function tastoCondividi(dove, gioco, { sfida = '', testo = '' } = {}) {
 // 30/12: riga breve (WhatsApp e «Condividi») per la pagina «Giochi e sfide»: anche i giochi con una pagina loro e quelli con account
 const ALTRI = {
   'dove-sei': ['Guarda il ritaglio e ritrova quel punto in un esame vero, in 60 secondi. Oggi la prova è uguale per tutti:', 'Look at the clipping and find that spot in a real scan, in 60 seconds. Today\'s challenge is the same for everyone:'],
+  'percorsi-clinici': ['Dalla richiesta del medico al vetrino, su esami veri della stessa persona. Tu che esame faresti?', 'From the doctor\'s request to the slide, on real exams of the same person. Which exam would you choose?'],
   'referto-perduto': ['Un referto bloccato da un codice, quattro enigmi in un visualizzatore vero. Riesci ad aprirlo?', 'A report locked by a code, four puzzles in a real viewer. Can you open it?'],
   'radiografie-in-serie': ['Frattura sì o no? Rispondi sulla radiografia, poi guarda che cosa ha detto l\'IA. Può sbagliare anche lei:', 'Fracture or not? Answer on the X-ray, then see what the AI said. It can be wrong too:'],
   stagione: ['Casi di radiologia nuovi ogni settimana, uguali per tutti, con classifica pubblica. Ci sfidiamo?', 'New radiology cases every week, the same for everyone, with a public leaderboard. Shall we compete?'],

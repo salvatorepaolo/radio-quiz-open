@@ -46,6 +46,8 @@ cloud/web/img/vetrini
 cloud/web/img/screening
 cloud/web/img/caso-commentato.jpg
 cloud/web/dovesei
+cloud/web/percorsi-clinici
+cloud/web/percorsi-clinici*.html
 cloud/web/dove-sei*.html
 cloud/web/serie-rx/img
 cloud/web/serie-rx/dati.json

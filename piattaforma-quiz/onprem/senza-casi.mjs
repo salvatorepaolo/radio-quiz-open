@@ -3,7 +3,7 @@
    Nell'immagine Docker questi file non entrano (.dockerignore, stesso elenco: lo controlla test/vuota.test.mjs); questo modulo non
    li serve nemmeno a chi avvia il server dai sorgenti, dove i file ci sono. I casi caricati dalla scuola stanno in
    /casi/ e nel database: qui non vengono mai toccati. */
-export const FUORI = ['esempi', 'casi-clinici', 'argomenti', 'en', 'lingua/casi', 'dovesei', 'endoscopia-naso', 'stanza',
+export const FUORI = ['esempi', 'casi-clinici', 'argomenti', 'en', 'lingua/casi', 'dovesei', 'percorsi-clinici', 'percorsi-clinici*.html', 'endoscopia-naso', 'stanza',
   'img/eroe', 'img/galleria', 'img/settimana', 'img/condividi', 'img/coronarie', 'img/anteprima-caso*', 'img/condivisione.jpg', 'img/sfida.jpg',
   'img/primi', 'img/sfida', 'img/ponte', 'img/vetrini', 'img/screening', 'img/caso-commentato.jpg', 'serie-rx/img', 'serie-rx/dati.json',
   'dove-sei*.html', 'radiografie-in-serie*.html', 'endoscopia-naso*.html', 'stanza-chiusa*.html', 'referto-perduto*',
