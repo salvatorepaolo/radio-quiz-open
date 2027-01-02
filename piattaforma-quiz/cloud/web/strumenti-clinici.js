@@ -15,7 +15,7 @@ function caricamento(t) { const b = A.$('#caricamento'); if (!b) return; if (t =
 // 5/12/2026: collegamento ai riferimenti scientifici dello strumento (riferimenti.html)
 const RIF_CLIN = [[/Perfusione/, 'perfusione'], [/Curve/, 'surrene'], [/Anca/, 'anca'], [/Costole/, 'costole'], [/Doppler/, 'doppler'], [/Età ossea/, 'eta-ossea']];
 function pannello(titolo, corpo) {
-  const b = box(); b.hidden = false;
+  const b = box(); b.hidden = false; if (!/Costole/.test(titolo) && b._finOss) import('./finestra-strumento.js').then((m) => m.lascia(b));
   const rif = RIF_CLIN.find(([re]) => re.test(titolo))?.[1];
   b.innerHTML = `<div class="riga eco-testa"><b>${titolo}</b><span class="spacer"></span>${rif ? `<a class="small" href="/riferimenti.html#${rif}" target="_blank" rel="noopener" title="Formule e articoli di riferimento">📚 Riferimenti</a>` : ''}<button class="ghost piccolo" id="clin-chiudi" title="Chiudi" aria-label="Chiudi">✕</button></div><div class="clin-corpo">${corpo}</div>`;
   A.$('#clin-chiudi').addEventListener('click', () => { b.hidden = true; CL.aperto = null; if (A.V.tool === 'anca' || A.V.tool === 'doppler') A.$('#barra-2d [data-tool="scroll"]')?.click(); });
@@ -69,6 +69,7 @@ function pannelloCostole() {
     <label class="small">Spessore dello strato attorno alle costole <select id="clin-cost-sp">${[8, 12, 16, 20].map((x) => `<option value="${x}"${x === CL.spessore ? ' selected' : ''}>${x} mm</option>`).join('')}</select></label>
     <p class="small muted">MIP in uno strato che segue la superficie delle costole (la scapola resta fuori). Le distanze in verticale sono in mm;
     in orizzontale sono approssimate (lunghezza d'arco media). Ricostruzione didattica: le fratture vanno sempre confermate sulle immagini assiali e sulle ricostruzioni.</p>`);
+  import('./finestra-strumento.js').then((m) => { if (CL.aperto === 'costole') m.affianca(box(), '430px'); });
   A.$('#clin-cost-sp').addEventListener('change', (e) => { CL.spessore = +e.target.value; apriCostole(CL.costole?.k); });
 }
 
@@ -240,7 +241,7 @@ function disegnaPerfusione(k, g, img) {
   // mappe calcolate dalla rete neurale: immagini generate dall'IA, scritto sull'immagine (AI Act art. 50.2)
   if (CL.perf.r.ia) A.testoContorno(MI.inglese() ? 'AI-generated map (U-Net)' : 'Mappa generata dall\'IA (U-Net)', R.x + R.w - 170, y0 - 18, '#ffd166');
   if (mp.tipo === 'sintesi') {
-    A.testoContorno('■ core', R.x + R.w - 170, y0, '#ff5050'); A.testoContorno(CL.perf.r.ia ? '■ penombra (delay ≥ 3 s)' : '■ penombra (Tmax > 6 s)', R.x + R.w - 170, y0 + 16, '#40d65a');
+    A.testoContorno('■ core', R.x + R.w - 170, y0, '#ff5050'); A.testoContorno(`■ ${MI.inglese() ? 'penumbra' : 'penombra'} (${CL.perf.r.ia ? 'delay ≥ 3 s' : 'Tmax > 6 s'})`, R.x + R.w - 170, y0 + 16, '#40d65a');
   } else {
     for (let i = 0; i < h; i++) { const c = arcobaleno(1 - i / h); A.ctx.fillStyle = `rgb(${c.map(Math.round).join(',')})`; A.ctx.fillRect(x0, y0 + i, 12, 1); }
     A.testoContorno(`${v1(p.wc + p.ww / 2, 0)}`, x0 - 22, y0 + 8, '#fff'); A.testoContorno(`${v1(p.wc - p.ww / 2, 0)}`, x0 - 22, y0 + h, '#fff');
@@ -624,7 +625,7 @@ function disegnaFratture(k, g, img) {
 export function disegnaClinici(k, g) {
   const img = A.P(k)?.img; if (!img) return;
   if (img.mappaPerf) disegnaPerfusione(k, g, img);
-  if (img.costole) { A.ctx.save(); A.ctx.font = '12px system-ui, sans-serif'; A.testoContorno(`Costole srotolate · MIP ${img.spessore} mm · clic: vai al punto`, g.R.x + 8, g.R.y + 64, '#9fd3ff'); A.ctx.restore(); }
+  if (img.costole) { A.ctx.save(); A.ctx.font = '12px system-ui, sans-serif'; A.testoContorno(MI.inglese() ? `Unrolled ribs · MIP ${img.spessore} mm · click: go to point` : `Costole srotolate · MIP ${img.spessore} mm · clic: vai al punto`, g.R.x + 8, g.R.y + 82, '#9fd3ff'); A.ctx.restore(); }
   disegnaAnca(k, g); D.disegna(k, g);
   disegnaFratture(k, g, img);
 }

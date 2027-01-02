@@ -552,7 +552,7 @@ function disegnaCmr(k, g) {
   const an = A.CMR.anulus;
   for (const q0 of [an.p1, an.p2?.da]) if (q0 && q0.sIdx === p.sIdx) { const q = A.aSchermo(g, q0); A.ctx.save(); A.ctx.strokeStyle = '#ffd34d'; A.ctx.lineWidth = 2; A.ctx.beginPath(); A.ctx.arc(q.x, q.y, 5, 0, 2 * Math.PI); A.ctx.stroke(); A.ctx.restore(); }
   if (an.p2 && an.p2.sIdx === p.sIdx) { const a = A.aSchermo(g, an.p2.da), b = A.aSchermo(g, an.p2); A.ctx.save(); A.ctx.strokeStyle = '#ffd34d'; A.ctx.lineWidth = 2; A.ctx.beginPath(); A.ctx.moveTo(a.x, a.y); A.ctx.lineTo(b.x, b.y); A.ctx.stroke(); A.ctx.fillStyle = '#ffd34d'; A.ctx.fillRect(b.x - 3, b.y - 3, 6, 6); A.ctx.restore(); }
-  for (const [vi, t] of Object.entries(A.CMR.atrio.tracce)) if (t.sIdx === p.sIdx && t.idx === p.idx) { punti(t.punti, vi === 'ad4' ? '#ff9f43' : '#b48cff'); const q = A.aSchermo(g, t.punti[0]); A.ctx.save(); A.ctx.font = '12px system-ui, sans-serif'; A.testoContorno(`${vi === 'ad4' ? 'AD' : 'AS'} ${A.virgola(t.area / 100, 1)} cm²`, q.x + 6, q.y - 6, '#fff'); A.ctx.restore(); }
+  for (const [vi, t] of Object.entries(A.CMR.atrio.tracce)) if (t.sIdx === p.sIdx && t.idx === p.idx) { punti(t.punti, vi === 'ad4' ? '#ff9f43' : '#b48cff'); const q = A.aSchermo(g, t.punti[0]); A.ctx.save(); A.ctx.font = '12px system-ui, sans-serif'; A.testoContorno(`${document.documentElement.lang === 'en' ? (vi === 'ad4' ? 'RA' : 'LA') : vi === 'ad4' ? 'AD' : 'AS'} ${A.virgola(t.area / 100, 1)} cm²`, q.x + 6, q.y - 6, '#fff'); A.ctx.restore(); }
   const fl = A.CMR.lge.fette[`${p.sIdx}|${p.idx}`];
   if (fl) {
     if (fl.epi) punti(fl.epi, '#7dff7a'); if (fl.endo) punti(fl.endo, '#41d1ff');
@@ -565,7 +565,7 @@ function disegnaCmr(k, g) {
   if (A.CMR.punti.length && A.CMR.pk?.k === k && A.CMR.pk.sIdx === p.sIdx && A.CMR.pk.idx === p.idx) {
     punti(A.CMR.punti, '#fff', false); for (const t of A.CMR.punti) { const q = A.aSchermo(g, t); A.ctx.fillStyle = '#fff'; A.ctx.fillRect(q.x - 2, q.y - 2, 4, 4); } }
   if (A.V.tool === 'cmr' && A.CMR.ed != null && A.CMR.sax?.some((x) => x.si === p.sIdx)) {
-    A.ctx.save(); A.ctx.font = '12px system-ui, sans-serif'; A.testoContorno(p.idx === A.CMR.ed ? 'fine diastole' : p.idx === A.CMR.es ? 'fine sistole' : `fase ${p.idx + 1}`, 10, 34, p.idx === A.CMR.ed ? '#41d1ff' : p.idx === A.CMR.es ? '#ff9f43' : '#ccc'); A.ctx.restore();
+    A.ctx.save(); A.ctx.font = '12px system-ui, sans-serif'; const en = document.documentElement.lang === 'en'; A.testoContorno(p.idx === A.CMR.ed ? (en ? 'end-diastole' : 'fine diastole') : p.idx === A.CMR.es ? (en ? 'end-systole' : 'fine sistole') : `${en ? 'phase' : 'fase'} ${p.idx + 1}`, 10, 34, p.idx === A.CMR.ed ? '#41d1ff' : p.idx === A.CMR.es ? '#ff9f43' : '#ccc'); A.ctx.restore();
   }
 }
 

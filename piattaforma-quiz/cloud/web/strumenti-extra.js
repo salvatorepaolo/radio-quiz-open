@@ -97,7 +97,7 @@ function disegnaFusione(k, g) {
   const p = A.P(k), pet = p.fus, img = p.img;
   if (!A.FUS.attiva || !pet || !img?.ipp || !pet.ipp) return;
   if (pet.for && img.for && pet.for !== img.for && !A.allineate(pet, img)) {
-    A.testoContorno('Fusione: coregistra prima i due studi (pulsante «Coregistrazione automatica»)', g.R.x + 10, g.R.y + g.R.h - 30, A.GIALLO); return;
+    A.testoContorno(MI.inglese() ? 'Fusion: first coregister the two studies («Automatic coregistration» button)' : 'Fusione: coregistra prima i due studi (pulsante «Coregistrazione automatica»)', g.R.x + 10, g.R.y + g.R.h - 30, A.GIALLO); return;
   }
   const max = A.FUS.max * (Number(A.$('#fusione-max').value) || 100) / 100;
   const c = (pet._canvas ||= document.createElement('canvas'));
@@ -204,8 +204,8 @@ async function attivaFusione(on) {
 }
 let VASI_CAC;   // valore in avvio()
 const pesoAgatston = (hu) => (hu >= 400 ? 4 : hu >= 300 ? 3 : hu >= 200 ? 2 : hu >= 130 ? 1 : 0);
-function categoriaCac(score) { return score <= 0 ? ['A0', 'calcio assente'] : score < 100 ? ['A1', 'lieve'] : score < 300 ? ['A2', 'moderato'] : ['A3', 'grave']; }
-function categoriaVisiva(somma) { return somma <= 0 ? ['V0', 'calcio assente'] : somma <= 3 ? ['V1', 'lieve'] : somma <= 5 ? ['V2', 'moderato'] : ['V3', 'grave']; }
+function categoriaCac(score) { return score <= 0 ? ['A0', 'assente'] : score < 100 ? ['A1', 'lieve'] : score < 300 ? ['A2', 'moderato'] : ['A3', 'grave']; }
+function categoriaVisiva(somma) { return somma <= 0 ? ['V0', 'assente'] : somma <= 3 ? ['V1', 'lieve'] : somma <= 5 ? ['V2', 'moderato'] : ['V3', 'grave']; }
 async function calcioDa(k, pt) {
   if (A.bloccoEsame()) return;
   const p = A.P(k), img0 = p.img; if (!img0) return;
@@ -243,7 +243,7 @@ async function calcioDa(k, pt) {
   // la stessa calcificazione cliccata due volte non si conta due volte
   const giaPresa = A.CAC.lesioni.find((l) => l.sIdx === p.sIdx && l.maschere.get(p.idx)?.includes(seme));
   if (giaPresa) { giaPresa.vaso = A.CAC.vaso; A.avvisoBreve(`Calcificazione già misurata: assegnata a ${A.CAC.vaso}`); pannelloCalcio(); A.disegna(); return; }
-  A.CAC.lesioni.push({ sIdx: p.sIdx, idx: p.idx, x: sx, y: sy, vaso: A.CAC.vaso, maschere, agatston, volume, picco, passo, _cv: new Map() });
+  A.CAC.assente = false; A.CAC.lesioni.push({ sIdx: p.sIdx, idx: p.idx, x: sx, y: sy, vaso: A.CAC.vaso, maschere, agatston, volume, picco, passo, _cv: new Map() });
   A.T.misure++; A.$('#calcio-pannello').hidden = false; pannelloCalcio(); A.disegna();
   A.avvisoBreve(`${A.CAC.vaso}: calcificazione di ${A.virgola(volume, 0)} mm³, picco ${Math.round(picco)} HU, Agatston ${A.virgola(agatston, 1)}`);
 }
@@ -266,7 +266,9 @@ function riassuntoCalcio() {
   for (const l of A.CAC.lesioni) { const x = per[l.vaso]; x.agatston += l.agatston; x.volume += l.volume; x.n++; }
   const totale = Object.values(per).reduce((t, x) => t + x.agatston, 0), vasi = Object.values(per).filter((x) => x.n).length;
   const somma = Object.values(A.CAC.visivo).reduce((t, x) => t + (+x || 0), 0);
-  return { per, totale, vasi, cat: categoriaCac(totale), somma, vis: categoriaVisiva(somma), vasiVis: Object.values(A.CAC.visivo).filter((x) => +x > 0).length };
+  return { per, totale, vasi, cat: categoriaCac(totale), somma, vis: categoriaVisiva(somma), vasiVis: Object.values(A.CAC.visivo).filter((x) => +x > 0).length,
+    // 2/1/2027: senza misure non c'è una categoria. «Assente» lo dice chi legge, non il pannello appena aperto
+    fatto: A.CAC.modo === 'visivo' ? Object.values(A.CAC.visivo).every((x) => x != null) : A.CAC.lesioni.length > 0 || !!A.CAC.assente };
 }
 function testoCalcio() {
   const r = riassuntoCalcio(), passo = A.CAC.lesioni[0]?.passo;
@@ -274,29 +276,36 @@ function testoCalcio() {
   return `Calcio coronarico: punteggio di Agatston ${A.virgola(r.totale, 0)} (TCS ${A.virgola(r.per.TCS.agatston, 0)}, IVA ${A.virgola(r.per.IVA.agatston, 0)}, CX ${A.virgola(r.per.CX.agatston, 0)}, CD ${A.virgola(r.per.CD.agatston, 0)})`
     + `${passo && Math.abs(passo - 3) > 0.3 ? `, stimato da strati di ${A.virgola(passo, 1)} mm` : ''}: CAC-DRS ${r.cat[0]}${r.vasi ? '/N' + r.vasi : ''}, calcio ${r.cat[1]}.`;
 }
+let elencoCac = true;   // elenco delle calcificazioni aperto o chiuso, come lo lascia chi legge
 function pannelloCalcio() {
   const box = A.$('#calcio-pannello'); if (!box || box.hidden) return;
   const r = riassuntoCalcio(), passo = A.CAC.lesioni[0]?.passo, img = A.P(A.V.attivo).img, gated = /cardi|coronar|calcium|score|gat/i.test(A.V.serie[A.P(A.V.attivo).sIdx]?.descrizione || '');
-  box.innerHTML = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>Calcio coronarico</b> <a class="small" href="/riferimenti.html#agatston" target="_blank" rel="noopener" title="Formule e articoli di riferimento">📚</a><span class="eco-breve small muted">${A.CAC.modo === 'visivo' ? `CAC-DRS ${r.vis[0]}` : `Agatston ${A.virgola(r.totale, 0)} · ${r.cat[0]}`}</span><span class="spacer"></span><button class="ghost piccolo" id="cac-chiudi" title="Chiudi">✕</button></div>
+  box.innerHTML = `<div class="riga eco-testa" title="Trascina per spostare il pannello"><b>Calcio coronarico</b> <a class="small" href="/riferimenti.html#agatston" target="_blank" rel="noopener" title="Formule e articoli di riferimento">📚</a><span class="eco-breve small muted">${!r.fatto ? '—' : A.CAC.modo === 'visivo' ? `CAC-DRS ${r.vis[0]}` : `Agatston ${A.virgola(r.totale, 0)} · ${r.cat[0]}`}</span><span class="spacer"></span><button class="ghost piccolo" id="cac-chiudi" title="Chiudi">✕</button></div>
     <div class="cac-modi"><button type="button" class="${A.CAC.modo === 'agatston' ? 'on' : ''}" data-cac-modo="agatston">Agatston (clic)</button><button type="button" class="${A.CAC.modo === 'visivo' ? 'on' : ''}" data-cac-modo="visivo">Visiva (TC torace)</button></div>
     ${A.CAC.modo === 'agatston' ? `<p class="small muted">Scegli l'arteria, poi clicca su ogni calcificazione (sopra 130 HU): la piattaforma la segue nelle immagini vicine. ${img && !gated ? 'Su una TC del torace non sincronizzata con l\'ECG il punteggio è una stima: le linee guida suggeriscono di riportare anche la categoria visiva.' : ''}</p>
       <div class="cac-vasi">${VASI_CAC.map(([v, nome, col]) => `<button type="button" data-cac-vaso="${v}" class="${A.CAC.vaso === v ? 'on' : ''}" style="--c:${col}" title="${nome}">${v}</button>`).join('')}</div>
       <table class="tab eco-tab"><thead><tr><th>Arteria</th><th>Lesioni</th><th>Agatston</th><th>Volume</th></tr></thead><tbody>
       ${VASI_CAC.map(([v, nome, col]) => `<tr><td><span class="cac-pallino" style="background:${col}"></span>${v} <span class="muted small">${nome}</span></td><td class="num">${r.per[v].n}</td><td class="num">${A.virgola(r.per[v].agatston, 0)}</td><td class="num">${A.virgola(r.per[v].volume, 0)} mm³</td></tr>`).join('')}
       <tr class="cac-tot"><td><b>Totale</b></td><td class="num">${A.CAC.lesioni.length}</td><td class="num"><b>${A.virgola(r.totale, 0)}</b></td><td></td></tr></tbody></table>
-      <p class="cac-esito cac-${r.cat[0]}"><b>CAC-DRS ${r.cat[0]}${r.vasi ? '/N' + r.vasi : ''}</b>: calcio ${r.cat[1]} <span class="muted small">(A0 = 0 · A1 1-99 · A2 100-299 · A3 ≥ 300; N = arterie coinvolte)</span></p>
+      ${!r.fatto ? `<p class="cac-esito">Nessuna calcificazione segnata. <button type="button" class="ghost piccolo" id="cac-assente" title="Da usare dopo aver guardato tutte le coronarie">Calcio assente (A0)</button></p>` : `<p class="cac-esito cac-${r.cat[0]}"><b>CAC-DRS ${r.cat[0]}${r.vasi ? '/N' + r.vasi : ''}</b>: calcio ${r.cat[1]} <span class="muted small">(A0 = 0 · A1 1-99 · A2 100-299 · A3 ≥ 300; N = arterie coinvolte)</span></p>`}
       ${passo && Math.abs(passo - 3) > 0.3 ? `<p class="small muted">Strati di ${A.virgola(passo, 1)} mm: punteggio riportato a 3 mm (stima).</p>` : ''}
-      <p><button type="button" class="ghost piccolo" id="cac-ultima" ${A.CAC.lesioni.length ? '' : 'disabled'}>↶ Togli l'ultima</button> <button type="button" class="ghost piccolo" id="cac-azzera" ${A.CAC.lesioni.length ? '' : 'disabled'}>Azzera</button></p>`
+      ${A.CAC.lesioni.length ? `<details class="cac-elenco"${elencoCac ? ' open' : ''}><summary><span>Calcificazioni segnate</span> (${A.CAC.lesioni.length})</summary><table class="tab eco-tab"><tbody>${A.CAC.lesioni.map((l, i) => `<tr><td><span class="cac-pallino" style="background:${VASI_CAC.find(([v]) => v === l.vaso)?.[2]}"></span>${l.vaso}</td><td class="num">${A.virgola(l.agatston, 1)}</td><td class="num">${Math.round(l.picco)} HU</td><td><button type="button" class="ghost piccolo" data-cac-vai="${i}" title="Mostra questa calcificazione">Img ${l.idx + 1}</button> <button type="button" class="ghost piccolo" data-cac-via="${i}" title="Togli questa calcificazione" aria-label="Togli questa calcificazione">✕</button></td></tr>`).join('')}</tbody></table></details>` : ''}
+      <p><button type="button" class="ghost piccolo" id="cac-ultima" ${A.CAC.lesioni.length ? '' : 'disabled'}>↶ Togli l'ultima</button> <button type="button" class="ghost piccolo" id="cac-azzera" ${r.fatto ? '' : 'disabled'}>Azzera</button></p>`
     : `<p class="small muted">Per ogni arteria: 0 assente, 1 lieve, 2 moderato, 3 grave (estensione delle calcificazioni lungo il vaso).</p>
-      <table class="tab eco-tab"><tbody>${VASI_CAC.map(([v, nome, col]) => `<tr><td><span class="cac-pallino" style="background:${col}"></span>${v} <span class="muted small">${nome}</span></td><td>${[0, 1, 2, 3].map((x) => `<button type="button" class="cac-vis ${+A.CAC.visivo[v] === x ? 'on' : ''}" data-cac-vis="${v}:${x}">${x}</button>`).join('')}</td></tr>`).join('')}</tbody></table>
-      <p class="cac-esito cac-${r.vis[0].replace('V', 'A')}"><b>CAC-DRS ${r.vis[0]}${r.vasiVis ? '/N' + r.vasiVis : ''}</b>: calcio ${r.vis[1]} <span class="muted small">(somma ${r.somma}/12: 0 → V0 · 1-3 → V1 · 4-5 → V2 · 6-12 → V3)</span></p>`}
-    <p><button type="button" class="ghost piccolo" id="cac-referto">Copia nel referto</button></p>`;
-  A.$('#cac-chiudi').onclick = () => { box.hidden = true; if (A.V.tool === 'calcio') A.scegliStrumento('scroll'); };
+      <table class="tab eco-tab"><tbody>${VASI_CAC.map(([v, nome, col]) => `<tr><td><span class="cac-pallino" style="background:${col}"></span>${v} <span class="muted small">${nome}</span></td><td>${[0, 1, 2, 3].map((x) => `<button type="button" class="cac-vis ${A.CAC.visivo[v] === x ? 'on' : ''}" data-cac-vis="${v}:${x}">${x}</button>`).join('')}</td></tr>`).join('')}</tbody></table>
+      ${!r.fatto ? '<p class="cac-esito">Scegli un valore per ogni arteria.</p>' : `<p class="cac-esito cac-${r.vis[0].replace('V', 'A')}"><b>CAC-DRS ${r.vis[0]}${r.vasiVis ? '/N' + r.vasiVis : ''}</b>: calcio ${r.vis[1]} <span class="muted small">(somma ${r.somma}/12: 0 → V0 · 1-3 → V1 · 4-5 → V2 · 6-12 → V3)</span></p>`}`}
+    <p><button type="button" class="ghost piccolo" id="cac-referto" ${r.fatto ? '' : 'disabled'}>Copia nel referto</button></p>`;
+  A.$('#cac-chiudi').onclick = () => { if (A.V.tool === 'calcio') A.scegliStrumento('scroll'); box.hidden = true; };
+  import('./finestra-strumento.js').then((m) => { if (!box.hidden) m.affianca(box); });
   box.querySelectorAll('[data-cac-modo]').forEach((b) => b.onclick = () => { A.CAC.modo = b.dataset.cacModo; pannelloCalcio(); });
   box.querySelectorAll('[data-cac-vaso]').forEach((b) => b.onclick = () => { A.CAC.vaso = b.dataset.cacVaso; pannelloCalcio(); });
   box.querySelectorAll('[data-cac-vis]').forEach((b) => b.onclick = () => { const [v, x] = b.dataset.cacVis.split(':'); A.CAC.visivo[v] = +x; pannelloCalcio(); });
+  box.querySelector('.cac-elenco')?.addEventListener('toggle', (e) => { elencoCac = e.target.open; });
+  box.querySelectorAll('[data-cac-vai]').forEach((b) => b.onclick = async () => { const l = A.CAC.lesioni[+b.dataset.cacVai], k = A.V.attivo; if (A.P(k).sIdx !== l.sIdx || A.P(k).piano) await A.selezionaSerie(l.sIdx, k, { idx: l.idx }); else await A.mostraDi(k, l.idx); A.disegna(); });
+  box.querySelectorAll('[data-cac-via]').forEach((b) => b.onclick = () => { A.CAC.lesioni.splice(+b.dataset.cacVia, 1); pannelloCalcio(); A.disegna(); });
   A.$('#cac-ultima')?.addEventListener('click', () => { A.CAC.lesioni.pop(); pannelloCalcio(); A.disegna(); });
-  A.$('#cac-azzera')?.addEventListener('click', () => { A.CAC.lesioni = []; pannelloCalcio(); A.disegna(); });
+  A.$('#cac-assente')?.addEventListener('click', () => { A.CAC.assente = true; pannelloCalcio(); });
+  A.$('#cac-azzera')?.addEventListener('click', () => { A.CAC.lesioni = []; A.CAC.assente = false; pannelloCalcio(); A.disegna(); });
   A.$('#cac-referto').onclick = () => { const t = A.$('#q-referto'); const frase = testoCalcio();
     if (t) { t.value = (t.value.trim() ? t.value.trim() + '\n' : '') + frase; t.closest('details')?.setAttribute('open', ''); t.dispatchEvent(new Event('input', { bubbles: true })); }
     else if (typeof A.inserisciNelReferto === 'function') A.inserisciNelReferto(frase);
@@ -617,7 +626,7 @@ function disegnaEco(k, g) {
     linea(x.punti, true, col);
     if (!chiave.startsWith('vd')) { const [M, A] = x.asse.map((t) => ({ x: t.x / p.img.spCol, y: t.y / p.img.spRow })); linea([M, A], false, col, [6, 4]); }
     const q = A.aSchermo(g, x.punti[0]); A.ctx.font = '12px system-ui, sans-serif';
-    A.testoContorno(`${chiave.startsWith('vd') ? 'VD' : 'VS'} ${chiave.endsWith('|d') ? 'diastole' : 'sistole'}${chiave.startsWith('vd') ? ` ${A.virgola(x.area, 1)} cm²` : ` ${A.virgola(x.vol, 0)} mL`}`, q.x + 6, q.y - 6, col);
+    A.testoContorno(`${MI.inglese() ? (chiave.startsWith('vd') ? 'RV' : 'LV') : chiave.startsWith('vd') ? 'VD' : 'VS'} ${chiave.endsWith('|d') ? 'diastole' : MI.inglese() ? 'systole' : 'sistole'}${chiave.startsWith('vd') ? ` ${A.virgola(x.area, 1)} cm²` : ` ${A.virgola(x.vol, 0)} mL`}`, q.x + 6, q.y - 6, col);
   }
   if (A.ECO.semiPunti.length && A.ECO.k === k && A.ECO.sIdx === p.sIdx && A.ECO.idx === p.idx)
     A.ECO.semiPunti.forEach((t, i) => { const q = A.aSchermo(g, t); A.ctx.save(); A.ctx.strokeStyle = '#ffd34d'; A.ctx.lineWidth = 2; A.ctx.beginPath(); A.ctx.arc(q.x, q.y, 6, 0, 2 * Math.PI); A.ctx.stroke();

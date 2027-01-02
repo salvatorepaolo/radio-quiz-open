@@ -14,7 +14,7 @@ import { TS_DEFLATE, sgonfiaDeflate, TS_LOSSLESS, TS_NATIVI, isAB, isBlob, TS_RL
 const pigro = (url) => { let pr = null; const f = () => (pr ||= import(url).then((m) => (f.m = m)).catch((e) => { pr = null; throw e; })); f.m = null; return f; };
 let CM = null;   // cmr.js, con cmr-ui.js (caricaCmrUi)
 const modAnon = pigro('./anonimizza.js'), modAnalisi = pigro('./analisi.js'), modEco = pigro('./ecosemi.js'), modCmr = pigro('./cmr.js'), modT2s = pigro('./t2star.js'), modNodulo = pigro('./nodulo-volume.js'), modRL = pigro('./refertolocale.js'), modDP = pigro('./dati-personali.js');
-import { SCALE_INDICE, scalaAdatta, organi } from './scale-indice.js';
+import { SCALE_INDICE, scalaAdatta, organi, strumentoAdatto } from './scale-indice.js';
 import * as MM from './maschere-modifica.js';
 import * as CORO from './coronarie.js';
 import * as FTC_M from './funzione-tc.js';   // 17/12: funzione del VS dalla TC multifase   // 17/12: placca coronarica e CAD-RADS 2.0   // 16/12: pennello e gomma, interpolazione, isole, STL delle segmentazioni
@@ -645,7 +645,8 @@ function decodificaAsync(raw, suv) {
 function preparaVicine(p, i) {
   if (POOL.ko || !p.frames.length || p.piano) return;
   const tok = p.token, s = V.serie[p.sIdx];
-  for (const j of [i + 1, i - 1, i + 2, i + 3, i - 2]) {
+  const v = i < (p._prec ?? i) ? -1 : 1; p._prec = i;   // 2/1/2027: si preparano le immagini nel verso in cui si scorre
+  for (const j of [i + v, i - v, i + 2 * v, i + 3 * v, i + 4 * v]) {
     const f = p.frames[j]; if (!f || !f.buf || p.cache.has(f.url) || f._prep) continue;
     f._prep = true;
     decodificaAsync(f.buf, s?.suv).then((img) => {
@@ -954,6 +955,11 @@ function risparmioDati() {
   if (c?.saveData || /(^|-)2g$|^3g$/.test(c?.effectiveType || '')) return true;
   return matchMedia('(max-width:700px), (pointer:coarse) and (max-width:1100px)').matches;
 }
+// 2/1/2027: con il risparmio dei dati ciò che non serve a vedere l'immagine (segmentazioni IA, modelli di referto, guide) aspetta
+// la prima immagine, al massimo 8 secondi: sulla rete lenta le faceva concorrenza
+const dopoImmagine = () => new Promise((ok) => {
+  const t0 = Date.now(), giro = () => { const im = P()?.img; if (!risparmioDati() || $('#vista-caso').hidden || (im && !im.anteprima) || Date.now() - t0 > 8000) ok(); else setTimeout(giro, 60); }; giro();
+});
 const FINESTRA_DATI = 12;
 async function prefetchFinestra(p, token) {
   const n = p.frames.length, fatto = new Set(); let fatti = 0;
@@ -1664,7 +1670,7 @@ function disegnaPannello(k) {
   if (!V.senzaScritte) disegnaEtichette(k);
   if (!p.frames.length) {
     ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center';
-    testoContorno('Riquadro vuoto: clicca qui, poi scegli una serie a sinistra', R.x + R.w / 2, R.y + R.h / 2, '#8a97a8');
+    testoContorno(inLingua('Riquadro vuoto: clicca qui, poi scegli una serie a sinistra'), R.x + R.w / 2, R.y + R.h / 2, '#8a97a8');
     ctx.textAlign = 'left';
   }
   ctx.restore();
@@ -1937,12 +1943,12 @@ function disegnaDiffPrec(k, g) {
     c.putImageData(id, 0, 0); d.cv = cv;
   }
   ctx.save(); ruotaCtx(g); ctx.imageSmoothingEnabled = false; ctx.drawImage(d.cv, g.x, g.y, g.w, g.h); ctx.restore();
-  testoContorno(`Δ vs ${d.img.rif}`, g.R.x + 8, g.R.y + g.R.h - 40, '#ffb0b0');
+  testoContorno(`Δ vs ${inLingua(d.img.rif)}`, g.R.x + 8, g.R.y + g.R.h - 40, '#ffb0b0');
 }
 // nella vista «precedente ricampionato» una scritta ricorda che l'immagine non è l'attuale
 function scrittaPrecedente(k, g) {
   const p = P(k); if (!DIFF.attiva || DIFF.modo !== 'precedente' || !p.diff) return;
-  testoContorno(`PRECEDENTE ricampionato: ${p.diff.prec.rif}`, g.R.x + 8, g.R.y + g.R.h - 40, '#ffd34d');
+  testoContorno(inLingua(`PRECEDENTE ricampionato: ${p.diff.prec.rif}`), g.R.x + 8, g.R.y + g.R.h - 40, '#ffd34d');
 }
 // 3/12 lesioni nuove rispetto al precedente: la mappa delle differenze di ogni fetta della serie, le zone rosse
 // (nuove o più intense) unite in 3D tra fette vicine, scartate quelle piccole (< 3 mm o < 15 mm³), elencate dalla più grande.
@@ -2052,7 +2058,7 @@ function fasceY(g, lo, hi, y, tc) {
     const ya = y(Math.min(hi, b)), yb = y(Math.max(lo, a));
     if (b < lo || a > hi || yb - ya < 2) continue;
     c.fillStyle = col; c.fillRect(L, ya, w - L - R, yb - ya);
-    if (yb - ya >= 11) { c.fillStyle = '#c7d0dc'; c.fillText(nome, w - R + 4, (ya + yb) / 2 + 4); }
+    if (yb - ya >= 11) { c.fillStyle = '#c7d0dc'; c.fillText(inLingua(nome), w - R + 4, (ya + yb) / 2 + 4); }
   }
 }
 function graficoProfilo(img, m) {
@@ -2085,8 +2091,8 @@ function graficoIstogramma(img, m) {
   for (const x of v) bins[Math.min(nb - 1, Math.floor((x - mi) / span * nb))]++;
   const top = Math.max(...bins), W = w - L - R, H = h - Tm - B, X = (val) => L + W * (val - mi) / span;
   // fasce di densità sull'asse orizzontale
-  if (tc) for (const [a, b, nome, col] of FASCE_HU) {
-    if (b < mi || a > ma) continue; const xa = X(Math.max(mi, a)), xb = X(Math.min(ma, b)); if (xb - xa < 2) continue;
+  if (tc) for (const [a, b, fascia, col] of FASCE_HU) {
+    const nome = inLingua(fascia); if (b < mi || a > ma) continue; const xa = X(Math.max(mi, a)), xb = X(Math.min(ma, b)); if (xb - xa < 2) continue;
     c.fillStyle = col; c.fillRect(xa, Tm, xb - xa, H); if (xb - xa >= c.measureText(nome).width + 4) { c.fillStyle = '#c7d0dc'; c.fillText(nome, xa + 2, Tm + 11); }
   }
   c.fillStyle = 'rgba(95,225,255,.75)';
@@ -2094,7 +2100,7 @@ function graficoIstogramma(img, m) {
   c.strokeStyle = GIALLO; c.beginPath(); c.moveTo(X(me), Tm); c.lineTo(X(me), Tm + H); c.stroke();
   c.strokeStyle = 'rgba(255,255,255,.25)'; c.strokeRect(L, Tm, W, H);
   c.fillStyle = '#c7d0dc'; c.textAlign = 'left'; c.fillText(valore(img, mi), L, h - 6); c.textAlign = 'right'; c.fillText(valore(img, ma) + unita(img), L + W, h - 6);
-  c.textAlign = X(me) > L + W - 40 ? 'right' : 'left'; c.fillStyle = GIALLO; c.fillText(' media', X(me), Tm + 22); c.textAlign = 'left';
+  c.textAlign = X(me) > L + W - 40 ? 'right' : 'left'; c.fillStyle = GIALLO; c.fillText(IN_INGLESE ? ' mean' : ' media', X(me), Tm + 22); c.textAlign = 'left';
   let comp = '';
   if (tc) {
     const f = (a, b) => v.filter((x) => x > a && x <= b).length / v.length * 100;
@@ -2193,7 +2199,7 @@ function mostraSlabAttivo() { const p = P(); $('#slab').value = String(p.slabMM 
 // (passo/3), come si fa per le TC del torace non sincronizzate con l'ECG (stima). Categoria CAC-DRS (Hecht 2018):
 // A0 = 0, A1 1-99, A2 100-299, A3 ≥ 300, più il numero di arterie coinvolte (N); in alternativa la scala visiva
 // per arteria 0-3 (somma 0 → V0, 1-3 → V1, 4-5 → V2, 6-12 → V3).
-const CAC = { lesioni: [], vaso: 'IVA', visivo: { TCS: 0, IVA: 0, CX: 0, CD: 0 }, modo: 'agatston' };
+const CAC = { lesioni: [], vaso: 'IVA', visivo: { TCS: null, IVA: null, CX: null, CD: null }, assente: false, modo: 'agatston' };
 // ---------------------------------------------------------------- confronto IA con l'esame precedente
 // casi/<id>/ia/confronto.json (strumenti/confronto_ia.py): allineamento affine dai baricentri delle strutture IA,
 // noduli abbinati prima/dopo, variazione di volume, VDT, crescita Lung-RADS v2022, noduli nuovi e scomparsi, RECIST 1.1.
@@ -2479,7 +2485,7 @@ function disegnaVolumi(k, g) {
       c.putImageData(id, 0, 0); v._cv.set(p.idx, cv);
     }
     ctx.save(); ruotaCtx(g); ctx.imageSmoothingEnabled = false; ctx.drawImage(cv, g.x, g.y, g.w, g.h); ctx.restore();
-    if (p.idx === v.idx) { const q = aSchermo(g, { x: v.x, y: v.y }); testoContorno(v.pet ? `MTV ${v.vol.toFixed(2)} cm³ · SUVmax ${v.pet.suvmax.toFixed(1)} · SUVmean ${v.media.toFixed(1)} · TLG ${v.pet.tlg.toFixed(1)}${v.sconfina ? ' · sconfina' : ''}` : v.sconfina ? '⚠ volume non affidabile: il contorno invade i tessuti vicini' : `V ${v.vol.toFixed(2)} cm³`, q.x + 10, q.y - 10, v.sconfina ? '#ff6b6b' : '#ff9a5a'); }
+    if (p.idx === v.idx) { const q = aSchermo(g, { x: v.x, y: v.y }); testoContorno(v.pet ? `MTV ${v.vol.toFixed(2)} cm³ · SUVmax ${v.pet.suvmax.toFixed(1)} · SUVmean ${v.media.toFixed(1)} · TLG ${v.pet.tlg.toFixed(1)}${v.sconfina ? (IN_INGLESE ? ' · leaks' : ' · sconfina') : ''}` : v.sconfina ? inLingua('⚠ volume non affidabile: il contorno invade i tessuti vicini') : `V ${v.vol.toFixed(2)} cm³`, q.x + 10, q.y - 10, v.sconfina ? '#ff6b6b' : '#ff9a5a'); }
   }
 }
 function disegnaVolumiLista() {
@@ -2548,7 +2554,7 @@ function disegnaPuntiFtc(k, g) {
   [...FTC.punti, ...FTC.ts].forEach((q, i) => {
     if (q.sIdx !== p.sIdx || q.idx !== p.idx) return;
     const s = aSchermo(g, { x: q.x, y: q.y }); ctx.save(); ctx.fillStyle = ['#ff6b5b', '#ffd23c', '#3ad1ff', '#ffd23c', '#3ad1ff'][i]; ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.font = '12px system-ui'; ctx.fillText(['VS', 'apice', 'mitrale', 'apice', 'mitrale'][i], s.x + 8, s.y - 6); ctx.restore();
+    ctx.font = '12px system-ui'; ctx.fillText((IN_INGLESE ? ['LV', 'apex', 'mitral', 'apex', 'mitral'] : ['VS', 'apice', 'mitrale', 'apice', 'mitrale'])[i], s.x + 8, s.y - 6); ctx.restore();
   });
 }
 // fasi: serie dello stesso studio, TC, stessa matrice e stesso numero di immagini della serie dei clic
@@ -2610,7 +2616,7 @@ function pannelloFtc() {
   const box = $('#ftc-pannello'); if (!box || box.hidden) return;
   const n = FTC.punti.length, r = FTC.ris, f = r?.funzione, ml = (x) => (Number.isFinite(x) ? virgola(x, 0) : '—');
   box.innerHTML = `<div class="riga eco-testa"><b>Funzione del VS (TC multifase)</b> <a class="small" href="/riferimenti.html#funzione-tc" target="_blank" rel="noopener" title="Metodi e articoli di riferimento">📚</a><span style="flex:1"></span><button id="ftc-chiudi" class="small" title="Chiudi">✕</button></div>
-    <p class="small">${n < 3 ? `In telediastole (cuore più grande) clicca il <b>${NOMI_FTC[n]}</b>${n ? ` (${n} di 3)` : ''}. Apice e mitrale si possono cliccare in immagini diverse.` : 'Punti messi. <button type="button" id="ftc-calcola">Calcola in tutte le fasi</button> <button type="button" class="ghost" id="ftc-rifai">Rimetti i punti</button>'}</p>
+    <p class="small">${n < 3 ? `In telediastole (cuore più grande) clicca: <b>${NOMI_FTC[n]}</b>${n ? ` (${n} di 3)` : ''}. Apice e mitrale si possono cliccare in immagini diverse.` : 'Punti messi. <button type="button" id="ftc-calcola">Calcola in tutte le fasi</button> <button type="button" class="ghost" id="ftc-rifai">Rimetti i punti</button>'}</p>
     <div class="riga small"><span>Altezza</span><input id="ftc-alt" type="number" min="100" max="230" style="width:64px" value="${FTC.altezza ?? ''}"> cm <span>Peso</span><input id="ftc-peso" type="number" min="20" max="300" style="width:64px" value="${FTC.peso ?? ''}"> kg</div>
     ${FTC.lavoro ? `<p class="small">${esc(FTC.lavoro)}</p>` : ''}${FTC.errore ? `<p class="small avviso">${esc(FTC.errore)}</p>` : ''}
     ${r ? `<table class="small coro-comp"><tr><th>Fase</th><th>Volume</th></tr>${r.fasi.map((x) => `<tr><td>${esc(x.fase)}</td><td>${x.errore ? `<span class="avviso">${esc(x.errore)}</span>` : `${ml(x.volume)} ml${x.aMano ? ' <i>(a mano)</i>' : ''} <button type="button" class="ghost piccolo" data-ftc-man="${r.fasi.indexOf(x)}" title="Correggi il contorno della cavità in questa fase con pennello e gomma">✎</button>`}</td></tr>`).join('')}</table>` : ''}
@@ -3310,6 +3316,8 @@ function suvizza(img, fattore) {
   return img;
 }
 const GIALLO = '#ffd34d', CIANO = '#5fe1ff', ROSA = '#ff8ad8', ARANCIO = '#ffa24d', VERDE_NOTA = '#8dff6a';
+// 2/1/2027: le scritte disegnate sull'immagine non passano dalla pagina, quindi vanno tradotte qui (mai le note dell'utente)
+const inLingua = (t) => (IN_INGLESE && t ? trLingua(t) ?? t : t);
 function testoContorno(t, x, y, colore) {
   ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.85)'; ctx.strokeText(t, x, y); ctx.fillStyle = colore; ctx.fillText(t, x, y);
 }
@@ -3349,7 +3357,7 @@ function disegnaSegno(k, g) {
   ctx.font = '600 13px system-ui, sans-serif'; ctx.textBaseline = 'bottom';
   // la nota va a capo dentro il riquadro: sopra il segno se c'è spazio, altrimenti sotto
   const R = g.R, maxW = Math.min(380, R.w - 16), righe = [];
-  for (const parola of (v.nota ? 'Reperto: ' + v.nota : 'Reperto').split(' ')) {
+  for (const parola of ((r) => (v.nota ? `${r}: ${inLingua(v.nota)}` : r))(IN_INGLESE ? 'Finding' : 'Reperto').split(' ')) {
     const prova = righe.length ? righe[righe.length - 1] + ' ' + parola : parola;
     if (righe.length && ctx.measureText(prova).width <= maxW) righe[righe.length - 1] = prova; else righe.push(parola);
   }
@@ -3407,6 +3415,7 @@ function misureRecist(m, img) {
 const ETICHETTE = [];
 function etichettaMisura(k, m, righe, x, y, col, passo = 15) {
   righe = righe.filter(Boolean); if (!righe.length) return;
+  if (m.tipo !== 'nota') righe = righe.map(inLingua);
   const o = m.dt || null, X = x + (o?.x || 0), Y = y + (o?.y || 0);
   const w = Math.max(...righe.map((t) => ctx.measureText(t).width)), al = ctx.textAlign, bl = ctx.textBaseline;
   const x0 = al === 'right' || al === 'end' ? X - w : al === 'center' ? X - w / 2 : X;
@@ -3596,7 +3605,7 @@ function disegnaLivelloTomo(p, R, img) {
   ctx.font = '12px ui-monospace, Menlo, monospace'; ctx.textBaseline = 'middle';
   const dx = img.parete === 'dx', tx = dx ? x + w + 10 : x - 10;
   ctx.textAlign = dx ? 'left' : 'right';
-  testoContorno(`strato ${i + 1}/${n}`, tx, yi - 8, GIALLO);
+  testoContorno(`${IN_INGLESE ? 'slice' : 'strato'} ${i + 1}/${n}`, tx, yi - 8, GIALLO);
   testoContorno(`${mm.toFixed(0)} / ${totale.toFixed(0)} mm`, tx, yi + 8, GIALLO);
   ctx.restore();
 }
@@ -3652,7 +3661,7 @@ function disegnaCorpo_(r, dpr) {
   aggiornaGrafico();
   if (V.allinea) {
     ctx.font = '13px system-ui, sans-serif';
-    testoAllinea().filter(Boolean).forEach((t, i, l) => testoContorno(t, 10, r.height - 30 - (l.length - 1 - i) * 17, '#ffd34d'));
+    testoAllinea().filter(Boolean).forEach((t, i, l) => testoContorno(inLingua(t), 10, r.height - 30 - (l.length - 1 - i) * 17, '#ffd34d'));
   }
   if (V.sopra != null && V.sopra < V.n) { const R = rettangolo(V.sopra); ctx.save(); ctx.strokeStyle = '#4ea1ff'; ctx.lineWidth = 4; ctx.setLineDash([10, 6]); ctx.strokeRect(R.x + 2, R.y + 2, R.w - 4, R.h - 4); ctx.restore(); }
   disegnaLente(); aggiornaPulsantiPiani();
@@ -3677,8 +3686,8 @@ qsAll('[data-tool]').forEach((b) => b.addEventListener('click', () => {
   $('#eco-pannello').hidden = V.tool !== 'eco'; if (V.tool === 'eco') { stopCine(); pannelloEco(); }
   $('#cmr-pannello').hidden = V.tool !== 'cmr' && !FIN_ALTRE.cmr; if (V.tool === 'cmr') { stopCine(); pannelloCmr(); }
   $('#t2s-pannello').hidden = V.tool !== 't2s'; if (V.tool === 't2s') { stopCine(); pannelloT2s(); posizionaPannelloT2s(); }
-  $('#calcio-pannello').hidden = V.tool !== 'calcio' && !CAC.lesioni.length; if (V.tool === 'calcio') { stopCine(); pannelloCalcio(); }
-  $('#ftc-pannello').hidden = V.tool !== 'ftc'; if (V.tool === 'ftc') { stopCine(); pannelloFtc(); }
+  if (V.tool === 'calcio') { $('#calcio-pannello').hidden = false; stopCine(); pannelloCalcio(); } else if (!CAC.lesioni.length) $('#calcio-pannello').hidden = true;
+  $('#ftc-pannello').hidden = V.tool !== 'ftc'; if (V.tool === 'ftc') { stopCine(); pannelloFtc(); import('./finestra-strumento.js').then((m) => m.affianca($('#ftc-pannello'))); }
   $('#seg-pannello').hidden = V.tool !== 'pennello'; if (V.tool === 'pennello') { stopCine(); pannelloSeg(); } else SEG.cursore = null;
   if (CLIN2(V.tool)) { stopCine(); caricaClinici().then((m) => m.pannelloClinico()).catch(() => {}); } else if (CLIN2(caricaClinici.m?.apertoClinici())) caricaClinici.m.chiudiClinici();   // 5/12: strumenti clinici
   aggiornaMenuBarra(); disegna();
@@ -3714,10 +3723,16 @@ document.addEventListener('pointerdown', (e) => { for (const d of MENU_BARRA) if
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') for (const d of MENU_BARRA) d.open = false; });
 // il visualizzatore manda «resize» anche da solo (pannelli, guide): il menù aperto si riposiziona, non si chiude
 for (const e of ['resize', 'scroll']) addEventListener(e, () => { for (const d of MENU_BARRA) if (d.open) posizionaMenuBarra(d); }, true);
+// zona dell'esame per il menù «Analisi e IA»: distretto e titolo del caso, descrizioni delle serie (regole in scale-indice.js)
+function zonaEsame() {
+  const e = CLIENT ? P()?.img?.esame || {} : {}, d = `${V.caso?.titolo || ''} ${(V.serie || []).map((s) => s.descrizione || '').join(' ')} ${e.studio || ''} ${e.parte || ''}`;
+  return { distretto: V.caso?.distretto || '', testo: d + ' ' + organi(d) };
+}
 function aggiornaMenuBarra() {
+  const zona = zonaEsame();
   for (const d of MENU_BARRA) {
     const voci = [...d.querySelectorAll('.menu-pop button')], sum = d.querySelector('summary');
-    for (const b of voci) if (b.dataset.per) b.classList.toggle('non-adatto', !!P()?.img && !b.dataset.per.includes(famigliaFinestra(P().img)));   // solo gli strumenti per questa metodica
+    for (const b of voci) if (b.dataset.per) b.classList.toggle('non-adatto', !!P()?.img && (!b.dataset.per.includes(famigliaFinestra(P().img)) || !strumentoAdatto(b.id || b.dataset.tool, zona)));   // solo gli strumenti per questa metodica e questa zona
     d.hidden = !voci.some((b) => !b.hidden);
     const att = voci.find((b) => !b.hidden && (b.classList.contains('on') || (b.dataset.tool && b.dataset.tool === V.tool)));
     sum.classList.toggle('on', !!att);
@@ -4178,7 +4193,7 @@ function disegnaSM(k, g) {
     const pix = daPaziente(img, q), c = aSchermo(g, pix), e = aSchermo(g, { x: pix.x + Math.max(r, 2) / img.spCol, y: pix.y }), rr = Math.hypot(e.x - c.x, e.y - c.y) + 4;
     const col = l.stato === 'nuova' ? '#ff4d4d' : l.stato === 'già presente' ? '#ffd34d' : '#7ec8ff';
     for (const w of [3, 1.6]) { ctx.lineWidth = w; ctx.strokeStyle = w > 2 ? 'rgba(0,0,0,.75)' : col; ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, 7); ctx.stroke(); }
-    testoContorno(`${i + 1}${l.stato === 'nuova' ? ' nuova' : ''}`, c.x + rr * 0.7 + 3, c.y - rr * 0.7 - 2, col);
+    testoContorno(`${i + 1}${l.stato === 'nuova' ? (IN_INGLESE ? ' new' : ' nuova') : ''}`, c.x + rr * 0.7 + 3, c.y - rr * 0.7 - 2, col);
   });
   ctx.restore();
 }
@@ -5973,7 +5988,7 @@ function qualitaAtlante(d) {
 async function caricaAtlanteSito(si) {
   // la serie stessa, poi le altre dello studio con lo stesso riferimento spaziale
   if (V.caso?.ia === false || !(await impostazioniIA())) return null;
-  const st = studioDi(V.serie[si]).id, f = forDi(si);
+  await dopoImmagine(); const st = studioDi(V.serie[si]).id, f = forDi(si);
   const cand = [si, ...V.serie.map((_, q) => q).filter((q) => q !== si && studioDi(V.serie[q]).id === st && V.serie[q].files.length >= 40)];
   let ia = null;
   for (const q of cand) {
@@ -6117,7 +6132,7 @@ function disegnaAtlante(k, g, img) {
   ctx.save(); ruotaCtx(g); ctx.imageSmoothingEnabled = m.passo < 1;
   ctx.drawImage(c.cv, g.x, g.y, m.w * m.passo * g.sx, m.h * m.passo * g.sy); ctx.restore();
   const t = ATL.sotto;
-  if (t && t.k === k && t.nome) { ctx.save(); ctx.font = 'bold 13px system-ui, sans-serif'; testoContorno(t.nome, t.x + 14, t.y - 10, '#fff'); ctx.restore(); }
+  if (t && t.k === k && t.nome) { ctx.save(); ctx.font = 'bold 13px system-ui, sans-serif'; testoContorno(inLingua(t.nome), t.x + 14, t.y - 10, '#fff'); ctx.restore(); }
 }
 // nome sotto il puntatore, secondo il modo
 function nomeAtlante(d, q) {
@@ -6226,6 +6241,7 @@ const kCrp = (si) => { const s = V.serie[si]; return !s ? '-' : CLIENT ? `cl:${s
 const corpoConsentito = () => CLIENT || !!V.caso && V.caso.ia !== false && !bloccoEsame() && !funzioneSpenta('anatomia') && repertiIAConsentiti();
 const eCorpo = (geo) => !!geo && geo.atlante !== 'encefalo' && Object.values(geo.etichette || {}).filter((n) => Object.values(CRP_RE).some((r) => r.test(n))).length >= 8;
 async function scaricaGz(url) {
+  await dopoImmagine();
   const r = await fetch(url, { credentials: 'same-origin' }); if (!r.ok) return null;
   return new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }
@@ -6322,7 +6338,7 @@ function disegnaCorpo(k, g, img) {
     ctx.restore();
   }
   const t = CRP.sotto;
-  if (t && t.k === k && t.nome) { ctx.save(); ctx.font = 'bold 13px system-ui, sans-serif'; testoContorno(t.nome, t.x + 14, t.y - 10, '#fff'); ctx.restore(); }
+  if (t && t.k === k && t.nome) { ctx.save(); ctx.font = 'bold 13px system-ui, sans-serif'; testoContorno(inLingua(t.nome), t.x + 14, t.y - 10, '#fff'); ctx.restore(); }
 }
 // visualizzatore gratuito: serie TC adatte (almeno 40 immagini, strato fino a 5 mm), la più lunga per prima
 function candidatiCorpo(si) {
@@ -6879,6 +6895,7 @@ function togliModello(testo) {
 // ---- modelli di referto strutturato per distretto
 let MODELLI = null;
 async function leggiModelli() {
+  await dopoImmagine();
   const l = (await fetch('modelli-referto.json', { cache: 'no-cache' }).then((r) => r.json())).modelli;
   return l;
 }
@@ -8259,7 +8276,7 @@ function adattaStrumenti() {
   $('#slab').hidden = via.has('slab'); for (const q of V.pannelli) { q.slabMM = 0; q.slab = null; } $('#slab').value = '0'; $('#slab-modo').hidden = true;
   $('#btn-auto-allinea').hidden = via.has('auto');
   $('#btn-aspects').hidden = !(metodicaDi(V.caso || {}) === 'TC' && /encefal/i.test(`${V.caso?.distretto} ${V.caso?.titolo}`));
-  $('#aspects').hidden = true; chiudiScaleFinestra(); $('#scale').hidden = true; V.ultimaLinea = null; V.volumi = []; CAC.lesioni = []; CAC.visivo = { TCS: 0, IVA: 0, CX: 0, CD: 0 }; caricaClinici.m?.chiudiClinici(); $('#calcio-pannello').hidden = true; V.traccia = null; disegnaVolumiLista(); disegnaTraccia();
+  $('#aspects').hidden = true; chiudiScaleFinestra(); $('#scale').hidden = true; V.ultimaLinea = null; V.volumi = []; CAC.lesioni = []; CAC.visivo = { TCS: null, IVA: null, CX: null, CD: null }; CAC.assente = false; caricaClinici.m?.chiudiClinici(); $('#calcio-pannello').hidden = true; V.traccia = null; disegnaVolumiLista(); disegnaTraccia();
   $('#modo-mpr').hidden = via.has('mpr');
   $('#btn-densita').hidden = met !== 'Mammografia'; DENS.attiva = false; $('#btn-densita').classList.remove('on');
   $('#btn-vertebre').hidden = !['TC', 'RM'].includes(met); VERT.attivo = false; $('#btn-vertebre').classList.remove('on');
@@ -8372,7 +8389,7 @@ async function apriCaso(id, locale = null) {
   const divise = await dividiPerPiano(V.serie, id).catch((e) => { console.warn('divisione per piano non riuscita', e); return V.serie; });
   if (vecchia()) return;
   V.serie = divise;
-  if (!aiutiSpenti()) import('./guida-cardio.js').then((m) => vecchia() || m.mostra(V, metodicaDi(caso), CLIENT));   // 27/12
+  if (!aiutiSpenti()) dopoImmagine().then(() => import('./guida-cardio.js')).then((m) => vecchia() || m.mostra(V, metodicaDi(caso), CLIENT));   // 27/12
   if ($('[data-tool="t2s"]')) $('[data-tool="t2s"]').hidden = !(metodicaDi(V.caso || {}) === 'RM' && V.serie.some((x) => SERIE_MULTIECO.test(x.descrizione || '')));
   if ($('#btn-adc')) { $('#btn-adc').hidden = !((metodicaDi(V.caso || {}) === 'RM' || CLIENT) && V.serie.some((x) => RE_DWI.test(x.descrizione || '') && !RE_NON_DWI.test(x.descrizione || ''))); ADC.mappe.clear(); }
   const studi = new Map();
@@ -8387,7 +8404,7 @@ async function apriCaso(id, locale = null) {
   // linguette: prima l'esame attuale, poi i pregressi dal più recente
   $('#tab-studi').hidden = !V.studi.length;
   $('#btn-confronta').hidden = V.studi.length < 2; if ($('#btn-riallinea')) { $('#btn-riallinea').hidden = V.studi.length < 2; $('#btn-riallinea').classList.remove('on'); } if ($('#btn-deforma')) { $('#btn-deforma').hidden = V.studi.length < 2; $('#btn-deforma').classList.remove('on'); } DEF.mappe.clear(); if ($('#btn-confronta-tutti')) $('#btn-confronta-tutti').hidden = V.studi.length < 2;   // con almeno due esami, anche di distretti diversi
-  caricaConfrontoIA();
+  dopoImmagine().then(() => vecchia() || caricaConfrontoIA());
   V.confrontoPrec = null;
   const ordineTab = [...V.studi].sort((x, y) => x.regione.localeCompare(y.regione) || y.n - x.n);
   $('#tab-studi').innerHTML = ordineTab.map((st) => { const e = etichettaStudio(st.id);
@@ -8700,6 +8717,7 @@ let GRUPPI_ELENCO = new Map();
 // 10/12: capitoli del curriculum europeo ESR del caso (dagli argomenti del Programma che lo contengono), dopo la risposta
 let PRG_ESR = null;
 async function codiciEsr(id) {
+  await dopoImmagine();
   PRG_ESR ||= fetch('programma.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const P = await PRG_ESR, nomi = new Map((P.esr?.capitoli || []).map((c) => [c.codice, c.nome]));
   const cod = [...new Set(P.aree.flatMap((a) => a.temi).filter((t) => (t.casi || []).includes(id)).flatMap((t) => t.esr || []))];

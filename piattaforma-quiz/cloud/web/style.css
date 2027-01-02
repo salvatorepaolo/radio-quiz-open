@@ -4431,3 +4431,30 @@ details.prg-area{margin:0 0 10px;border:1px solid var(--bord);border-radius:18px
 @media (min-width:1101px){header.top:not(:has(#nav-principale:not([hidden]))) #btn-client .et{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
 .hv-eroe a.hv-eroe-client,.hv-eroe a.hv-eroe-client b{color:#fff}
 @media (min-width:1101px){header.top:not(:has(#nav-principale:not([hidden]))) #btn-client .et{display:inline}#bv-primi .bv-griglia:has(>.bv-scheda:nth-of-type(6)){grid-template-columns:repeat(3,1fr)}}
+
+/* 2/1/2027 visualizzatore sul computer: barra su due righe e striscia delle serie più bassa, lo spazio va all'immagine */
+@media (min-width:1101px){
+  .caso>.viewer{padding-top:6px;gap:6px}
+  .viewer>.barra-unica{padding:3px 5px;row-gap:2px;column-gap:4px}
+  .viewer .barra-unica .grp{padding:1px;gap:0}
+  .viewer .barra-unica .modi button{padding:4px 8px}
+  .viewer .barra-unica button[data-piano]{padding:4px 7px;min-width:0}
+  .viewer .barra-unica summary.btn{padding-left:6px;padding-right:6px}
+  .barra-unica .menu-nome>summary{padding:4px 5px;gap:3px}
+  .barra-unica #cine-fps{max-width:52px;padding-left:2px;padding-right:0}
+  .viewer .barra-unica button.ico,.viewer .barra-unica #grp-client>button,.viewer .barra-unica .ico-check{padding-left:4px;padding-right:4px}
+  .barra-unica #riquadri{max-width:58px}
+  .barra-unica #slab{min-width:66px;max-width:70px}
+  .caso>.serie{padding:5px 8px}
+  .caso>.serie h3{writing-mode:horizontal-tb;transform:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68em}
+  .caso>.serie h3 .btn-serie-fin{margin:0}
+  .caso:not(.senza-serie)>.serie .serie-corpo:not(:has(.tab-studi>:nth-child(3))){display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px}
+  .caso>.serie .serie-corpo:not(:has(.tab-studi>:nth-child(3)))>.tab-studi{margin:0;flex-wrap:nowrap}
+  .caso>.serie .serie-corpo>#lista-serie{min-width:0;flex:1;justify-content:flex-start}
+  /* una sola serie: non c'è niente da scegliere, basta una riga */
+  .caso>.serie:not(:has(.s ~ .s)) h3{flex-direction:row}
+  .caso>.serie:not(:has(.s ~ .s)){padding-top:3px;padding-bottom:3px}
+  .caso>.serie:not(:has(.s ~ .s)) .s{max-width:360px;padding:2px 20px 2px 3px;grid-template-columns:auto auto auto;grid-template-rows:auto;column-gap:8px}
+  .caso>.serie:not(:has(.s ~ .s)) .s canvas.anteprima{width:26px;height:26px;grid-row:1}
+  .caso>.serie:not(:has(.s ~ .s)) .s small{grid-column:3}
+}
