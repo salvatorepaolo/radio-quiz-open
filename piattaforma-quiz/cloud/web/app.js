@@ -185,7 +185,8 @@ function pannelloAccesso(nome) {
   else if (nome !== 'iscriviti' && location.hash === '#/iscriviti') history.replaceState(null, '', '#/');
   $('#msg-accesso').textContent = '';
   const primo = qs1(`#vista-accesso [data-pannello="${nome}"] input:not([type=checkbox]):not(.nascosto)`);
-  if (primo) setTimeout(() => { if (matchMedia('(min-width: 901px)').matches) primo.focus({ preventScroll: true }); else if (accessoToccato) primo.closest('.accesso-scheda')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+  // 2/1/2027: chi sta già scrivendo in una casella del pannello ci resta (la password finiva nel nome utente)
+  if (primo) setTimeout(() => { if (document.activeElement?.matches('input') && primo.closest('[data-pannello]').contains(document.activeElement)) return; if (matchMedia('(min-width: 901px)').matches) primo.focus({ preventScroll: true }); else if (accessoToccato) primo.closest('.accesso-scheda')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
 }
 // 17/12: con Active Directory (on premise) il pannello proposto è sempre quello di dominio, anche se la risposta 401
 // arriva dopo /api/istanza (prima dipendeva dall'ordine delle due risposte)
@@ -1144,9 +1145,9 @@ const RE_STUDIO = /^Studio (\d+) · (?:([a-z]{3} \d{4}) · )?/;
 // raggruppano per distretto (l'attuale è il più recente di quel distretto)
 function studioDi(s) {
   const m = RE_STUDIO.exec(s?.descrizione || '');
-  const eta = Number.isFinite(s?.eta) ? s.eta : null, regione = s?.regione || '';
+  const eta = Number.isFinite(s?.eta) && s.eta > 0 ? s.eta : null, regione = s?.regione || '';   // 2/1/2027: zero è «età non scritta» (000Y), non «0 anni»
   const n = m ? +m[1] : 1;
-  return { n, regione, id: `${n}|${regione}`, data: s?.data || (m && m[2]) || '', eta, ore: Number.isFinite(s?.ore) ? s.ore : null, nome: m ? s.descrizione.slice(m[0].length) : s?.descrizione || '' };
+  return { n, regione, id: `${n}|${regione}`, data: s?.data || (m && m[2]) || '', eta, ore: Number.isFinite(s?.ore) ? s.ore : null, giorno: +(/\bgiorno (\d{1,4})\b/i.exec(s?.descrizione || '')?.[1] ?? NaN), nome: m ? s.descrizione.slice(m[0].length) : s?.descrizione || '' };
 }
 // «20240912» + «143005.000» → millisecondi (solo per calcolare intervalli: la data non si conserva)
 function istanteDicom(dt) {
@@ -1171,11 +1172,13 @@ const dataInLingua = (d) => { if (!IN_INGLESE || !d) return d; const m = /^([a-z
 function dataStudioVisibile(st, stessi) {
   if (CLIENT) return dataInLingua(st.data);
   if (st.ore != null || stessi.length < 2) return '';
-  const ultimo = stessi[stessi.length - 1], a = mesiDa(st.data), b = mesiDa(ultimo.data);
+  const ultimo = stessi[stessi.length - 1], a = mesiDa(st.data), b = mesiDa(ultimo.data), gg = ultimo.giorno - st.giorno;
+  // 1/1/2027: se l'autore ha scritto i giorni («giorno 0», «giorno 3») valgono quelli: fra dicembre e gennaio «1 mese prima» erano tre giorni
+  if (Number.isFinite(gg)) return gg <= 0 ? '' : IN_INGLESE ? `${gg} ${gg === 1 ? 'day' : 'days'} earlier` : `${gg} ${gg === 1 ? 'giorno' : 'giorni'} prima`;
   if (st === ultimo || a == null || b == null || b <= a) return '';
-  const m = b - a;
-  if (IN_INGLESE) return m < 24 ? `${m} ${m === 1 ? 'month' : 'months'} earlier` : `${Math.round(m / 12)} years earlier`;
-  return m < 24 ? `${m} ${m === 1 ? 'mese' : 'mesi'} prima` : `${Math.round(m / 12)} anni prima`;
+  const m = b - a; if (m === 1) return '';   // mesi vicini: da un giorno a due mesi, non si può dire quanto
+  if (IN_INGLESE) return m < 24 ? `${m} months earlier` : `${Math.round(m / 12)} years earlier`;
+  return m < 24 ? `${m} mesi prima` : `${Math.round(m / 12)} anni prima`;
 }
 function etichettaStudio(id) {
   const st = V.studi.find((x) => x.id === id);
@@ -3567,6 +3570,7 @@ function disegnaEtichette(k) {
   const destra = !img ? [] : poche ? (Math.abs(p.zoom - 1) > 0.02 ? [`Zoom ${Math.round(p.zoom * 100)}%`] : []) : [`${img.cols}×${img.rows}`, `Zoom ${Math.round(p.zoom * 100)}%`];
   const largD = destra.length ? Math.max(...destra.map((t) => ctx.measureText(t).width)) + (chiudibile ? 20 : 0) + 22 : 0;
   const taglia = (t, max) => { if (max < 40 || ctx.measureText(t).width <= max) return t; let s = t; while (s.length > 1 && ctx.measureText(s + '…').width > max) s = s.slice(0, -1); return s.trimEnd() + '…'; };
+  tl.forEach((t, i) => { tl[i] = trLingua(t) ?? t; });   // 1/1/2027: in inglese anche le scritte sull'immagine
   tl.forEach((t, i) => testoContorno(i < destra.length ? taglia(t, R.w - 10 - largD) : poche ? taglia(t, R.w - 20) : t, R.x + 10, R.y + 8 + i * 15, '#d8e2ee'));
   ctx.textAlign = 'right';
   destra.forEach((t, i) => testoContorno(t, R.x + R.w - (i === 0 && chiudibile ? 30 : 10), R.y + 8 + i * 15, '#d8e2ee'));
@@ -3576,7 +3580,7 @@ function disegnaEtichette(k) {
   if (img?.spessore && !(poche && R.w < 260)) br.push(`Spessore ${+img.spessore.toFixed(2)} mm`);
   if (img?.posizione !== undefined && !poche) br.push(`Pos ${img.posizione.toFixed(1)} mm`);
   if (V.mouse && V.mouse.k === k && V.mouse.hu != null) br.push(`${V.mouse.hu}${unita(p.img)}`);
-  br.reverse().forEach((t, i) => testoContorno(t, R.x + R.w - 10, R.y + R.h - 8 - i * 15, '#d8e2ee'));
+  br.reverse().forEach((t, i) => testoContorno(trLingua(t) ?? t, R.x + R.w - 10, R.y + R.h - 8 - i * 15, '#d8e2ee'));
   ctx.textAlign = 'left'; disegnaLettere(ctx, testoContorno, img, p, R);
   testoContorno(`L ${Math.round(p.wc)}  W ${Math.round(p.ww)}${V.inverti ? '  (inv)' : ''}`, R.x + 10, R.y + R.h - 8, '#d8e2ee');
   ctx.textBaseline = 'alphabetic';
@@ -8377,7 +8381,7 @@ async function apriCaso(id, locale = null) {
   if ($('#btn-adc')) { $('#btn-adc').hidden = !((metodicaDi(V.caso || {}) === 'RM' || CLIENT) && V.serie.some((x) => RE_DWI.test(x.descrizione || '') && !RE_NON_DWI.test(x.descrizione || ''))); ADC.mappe.clear(); }
   const studi = new Map();
   for (const s of V.serie) {
-    const st = studioDi(s), x = studi.get(st.id) || { id: st.id, n: st.n, regione: st.regione, data: '', eta: null, ore: null };
+    const st = studioDi(s), x = studi.get(st.id) || { id: st.id, n: st.n, regione: st.regione, data: '', eta: null, ore: null, giorno: st.giorno };
     x.data ||= st.data; if (x.eta == null) x.eta = st.eta; if (x.ore == null) x.ore = st.ore; studi.set(st.id, x);
   }
   // linguette: con più studi sempre; con uno solo se si conoscono data o età. Ordine: per distretto, poi per data
@@ -11964,6 +11968,7 @@ async function clientRicevi(m) {
 function etaLeggibile(v) {
   const m = /^(\d{1,3})([YMWD])$/i.exec(v || ''); if (!m) return '';
   const x = +m[1], u = m[2].toUpperCase();
+  if (!x && u === 'Y') return '';   // «000Y»: età non scritta
   if (IN_INGLESE) return u === 'Y' ? `${x} years` : u === 'M' ? `${x} ${x === 1 ? 'month' : 'months'}` : u === 'W' ? `${x} ${x === 1 ? 'week' : 'weeks'}` : `${x} ${x === 1 ? 'day' : 'days'}`;
   return u === 'Y' ? `${x} anni` : u === 'M' ? `${x} ${x === 1 ? 'mese' : 'mesi'}` : u === 'W' ? `${x} ${x === 1 ? 'settimana' : 'settimane'}` : `${x} ${x === 1 ? 'giorno' : 'giorni'}`;
 }
