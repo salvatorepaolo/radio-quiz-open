@@ -11490,7 +11490,7 @@ function disegnaDiametri() {
 $('#cpr-pos').addEventListener('input', () => { CPRS.pos = +$('#cpr-pos').value; disegnaDiametri(); disegnaCPR(); });
 $('#cpr-annulla').addEventListener('click', () => MPR.modulo?.annullaPuntoCPR?.());
 $('#cpr-esci').addEventListener('click', esciCPR);
-$('#cpr-rami').onclick = $('#cpr-naso').onclick = $('#cpr-lente').onclick = async (e) => (await import(e.currentTarget.dataset.m)).apri({ $, MPR });   // 23/12: rami dell'aneurisma (rami.js) ed endoscopia del naso (endoscopia-via.js)
+$('#cpr-rami').onclick = $('#cpr-naso').onclick = $('#cpr-lente').onclick = $('#cpr-coro').onclick = $('#btn-cpr-coro').onclick = async (e) => (await import(e.currentTarget.dataset.m)).apri({ $, MPR, V, P, statoMPR, avvisoBreve, volumeDi, alberoCoronaricoIA });   // 23/12: rami dell'aneurisma (rami.js) ed endoscopia del naso (endoscopia-via.js)
 // 5/12: endoscopia virtuale lungo i punti della CPR (vie aeree, colon): il riquadro grande passa al 3D con la camera dentro il lume
 const ENDO = { attivo: false };
 function testoEndo(s) { if (!s) return; $('#endo-pos').value = s.i; $('#endo-testo').textContent = `${virgola(s.mm ?? s.i * 2, 0)} mm di ${virgola((+$('#endo-pos').max) * 2, 0)}`; }
@@ -11551,7 +11551,7 @@ $('#cpr-vaso').addEventListener('click', async () => {
   try {
     const r = await MPR.modulo.analisiVaso();
     if (!r.ok) { $('#mpr-info').textContent = 'Analisi del vaso: ' + r.motivo; return; }
-    CPRS.vaso = r; CPRS.diam = null; $('#cpr-sezione').hidden = $('#cpr-pos').hidden = true; $('#cpr-analisi').hidden = false; if ($('#mpr').classList.contains('senza-3d')) disegnaCPR(); disegnaProfilo(); T.misure++;
+    CPRS.vaso = r; CPRS.diam = null; $('#cpr-sezione').hidden = $('#cpr-pos').hidden = true; $('#cpr-analisi').hidden = false; disegnaCPR(); disegnaProfilo(); T.misure++;
   } catch (e) { console.error(e); $('#mpr-info').textContent = 'Analisi del vaso non riuscita: ' + e.message; }
   finally { statoMPR(''); }
 });

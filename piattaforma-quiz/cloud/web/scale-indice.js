@@ -57,7 +57,7 @@ export const organi = (d) => ORGANI_EN.filter(([re]) => re.test(d)).map(([, it])
 // perfusione dell'encefalo. Uno strumento si toglie solo se la zona dell'esame è nota ed è un'altra; nel dubbio resta.
 const CUORE = /cuor|(?<!tachi)cardi(?!as)|coronar/i, TORACE = /torac|polmon|cost[ae]\b|costol|esofag|total body/i, ENCEFALO = /encefal|cervell|crani|testa|ictus|stroke|perfus/i, POLSO = /pols[oi]|man[oi]\b|wrist|hand|età ossea/i;
 const ALTRE = /addom|pelvi|fegat|\bren[ei]\b|renal|pancrea|stomac|surren|vescic|prostat|rachid|colonna|vertebr|collo|arti inferiori|ginocch|femor|\banca\b|bacino|cavigli|pied[ei]|spall|gomit|omer|tibia/i;
-const ZONA_STRUMENTO = { 'btn-coronarie-ia': [CUORE], ftc: [CUORE], calcio: [CUORE, TORACE], 'btn-costole': [TORACE, /dorsal/i], 'btn-perfusione': [ENCEFALO], 'btn-eta-ossea': [POLSO] };
+const ZONA_STRUMENTO = { 'btn-coronarie-ia': [CUORE], 'btn-cpr-coro': [CUORE], ftc: [CUORE], calcio: [CUORE, TORACE], 'btn-costole': [TORACE, /dorsal/i], 'btn-perfusione': [ENCEFALO], 'btn-eta-ossea': [POLSO] };
 export function strumentoAdatto(k, { distretto = '', testo = '' }) {
   const mie = ZONA_STRUMENTO[k], t = `${distretto} ${testo}`; if (!mie) return true;
   return mie.some((re) => re.test(t)) || ![CUORE, TORACE, ENCEFALO, POLSO, ALTRE].some((re) => re.test(t));
