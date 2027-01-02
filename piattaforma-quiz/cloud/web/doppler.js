@@ -130,7 +130,7 @@ export function apri() {
   const cambia = (campo) => (e) => { if (campo === 'vaso' && cardiaco(S.vaso) !== cardiaco(e.target.value)) { togliCorrente(); S.punti = []; A.disegna(); } S[campo] = e.target.value; const x = corrente(); if (x) Object.assign(x, { vaso: S.vaso, lato: S.lato, tratto: S.tratto }); apri(); };
   for (const x of ['vaso', 'lato', 'tratto']) b.querySelector('#dop-' + x).addEventListener('change', cambia(x));
   b.querySelector('#dop-via').addEventListener('click', ricomincia);
-  b.querySelector('#dop-ref').addEventListener('click', () => { if (A.inserisciNelReferto(testoReferto(S.M, EN())) !== false) A.avvisoBreve('Misure copiate nel referto'); });
+  b.querySelector('#dop-ref').addEventListener('click', () => { A.copiaNelReferto(testoReferto(S.M, EN()), 'Misure copiate nel referto'); });
   b.querySelectorAll('[data-dop-via]').forEach((t) => t.addEventListener('click', () => { const [x] = S.M.splice(+t.dataset.dopVia, 1); if (x?.chiave === S.chiave) S.punti = []; apri(); A.disegna(); }));
 }
 function togliCorrente() { if (pieno()) S.M = S.M.filter((m) => m.chiave !== S.chiave); }

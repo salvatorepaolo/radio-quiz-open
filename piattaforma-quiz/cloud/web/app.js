@@ -1703,7 +1703,7 @@ const PONTE_CLIN = { get $() { return $; }, get V() { return V; }, get P() { ret
   get aSchermo() { return aSchermo; }, get ruotaCtx() { return ruotaCtx; }, get testoContorno() { return testoContorno; }, get virgola() { return virgola; }, get esc() { return esc; }, get avvisoBreve() { return avvisoBreve; },
   get disegna() { return disegna; }, get volumeDi() { return volumeDi; }, get mostraDi() { return mostraDi; }, get selezionaSerie() { return selezionaSerie; }, get stopCine() { return stopCine; }, get evidenziaSerie() { return evidenziaSerie; },
   get posSlider() { return posSlider; }, get aggiornaPulsantiPiani() { return aggiornaPulsantiPiani; }, get impostaRiquadri() { return impostaRiquadri; }, get caricaRaw() { return caricaRaw; }, get decodificaDicom() { return decodificaDicom; },
-  get normaleDi() { return normaleDi; }, get gruppiFasi() { return gruppiFasi; }, get inserisciNelReferto() { return inserisciNelReferto; },
+  get normaleDi() { return normaleDi; }, get gruppiFasi() { return gruppiFasi; }, get copiaNelReferto() { return copiaNelReferto; }, get aImmagine() { return aImmagine; }, get geometriaDi() { return geometriaDi; }, get pannelloSotto() { return pannelloSotto; },
   get CLIENT() { return CLIENT; }, get bloccoEsame() { return bloccoEsame; }, get repertiIAConsentiti() { return repertiIAConsentiti; } };
 function caricaClinici() { return (caricaClinici.p ||= import('./strumenti-clinici.js').then((m) => { m.collega(PONTE_CLIN); caricaClinici.m = m; return m; }).catch((e) => { caricaClinici.p = null; throw e; })); }
 const clinici = (nome) => () => caricaClinici().then((m) => m[nome]()).catch((e) => avvisoBreve('Strumento non disponibile: ' + e.message));
@@ -4612,6 +4612,19 @@ function pannelloT2s() {
     const fine = () => { removeEventListener('pointermove', muovi); removeEventListener('pointerup', fine); };
     addEventListener('pointermove', muovi); addEventListener('pointerup', fine);
   };
+}
+// «Copia nel referto» degli strumenti (2/1/2027): se il referto è chiuso, o il campo del quiz non c'è o non si vede più (dopo la
+// risposta), apre prima il referto; il messaggio di conferma esce solo se il testo è davvero entrato. Prima, nel visualizzatore
+// con il referto chiuso, non entrava nulla ma il messaggio diceva «copiato».
+async function copiaNelReferto(testo, fatto = 'Inserito nel referto.') {
+  const t = String(testo ?? '').trim(); if (!t) return false;
+  const q = $('#q-referto'), inQuiz = !CLIENT && q && !q.disabled && !!q.closest('.quiz')?.getClientRects().length && $('#btn-conferma')?.dataset.stato !== 'fatto';
+  try {
+    if (!$('#dlg-referto')?.open && !inQuiz) await apriReferto();
+    if ($('#dlg-referto')?.open) { aggiungiAlEditor(t.split('\n').filter((r) => r.trim()).map((r) => `<p>${esc(r.trim())}</p>`).join('')); salvaBozzaReferto(); }
+    else if (!inserisciNelReferto(t)) throw new Error('referto non disponibile');
+  } catch (e) { console.error(e); avvisoBreve('Non copiato: il referto non si è aperto.'); return false; }
+  avvisoBreve(fatto); return true;
 }
 // RM cardiaca → referto: nell'editor (client, o editor aperto sulla piattaforma), altrimenti nel campo del quiz
 async function cmrAlReferto({ testo, html }) {

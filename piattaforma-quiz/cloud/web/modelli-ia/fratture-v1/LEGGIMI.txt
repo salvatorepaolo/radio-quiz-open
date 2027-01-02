@@ -10,5 +10,7 @@ Addestrata da radio-quiz.it su due collezioni con licenza CC BY 4.0 (LICENSE-dat
 Divisione per paziente 80/10/10; le radiografie usate nei casi di radio-quiz.it sono escluse dall'addestramento.
 Risultati sulle radiografie di verifica e soglie: fratture.json. Codice di preparazione, addestramento ed esportazione:
 strumenti_claude/fratture (licenza EUPL-1.2, come la piattaforma).
+Sede nel polso (sede.onnx, sede.json, gennaio 2027): MobileNetV3 small di torchvision (BSD-3-Clause, pesi ImageNet), addestrata
+sulle classificazioni AO di GRAZPEDWRI-DX (stessa divisione per paziente); propone radio distale o ulna distale.
 Eseguita nel browser con onnxruntime-web (MIT, LICENSE-onnxruntime-web.txt): le immagini non lasciano il computer.
 Strumento didattico: non è un dispositivo medico e non serve per decisioni cliniche. Non provata su rachide, torace, cranio.

@@ -163,7 +163,8 @@ test('marcatura IA: ogni risultato dei modelli di IA porta il marchio', () => {
   const nod = app.slice(app.indexOf('function pannelloNoduli('), app.indexOf('legaTrascinaPannello(box);', app.indexOf('function pannelloNoduli(')));
   assert.match(nod, /box\.setAttribute\('data-ai-' \+ a, v\)/);
   // età ossea, perfusione (anche sull'immagine), confronto con il precedente
-  assert.match(cl, /MI\.marca\(el, 'Deeplasia \(RSNA\)', 'stima'\)/); assert.match(cl, /inserisciNelReferto\(MI\.testoIA\(t, 'Deeplasia/);
+  const et = leggi('eta-ossea-finestra.js'); assert.match(et, /const MODELLO = 'Deeplasia \(RSNA\)'/);   // 2/1/2027: in una finestra propria
+  assert.match(et, /MI\.marca\(el, MODELLO, 'stima'\)/); assert.match(et, /copiaNelReferto\(E\.fonte === 'ia' \? MI\.testoIA\(t, MODELLO\)/);
   assert.match(cl, /r\.ia \? MI\.attributi\('U-Net \(UniToBrain\)', 'mappa'\)/); assert.match(cl, /CL\.perf\.r\.ia \? MI\.testoIA\(testoPerfusione\(\)/);
   assert.match(cl, /if \(CL\.perf\.r\.ia\) A\.testoContorno\(MI\.inglese\(\) \? 'AI-generated map/);
   assert.match(ex, /MI\.marca\(box, 'TotalSegmentator, MONAI', 'rilevamento'/); assert.match(ex, /frase = MI\.testoIA\(testoConfrontoIA\(d\)/);

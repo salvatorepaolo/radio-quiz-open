@@ -461,7 +461,7 @@ function decodificaDicom(buf, { grezzo = false, frame = 0 } = {}) {
     cal, verso: ds.string('x00200020') || '', zone,   // 29/12: zone dell'ecografia, per le velocità sul Doppler (doppler.js)
     // dati dell'esame per l'etichetta della serie: solo campi non identificativi (niente nome, codici, struttura)
     esame: (() => { const st = (t) => (ds.string(t) || '').trim(), n = (t) => num(t);
-      return { sesso: st('x00100040'), eta: st('x00101010'), data: st('x00080020'), studio: st('x00081030'), serie: st('x0008103e'), parte: st('x00180015'),
+      return { sesso: st('x00100040'), eta: st('x00101010'), data: st('x00080020'), studio: st('x00081030'), serie: st('x0008103e'), parte: st('x00180015'), lato: st('x00200062') || st('x00200060'),
         kv: n('x00180060'), mas: n('x00181152'), ma: n('x00181151'), ctdi: n('x00189345'), tesla: n('x00180087'), tr: n('x00180080'), ti: n('x00180082'), flip: n('x00181314'),
         mdc: st('x00180010'), produttore: st('x00080070'), modello: st('x00081090') }; })(),
     // versione client: dati del paziente, mostrati solo se chi legge li accende (mai nelle esportazioni)

@@ -92,13 +92,50 @@ export function pixelNormalizzati(img) {
   for (let j = 0; j < n; j++) { const g = Math.max(0, Math.min(255, ((v[j] - lo) / d) * 255)); out[j] = inv ? 255 - g : g; }
   return out;
 }
-// riquadri in pixel dell'immagine originale (colonne, righe), con il punteggio p
-export async function cercaFratture(img) {
+// Sede nel polso (2/1/2027, strumenti_claude/fratture/sede.py): MobileNetV3 piccola che dice se la zona è nel radio distale o
+// nell'ulna distale (addestrata sulle classificazioni AO di GRAZPEDWRI-DX). Ingresso 3×160×160 per zona: ritaglio attorno al
+// riquadro, immagine intera, maschera del riquadro. Propone solo sopra la sua soglia; se il file manca, nessuna proposta.
+const LS = 160;
+let sede = null, infoS = null;   // sede.json a parte: fratture.json è già salvato nei browser e non si riscarica
+export function ingressoSede(a, b) {
+  const o = new Float32Array(3 * LS * LS), cx = (b.x1 + b.x2) / 2, cy = (b.y1 + b.y2) / 2, l = Math.max(2.5 * Math.max(b.x2 - b.x1, b.y2 - b.y1), 0.2 * L) / 2, f = LS / L;
+  const campiona = (k, x0, y0, passo) => {
+    for (let y = 0; y < LS; y++) for (let x = 0; x < LS; x++) {
+      const u = x0 + (x + 0.5) * passo, v = y0 + (y + 0.5) * passo; if (u < 0 || v < 0 || u >= L || v >= L) continue;
+      const i = Math.floor(u - 0.5), j = Math.floor(v - 0.5), du = u - 0.5 - i, dv = v - 0.5 - j, p = (yy, xx) => a[Math.max(0, Math.min(L - 1, yy)) * L + Math.max(0, Math.min(L - 1, xx))];
+      o[k * LS * LS + y * LS + x] = (p(j, i) * (1 - du) + p(j, i + 1) * du) * (1 - dv) + (p(j + 1, i) * (1 - du) + p(j + 1, i + 1) * du) * dv;
+    }
+  };
+  campiona(0, cx - l, cy - l, (2 * l) / LS); campiona(1, 0, 0, 1 / f);
+  for (let y = Math.max(0, Math.trunc(b.y1 * f)); y <= Math.min(LS - 1, Math.trunc(b.y2 * f)); y++) for (let x = Math.max(0, Math.trunc(b.x1 * f)); x <= Math.min(LS - 1, Math.trunc(b.x2 * f)); x++) o[2 * LS * LS + y * LS + x] = 1;
+  return o;
+}
+async function proponiSede(ort, a, zone) {
+  if (!zone.length) return;
+  try {
+    if (!infoS) { const r = await prendi('sede.json'); if (!r.ok) return; infoS = await r.json(); }
+    const S = infoS;
+    if (!sede) { const r = await prendi('sede.onnx'); if (!r.ok) return; sede = await ort.InferenceSession.create(new Uint8Array(await r.arrayBuffer()), { executionProviders: ['wasm'] }); }
+    const x = new Float32Array(zone.length * 3 * LS * LS); zone.forEach((b, i) => x.set(ingressoSede(a, b), i * 3 * LS * LS));
+    const p = (await sede.run({ zone: new ort.Tensor('float32', x, [zone.length, 3, LS, LS]) })).p.data;
+    zone.forEach((b, i) => { const q = [0, 1, 2].map((k) => p[3 * i + k]), k = q.indexOf(Math.max(...q)); b.proposta = k < 2 && q[k] >= S.soglia ? S.classi[k] : ''; });
+  } catch (e) { console.warn('sede non proposta', e); }
+}
+// osso proposto per riquadri spostati o aggiunti a mano (in pixel dell'immagine originale)
+export async function sedePerRiquadri(img, riquadri) {
+  const { ort } = await carica(), { a, sc, x0, y0 } = ingresso(pixelNormalizzati(img), img.cols, img.rows);
+  const z = riquadri.map((b) => ({ x1: b.x1 * sc + x0, y1: b.y1 * sc + y0, x2: b.x2 * sc + x0, y2: b.y2 * sc + y0 }));
+  await proponiSede(ort, a, z); return z.map((b) => b.proposta || '');
+}
+// riquadri in pixel dell'immagine originale (colonne, righe), con il punteggio p e, nel polso, la sede proposta
+export async function cercaFratture(img, conSede = true) {
   const { ort, s } = await carica(), inf = await infoModello();
   const { a, sc, x0, y0 } = ingresso(pixelNormalizzati(img), img.cols, img.rows);
   const r = await s.run({ immagine: new ort.Tensor('float32', a, [1, 1, L, L]) });
   if (self.__frDebug) { let mx = 0; for (const v of r.hm.data) mx = Math.max(mx, v); let sm = 0, nz = 0; for (const v of a) { sm += v; if (v > 0) nz++; } self.__frDebug = { mx, media: sm / a.length, nz, sc, x0, y0, W: img.cols, H: img.rows, mod: img.modalita, rgb: !!img.rgb, mono1: !!img.mono1, slope: img.slope, inter: img.inter, tipo: img.pix?.constructor?.name, a: Array.from(a) }; }
   const G = L / PASSO, soglia = Math.min(inf.soglia_bassa ?? 0.2, 0.1);
-  return decodifica(r.hm.data, r.wh.data, r.off.data, G, soglia).map((b) => ({
-    x1: Math.max(0, (b.x1 - x0) / sc), y1: Math.max(0, (b.y1 - y0) / sc), x2: Math.min(img.cols, (b.x2 - x0) / sc), y2: Math.min(img.rows, (b.y2 - y0) / sc), p: b.p }));
+  const zone = decodifica(r.hm.data, r.wh.data, r.off.data, G, soglia).filter((b) => b.p >= soglia);
+  if (conSede) await proponiSede(ort, a, zone);
+  return zone.map((b) => ({
+    x1: Math.max(0, (b.x1 - x0) / sc), y1: Math.max(0, (b.y1 - y0) / sc), x2: Math.min(img.cols, (b.x2 - x0) / sc), y2: Math.min(img.rows, (b.y2 - y0) / sc), p: b.p, proposta: b.proposta || '' }));
 }

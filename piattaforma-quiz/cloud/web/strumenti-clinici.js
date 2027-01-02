@@ -4,10 +4,11 @@
 // Si carica solo quando serve (app.js, caricaClinici), con i nomi di app.js letti come A.nome (ponte PONTE_CL).
 import * as C from './clinici-calcoli.js';
 import * as D from './doppler.js';
+import * as S from './fratture-sede.js';
 import * as MI from './marchio-ia.js';   // marcatura dei risultati dell'IA (AI Act art. 50.2)
 let A = null;
 export const collega = (p) => { A = p; D.collega(p, (t, c) => { CL.aperto = 'doppler'; return pannello(t, c); }); };
-const CL = { spessore: 12, perf: null, anca: { modo: 'ai', punti: [], chiave: null, mesi: null, settimane: null }, curve: null, eta: null };
+const CL = { spessore: 12, perf: null, anca: { modo: 'ai', punti: [], chiave: null, mesi: null, settimane: null }, curve: null };
 const v1 = (x, d = 1) => (x == null || !Number.isFinite(x) ? '—' : A.virgola(x, d));
 const box = () => A.$('#clin-pannello');
 function caricamento(t) { const b = A.$('#caricamento'); if (!b) return; if (t == null) { b.hidden = true; return; } b.hidden = false; b.textContent = t; }
@@ -199,7 +200,7 @@ function pannelloPerfusione() {
   box().querySelectorAll('[data-mappa]').forEach((b) => b.addEventListener('click', async () => { P_.mappa = b.dataset.mappa; await mostraMappaPerf(); pannelloPerfusione(); }));
   A.$('#clin-perf-vasi')?.addEventListener('change', (e) => { P_.mostraVasi = e.target.checked; A.disegna(); });
   box().querySelectorAll('[data-metodo]').forEach((b) => b.addEventListener('click', () => metodoPerfusione(b.dataset.metodo)));
-  A.$('#clin-perf-ref').addEventListener('click', () => { A.inserisciNelReferto(CL.perf.r.ia ? MI.testoIA(testoPerfusione(), 'U-Net (UniToBrain)') : testoPerfusione()); A.avvisoBreve('Perfusione copiata nel referto'); });
+  A.$('#clin-perf-ref').addEventListener('click', () => { A.copiaNelReferto(CL.perf.r.ia ? MI.testoIA(testoPerfusione(), 'U-Net (UniToBrain)') : testoPerfusione(), 'Perfusione copiata nel referto'); });
 }
 // 6/12/2026: deconvoluzione classica o rete neurale (UniToBrain); le mappe della rete si calcolano una volta e si tengono
 const errIA = (I) => { const e = I?.errore_validazione; return e ? `CBF ${v1(e[0], 1)} mL/100 g/min, CBV ${v1(e[1], 2)} mL/100 g, delay ${v1(e[2], 2)} s` : 'non disponibile'; };
@@ -325,7 +326,7 @@ function pannelloCurve() {
   A.$('#clin-cur-ref').addEventListener('click', () => {
     const el = box().querySelector('.clin-corpo ul') || box().querySelector('.clin-corpo table'), extra = box().querySelector('.clin-corpo table + p');
     const t = [el?.innerText, el?.tagName === 'TABLE' ? extra?.innerText : ''].filter(Boolean).join('\n').replace(/\t/g, ' ').trim();
-    if (t) { A.inserisciNelReferto(t); A.avvisoBreve('Curve copiate nel referto'); }
+    if (t) { A.copiaNelReferto(t, 'Curve copiate nel referto'); }
   });
 }
 
@@ -352,7 +353,7 @@ export function pannelloAnca() {
   A.$('#clin-anca-mesi')?.addEventListener('input', (e) => { S.mesi = e.target.value === '' ? null : +e.target.value; A.$('#clin-anca-ris').innerHTML = risultatoAnca(); });
   A.$('#clin-anca-sett')?.addEventListener('input', (e) => { S.settimane = e.target.value === '' ? null : +e.target.value; A.$('#clin-anca-ris').innerHTML = risultatoAnca(); A.disegna(); });
   A.$('#clin-anca-via').addEventListener('click', () => { S.punti = []; pannelloAnca(); A.disegna(); });
-  A.$('#clin-anca-ref').addEventListener('click', () => { const t = testoAnca(false); if (t) { A.inserisciNelReferto(t); A.avvisoBreve('Misura copiata nel referto'); } });
+  A.$('#clin-anca-ref').addEventListener('click', () => { const t = testoAnca(false); if (t) { A.copiaNelReferto(t, 'Misura copiata nel referto'); } });
 }
 function mm(pt) { const img = A.P(CL.anca.k ?? A.V.attivo)?.img; return [pt.x * (img?.spCol || 1), pt.y * (img?.spRow || 1)]; }
 function calcolaAnca() {
@@ -416,7 +417,7 @@ function disegnaAnca(k, g) {
 }
 
 // =====================================================================================================================
-// ETÀ OSSEA: atlante di confronto (radiografie del polso senza fratture, per sesso ed età)
+// ETÀ OSSEA: dati dall'immagine, giudizio e bibliografia dell'atlante di confronto (radiografie del polso senza fratture, per sesso ed età)
 // età anagrafica in anni (con decimali) e sesso dall'immagine: nel client data di nascita e data dell'esame (0010,0030 e
 // 0008,0020); altrimenti l'età DICOM (0010,1010, «010Y», «030M») e il sesso (0010,0040), che restano nei casi anonimizzati
 export function datiEtaImmagine(img) {
@@ -451,142 +452,170 @@ export const BIBLIO_ETA = [
   ['Zhang S.Y. et al. Automated determination of bone age in a modern Chinese population. ISRN Radiol 2013:874570 (deviazione standard tra età ossea di Greulich e Pyle ed età anagrafica: circa 1 anno nell\'età scolare).', '10.5402/2013/874570'],
 ];
 export const METODO_ETA = 'confronto visivo con un atlante di radiografie del polso (GRAZPEDWRI-DX, bambini senza fratture), non l\'atlante di Greulich e Pyle della mano intera';
-// stima automatica: rete con il metodo di Deeplasia riaddestrata sul dataset RSNA (eta-ossea-ia.js), sull'immagine del
-// riquadro attivo come la si vede; il metodo, l'errore misurato e la bibliografia sono scritti accanto al risultato
-async function stimaAutomatica(E) {
-  const el = A.$('#clin-eta-ia-ris'), p = A.P(), img = p?.img;
-  if (!img?.pix) { el.textContent = 'Apri nel riquadro attivo la radiografia della mano.'; return; }
-  MI.smarca(el); el.textContent = 'Calcolo in corso nel browser (l\'immagine non esce dal computer)…';
-  try {
-    const M = await import('./eta-ossea-ia.js'), info = await M.infoModello();
-    const mesi = await M.stimaIA(img, p.wc, p.ww, E.sesso === 'M', !!A.V.inverti), anni = mesi / 12;
-    const r = stimaEtaOssea([anni], E.eta), mae = info.errore_medio_mesi;
-    const metodo = `rete neurale con il metodo di Deeplasia (Rassmann et al. 2024), riaddestrata da radio-quiz sul dataset RSNA Pediatric Bone Age (Halabi et al. 2019, età ossee di Greulich e Pyle); errore medio ${A.virgola(mae, 1)} mesi su ${info.immagini} radiografie di verifica`;
-    const t = `Età ossea stimata automaticamente: circa ${A.virgola(r.stima, 1)} anni (${Math.round(mesi)} mesi, sesso ${E.sesso === 'M' ? 'maschile' : 'femminile'})${r.diff != null ? `; età anagrafica ${A.virgola(E.eta, 1)} anni: ${r.giudizio}` : ''}. Metodo: ${metodo}. Stima da confermare con il confronto con l'atlante.`;
-    el.innerHTML = `<p><b>${A.virgola(r.stima, 1)} anni</b> ± ${A.virgola(mae, 1)} mesi${r.diff != null ? ` · differenza ${r.diff > 0 ? '+' : ''}${A.virgola(r.diff, 1)} anni` : ''}</p>
-      <p class="clin-metodo"><b>Metodo:</b> ${A.esc(metodo)}. <b>Vale solo per la radiografia della mano intera (con il polso) in proiezione PA, come quelle dell'addestramento: su un polso da solo, una proiezione laterale o due mani nella stessa immagine il risultato non è affidabile.</b> Il sesso conta (${E.sesso === 'M' ? 'maschio' : 'femmina'}: cambialo sopra se è sbagliato). Licenza non commerciale: solo uso didattico.</p>
-      <ol class="muted">${M.BIBLIO_IA.map(([x, d]) => `<li>${A.esc(x)} <a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${d}</a></li>`).join('')}</ol>
-      <button id="clin-eta-ia-ref" class="piccolo">Copia nel referto</button>`;
-    MI.marca(el, 'Deeplasia (RSNA)', 'stima');
-    A.$('#clin-eta-ia-ref').addEventListener('click', () => { A.inserisciNelReferto(MI.testoIA(t, 'Deeplasia (RSNA)')); A.avvisoBreve('Età ossea copiata nel referto'); });
-  } catch (e) { console.error(e); el.textContent = 'Stima automatica non disponibile: ' + e.message; }
-}
-export async function apriEtaOssea() {
-  if (!CL.eta) {
-    try { const r = await fetch('/atlante-eta-ossea/indice.json'); if (!r.ok) throw new Error(String(r.status)); CL.eta = { indice: await r.json(), sesso: 'M', i: 0, eta: null }; }
-    catch { A.avvisoBreve('Atlante dell\'età ossea non disponibile'); return; }
-  }
-  const d = datiEtaImmagine(A.P()?.img);
-  if (d.sesso) CL.eta.sesso = d.sesso;
-  if (d.eta != null) { CL.eta.eta = d.eta; CL.eta.fonteEta = d.fonte;
-    const voci = CL.eta.indice.immagini.filter((x) => x.sesso === CL.eta.sesso).sort((a, b) => a.eta - b.eta);
-    CL.eta.i = Math.max(0, voci.findIndex((x) => x.eta >= d.eta - 0.25)); }   // si parte dal riferimento dell'età anagrafica
-  CL.eta.ris = null;
-  pannelloEta();
-}
-function pannelloEta() {
-  CL.aperto = 'eta';
-  const E = CL.eta, voci = E.indice.immagini.filter((x) => x.sesso === E.sesso).sort((a, b) => a.eta - b.eta);
-  if (!voci.length) return;
-  if (E.i >= voci.length) E.i = voci.length - 1;
-  const v = voci[E.i];
-  pannello('✋ Età ossea: atlante di confronto', `<div class="clin-scelte"><button data-sesso="M" class="${E.sesso === 'M' ? 'on' : ''}">Maschio</button><button data-sesso="F" class="${E.sesso === 'F' ? 'on' : ''}">Femmina</button>
-      <label class="small">età anagrafica <input id="clin-eta-anni" type="number" min="0" max="19" step="0.1" value="${E.eta ?? ''}" style="width:4.5em"> anni</label>${E.fonteEta ? ` <span class="small muted">(dalla ${A.esc(E.fonteEta)})</span>` : ''}</div>
-    <p class="clin-metodo small"><b>Metodo:</b> ${A.esc(METODO_ETA)}. Precisione limitata dal passo dell'atlante (circa 6 mesi) e dal giudizio di chi legge.</p>
-    <div class="clin-atlante"><button class="ghost" id="clin-eta-prec" aria-label="Più giovane" ${E.i === 0 ? 'disabled' : ''}>◀</button>
-      <figure><img src="/atlante-eta-ossea/${encodeURIComponent(v.file)}" alt="Polso di riferimento, ${v1(v.eta, 1)} anni"><figcaption class="small"><b>${v1(v.eta, 1)} anni</b> · ${E.sesso === 'M' ? 'maschio' : 'femmina'} · ${E.i + 1} / ${voci.length}</figcaption></figure>
-      <button class="ghost" id="clin-eta-succ" aria-label="Più grande" ${E.i === voci.length - 1 ? 'disabled' : ''}>▶</button></div>
-    <input type="range" id="clin-eta-scorri" min="0" max="${voci.length - 1}" value="${E.i}" aria-label="Età di riferimento" style="width:100%">
-    <p class="small">Confronta con l'immagine del paziente: nuclei di ossificazione del carpo, epifisi distali di radio e ulna (forma, larghezza rispetto alla metafisi, fusione).</p>
-    <div class="riga"><button id="clin-eta-scegli" class="piccolo">È la più simile</button>${E.i < voci.length - 1 ? ` <button id="clin-eta-meta" class="piccolo ghost">A metà tra questa e la successiva (${A.virgola(voci[E.i + 1].eta, 1)} anni)</button>` : ''}</div><div id="clin-eta-ris"></div>
-    ${document.body.classList.contains('azienda') ? '' : `<div class="clin-ia" hidden><button id="clin-eta-ia" class="piccolo">🤖 Stima automatica (rete neurale)</button><div id="clin-eta-ia-ris" class="small"></div></div>`}
-    <details class="small"><summary>Bibliografia</summary><ol>${BIBLIO_ETA.map(([t, d]) => `<li>${A.esc(t)}${d ? ` <a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${d}</a>` : ''}</li>`).join('')}</ol></details>
-    <p class="small muted">Atlante costruito con radiografie del polso senza fratture di ${A.esc(E.indice.fonte)} (${A.esc(E.indice.licenza)}): non è l'atlante di Greulich e Pyle (mano intera) e serve per allenare l'occhio.</p>`);
-  box().querySelectorAll('[data-sesso]').forEach((b) => b.addEventListener('click', () => { const eta = voci[E.i]?.eta; E.sesso = b.dataset.sesso;
-    const nuove = E.indice.immagini.filter((x) => x.sesso === E.sesso).sort((a, c) => a.eta - c.eta); E.i = Math.max(0, nuove.findIndex((x) => x.eta >= (eta ?? 0))); pannelloEta(); }));
-  A.$('#clin-eta-prec').addEventListener('click', () => { E.i--; pannelloEta(); });
-  A.$('#clin-eta-succ').addEventListener('click', () => { E.i++; pannelloEta(); });
-  A.$('#clin-eta-scorri').addEventListener('input', (e) => { E.i = +e.target.value; pannelloEta(); });
-  A.$('#clin-eta-anni').addEventListener('change', (e) => { E.eta = e.target.value === '' ? null : +e.target.value; });
-  const risultato = (rif) => {
-    const r = stimaEtaOssea(rif, E.eta); if (!r) return;
-    const t = `Età ossea stimata: circa ${A.virgola(r.stima, 1)} anni${r.intervallo ? ` (tra i riferimenti di ${A.virgola(rif[0], 1)} e ${A.virgola(rif[1], 1)} anni)` : ''}`
-      + `${r.diff != null ? `; età anagrafica ${A.virgola(E.eta, 1)} anni: ${r.giudizio}` : ''}. Metodo: ${METODO_ETA}.`;
-    A.$('#clin-eta-ris').innerHTML = `<p class="small"><b>${A.virgola(r.stima, 1)} anni</b>${r.diff != null ? ` · differenza ${r.diff > 0 ? '+' : ''}${A.virgola(r.diff, 1)} anni` : ''}</p><p class="small">${A.esc(t)}</p><button id="clin-eta-ref" class="piccolo">Copia nel referto</button>`;
-    A.$('#clin-eta-ref').addEventListener('click', () => { A.inserisciNelReferto(t); A.avvisoBreve('Età ossea copiata nel referto'); });
-  };
-  A.$('#clin-eta-scegli').addEventListener('click', () => risultato([v.eta]));
-  A.$('#clin-eta-ia')?.addEventListener('click', () => stimaAutomatica(E));
-  if (A.$('.clin-ia')) import('./eta-ossea-ia.js').then((M) => M.infoModello()).then(() => { const d = A.$('.clin-ia'); if (d) d.hidden = false; }).catch(() => {});
-  A.$('#clin-eta-meta')?.addEventListener('click', () => risultato([v.eta, voci[E.i + 1].eta]));
-}
+// la finestra (immagine, stima automatica, atlante, testo per il referto) è in eta-ossea-finestra.js
+export async function apriEtaOssea() { const b = box(); if (b) b.hidden = true; CL.aperto = null; await (await import('./eta-ossea-finestra.js')).apri(A); }
 
 // =====================================================================================================================
 // FRATTURE IN RADIOGRAFIA (12/12/2026): rete neurale addestrata da radio-quiz su GRAZPEDWRI-DX e FracAtlas (fratture-ia.js).
 // Sulla piattaforma gli studenti la vedono solo dopo la risposta (come gli altri reperti dell'IA); nel client sempre.
-const FR = { ris: new WeakMap(), dubbie: false, nascoste: false, info: null };
+// 2/1/2027 (Salvatore Buemi): zone dubbie accese subito, «possibile frattura» scritto sul riquadro, sede dell'osso per ogni zona
+// (fratture-sede.js) e anteprima della frase che entra nel referto.
+const FR = { ris: new WeakMap(), dubbie: true, nascoste: false, info: null, M: null, aggiungi: false, tratto: null };
 const MOD_RX = ['CR', 'DX', 'RX', 'RG', 'DR', 'PX', 'OT', 'RF', 'XA', ''];
+const MODELLO_FR = 'Fratture radio-quiz (CenterNet)';
 const frConsentite = () => A.CLIENT || (!A.bloccoEsame() && A.repertiIAConsentiti());
 const pct = (x) => (x == null ? '—' : `${Math.round(x * 100)}%`);
 export async function apriFratture() {
   CL.aperto = 'fratture';
   const T = '🦴 Fratture in radiografia (IA)';
   if (!frConsentite()) { pannello(T, '<p class="small">Disponibile dopo la risposta: prima prova a cercarle da solo.</p>'); return; }
-  let M = null;
-  try { M = await import('./fratture-ia.js'); FR.info = await M.infoModello(); }
+  try { FR.M = await import('./fratture-ia.js'); FR.info = await FR.M.infoModello(); }
   catch { pannello(T, '<p class="small">Il modello non è installato su questo server.</p>'); return; }
-  const I = FR.info, t = I.test || {}, sf = t.sensibilita_per_fp || {}, pa = t.per_immagine_soglia_alta || {};
+  const I = FR.info, t = I.test || {}, sf = t.sensibilita_per_fp || {}, pa = t.per_immagine_soglia_alta || {}, pb = t.per_immagine_soglia_bassa || {};
   const metodo = `rete neurale di rilevamento (CenterNet su EfficientNet-B0) addestrata da radio-quiz su ${I.immagini_addestramento} radiografie di GRAZPEDWRI-DX (polso pediatrico) e FracAtlas (arti, anca e spalla di adulti), CC BY 4.0`;
   const risultati = t.immagini ? `<p class="small">Su ${t.immagini} radiografie di verifica mai viste in addestramento trova il ${pct(sf['0.25'])} delle fratture con un riquadro falso ogni 4 immagini e il ${pct(sf['1'])} con un riquadro falso per immagine (zone dubbie comprese).</p>
-    <p class="small">Per immagine (c'è almeno una frattura?): sensibilità ${pct(pa.sensibilita)}, specificità ${pct(pa.specificita)}.</p>` : '';
+    <p class="small">Per immagine (c'è almeno una frattura?): sensibilità ${pct(pa.sensibilita)}, specificità ${pct(pa.specificita)}.</p>
+    <p class="small">Con le zone dubbie: sensibilità ${v1(pb.sensibilita * 100, 1)}%, specificità ${pct(pb.specificita)}. Una radiografia senza fratture su due ha almeno un riquadro: controlla sempre le zone gialle.</p>` : '';
   pannello(T, `<p class="small">Cerca nella radiografia del riquadro attivo le zone che somigliano a una frattura. Il calcolo si fa nel browser: l'immagine non esce dal computer.</p>
     <div class="riga"><button id="clin-fr-cerca" class="piccolo">🤖 Cerca le fratture</button>
       <label class="small"><input type="checkbox" id="clin-fr-dubbie" ${FR.dubbie ? 'checked' : ''}> anche le zone dubbie</label>
       <label class="small"><input type="checkbox" id="clin-fr-nascondi" ${FR.nascoste ? 'checked' : ''}> nascondi i riquadri</label></div>
+    <div class="riga"><button id="clin-fr-piu" class="ghost piccolo" aria-pressed="false">＋ Aggiungi una zona</button></div>
+    <p class="small muted">Correzioni a mano: trascina un riquadro per spostarlo, un angolo per cambiarne la misura, ✕ nell'elenco per toglierlo.</p>
     <div id="clin-fr-ris" class="small"></div>
     <div class="clin-metodo small"><p class="small">Metodo: ${A.esc(metodo)}.</p>${risultati}
       <p class="small"><b>Non è stata provata su rachide, torace, cranio e bacino di bambini piccoli: lì il risultato non è affidabile.</b></p>
       <p class="small">Strumento didattico: indica zone da guardare, non fa diagnosi; una frattura non segnalata non è esclusa.</p></div>
-    <details class="small"><summary>Bibliografia</summary><ol>${M.BIBLIO_FR.map(([x, d]) => `<li>${A.esc(x)} <a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${d}</a></li>`).join('')}</ol></details>`);
-  A.$('#clin-fr-cerca').addEventListener('click', () => cercaFr(M, metodo));
-  A.$('#clin-fr-dubbie').addEventListener('change', (e) => { FR.dubbie = e.target.checked; const r = FR.ris.get(A.P()?.img); if (r) mostraFr(r, metodo); A.disegna(); });
+    <p class="small">Sede: il distretto e il lato si leggono dall'esame; nel polso una seconda rete propone radio o ulna distale quando è sicura (giusta nel 98% delle 1108 proposte su radiografie di verifica, quasi tutte di bambini). Sono proposte da confermare.</p>
+    <details class="small"><summary>Bibliografia</summary><ol>${FR.M.BIBLIO_FR.map(([x, d]) => `<li>${A.esc(x)} <a href="https://doi.org/${d}" target="_blank" rel="noopener">doi:${d}</a></li>`).join('')}</ol></details>`);
+  FR.aggiungi = false; ascoltaFr();
+  A.$('#clin-fr-piu').addEventListener('click', () => modoAggiungi(!FR.aggiungi));
+  A.$('#clin-fr-cerca').addEventListener('click', cercaFr);
+  A.$('#clin-fr-dubbie').addEventListener('change', (e) => { FR.dubbie = e.target.checked; const r = FR.ris.get(A.P()?.img); if (r) mostraFr(r); A.disegna(); });
   A.$('#clin-fr-nascondi').addEventListener('change', (e) => { FR.nascoste = e.target.checked; A.disegna(); });
-  const r = FR.ris.get(A.P()?.img); if (r) mostraFr(r, metodo);
+  const r = FR.ris.get(A.P()?.img); if (r) mostraFr(r);
 }
-async function cercaFr(M, metodo) {
+async function cercaFr() {
   const el = A.$('#clin-fr-ris'), p = A.P(), img = p?.img;
   if (A.MPR.attivo || !img?.pix) { el.textContent = 'Apri una radiografia nel riquadro attivo (vista 2D).'; return; }
   const mod = String(img.modalita || '').toUpperCase();
   if (!MOD_RX.includes(mod)) { el.textContent = `Funziona sulle radiografie: questa immagine è ${mod}.`; return; }
   MI.smarca(el); el.textContent = 'Ricerca in corso nel browser (l\'immagine non esce dal computer)…';
   try {
-    const t0 = performance.now(), b = await M.cercaFratture(img);
-    const r = { b, s: (performance.now() - t0) / 1000 }; FR.ris.set(img, r); mostraFr(r, metodo); A.disegna();
+    const t0 = performance.now(), I = FR.info, b = (await FR.M.cercaFratture(img)).filter((x) => x.p >= I.soglia_bassa);
+    // numeri dall'alto in basso tra le zone sospette, poi le dubbie: gli stessi nel pannello e sull'immagine
+    b.forEach((x) => { x.dubbia = x.p < I.soglia_alta; x.nel = !x.dubbia; x.osso = ''; });
+    b.sort((x, y) => x.dubbia - y.dubbia || x.y1 - y.y1).forEach((x, i) => { x.n = i + 1; });
+    const r = { b, s: (performance.now() - t0) / 1000, distr: S.distrettoDaEsame(img.esame), lato: S.latoDaEsame(img.esame) };
+    r.ia = b.map((x) => ({ ...x })); r.cercato = true;
+    const prima = FR.ris.get(img); for (const x of prima?.b || []) if (x.manuale) r.b.push({ ...x, n: nuovoNumero(r) });   // le zone aggiunte a mano restano
+    proponiSedi(r); FR.ris.set(img, r);
+    if (A.$('#clin-fr-ris') && A.P()?.img === img) mostraFr(r); A.disegna();
   } catch (e) { console.error(e); el.textContent = 'Ricerca non disponibile: ' + e.message; }
 }
-function mostraFr(r, metodo) {
+// osso proposto dalla rete della sede, solo nel polso e solo sopra la sua soglia; la scelta di chi legge non si tocca
+function proponiSedi(r) { for (const x of r.b) if (!x.scelto) { x.osso = r.distr === 'polso' && x.proposta ? x.proposta : ''; x.proposto = !!x.osso; } }
+const visibili = (r) => r.b.filter((x) => FR.dubbie || !x.dubbia);
+const nuovoNumero = (r) => Math.max(0, ...r.b.map((x) => x.n), ...(r.ia || []).map((x) => x.n)) + 1;
+// ---- correzioni a mano (2/1/2027): spostare, ridimensionare, togliere e aggiungere riquadri sull'immagine
+function modoAggiungi(si) {
+  FR.aggiungi = si; const b = A.$('#clin-fr-piu'); if (b) { b.setAttribute('aria-pressed', si); b.classList.toggle('on', si); b.textContent = si ? 'Disegna il riquadro sull\'immagine (clic qui per annullare)' : '＋ Aggiungi una zona'; }
+}
+// riquadro e parte presa dal puntatore: angolo (ridimensiona) o interno (sposta); il più piccolo vince
+function presaFr(k, X, Y) {
+  const p = A.P(k), r = FR.ris.get(p?.img); if (!r || FR.nascoste) return null;
+  const g = A.geometriaDi(k), q = A.aImmagine(g, X, Y), px = q.x + 0.5, py = q.y + 0.5, tx = 9 / g.sx, ty = 9 / g.sy;
+  for (const b of visibili(r).slice().sort((u, v) => (u.x2 - u.x1) * (u.y2 - u.y1) - (v.x2 - v.x1) * (v.y2 - v.y1))) {
+    const ax = Math.abs(px - b.x1) < tx ? 'x1' : Math.abs(px - b.x2) < tx ? 'x2' : '', ay = Math.abs(py - b.y1) < ty ? 'y1' : Math.abs(py - b.y2) < ty ? 'y2' : '';
+    if (ax && ay) return { r, b, ax, ay }; if (px > b.x1 && px < b.x2 && py > b.y1 && py < b.y2) return { r, b, ax: '', ay: '' };
+  }
+  return null;
+}
+const frAttivo = () => CL.aperto === 'fratture' && !box().hidden && !A.MPR.attivo && !!FR.info;
+function ascoltaFr() {
+  const c = A.$('#canvas'); if (!c || c.__fr) return; c.__fr = true;
+  const punto = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const ferma = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
+  // in cattura: la presa di un riquadro viene prima degli strumenti del visualizzatore
+  c.addEventListener('pointerdown', (e) => {
+    if (!frAttivo() || e.button !== 0) return;
+    const [X, Y] = punto(e), k = A.pannelloSotto(X, Y), img = A.P(k)?.img; if (!img || (k !== A.V.attivo && (A.V.n || 1) > 1)) return;
+    const q = A.aImmagine(A.geometriaDi(k), X, Y), px = q.x + 0.5, py = q.y + 0.5;
+    if (FR.aggiungi) {
+      if (px < 0 || py < 0 || px > img.cols || py > img.rows) return;
+      let r = FR.ris.get(img); if (!r) { r = { b: [], ia: [], s: null, distr: S.distrettoDaEsame(img.esame), lato: S.latoDaEsame(img.esame) }; FR.ris.set(img, r); }
+      const b = { x1: px, y1: py, x2: px, y2: py, p: 1, dubbia: false, nel: true, osso: '', manuale: true, n: nuovoNumero(r) }; r.b.push(b);
+      FR.tratto = { k, img, r, b, ax: 'x2', ay: 'y2', nuovo: true, da: { px, py, ...b } };
+    } else { const t = presaFr(k, X, Y); if (!t) return; FR.tratto = { ...t, k, img, da: { px, py, ...t.b } }; }
+    FR.tratto.id = e.pointerId; try { c.setPointerCapture(e.pointerId); } catch {} ferma(e);
+  }, true);
+  c.addEventListener('pointermove', (e) => {
+    const t = FR.tratto;
+    if (!t) { if (frAttivo() && e.pointerType !== 'touch') { const [X, Y] = punto(e), h = FR.aggiungi ? null : presaFr(A.pannelloSotto(X, Y), X, Y), cur = FR.aggiungi ? 'crosshair' : h ? (h.ax ? 'nwse-resize' : 'grab') : ''; if (cur) { if (c.__frCur == null) c.__frCur = c.style.cursor; c.style.cursor = cur; } else if (c.__frCur != null) { c.style.cursor = c.__frCur; c.__frCur = null; } } return; }
+    if (e.pointerId !== t.id) return; ferma(e);
+    const [X, Y] = punto(e), q = A.aImmagine(A.geometriaDi(t.k), X, Y), W = t.img.cols, H = t.img.rows, lim = (v, a, z) => Math.max(a, Math.min(z, v)), px = lim(q.x + 0.5, 0, W), py = lim(q.y + 0.5, 0, H), b = t.b, d = t.da;
+    if (t.ax) { b[t.ax] = px; b[t.ay] = py; } else { const dx = lim(px - d.px, -d.x1, W - d.x2), dy = lim(py - d.py, -d.y1, H - d.y2); b.x1 = d.x1 + dx; b.x2 = d.x2 + dx; b.y1 = d.y1 + dy; b.y2 = d.y2 + dy; }
+    t.mosso = true; A.disegna();
+  }, true);
+  const fine = (e) => {
+    const t = FR.tratto; if (!t || e.pointerId !== t.id) return; FR.tratto = null; ferma(e);
+    const b = t.b; if (b.x1 > b.x2) [b.x1, b.x2] = [b.x2, b.x1]; if (b.y1 > b.y2) [b.y1, b.y2] = [b.y2, b.y1];
+    const g = A.geometriaDi(t.k), piccolo = (b.x2 - b.x1) * g.sx < 8 || (b.y2 - b.y1) * g.sy < 8;
+    if (e.type === 'pointercancel' || piccolo) { if (t.nuovo) t.r.b = t.r.b.filter((x) => x !== b); else Object.assign(b, { x1: t.da.x1, y1: t.da.y1, x2: t.da.x2, y2: t.da.y2 }); } else if (t.mosso) {
+      if (t.nuovo) modoAggiungi(false); else if (!b.manuale) b.corretta = true;
+      b.nel = true; if (!b.scelto) { b.osso = ''; b.proposta = ''; b.proposto = false; riproponi(t.img, t.r, b); }
+    }
+    if (A.P()?.img === t.img) mostraFr(t.r); A.disegna();
+  };
+  c.addEventListener('pointerup', fine, true); c.addEventListener('pointercancel', fine, true);
+}
+async function riproponi(img, r, b) {
+  if (r.distr !== 'polso') return;
+  const pos = [b.x1, b.y1, b.x2, b.y2].join();
+  try { const [o] = await FR.M.sedePerRiquadri(img, [b]); if (!r.b.includes(b) || b.scelto || pos !== [b.x1, b.y1, b.x2, b.y2].join()) return; b.proposta = o; proponiSedi(r); if (A.$('#clin-fr-ris') && A.P()?.img === img) mostraFr(r); } catch (e) { console.warn('sede non proposta', e); }
+}
+function mostraFr(r) {
   const el = A.$('#clin-fr-ris'); if (!el) return;
-  const I = FR.info, nf = r.b.filter((x) => x.p >= I.soglia_alta).length, nd = r.b.filter((x) => x.p < I.soglia_alta && x.p >= I.soglia_bassa).length;
-  const t = nf || nd
-    ? `Analisi automatica con IA: ${nf ? `${nf} ${nf === 1 ? 'zona sospetta' : 'zone sospette'} per frattura` : 'nessuna zona molto sospetta'}${nd ? `, ${nd} ${nd === 1 ? 'zona dubbia' : 'zone dubbie'}` : ''} (riquadri sull'immagine), da verificare sull'immagine. Metodo: ${metodo}.`
-    : `Analisi automatica con IA: nessuna zona sospetta per frattura trovata; non esclude una frattura. Metodo: ${metodo}.`;
-  const righe = [nf === 1 ? 'Una zona sospetta (riquadro arancione).' : `Zone sospette (riquadro arancione): ${nf}.`];
+  const en = MI.inglese(), vis = visibili(r), nf = r.b.filter((x) => !x.dubbia).length, nd = r.b.length - nf, d = S.distretto(r.distr);
+  const iaVive = r.b.some((x) => !x.manuale), cambiato = r.b.length !== (r.ia || []).length || r.b.some((x) => x.manuale || x.corretta);
+  const nome = (x) => (en ? x.en : x.it), righe = [nf === 1 ? 'Una zona sospetta (riquadro arancione).' : `Zone sospette (riquadro arancione): ${nf}.`];
   if (nd) righe.push(FR.dubbie ? `Zone dubbie (tratteggio giallo): ${nd}.` : `Zone dubbie: ${nd} (spunta «anche le zone dubbie» per vederle).`);
-  righe.push(`Tempo: ${A.virgola(r.s, 1)} s.`);
-  el.innerHTML = `${righe.map((x) => `<p>${A.esc(x)}</p>`).join('')}<p>${A.esc(t)}</p><button id="clin-fr-ref" class="piccolo">Copia nel referto</button>`;
-  MI.marca(el, 'Fratture radio-quiz (CenterNet)', 'rilevamento');
-  A.$('#clin-fr-ref').addEventListener('click', () => { A.inserisciNelReferto(MI.testoIA(t, 'Fratture radio-quiz (CenterNet)')); A.avvisoBreve('Risultato copiato nel referto'); });
+  if (r.s != null) righe.push(`Tempo: ${A.virgola(r.s, 1)} s.`);
+  const opz = (v, t, su) => `<option value="${A.esc(v)}"${v === su ? ' selected' : ''}>${A.esc(t)}</option>`;
+  el.innerHTML = righe.map((x) => `<p>${A.esc(x)}</p>`).join('') + (vis.length ? `
+    <p><b>Sede per il referto</b></p>
+    <div class="clin-fr-sede"><label>distretto <select id="clin-fr-distr">${opz('', '— scegli —', r.distr)}${S.DISTRETTI.map((x) => opz(x.k, nome(x), r.distr)).join('')}</select></label>
+      <label>lato <select id="clin-fr-lato">${opz('', '—', r.lato)}${opz('dx', 'destro', r.lato)}${opz('sx', 'sinistro', r.lato)}</select></label></div>
+    <ul class="clin-fr-zone">${vis.map((x) => `<li class="${x.dubbia ? 'dubbia' : 'forte'}"><label title="Riporta questa zona nel referto"><input type="checkbox" data-fr-nel="${x.n}"${x.nel ? ' checked' : ''} aria-label="Riporta la zona ${x.n} nel referto"> <b>${x.n}</b></label>
+      <select data-fr-osso="${x.n}" aria-label="Osso della zona ${x.n}"${d ? '' : ' disabled'}>${opz('', d ? 'osso da precisare' : 'scegli prima il distretto', x.osso)}${(d?.ossa || []).map((y) => opz(y.it, nome(y), x.osso)).join('')}</select>${x.proposto && !x.scelto ? '<span class="muted">proposto, da confermare</span>' : x.manuale ? '<span class="muted">aggiunta a mano</span>' : ''}<button type="button" class="ghost piccolo" data-fr-via="${x.n}" title="Togli la zona ${x.n}" aria-label="Togli la zona ${x.n}">✕</button></li>`).join('')}</ul>` : '')
+    + (cambiato && r.cercato ? '<button type="button" id="clin-fr-rip" class="ghost piccolo">↺ Torna ai riquadri dell\'IA</button>' : '')
+    + '<p><b>Testo per il referto</b></p><p id="clin-fr-testo" class="clin-fr-testo"></p><button id="clin-fr-ref" class="piccolo">Copia nel referto</button>';
+  if (iaVive || r.cercato) MI.marca(el, MODELLO_FR, 'rilevamento'); else MI.smarca(el);
+  const testo = () => (r.b.length || !r.cercato || r.ia.length ? S.frasePerReferto(vis, { distr: r.distr, lato: r.lato, en }) : en ? 'Automatic AI analysis: no suspicious fracture area flagged; this does not rule out a fracture.' : 'Analisi automatica con IA: nessuna zona sospetta per frattura segnalata; non esclude una frattura.');
+  const aggiorna = () => { const t = testo(); A.$('#clin-fr-testo').textContent = t || 'Spunta almeno una zona da riportare.'; A.$('#clin-fr-ref').disabled = !t; };
+  const zona = (n) => r.b.find((x) => x.n === +n);
+  el.querySelectorAll('[data-fr-via]').forEach((c) => c.addEventListener('click', () => { r.b = r.b.filter((x) => x.n !== +c.dataset.frVia); mostraFr(r); A.disegna(); }));
+  el.querySelector('#clin-fr-rip')?.addEventListener('click', () => { r.b = r.ia.map((x) => ({ ...x })); proponiSedi(r); mostraFr(r); A.disegna(); });
+  el.querySelector('#clin-fr-distr')?.addEventListener('change', (e) => { r.distr = e.target.value; r.b.forEach((x) => { x.scelto = false; }); proponiSedi(r); mostraFr(r); });
+  el.querySelector('#clin-fr-lato')?.addEventListener('change', (e) => { r.lato = e.target.value; aggiorna(); });
+  el.querySelectorAll('[data-fr-nel]').forEach((c) => c.addEventListener('change', () => { zona(c.dataset.frNel).nel = c.checked; aggiorna(); }));
+  el.querySelectorAll('[data-fr-osso]').forEach((c) => c.addEventListener('change', () => { const x = zona(c.dataset.frOsso); x.osso = c.value; x.scelto = true; if (!x.manuale && x.osso !== (x.proposta || '')) x.corretta = true; x.nel ||= !!c.value; mostraFr(r); }));
+  A.$('#clin-fr-ref').addEventListener('click', () => A.copiaNelReferto(!r.b.length || vis.some((x) => x.nel && !x.manuale) ? MI.testoIA(testo(), MODELLO_FR) : testo(), 'Risultato copiato nel referto'));
+  aggiorna();
 }
 function disegnaFratture(k, g, img) {
   const r = FR.ris.get(img); if (!r || FR.nascoste || !FR.info) return;
-  const c = A.ctx, I = FR.info;
-  for (const b of r.b) {
-    const forte = b.p >= I.soglia_alta; if (!forte && (!FR.dubbie || b.p < I.soglia_bassa)) continue;
+  const c = A.ctx, en = MI.inglese();
+  for (const b of visibili(r)) {
+    const col = b.dubbia ? '#ffd34d' : '#ff8a00';
     const q = [[b.x1, b.y1], [b.x2, b.y1], [b.x2, b.y2], [b.x1, b.y2]].map(([x, y]) => A.aSchermo(g, { x: x - 0.5, y: y - 0.5 }));
-    c.save(); c.strokeStyle = forte ? '#ff8a00' : '#ffd34d'; c.lineWidth = 2; c.setLineDash(forte ? [] : [6, 4]);
-    c.beginPath(); q.forEach((v, i) => (i ? c.lineTo(v.x, v.y) : c.moveTo(v.x, v.y))); c.closePath(); c.stroke(); c.restore();
-    const top = q.reduce((a, v) => (v.y < a.y ? v : a)); c.save(); c.font = '12px system-ui, sans-serif';
-    A.testoContorno(`IA ${A.virgola(b.p, 2)}`, Math.min(...q.map((v) => v.x)), top.y - 5, forte ? '#ff8a00' : '#ffd34d'); c.restore();
+    c.save(); c.strokeStyle = col; c.lineWidth = 2; c.setLineDash(b.dubbia ? [6, 4] : []);
+    c.beginPath(); q.forEach((v, i) => (i ? c.lineTo(v.x, v.y) : c.moveTo(v.x, v.y))); c.closePath(); c.stroke();
+    if (frAttivo() && k === A.V.attivo) { c.fillStyle = col; for (const v of q) c.fillRect(v.x - 3, v.y - 3, 6, 6); }   // maniglie
+    c.restore(); c.save(); c.font = '600 13px system-ui, sans-serif';
+    const t = `${b.n} · ${en ? 'possible fracture' : 'possibile frattura'}${b.dubbia ? (en ? ' (doubtful)' : ' (dubbia)') : ''}`, w = c.measureText(t).width;
+    const su = Math.min(...q.map((v) => v.y)), giu = Math.max(...q.map((v) => v.y));   // dentro il riquadro dell'immagine: se sopra non c'è posto, sotto
+    A.testoContorno(t, Math.max(g.R.x + 4, Math.min(Math.min(...q.map((v) => v.x)), g.R.x + g.R.w - w - 4)), su - 6 > g.R.y + 14 ? su - 6 : giu + 16, col); c.restore();
   }
 }
 

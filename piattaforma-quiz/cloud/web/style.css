@@ -4378,3 +4378,32 @@ details.prg-area{margin:0 0 10px;border:1px solid var(--bord);border-radius:18px
 .ur-dlg{max-width:min(560px,calc(100vw - 24px));border:1px solid var(--bord);border-radius:16px;background:var(--pan);color:inherit;padding:18px}.ur-scelte{display:grid;gap:8px;margin:10px 0}.ur-scelte button{text-align:left;min-height:44px;white-space:normal}
 
 .imp-filo{margin:.15rem 0 .5rem;padding-left:.7rem;border-left:3px solid var(--accent,#0f7a55);font-size:.95rem}.tu-storia ol{padding-left:1.4rem}.tu-storia li{margin:.45rem 0}
+/* 2/1/2027: fratture con IA, sede per il referto */
+.clin-fr-sede{display:flex;flex-wrap:wrap;gap:.3rem .7rem}
+.clin-fr-zone{list-style:none;margin:.4rem 0;padding:0;display:flex;flex-direction:column;gap:.3rem}
+.clin-fr-zone li{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;border-left:4px solid #ff8a00;padding-left:.5rem}
+.clin-fr-zone li{flex-wrap:nowrap}.clin-fr-zone li label{flex:none;white-space:nowrap}.clin-fr-zone li select{flex:1 1 auto;min-width:0}.clin-fr-zone li .muted{font-size:.8em;line-height:1.15;flex:0 1 84px}.clin-fr-zone li button{flex:none;margin-left:auto}
+.clin-fr-zone li.dubbia{border-left:4px dashed #ffd34d}
+.clin-fr-zone select{flex:1;min-width:150px}
+.clin-fr-testo{border:1px solid var(--bord);border-radius:8px;padding:.45rem .6rem}
+/* 2/1/2027: finestra «Età ossea», 1/3 immagine originale e 2/3 funzioni */
+.dlg-eta{width:min(1700px,97vw);height:94vh;max-width:none;max-height:none;box-sizing:border-box;border:1px solid var(--bord);border-radius:18px;padding:14px 18px;background:var(--pan);color:var(--txt);box-shadow:0 30px 80px rgba(0,0,0,.35);flex-direction:column;gap:10px}
+.dlg-eta[open]{display:flex}
+.dlg-eta::backdrop{background:rgba(10,14,20,.55)}
+.eta-griglia{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;flex:1;min-height:0}
+.eta-img{display:flex;flex-direction:column;gap:6px;min-height:0}.eta-img p{margin:0}
+.eta-img canvas{flex:1;min-height:0;width:100%;background:#000;border-radius:10px;touch-action:none}
+.eta-funz{display:flex;flex-direction:column;gap:12px;overflow:auto;min-height:0}
+.eta-blocco{border:1px solid var(--bord);border-radius:14px;padding:10px 14px;background:var(--pan2)}
+.eta-blocco h4{margin:0 0 8px;font-size:1rem}.eta-blocco p{margin:.35rem 0}
+.eta-blocco.manca{border-color:var(--warn)}
+.eta-blocco .clin-scelte{gap:.5rem}.eta-blocco .clin-scelte button{font-size:.95rem;padding:.35rem .9rem}
+.eta-blocco #eta-anni{width:5em}
+.eta-due{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:12px;flex:1}
+.eta-due #eta-atl{grid-column:2;grid-row:1/3}.eta-due #eta-ref{grid-column:1}
+.eta-mano{margin-bottom:8px}.eta-mano input{width:4em}
+.eta-num{font-size:1.9rem;line-height:1.15}
+.eta-blocco .clin-atlante img{max-height:38vh}
+#eta-scorri,#eta-testo{width:100%;box-sizing:border-box}
+#eta-testo{font:inherit;padding:8px 10px;border:1px solid var(--bord);border-radius:8px;background:var(--pan);color:var(--txt)}
+@media (max-width:860px){.dlg-eta{overflow:auto}.eta-griglia{grid-template-columns:1fr;flex:none}.eta-img canvas{flex:none;height:45vh}.eta-funz{overflow:visible}.eta-due{display:flex;flex-direction:column}}

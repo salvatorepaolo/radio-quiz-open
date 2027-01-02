@@ -1,0 +1,27 @@
+{
+ "versione": "sede-v1",
+ "rete": "MobileNetV3 small (torchvision, pesi ImageNet)",
+ "ingresso": 160,
+ "classi": [
+  "radio distale",
+  "ulna distale",
+  ""
+ ],
+ "soglia": 0.95,
+ "dati": "GRAZPEDWRI-DX (CC BY 4.0), classificazione AO",
+ "test": {
+  "zone": 1294,
+  "proposte": 1108,
+  "giuste": 1089,
+  "radio": [
+   463,
+   470
+  ],
+  "ulna": [
+   8,
+   9
+  ],
+  "altro_proposte": 2,
+  "altro": 37
+ }
+}
