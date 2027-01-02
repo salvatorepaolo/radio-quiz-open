@@ -26,7 +26,8 @@ import vtkPlane from '@kitware/vtk.js/Common/DataModel/Plane';
 import { ritaglia, frangi, aggancia as agganciaVaso, percorsoMinimo, bordoFWHM } from '../web/vaso.js';
 import { sezionePlacca, analisiPlacca } from '../web/coronarie.js';   // 17/12: placca coronarica e CAD-RADS 2.0   // 7/12: linea centrale e bordo FWHM
 import { affina as affinaLevelSet } from '../web/levelset.js';   // 7/12: contorno attivo geodetico sulle segmentazioni a regole
-import { vasiGuidati, vasoDaSeme } from '../web/vasi-tc.js';   // 2/1/2027: vasi con le etichette degli organi, vaso seguito dal mirino
+import { vasiGuidati, vasiConAorta, vasoDaSeme } from '../web/vasi-tc.js';   // 2/1/2027: vasi con le etichette degli organi, vaso seguito dal mirino
+import { aortaSeguita } from '../web/aorta-tc.js';   // 2/1/2027: aorta seguita strato per strato davanti alla colonna
 import { grasso as grassoTC, misuraGrasso, areeGrasso, HU_GRASSO } from '../web/grasso-tc.js';
 import { trattoGriglia, pezzo, accesoVicino, conta as contaEtichette } from '../web/maschera-griglia.js';   // correzione a mano nelle viste MPR
 const { ViewportType, OrientationAxis, BlendModes } = Enums;
@@ -1384,7 +1385,7 @@ function dimezzaVR(d) {
 // ---- segmentazioni automatiche (polmoni, fegato) su una griglia ridotta di metà nel piano
 let idSeg = null, segInfo = null;
 const COLORI_SEG = { polmoni: [0.25, 0.6, 1], fegato: [0.85, 0.45, 0.2], vasi: [0.95, 0.15, 0.15], aorta: [1, 0.25, 0.3], reni: [0.6, 0.3, 0.9], vescica: [1, 0.85, 0.2], intestino: [0.3, 0.85, 0.4], encefalo: [0.95, 0.6, 0.75], 'vaso-mirino': [1, 0.25, 0.3] };
-const GRASSO_VOCI = { 1: ['Grasso viscerale', [255, 146, 43]], 2: ['Grasso sottocutaneo', [255, 224, 102]], 3: ['Grasso dentro il torace', [151, 117, 250]] };
+const GRASSO_VOCI = { 1: ['Grasso viscerale', [255, 146, 43]], 2: ['Grasso sottocutaneo', [255, 224, 102]], 3: ['Grasso interno dove c\'è polmone', [151, 117, 250]] };
 function ridotta() {
   // media 2×2 nel piano e, con fette sottili (< 1,5 mm), anche delle fette vicine: il rumore delle
   // acquisizioni sottili spezzerebbe le crescite di regione
@@ -1835,6 +1836,25 @@ function levelSetComponenti(R, m) {
   if (!prima) return null;
   return { m: out, prima: prima * vv / 1000, dopo: dopo * vv / 1000, iter };
 }
+const versi = () => ({ su: VOL.assi[2][2] >= 0 ? 1 : -1, dietro: VOL.assi[1][1] >= 0 ? 1 : -1, destra: VOL.assi[0][0] >= 0 ? -1 : 1 });
+const NO_AORTA = 'aorta opacizzata non riconosciuta con sicurezza: porta il mirino al centro del vaso e usa «Aorta o vaso dal centro del mirino»';
+// 2/1/2027: aorta() dà solo i punti di partenza. Da sola entrava nel ventricolo, nel fegato, nei reni o in una vertebra (9 TC su 20)
+function seguiAorta(R, C) { const b = aorta(R, C); return aortaSeguita(R, b.maschera || null, { corpo: C, ...versi() }); }
+function aortaTC(R, C) {
+  const a = seguiAorta(R, C); if (!a) return { errore: NO_AORTA };
+  const { dmax, kmax } = diametroMassimo(a.m, R), dd = datiDiametro(dmax, kmax, R);
+  return { maschera: a.m, info: { ...dd, densita: Math.round(a.densita), ascendente: !!a.ascendente } };
+}
+// vasi senza le etichette degli organi: nel tronco servono l'aorta e il suo sangue per scartare intestino, reni e cuore
+function vasiSenzaEtichette(R, C) {
+  if (VOL.unita !== 'HU') return vasi(R, C);
+  // capo, collo e arti come prima. Il segno R.collo da solo non basta: lo prendevano anche addomi in fase venosa, e si coloravano le vertebre
+  const WH = R.W * R.H, ar = []; for (let k = 0; k < R.N; k += 3) { let c = 0; for (let q = 0; q < WH; q++) c += C[k * WH + q]; ar.push(c * R.sp[0] * R.sp[1]); } ar.sort((x, y) => x - y);
+  const tronco = ar[ar.length >> 1] > 35000, a = tronco || !R.collo ? seguiAorta(R, C) : null;
+  if (!a) return tronco ? { errore: NO_AORTA } : vasi(R, C);
+  const v = vasi(R, C, OPZ_VASI.calcio, a.densita), k = reni(R, C).maschera || null, g = vasiConAorta(R, v.m, a, { dietro: versi().dietro, via: k });
+  return { m: g.m, soglia: v.soglia, sangue: Math.round(a.densita), conAorta: true };
+}
 // ia: { geo, lab } = etichette degli organi della serie, se ci sono: «Vasi» e «Aorta» le usano
 export async function segmenta(tipo, { seme = null, ia = null } = {}) {
   await attendiPieno();
@@ -1858,9 +1878,9 @@ export async function segmenta(tipo, { seme = null, ia = null } = {}) {
   } else if (tipo === 'vasi') {
     const g = ia && VOL.unita === 'HU' ? vasiGuidati(R, C, etichetteC(ia.geo, ia.lab), ia.geo.etichette) : null;
     if (g?.errore) return { ok: false, motivo: g.errore };
-    const v = g || vasi(R, C); m = v.m; vasiR = { m, R }; info = { soglia: v.soglia, componenti: v.componenti, guidata: !!g, sangue: g?.sangue }; intervallo = [v.soglia, 1e5];
+    const v = g || vasiSenzaEtichette(R, C); if (v.errore) return { ok: false, motivo: v.errore }; m = v.m; vasiR = { m, R }; info = { soglia: v.soglia, componenti: v.componenti, guidata: !!g, sangue: v.sangue, conAorta: !!v.conAorta }; intervallo = [v.soglia, 1e5];
   } else if (['aorta', 'reni', 'vescica', 'intestino', 'encefalo'].includes(tipo)) {
-    const r = tipo === 'aorta' ? aorta(R, C) : tipo === 'reni' ? reni(R, C) : tipo === 'vescica' ? vescica(R, C) : tipo === 'encefalo' ? encefalo(R, C) : gasIntestinale(R, C, polmoni(R, C));
+    const r = tipo === 'aorta' ? aortaTC(R, C) : tipo === 'reni' ? reni(R, C) : tipo === 'vescica' ? vescica(R, C) : tipo === 'encefalo' ? encefalo(R, C) : gasIntestinale(R, C, polmoni(R, C));
     if (r.errore) return { ok: false, motivo: r.errore };
     m = r.maschera; info = r.info || {}; if (tipo === 'aorta' && info.densita) intervallo = [info.densita * 0.65, info.densita * 1.6 + 100];
   } else if (tipo === 'polmoni') {
@@ -1903,7 +1923,7 @@ export async function segmenta(tipo, { seme = null, ia = null } = {}) {
 }
 // ---- grasso (2/1/2027): viscerale e sottocutaneo, con il volume (grasso-tc.js)
 async function segmentaGrasso(R, C, ia) {
-  const { m } = grassoTC(R, C, polmoni(R, C)), n = contaEtichette(m);
+  const { m, tagliato, grave } = grassoTC(R, C, polmoni(R, C), versi()), n = contaEtichette(m);
   if (n[1] + n[2] < 1000) return { ok: false, motivo: 'grasso non trovato in questa serie' };
   const L = ia ? etichetteC(ia.geo, ia.lab) : null, WH = R.W * R.H, vert = {};
   if (L) for (const nome of ['L1', 'L3', 'L5']) { const id = +(Object.entries(ia.geo.etichette).find(([, v]) => v === 'vertebrae_' + nome)?.[0] || 0); if (!id) continue;
@@ -1913,7 +1933,7 @@ async function segmentaGrasso(R, C, ia) {
   segInfo = { tipo: 'grasso', vr: true };
   nuovaSegE({ R, lab: m, tipo: 'grasso', scala: 8, preset: 'solido', intervallo: HU_GRASSO, voci: GRASSO_VOCI, vert });
   await vr3dEtichette(m, { ...R, passoSeg: Math.max(...R.sp) }, Object.fromEntries(Object.entries(GRASSO_VOCI).map(([k, v]) => [k, v[1]])));
-  return { ok: true, tipo: 'grasso', ...misureSeg() };
+  return { ok: true, tipo: 'grasso', ...misureSeg(), tagliato, grave };
 }
 /** grasso nel tratto scelto: 'tutto', 'mirino' (10 cm attorno al mirino), 'l1l5' */
 export function grassoTratto(tratto = 'tutto') {
@@ -2336,10 +2356,11 @@ function densitaVasiA(R, corpo, soglia) {
   medie.sort((a, b) => a - b);
   return medie.length >= 3 ? medie[Math.floor(medie.length * 0.85)] : null;
 }
-function vasi(R, corpo, conCalcio = OPZ_VASI.calcio) {
+// dvNota: densità del sangue misurata nell'aorta seguita (tronco senza etichette); in fase venosa la soglia scende sotto 140 HU
+function vasi(R, corpo, conCalcio = OPZ_VASI.calcio, dvNota = null) {
   const { r, W, H, N } = R, n = W * H * N, ct = VOL.unita === 'HU', vv = R.sp[0] * R.sp[1] * R.sp[2];
   let lo, semeOsso = 450, dv = null, calc = null;
-  if (ct) { dv = densitaVasi(R, corpo); lo = dv ? Math.max(140, dv * (R.collo ? 0.5 : 0.6)) : 160; if (dv) semeOsso = semeOssoDa(R, dv, 1.4); }
+  if (ct) { if (dvNota) R.collo = false; dv = dvNota || densitaVasi(R, corpo); lo = dvNota ? Math.max(110, dv * 0.6, Math.min(165, dv * 0.82)) : dv ? Math.max(140, dv * (R.collo ? 0.5 : 0.6)) : 160; if (dv) semeOsso = semeOssoDa(R, dv, 1.4); }
   else { const c = []; let mx = 0; for (let p = 0; p < n; p += 13) if (r[p] > mx) mx = r[p];
     for (let p = 0; p < n; p += 13) if (r[p] > mx * 0.03) c.push(r[p]); c.sort((a, b) => a - b); lo = c[Math.floor(c.length * 0.985)] || mx / 2; }
   const cand = new Uint8Array(n); for (let p = 0; p < n; p++) cand[p] = (ct ? corpo[p] : 1) && r[p] >= lo ? 1 : 0;
@@ -2360,7 +2381,7 @@ function vasi(R, corpo, conCalcio = OPZ_VASI.calcio) {
     }
     // le calcificazioni dei vasi non sono osso: prima facevano da seme e si portavano via un pezzo di vaso
     // prima passata senza la regola: i vasi sicuri, il cui lume fa da riferimento
-    calc = conCalcio && dv >= 250 ? calcificazioniR(R, o, dv, semeOsso, vasi(R, corpo, false).m) : null;
+    calc = conCalcio && dv >= 250 ? calcificazioniR(R, o, dv, semeOsso, vasi(R, corpo, false, dvNota).m) : null;
     if (calc) for (let p = 0; p < n; p++) if (calc[p]) o[p] = 0;
     const spong = new Uint8Array(n); for (let p = 0; p < n; p++) spong[p] = r[p] >= 170 && (!R.collo || r[p] < dv * 0.8 || r[p] >= semeOsso) ? 1 : 0;   // collo: l'osso non cresce nel sangue arterioso
     o = dilataIn(o, spong, W, H, N, R.collo ? 3 : 5);
