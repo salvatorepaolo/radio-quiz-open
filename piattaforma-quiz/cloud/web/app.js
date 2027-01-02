@@ -5754,7 +5754,7 @@ function noduliClientAuto() {
 }
 function noduliSerie(si) {
   if (CLIENT) return NOD.cache.get(kNodC(si)) || null;
-  if (!V.caso || V.caso.ia === false) return null;
+  if (!V.caso || V.caso.ia === false || (OSPITE && SCOP?.SCOPRI[V.caso.id]?.senzaNoduli)) return null;
   const k = V.caso.id + ':' + si;
   if (!NOD.per.has(k)) {
     const cart = V.serie[si]?.files?.[0]?.split('/')[1];
@@ -7489,7 +7489,7 @@ function barraGuida(tipo = '') {
   const b = $('#guida-barra'); if (!b) return;
   b.hidden = !tipo; b.className = 'guida-barra' + (tipo ? ' ' + tipo : '');
   if (!tipo) { b.innerHTML = ''; return; }
-  if (tipo === 'ospite') b.innerHTML = `<span class="gb-testo"><b>Stai provando senza account.</b> <span>Iscriviti gratis per salvare i progressi e aprire tutti i casi.</span></span><span class="gb-az"><a class="btn" href="#/benvenuto">← Primi casi</a><a class="btn primario" href="#/iscriviti">Iscriviti gratis</a><a class="btn" href="#/" data-guida="entra">Entra</a></span>`;
+  if (tipo === 'ospite') b.innerHTML = `<span class="gb-testo"><b>Stai provando senza account.</b> <span>Iscriviti gratis per salvare i progressi e aprire tutti i casi.</span></span><span class="gb-az"><a class="btn gb-client" href="/client/index.html" target="_blank" rel="noopener" title="Visualizzatore DICOM gratuito per i tuoi esami, senza iscrizione">🖥 Visualizzatore gratuito</a><a class="btn" href="#/benvenuto">← Primi casi</a><a class="btn primario" href="#/iscriviti">Iscriviti gratis</a><a class="btn" href="#/" data-guida="entra">Entra</a></span>`;
   else if (tipo === 'benvenuto') b.innerHTML = `<img class="gb-avatar" src="img/avatar-testa.svg" alt="" width="40" height="40"><span class="gb-testo"><b>Benvenuto! Il tuo primo caso.</b> <span>Scorri le immagini (rotellina, o trascina con il dito), poi rispondi alle domande e conferma: la correzione arriva subito.</span></span><button type="button" class="ghost gb-chiudi" data-guida="chiudi" aria-label="Chiudi">✕</button>`;
   else if (tipo === 'revisione') b.innerHTML = `<span class="gb-testo"><b>Revisione del caso</b></span><input id="gb-nota" maxlength="1000" placeholder="Nota (obbligatoria per «Da correggere»)" aria-label="Nota della revisione"><span class="gb-az"><button type="button" class="primary" data-guida="confermato">✅ Confermo</button><button type="button" data-guida="da-correggere">✏️ Da correggere</button><a class="btn" href="#/revisione">Casi da rivedere</a></span><span id="gb-msg" class="small"></span>`;
   b.querySelector('[data-guida="chiudi"]')?.addEventListener('click', () => { b.hidden = true; });
@@ -7525,10 +7525,10 @@ async function apriOspite(id) {
   $('#chi').hidden = true; $('#gioco-chip').hidden = true; if ($('#menu-utente')) $('#menu-utente').hidden = true;
   $('#vista-accesso').hidden = true;
   try { const x = JSON.parse(localStorage.getItem('rq-caso-dopo')); if (x?.c === id) localStorage.removeItem('rq-caso-dopo'); } catch {}
-  segnaVisita('caso', id);
+  segnaVisita('caso', id); SCOP ||= await import('./scopri.js').catch(() => null);
   await apriCaso(id);
   if (!OSPITE || V.caso?.id !== id) return;
-  barraGuida('ospite'); if (document.body.classList.contains('sala-tsrm')) return; autoNeuro();
+  barraGuida('ospite'); if (!casoDelTurno()) SCOP?.riga(PONTE_SC); if (document.body.classList.contains('sala-tsrm')) return; autoNeuro();
   if (!(V.caso?.disposizione || []).length && !(V.caso?.riquadri >= 1)) await disposizioneClient().catch(() => {});
 }
 // primo caso facile (2/12/2026): prima tre RX del torace brevi, che si fanno in un minuto anche dal telefono (versamento
@@ -7538,6 +7538,8 @@ const CASI_FACILI = ['caso-tcia-167', 'caso-tcia-166', 'caso-tcia-168'];
 const TRAGUARDO_PRIMO = 3;
 // 18/12/2026: primi casi gratis (anche senza account, «prova: true»): i primi 5 dei percorsi di partenza dei profili
 const PRIMI_CASI = new Set(['caso-tcia-166', 'caso-tcia-167', 'caso-tcia-168', 'caso-tcia-169', 'caso-tcia-170', 'caso-tcia-171', 'caso-tcia-176', 'caso-tcia-103', 'caso-tcia-175', 'caso-tcia-002', 'caso-tcia-090', 'caso-tcia-091']);
+const PONTE_SC = { get $() { return $; }, get id() { return V.caso?.id; }, esc: (t) => esc(t), telefono: () => telefono(), foglio: (n) => foglio(n), modo: (b, m) => { (b === 'btn-atlante' ? ATL : CRP).modo = m; } };
+let SCOP = null;   // 2/1/2027: scopri.js, strumenti da scoprire nei primi casi di chi non ha un account
 function casoSemplice(c) {
   if (!c || c.commentato || CLIENT || esameDelCaso() || eScreening(c) || document.body.classList.contains('anteprima')) return false;
   if (OSPITE) return true;
@@ -7582,9 +7584,9 @@ async function dopoRispostaGuidata() {
   const card = document.createElement('div'); card.className = 'guida-dopo';
   if (OSPITE) {
     try { const f = provaFatti(); if (!f.includes(V.caso.id)) localStorage.setItem('rq-prova-fatti', JSON.stringify([...f, V.caso.id].slice(-20))); } catch {}
-    card.innerHTML = `<h3>Ti è piaciuto?</h3><p>Con un account gratuito trovi più di 400 casi in tutte le metodiche, percorsi con attestato, i tuoi progressi e gli errori da ripassare.</p><p class="riga"><a class="btn primario" href="#/iscriviti">Iscriviti gratis</a> <button type="button" class="ghost" data-altro>Prova un altro caso</button></p>`;
+    card.innerHTML = `${SCOP?.dopo(PONTE_SC) || ''}<h3>Ti è piaciuto?</h3><p>Con un account gratuito trovi più di 400 casi in tutte le metodiche, percorsi con attestato, i tuoi progressi e gli errori da ripassare.</p><p class="riga"><a class="btn primario" href="#/iscriviti">Iscriviti gratis</a> <button type="button" class="ghost" data-altro>Prova un altro caso</button></p>${SCOP?.CLIENT_RIGA || ''}`; SCOP?.lega(PONTE_SC, card);
     card.querySelector('[data-altro]').onclick = async () => {
-      const p = await elencoProva(), f = provaFatti(), c = p.casi.find((x) => !f.includes(x.id) && x.id !== V.caso.id) || p.casi.find((x) => x.id !== V.caso.id);
+      const p = await elencoProva(), f = provaFatti(), c = [...(p.scopri || []), ...p.casi].find((x) => !f.includes(x.id) && x.id !== V.caso.id) || p.casi.find((x) => x.id !== V.caso.id);
       if (c) location.hash = '#/caso/' + c.id;
     };
   } else if (UTENTE && GIOCO && !ADMIN && !DOCENTE && !CLIENT && !AZIENDA()) {
@@ -7599,8 +7601,9 @@ async function dopoRispostaGuidata() {
     const testo = mancano > 0
       ? `${!bene && n === 1 ? 'Al primo caso capita a tutti: guarda il reperto, poi prova il prossimo. ' : ''}Il prossimo caso ti aspetta: ${mancano === 1 ? 'ne manca 1' : `ne mancano ${mancano}`} al primo traguardo.`
       : 'Ora prova il percorso «Primo anno: RX del torace e dello scheletro», casi scelti dal più semplice.';
+    const SC = await import('./scopri.js').catch(() => null);
     const giro = !$('#btn-prossimo').hidden;   // in un percorso o in un giro c'è già «Prossimo»
-    card.innerHTML = `<h3><img class="gb-avatar" src="img/avatar-testa.svg" alt="" width="40" height="40"> ${esc(titolo)}</h3><p>${esc(testo)}</p><p class="riga">${mancano > 0 && !giro ? '<button type="button" class="primary" data-facile>▶ Il prossimo caso</button> ' : ''}<button type="button" class="${mancano > 0 ? 'ghost' : 'primary'}" data-percorso>${esc(percorsoDiPartenza()[1])}</button> <a class="btn" href="#/">Tutti i casi</a></p>${bene && email ? `<label class="check guida-email"><input type="checkbox" data-email> <span>📬 Mandami per email un caso nuovo: il caso della settimana e un promemoria se non passo da 3 giorni. <span class="muted small">Al massimo due email a settimana; le togli quando vuoi.</span></span></label><span class="muted small" data-email-msg></span>` : ''}`;
+    card.innerHTML = `<h3><img class="gb-avatar" src="img/avatar-testa.svg" alt="" width="40" height="40"> ${esc(titolo)}</h3><p>${esc(testo)}</p><p class="riga">${mancano > 0 && !giro ? '<button type="button" class="primary" data-facile>▶ Il prossimo caso</button> ' : ''}<button type="button" class="${mancano > 0 ? 'ghost' : 'primary'}" data-percorso>${esc(percorsoDiPartenza()[1])}</button> <a class="btn" href="#/">Tutti i casi</a></p>${bene && email ? `<label class="check guida-email"><input type="checkbox" data-email> <span>📬 Mandami per email un caso nuovo: il caso della settimana e un promemoria se non passo da 3 giorni. <span class="muted small">Al massimo due email a settimana; le togli quando vuoi.</span></span></label><span class="muted small" data-email-msg></span>` : ''}${SC?.CLIENT_RIGA || ''}`;
     card.querySelector('[data-percorso]').onclick = () => avviaPercorso(percorsoDiPartenza()[0]);
     card.querySelector('[data-facile]')?.addEventListener('click', async () => { const id = await casoFacileId(V.caso?.id); location.hash = id ? '#/caso/' + id : '#/'; });
     card.querySelector('[data-email]')?.addEventListener('change', (e) => sceltaEmailCasi(e.currentTarget, card.querySelector('[data-email-msg]')));
@@ -9611,7 +9614,7 @@ async function router() {
     if (!UTENTE && CLOUD) {
       pronto = null;
       const p = await elencoProva(), idc = tipo === 'prova' ? (decodeURIComponent(id || '') || p.giorno) : decodeURIComponent(id);
-      if (idc && ([...p.casi, ...(p.difficili || [])].some((c) => c.id === idc) || leggiSessione('quiz-giro', 0)?.casi?.includes(idc) || (tipo === 'caso' && !AZIENDA() && await eCommentato(idc)))) { try { await apriOspite(idc); } catch (e) { if (!(e instanceof NonAutorizzato)) alertInline('Errore: ' + e.message); } return; }
+      if (idc && ([...p.casi, ...(p.difficili || []), ...(p.scopri || [])].some((c) => c.id === idc) || p.link?.includes(idc) || leggiSessione('quiz-giro', 0)?.casi?.includes(idc) || (tipo === 'caso' && !AZIENDA() && await eCommentato(idc)))) { try { await apriOspite(idc); } catch (e) { if (!(e instanceof NonAutorizzato)) alertInline('Errore: ' + e.message); } return; }
       lasciaOspite();
       // 30/12: caso che deve ancora uscire nella sfida: con l'iscrizione non si aprirebbe, quindi si dice quando si apre e si torna ai primi casi
       if (tipo === 'caso' && !AZIENDA()) { const att = await fetch('/api/casi/' + encodeURIComponent(idc), { credentials: 'same-origin' }).then((r) => r.json()).then((j) => j.attende).catch(() => ''); if (att) { location.hash = '#/benvenuto'; avvisoBreve(att); return; } }

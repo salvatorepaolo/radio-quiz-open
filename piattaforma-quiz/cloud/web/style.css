@@ -4420,3 +4420,14 @@ details.prg-area{margin:0 0 10px;border:1px solid var(--bord);border-radius:18px
 #eta-scorri,#eta-testo{width:100%;box-sizing:border-box}
 #eta-testo{font:inherit;padding:8px 10px;border:1px solid var(--bord);border-radius:8px;background:var(--pan);color:var(--txt)}
 @media (max-width:860px){.dlg-eta{overflow:auto}.eta-griglia{grid-template-columns:1fr;flex:none}.eta-img canvas{flex:none;height:45vh}.eta-funz{overflow:visible}.eta-due{display:flex;flex-direction:column}}
+
+/* 2/1/2027: primi casi che fanno scoprire gli strumenti; visualizzatore gratuito sempre in evidenza (benvenuto, pagina iniziale, barra dell'ospite, fine del caso) */
+.bv-scopri{align-self:flex-start;margin-top:4px;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc) 14%,var(--pan));color:var(--txt);font-size:.76rem;font-weight:600;line-height:1.3}
+.bv-client{display:flex;align-items:center;gap:12px;max-width:520px;margin:14px 0 0;padding:10px 14px;border-radius:14px;border:1px solid #ffffff45;background:#ffffff1a;color:#fff;text-decoration:none}.bv-client:hover{background:#ffffff2b}.bv-client>span:first-child{font-size:1.4rem}.bv-client>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.bv-client small{color:#d5e4e6;line-height:1.35}
+.hv-eroe-client{display:inline-block;margin:10px 0 0;padding:9px 14px;border-radius:12px;border:1px solid #ffffff45;background:#ffffff1a;color:#fff;text-decoration:none;line-height:1.4}.hv-eroe-client:hover{background:#ffffff2b}
+.q-scopri{display:flex;align-items:center;gap:8px;margin:0 0 10px}.q-scopri button{flex:none;white-space:nowrap}
+.scopri-dopo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid var(--bord)}.scopri-client{margin:12px 0 0}
+@media (max-width:1000px){.guida-barra.ospite .gb-client{display:none}}
+@media (min-width:1101px){header.top:not(:has(#nav-principale:not([hidden]))) #btn-client .et{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
+.hv-eroe a.hv-eroe-client,.hv-eroe a.hv-eroe-client b{color:#fff}
+@media (min-width:1101px){header.top:not(:has(#nav-principale:not([hidden]))) #btn-client .et{display:inline}#bv-primi .bv-griglia:has(>.bv-scheda:nth-of-type(6)){grid-template-columns:repeat(3,1fr)}}
