@@ -55,6 +55,9 @@ function visore(el, tappa, k, fatto) {
 }
 function testa() {
   $('#inizio').hidden = true; $('#percorso').hidden = false; $('main').classList.add('largo'); tasti = null;
+  // 2/1/2027, chiesto da Salvatore: tasti per tornare indietro e per uscire, sempre in vista. Le risposte già date restano
+  const ind = $('#indietro'); ind.innerHTML = `<span aria-hidden="true">←</span> ${S.p ? T('Tappa precedente', 'Previous step') : T('Tutti i percorsi', 'All pathways')}`;
+  ind.onclick = () => { if (S.p) { S.p--; avanti(); } else location.hash = ''; };
   $('#titolo').textContent = D[id].tit; $('#fonte').innerHTML = D[id].foot;
   $('#via').innerHTML = [...D[id].tappe.map((t) => t.n), T('Esito', 'Outcome')].map((n, k) => `<li class="${k < S.p ? 'si' : k === S.p ? 'ora' : ''}"${k === S.p ? ' aria-current="step"' : ''}>${n}</li>`).join('');
 }

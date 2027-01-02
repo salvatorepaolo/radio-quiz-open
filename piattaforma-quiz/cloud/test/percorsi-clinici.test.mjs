@@ -29,7 +29,7 @@ test('percorsi clinici: le zone del fegato e il sottotipo, non certi nei dati, n
   for (const t of it.rene.tappe) for (const o of t.o) assert.doesNotMatch(o[0], /iperplasia|adenoma|cellule chiare|lesioni/i);
 });
 test('percorsi clinici: pagine senza script in linea, con avvertenza e licenze; carta in Giochi', () => {
-  for (const [f, re] of [['percorsi-clinici.html', /non ancora verificati da un medico/], ['percorsi-clinici.en.html', /not yet been checked by a physician/]]) { const s = fs.readFileSync(path.join(WEB, f), 'utf8'); assert.match(s, re); assert.ok(![...s.matchAll(/<script(?![^>]*\bsrc=)/g)].length); }
+  for (const [f, re] of [['percorsi-clinici.html', /non ancora verificati da un medico/], ['percorsi-clinici.en.html', /not yet been checked by a physician/]]) { const s = fs.readFileSync(path.join(WEB, f), 'utf8'); assert.match(s, re); assert.match(s, /id="indietro"/); assert.match(s, /id="esci" href="\/(\?lang=en)?#\/giochi"/); assert.ok(![...s.matchAll(/<script(?![^>]*\bsrc=)/g)].length); }
   for (const d of [it, en]) { assert.match(d.mammella.foot, /ab2nazrp.*licenses\/by\/3\.0/s); assert.match(d.rene.foot, /oblamn27.*licenses\/by\/4\.0/s); }
   assert.match(fs.readFileSync(path.join(WEB, 'giochi.js'), 'utf8'), /\/percorsi-clinici\$\{en\}\.html/);
 });
