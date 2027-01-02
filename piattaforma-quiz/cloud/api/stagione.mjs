@@ -21,8 +21,8 @@ export const STAGIONI = [
       { id: 'caso-tcia-028', da: '2026-12-28' },   // caso della settimana 28/12
       { id: 'caso-tcia-060', da: '2027-01-04' },   // caso della settimana 4/1
       { id: 'caso-tcia-193', da: '2027-01-07' },   // «Rispondi tu» n. 3
-      { id: 'caso-tcia-105', da: '2027-01-11' },   // caso della settimana 11/1
-      { id: 'caso-tcia-267', da: '2027-01-14' },   // «Rispondi tu» n. 4 (sostituisce il 189, cancellato il 19/12)
+      { id: 'caso-tcia-158', da: '2027-01-11' },   // caso della settimana 11/1 (2/1/2027: al posto del 105, istologia non pubblica)
+      { id: 'caso-tcia-134', da: '2027-01-14' },   // «Rispondi tu» n. 4 (2/1/2027: al posto del 267, diagnosi senza conferma)
       { id: 'caso-tcia-096', da: '2027-01-18' },   // caso della settimana 18/1
       { id: 'caso-tcia-005', da: '2027-01-21' },   // «Rispondi tu» n. 5
       { id: 'caso-tcia-022', da: '2027-01-25' },   // caso della settimana 25/1

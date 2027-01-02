@@ -71,13 +71,13 @@
  },
  {
   "da": "2027-01-11",
-  "id": "caso-tcia-105",
-  "titolo": "Ecografia del fegato: paziente con melanoma",
-  "titolo_en": "Liver ultrasound: patient with melanoma",
+  "id": "caso-tcia-158",
+  "titolo": "Ecografia mammaria: nodulo della mammella destra",
+  "titolo_en": "Breast ultrasound: a nodule in the right breast",
   "metodica": "Ecografia",
-  "distretto": "Addome",
-  "img": "/img/settimana/caso-tcia-105.jpg",
-  "fonte": "The Cancer Imaging Archive (TCIA) · CC BY 4.0"
+  "distretto": "Mammella",
+  "img": "/img/settimana/caso-tcia-158.jpg",
+  "fonte": "BUS-BRA, Zenodo, non TCIA · CC BY 4.0"
  },
  {
   "da": "2027-01-18",

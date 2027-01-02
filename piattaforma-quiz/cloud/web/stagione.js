@@ -8,7 +8,7 @@ const giorno = (s) => { try { return new Intl.DateTimeFormat(lingua() === 'en' ?
 const medaglia = (p) => (p === 1 ? ' 🥇' : p === 2 ? ' 🥈' : p === 3 ? ' 🥉' : '');
 const NICK = /^[\p{L}\p{N}._-]{3,20}$/u;
 // 25/12/2026: immagini dei casi della sfida, lontane dal reperto (miniature_sfida.py; solo archivi CC BY). Un caso senza immagine ha il disegno
-const FOTO = new Set(['118', '064', '028', '060', '193', '267', '005', '022', '133', '098', '096', '105'].map((n) => `caso-tcia-${n}`));
+const FOTO = new Set(['118', '064', '028', '060', '193', '134', '005', '022', '133', '098', '096', '158'].map((n) => `caso-tcia-${n}`));
 const foto = (id) => (id === 'caso-tcia-002' ? 'img/primi/caso-tcia-002.webp' : FOTO.has(id) ? `img/sfida/${id}.webp` : '');
 const giorniA = (s) => { const oggi = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date()); return Math.round((Date.parse(s + 'T12:00:00Z') - Date.parse(oggi + 'T12:00:00Z')) / 864e5); };
 const figInverno = () => `<svg class="nv-sfondo" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="850" cy="62" r="30" fill="#fdf6d8"/><circle cx="838" cy="54" r="30" fill="#1b3c69"/>
