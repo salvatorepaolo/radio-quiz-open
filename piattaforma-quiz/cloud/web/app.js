@@ -10458,12 +10458,14 @@ async function aggiorna3d() {
   const sel = $('#mpr-preset'); if (sel.value === 'mpr') return;
   // 27/12: coronarie in evidenza, codice caricato solo qui (coronarie-3d.js)
   if (/^QR-(coronarie|cuore)$/.test(sel.value)) return (await import('./coronarie-3d.js')).apri({ $, qs1, qsAll, MPR, V, P, pausa, telefono, foglio, statoMPR, aggiornaTagli, resa3d, volumeDi, alberoCoronaricoIA, usato: () => { T.vr = true; } });
-  let arterie = null;
+  let arterie = null, ia = null;
+  // 1/1/2027: angio a colori: ossa e reni vengono dalla segmentazione IA già pronta per la serie
+  if (sel.value === 'QR-angio-dorata' && MPR.ia?.geo) { try { await caricaLabIA(); ia = { geo: MPR.ia.geo, lab: MPR.ia.lab }; } catch (e) { console.warn('IA per angio a colori', e); } }
   if (sel.value === 'QR-arterie-ia') { arterie = await (await import('./arterie-collo-ia.js')).perVista({ $, MPR, V, ARTERIE_LOC, sel, scaricaGz, statoMPR, mostra3D, aggiorna3d, calcolabili: arterieCalcolabili }); if (!arterie) return; }
-  statoMPR(/^QR-(vascular|willis|angiography)/.test(sel.value) ? 'Estraggo i vasi (tolgo osso e lettino)…' : 'Elaboro il 3D…'); await pausa(30);
+  statoMPR(ia ? 'Coloro arterie, ossa e reni: può servire fino a un minuto…' : /^QR-(vascular|willis|angiography)/.test(sel.value) ? 'Estraggo i vasi (tolgo osso e lettino)…' : 'Elaboro il 3D…'); await pausa(30);
   try {
-    const r = await MPR.modulo.vista3d({ tipo: sel.value, lettino: $('#vr-lettino').checked, osso: $('#vr-osso').checked, gabbia: $('#vr-gabbia').checked, arterie });
-    $('#mpr-info').textContent = r?.ok && arterie ? arterie.avviso : r && !r.ok && r.motivo ? '3D: ' + r.motivo : r?.avviso ? '3D: ' + r.avviso : '';
+    const r = await MPR.modulo.vista3d({ tipo: sel.value, lettino: $('#vr-lettino').checked, osso: $('#vr-osso').checked, gabbia: $('#vr-gabbia').checked, arterie, ia });
+    $('#mpr-info').textContent = r?.ok && arterie ? arterie.avviso : r?.ok && ia ? '3D: vasi e ossa separati in automatico: restringimenti e interruzioni vanno sempre controllati sulle immagini' : r && !r.ok && r.motivo ? '3D: ' + r.motivo : r?.avviso ? '3D: ' + r.avviso : '';
     resa3d(); T.vr = true;
   } catch (e) { console.error(e); alert('Elaborazione del 3D non riuscita: ' + e.message); }
   statoMPR(''); aggiornaTagli();
@@ -11069,6 +11071,13 @@ function voceArterie() {
   const p3 = $('#mpr-preset'); if (p3.querySelector('[value="QR-arterie-ia"]')) return;
   const op = document.createElement('option'); op.value = 'QR-arterie-ia'; op.textContent = '3D: Arterie del collo (IA)'; (p3.querySelector('optgroup') || p3).append(op);
 }
+// 2/1/2027: «Angio a colori» solo dove può riuscire: aorta nella segmentazione IA della serie, e non sul telefono (volume troppo grande);
+// nelle angio-TC polmonari il contrasto è nelle arterie polmonari: c'è già «Arterie polmonari»
+function voceAngio(geo, serie = MPR.serieIA?.descrizione || '') {
+  const p3 = $('#mpr-preset'); if (telefono() || /polmonar|pulmonar|embol/i.test(serie) || !Object.values(geo?.etichette || {}).includes('aorta') || p3.querySelector('[value="QR-angio-dorata"]')) return;
+  const op = document.createElement('option'); op.value = 'QR-angio-dorata'; op.textContent = '3D: Angio a colori (arterie dorate, ossa azzurre, reni rossi)';
+  const dopo = p3.querySelector('[value="QR-angio-ossa"]'); if (dopo) dopo.after(op); else (p3.querySelector('optgroup') || p3).append(op);
+}
 const arterieCalcolabili = () => !AZIENDA() && !telefono() && MPR.modulo?.unita?.() === 'HU' && !!MPR.modulo?.volumeAperto && (CLIENT || corpoConsentito()) && esameNeuroOCollo();
 const esameNeuroOCollo = () => CLIENT || esameNeuro() || /collo|neck|carotid|\btsa\b|sovraortic|supra.?aort/i.test(`${V.caso?.distretto || ''} ${V.caso?.titolo || ''} ${V.serie[P()?.sIdx]?.descrizione || ''}`);
 async function caricaIA(s, mio) {
@@ -11092,6 +11101,7 @@ async function caricaIA(s, mio) {
   } catch { attesa.remove(); /* nessuna segmentazione IA per questa serie */ }
 }
 function menuIA(sel, geo, titolo) {
+  voceAngio(geo);
   {
     // reperti e analisi aggiuntive (emorragia, ventricoli, versamenti, noduli…): agli studenti dopo la risposta
     const conX = geo.etichette_x && repertiIAConsentiti();

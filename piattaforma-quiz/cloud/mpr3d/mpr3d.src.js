@@ -1018,13 +1018,16 @@ function soloArterie({ geo, prob }) {
   return tot ? { dati, est: e0.map((v, q) => [v * VOL.sp[q] - 5, e1[q] * VOL.sp[q] + 5]) } : null;
 }
 /** tipo: id del menu (preset vtk o QR-…); lettino = true per lasciarlo (di base si toglie); osso / gabbia: toglierli */
-export async function vista3d({ tipo, lettino = false, osso = false, gabbia = false, arterie = null } = {}) {
+export async function vista3d({ tipo, lettino = false, osso = false, gabbia = false, arterie = null, ia = null } = {}) {
   await attendiPieno();
   if (!motore || !VOL) return { ok: false };
   registraPresetQR();
   const ct = VOL.unita === 'HU', [W0, H0, N] = VOL.dim, info = {};
   const prima = vistaCorrente?.tipo; let zona = null;
   vistaCorrente = { tipo, lettino, osso, gabbia };
+  if (tipo === 'QR-angio-dorata') {
+    try { return await angioDorata(ia); } catch (e) { console.error(e); return { ok: false, motivo: 'memoria insufficiente su questo dispositivo (' + e.message + ')' }; }
+  }
   let dati = null, preset = tipo, mip = false;
   try {
     if (tipo === 'QR-arterie-ia') {
@@ -1387,22 +1390,30 @@ function ridotta() {
   // acquisizioni sottili spezzerebbe le crescite di regione
   const f = 2, [W0, H0, N] = VOL.dim, W = Math.ceil(W0 / f), H = Math.ceil(H0 / f), r = new Int16Array(W * H * N), d = VOL.dati;
   const vz = VOL.sp[2] < 1.5 ? 1 : 0, rmax = new Int16Array(W * H * N);   // rmax: massimo 2×2 dello strato (la corticale sottile resta densa)
-  for (let k = 0; k < N; k++) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    let t = 0, c = 0, mx = -32768;
-    for (let kk = Math.max(0, k - vz); kk <= Math.min(N - 1, k + vz); kk++) for (let jj = j * f; jj < Math.min(H0, j * f + f); jj++) for (let ii = i * f; ii < Math.min(W0, i * f + f); ii++) { const v = d[IDX(ii, jj, kk)]; t += v; c++; if (kk === k && v > mx) mx = v; }
-    r[(k * H + j) * W + i] = Math.round(t / c); rmax[(k * H + j) * W + i] = mx;
-  }
+  const WH0 = W0 * H0;
+  for (let k = 0, q = 0; k < N; k++) { const ka = Math.max(0, k - vz), kb = Math.min(N - 1, k + vz);
+    for (let j = 0; j < H; j++) { const ja = j * f, jb = Math.min(H0, ja + f);
+      for (let i = 0; i < W; i++, q++) { const ia = i * f, ib = Math.min(W0, ia + f); let t = 0, c = 0, mx = -32768;
+        for (let kk = ka; kk <= kb; kk++) for (let jj = ja; jj < jb; jj++) for (let p = kk * WH0 + jj * W0 + ia, pf = p + ib - ia; p < pf; p++) { const v = d[p]; t += v; c++; if (kk === k && v > mx) mx = v; }
+        r[q] = Math.round(t / c); rmax[q] = mx; } } }
   return { r, rmax, W, H, N, f, sp: [VOL.sp[0] * f, VOL.sp[1] * f, VOL.sp[2]] };
 }
 function componenti3d(maschera, W, H, N) {
-  const lab = new Int32Array(W * H * N), dim = [], coda = new Int32Array(W * H * N);
-  for (let p = 0; p < maschera.length; p++) {
+  const WH = W * H, n = WH * N, lab = new Int32Array(n), dim = [], W1 = W - 1, H1 = H - 1, N1 = N - 1;
+  let coda = new Int32Array(1 << 16);   // cresce quando serve: i pezzi sono quasi sempre piccoli
+  for (let p = 0; p < n; p++) {
     if (!maschera[p] || lab[p]) continue;
-    const L = dim.length + 1; let qi = 0, qn = 0, a = 0, sx = 0, sz = 0; coda[qn++] = p; lab[p] = L;
-    while (qi < qn) { const q = coda[qi++], i = q % W, j = ((q / W) | 0) % H, k = (q / (W * H)) | 0; a++; sx += i; sz += k;
-      for (const [r, ok] of [[q - 1, i > 0], [q + 1, i < W - 1], [q - W, j > 0], [q + W, j < H - 1], [q - W * H, k > 0], [q + W * H, k < N - 1]])
-        if (ok && maschera[r] && !lab[r]) { lab[r] = L; coda[qn++] = r; } }
-    dim.push({ L, n: a, cx: sx / a, cz: sz / a });
+    const L = dim.length + 1; let qi = 0, qn = 0, sx = 0, sz = 0; coda[qn++] = p; lab[p] = L;
+    while (qi < qn) { const q = coda[qi++], k = (q / WH) | 0, s = q - k * WH, j = (s / W) | 0, i = s - j * W; sx += i; sz += k;
+      if (qn + 6 > coda.length) { const c = new Int32Array(coda.length * 2); c.set(coda); coda = c; }
+      let r;
+      if (i > 0 && maschera[r = q - 1] && !lab[r]) { lab[r] = L; coda[qn++] = r; }
+      if (i < W1 && maschera[r = q + 1] && !lab[r]) { lab[r] = L; coda[qn++] = r; }
+      if (j > 0 && maschera[r = q - W] && !lab[r]) { lab[r] = L; coda[qn++] = r; }
+      if (j < H1 && maschera[r = q + W] && !lab[r]) { lab[r] = L; coda[qn++] = r; }
+      if (k > 0 && maschera[r = q - WH] && !lab[r]) { lab[r] = L; coda[qn++] = r; }
+      if (k < N1 && maschera[r = q + WH] && !lab[r]) { lab[r] = L; coda[qn++] = r; } }
+    dim.push({ L, n: qn, cx: sx / qn, cz: sz / qn });
   }
   return { lab, comp: dim };
 }
@@ -1424,19 +1435,29 @@ function polmoni(R, corpo) {
 const aMondo = (R, i, j, k) => [0, 1, 2].map((q) => VOL.origine[q] + VOL.assi[0][q] * i * R.sp[0] + VOL.assi[1][q] * j * R.sp[1] + VOL.assi[2][q] * k * R.sp[2]);
 function daMondo(R, w) { const d = [0, 1, 2].map((q) => w[q] - VOL.origine[q]); return [0, 1, 2].map((a) => Math.round(punto(d, VOL.assi[a]) / R.sp[a])); }
 function erodi(m, W, H, N, volte) {
-  let a = m;
+  let a = m; const WH = W * H;
   for (let t = 0; t < volte; t++) { const b = new Uint8Array(a.length);
-    for (let p = 0; p < a.length; p++) { if (!a[p]) continue; const i = p % W, j = ((p / W) | 0) % H;
-      b[p] = i > 0 && i < W - 1 && j > 0 && j < H - 1 && a[p - 1] && a[p + 1] && a[p - W] && a[p + W] ? 1 : 0; }
+    for (let o = 0; o < a.length; o += WH) for (let j = 1; j < H - 1; j++) for (let p = o + j * W + 1, f = p + W - 2; p < f; p++)
+      if (a[p] && a[p - 1] && a[p + 1] && a[p - W] && a[p + W]) b[p] = 1;
     a = b; }
   return a;
 }
 function dilataIn(m, cand, W, H, N, volte) {
-  let a = m;
-  for (let t = 0; t < volte; t++) { const b = a.slice();
-    for (let p = 0; p < a.length; p++) { if (!a[p]) continue; const i = p % W, j = ((p / W) | 0) % H;
-      for (const [q, ok] of [[p - 1, i > 0], [p + 1, i < W - 1], [p - W, j > 0], [p + W, j < H - 1]]) if (ok && cand[q]) b[q] = 1; }
-    a = b; }
+  if (volte < 1) return m;
+  // cresce solo dal fronte: il primo passo guarda tutta la maschera, i successivi i voxel appena aggiunti
+  const a = m.slice(), n = a.length, WH = W * H; let fr = new Int32Array(1 << 16), fn = 0;
+  const metti = (q) => { a[q] = 1; if (fn === fr.length) { const c = new Int32Array(fn * 2); c.set(fr); fr = c; } fr[fn++] = q; };
+  for (let o = 0; o < n; o += WH) for (let j = 0, p = o; j < H; j++) for (let i = 0; i < W; i++, p++) { if (!m[p]) continue;
+    if (i > 0 && !a[p - 1] && cand[p - 1]) metti(p - 1);
+    if (i < W - 1 && !a[p + 1] && cand[p + 1]) metti(p + 1);
+    if (j > 0 && !a[p - W] && cand[p - W]) metti(p - W);
+    if (j < H - 1 && !a[p + W] && cand[p + W]) metti(p + W); }
+  for (let t = 1, da = 0; t < volte; t++) { const fine = fn; if (da === fine) break;
+    for (; da < fine; da++) { const p = fr[da], s = p % WH, i = s % W;
+      if (i > 0 && !a[p - 1] && cand[p - 1]) metti(p - 1);
+      if (i < W - 1 && !a[p + 1] && cand[p + 1]) metti(p + 1);
+      if (s >= W && !a[p - W] && cand[p - W]) metti(p - W);
+      if (s < WH - W && !a[p + W] && cand[p + W]) metti(p + W); } }
   return a;
 }
 function riempiBuchi(m, W, H, N) {           // per strato: i vasi dentro il fegato
@@ -2541,6 +2562,292 @@ async function vr3dVasi(mR, R, preset = null) {
 // Prima: etichette con interpolazione «nearest», superfici a scalini (strato per strato). Se qualcosa non va, si
 // torna al disegno di prima (vr3dEtichetteVoxel).
 let attoreRGBA = null;
+
+// ---- 1/1/2027: «Angio a colori»: ossa azzurre semitrasparenti, arterie dorate, reni rossi, anche dall'aorta ai piedi.
+// Volume a colori (RGBA): il colore viene dalla classe (osso, vaso, rene) e dalla densità, l'opacità dalla TC, quindi i bordi
+// restano quelli veri. Si lavora sul riquadro che contiene ossa e vasi, ricampionato nel piano solo se è troppo grande.
+const COL_ANGIO = { osso: [142, 172, 218], oro: [226, 176, 88], calcio: [250, 236, 196], rene: [176, 50, 24], fine: [150, 38, 16], vena: [112, 104, 176], ossoScuro: [84, 112, 166] };
+export const ANGIO_DORATA = { voxelMax: 90e6, aortaMin: 180, osso: 0.15, gambe: 0.55, vaso: 0.9, rene: 0.7 };
+// o = 1 dove la densità raggiunge la soglia della propria classe (classe non elencata: mai)
+function sogliaPerClasse(o, cl, g, soglie) {
+  const s = new Float64Array(256).fill(Infinity); for (const [c, v] of Object.entries(soglie)) s[+c] = v;
+  for (let p = 0, n = o.length; p < n; p++) o[p] = g[p] >= s[cl[p]] ? 1 : 0;
+}
+// riempimento a spartiacque di due vasi che si toccano: si parte dai semi e si prendono sempre prima i voxel più densi (densità lisciata, fino a «cima»)
+function separaVasi({ W, H, N, g, aV, cima, semi, esito }) {
+  const WH = W * H, n = WH * N, code = Array.from({ length: cima + 1 }, () => []), chi = new Uint8Array(n), passi = [1, -1, W, -W, WH, -WH];
+  const liscio = (p) => { let s = 0; for (let c = -1; c <= 1; c++) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const h = g[p + c * WH + b * W + a]; s += (h > cima ? cima : h) * (2 - Math.abs(a)) * (2 - Math.abs(b)) * (2 - Math.abs(c)); } return Math.max(0, Math.min(cima, Math.round(s / 64))); };
+  const dentro = (p) => { const i = p % W, j = ((p / W) | 0) % H; return p >= WH && p < n - WH && i > 0 && i < W - 1 && j > 0 && j < H - 1; };
+  let liv = 0; const metti = (p, c) => { if (chi[p] || !dentro(p)) return; chi[p] = c; const h = liscio(p); code[h].push(p); if (h > liv) liv = h; };
+  semi.forEach((l, c) => { for (const p of l) metti(p, c + 1); });
+  const testa = new Int32Array(cima + 1);
+  while (liv >= 0) { if (testa[liv] >= code[liv].length) { liv--; continue; }
+    const p = code[liv][testa[liv]++], c = chi[p]; esito[c - 1][p] = 1; for (const st of passi) if (aV[p + st] > 60) metti(p + st, c); }
+}
+// i tre passaggi più pesanti stanno in funzioni piccole a parte: dentro angioDorata, molto lunga, il motore JavaScript non li ottimizza
+function campionaAngio({ d, W0, H0, R, W, H, N, f, ox, oy, C, eti, sup, calc, ren, vm, g, gl, art, cl }) {
+  const RW = R.W, RH = RW * R.H, r = R.r, xi = new Int32Array(W), fx = new Float64Array(W), ir = new Int32Array(W), haE = !!eti, haS = !!sup, haC = !haE && !!calc, haR = !!ren;
+  for (let i = 0; i < W; i++) { const x = ox + i * f; xi[i] = Math.min(W0 - 2, x | 0); fx[i] = x - xi[i]; ir[i] = Math.min(RW - 1, Math.round(x / R.f)); }
+  for (let k = 0, p = 0; k < N; k++) for (let j = 0; j < H; j++) {
+    const y = oy + j * f, yi = Math.min(H0 - 2, y | 0), fy = y - yi, q0 = (k * H0 + yi) * W0, b0 = k * RH + Math.min(R.H - 1, Math.round(y / R.f)) * RW;
+    for (let i = 0; i < W; i++, p++) { const q = q0 + xi[i], t = fx[i], b = b0 + ir[i], e = haE ? eti[b] : 0;
+      g[p] = (d[q] * (1 - t) + d[q + 1] * t) * (1 - fy) + (d[q + W0] * (1 - t) + d[q + W0 + 1] * t) * fy;
+      gl[p] = r[b]; art[p] = (e === 2 ? 1 : 0) | (haS && sup[b] ? 2 : 0);
+      cl[p] = !C[b] || e === 4 ? 9 : e === 1 ? 1 : e === 2 || e === 5 ? 2 : e === 3 ? 3 : haC && calc[b] ? 4 : haR && ren[b] ? 3 : !haE && vm[b] ? 2 : 0; } }
+}
+function opacitaAngio({ W, H, N, cl, g, lo, hi, loK, hiK, dv, aV, aO, aR, conta, velo }) {
+  const WH = W * H, n = WH * N, rampa = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x);
+  for (let k = 0, p = 0; k < N; k++) { const lk = loK[k], hk = hiK[k], vk = velo[k];
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++, p++) { const c = cl[p], h = g[p]; if (c < 5) conta[c]++;
+      if (c === 1) aO[p] = vk * (255 * rampa((h - 130) / 220) * 0.6 + 255 * 0.4 * rampa((h - 320) / 500));
+      else if (c === 3) aR[p] = h > dv * 0.3 ? 255 : 0;
+      else if (c !== 9) {
+        // volume parziale a ridosso dell'osso: non è vaso
+        if (c !== 5 && h < lo && ((i > 0 && cl[p - 1] === 1) || (i < W - 1 && cl[p + 1] === 1) || (j > 0 && cl[p - W] === 1) || (j < H - 1 && cl[p + W] === 1) || (p >= WH && cl[p - WH] === 1) || (p + WH < n && cl[p + WH] === 1))) continue;
+        const l1 = c === 5 ? 80 : c === 2 ? lk : lo, h1 = c === 5 ? 150 : c === 2 ? hk : hi; aV[p] = 255 * rampa((h - l1) / (h1 - l1)); } } }
+}
+function coloraAngio({ W, n, g, aV, aO, aR, vena, tV, tR, tO, tP, cV, cR, cO, base, rgba }) {
+  const b0 = base[0], b1 = base[1], b2 = base[2];
+  for (let p = 0, q = 0; p < n; p++, q += 4) {
+    const v1 = cV[aV[p]], r1 = cR[aR[p]], o1 = cO[aO[p]], t = v1 + r1 + o1; if (t <= 0) { rgba[q] = b0; rgba[q + 1] = b1; rgba[q + 2] = b2; continue; }
+    let h = p > W && p < n - W - 1 ? (4 * g[p] + 2 * (g[p - 1] + g[p + 1] + g[p - W] + g[p + W]) + g[p - W - 1] + g[p - W + 1] + g[p + W - 1] + g[p + W + 1]) >> 4 : g[p];
+    h = (h < 0 ? 0 : h > 2000 ? 2000 : h) * 3; const T = vena[p] ? tP : tV;
+    rgba[q] = (T[h] * v1 + tR[h] * r1 + tO[h] * o1) / t; rgba[q + 1] = (T[h + 1] * v1 + tR[h + 1] * r1 + tO[h + 1] * o1) / t; rgba[q + 2] = (T[h + 2] * v1 + tR[h + 2] * r1 + tO[h + 2] * o1) / t;
+    rgba[q + 3] = Math.max(v1, r1, o1) * 255;
+  }
+}
+async function angioDorata(ia = null) {
+  if (VOL.unita !== 'HU') return { ok: false, motivo: 'serve un\'angio-TC' };
+  if (!ia?.lab) return { ok: false, motivo: 'per questa resa serve la segmentazione IA della serie (separa ossa, reni e intestino dalle arterie)' };
+  const t0 = performance.now(), R = ridottaC();
+  // senza contrasto arterioso (TC diretta, fasi portale e tardiva) calcio e uretere passerebbero per arterie: si dice e ci si ferma
+  { const L = etichetteSuR(ia.geo, ia.lab, R), ao = new Set(Object.entries(ia.geo.etichette || {}).filter(([, x]) => x === 'aorta').map(([k]) => +k)), h = []; for (let p = 0; p < L.length; p++) if (ao.has(L[p])) h.push(R.r[p]);
+    h.sort((x, y) => x - y); if (h.length > 50 && h[Math.floor(h.length * 0.75)] < ANGIO_DORATA.aortaMin) return { ok: false, motivo: 'per questa resa serve un\'angio-TC in fase arteriosa: in questa serie l\'aorta ha poco contrasto' }; }
+  const C = corpo3dR().m, v = vasi(R, C), { dv, semeOsso, calc } = ultimiVasi;
+  if (!v.tot || !dv) return { ok: false, motivo: 'vasi con mdc non trovati: serve un\'angio-TC' };
+  let ren = null; if (!ia?.lab) try { ren = reni(R, C).maschera || null;
+    // apertura: le arterie renali, sottili, escono dalla maschera del rene
+    if (ren) { const t = Math.max(2, Math.round(4 / R.sp[0])); ren = dilataIn(erodi(ren, R.W, R.H, R.N, t), ren, R.W, R.H, R.N, t); } } catch (e) { console.warn('reni', e); }
+  // con la segmentazione IA (TotalSegmentator): ossa e reni dalle etichette, arterie grandi sempre vaso; si nascondono intestino, cuore, vene
+  let eti = null, sottoBacino = () => false, braccia = false, sup = null;
+  if (ia?.lab && ia.geo?.etichette) {
+    const L = etichetteSuR(ia.geo, ia.lab, R), t = new Uint8Array(256), nR = L.length, RW2 = R.W * R.H, m = (q) => { const x = new Uint8Array(nR); for (let p = 0; p < nR; p++) x[p] = t[L[p]] === q ? 1 : 0; return x; };
+    for (const [k, nome] of Object.entries(ia.geo.etichette)) t[+k] = /^(rib_|vertebrae_|sternum|hip_|sacrum|femur_|clavicula_|scapula_|humerus_|skull|costal_cart)/.test(nome) ? 1
+      : /^(aorta|iliac_artery|brachiocephalic_trunk|subclavian|common_carotid)/.test(nome) ? 2 : /^kidney_(left|right)$/.test(nome) ? 3
+      : /^(stomach|duodenum|small_bowel|colon|urinary_bladder|gallbladder|esophagus|heart|atrial|pulmonary_vein|lung_|liver|spleen|superior_vena|inferior_vena|portal_vein|brachiocephalic_vein|iliac_vena)/.test(nome) ? 4 : 0;
+    const denso = new Uint8Array(nR); for (let p = 0; p < nR; p++) denso[p] = R.r[p] >= 120 || R.rmax[p] >= 200 ? 1 : 0;
+    const os = dilataIn(m(1), denso, R.W, R.H, R.N, Math.max(2, Math.round(5 / R.sp[0]))), rn = dilataIn(m(3), denso, R.W, R.H, R.N, Math.max(1, Math.round(3 / R.sp[0])));
+    const via = dilataIn(m(4), denso, R.W, R.H, R.N, 1); eti = new Uint8Array(nR);
+    for (let p = 0; p < nR; p++) { const q = t[L[p]]; eti[p] = q === 2 ? 2 : q ? q : os[p] ? 1 : rn[p] ? 3 : via[p] ? 4 : 0; }
+    // dentro le etichette «arteria» vale la densità; l'osso allargato non entra nelle arterie grandi
+    const ar = dilataIn(m(2), denso, R.W, R.H, R.N, 2); for (let p = 0; p < nR; p++) if (ar[p] && t[L[p]] !== 1 && eti[p] !== 3) eti[p] = 2;
+    // fuori dalle etichette si crede ai vasi riconosciuti solo se in quello strato sono una sezione piccola: le trabecole di piatto
+    // tibiale, caviglia e piede, chiuse di 3,5 mm, fanno un blocco più largo di 2 cm (un'arteria isolata resta sottile)
+    const t2 = Math.max(1, Math.round(3.5 / R.sp[0])), tutto = new Uint8Array(nR).fill(1), chiuso = erodi(dilataIn(v.m, tutto, R.W, R.H, R.N, t2), R.W, R.H, R.N, t2), grossi = new Uint8Array(nR);
+    // linea mediana (colonna) negli strati da C2 a C6
+    const cer = new Set(Object.entries(ia.geo.etichette).filter(([, x]) => /^vertebrae_C[2-6]$/.test(x)).map(([k]) => +k)), collo = new Float64Array(R.N);
+    if (cer.size) for (let k = 0; k < R.N; k++) { let s = 0, m2 = 0; for (let q = 0; q < RW2; q++) if (cer.has(L[k * RW2 + q])) { s += q % R.W; m2++; } if (m2 > 5) collo[k] = s / m2; }
+    { const cd = new Int32Array(RW2), vis = new Uint8Array(nR);
+      for (let p0 = 0; p0 < nR; p0++) { if (!chiuso[p0] || vis[p0]) continue; const o0 = p0 - p0 % RW2; let qi = 0, qn = 0, a = R.W, b = 0, c = R.H, d2 = 0; cd[qn++] = p0 - o0; vis[p0] = 1;
+        while (qi < qn) { const q = cd[qi++], x = q % R.W, y = (q / R.W) | 0; if (x < a) a = x; if (x > b) b = x; if (y < c) c = y; if (y > d2) d2 = y;
+          for (const [h, ok] of [[q - 1, x > 0], [q + 1, x < R.W - 1], [q - R.W, y > 0], [q + R.W, y < R.H - 1]]) if (ok && chiuso[o0 + h] && !vis[o0 + h]) { vis[o0 + h] = 1; cd[qn++] = h; } }
+        if (Math.max(b - a, d2 - c) * R.sp[0] > 20) for (let h = 0; h < qn; h++) grossi[o0 + cd[h]] = 1; } }
+    // collo: osso ioide e cartilagini calcificate non hanno etichetta; passano da un lato all'altro della linea mediana davanti alla colonna, le carotidi no
+    if (cer.size) { const den = new Uint8Array(nR); for (let p = 0; p < nR; p++) den[p] = collo[(p / RW2) | 0] && denso[p] && !t[L[p]] && eti[p] !== 2 ? 1 : 0;
+      const ch = erodi(dilataIn(den, tutto, R.W, R.H, R.N, t2), R.W, R.H, R.N, t2), vis = new Uint8Array(nR), cd = new Int32Array(RW2);
+      for (let p0 = 0; p0 < nR; p0++) { if (!ch[p0] || vis[p0]) continue; const k = (p0 / RW2) | 0, o0 = k * RW2, mz = collo[k]; let qi = 0, qn = 0, a = R.W, b = 0; cd[qn++] = p0 - o0; vis[p0] = 1;
+        while (qi < qn) { const q = cd[qi++], x = q % R.W, y = (q / R.W) | 0; if (x < a) a = x; if (x > b) b = x;
+          for (const [h, ok] of [[q - 1, x > 0], [q + 1, x < R.W - 1], [q - R.W, y > 0], [q + R.W, y < R.H - 1]]) if (ok && ch[o0 + h] && !vis[o0 + h]) { vis[o0 + h] = 1; cd[qn++] = h; } }
+        if (mz && (b - a) * R.sp[0] > 15 && a < mz - 1 && b > mz + 1) for (let h = 0; h < qn; h++) { const p = o0 + cd[h]; if (!eti[p] && Math.abs(cd[h] % R.W - mz) * R.sp[0] < 24) eti[p] = 1; } } }
+    // sagoma dell'osso: corticale e blocchi di spongiosa, chiusi di 3,5 mm e riempiti strato per strato; quel che resta dentro è osso
+    let sag = new Uint8Array(nR); for (let p = 0; p < nR; p++) sag[p] = (R.rmax[p] >= semeOsso && !v.m[p]) || grossi[p] || t[L[p]] === 1 ? 1 : 0;
+    { const k0 = componenti3d(sag, R.W, R.H, R.N), via = new Uint8Array(k0.comp.length + 1), vr = R.sp[0] * R.sp[1] * R.sp[2]; for (const c of k0.comp) if (c.n * vr < 400) via[c.L] = 1; for (let p = 0; p < nR; p++) if (via[k0.lab[p]]) sag[p] = 0; }
+    sag = riempiPiccoli(erodi(dilataIn(sag, tutto, R.W, R.H, R.N, t2), R.W, R.H, R.N, t2), R.W, R.H, R.N, Math.round(5000 / (R.sp[0] * R.sp[1])));
+    // un'arteria della gamba è sottile e lunga: i pezzi alti almeno 4 cm restano vasi anche a ridosso dell'osso (poplitea dietro al femore)
+    const lun = new Uint8Array(nR); for (let p = 0; p < nR; p++) lun[p] = v.m[p] && !grossi[p] ? 1 : 0;
+    { const k1 = componenti3d(lun, R.W, R.H, R.N), a = new Int32Array(k1.comp.length + 1).fill(R.N), b = new Int32Array(k1.comp.length + 1).fill(-1);
+      for (let p = 0; p < nR; p++) { const q = k1.lab[p]; if (!q) continue; const k = (p / RW2) | 0; if (k < a[q]) a[q] = k; if (k > b[q]) b[q] = k; }
+      for (let p = 0; p < nR; p++) { const q = k1.lab[p]; if (q) lun[p] = (b[q] - a[q] + 1) * R.sp[2] >= 40 ? 2 : 1; } }
+    { // da qui in giù (sotto il bacino, verso i piedi) l'osso non ha etichette: lato e strato di confine
+    const anca = new Set(Object.entries(ia.geo.etichette).filter(([, x]) => /^hip_/.test(x)).map(([k]) => +k)); let k0 = R.N, k1 = -1; for (let p = 0; p < nR; p++) if (anca.has(L[p])) { const k = (p / RW2) | 0; if (k < k0) k0 = k; if (k > k1) k1 = k; }
+    if (k1 >= 0) sottoBacino = VOL.assi[2][2] >= 0 ? (k) => k < k0 : (k) => k > k1; }
+    // la spongiosa del piatto tibiale può toccare la poplitea e passare per vaso: a più di 5 mm dentro la sagoma dell'osso è osso
+    const fondo = erodi(sag, R.W, R.H, R.N, Math.max(2, Math.round(5 / R.sp[0])));
+    for (let p = 0; p < nR; p++) if (!eti[p]) { if (lun[p] && fondo[p] && sottoBacino((p / RW2) | 0)) eti[p] = 1; else if (lun[p] === 2 || (lun[p] && !sag[p])) eti[p] = 5; else if (lun[p] && sag[p]) eti[p] = 1; }
+    // fili degli elettrodi e cannule appoggiati sulla pelle: fuori dal corpo «aperto» di 3 mm (via le cose sottili) si nasconde tutto tranne l'osso etichettato
+    const pieno = new Uint8Array(nR); for (let p = 0; p < nR; p++) pieno[p] = R.r[p] > -300 ? 1 : 0;
+    const t3 = Math.max(1, Math.round(3 / R.sp[0])), dentro = erodi(pieno, R.W, R.H, R.N, t3), k2 = componenti3d(dentro, R.W, R.H, R.N), v3 = R.sp[0] * R.sp[1] * R.sp[2], pic = new Uint8Array(k2.comp.length + 1);
+    for (const c of k2.comp) if (c.n * v3 < 20000) pic[c.L] = 1; for (let p = 0; p < nR; p++) if (pic[k2.lab[p]]) dentro[p] = 0;
+    const interno = riempiBuchi(dentro, R.W, R.H, R.N);   // i polmoni contano come corpo
+    for (let p = 0; p < nR; p++) if (interno[p]) pieno[p] = 1;
+    const corpo = dilataIn(interno, pieno, R.W, R.H, R.N, t3); for (let p = 0; p < nR; p++) if (!corpo[p] && t[L[p]] !== 1) eti[p] = 4;
+    // fili che toccano la pelle: pezzi tutti entro 6 mm dalla superficie e più densi del sangue (un'arteria superficiale ha la densità del contrasto)
+    { const int = erodi(corpo, R.W, R.H, R.N, Math.max(1, Math.round(6 / R.sp[0]))), fm = new Uint8Array(nR); for (let p = 0; p < nR; p++) fm[p] = corpo[p] && R.rmax[p] >= 200 && t[L[p]] !== 1 ? 1 : 0;
+      const k3 = componenti3d(fm, R.W, R.H, R.N), ne = k3.comp.length + 1, sup = new Uint32Array(ne), den = new Uint32Array(ne); for (let p = 0; p < nR; p++) { const q = k3.lab[p]; if (!q) continue; if (!int[p]) sup[q]++; if (R.rmax[p] > dv * 1.1) den[q]++; }
+      const sp1 = new Uint8Array(ne); for (const c of k3.comp) if (sup[c.L] > c.n * 0.9 && den[c.L] > c.n * 0.08) sp1[c.L] = 1; for (let p = 0; p < nR; p++) if (sp1[k3.lab[p]]) eti[p] = 4; }
+    { const i2 = erodi(corpo, R.W, R.H, R.N, Math.max(1, Math.round(9 / R.sp[0]))); sup = new Uint8Array(nR); for (let p = 0; p < nR; p++) sup[p] = i2[p] ? 0 : 1; }   // entro 9 mm dalla pelle
+    // torace e braccia: la testa copre il collo e qui non serve; si nasconde il cranio (etichetta) quando nell'esame ci sono le clavicole
+    const nomi = Object.entries(ia.geo.etichette), cranio = new Set(nomi.filter(([, x]) => x === 'skull').map(([k]) => +k));
+    if (cranio.size && nomi.some(([, x]) => /^clavicula_/.test(x))) { const c2 = new Set(nomi.filter(([, x]) => /^vertebrae_C[23]$/.test(x)).map(([k]) => +k)), su = VOL.assi[2][2] >= 0; let cima = su ? -1 : R.N;
+      for (let p = 0; p < nR; p++) if (c2.has(L[p])) { const k = (p / RW2) | 0; if (su ? k > cima : k < cima) cima = k; }
+      const c0 = new Uint8Array(nR), vic = new Uint8Array(nR); for (let p = 0; p < nR; p++) { c0[p] = cranio.has(L[p]) ? 1 : 0; vic[p] = t[L[p]] === 1 && !c0[p] ? 0 : 1; }
+      const largo = dilataIn(c0, vic, R.W, R.H, R.N, Math.max(1, Math.round(4 / R.sp[0])));
+      for (let p = 0; p < nR; p++) { const k = (p / RW2) | 0; if ((cima >= 0 && cima < R.N && (su ? k > cima : k < cima) && !/^humerus|^scapula/.test(ia.geo.etichette[L[p]] || '') && Math.abs(p % R.W - R.W / 2) * R.sp[0] < 110) || (largo[p] && eti[p] !== 2 && eti[p] !== 5)) eti[p] = 4; } }
+    if (nomi.some(([, x]) => /^humerus_/.test(x)) && nomi.some(([, x]) => /^clavicula_/.test(x))) {
+      // zona delle braccia: dall'ascella in fuori (più di metà strada fra colonna e omero)
+      const om = new Set(nomi.filter(([, x]) => /^humerus_/.test(x)).map(([k]) => +k)), ve = new Set(nomi.filter(([, x]) => /^vertebrae_/.test(x)).map(([k]) => +k)); let m0 = 0, mn = 0, sx = 0, sn = 0, dx = 0, dn = 0;
+      for (let p = 0; p < nR; p++) if (ve.has(L[p])) { m0 += p % R.W; mn++; } m0 /= mn || 1;
+      for (let p = 0; p < nR; p++) if (om.has(L[p])) { const x = p % R.W; if (x < m0) { sx += x; sn++; } else { dx += x; dn++; } }
+      if (mn) braccia = [sn ? (m0 + sx / sn) / 2 : -1, dn ? (m0 + dx / dn) / 2 : 1e6]; }
+    ren = null;
+  }
+  // riquadro: righe e colonne con abbastanza voxel densi dentro il corpo
+  const nx = new Uint32Array(R.W), ny = new Uint32Array(R.H), RH = R.W * R.H;
+  for (let p = 0; p < C.length; p++) if (C[p] && R.r[p] >= 150) { nx[p % R.W]++; ny[((p / R.W) | 0) % R.H]++; }
+  const lim = (a) => { let x = 0, y = a.length - 1; while (x < y && a[x] < 8) x++; while (y > x && a[y] < 8) y--; return [Math.max(0, x - 3), Math.min(a.length - 1, y + 3)]; };
+  const [x0, x1] = lim(nx), [y0, y1] = lim(ny), [W0, H0, N] = VOL.dim, cw = Math.min(W0, (x1 + 1) * R.f) - x0 * R.f, ch = Math.min(H0, (y1 + 1) * R.f) - y0 * R.f;
+  const f = Math.max(1, Math.sqrt(cw * ch * N / ANGIO_DORATA.voxelMax)), W = Math.floor(cw / f), H = Math.floor(ch / f), WH = W * H, n = WH * N, d = VOL.dati;
+  const sp = [VOL.sp[0] * f, VOL.sp[1] * f, VOL.sp[2]], vv = sp[0] * sp[1] * sp[2], ox = x0 * R.f + (f - 1) / 2, oy = y0 * R.f + (f - 1) / 2;
+  const g = new Int16Array(n), gl = new Int16Array(n), art = new Uint8Array(n), cl = new Uint8Array(n);   // cl: 1 osso, 2 vaso riconosciuto, 3 rene, 4 calcificazione, 9 fuori dal corpo
+  campionaAngio({ d, W0, H0, R, W, H, N, f, ox, oy, C, eti, sup, calc, ren, vm: v.m, g, gl, art, cl });
+  // osso: semi densi, tolti i pezzi piccoli e isolati (calcificazioni delle arterie sottili, clip)
+  const o = new Uint8Array(n); sogliaPerClasse(o, cl, g, { 0: semeOsso, 1: -32768 });
+  { const { lab, comp } = componenti3d(o, W, H, N), via = new Uint8Array(comp.length + 1); for (const c of comp) if (c.n * vv < 400) via[c.L] = 1; for (let p = 0; p < n; p++) if (via[lab[p]]) o[p] = 0; }
+  // cresce fino a 120 mm nella spongiosa e nella corticale sottile (meno densa del sangue negli anziani), mai nei vasi riconosciuti né nei reni; poi le cavità chiuse, strato per strato
+  // con l'IA le ossa del tronco ci sono già: la crescita serve solo per le ossa senza etichetta (gambe)
+  let fr = []; for (let p = 0; p < n; p++) if (o[p]) fr.push(p);
+  const metti = (q, nu) => { if (!o[q] && cl[q] === 0 && gl[q] >= 140) { o[q] = 1; nu.push(q); } };
+  for (let liv = Math.round((eti ? 30 : 120) / sp[0]); liv > 0 && fr.length; liv--) { const nu = [];
+    for (const p of fr) { const i = p % W, j = ((p / W) | 0) % H;
+      if (i > 0) metti(p - 1, nu); if (i < W - 1) metti(p + 1, nu); if (j > 0) metti(p - W, nu); if (j < H - 1) metti(p + W, nu); if (p >= WH) metti(p - WH, nu); if (p + WH < n) metti(p + WH, nu); }
+    fr = nu; }
+  for (let p = 0; p < n; p++) if (o[p] && cl[p] !== 2 && cl[p] !== 4 && cl[p] !== 9) cl[p] = 1;
+  const lo0 = Math.max(130, dv * 0.45);
+  // protesi e viti: negli strati con metallo (> 2500 HU), entro 7 cm, restano solo le sezioni piccole e compatte (un vaso), non le strie
+  const et2 = new Int32Array(WH), cq = new Int32Array(WH), dz = Math.ceil(4 / sp[2]), met = [];
+  for (let k = 0; k < N; k++) { let m = 0, a = W, b = 0, c = H, e = 0; const o0 = k * WH;
+    for (let q = 0; q < WH; q++) if (g[o0 + q] > 2500 && cl[o0 + q] !== 9) { m++; const i = q % W, j = (q / W) | 0; if (i < a) a = i; if (i > b) b = i; if (j < c) c = j; if (j > e) e = j; }
+    met.push(m * sp[0] * sp[1] < 20 ? null : [a, b, c, e]); }
+  for (let k = 0; k < N; k++) { let z = null; for (let t = Math.max(0, k - dz); t <= Math.min(N - 1, k + dz) && !z; t++) z = met[t];
+    if (!z) continue; const t = Math.round(70 / sp[0]), o0 = k * WH, sv = Math.max(150, dv * 0.6), V2 = (q) => (cl[o0 + q] === 0 || cl[o0 + q] === 2 || cl[o0 + q] === 4) && g[o0 + q] >= sv; et2.fill(0);
+    for (let j0 = Math.max(0, z[2] - t); j0 <= Math.min(H - 1, z[3] + t); j0++) for (let i0 = Math.max(0, z[0] - t); i0 <= Math.min(W - 1, z[1] + t); i0++) {
+      const q0 = j0 * W + i0; if (et2[q0] || !V2(q0)) continue;
+      let qi = 0, qn = 0, a = W, b = 0, c = H, e = 0; cq[qn++] = q0; et2[q0] = 1;
+      while (qi < qn) { const q = cq[qi++], x = q % W, y = (q / W) | 0; if (x < a) a = x; if (x > b) b = x; if (y < c) c = y; if (y > e) e = y;
+        for (const [h, ok] of [[q - 1, x > 0], [q + 1, x < W - 1], [q - W, y > 0], [q + W, y < H - 1]]) if (ok && !et2[h] && V2(h)) { et2[h] = 1; cq[qn++] = h; } }
+      const bw = b - a + 1, bh = e - c + 1; if (Math.max(bw, bh) * sp[0] <= 16 && qn * sp[0] * sp[1] >= 3 && qn / (bw * bh) >= 0.45 && Math.max(bw, bh) <= 2.2 * Math.min(bw, bh)) for (let h = 0; h < qn; h++) et2[cq[h]] = 2;
+    }
+    for (let j = Math.max(1, z[2] - t); j <= Math.min(H - 2, z[3] + t); j++) for (let i = Math.max(1, z[0] - t); i <= Math.min(W - 2, z[1] + t); i++) { const q = j * W + i, c = cl[o0 + q];
+      if ((c === 0 || c === 2 || c === 4) && et2[q] !== 2 && et2[q - 1] !== 2 && et2[q + 1] !== 2 && et2[q - W] !== 2 && et2[q + W] !== 2) cl[o0 + q] = 9; } }
+  // una stria può sembrare un vaso in uno strato solo: vicino al metallo i pezzi alti meno di 15 mm si nascondono
+  if (met.some(Boolean)) { sogliaPerClasse(o, cl, g, { 0: lo0, 2: lo0, 4: lo0 });
+    const { lab, comp } = componenti3d(o, W, H, N), a = new Int32Array(comp.length + 1).fill(N), b = new Int32Array(comp.length + 1).fill(-1), tocca = new Uint8Array(comp.length + 1), t = Math.round(70 / sp[0]);
+    for (let p = 0; p < n; p++) { const L = lab[p]; if (!L) continue; const k = (p / WH) | 0, i = p % W, j = ((p / W) | 0) % H; if (k < a[L]) a[L] = k; if (k > b[L]) b[L] = k;
+      const z = met[k]; if (z && i >= z[0] - t && i <= z[1] + t && j >= z[2] - t && j <= z[3] + t) tocca[L] = 1; }
+    for (let p = 0; p < n; p++) { const L = lab[p]; if (L && tocca[L] && (b[L] - a[L] + 1) * sp[2] < 15) cl[p] = 9; } }
+  // granelli: pezzi visibili, né osso né vaso riconosciuto, sotto 25 mm³
+  const lo = Math.max(130, dv * 0.45), hi = Math.max(lo + 60, dv * 0.72);
+  { sogliaPerClasse(o, cl, g, { 0: lo, 2: lo, 3: lo, 4: lo, 5: lo });
+    const { lab, comp } = componenti3d(o, W, H, N), fa = new Uint8Array(comp.length + 1), vic = new Float64Array(comp.length + 1), za = new Int32Array(comp.length + 1).fill(N), zb = new Int32Array(comp.length + 1).fill(-1);
+    for (let p = 0; p < n; p++) { const L = lab[p]; if (!L) continue; const kk = (p / WH) | 0; if (kk < za[L]) za[L] = kk; if (kk > zb[L]) zb[L] = kk; const i = p % W, j = ((p / W) | 0) % H;
+      if ((i > 0 && cl[p - 1] === 1) || (i < W - 1 && cl[p + 1] === 1) || (j > 0 && cl[p - W] === 1) || (j < H - 1 && cl[p + W] === 1) || (p >= WH && cl[p - WH] === 1) || (p + WH < n && cl[p + WH] === 1)) vic[L]++; }
+    // schegge a ridosso dell'osso (volume parziale della corticale): osso; granelli isolati: via
+    // nelle gambe anche i pezzi più grandi ma corti (spongiosa di ginocchio, caviglia e piede): un'arteria lì è lunga
+    for (const c of comp) fa[c.L] = (c.n * vv < 600 && vic[c.L] > c.n * 0.2) || (sottoBacino(za[c.L]) && sottoBacino(zb[c.L]) && (((zb[c.L] - za[c.L] + 1) * sp[2] < 30 && vic[c.L] > c.n * 0.06) || ((zb[c.L] - za[c.L] + 1) * sp[2] < 60 && vic[c.L] > c.n * 0.02 && c.n * sp[0] * sp[1] / (zb[c.L] - za[c.L] + 1) > 25))) ? 1 : c.n * vv < 25 ? 9 : 0;
+    for (let p = 0; p < n; p++) if (fa[lab[p]]) cl[p] = fa[lab[p]]; }
+  // gambe: un'arteria sottile che corre a contatto con la tibia si confonde con l'osso e sembrerebbe interrotta. Dal capo di ogni pezzo lungo
+  // almeno 4 cm la si segue strato per strato, cercando il massimo locale di densità più vicino (il bordo dell'osso non ha massimi a quei valori)
+  const t1 = performance.now(); let seguiti = 0;
+  if (eti) { sogliaPerClasse(o, cl, g, { 2: lo });
+    const { lab, comp } = componenti3d(o, W, H, N), nc = comp.length + 1, za = new Int32Array(nc).fill(N), zb = new Int32Array(nc).fill(-1);
+    for (let p = 0; p < n; p++) { const L = lab[p]; if (L) { const k = (p / WH) | 0; if (k < za[L]) za[L] = k; if (k > zb[L]) zb[L] = k; } }
+    const centro = (L, k) => { let x = 0, y = 0, c = 0; for (let q = 0; q < WH; q++) if (lab[k * WH + q] === L) { x += q % W; y += (q / W) | 0; c++; } return c && c * sp[0] * sp[1] < 60 ? [x / c, y / c] : null; };
+    const val = (x, y, k) => x < 1 || y < 1 || x > W - 2 || y > H - 2 ? -1000 : g[k * WH + Math.round(y) * W + Math.round(x)], r1 = 2.5 / sp[0], r3 = 3.5 / sp[0];
+    for (const c of comp) { const L = c.L; if ((zb[L] - za[L] + 1) * sp[2] < 40) continue;
+      for (const verso of [-1, 1]) { const k0 = verso < 0 ? za[L] : zb[L], ind = Math.max(1, Math.round(8 / sp[2])); if (!sottoBacino(k0)) continue;
+        const a = centro(L, k0), b = centro(L, k0 - verso * ind); if (!a || !b || Math.hypot(a[0] - b[0], a[1] - b[1]) * sp[0] > 12) continue;
+        let x = a[0], y = a[1], vx = (a[0] - b[0]) / ind, vy = (a[1] - b[1]) / ind, persi = 0; const punti = [];
+        for (let k = k0 + verso; k >= 0 && k < N && persi < 4 && !met[k]; k += verso) { const px = x + vx, py = y + vy; let m = null, dm = r1 * (1 + persi * 0.3);
+          for (let j = Math.ceil(py - dm); j <= py + dm; j++) for (let i = Math.ceil(px - dm); i <= px + dm; i++) { const h = val(i, j, k), t = Math.hypot(i - px, j - py); if (h < 120 || h > dv * 1.5 || t > dm) continue;
+            let su = true; for (let e = -1; e <= 1 && su; e++) for (let q = -1; q <= 1; q++) if ((e || q) && val(i + q, j + e, k) > h) { su = false; break; }
+            if (su) { dm = t; m = [i, j, h]; } }
+          if (m) { let d3 = 0; for (let e = 0; e < 8; e++) if (val(m[0] + r3 * Math.cos(e * Math.PI / 4), m[1] + r3 * Math.sin(e * Math.PI / 4), k) > 180) d3++; if (d3 > 4) m = null; }   // dentro l'osso
+          if (!m) { persi++; x = px; y = py; continue; }
+          if (lab[k * WH + m[1] * W + m[0]] && lab[k * WH + m[1] * W + m[0]] !== L) break;
+          persi = 0; vx = vx * 0.7 + (m[0] - x) * 0.3; vy = vy * 0.7 + (m[1] - y) * 0.3; x = m[0]; y = m[1]; punti.push([k, x, y, m[2]]); }
+        if (punti.length * sp[2] < 8) continue; seguiti++;
+        for (const [k, i0, j0, h0] of punti) for (let j = Math.ceil(j0 - r1); j <= j0 + r1; j++) for (let i = Math.ceil(i0 - r1); i <= i0 + r1; i++) { const q = k * WH + j * W + i; if (i < 0 || j < 0 || i >= W || j >= H || Math.hypot(i - i0, j - j0) > r1) continue; if (g[q] <= h0 && g[q] >= Math.max(90, h0 * 0.5)) cl[q] = 5; } } } }
+  const t2b = performance.now(), rgba = new Uint8Array(n * 4), K = COL_ANGIO, mix = (a, b, t) => [0, 1, 2].map((q) => a[q] + (b[q] - a[q]) * Math.max(0, Math.min(1, t)));
+  const tav = []; for (let h = 0; h <= 2000; h++) tav.push(h < dv * 0.7 ? mix(K.fine, K.oro, (h - lo) / (dv * 0.7 - lo)) : mix(K.oro, K.calcio, (h - dv * 1.2) / (dv * 0.6)));
+  const conta = new Float64Array(5);
+  // il contrasto cala lungo l'aorta: dove le arterie etichettate sono meno dense della media le soglie scendono con loro (niente buchi)
+  const loK = new Float64Array(N).fill(lo), hiK = new Float64Array(N).fill(hi);
+  if (eti) { const med = new Float64Array(N); for (let k = 0; k < N; k++) { const a = []; for (let q = k * RH; q < (k + 1) * RH; q++) if (eti[q] === 2 && R.r[q] >= 100) a.push(R.r[q]); if (a.length * R.sp[0] * R.sp[1] >= 60) { a.sort((x, y) => x - y); med[k] = a[a.length >> 1]; } }
+    for (let k = 0; k < N; k++) { let s = 0, c = 0; for (let h = Math.max(0, k - 4); h <= Math.min(N - 1, k + 4); h++) if (med[h]) { s += med[h]; c++; } if (c) { loK[k] = Math.max(100, Math.min(lo, s / c * 0.45)); hiK[k] = Math.max(loK[k] + 40, Math.min(hi, s / c * 0.72)); } } }
+  // una opacità per materiale (0-255), poi lisciata: così i bordi delle classi non fanno gradini
+  const aV = new Uint8Array(n), aO = new Uint8Array(n), aR = new Uint8Array(n), vena = new Uint8Array(n);
+  // femore e tibia sono corticale spessa: sotto il bacino l'osso si fa via via più trasparente, per lasciar vedere le arterie che ci passano dietro
+  const velo = new Float64Array(N).fill(1); { let dist = 1e6; const vai = (k) => { dist = sottoBacino(k) ? dist + sp[2] : 0; if (dist < 1e6) velo[k] = Math.min(velo[k], 1 - (1 - ANGIO_DORATA.gambe) * Math.min(1, dist / 80)); };
+    for (let k = 0; k < N; k++) vai(k); dist = 1e6; for (let k = N - 1; k >= 0; k--) vai(k); }
+  opacitaAngio({ W, H, N, cl, g, lo, hi, loK, hiK, dv, aV, aO, aR, conta, velo });
+  // pezzi staccati: si tengono solo quelli lunghi almeno 15 mm (un collaterale); sulla pelle e vicino alle articolazioni via anche i blocchi tozzi
+  { for (let p = 0; p < n; p++) o[p] = aV[p] > 60 ? 1 : 0; const { lab, comp } = componenti3d(o, W, H, N), nc = comp.length + 1, M = () => new Int32Array(nc).fill(1e6), X = () => new Int32Array(nc).fill(-1),
+      a0 = M(), a1 = X(), b0 = M(), b1 = X(), c0 = M(), c1 = X(), via = new Uint8Array(nc), pelle = new Uint32Array(nc), osso = new Uint32Array(nc), seg = new Uint8Array(nc);
+    for (let k = 0, p = 0; k < N; k++) for (let j = 0; j < H; j++) for (let i = 0; i < W; i++, p++) { const L = lab[p]; if (!L) continue; if (cl[p] === 5) seg[L] = 1; if (art[p] & 2) pelle[L]++; if (cl[p - 1] === 1 || cl[p + 1] === 1 || cl[p - W] === 1 || cl[p + W] === 1 || cl[p - 2 * W] === 1 || cl[p + 2 * W] === 1) osso[L]++;
+      if (i < a0[L]) a0[L] = i; if (i > a1[L]) a1[L] = i; if (j < b0[L]) b0[L] = j; if (j > b1[L]) b1[L] = j; if (k < c0[L]) c0[L] = k; if (k > c1[L]) c1[L] = k; }
+    const vicinoMetallo = (x, y) => { for (let k = Math.max(0, x - 2 * dz); k <= Math.min(N - 1, y + 2 * dz); k++) if (met[k]) return true; return false; };
+    for (const c of comp) { const L = c.L, ex = (a1[L] - a0[L] + 1) * sp[0], ey = (b1[L] - b0[L] + 1) * sp[1], ez = (c1[L] - c0[L] + 1) * sp[2], lungo = Math.hypot(ex, ey, ez), sez = c.n * vv / lungo, giu = sottoBacino(c0[L]) && sottoBacino(c1[L]);
+      // vicino alle viti le strie spezzano l'arteria vera: lì i pezzi non si tolgono
+      if (seg[L]) continue;   // arteria seguita strato per strato
+      if (vicinoMetallo(c0[L], c1[L])) { if (lungo < 8) via[L] = 1; } else if (lungo < 15 || (!giu && lungo < 50 && pelle[L] > c.n * 0.8) || (giu && lungo < 60 && osso[L] > c.n * (lungo < 30 ? 0.15 : 0.35)) || (giu && lungo < 45 && sez > 14 && ez < 1.2 * Math.max(ex, ey))) via[L] = 1; }
+    for (let p = WH; p < n - WH; p++) if (aV[p]) { const L = lab[p]; if (L ? via[L] : !(lab[p - 1] || lab[p + 1] || lab[p - W] || lab[p + W] || lab[p - WH] || lab[p + WH])) aV[p] = 0; } }
+  // braccia: la vena in cui è stato iniettato il contrasto è più densa delle arterie; si riconosce dal nucleo denso e si colora a parte
+  if (braccia) { const vc = [[1, (p) => p % W > 0], [-1, (p) => p % W < W - 1], [W, (p) => ((p / W) | 0) % H > 0], [-W, (p) => ((p / W) | 0) % H < H - 1], [WH, (p) => p >= WH], [-WH, (p) => p + WH < n]];
+    const cresci = (fr, liv, cond) => { for (; liv > 0 && fr.length; liv--) { const nu = []; for (const p of fr) for (const [st, ok] of vc) if (ok(p) && !vena[p - st] && cond(p - st)) { vena[p - st] = 1; nu.push(p - st); } fr = nu; } };
+    const laterale = (p) => { const x = (ox + (p % W) * f) / R.f; return x < braccia[0] || x > braccia[1]; };
+    for (let p = 0; p < n; p++) o[p] = aV[p] > 60 && g[p] > dv * 1.2 && !(art[p] & 1) && laterale(p) ? 1 : 0;
+    const { lab, comp } = componenti3d(o, W, H, N), si = new Uint8Array(comp.length + 1); for (const c of comp) if (c.n * vv >= 7) si[c.L] = 1;
+    let fr = []; for (let p = 0; p < n; p++) { o[p] = si[lab[p]]; if (o[p]) { vena[p] = 1; fr.push(p); } }
+    cresci(fr, Math.round(12 / sp[0]), (q) => aV[q] && g[q] > dv * 0.69 && !(art[q] & 1));
+    // una vena iniettata è lunga e ha molto contrasto denso; una placca calcifica no
+    const k5 = componenti3d(vena, W, H, N), m5 = k5.comp.length + 1, B5 = [0, 1, 2, 3, 4, 5].map((q) => new Int32Array(m5).fill(q & 1 ? -1 : 1e6)), den5 = new Uint32Array(m5), no = new Uint8Array(m5);
+    for (let p = 0; p < n; p++) { const L = k5.lab[p]; if (!L) continue; if (o[p]) den5[L]++; const v3 = [p % W, ((p / W) | 0) % H, (p / WH) | 0]; for (let q = 0; q < 3; q++) { if (v3[q] < B5[2 * q][L]) B5[2 * q][L] = v3[q]; if (v3[q] > B5[2 * q + 1][L]) B5[2 * q + 1][L] = v3[q]; } }
+    for (const c of k5.comp) { const L = c.L; const e5 = Math.hypot(...[0, 1, 2].map((q) => (B5[2 * q + 1][L] - B5[2 * q][L] + 1) * sp[q])); no[L] = den5[L] > c.n * 0.4 ? 2 : e5 < 15 || den5[L] < c.n * 0.04 ? 1 : 0; }
+    fr = []; for (let p = 0; p < n; p++) if (vena[p]) { const x = no[k5.lab[p]]; if (x) { vena[p] = 0; if (x === 2) aV[p] = 0; } else fr.push(p); }   // 2: quasi solo nucleo denso, è un frammento (elettrodo, calcio)
+    // arteria e vena corrono a contatto: dai due tratti sicuri si riempie il vaso partendo dai punti più densi, così il confine cade nella
+    // valle di densità fra i due. L'etichetta dell'arteria succlavia può sconfinare nella vena: gli ultimi 35 mm verso il braccio non contano
+    const arte = new Uint8Array(n); if (fr.length) { let xa = W, xb = -1; for (let p = 0; p < n; p++) if ((art[p] & 1) && aV[p] > 60) { const x = p % W; if (x < xa) xa = x; if (x > xb) xb = x; }
+      const t = 35 / sp[0], semi = []; for (let p = 0; p < n; p++) if ((art[p] & 1) && aV[p] > 60 && !vena[p]) { const x = p % W; if (x > xa + t && x < xb - t) semi.push(p); }
+      const nuclei = fr.filter((p) => o[p]); if (semi.length && nuclei.length) { for (const p of fr) vena[p] = 0; separaVasi({ W, H, N, g, aV, cima: Math.round(dv * 0.8), semi: [semi, nuclei], esito: [arte, vena] }); } }
+    // il colore si allarga di 3 mm attorno a tutti e due, insieme: sul bordo sfumato della vena non restano puntini dorati
+    let fv = [], fa = []; for (let p = 0; p < n; p++) if (vena[p]) fv.push(p); else if (arte[p]) fa.push(p);
+    const passo = (f2, mio, altro) => { const nu = []; for (const p of f2) for (const [st, ok] of vc) { const q = p - st; if (ok(p) && !mio[q] && !altro[q]) { mio[q] = 1; nu.push(q); } } return nu; };
+    if (fv.length) for (let liv = Math.round(3 / sp[0]); liv > 0; liv--) { fa = passo(fa, arte, vena); fv = passo(fv, vena, arte); } }
+  const liscia3 = (a, passi, tutti) => { const t = new Uint8Array(n); for (let u = 0; u < passi; u++) for (const st of !tutti && sp[2] > sp[0] * 1.9 && u ? [1, W] : [1, W, WH]) {
+    t.set(a); for (let p = st; p < n - st; p++) { const x = t[p - st], y = t[p + st], z = t[p]; if (x | y | z) a[p] = (x + 2 * z + y + 2) >> 2; } } };
+  const passi = sp[0] > 1.2 ? 2 : 1; liscia3(aV, passi); liscia3(aO, 1); liscia3(aR, 2, true);
+  // colori da tabelle (densità 0-2000), con la densità lisciata nel piano
+  const tab = (fn) => { const t = new Uint8Array(2001 * 3); for (let h = 0; h <= 2000; h++) { const c = fn(h); for (let e = 0; e < 3; e++) t[h * 3 + e] = c[e]; } return t; };
+  const tV = tab((h) => (h > dv * 1.2 ? tav[h] : K.oro)), tR = tab((h) => mix(K.rene, [205, 82, 38], (h - dv * 0.5) / (dv * 0.6))), tO = tab((h) => mix(K.ossoScuro, K.osso, (h - 150) / 550)), tP = tab(() => K.vena);
+  const cV = new Float32Array(256), cR = new Float32Array(256), cO = new Float32Array(256);
+  for (let u = 0; u < 256; u++) { const x = u / 255; cV[u] = Math.max(0, Math.min(1, (x - 0.08) / 0.5)) * ANGIO_DORATA.vaso; cR[u] = Math.max(0, Math.min(1, (x - 0.3) / 0.45)) * ANGIO_DORATA.rene; cO[u] = x * ANGIO_DORATA.osso; }
+  coloraAngio({ W, n, g, aV, aO, aR, vena, tV, tR, tO, tP, cV, cR, cO, base: K.osso, rgba });
+  const t3b = performance.now(), img = vtkImageData.newInstance(), [riga, colo, normale] = VOL.assi;
+  img.setDimensions(W, H, N); img.setSpacing(...sp); img.setOrigin(...[0, 1, 2].map((q) => VOL.origine[q] + riga[q] * ox * VOL.sp[0] + colo[q] * oy * VOL.sp[1])); img.setDirection([...riga, ...colo, ...normale]);
+  img.getPointData().setScalars(vtkDataArray.newInstance({ name: 'rgba', numberOfComponents: 4, values: rgba }));
+  const passo = Math.min(...sp), mapper = vtkVolumeMapper.newInstance(); mapper.setInputData(img); mapper.setSampleDistance(passo * 0.45); mapper.setMaximumSamplesPerRay?.(4000);
+  const actor = vtkVolume.newInstance(); actor.setMapper(mapper);
+  const pr = actor.getProperty(); pr.setIndependentComponents(false);
+  const fc = vtkColorTransferFunction.newInstance(); fc.addRGBPoint(0, 0, 0, 0); fc.addRGBPoint(255, 1, 1, 1); pr.setRGBTransferFunction(0, fc);
+  const op = vtkPiecewiseFunction.newInstance(); op.addPoint(0, 0); op.addPoint(255, 1); pr.setScalarOpacity(0, op);
+  pr.setInterpolationTypeToLinear(); pr.setShade(true); pr.setComputeNormalFromOpacity?.(true); pr.setUseGradientOpacity(0, false);
+  pr.setAmbient(0.22); pr.setDiffuse(0.95); pr.setSpecular(0.25); pr.setSpecularPower(22); pr.setScalarOpacityUnitDistance(0, 1);
+  const vr = motore.getViewport(VP.vr); vr.setActors([{ uid: 'quiz-organi-rgba', actor }]); attoreRGBA = actor; presetVR = 'CT-Muscle'; mipVR = false; togliRiquadro();
+  baseVR = null; tagli = [];
+  const est = [[ox * VOL.sp[0], (ox + cw) * VOL.sp[0]], [oy * VOL.sp[1], (oy + ch) * VOL.sp[1]], [0, N * VOL.sp[2]]];
+  vistaCorrente.est = est; applicaCinema(true); inquadra(est); vr.render();
+  return { ok: true, soglia: v.soglia, tagli: 0, diag: { ms: Math.round(performance.now() - t0), parti: [t1 - t0, t2b - t1, t3b - t2b].map(Math.round), dv: Math.round(dv), semeOsso, dim: [W, H, N], sp, reni: !!ren, seguiti, cm3: [...conta].map((x) => Math.round(x * vv / 1000)) } };
+}
 // 27/12: volume a colori già composto (coronarie-3d.js): rgba con l'opacità nella quarta componente. Sotto 128 il tessuto è un velo
 // trasparente, sopra le superfici diventano piene
 export async function volumeColori({ dim, sp, origine, rgba, est, tipo = 'QR-coronarie' }) {
