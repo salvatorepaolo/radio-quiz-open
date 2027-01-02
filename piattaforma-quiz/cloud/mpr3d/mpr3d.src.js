@@ -26,6 +26,9 @@ import vtkPlane from '@kitware/vtk.js/Common/DataModel/Plane';
 import { ritaglia, frangi, aggancia as agganciaVaso, percorsoMinimo, bordoFWHM } from '../web/vaso.js';
 import { sezionePlacca, analisiPlacca } from '../web/coronarie.js';   // 17/12: placca coronarica e CAD-RADS 2.0   // 7/12: linea centrale e bordo FWHM
 import { affina as affinaLevelSet } from '../web/levelset.js';   // 7/12: contorno attivo geodetico sulle segmentazioni a regole
+import { vasiGuidati, vasoDaSeme } from '../web/vasi-tc.js';   // 2/1/2027: vasi con le etichette degli organi, vaso seguito dal mirino
+import { grasso as grassoTC, misuraGrasso, areeGrasso, HU_GRASSO } from '../web/grasso-tc.js';
+import { trattoGriglia, pezzo, accesoVicino, conta as contaEtichette } from '../web/maschera-griglia.js';   // correzione a mano nelle viste MPR
 const { ViewportType, OrientationAxis, BlendModes } = Enums;
 const { MouseBindings, KeyboardBindings } = TEnums;
 // tasti del mouse come nel 2D (scelta del docente): destro = finestra/livello, rotellina premuta = zoom, Maiusc + sinistro = sposta
@@ -368,6 +371,7 @@ export async function sostituisciVolume(fette) {
   const prima = Object.fromEntries(mpr.map((id) => [id, { cam: vp(id).getCamera(), voi: vp(id).getProperties?.()?.voiRange, spessore: vp(id).getSlabThickness?.(), blend: vp(id).getBlendMode?.() }]));
   const cam3 = vp(VP.vr).getCamera(), vecchio = idVolume;
   creaVolume(v.ordinate, v.dz, v.normale, APERTO.modalita, APERTO.wc, APERTO.ww);   // nuovo idVolume e VOL
+  fineCorrezione(); segE = null;
   cache3d.clear(); cacheCorpo = null; cacheCorpo3d = null; vasiR = null; cacheR = null; cacheL = null; cacheCalcio = null;
   await setVolumesForViewports(motore, [{ volumeId: idVolume }], mpr);
   if (!idVR && !(idPet && petMip3d)) await setVolumesForViewports(motore, volumiVR(), [VP.vr]);
@@ -635,6 +639,7 @@ export function chiudi() {
   try { if (idVR) cache.removeVolumeLoadObject(idVR); } catch {}
   try { if (idSeg) cache.removeVolumeLoadObject(idSeg); } catch {}
   luceCinema = null; segueCamera = null; luciStandard = null;
+  fineCorrezione(); segE = null;
   idVR = null; idSeg = null; segInfo = null; cacheCorpo = null; vasiR = null; cacheCorpo3d = null; baseVR = null; tagli = []; mipVR = false; tfBase = null; vistaCorrente = null; togliRiquadro();
   for (const c of CENTRI.splice(0)) { try { c.el.removeEventListener(Enums.Events.IMAGE_RENDERED, aggiornaCentri); c.dot.remove(); } catch {} }
   try { if (cpr) { for (const [el, tipo, f] of cpr.ascoltatori) el.removeEventListener(tipo, f); for (const c of cpr.tele) c.remove(); } } catch {}
@@ -1375,7 +1380,8 @@ function dimezzaVR(d) {
 
 // ---- segmentazioni automatiche (polmoni, fegato) su una griglia ridotta di metà nel piano
 let idSeg = null, segInfo = null;
-const COLORI_SEG = { polmoni: [0.25, 0.6, 1], fegato: [0.85, 0.45, 0.2], vasi: [0.95, 0.15, 0.15], aorta: [1, 0.25, 0.3], reni: [0.6, 0.3, 0.9], vescica: [1, 0.85, 0.2], intestino: [0.3, 0.85, 0.4], encefalo: [0.95, 0.6, 0.75] };
+const COLORI_SEG = { polmoni: [0.25, 0.6, 1], fegato: [0.85, 0.45, 0.2], vasi: [0.95, 0.15, 0.15], aorta: [1, 0.25, 0.3], reni: [0.6, 0.3, 0.9], vescica: [1, 0.85, 0.2], intestino: [0.3, 0.85, 0.4], encefalo: [0.95, 0.6, 0.75], 'vaso-mirino': [1, 0.25, 0.3] };
+const GRASSO_VOCI = { 1: ['Grasso viscerale', [255, 146, 43]], 2: ['Grasso sottocutaneo', [255, 224, 102]], 3: ['Grasso dentro il torace', [151, 117, 250]] };
 function ridotta() {
   // media 2×2 nel piano e, con fette sottili (< 1,5 mm), anche delle fette vicine: il rumore delle
   // acquisizioni sottili spezzerebbe le crescite di regione
@@ -1808,24 +1814,34 @@ function levelSetComponenti(R, m) {
   if (!prima) return null;
   return { m: out, prima: prima * vv / 1000, dopo: dopo * vv / 1000, iter };
 }
-export async function segmenta(tipo, { seme = null } = {}) {
+// ia: { geo, lab } = etichette degli organi della serie, se ci sono: «Vasi» e «Aorta» le usano
+export async function segmenta(tipo, { seme = null, ia = null } = {}) {
   await attendiPieno();
   if (!motore || !VOL) return { ok: false };
+  fineCorrezione(); segE = null;
   if (!tipo) {
     const eraVasi = !!segInfo?.vr; segInfo = null; await mettiSeg(null);
     if (eraVasi) { const vr = motore.getViewport(VP.vr), cam = vr.getCamera(), vecchio = idVR; idVR = null; await setVolumesForViewports(motore, volumiVR(), [VP.vr]); modo3d(); vr.setCamera(cam); vr.render(); try { if (vecchio) cache.removeVolumeLoadObject(vecchio); } catch {} }
     return { ok: true };
   }
   if (VOL.unita !== 'HU' && tipo !== 'vasi') return { ok: false, motivo: 'la segmentazione automatica funziona sulla TC' };
-  const R = ridotta();
+  const R = ridottaC();   // la stessa griglia dell'analisi del vaso: le correzioni valgono anche lì
   const C = VOL.unita === 'HU' ? mascheraCorpo(2).dentro : new Uint8Array(R.r.length).fill(1);
-  let m, info = {};
-  if (tipo === 'vasi') {
-    const v = vasi(R, C); m = v.m; vasiR = { m, R }; info = { soglia: v.soglia, componenti: v.componenti };
+  let m, info = {}, intervallo = null;
+  if (tipo === 'grasso') return segmentaGrasso(R, C, ia);
+  if (tipo === 'vaso-mirino') {
+    if (!seme) return { ok: false, motivo: 'porta il mirino al centro del vaso' };
+    const v = vasoDaSeme(R, daMondo(R, seme), { corpo: C }); if (v.errore) return { ok: false, motivo: v.errore };
+    m = v.m; const { dmax, kmax } = diametroMassimo(m, R);
+    info = { daMirino: true, densita: v.densita, lunghezza: Math.round(v.lunghezza), ...datiDiametro(dmax, kmax, R) }; intervallo = [v.densita * 0.7, v.densita * 1.6 + 60];
+  } else if (tipo === 'vasi') {
+    const g = ia && VOL.unita === 'HU' ? vasiGuidati(R, C, etichetteC(ia.geo, ia.lab), ia.geo.etichette) : null;
+    if (g?.errore) return { ok: false, motivo: g.errore };
+    const v = g || vasi(R, C); m = v.m; vasiR = { m, R }; info = { soglia: v.soglia, componenti: v.componenti, guidata: !!g, sangue: g?.sangue }; intervallo = [v.soglia, 1e5];
   } else if (['aorta', 'reni', 'vescica', 'intestino', 'encefalo'].includes(tipo)) {
     const r = tipo === 'aorta' ? aorta(R, C) : tipo === 'reni' ? reni(R, C) : tipo === 'vescica' ? vescica(R, C) : tipo === 'encefalo' ? encefalo(R, C) : gasIntestinale(R, C, polmoni(R, C));
     if (r.errore) return { ok: false, motivo: r.errore };
-    m = r.maschera; info = r.info || {};
+    m = r.maschera; info = r.info || {}; if (tipo === 'aorta' && info.densita) intervallo = [info.densita * 0.65, info.densita * 1.6 + 100];
   } else if (tipo === 'polmoni') {
     const pol = polmoni(R, C);
     m = pol;
@@ -1859,8 +1875,144 @@ export async function segmenta(tipo, { seme = null } = {}) {
   segInfo = { tipo, volume, ...info, sconfina: tipo === 'fegato' && volume > 3500, tagliato: bordo };
   // nel 3D resta solo la struttura estratta (vasi, organo, gas), con un preset adatto
   const PRESET_ORGANO = { vasi: null, aorta: 'solido', polmoni: 'solido', intestino: 'solido', fegato: 'solido', reni: 'solido', vescica: 'solido', encefalo: 'solido' };
-  segInfo.vr = true; await vr3dVasi(m, R, PRESET_ORGANO[tipo]);
+  const preset = tipo === 'vaso-mirino' ? 'solido' : PRESET_ORGANO[tipo];
+  segInfo.vr = true; await vr3dVasi(m, R, preset);
+  nuovaSegE({ R, lab: m, tipo, scala: 1000, preset, intervallo, voci: { 1: [NOMI_SEG[tipo] || tipo, null] } });
   return { ok: true, ...segInfo };
+}
+// ---- grasso (2/1/2027): viscerale e sottocutaneo, con il volume (grasso-tc.js)
+async function segmentaGrasso(R, C, ia) {
+  const { m } = grassoTC(R, C, polmoni(R, C)), n = contaEtichette(m);
+  if (n[1] + n[2] < 1000) return { ok: false, motivo: 'grasso non trovato in questa serie' };
+  const L = ia ? etichetteC(ia.geo, ia.lab) : null, WH = R.W * R.H, vert = {};
+  if (L) for (const nome of ['L1', 'L3', 'L5']) { const id = +(Object.entries(ia.geo.etichette).find(([, v]) => v === 'vertebrae_' + nome)?.[0] || 0); if (!id) continue;
+    const q = new Float64Array(R.N); let t = 0; for (let p = 0; p < L.length; p++) if (L[p] === id) { q[(p / WH) | 0]++; t++; } if (t * R.sp[0] * R.sp[1] * R.sp[2] < 8000) continue;   // vertebra tagliata dal campo
+    let s = 0, k0 = -1, k1 = -1; for (let k = 0; k < R.N; k++) { s += q[k] * k; if (q[k]) { if (k0 < 0) k0 = k; k1 = k; } } vert[nome] = { k: Math.round(s / t), k0, k1 }; }
+  await mettiSeg({ dati: datiSeg(m, 8), geom: { dim: [R.W, R.H, R.N], sp: R.sp, origine: VOL.origine, assi: VOL.assi }, colori: Object.fromEntries(Object.entries(GRASSO_VOCI).map(([k, v]) => [k, v[1].map((x) => x / 255)])) });
+  segInfo = { tipo: 'grasso', vr: true };
+  nuovaSegE({ R, lab: m, tipo: 'grasso', scala: 8, preset: 'solido', intervallo: HU_GRASSO, voci: GRASSO_VOCI, vert });
+  await vr3dEtichette(m, { ...R, passoSeg: Math.max(...R.sp) }, Object.fromEntries(Object.entries(GRASSO_VOCI).map(([k, v]) => [k, v[1]])));
+  return { ok: true, tipo: 'grasso', ...misureSeg() };
+}
+/** grasso nel tratto scelto: 'tutto', 'mirino' (10 cm attorno al mirino), 'l1l5' */
+export function grassoTratto(tratto = 'tutto') {
+  if (segE?.tipo !== 'grasso') return null;
+  const { R, lab, vert } = segE; let k0 = 0, k1 = R.N - 1;
+  if (tratto === 'mirino') { const c = centroMirino(); if (c) { const k = daMondo(R, c)[2], d = 50 / R.sp[2]; k0 = Math.max(0, Math.round(k - d)); k1 = Math.min(R.N - 1, Math.round(k + d)); } }
+  if (tratto === 'l1l5' && vert.L1 && vert.L5) { k0 = Math.min(vert.L1.k0, vert.L5.k0); k1 = Math.max(vert.L1.k1, vert.L5.k1); }
+  return { ...misuraGrasso(lab, R, k0, k1), tratto, haL1L5: !!(vert.L1 && vert.L5), l3: vert.L3 ? areeGrasso(lab, R, vert.L3.k) : null };
+}
+
+// ---- correzione a mano della segmentazione mostrata (2/1/2027): pennello, gomma, togli o tieni un pezzo, annulla.
+// Lavora sulla griglia ridotta (metà risoluzione nel piano), nelle tre viste MPR. Calcoli in maschera-griglia.js.
+const NOMI_SEG = { polmoni: 'Polmoni', fegato: 'Fegato', vasi: 'Vasi', aorta: 'Aorta', reni: 'Reni', vescica: 'Vescica', intestino: 'Gas intestinale', encefalo: 'Encefalo', 'vaso-mirino': 'Vaso' };
+let segE = null, corr = null;   // segE: segmentazione modificabile; corr: strumento attivo nelle viste
+const datiSeg = (lab, scala) => { const d = new Int16Array(lab.length); for (let p = 0; p < lab.length; p++) d[p] = scala === 1000 ? (lab[p] ? 1000 : 0) : lab[p] * 8; return d; };
+const datiDiametro = (dmax, kmax, R) => (dmax ? { diametro: Math.round(dmax), kmax, posizione: Math.round(punto(aMondo(R, 0, 0, kmax), VOL.assi[2]) * 10) / 10 } : {});
+function nuovaSegE(s) { segE = { storia: [], modificata: false, ...s }; }
+/** voci della segmentazione mostrata (per il pannello), o null */
+export const segCorreggibile = () => (segE ? { tipo: segE.tipo, voci: Object.entries(segE.voci).map(([k, v]) => [+k, v[0]]), vincolo: !!segE.intervallo, modificata: segE.modificata, annulla: segE.storia.length } : null);
+/** volumi e misure della segmentazione com'è ora, dopo le correzioni */
+export function misureSeg() {
+  if (!segE) return null;
+  const { R, lab, tipo } = segE, c = contaEtichette(lab), vv = R.sp[0] * R.sp[1] * R.sp[2] / 1000, volumi = {}; let n = 0;
+  for (let v = 1; v < 256; v++) if (c[v]) { volumi[v] = c[v] * vv; n += c[v]; }
+  const out = { tipo, volume: n * vv, volumi, modificata: segE.modificata };
+  if (tipo === 'polmoni' || tipo === 'reni') { const C = mascheraCorpo(2).dentro, xm = segE.xm ??= lineaMediana(R, C); let dx = 0; for (let p = 0; p < lab.length; p++) if (lab[p] && aMondo(R, p % R.W, ((p / R.W) | 0) % R.H, 0)[0] < xm) dx++; out.destro = dx * vv; out.sinistro = (n - dx) * vv; }
+  const ao = aortaDi(); if (ao) { const { dmax, kmax } = diametroMassimo(ao, R); Object.assign(out, datiDiametro(dmax, kmax, R)); }
+  if (tipo === 'grasso') out.grasso = grassoTratto('tutto');
+  return out;
+}
+// maschera del vaso singolo (aorta o vaso seguito dal mirino), se la segmentazione mostrata lo è
+function aortaDi() {
+  if (!segE) return null; if (segE.tipo === 'aorta' || segE.tipo === 'vaso-mirino') return segE.lab;
+  const id = Object.entries(segE.nomi || {}); return id.length === 1 && id[0][1] === 'aorta' ? segE.lab : null;
+}
+/** il vaso singolo mostrato, nel formato delle etichette IA: per linea centrale, CPR e diametri */
+export function vasoCorretto() {
+  const m = aortaDi(); if (!m) return null; const { R } = segE, lab = new Uint8Array(m.length); for (let p = 0; p < m.length; p++) lab[p] = m[p] ? 1 : 0;
+  const nome = segE.tipo === 'vaso-mirino' ? 'vaso' : 'aorta';
+  return { geo: { dim: [R.W, R.H, R.N], sp: R.sp, origine: VOL.origine, assi: VOL.assi, etichette: { 1: nome } }, lab, nome };
+}
+/** porta i piani sul punto di diametro massimo (strato k, baricentro della sezione) */
+export function vaiAlDiametro(k) {
+  const m = aortaDi(); if (!m || k == null) return false; const { W, H } = segE.R, WH = W * H; let n = 0, x = 0, y = 0;
+  const lb = new Uint8Array(WH), cc = new Int32Array(WH), s = m.subarray(k * WH, (k + 1) * WH); let best = 0;
+  for (let q = 0; q < WH; q++) { if (!s[q] || lb[q]) continue; n = comp2d(s, W, H, q, lb, cc); if (n > best) { best = n; x = y = 0; for (let t = 0; t < n; t++) { x += cc[t] % W; y += (cc[t] / W) | 0; } x /= n; y /= n; } }
+  return best ? vaiAlPunto(aMondo(segE.R, x, y, k)) : false;
+}
+function aggiornaStrati(strati) {
+  const vol = cache.getVolume(idSeg); if (!vol) return; const { W, H } = segE.R, WH = W * H;
+  for (const k of strati) { const d = cache.getImage(vol.imageIds[k])?.voxelManager?.getScalarData?.(); if (!d) continue;
+    for (let q = 0, p = k * WH; q < WH; q++, p++) d[q] = segE.scala === 1000 ? (segE.lab[p] ? 1000 : 0) : segE.lab[p] * 8;
+    vol.vtkOpenGLTexture?.setUpdatedFrame?.(k); }
+  vol.modified?.(); vol.imageData?.modified?.();
+  for (const id of [VP.assiale, VP.coronale, VP.sagittale]) motore.getViewport(id).render();
+}
+const stratiDi = (diff) => { const WH = segE.R.W * segE.R.H, s = new Set(); for (const p of diff.keys()) s.add((p / WH) | 0); return s; };
+function registra(diff) {
+  if (!diff.size) return; segE.storia.push(diff); let tot = 0; for (const d of segE.storia) tot += d.size;
+  while (segE.storia.length > 30 || (tot > 12e6 && segE.storia.length > 1)) tot -= segE.storia.shift().size;
+  segE.modificata = true; if (segE.tipo === 'vasi') vasiR = { m: segE.lab, R: segE.R };
+  cacheL = null; corr?.suCambio?.();
+}
+export function annullaCorrezione() {
+  const d = segE?.storia.pop(); if (!d) return false; for (const [p, v] of d) segE.lab[p] = v;
+  aggiornaStrati(stratiDi(d)); segE.modificata = segE.storia.length > 0; cacheL = null; corr?.suCambio?.(); return true;
+}
+// indice (con i decimali) sulla griglia ridotta di un punto del paziente
+const indiceR = (R, w) => { const d = sotto(w, VOL.origine); return [0, 1, 2].map((a) => punto(d, VOL.assi[a]) / R.sp[a]); };
+export const impostaCorrezione = (o) => { if (corr) { Object.assign(corr.opz, o); disegnaCursoreCorr(); } };
+/** attiva gli strumenti nelle tre viste. opz: { modo: 'pennello' | 'gomma' | 'togli' | 'tieni', r: mm, sfera, vincola, voce } */
+export function correggiSeg(opz, suCambio) {
+  fineCorrezione(); if (!motore || !segE) return false;
+  corr = { opz: { modo: 'pennello', r: 5, sfera: true, vincola: false, voce: +Object.keys(segE.voci)[0], ...opz }, suCambio, tele: [], asc: [], cursore: null, tratto: null };
+  for (const id of [VP.assiale, VP.coronale, VP.sagittale]) {
+    const vp = motore.getViewport(id), el = vp.element, t = document.createElement('canvas'); t.className = 'corr-tela'; t.dataset.vp = id;
+    Object.assign(t.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', zIndex: 6, cursor: 'crosshair', touchAction: 'none' });
+    el.appendChild(t); corr.tele.push(t);
+    const mondo = (e) => { const r = el.getBoundingClientRect(); return vp.canvasToWorld([e.clientX - r.left, e.clientY - r.top]); };
+    const nostro = (e) => e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey;
+    // il tasto sinistro è del pennello; destro, rotellina e Maiusc restano di finestra, scorrimento, zoom e spostamento
+    const ferma = (e) => { if (e.type === 'touchstart' ? e.touches.length === 1 : nostro(e)) e.stopPropagation(); };
+    const giu = (e) => { if (!nostro(e) || !e.isPrimary) return; e.stopPropagation(); e.preventDefault(); const w = mondo(e); corr.cursore = { id, w };
+      const { modo } = corr.opz; if (modo === 'togli' || modo === 'tieni') { clicPezzo(w, modo); return; }
+      try { t.setPointerCapture(e.pointerId); } catch {}
+      corr.tratto = { id, ultimo: indiceR(segE.R, w), diff: new Map(), gomma: (modo === 'gomma') !== e.altKey }; passa(w); };
+    const passa = (w) => { const T = corr.tratto, R = segE.R, q = indiceR(R, w), o = corr.opz, nv = vp.getCamera().viewPlaneNormal, n = [0, 1, 2].map((a) => punto(nv, VOL.assi[a])), [lo, hi] = segE.intervallo || [];
+      const k = trattoGriglia(segE.lab, R, T.ultimo, q, o.r, { valore: T.gomma ? 0 : o.voce, diff: T.diff, piano: o.sfera ? null : { n, meta: Math.max(0.5, [0, 1, 2].reduce((s, a) => s + Math.abs(n[a]) * R.sp[a], 0) / 2) },
+        ammesso: o.vincola && segE.intervallo ? (p) => R.r[p] >= lo && R.r[p] <= hi : null });
+      T.ultimo = q; if (k.size) aggiornaStrati(k); };
+    const muovi = (e) => { const w = mondo(e); corr.cursore = { id, w, alt: e.altKey }; if (corr.tratto?.id === id) { e.stopPropagation(); passa(w); } disegnaCursoreCorr(); };
+    const su = () => { const T = corr?.tratto; if (!T) return; corr.tratto = null; registra(T.diff); };
+    const via = () => { if (corr && !corr.tratto) { corr.cursore = null; disegnaCursoreCorr(); } };
+    for (const [n, f] of [['pointerdown', giu], ['pointermove', muovi], ['pointerup', su], ['pointercancel', su], ['pointerleave', via], ['mousedown', ferma], ['touchstart', ferma]]) t.addEventListener(n, f);
+  }
+  return true;
+}
+function disegnaCursoreCorr() {
+  if (!corr) return;
+  for (const t of corr.tele) {
+    const r = t.getBoundingClientRect(); if (t.width !== Math.round(r.width) || t.height !== Math.round(r.height)) { t.width = Math.round(r.width); t.height = Math.round(r.height); }
+    const x = t.getContext('2d'); x.clearRect(0, 0, t.width, t.height); const c = corr.cursore; if (!c || c.id !== t.dataset.vp || !['pennello', 'gomma'].includes(corr.opz.modo)) continue;
+    const vp = motore.getViewport(c.id), su = vp.getCamera().viewUp, a = vp.worldToCanvas(c.w), b = vp.worldToCanvas([0, 1, 2].map((q) => c.w[q] + su[q] * corr.opz.r)), gomma = corr.tratto ? corr.tratto.gomma : (corr.opz.modo === 'gomma') !== !!c.alt;
+    x.strokeStyle = gomma ? '#7fd3ff' : '#ff9a5a'; x.lineWidth = 1.5; x.setLineDash(gomma ? [4, 3] : []); x.beginPath(); x.arc(a[0], a[1], Math.max(2, Math.hypot(a[0] - b[0], a[1] - b[1])), 0, 7); x.stroke();
+  }
+}
+function clicPezzo(w, modo) {
+  const { R, lab } = segE, p = accesoVicino(lab, R, indiceR(R, w), 4); if (p < 0) { corr.suCambio?.({ vuoto: true }); return; }
+  const l = pezzo(lab, R, p, { stacca: modo === 'togli' ? 3 : 0 }), diff = new Map();
+  if (modo === 'togli') { for (const q of l) { diff.set(q, lab[q]); lab[q] = 0; } }
+  else { const v = lab[p], t = new Uint8Array(lab.length); for (const q of l) t[q] = 1; for (let q = 0; q < lab.length; q++) if (lab[q] === v && !t[q]) { diff.set(q, v); lab[q] = 0; } }
+  aggiornaStrati(stratiDi(diff)); registra(diff);
+}
+export function fineCorrezione() { if (!corr) return; for (const t of corr.tele) t.remove(); corr = null; }
+/** il 3D rifatto con la segmentazione corretta */
+export async function aggiorna3dCorretto() {
+  if (!segE || !motore) return; const { R, lab, voci, scala, preset } = segE;
+  if (scala === 1000) await vr3dVasi(lab, R, preset);
+  else if (preset === 'solido') await vr3dEtichette(lab, { ...R, passoSeg: segE.passoSeg || Math.max(...R.sp) }, Object.fromEntries(Object.entries(voci).map(([k, v]) => [k, v[1]])));
+  else { const m = new Uint8Array(lab.length); for (let p = 0; p < m.length; p++) m[p] = lab[p] ? 1 : 0; await vr3dVasi(m, R, preset); }
 }
 let nLutIA = 0;
 // etichette IA riportate sulla griglia ridotta del volume aperto (vicino più prossimo)
@@ -2010,7 +2162,8 @@ export async function volumeAperto() { await attendiPieno(); return VOL ? { W: V
 export async function segmentaIA({ geo, lab, scelte, preset = 'solido' }) {
   await attendiPieno();
   if (!motore || !VOL) return { ok: false };
-  const R = ridotta(), { W, H, N } = R, n = W * H * N, [LW, LH, LN] = geo.dim, out = new Uint8Array(n), sel = new Uint8Array(256);
+  fineCorrezione(); segE = null;
+  const R = ridottaC(), { W, H, N } = R, n = W * H * N, [LW, LH, LN] = geo.dim, out = new Uint8Array(n), sel = new Uint8Array(256);
   for (const k of Object.keys(scelte)) sel[+k] = 1;
   const A = geo.assi, o = geo.origine, sp = geo.sp;
   // indice nelle etichette = (mondo − origine) · asse / passo: lineare in i, j, k
@@ -2055,6 +2208,9 @@ export async function segmentaIA({ geo, lab, scelte, preset = 'solido' }) {
     const mm = Number((/(\d+(?:[.,]\d+)?)\s*mm/.exec(geo.modello || '')?.[1] || '0').replace(',', '.'));
     await vr3dEtichette(out, { ...R, morbida, passoSeg: Math.max(mm || 0, ...geo.sp) }, scelte);
   } else await vr3dVasi(m, R, preset);
+  const nomi = Object.fromEntries(Object.keys(colori).map((k) => [k, geo.etichette[k] || geo.etichette_x?.[k] || k]));
+  nuovaSegE({ R, lab: out, tipo: 'ia', scala: 8, preset, intervallo: null, nomi, passoSeg: Math.max(...geo.sp), voci: Object.fromEntries(Object.keys(colori).map((k) => [k, [nomi[k], scelte[k]]])) });
+  const ao = aortaDi(); if (ao) { const { dmax, kmax } = diametroMassimo(ao, R); Object.assign(segInfo, datiDiametro(dmax, kmax, R)); }
   return { ok: true, ...segInfo };
 }
 async function mettiSeg(s) {
@@ -2085,6 +2241,8 @@ async function mettiSeg(s) {
         ? { colormap: { name: nomeLut, opacity: 0.45, opacityMapping: [{ value: -1, opacity: 0 }, { value: 4, opacity: 0 }, { value: 5, opacity: 1 }, { value: 1001, opacity: 1 }] }, voiRange: { lower: 0, upper: 1000 } }
         : { colormap: { name: nomeLut, opacity: 0.4, opacityMapping: [{ value: -1, opacity: 0 }, { value: 400, opacity: 0 }, { value: 600, opacity: 1 }, { value: 1001, opacity: 1 }] }, voiRange: { lower: 0, upper: 1000 } }, idSeg);
       const att = vp.getActors().find((a) => a.referencedId === idSeg);
+      // etichette: niente interpolazione, altrimenti tra 0 e l'etichetta 2 si disegna un bordo del colore della 1
+      if (s.colori) try { att?.actor.getProperty().setInterpolationTypeToNearest(); } catch {}
       try { att?.actor.getProperty().setScalarOpacityUnitDistance(0, Math.max(0.01, vp.getSlabThickness?.() || 0.05)); } catch {}
     }
   }

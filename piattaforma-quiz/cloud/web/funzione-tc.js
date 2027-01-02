@@ -178,3 +178,9 @@ export function percentualeFase(testo) {
   const m = /(\d{1,3}(?:[.,]\d)?)\s*%/.exec(String(testo || ''));
   if (!m) return null; const v = parseFloat(m[1].replace(',', '.')); return v >= 0 && v <= 100 ? v : null;
 }
+
+// maschera della cavità → elenchi di pixel per immagine, come le segmentazioni del pennello (maschere-modifica.js)
+export function fetteMaschera(m, { x0, y0, z0, Wd, Hd, Dd, cols }) {
+  const out = new Map(); for (let z = 0, j = 0; z < Dd; z++) { const l = []; for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++, j++) if (m[j]) l.push((y + y0) * cols + x + x0); if (l.length) out.set(z + z0, Uint32Array.from(l)); }
+  return out;
+}

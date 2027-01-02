@@ -2578,6 +2578,8 @@ async function volumeFtc(si, centro, raggio) {
   const aVoxel = (w) => { const d = [0, 1, 2].map((q) => w[q] - im0.ipp[q]); return [(d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / im0.spCol - x0, (d[0] * c[0] + d[1] * c[1] + d[2] * c[2]) / im0.spRow - y0, (d[0] * nrm[0] + d[1] * nrm[1] + d[2] * nrm[2]) / passo - z0]; };
   return { vol: { W: Wd, H: Hd, D: Dd, dati, mondo, aVoxel }, voxelMm3: im0.spCol * im0.spRow * Math.abs(passo), info: { x0, y0, z0, Wd, Hd, Dd, cols: im0.cols } };
 }
+// 2/1/2027: noduli dell'IA e cavità del ventricolo si correggono con «Pennello e gomma»: correggi-altri.js, scaricato al primo uso
+const CORR = async () => { const m = await import('./correggi-altri.js'); m.collega({ $, V, P, SEG, FTC, FTC_M, MPR, modo2D, fettaVicina, applica, offsetDi, iopComune, immagineDi, daPaziente, volumeDa, avvisoBreve, pannelloNoduli, selezionaSerie, scegliStrumento, disegna, studioDi, ricalcolaSeg }); return m; };
 async function calcolaFtc() {
   if (FTC.punti.length < 3) return;
   const [seme, apice, mitrale] = FTC.punti.map((q) => q.w), L = Math.hypot(...[0, 1, 2].map((q) => mitrale[q] - apice[q]));
@@ -2587,7 +2589,7 @@ async function calcolaFtc() {
   try {
     for (const { i, fase } of fasi) {
       FTC.lavoro = `Fase ${fase ?? '—'}%: lettura delle immagini…`; pannelloFtc(); await pausa(0);
-      const { vol, voxelMm3 } = await volumeFtc(i, centro, raggio);
+      const { vol, voxelMm3, info } = await volumeFtc(i, centro, raggio);
       FTC.lavoro = `Fase ${fase ?? '—'}%: cavità…`; pannelloFtc(); await pausa(0);
       // il punto nella cavità può finire nel miocardio in sistole: si provano anche punti sull'asse lungo
       const f = ts ? FTC_M.pianoFase(td, ts, B.vol.get(i), B.vol.get(FTC.punti[0].sIdx), B.vol.get(B.ts)) : td;
@@ -2595,7 +2597,7 @@ async function calcolaFtc() {
       for (const sm of [seme, centro, ...[0.35, 0.65].map((t) => [0, 1, 2].map((q) => f.apice[q] + (f.mitrale[q] - f.apice[q]) * t))]) {
         r = FTC_M.cavitaVS(vol, { seme: sm, apice: f.apice, mitrale: f.mitrale, voxelMm3, aVoxel: vol.aVoxel }); if (!r.errore) break;
       }
-      out.push({ fase: fase != null ? `${fase}%` : V.serie[i].descrizione, sIdx: i, volume: r.errore ? NaN : r.volume, errore: r.errore || '', sangue: r.sangue, soglia: r.soglia, perdita: r.perdita });
+      out.push({ fase: fase != null ? `${fase}%` : V.serie[i].descrizione, sIdx: i, volume: r.errore ? NaN : r.volume, errore: r.errore || '', sangue: r.sangue, soglia: r.soglia, perdita: r.perdita, maschere: r.errore ? null : FTC_M.fetteMaschera(r.maschera, info) });
     }
     const bsa = FTC_M.mosteller(FTC.altezza, FTC.peso);
     FTC.ris = { fasi: out, funzione: FTC_M.funzione(out, { bsa }), bsa, mobile: !!ts };
@@ -2611,12 +2613,13 @@ function pannelloFtc() {
     <p class="small">${n < 3 ? `In telediastole (cuore più grande) clicca il <b>${NOMI_FTC[n]}</b>${n ? ` (${n} di 3)` : ''}. Apice e mitrale si possono cliccare in immagini diverse.` : 'Punti messi. <button type="button" id="ftc-calcola">Calcola in tutte le fasi</button> <button type="button" class="ghost" id="ftc-rifai">Rimetti i punti</button>'}</p>
     <div class="riga small"><span>Altezza</span><input id="ftc-alt" type="number" min="100" max="230" style="width:64px" value="${FTC.altezza ?? ''}"> cm <span>Peso</span><input id="ftc-peso" type="number" min="20" max="300" style="width:64px" value="${FTC.peso ?? ''}"> kg</div>
     ${FTC.lavoro ? `<p class="small">${esc(FTC.lavoro)}</p>` : ''}${FTC.errore ? `<p class="small avviso">${esc(FTC.errore)}</p>` : ''}
-    ${r ? `<table class="small coro-comp"><tr><th>Fase</th><th>Volume</th></tr>${r.fasi.map((x) => `<tr><td>${esc(x.fase)}</td><td>${x.errore ? `<span class="avviso">${esc(x.errore)}</span>` : ml(x.volume) + ' ml'}</td></tr>`).join('')}</table>` : ''}
+    ${r ? `<table class="small coro-comp"><tr><th>Fase</th><th>Volume</th></tr>${r.fasi.map((x) => `<tr><td>${esc(x.fase)}</td><td>${x.errore ? `<span class="avviso">${esc(x.errore)}</span>` : `${ml(x.volume)} ml${x.aMano ? ' <i>(a mano)</i>' : ''} <button type="button" class="ghost piccolo" data-ftc-man="${r.fasi.indexOf(x)}" title="Correggi il contorno della cavità in questa fase con pennello e gomma">✎</button>`}</td></tr>`).join('')}</table>` : ''}
     ${f && !r.mobile ? `<p class="small avviso">Manca un passo: in telesistole la mitrale scende e, senza segnarla, la frazione di eiezione esce troppo bassa. ${FTC.segnaTs ? (FTC.ts.length < 2 ? `Nella fase ${esc(FTC.base.fase)} clicca <b>${['apice', 'centro della valvola mitrale'][FTC.ts.length]}</b>.` : '<button type="button" id="ftc-ricalcola">Ricalcola con i due piani</button>') : `<button type="button" id="ftc-ts">Apri la telesistole (${esc(FTC.base.fase)})</button>`}</p>` : ''}
     ${f && r.mobile ? `<p><b>FE ${Math.round(f.fe * 100)}%</b> (${esc(f.giudizio)}) · VTD ${ml(f.vtd)} ml (fase ${esc(f.faseTD)}) · VTS ${ml(f.vts)} ml (fase ${esc(f.faseTS)}) · gittata ${ml(f.gs)} ml${f.vtdi ? ` · VTDi ${ml(f.vtdi)} ml/m² · VTSi ${ml(f.vtsi)} ml/m²` : ''}</p>
       <button type="button" class="ghost piccolo" id="ftc-referto">Copia nel referto</button>` : ''}
     <p class="small muted">Cavità con la soglia a metà tra sangue e miocardio, sotto il piano mitralico; muscoli papillari inclusi. Il piano segue la base dal punto di telediastole a quello di telesistole. Uso didattico: prova su un solo paziente, senza confronto con la RM. Valori normali in TC: frazione di eiezione dal 55%.</p>`;
   $('#ftc-chiudi').onclick = () => { const sc = qs1('#barra-2d [data-tool="scroll"]') || qs1('[data-tool="scroll"]'); if (sc) sc.click(); else box.hidden = true; };
+  box.querySelectorAll('[data-ftc-man]').forEach((b) => { b.onclick = () => CORR().then((m) => m.correggiFtc(r.fasi[+b.dataset.ftcMan])).catch((e) => avvisoBreve(e.message)); });
   if ($('#ftc-calcola')) $('#ftc-calcola').onclick = () => calcolaFtc();
   if ($('#ftc-ricalcola')) $('#ftc-ricalcola').onclick = () => calcolaFtc();
   if ($('#ftc-ts')) $('#ftc-ts').onclick = async () => { FTC.segnaTs = true; FTC.ts = []; await selezionaSerie(FTC.base.ts, V.attivo, { idx: FTC.punti[2].idx }); pannelloFtc(); };
@@ -2706,12 +2709,12 @@ async function ricalcolaSeg(v) {
   for (const j of idxs) { const im = await immagineDi(p, j), l = v.maschere.get(j); if (l.length > v.maschere.get(best).length) best = j; for (const q of l) { somma += im.pix[q] * im.slope + im.inter; vox++; } }
   v.passo = passoSeg(p, idxs[0]) || v.passo || 1;
   v.vol = vox * (im0.spCol || 1) * (im0.spRow || 1) * v.passo / 1000; v.media = somma / vox;
-  v.estensione = (idxs[idxs.length - 1] - idxs[0] + 1) * v.passo; v.diametro = v.albero ? 0 : diametroMaschere(v.maschere, im0); v.sconfina = false; v.manuale = true;
+  v.estensione = (idxs[idxs.length - 1] - idxs[0] + 1) * v.passo; v.diametro = v.albero || v.cavita ? 0 : diametroMaschere(v.maschere, im0); v.sconfina = false; v.manuale = true;
   if (!v.maschere.has(v.idx)) { const l = v.maschere.get(best); let sx = 0, sy = 0; for (const q of l) { sx += q % im0.cols; sy += (q / im0.cols) | 0; } v.idx = best; v.x = Math.round(sx / l.length); v.y = Math.round(sy / l.length); }
   togliRecistSeg(v);
-  const rc = !v.albero && recistDaMaschere(v.maschere, im0);   // 23/12: un albero di vasi non ha un diametro RECIST
+  const rc = !v.albero && !v.cavita && recistDaMaschere(v.maschere, im0);   // 23/12: un albero di vasi non ha un diametro RECIST
   if (rc) { const key = `${v.sIdx}:${rc.j}`, m = { tipo: 'recist', a: rc.a, b: rc.b, auto: true, sp: [im0.spCol, im0.spRow] }; (V.misure[key] = V.misure[key] || []).push(m); v.recist = rc; v.recistMisura = m; }
-  disegnaVolumiLista(); pannelloSeg(); disegna();
+  v.dopo?.(); disegnaVolumiLista(); pannelloSeg(); disegna();
 }
 function togliRecistSeg(v) {
   if (!v.recist) return;
@@ -2746,24 +2749,7 @@ async function tieniParteSeg(k, pt) {
   await isoleSeg({ idx: p.idx, i });
 }
 // superficie STL di ogni volume (non PET) in coordinate del paziente, mm
-async function esportaSTL() {
-  if (!esportaPermesso()) throw new Error('esportazione disponibile solo nel visualizzatore scaricabile');
-  const l = (V.volumi || []).filter((v) => !v.pet && v.maschere.size); if (!l.length) throw new Error('nessun volume da salvare (strumenti «Volume» o «Pennello e gomma»)');
-  const out = [];
-  for (const [n, v] of l.entries()) {
-    const p = await pannelloDi(v.sIdx), idxs = [...v.maschere.keys()].sort((a, b) => a - b), im0 = await immagineDi(p, idxs[0]);
-    const lo = Math.max(0, idxs[0] - 4), hi = Math.min(p.frames.length - 1, idxs[idxs.length - 1] + 4), pos = [];
-    for (let j = lo; j <= hi; j++) { const im = await immagineDi(p, j); if (im?.ipp) pos.push([j, im.ipp]); }
-    const passo = v.passo || passoSeg(p, idxs[0]), nrm = im0.iop ? normaleDi(im0.iop) : [0, 0, 1];
-    const [jf, a] = pos[0] || [idxs[0], [0, 0, 0]], [jl, b] = pos[pos.length - 1] || [jf, a];
-    const d = jl > jf ? [0, 1, 2].map((c) => (b[c] - a[c]) / (jl - jf)) : nrm.map((c) => c * passo), noti = new Map(pos);
-    const geom = { cols: im0.cols, rows: im0.rows, riga: im0.iop ? im0.iop.slice(0, 3) : [1, 0, 0], col: im0.iop ? im0.iop.slice(3, 6) : [0, 1, 0], sx: im0.spCol || 1, sy: im0.spRow || 1,
-      nFette: p.frames.length, ipp: (j) => noti.get(j) || [0, 1, 2].map((c) => a[c] + d[c] * (j - jf)) };
-    const sup = MM.superficie(v.maschere, geom, { liscia: 1 });
-    out.push({ nome: `volume${n + 1}_serie${v.sIdx + 1}.stl`, dati: new Uint8Array(MM.stlBinario(sup.triangoli)) });
-  }
-  return out;
-}
+const esportaSTL = async () => (await import('./esporta-stl.js')).esportaSTL({ V, MM, esportaPermesso, pannelloDi, immagineDi, passoSeg, normaleDi });
 function posizionaPannelloSeg(k = V.attivo) {
   const box = $('#seg-pannello'); if (!box || box.hidden || SEG.spostato) return;
   const cr = canvas.getBoundingClientRect(), R = rettangolo(k), w = Math.min(380, innerWidth - 28);
@@ -2783,7 +2769,8 @@ function pannelloSeg() {
     <div class="eco-scelte"><button id="seg-interpola" title="Interpolazione di forma tra le immagini disegnate: disegna la lesione ogni 3–5 immagini e riempi quelle in mezzo">Interpola tra le immagini</button><button id="seg-isole" title="Tiene solo la parte più grande (componenti connesse in 3D). Ctrl (⌘) + clic tiene la parte cliccata">Togli le isole</button><button id="seg-annulla" title="Annulla l'ultima correzione">Annulla</button></div>
     ${esportaPermesso() ? '<div class="eco-scelte"><button id="seg-stl" title="Superficie per la stampa 3D, in millimetri">STL per la stampa 3D</button><button id="seg-dcm" title="Segmentazione DICOM (SEG) per 3D Slicer, OHIF e altri visualizzatori">DICOM SEG</button></div>' : '<p class="small muted">STL e DICOM SEG si salvano dal visualizzatore scaricabile.</p>'}
     ${v ? `<p class="small"><b>${virgola(v.vol, 2)} cm³</b> (${Math.round(v.vol * 1000)} mm³) · ${v.maschere.size} immagini · media ${valore({ suv: v.unita === ' SUV' }, v.media)}${v.unita}</p>` : ''}
-    <p class="small muted">Trascina per disegnare; Alt + trascina per cancellare; [ e ] cambiano il raggio.</p>`;
+    <p class="small muted">Trascina per disegnare; Alt + trascina per cancellare; [ e ] cambiano il raggio.</p>${v?.ritorno ? `<button type="button" class="ghost piccolo" id="seg-ritorno">${esc(v.ritorno[0])}</button>` : ''}`;
+  if ($('#seg-ritorno')) $('#seg-ritorno').onclick = v.ritorno[1];
   $('#seg-chiudi').onclick = () => { const sc = qs1('#barra-2d [data-tool="scroll"]') || qs1('[data-tool="scroll"]'); if (sc) sc.click(); else box.hidden = true; };
   $('#seg-vol').onchange = (e) => { SEG.sel = +e.target.value; pannelloSeg(); };
   box.querySelectorAll('input[name="seg-modo"]').forEach((x) => { x.onchange = () => { SEG.gomma = x.value === 'g'; disegna(); }; });
@@ -5804,6 +5791,7 @@ function disegnaNoduli(k, g) {
   const n = normaleDi(img.iop), sp = Math.max(1, img.spessore || 1);
   ctx.save(); ctx.font = 'bold 12px system-ui, sans-serif';
   l.forEach((x, i) => {
+    if (x._no || (x._v && V.volumi.includes(x._v))) return;   // tolto a mano, o con il contorno corretto al posto del cerchio
     const q = x.centro_lps, r = x.diametro_medio_mm / 2;
     const d = (q[0] - img.ipp[0]) * n[0] + (q[1] - img.ipp[1]) * n[1] + (q[2] - img.ipp[2]) * n[2];
     if (Math.abs(d) > r + sp / 2) return;
@@ -5816,6 +5804,9 @@ function disegnaNoduli(k, g) {
   });
   ctx.restore();
 }
+// 2/1/2027: anche i noduli dell'IA si correggono a mano. ✎ fa il contorno dal centro trovato dal modello (o apre quello già fatto) e passa a
+// «Pennello e gomma»; il riquadro mostra diametro e volume corretti accanto a quelli del modello. Vale finché il caso resta aperto
+const noduloAMano = (x) => { const v = x._v; if (!v || !V.volumi.includes(v)) return ''; return `<br><span class="small">✎ ${v.sconfina ? 'contorno da correggere' : `${v.recist ? mm1(v.recist.lung) + ' · ' : ''}${Math.round(v.vol * 1000)} mm³`}</span>`; };
 function pannelloNoduli() {
   const box = $('#nod-pannello'), l = noduliAttivi() || [];
   box.hidden = false;
@@ -5830,12 +5821,14 @@ function pannelloNoduli() {
   else {
     const tipo = { solido: 'solido', 'parzialmente solido': 'parz. solido', 'vetro smerigliato': 'vetro smerigliato' };
     box.innerHTML = testa + (!l.length ? `<p class="small">${CLIENT ? 'Nessun nodulo trovato dal modello IA in questa serie.' : 'Nessun nodulo trovato dai due modelli IA in questa serie.'}</p>`
-      : `<table class="tab eco-tab"><thead><tr><th>#</th><th>Diametro</th><th>Tipo</th><th>${CLIENT ? 'Lato' : 'Lobo'}</th><th>Lung-RADS</th><th></th></tr></thead><tbody>${l.map((x, i) => `<tr><td>${x.modelli === 'entrambi' || CLIENT ? '●' : '○'} ${i + 1}</td><td><b>${mm1(x.diametro_medio_mm)}</b><br><span class="muted small">${mm1(x.A).replace(' mm', '')} × ${mm1(x.B)}</span></td><td>${esc(tipo[x.tipo] || x.tipo || '')}${x.tipo === 'parzialmente solido' && x.solido_mm ? `<br><span class="muted small">solido ${mm1(x.solido_mm)}</span>` : ''}</td><td>${esc(x.lobo || '—')}</td><td>${esc(x.lung_rads || '—')}${x.vicino_soglia ? ' <span title="Misura vicina alla soglia: controllala a mano">⚠</span>' : ''}</td><td><button type="button" class="ghost piccolo ia-nodulo" data-p="${x.centro_lps.join(',')}">vai</button></td></tr>`).join('')}</tbody></table>`)
+      : `<table class="tab eco-tab"><thead><tr><th>#</th><th>Diametro</th><th>Tipo</th><th>${CLIENT ? 'Lato' : 'Lobo'}</th><th>Lung-RADS</th><th></th></tr></thead><tbody>${l.map((x, i) => `<tr${x._no ? ' class="nod-no"' : ''}><td>${x.modelli === 'entrambi' || CLIENT ? '●' : '○'} ${i + 1}</td><td><b>${mm1(x.diametro_medio_mm)}</b><br><span class="muted small">${mm1(x.A).replace(' mm', '')} × ${mm1(x.B)}</span></td><td>${esc(tipo[x.tipo] || x.tipo || '')}${x.tipo === 'parzialmente solido' && x.solido_mm ? `<br><span class="muted small">solido ${mm1(x.solido_mm)}</span>` : ''}</td><td>${esc(x.lobo || '—')}</td><td>${esc(x.lung_rads || '—')}${x.vicino_soglia ? ' <span title="Misura vicina alla soglia: controllala a mano">⚠</span>' : ''}</td><td><button type="button" class="ghost piccolo ia-nodulo" data-p="${x.centro_lps.join(',')}">vai</button> <button type="button" class="ghost piccolo" data-nod-man="${i}" title="Correggi a mano: contorno del nodulo con pennello e gomma, con diametro e volume">✎</button> <button type="button" class="ghost piccolo" data-nod-no="${i}" title="${x._no ? 'Rimetti questo nodulo' : 'Non è un nodulo: toglilo dalle immagini'}">${x._no ? '↶' : '✕'}</button>${noduloAMano(x)}</td></tr>`).join('')}</tbody></table>`)
       + (CLIENT ? '<p class="small muted">Seconda lettura con il modello open source MONAI (RetinaNet 3D, LUNA16), sul tuo computer. Diametro = media di asse lungo e corto misurati sulle immagini; Lung-RADS v2022 come primo esame; lato stimato. Può sbagliare (vasi, cicatrici) e non trova tutto: controlla sempre sulle immagini. Solo per la formazione.</p>'
         : '<p class="small muted">Seconda lettura con due modelli (TotalSegmentator e MONAI): ● entrambi, ○ uno solo. Diametro = media di asse lungo e corto; Lung-RADS v2022 come primo esame; lobo stimato dalla segmentazione. Può sbagliare (vasi, cicatrici): controlla sempre sulle immagini.</p>');
   }
   if ($('#nod-avvia')) $('#nod-avvia').onclick = () => { analizzaNoduliClient(P().sIdx); pannelloNoduli(); };
   $('#nod-chiudi').onclick = () => { box.hidden = true; };
+  box.querySelectorAll('[data-nod-man]').forEach((b) => { b.onclick = () => CORR().then((m) => m.correggiNodulo(l[+b.dataset.nodMan])).catch((e) => avvisoBreve(e.message)); });
+  box.querySelectorAll('[data-nod-no]').forEach((b) => { b.onclick = () => { const x = l[+b.dataset.nodNo]; x._no = !x._no; pannelloNoduli(); disegna(); }; });
   $('#nod-occhio').onclick = () => { NOD.nascosti = !NOD.nascosti; aggiornaBottoneNoduli(); pannelloNoduli(); disegna(); };
   // marcatura AI Act art. 50.2 (il titolo «Noduli polmonari (IA)» è l'etichetta visibile)
   for (const [a, v] of [['generated', 'true'], ['model', CLIENT ? 'MONAI RetinaNet' : 'TotalSegmentator, MONAI'], ['kind', 'rilevamento'], ['date', new Date().toISOString()], ['schema', 'radio-quiz/ai-marking/1']]) box.setAttribute('data-ai-' + a, v);
@@ -8341,7 +8334,7 @@ async function apriCaso(id, locale = null) {
   // generazione: se si apre un altro caso mentre questo carica, la chiamata vecchia si ferma (non sovrascrive V.caso/V.serie)
   const gen = V.genCaso = (V.genCaso || 0) + 1, vecchia = () => gen !== V.genCaso;
   vista('caso');
-  if (MPR.attivo) { MPR.token++; MPR.attivo = false; try { MPR.modulo?.chiudi(); } catch {} mostraMPR(false); statoMPR(''); }
+  if (MPR.attivo) { MPR.token++; MPR.attivo = false; try { SEG3D?.chiudi(); MPR.modulo?.chiudi(); } catch {} mostraMPR(false); statoMPR(''); }
   const liv = locale ? '' : await livelloDomande(id); if (vecchia()) return;
   const ante = !locale && leggiSessione('quiz-anteprima', null) === id;   // 17/12: anteprima come studente
   document.body.classList.toggle('anteprima', ante); mostraFasciaAnteprima(ante); $('#q-commento').hidden = true;
@@ -8977,54 +8970,7 @@ async function apriCercaErrore() {
   });
 }
 // ---------------------------------------------------------------- statistiche personali e ripasso mirato
-async function apriStatistiche() {
-  const box = $('#confronto-corpo'); box.innerHTML = '<h1>Le mie statistiche</h1><p class="muted">Calcolo…</p>';
-  let d; try { d = await getJSON('/api/io/statistiche'); } catch (e) { box.innerHTML = `<h1>Le mie statistiche</h1><p class="stato ko">${esc(e.message)}</p>`; return; }
-  const tit = Object.fromEntries(ELENCO.map((c) => [c.id, c.titolo || c.id]));
-  const col = (p) => (p == null ? 'var(--mut)' : p >= 75 ? 'var(--ok)' : p >= 50 ? 'var(--warn)' : 'var(--ko)');
-  const colErr = (p) => (p >= 50 ? 'var(--ko)' : p >= 30 ? 'var(--warn)' : 'var(--ok)');
-  const barra = (v, c) => `<span class="st-barra"><span style="width:${Math.max(2, v || 0)}%;background:${c}"></span></span>`;
-  if (!d.casi) { box.innerHTML = `<h1>Le mie statistiche</h1><div class="vuoto">Non hai ancora risposto a nessun caso a scelta multipla: le statistiche compaiono dopo le prime risposte.</div><p><a href="#/">Torna all'elenco</a></p>`; return; }
-  const RIP = {};   // id → casi del ripasso
-  const btnRip = (id, casi, testo = 'Ripasso mirato') => { if (!casi?.length) return '<span class="muted small">nessun caso da proporre</span>'; RIP[id] = casi; return `<button class="primary piccolo" data-rip="${esc(id)}">${esc(testo)} · ${casi.length} ${casi.length === 1 ? 'caso' : 'casi'}</button>`; };
-  // tutti i punti deboli insieme, a rotazione
-  const insieme = []; { const code = d.deboli.map((x) => [...x.casi]); while (insieme.length < 12 && code.some((q) => q.length)) for (const q of code) { const id = q.shift(); if (id && !insieme.includes(id) && insieme.length < 12) insieme.push(id); } }
-  const mesi = d.andamento, maxN = Math.max(1, ...mesi.map((m) => m.casi));
-  const nomeMese = (m) => { const [y, mm] = m.split('-'); return `${['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'][+mm - 1]} ${y.slice(2)}`; };
-  const zone = [...new Set(d.matrice.map((x) => x.zona))], temiM = [...new Set(d.matrice.map((x) => x.nome))];
-  const cella = (t, z) => { const x = d.matrice.find((m) => m.nome === t && m.zona === z); if (!x) return '<td class="st-vuota"></td>';
-    return `<td class="st-cella" style="background:color-mix(in srgb,${colErr(x.perc)} ${Math.round(18 + x.perc * 0.6)}%,transparent)" title="${esc(t)} · ${esc(z)}: ${x.errori} errori su ${x.prove}">${x.prove >= 2 ? x.perc + '%' : '·'}</td>`; };
-  box.innerHTML = `<h1>Le mie statistiche</h1>
-    <p class="muted">${d.casi} casi a scelta multipla (primo tentativo di ogni caso; ${d.risposte} risposte in tutto). Gli errori sono le affermazioni corrette non scelte (<b>reperti persi</b>) e quelle sbagliate scelte (<b>reperti inventati</b>); le domande sulla tecnica dell'esame non contano.</p>
-    <div class="esame-sintesi st-sintesi">
-      <div><div class="grande" style="color:${col(d.media)}">${d.media}%</div><small>punteggio medio</small></div>
-      <div><div class="grande" style="color:${col(d.sens)}">${d.sens ?? '—'}${d.sens != null ? '%' : ''}</div><small>sensibilità: reperti trovati</small></div>
-      <div><div class="grande" style="color:${col(d.spec)}">${d.spec ?? '—'}${d.spec != null ? '%' : ''}</div><small>specificità: errori evitati</small></div>
-      <div><div class="grande">${d.mancati} / ${d.inventati}</div><small>reperti persi / inventati</small></div>
-    </div>
-    <h2>🎯 Punti deboli e ripasso mirato</h2>
-    ${d.deboli.length ? `<p>${btnRip('insieme', insieme, 'Ripasso su tutti i punti deboli')} <span class="muted small">prima i casi che hai sbagliato, poi casi nuovi che allenano gli stessi reperti</span></p>
-      <div class="st-deboli">${d.deboli.map((x, i) => `<div class="st-debole"><div class="st-d-tit"><div><b>${esc(x.nome)}</b><div class="muted small">${esc(x.zona)}</div></div><span class="st-d-perc" style="color:${colErr(x.perc)}">${x.perc}%</span></div>
-        <div class="small">${x.errori} errori su ${x.prove}: ${x.mancati ? `${x.mancati} ${x.mancati === 1 ? 'reperto perso' : 'reperti persi'}` : ''}${x.mancati && x.sbagliati ? ', ' : ''}${x.sbagliati ? `${x.sbagliati} ${x.sbagliati === 1 ? 'reperto inventato' : 'reperti inventati'}` : ''}</div>
-        ${x.esempi.length ? `<ul class="st-esempi small">${x.esempi.map((e) => `<li><span class="st-tipo ${e.tipo}">${e.tipo === 'mancato' ? 'perso' : 'inventato'}</span> «${esc(e.testo)}» <a href="#/caso/${encodeURIComponent(e.caso)}">${esc(tit[e.caso] || 'caso')}</a></li>`).join('')}</ul>` : ''}
-        <div>${btnRip('d' + i, x.casi)}</div></div>`).join('')}</div>`
-      : '<div class="vuoto">Nessun punto debole evidente: servono almeno 3 prove dello stesso tipo di reperto nello stesso esame, con il 30% di errori.</div>'}
-    <h2>Per esame</h2>
-    <table class="tab st-tab"><thead><tr><th>Esame</th><th>Casi</th><th>Punteggio medio</th><th title="Reperti presenti che hai indicato">Sensibilità</th><th title="Affermazioni sbagliate che hai evitato">Specificità</th><th>Persi / inventati</th><th></th></tr></thead><tbody>
-    ${d.perEsame.map((x, i) => `<tr><td><b>${esc(x.zona)}</b></td><td class="num">${x.casi}</td><td>${barra(x.media, col(x.media))} ${x.media}%</td><td>${x.sens ?? '—'}${x.sens != null ? '%' : ''}</td><td>${x.spec ?? '—'}${x.spec != null ? '%' : ''}</td><td class="num">${x.mancati} / ${x.inventati}</td><td>${x.media < 90 ? btnRip('e' + i, x.ripasso, 'Ripassa') : ''}</td></tr>`).join('')}</tbody></table>
-    <h2>Per tipo di reperto</h2>
-    <table class="tab st-tab"><thead><tr><th>Tipo di reperto</th><th>Prove</th><th>Errori</th><th>Persi / inventati</th><th>Dove sbagli di più</th></tr></thead><tbody>
-    ${d.perTema.map((x) => `<tr><td><b>${esc(x.nome)}</b></td><td class="num">${x.prove}</td><td>${barra(x.perc, colErr(x.perc))} ${x.perc}%</td><td class="num">${x.mancati} / ${x.sbagliati}</td><td class="small">${x.zone.map((z) => `${esc(z.zona)} <span class="muted">${z.perc}%</span>`).join(' · ') || '—'}</td></tr>`).join('')}</tbody></table>
-    ${zone.length > 1 && temiM.length > 1 ? `<details class="st-matrice-box"><summary>Incrocio tipo di reperto × esame (percentuale di errori)</summary><div class="st-scorri"><table class="st-matrice"><thead><tr><th></th>${zone.map((z) => `<th>${esc(z)}</th>`).join('')}</tr></thead><tbody>${temiM.map((t) => `<tr><th>${esc(t)}</th>${zone.map((z) => cella(t, z)).join('')}</tr>`).join('')}</tbody></table></div></details>` : ''}
-    ${mesi.length > 1 ? `<h2>Andamento</h2><div class="st-mesi">${mesi.map((m) => `<div class="st-mese" title="${m.casi} casi, media ${m.media}%"><div class="st-col"><span style="height:${m.media}%;background:${col(m.media)}"></span></div><b>${m.media}%</b><small>${nomeMese(m.mese)} · ${m.casi}</small></div>`).join('')}</div>` : ''}
-    <p class="muted small">Le statistiche sono solo tue: nessun altro le vede in questa forma. <a href="#/confronto">Confronto anonimo con i colleghi</a> · <a href="#/">Torna all'elenco</a></p>`;
-  box.querySelectorAll('[data-rip]').forEach((b) => b.onclick = () => {
-    const casi = RIP[b.dataset.rip]; if (!casi?.length) return;
-    const x = b.dataset.rip.startsWith('d') ? d.deboli[+b.dataset.rip.slice(1)] : b.dataset.rip.startsWith('e') ? d.perEsame[+b.dataset.rip.slice(1)] : null;
-    const titolo = x?.nome ? `Ripasso mirato: ${x.nome.toLowerCase()} (${x.zona})` : x?.zona ? `Ripasso: ${x.zona}` : 'Ripasso sui punti deboli';
-    iniziaGiro({ tipo: 'ripasso', id: 'mirato-' + b.dataset.rip, titolo, casi }, casi[0]);
-  });
-}
+const apriStatistiche = async () => (await import('./mie-statistiche.js')).apriStatistiche({ $, ELENCO, esc, getJSON, iniziaGiro });
 // ---------------------------------------------------------------- confronto anonimo con i colleghi
 async function apriConfronto() {
   const box = $('#confronto-corpo'); box.innerHTML = '<h1>Confronto con i colleghi</h1><p class="muted">Calcolo…</p>';
@@ -10332,7 +10278,7 @@ async function completaVolume(scelti, primi, { suv, trasforma, mio }) {
   const tutte = []; let a = 0, b = 0;
   scelti.forEach((_, i) => tutte.push(i % PASSO_ANTEPRIMA === 0 ? primi[a++] : resto[b++]));
   statoMPR('Volume a piena risoluzione…', { angolo: true });
-  let r; try { r = await MPR.modulo.sostituisciVolume(tutte); } catch (e) { console.error(e); r = { ok: false, motivo: e.message }; }
+  SEG3D?.chiudi(); let r; try { r = await MPR.modulo.sostituisciVolume(tutte); } catch (e) { console.error(e); r = { ok: false, motivo: e.message }; }
   if (mio !== MPR.token) return;
   statoMPR('');
   if (!r.ok) $('#mpr-info').textContent = `Volume intero non disponibile, resta l'anteprima (1 immagine su ${PASSO_ANTEPRIMA}): ${r.motivo}`;
@@ -10346,7 +10292,7 @@ function azzeraElaborazioni() {
 function modo2D() {
   azzeraElaborazioni();
   MPR.token++; MPR.attivo = false;
-  try { MPR.modulo?.chiudi(); } catch {}
+  try { SEG3D?.chiudi(); MPR.modulo?.chiudi(); } catch {}
   mostraMPR(false); statoMPR('');
   if (V.serie.length) selezionaSerie(V.sIdx);
 }
@@ -10369,7 +10315,7 @@ async function apriMPR() {
   if (V.confronto) await impostaRiquadri(1);
   const mio = ++MPR.token;
   MPR.attivo = true; stopCine(); mostraMPR(true);
-  try { MPR.modulo?.chiudi(); } catch {}
+  try { SEG3D?.chiudi(); MPR.modulo?.chiudi(); } catch {}
   // elementi nuovi a ogni apertura: nessun ascoltatore rimasto dalla volta precedente
   for (const id of ['vp-assiale', 'vp-coronale', 'vp-sagittale', 'vp-3d']) { const el = $('#' + id); el.replaceWith(Object.assign(document.createElement('div'), { id, className: 'mpr-vp' })); }
   const s = V.serie[V.sIdx];
@@ -10537,6 +10483,15 @@ function scambiaCentroMirino() {
 $('#vr-osso').addEventListener('change', aggiorna3d);
 $('#vr-gabbia').addEventListener('change', aggiorna3d);
 // ---- segmentazione automatica (polmoni, fegato)
+// pannello della segmentazione: misure, correzione a mano, diametri e CPR (segmentazioni-3d.js)
+let SEG3D = null;
+async function pannelloSeg3(r) {
+  if (!$('#cpr-pannello').hidden) $('#cpr-chiudi').click();   // la CPR di prima coprirebbe la vista assiale
+  SEG3D ||= await import('./segmentazioni-3d.js');
+  SEG3D.mostra({ $, MPR, esc, avvisoBreve, statoMPR, pausa, nomeIA, CPRS, esciCPR, calcolaDiametri,
+    togli: () => { const s = $('#mpr-seg'); s.value = 'via'; s.dispatchEvent(new Event('change')); },
+    analisiVaso: () => { if (!CPRS.attivo) $('#btn-cpr').click(); avvisoBreve('Clicca l\'inizio e la fine del vaso da misurare, poi «Analisi vaso»', 7000); } }, r);
+}
 $('#mpr-seg').addEventListener('change', async (e) => {
   const v = e.target.value; e.target.value = ''; if (!v) return; if (!MPR.modulo?.segmenta) { $('#mpr-info').textContent = 'Funzione non disponibile: ricarica la pagina (versione vecchia in memoria)'; return; }
   statoMPR(v === 'via' ? '' : 'Segmentazione in corso…'); await pausa(30);
@@ -10544,9 +10499,15 @@ $('#mpr-seg').addEventListener('change', async (e) => {
     // «Fegato» automatico: se la serie ha la segmentazione IA si usa quella (le regole classiche senza mdc
     // sconfinano in milza, stomaco e cuore, che hanno la stessa densità)
     const kFeg = v === 'fegato' && MPR.ia?.geo?.etichette ? Object.entries(MPR.ia.geo.etichette).find(([, n]) => n === 'liver')?.[0] : null;
-    if (kFeg) { const r = await segmentaConIA('ia:' + kFeg); if (r.ok) { $('#mpr-info').textContent = `Fegato (dalla segmentazione IA): ${Math.round(r.volumi?.[kFeg] || r.volume)} cm³`; T.misure++; statoMPR(''); return; } }
-    const r = v === 'via' ? await MPR.modulo.segmenta(null) : v.startsWith('ia:') ? await segmentaConIA(v)
-      : await MPR.modulo.segmenta(v.startsWith('fegato') ? 'fegato' : v, { seme: v === 'fegato-mirino' ? MPR.modulo.centroMirino() : null });
+    if (kFeg) { const r = await segmentaConIA('ia:' + kFeg); if (r.ok) { await pannelloSeg3(r); $('#mpr-info').textContent = `Fegato (dalla segmentazione IA): ${Math.round(r.volumi?.[kFeg] || r.volume)} cm³`; T.misure++; statoMPR(''); return; } }
+    // 2/1/2027: «Aorta» con le etichette IA quando ci sono (le regole sulla sola densità sbagliavano quasi sempre); «Vasi» e «Grasso» le usano per
+    // escludere gli organi e trovare le vertebre. Poi tutto si corregge a mano dal pannello (segmentazioni-3d.js)
+    const kAo = v === 'aorta' && MPR.ia?.geo?.etichette ? Object.entries(MPR.ia.geo.etichette).find(([, n]) => n === 'aorta')?.[0] : null;
+    let ia = null; if (MPR.ia && ['vasi', 'grasso'].includes(v)) { try { ia = await caricaLabIA(); } catch (e) { console.warn('etichette IA non lette', e); } statoMPR('Segmentazione in corso…'); await pausa(30); }
+    const r = v === 'via' ? await MPR.modulo.segmenta(null) : v.startsWith('ia:') ? await segmentaConIA(v) : kAo ? await segmentaConIA('ia:' + kAo)
+      : await MPR.modulo.segmenta(v.startsWith('fegato') ? 'fegato' : v, { seme: /-mirino$/.test(v) ? MPR.modulo.centroMirino() : null, ia: ia && { geo: ia.geo, lab: ia.lab } });
+    if (r.ok && v !== 'via') await pannelloSeg3(r); else SEG3D?.chiudi();
+    if (r.ok && (kAo || ['vasi', 'aorta', 'grasso', 'vaso-mirino'].includes(r.tipo))) { $('#mpr-info').textContent = ''; T.misure++; statoMPR(''); return; }
     const cm = (x) => `${Math.round(x)} cm³`;
     if (r.ok && r.tipo === 'ia-misure') { $('#mpr-info').innerHTML = htmlMisureIA(r.misure); T.misure++; statoMPR('');
       $('#ia-steatosi')?.addEventListener('click', () => { const f = V.misureIA.fegato.hu, mz = V.misureIA.milza?.hu;
@@ -11092,23 +11053,7 @@ document.addEventListener('click', async (e) => {
   if (t && t.i !== p.idx) await mostraDi(k, t.i);
 });
 // le stesse analisi in tutti gli esami del caso (una serie per esame): ventricoli, emorragia, versamenti nei controlli
-async function andamentoAnalisiIA() {
-  const st0 = studioDi(V.serie[V.sIdx]), righe = [];
-  for (const st of V.studi.filter((x) => !st0.regione || x.regione === st0.regione)) {
-    for (const s of V.serie.filter((x) => studioDi(x).id === st.id && x.files.length >= 40)) {
-      try { const g = await geoIA(s.files[0].split('/')[1]); if (g?.analisi && Object.keys(g.analisi).length > 1) { righe.push({ st, an: g.analisi }); break; } } catch {}
-    }
-  }
-  if (!righe.length) return '<span class="muted">Nessun altro esame con le analisi IA.</span>';
-  const col = [
-    ['Ventricoli', (a) => a.ventricoli?.totale_ml >= 3 && ml1(a.ventricoli.totale_ml)], ['Evans', (a) => a.ventricoli?.evans != null && String(a.ventricoli.evans).replace('.', ',')],
-    ['Linea mediana', (a) => mlsAffidabile(a.ventricoli) && mm1(a.ventricoli.mls_mm)], ['Emorragia', (a) => a.emorragia && ml1(a.emorragia.volume_ml)],
-    ['Versam. dx', (a) => a.versamenti && ml1(a.versamenti.pleurico_dx_ml)], ['Versam. sx', (a) => a.versamenti && ml1(a.versamenti.pleurico_sx_ml)],
-    ['Pericardio', (a) => a.versamenti && ml1(a.versamenti.pericardico_ml)], ['Noduli ≤ 3 cm', (a) => { const n = a.noduli?.filter((x) => x.diametro_medio_mm <= 30); return n && `${n.length}${n[0] ? ` (max ${mm1(n[0].diametro_medio_mm)})` : ''}`; }],
-    ['VD/VS', (a) => a.cuore?.vd_vs != null && String(a.cuore.vd_vs).replace('.', ',')], ['SMA L3', (a) => a.l3 && a.l3.sma_cm2 >= 60 && `${a.l3.sma_cm2} cm²`],
-  ].filter(([, f]) => righe.some((r) => f(r.an)));
-  return `<table class="tab"><thead><tr><th>Esame</th>${col.map(([t]) => `<th>${t}</th>`).join('')}</tr></thead><tbody>${righe.map((r) => `<tr><td>${esc(etichettaStudio(r.st.id) || r.st.data || '')}</td>${col.map(([, f]) => `<td>${f(r.an) || '—'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-}
+const andamentoAnalisiIA = async () => (await import('./andamento-ia.js')).andamentoAnalisiIA({ V, studioDi, geoIA, ml1, mm1, mlsAffidabile, esc, etichettaStudio });
 // geometria e nomi della segmentazione IA di una serie; «scartata» = bloccata dai controlli automatici (strumenti/controlla_ia.py)
 const GEO_IA = new Map();   // promesse per caso/serie: la geometria si scarica una volta sola, anche in anticipo
 async function geoIA(cart) {
@@ -11416,7 +11361,7 @@ try { if (localStorage.getItem('quiz-pannello-chiuso')) pannelloQuiz(true); } ca
 // ---- CPR
 const CPRS = { attivo: false, ris: null };
 function testoCPR(n) { $('#cpr-testo').textContent = n ? `${n} ${n === 1 ? 'punto' : 'punti'} sulla linea centrale` : 'Clicca i punti lungo il vaso, dall\'inizio alla fine (anche cambiando vista o strato); per l\'analisi del vaso bastano inizio e fine'; $('#cpr-crea').disabled = $('#cpr-vaso').disabled = $('#cpr-diametri').disabled = n < 2; const e = $('#cpr-endo'); if (e) e.disabled = n < 2; }
-function esciCPR() { esciEndo(); CPRS.vaso = null; CPRS.diam = null; CPRS.nomeIA = null; CPRS.attivo = false; $('#cpr-guida').hidden = true; $('#btn-cpr').classList.remove('on'); MPR.modulo?.modoCPR?.(false); }
+function esciCPR() { esciEndo(); CPRS.vaso = null; CPRS.diam = null; CPRS.nomeIA = null; CPRS.maschera = null; CPRS.attivo = false; $('#cpr-guida').hidden = true; $('#btn-cpr').classList.remove('on'); MPR.modulo?.modoCPR?.(false); }
 $('#btn-cpr').addEventListener('click', () => {
   if (!MPR.modulo?.modoCPR) return;
   if (CPRS.attivo) { esciCPR(); return; }
@@ -11455,11 +11400,12 @@ $('#cpr-aorta').addEventListener('click', async () => {
 async function calcolaDiametri() {
   statoMPR('Diametri del vaso…'); await pausa(30);
   try {
-    if (MPR.ia?.geo) { try { await caricaLabIA(); } catch {} }
-    const vaso = MPR.ia?.lab ? MPR.modulo.impostaMascheraVaso({ geo: MPR.ia.geo, lab: MPR.ia.lab, nome: CPRS.nomeIA }) : MPR.modulo.impostaMascheraVaso({});
+    const cm = CPRS.maschera;
+    if (!cm && MPR.ia?.geo) { try { await caricaLabIA(); } catch {} }
+    const vaso = cm ? (MPR.modulo.impostaMascheraVaso({ geo: cm.geo, lab: cm.lab, nome: 'aorta' }), cm.nome) : MPR.ia?.lab ? MPR.modulo.impostaMascheraVaso({ geo: MPR.ia.geo, lab: MPR.ia.lab, nome: CPRS.nomeIA }) : MPR.modulo.impostaMascheraVaso({});
     const r = MPR.modulo.diametriVaso();
     if (!r.ok) { $('#mpr-info').textContent = 'Diametri del vaso: ' + r.motivo; return; }
-    r.vaso = vaso || r.vaso; CPRS.vaso = null; CPRS.diam = r; CPRS.pos = r.massimo?.s ?? 0;
+    r.vaso = vaso || r.vaso; r.daSeg = !!cm; CPRS.vaso = null; CPRS.diam = r; CPRS.pos = r.massimo?.s ?? 0;
     $('#cpr-analisi').hidden = false; disegnaCPR(); disegnaDiametri(); T.misure++;
   } catch (e) { console.error(e); $('#mpr-info').textContent = 'Diametri del vaso non riusciti: ' + e.message; }
   finally { statoMPR(''); }
@@ -11502,7 +11448,7 @@ function disegnaDiametri() {
   const aorta = r.vaso === 'aorta' || CPRS.nomeIA === 'aorta';
   $('#cpr-esito').innerHTML = `<span style="color:#ffd23c">— diametro massimo</span> · <span style="color:#78b4ff">— ortogonale</span>${r.parete === 'ia' && r.opac ? ' · <span style="color:#7ee787">- - lume</span>' : ''} · <span style="color:#3ad1ff">| sezione mostrata</span><br>`
     + (m ? `Diametro massimo perpendicolare all'asse${nomeV ? ` (${esc(nomeV)})` : ''} <b>${mm(m.dmax)} mm</b> (ortogonale ${mm(m.dperp)} mm) a ${mm(m.s / 10)} cm dall'inizio del tratto; `
-      + (r.parete === 'ia' ? `parete esterna dalla segmentazione IA, trombo compreso; ${m.dlume != null ? `lume opacizzato ${mm(m.dlume)} mm` : 'lume non opacizzato (fase senza contrasto)'}. ` : 'misurato sul lume opacizzato (senza trombo). ')
+      + (r.parete === 'ia' ? `${r.daSeg ? 'contorno della segmentazione mostrata, comprese le correzioni a mano' : 'parete esterna dalla segmentazione IA, trombo compreso'}; ${m.dlume != null ? `lume opacizzato ${mm(m.dlume)} mm` : 'lume non opacizzato (fase senza contrasto)'}. ` : 'misurato sul lume opacizzato (senza trombo). ')
       + `Agli estremi ${mm(r.rifP)} → ${mm(r.rifD)} mm: ${giudizio}.` : 'Nessuna sezione misurabile.')
     + (aorta && m ? ` <span class="muted">Aorta addominale: aneurisma da 30 mm; la riparazione si considera di solito da 55 mm negli uomini e da 50 mm nelle donne (ESVS 2024).</span>` : '')
     + ` <span class="muted">Stima automatica, da verificare sulla sezione.</span> <button type="button" class="ghost piccolo" id="cpr-referto">Copia nel referto</button>`;

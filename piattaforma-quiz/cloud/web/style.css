@@ -4378,6 +4378,19 @@ details.prg-area{margin:0 0 10px;border:1px solid var(--bord);border-radius:18px
 .ur-dlg{max-width:min(560px,calc(100vw - 24px));border:1px solid var(--bord);border-radius:16px;background:var(--pan);color:inherit;padding:18px}.ur-scelte{display:grid;gap:8px;margin:10px 0}.ur-scelte button{text-align:left;min-height:44px;white-space:normal}
 
 .imp-filo{margin:.15rem 0 .5rem;padding-left:.7rem;border-left:3px solid var(--accent,#0f7a55);font-size:.95rem}.tu-storia ol{padding-left:1.4rem}.tu-storia li{margin:.45rem 0}
+/* 2/1/2027 segmentazioni nell'MPR: misure e correzione a mano (segmentazioni-3d.js) */
+.seg3-pannello{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:9;max-width:min(96%,760px);max-height:60%;overflow:auto;background:rgba(20,24,30,.94);color:#f5f7fa;border-radius:8px;padding:7px 11px;font-size:.82rem;display:flex;flex-direction:column;gap:6px}
+.seg3-mis{cursor:move;touch-action:none}
+.seg3-pannello .muted{color:#aeb8c4}
+.seg3-riga{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.seg3-riga label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.seg3-riga select{background:#1f2630;color:#f5f7fa;border:1px solid #4a5563;border-radius:6px;padding:3px 6px;max-width:210px}
+.seg3-pannello button.ghost{color:#f5f7fa;border-color:#4a5563;white-space:nowrap}
+.seg3-metodo summary{cursor:pointer;color:#aeb8c4}.seg3-metodo p{margin:4px 0 0;color:#d5dbe3;line-height:1.4}
+.mpr:has(#cpr-guida:not([hidden])) .seg3-pannello{display:none}
+@media (pointer:coarse){.seg3-riga input[type=radio],.seg3-riga input[type=checkbox]{width:20px;height:20px}.seg3-pannello button{min-height:36px}}
+.seg3-metodo a{color:#9cc9ff}
+.nod-no td:not(:last-child){opacity:.45;text-decoration:line-through}
 /* 2/1/2027: fratture con IA, sede per il referto */
 .clin-fr-sede{display:flex;flex-wrap:wrap;gap:.3rem .7rem}
 .clin-fr-zone{list-style:none;margin:.4rem 0;padding:0;display:flex;flex-direction:column;gap:.3rem}
